@@ -16,6 +16,7 @@
 // not recorded: the 9 m missing at its north end is ours. So are the single
 // blocks, the slight fall along the rows and the earth between them.
 // Left out: the undated cutting in the rock behind the top row (p. 220).
+import {declareFinish} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {MeshBuilder,boxC} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
@@ -122,7 +123,7 @@ export function buildKolonosBenches(ground,stone,site){
     const n=Math.min(LENGTH,s+.5),fade=u=>Math.max(0,(u-LENGTH+3)/3)*.26,lip=u=>top(0,Math.max(gone,u))-.012-fade(u);
     quad(earth,point(s,edge(s),low(s,edge(s))-.12),point(n,edge(n),low(n,edge(n))-.12),point(n,depth/2+.02,lip(n)),point(s,depth/2+.02,lip(s)));
   }
-  const soil=new MeshStandardMaterial({name:'quarter-beaten-earth',color:0xc3a27e,roughness:.92});
+  const soil=declareFinish(new MeshStandardMaterial({name:'quarter-beaten-earth',color:0xc3a27e,roughness:.92}),{kind:'earth'});
   for(const [name,builder,material] of [['stone',poros,stone],['earth',earth,soil]]){
     const geo=builder.geometry();
     ensureStoneUV(geo);

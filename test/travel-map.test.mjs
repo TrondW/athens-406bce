@@ -72,10 +72,9 @@ async function recordMap(study){
       if(!study)close(point,targets.get(label));
     }
     for(const [i,[x,z]] of ring.entries()){
-      const [u,v]=pixels[i],pad=study?24:0;
+      const [u,v]=pixels[i],pad=24;
       assert.ok(u>=pad&&u<width-pad&&v>=pad&&v<height-pad,'outside frame '+i);
-      if(!study)close([u,v],[(x+1080)*width/1900,(z+960)*height/1680]);
-      else close([u-pixels[0][0],v-pixels[0][1]],[(x-ring[0][0])*scale,(z-ring[0][1])*scale]);
+      close([u-pixels[0][0],v-pixels[0][1]],[(x-ring[0][0])*scale,(z-ring[0][1])*scale]);
       const expected=[...targets.values()].find(t=>error([x,z],t)<48)??[x,z];
       for(const w of [300,480,720]){
         rect.left=w===300?0:23.25;
@@ -103,8 +102,8 @@ async function recordMap(study){
           // A neighbouring ordinary pixel must keep free travel. The city
           // also retains its original behaviour on the control pixel itself.
           const dx=gate?2:0;
-          const raw=[x+(a+dx-px)*(study?1/scale:1900/width)*width/w,
-                     z+(b-py)*(study?1/scale:1680/height)*width/w];
+          const raw=[x+(a+dx-px)*1/scale*width/w,
+                     z+(b-py)*1/scale*width/w];
           const ordinary=[...targets.values()].find(t=>error(raw,t)<48)??raw;
           close(press(a+dx,b),ordinary);
         }

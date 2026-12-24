@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,Color,DirectionalLight,InstancedMesh,Matrix4,MeshStandardMaterial,PerspectiveCamera,Scene} from 'three';
-import {castsStreetShadow,createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
+import {createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
+import {roleOf} from '../src/core/roles.js';
+
+const castsStreetShadow=name=>roleOf({name}).shadow==='street';
 import {profileFrame} from '../tools/city-profile.js';
 
 function street(name='neighborhoods:arch3-wall:m2_1'){
@@ -38,7 +41,7 @@ function street(name='neighborhoods:arch3-wall:m2_1'){
     assert.equal(mesh.count,ids.length);
     return ids;
   }
-  return {mesh,submit,eye};
+  return {mesh,submit,eye,sun:light};
 }
 
 test('fixed columns, bronze tripods and carved basins keep offscreen shadow casters between eye passes',()=>{
@@ -49,7 +52,7 @@ test('fixed columns, bronze tripods and carved basins keep offscreen shadow cast
     const {mesh,submit,eye}=street(name);
     assert.ok(mesh.userData.filteredTrees,name);
     assert.deepEqual(submit(),[4]);
-    assert.deepEqual(submit(eye,true),[4,6]);
+    assert.deepEqual(submit(eye,true),[6,4]);
     assert.deepEqual(submit(),[4]);
     assert.ok(!street(name+'-moving').mesh.userData.filteredTrees);
   }
@@ -64,7 +67,7 @@ test('market cells cast offscreen shadows without drawing the whole district',()
     assert.ok(castsStreetShadow(name));
     const {submit,eye}=street(name);
     assert.deepEqual(submit(),[4]);
-    assert.deepEqual(submit(eye,true),[4,6]);
+    assert.deepEqual(submit(eye,true),[6,4]);
     assert.deepEqual(submit(),[4]);
   }
   for(const name of ['r46:district-trough-water','athens-living:golden-sunlit-dust-motes',
@@ -73,12 +76,16 @@ test('market cells cast offscreen shadows without drawing the whole district',()
 });
 
 test('WebGL submits the eye plus offscreen sun casters before uploading arrays',()=>{
-  const {submit,eye}=street();
+  const {mesh,submit,eye,sun}=street();
   assert.deepEqual(submit(),[4]);
-  assert.deepEqual(submit(eye,true),[4,6]);
+  assert.deepEqual(submit(eye,true),[6,4]);
+  // The casters come first, and the sun's map draws no others.
+  const renderer={isWebGLRenderer:true};
+  mesh.onBeforeShadow(renderer,mesh,eye,sun.shadow.camera);assert.equal(mesh.count,1);
+  mesh.onAfterShadow(renderer,mesh,eye,sun.shadow.camera);assert.equal(mesh.count,2);
   assert.deepEqual(submit(eye),[4]);
   eye.position.x=-12;
-  assert.deepEqual(submit(eye,true),[3,6]);
+  assert.deepEqual(submit(eye,true),[6,3]);
 });
 
 test('a reflection and a rebase leave the main pass independent and keep dyes aligned',()=>{

@@ -1,5 +1,6 @@
 // Torlonia scan in GLTF metres. The original cut plane supports the folded
 // legs and belly. Keep that plane rigid and animate above the shoulder.
+import {declareRole} from '../core/roles.js';
 import * as T from 'three/webgpu';
 import {attribute,bumpMap,materialColor,mx_noise_float,positionGeometry,smoothstep,vec3} from 'three/tsl';
 import {mulberry32} from '../core/rng.js';
@@ -186,6 +187,7 @@ export function createMarketGoats(geometry,floor,tripodsGround=floor){
     const d=.32*size;
     const normal=new T.Vector3(surface(x-d,z)-surface(x+d,z),2*d,surface(x,z-d)-surface(x,z+d)).normalize();
     kid.name='Market:goat';
+    declareRole(kid,{look:'goat'});
     kid.position.set(x,surface(x,z)-.006,z);
     kid.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),normal);
     kid.rotateY(yaw);

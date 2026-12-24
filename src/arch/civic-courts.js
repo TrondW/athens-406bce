@@ -11,7 +11,7 @@ const gatewayWidth=W=>Math.min(2.4,W*.24);
 
 // Match the site group's nine terrain probes, including the podium
 // and margin. The enclosed paving remains open to an overhead camera.
-export function courtGrade({enu:[mx,mz],bearingDeg,W,L},heightAt){
+export function courtGrade({enu:[mx,mz],bearingDeg,W,L,level},heightAt){
   const a=bearingToRotY(bearingDeg),c=Math.cos(a),s=Math.sin(a);
   let low=Infinity,high=-Infinity;
   for(const i of [-.5,0,.5])for(const j of [-.5,0,.5]){
@@ -20,11 +20,11 @@ export function courtGrade({enu:[mx,mz],bearingDeg,W,L},heightAt){
     low=Math.min(low,h);
     high=Math.max(high,h);
   }
-  return {c,s,low,floor:high+.42};
+  return {c,s,low,floor:level??high+.42};
 }
 
 export function courtObstacles(site,H,heightAt,id){
-  const {enu:[mx,mz],W,L}=site;
+  const {enu:[mx,mz],W,L,level}=site;
   const {c,s,low,floor}=courtGrade(site,heightAt),top=floor+H+.541;
   const half=(W-thickness+belt)/2,front=(L-thickness)/2,door=gatewayWidth(W)/2;
   const walls=[[0,-front,2*half,belt]];
@@ -35,7 +35,8 @@ export function courtObstacles(site,H,heightAt,id){
   }
   // The double leaves stand proud of the jambs' rebates. Keep the
   // landing outside the frame free to approach from either stair.
-  walls.push([0,L/2+.33,2*door,.21]);
+  if(!courtProfiles[id]?.open)walls.push([0,L/2+.33,2*door,.21]);
+  else for(const sign of [-1,1])walls.push([sign*(door-.08),L/2-.22-door/2,.14,door]);
   // The Mint has one narrow return against the fountain house.
   const stairW=Math.min(5.6,Math.max(3.2,W*.34));
   const base=low-1.5,edge=L/2+.665;
@@ -51,7 +52,7 @@ export function courtObstacles(site,H,heightAt,id){
 
   // Match the terrain probes under both edges and the centre of each tread.
   // The side caps descend with the steps, keeping the camera clear downhill.
-  for(let i=0;i<60;i++){
+  if(level===undefined)for(let i=0;i<60;i++){
     const z=edge+(i+.5)*.33,y=floor-i*.19;
     const ground=u=>heightAt(mx+c*u+s*z,mz-s*u+c*z);
     if(i&&y<=Math.min(ground(-stairW/2),ground(0),ground(stairW/2))-.12)break;
@@ -163,6 +164,8 @@ export function civicCourt(W,L,H){
 // rendered halls and the walls that meet the walking capsule.
 export const courtProfiles={
   mint:{H:4.8,variant:'poros',courtyard:true},
-  aiakeion:{H:3.2,variant:'poros',courtyard:true},
-  zeus_polieus:{H:3.4,variant:'poros',courtyard:true},
+  // The hero's yard is open by day (src/city/lost-sites.js, yardThings).
+  aiakeion:{H:3.2,variant:'poros',courtyard:true,open:true},
+  // Open by day: the altar and its ox are in src/world/summit-gifts.js.
+  zeus_polieus:{H:3.4,variant:'poros',courtyard:true,open:true},
 };

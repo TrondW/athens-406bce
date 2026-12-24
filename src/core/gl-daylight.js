@@ -1,5 +1,5 @@
 import {citySunGLSL} from './gl-city-shadow.js';
-import {ShaderChunk,Vector3,MathUtils} from 'three';
+import {ShaderChunk,Vector2,Vector3,MathUtils} from 'three';
 
 // Snap the *light's* image plane, in absolute metres. Rounding world XYZ
 // leaves a fractional shadow texel jump at every 4 m tracking step and at
@@ -23,6 +23,7 @@ export function alignShadow(target,root,direction,texel){
 // No screen coordinates or camera-relative offsets enter the cloud field.
 const cloudFunctions=/* glsl */`
 uniform vec3 acOrigin,acShear;
+uniform vec2 acDrift;
 uniform float acStrength;
 float acNoise(vec2 point){
   vec2 grid=floor(point),f=fract(point);
@@ -34,9 +35,9 @@ float acNoise(vec2 point){
   return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
 }
 float acTransmission(vec3 point){
-  vec2 q=(point.xz-point.y*acShear.xz)*.0071;
+  vec2 q=(point.xz-point.y*acShear.xz+acDrift)*.0034;
   float field=acNoise(q+vec2(4.31,2.7))+.39*acNoise(mat2(1.57,2.39,-2.39,1.57)*q);
-  return 1.-acStrength*smoothstep(.67,1.12,field);
+  return 1.-acStrength*smoothstep(.86,1.10,field);
 }
 `;
 
@@ -74,17 +75,19 @@ const shadowChunk=ShaderChunk.shadowmap_pars_fragment.replace(
   tentPCF);
 
 export function createDaylight(origin,clouds=true,cascade=null){
-  const uniforms={...cascade?.uniforms,acOrigin:origin,acShear:{value:new Vector3()},acStrength:{value:0}};
+  const uniforms={...cascade?.uniforms,acOrigin:origin,acShear:{value:new Vector3()},acStrength:{value:0},acDrift:{value:new Vector2()}};
   return {
     uniforms,
-    update(dir,rain,intensity){
+    // wind: metres per second, the same one that carries the clouds.
+    update(dir,rain,intensity,time=0,wind=null){
+      if(wind)uniforms.acDrift.value.copy(wind).multiplyScalar(-time);
       uniforms.acShear.value.copy(dir).divideScalar(Math.max(.15,dir.y));
-      uniforms.acStrength.value=.26*(1.-rain)*MathUtils.smoothstep(intensity,.3,3.5);
+      uniforms.acStrength.value=.50*(1.-rain)*MathUtils.smoothstep(intensity,.3,3.5);
     },
     attach(material){
       if(!material.isMeshStandardMaterial)return;
       const compile=material.onBeforeCompile,cache=material.customProgramCacheKey();
-      material.customProgramCacheKey=()=>cache+'/attic-sun-v3/'+Number(clouds)+'/'+Number(!!cascade);
+      material.customProgramCacheKey=()=>cache+'/attic-sun-v5/'+Number(clouds)+'/'+Number(!!cascade);
       material.onBeforeCompile=function(shader,renderer){
         compile.call(this,shader,renderer);
         shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadowChunk);
@@ -95,7 +98,7 @@ export function createDaylight(origin,clouds=true,cascade=null){
         if(!src.includes(key))return;
         Object.assign(shader.uniforms,uniforms);
         const enu='cameraPosition-acOrigin-vViewPosition*mat3(viewMatrix)';
-        const light=clouds?'directLight.color*=acTransmission('+enu+');':'';
+        const light=clouds?'directLight.color*=mix(acTransmission('+enu+'),.93,.6*smoothstep(1200.,3600.,length(vViewPosition)));':'';
         const block=cascade?'directLight.color*=acCitySun('+enu+',geometryNormal,directLight.direction);':'';
         // The shadow varyings and receiveShadow are declared after common.
         const functions=(clouds?cloudFunctions:'uniform vec3 acOrigin;')+(cascade?citySunGLSL:'');

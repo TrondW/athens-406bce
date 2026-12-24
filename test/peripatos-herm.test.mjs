@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {servicePath} from '../tools/household-routes.mjs';
 import {pedestrianLine} from '../tools/pedestrian-line.mjs';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const {network,parcels}=JSON.parse(read('docs/Reconstruction.html').split('id="data">')[1].split('</script>')[0]).scene.life;
@@ -21,9 +22,11 @@ function gap(line){
 }
 
 test('all Peripatos approaches to the crossroads keep a metre-wide carrier clear',()=>{
-  let active=0,exposed=0,west=0;
+  let active=0,offered=0,exposed=0;
   for(let i=0;i<parcels.length;i++)for(let k=0;k<7;k++){
     const path=servicePath(network,i,k);
+    const [provider]=k<5?parcels[i][14][k]:network.goods[k-5][i];
+    if(provider>=0)offered++;
     if(!path.length)continue;
     active++;
     const j=path.findIndex(junction);
@@ -37,7 +40,6 @@ test('all Peripatos approaches to the crossroads keep a metre-wide carrier clear
     assert.ok(Math.hypot(x-reversed[j][0],z-reversed[j][1])<1e-8);
     const near=path[j-1][0]>-72&&path[j-1][1]<190||path[j+1][0]>-72&&path[j+1][1]<190;
     if(!near){
-      west++;
       assert.ok(Math.hypot(x+75,z-165)>=1.11999);
       continue;
     }
@@ -45,12 +47,17 @@ test('all Peripatos approaches to the crossroads keep a metre-wide carrier clear
     const previous=walked.with(j,[-75+(x+75)*1.12/.90,165+(z-165)*1.12/.90]);
     assert.ok(gap(previous)<-.035&&gap(previous)>-.036);
   }
-  assert.deepEqual({active,exposed,west},{active:31437,exposed:268,west:122});
+  assert.equal(active,offered);
+  assert.ok(exposed>0);
+  // Until D34 the Itonian road left from this corner, away from the herm. No
+  // errand takes that turn now. It would still keep the full distance.
+  const south=pedestrianLine([[-84.852941,159.088235],[-75,165],[-61.85,191.3]]);
+  assert.ok(Math.hypot(south[1][0]+75,south[1][1]-165)>=1.11999);
 });
 
-test('the complete 8122 bread walk can be reversed with the wider carrying allowance',()=>{
-  const earlier=JSON.parse(read('docs/coordination/evidence/lane-reader-walk-20261218.json'));
-  const current=JSON.parse(read('docs/coordination/evidence/peripatos-returns-20261218.json'));
+const first=evidence('lane-reader-walk-20261218.json'),again=evidence('peripatos-returns-20261218.json');
+test('the complete 8122 bread walk can be reversed with the wider carrying allowance',needs(first,again),()=>{
+  const earlier=record(first),current=record(again);
   const key=t=>[t.id,t.k,t.that,t.provider,t.d,t.load];
   assert.deepEqual(current.trials.map(key),earlier.trials.map(key));
   assert.equal(earlier.trials.find(t=>t.id===8122&&t.k===5&&t.load).contacts['prop:herm-pedestal'].hits,25);

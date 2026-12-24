@@ -4,6 +4,7 @@ import * as T from 'three';
 import {MeshBasicNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {addStreetHearths} from '../src/city/bread-oven.js';
+import {eachFire} from '../src/materials/fire-kit.js';
 import {hearthSmokeFinish} from '../src/materials/gl-hearth-smoke.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
@@ -11,28 +12,18 @@ const transparent={transparent:true,depthWrite:false,side:T.DoubleSide};
 const incense=()=>new MeshBasicNodeMaterial({...transparent,name:'athens-thymiaterion-incense-smoke-tsl'});
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.00001,`${a} != ${b}`);
 
-test('all six rotating oven flues emit on axis from inside the lip',()=>{
-  const group=new T.Group(),mat=new T.MeshBasicMaterial(),smoke=incense();
-  addStreetHearths(group,()=>0,{stone:mat,water:mat,smokeMaterial:smoke});
-  const oven=group.getObjectByName('street-oven-smoke');
-  const g=oven.geometry,pos=g.attributes.position.array.slice();
-  assert.equal(hearthSmokeFinish(smoke,oven),'hearthSmokeOven');
-  assert.deepEqual(g.attributes.position.array,pos);
-  const flow=g.attributes.smokeFlow;
+test('all six rotating ovens burn inside and smoke on the axis of the vent',()=>{
+  const group=new T.Group(),mat=new T.MeshBasicMaterial();
+  addStreetHearths(group,()=>0,{stone:mat,water:mat});
+  const oven=group.getObjectByName('street-oven-fire'),found=[],frame=new T.Matrix4();
   assert.equal(oven.count,6);
-  const seat=new T.Vector3(),frame=new T.Matrix4();
+  eachFire(oven,(kind,p)=>found.push([kind,p.clone()]));
+  assert.equal(found.length,12);
   for(let j=0;j<oven.count;j++){
     oven.getMatrixAt(j,frame);
-    const lip=new T.Vector3(0,2.307,-.08).applyMatrix4(frame);
-    for(let i=0;i<flow.count;i++){
-      seat.fromBufferAttribute(flow,i).applyMatrix4(frame);
-      near(seat.x,lip.x);
-      near(seat.z,lip.z);
-      if(g.attributes.uv.getY(i)===0)near(lip.y-seat.y,.053);
-    }
+    const lip=new T.Vector3(0,2.307,-.08).applyMatrix4(frame),[,[kind,vent]]=found.slice(2*j);
+    assert.equal(kind,'flue');near(vent.x,lip.x);near(vent.z,lip.z);assert.ok(vent.y<lip.y&&vent.y>lip.y-.08);
   }
-  hearthSmokeFinish(smoke,oven);
-  assert.equal(g.attributes.smokeFlow,flow,'the second conversion reuses the chart');
 });
 
 test('incense, pedestal pan, sanctuary blaze and Peripatos coals keep separate flow rates and seats',()=>{

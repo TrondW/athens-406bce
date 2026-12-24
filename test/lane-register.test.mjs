@@ -1,21 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {digest,evidence,needs,record} from './support/evidence.mjs';
 
 // Compare dated evidence. tools/lane-register.mjs separately checks the live
 // atlas and the ignored solver report, which may advance beyond this survey.
-const read=name=>readFileSync(new URL('../docs/coordination/evidence/'+name+'.json',import.meta.url));
-const previous=JSON.parse(read('lanes-5d398484'));
-const installed=JSON.parse(read('lanes-e6c39a7b'));
-const study=JSON.parse(read('lanes-routing-trial-20261218'));
-const current=JSON.parse(read('lane-walk-e6c39a7b'));
-const trial=JSON.parse(read('lane-replay-20261218'));
+const [before,after,routing,walk,replay]=['lanes-5d398484','lanes-e6c39a7b','lanes-routing-trial-20261218',
+  'lane-walk-e6c39a7b','lane-replay-20261218'].map(name=>evidence(name+'.json'));
+const [previous,installed,study,current,trial]=[before,after,routing,walk,replay].map(record);
 
-test('the installed paths, controller, map and residual register refer to the same generation',()=>{
+test('the installed paths, controller, map and residual register refer to the same generation',needs(after,routing,walk,replay),()=>{
   const final=study.variants.at(-1);
-  assert.equal(createHash('sha256').update(read('lanes-e6c39a7b')).digest('hex'),
-    'dada28abd7428912f9281bdb65ef9db7b782193da8e11ead02d8f35611007409');
+  assert.equal(digest(after),'dada28abd7428912f9281bdb65ef9db7b782193da8e11ead02d8f35611007409');
   assert.equal(final.paths,trial.loaded.routes);
   assert.equal(final.paths,current.world.routeHash);
   assert.deepEqual(installed.sources,{
@@ -29,7 +24,7 @@ test('the installed paths, controller, map and residual register refer to the sa
   assert.equal(study.services.altered,21);
 });
 
-test('only the three isolated single-front homes leave the register',()=>{
+test('only the three isolated single-front homes leave the register',needs(before,after),()=>{
   assert.deepEqual(installed.counts,{front:3830,rear:475,side:180,isolated:329,blocked:77,outsideAudit:154});
   assert.deepEqual(installed.outsideAudit,previous.outsideAudit);
   const byLot=new Map(installed.plots.map(p=>[p.id,p]));
@@ -51,7 +46,7 @@ test('only the three isolated single-front homes leave the register',()=>{
   assert.ok(installed.plots.some(p=>p.fronts.some(f=>f.index===6842)));
 });
 
-test('overlapping isolated pockets count households once and leave the blocked cells separate',()=>{
+test('overlapping isolated pockets count households once and leave the blocked cells separate',needs(after),()=>{
   const fronts=installed.plots.flatMap(p=>p.fronts);
   assert.equal(new Set(fronts.map(f=>f.index)).size,519);
   assert.equal(fronts.filter(f=>f.status==='isolated').length,408);
@@ -67,7 +62,7 @@ test('overlapping isolated pockets count households once and leave the blocked c
   }
 });
 
-test('all five installed approaches reproduce the short return trials at three frame rates and offsets',()=>{
+test('all five installed approaches reproduce the short return trials at three frame rates and offsets',needs(walk,replay),()=>{
   assert.equal(current.variant,'installed');
   assert.equal(current.hashes.baseline,current.hashes.trial);
   assert.deepEqual(current.flights,trial.run.flights);

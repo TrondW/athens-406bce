@@ -1,9 +1,9 @@
-import './old-plan.mjs';
+import {wallMoved} from './old-plan.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityLayout,streets} from '../pipeline/residential-paths.mjs';
 import {residentialPaths,routedLandings,routedCenters} from '../src/city/residential-paths.js';
-import {distToPolylineWithTangent,CIVIC_EXCLUSIONS,ANCIENT_STREAMS,isInsideThemistocleanWall,roadWidthAt} from '../src/city/athens_master_plan.js';
+import {distToPolylineWithTangent,CIVIC_EXCLUSIONS,ANCIENT_STREAMS,isInsideHousingLimit,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 
 import {atticaGround} from '../src/world/attica-ground.js';
@@ -12,7 +12,7 @@ import {openDrain} from '../src/world/agora-drain.js';
 const {obstacles,landings}=await cityLayout();
 const ground=(x,z)=>atticaGround(x,z,heightAt);
 
-test('generated lanes start outside a landing and end on a street or a connected branch',()=>{
+test('generated lanes start outside a landing and end on a street or a connected branch',wallMoved,()=>{
   assert.equal(residentialPaths.length,routedLandings.length);
   assert.equal(routedCenters.length,routedLandings.length);
   assert.ok(routedLandings.length>3500);
@@ -32,7 +32,7 @@ test('generated lanes start outside a landing and end on a street or a connected
   for(const [i,{pts,width}] of residentialPaths.entries()){
     const {x,z,front}=landings[routedLandings[i]];
     assert.ok(i===0||routedLandings[i]>routedLandings[i-1]);
-    assert.ok(front!==undefined&&isInsideThemistocleanWall(x,z)&&Math.hypot(x-pts[0][0],z-pts[0][1])<=2.3);
+    assert.ok(front!==undefined&&isInsideHousingLimit(x,z)&&Math.hypot(x-pts[0][0],z-pts[0][1])<=2.3);
     assert.ok(width>=1&&width<1.5&&pts.length>=2);
     for(let j=1;j<pts.length;j++){
       const key=pts[j-1].join();
@@ -58,7 +58,7 @@ test('generated lanes start outside a landing and end on a street or a connected
   assert.ok(joined>residentialPaths.length*.5);
 });
 
-test('inferred paths respect terrain, water, civic and residential footprints',()=>{
+test('inferred paths respect terrain, water, civic and residential footprints',wallMoved,()=>{
   const index=new Map(),cell=x=>Math.floor(x/8);
   for(const b of obstacles){
     const {cx,cz,rotY,halfW,halfD}=b;
@@ -77,7 +77,7 @@ test('inferred paths respect terrain, water, civic and residential footprints',(
     worst=Math.max(worst,Math.abs(ground(x,z)-ground(u,v))/length);
     for(let i=0;i<=count;i++){
       const a=x+(u-x)*i/count,b=z+(v-z)*i/count;
-      assert.ok(isInsideThemistocleanWall(a,b));
+      assert.ok(isInsideHousingLimit(a,b));
       assert.ok(!CIVIC_EXCLUSIONS.some(({cx,cz,rx,rz})=>((a-cx)/rx)**2+((b-cz)/rz)**2<1));
       assert.ok(distToPolylineWithTangent(a,b,ANCIENT_STREAMS.eridanos.pts).dist>4.4);
       assert.ok(distToPolylineWithTangent(a,b,ANCIENT_STREAMS.ilissos.pts).dist>22);
@@ -150,7 +150,7 @@ test('all plotted access outcomes and direct starts agree with the walking graph
   assert.deepEqual(lengths.slice(residentialPaths.length),directLengths);
 });
 
-test('a complete swept disc clears every corridor including the space between samples',()=>{
+test('a complete swept disc clears every corridor including the space between samples',wallMoved,()=>{
   const box={cx:0,cz:0,rotY:0,halfW:2,halfD:1};
   assert.equal(crossesFootprint(-4,0,4,0,box),true);
   assert.equal(crossesFootprint(2.55,1,2,1.55,box),false);
@@ -168,7 +168,7 @@ test('a complete swept disc clears every corridor including the space between sa
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 
-test('every routed centreline clears the static walking capsule in both directions',()=>{
+test('every routed centreline clears the static walking capsule in both directions',wallMoved,()=>{
   const layout=prepareNeighborhoodPlan(),world=new AthensCollisionWorld();
   world.populateFortificationWalls();
   world.populateMonumentsAndProps({animals:false});

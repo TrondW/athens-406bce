@@ -15,16 +15,25 @@ test('every plant the city draws is in the library, and every entry is in use',(
     if(f!=='plants/library.js')assert.ok(users[f]?.size,f+' is not used by the city');
   }
   // A new file that makes something botanical must join the library, or be named as placement.
+  // Bread and barley cake are food of sculpt/household.js. The fruit beside them is not.
   const known=new Set([...plantFiles,...placement]);
-  const plant=/^(?:export )?(?:async )?function (\w*(?:Ivy|ivy|Vine|vine(?!yard)|Grape|grape|Olive|olive(?!Gate|Curb)|Fern|Shrub|shrub|Bush|Oat|oat(?=T)|Barley|barley|Sedge|Rush(?!Screens)|Loosestrife|Vitex|Herb|herb|Flower|flower|Blossom|blossom|Stubble|stubble|Garland|garland|Wreath|Onion|onion)\w*)/gm;
+  const plant=/^(?:export )?(?:async )?function (\w*(?:Ivy|ivy|Vine|vine(?!yard)|Grape|grape|Olive|olive(?!Gate|Curb)|Fern|Shrub|shrub|Bush|Oat|oat(?=T)|Barley|barley(?!Cake)|Sedge|Rush(?!Screens)|Loosestrife|Vitex|Herb|herb|Flower|flower|Blossom|blossom|Stubble|stubble|Garland|garland|Wreath|Onion|onion)\w*)/gm;
   const strays=live.filter(f=>!known.has(f)).flatMap(f=>[...readFileSync(src(f),'utf8').matchAll(plant)].map(m=>f+': '+m[1]));
   assert.deepEqual(strays,[]);
+});
+
+test('rooms take their fruit, herbs and garlands from the library',()=>{
+  const rooms={
+    'plants/table-fruit.js':['city/kitchen-goods.js','city/banquet.js','city/home-fittings.js','city/grand-pieces.js'],
+    'plants/garlands.js':['city/banquet.js','city/home-fittings.js','city/grand-pieces.js','city/grand-house.js'],
+  };
+  for(const [file,list] of Object.entries(rooms))for(const room of list)assert.ok(users[file].has(room),room+' does not use '+file);
 });
 
 // Plants with more than one model must follow the shared colours. Build them
 // again after changing one species and compare.
 test('one change to a species reaches every model of it',async()=>{
-  const shared=['vine','ivy','olive','pomegranate','fig','rose','oleander','myrtle','oats'];
+  const shared=['vine','ivy','olive','pomegranate','fig','rose','oleander','myrtle','oats','garlic','flower-swags'];
   const {fork}=await import('node:child_process');
   const run=change=>new Promise((done,fail)=>{
     const child=fork(new URL('./fixtures/plant-digest.mjs',import.meta.url),[JSON.stringify(shared),change?'change':''],{stdio:['ignore','ignore','inherit','ipc']});

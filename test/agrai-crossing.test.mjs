@@ -77,13 +77,14 @@ test('the sanctuary road, its steps and both traffic lanes skirt the Ilissos tem
 test('sanctuary stairs clear the road surface and leave both wheel tracks on gravel',()=>{
   const road=ANCIENT_ROADS.find(r=>r.id==='olympieion_road');
   const {lane}=CART_ROUTES.find(r=>r.roadId===road.id);
-  const floor=agoraSurface(roads,atticaGround,['road-'+road.id,'athens-stone-road-curbs','athens-road-moss-verges']);
+  const surface=id=>agoraSurface(roads,atticaGround,['road-'+id,'athens-stone-road-curbs','athens-road-moss-verges']);
+  const floor=surface(road.id),lower=surface('delphinion_road');
   const audit={steps:0,flights:0,minTread:Infinity,minRiser:Infinity,maxTread:0,maxRiser:0};
-  const runs=sanctuaryStairs(roads,road,audit);
+  const runs=[road,ANCIENT_ROADS.find(r=>r.id==='delphinion_road')].flatMap(r=>sanctuaryStairs(roads,r,audit).map(g=>[g,r===road?floor:lower]));
   assert.equal(audit.flights,4);
   assert.ok(audit.steps>90&&audit.minTread>.31);
   assert.ok(audit.minRiser>=.17&&audit.maxRiser<=.20);
-  for(const g of runs){
+  for(const [g,floor] of runs){
     const {position:p,normal}=g.attributes;
     const at=i=>new Vector3().fromBufferAttribute(p,i);
     // Each dressed stone contributes a top and four bevelled sides.

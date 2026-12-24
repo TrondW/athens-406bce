@@ -7,6 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {spawn,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {append,readJournal,receipt,replay,verifyReceipts} from '../tools/athens-field-slot.mjs';
+import {present} from './support/evidence.mjs';
 
 const sha='a'.repeat(64),at='2026-12-18T20:30:00.000Z';
 const proof={path:'receipt.md',sha256:sha};
@@ -104,5 +105,9 @@ test('symlinked CLI invocation executes read-only status, rather than silent suc
   const {dir}=fixture(t),alias=join(dir,'slot-cli.mjs');
   symlinkSync(fileURLToPath(new URL('../tools/athens-field-slot.mjs',import.meta.url)),alias);
   const result=spawnSync(process.execPath,[alias,'status'],{encoding:'utf8'});
+  // The journal stays in the shared folder. A checkout without it has to hear so.
+  if(!present('docs/coordination/field-slots.json')){
+    assert.equal(result.status,1);assert.equal(result.stdout,'');assert.match(result.stderr,/^Field-slot journal missing/);return;
+  }
   assert.equal(result.status,0);assert.ok(['uninitialized','booked','released'].includes(JSON.parse(result.stdout).status));
 });

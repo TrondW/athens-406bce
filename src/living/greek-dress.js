@@ -2,6 +2,7 @@
 // Standing and seated cloth is skinned to the body. Walking cloth plays a simulated
 // cycle from two textures, so a long skirt never splits along the legs.
 import * as T from 'three';
+export {hairMaterial,strandPicture} from './hair-light.js';
 
 const kinds = {u2: Uint16Array, u1: Uint8Array, i1: Int8Array, f4: Float32Array};
 const WIDTH = 1024;
@@ -68,60 +69,6 @@ export function clothMaterial({color = 0xd8ccb0, border = null, weave = null}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, dressBorder, band);`);
   };
   m.customProgramCacheKey = () => 'dress';
-  return m;
-}
-
-/**
- * Hair cards from pipeline/greek_hair.py. grey is the share of locks in the second colour.
- * Light runs along the strands: a pale highlight, a wider one in the hair's own colour and some light from behind.
- * Both faces use the lock's own outward normal, so a card seen from behind is not black.
- */
-const strandLight = /* glsl */`
-  float lit = saturate((dot(geometryNormal, directLight.direction) + .35) / 1.35);
-  vec3 halfway = normalize(directLight.direction + geometryViewDir);
-  float a1 = dot(normalize(strandAlong + geometryNormal * (.10 + strandShift)), halfway);
-  float a2 = dot(normalize(strandAlong - geometryNormal * (.16 - strandShift)), halfway);
-  float s1 = pow(max(1. - a1 * a1, 0.), 60.), s2 = pow(max(1. - a2 * a2, 0.), 12.);
-  float through = pow(saturate(dot(-directLight.direction, geometryViewDir)), 6.) * strandOpen * .35;
-  vec3 light = directLight.color * strandOpen;
-  reflectedLight.directSpecular += light * lit * (vec3(.012) * s1 + material.diffuseColor * (.30 * s1 + .28 * s2)) + light * material.diffuseColor * through;
-  reflectedLight.directDiffuse += directLight.color * lit * BRDF_Lambert(material.diffuseColor);
-`;
-
-export function hairMaterial({map, color = 0x2a1a10, grey = 0, greyColor = 0x9a948a}) {
-  const m = new T.MeshStandardMaterial({color, map, roughness: .75, side: T.DoubleSide, alphaTest: .12, alphaToCoverage: true});
-  m.defines = {...m.defines, USE_TANGENT: ''};
-  // Alpha only sets which samples a strand covers. The picture itself stays opaque.
-  Object.assign(m, {blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor});
-  const second = {value: new T.Color(greyColor)}, share = {value: grey};
-  const direct = T.ShaderChunk.lights_physical_pars_fragment.replace(/(void RE_Direct_Physical\([^{]*\{)[\s\S]*?\n\}/, `$1${strandLight}}`);
-  m.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, {hairGrey: second, hairShare: share});
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 shade;\nvarying vec2 vShade;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = shade;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec2 vShade;
-        uniform vec3 hairGrey;
-        uniform float hairShare;
-        vec3 strandAlong;
-        float strandShift, strandOpen;`)
-      .replace('#include <lights_physical_pars_fragment>', direct)
-      .replace('#include <map_fragment>', `
-        vec4 strand = texture2D(map, vMapUv);
-        strandOpen = vShade.x * mix(.38, 1., strand.b);
-        strandShift = (strand.r - .65) * .22;
-        // Grey hairs are mixed in strand by strand, not lock by lock.
-        float isGrey = smoothstep(-.12, .12, hairShare - mix(strand.r * 1.3 - .3, vShade.y, .4)) * step(.001, hairShare);
-        diffuseColor.rgb = mix(diffuse, hairGrey, isGrey) * (.55 + .7 * strand.r) * (.82 + .36 * vShade.y) * strandOpen;
-        // Smaller mip levels lose cover, so distant hair would go bald.
-        vec2 texels = vMapUv * vec2(textureSize(map, 0));
-        float level = max(0., .5 * log2(max(dot(dFdx(texels), dFdx(texels)), dot(dFdy(texels), dFdy(texels)))));
-        diffuseColor.a = min(1., strand.a * (1. + level * .22));`)
-      .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < alphaTest) discard;')
-      .replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0') +
-        '\nstrandAlong = normalize(normalize(vTangent) + normalize(vBitangent) * (strand.g - .5) * .9);');
-  };
-  m.customProgramCacheKey = () => 'dress-hair';
   return m;
 }
 

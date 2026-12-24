@@ -9,7 +9,6 @@ import {fantasy} from '../data/period.js';
 const offering=fantasy?'sophocles':'basin';
 
 export const honorifics = [
-  { pos: [-112.6, -17.8], rot: 2.95,  order: 'ionic', fig: 'kore',       finish: 'marble' },
   { pos: [-86.5, -9],  rot: -0.65, order: 'doric', fig: 'kore',       finish: 'marble' },
   { pos: [-48, -44],  rot: 2.50,  order: 'ionic', fig: 'athenaArmed',finish: 'patina' },
   { pos: [29, -18],   rot: 1.20,  order: 'ionic', fig: 'athenaArmed',finish: 'bronze' },
@@ -22,28 +21,24 @@ export const votives = [
   // southernmost column of the porch. Pyrrhos made her in bronze (IG I3 506).
   { pos: [-121.2, -18.4], rot: 1.36,  fig: 'athenaArmed',  finish: 'bronze', scale: 1.24, base: 'round',   pedH: 0.95 },
 
-  // Before the wall of Artemis Brauronia
-  { pos: [-97.6, -18.9],  rot: 3.0, fig: 'hoplite',      finish: 'bronze', scale: 1.28, base: 'stepped',  pedH: 0.94 },
-
   // Northwest terrace
-  { pos: [-72, -38],  rot: 2.65,  fig: 'hoplite',      finish: 'bronze', scale: 1.34, base: 'stepped', pedH: 0.94 },
+  { pos: [-72, -38],  rot: 2.65,  fig: 'hoplite',      finish: 'bronze', scale: 1.24, base: 'stepped', pedH: 0.94, wide: 1.30 },
 
   // South sanctuary
   { pos: [-58, -31],  rot: -1.45, fig: 'seatedHestia', finish: 'bronze', scale: 1.24, base: 'low',     pedH: 0.98 },
-  { pos: [-74.5, -9.5],  rot: -0.65, fig: offering,       finish: 'patina', scale: 1.26, base: 'stepped', pedH: 0.96 },
 
   // North court
   { pos: [-53, -42],  rot: 2.25,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
   { pos: [-38, -44],  rot: 2.15,  fig: 'athenaArmed',  finish: 'patina', scale: 1.30, base: 'tall',    pedH: 0.94 },
 
   // Parthenon west approach
-  { pos: [-70.5, -8.2],   rot: -1.10, fig: offering,       finish: 'patina', scale: 1.28, base: 'round',   pedH: 1.04 },
-  { pos: [-42, -33],  rot: -1.25, fig: 'athenaArmed',  finish: 'bronze', scale: 1.28, base: 'stepped', pedH: 1.04 },
+  // Athena Ergane, on cutting Q by the rock-cut steps (Stevens pp. 484-487).
+  { pos: [-63.5, -9.7],  rot: -1.0, fig: 'athenaArmed',  finish: 'bronze', scale: 1.28, base: 'stepped', pedH: 1.04 },
   { pos: [-46, 20],   rot: -1.55, fig: 'kore',         finish: 'marble', scale: 1.26, base: 'stepped', pedH: 1.00 },
 
   // Along North sanctuary terrace overlooking Erechtheion & Great Altar
   { pos: [-26, -42],  rot: 0.15,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
-  { pos: [-18, -44],  rot: -0.35, fig: 'zeus',         finish: 'bronze', scale: 1.16, base: 'stepped', pedH: 1.04 },
+  { pos: [-18, -44],  rot: -0.35, fig: 'hoplite',      finish: 'bronze', scale: 1.26, base: 'stepped', pedH: 1.04 },
   { pos: [-6, -45],   rot: -0.25, fig: offering,       finish: 'bronze', scale: 1.26, base: 'low',     pedH: 1.00 },
   { pos: [24.5, -38.5], rot: 1.45, fig: 'kore', finish: 'marble', scale: 1.28, base: 'round', pedH: 1.00 },
 ];
@@ -59,9 +54,11 @@ export const steleCluster = [
 // Victory tripods belong to the Street of the Tripods. None is attested here.
 export const choregicSpots = [];
 
-export const votiveWidth=i=>.92+((i*17)%5)*.04;
+// A striding figure asks for a wider base than one at rest.
+export const votiveWidth=i=>votives[i].wide??.92+((i*17)%5)*.04;
 
-export const decreeBase={pos:[-69,-12.6],rot:-.3,halfW:.71,halfD:.48,h:3.1};
+// It faces the way, with the court wall behind it.
+export const decreeBase={pos:[-65.5,-15.0],rot:Math.PI+.36,halfW:.71,halfD:.48,h:3.1};
 
 export function* summitFootprints(){
   yield decreeBase;
@@ -200,7 +197,6 @@ export const hermSpecs = [
 ];
 
 export const baseSpecs = [
-  { x: -83.6, z: -15.6, rot: 2.86, sc: 1.00 },
   { x: -63.4, z: -40.8, rot: -.30, sc: 1.04 },
 ];
 

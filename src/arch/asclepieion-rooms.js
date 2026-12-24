@@ -1,5 +1,6 @@
 // The pebble beds and couch arrangement follow the western rooms. Sorting
 // stones by colour and the choice of loose personal effects are conjectural.
+import {declareFinish} from '../materials/finish.js';
 import {BufferAttribute,DataTexture,LinearFilter,LinearMipmapLinearFilter,RedFormat,
   SRGBColorSpace} from 'three/webgpu';
 import {texture,uv} from 'three/tsl';
@@ -146,7 +147,7 @@ export function roomWash(mesh,{rooms,span,W,D,division,wallH},support){
   ao.name='house-wall-visibility';
   mesh.geometry.setAttribute('uv1',shape);
   const m=mesh.material=mesh.material.clone();
-  m.name='athens-lime-plaster-pbr';
+  m.name='athens-lime-plaster-pbr';declareFinish(m,{kind:'plaster',variant:'lime'});
   m.userData.stoneTint=0xe1d1b4;
   m.aoMap=ao;
   m.aoMapIntensity=.27;

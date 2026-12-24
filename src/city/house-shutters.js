@@ -5,7 +5,7 @@ import {BufferAttribute,Matrix4,Vector3} from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {hash01} from '../core/rng.js';
 
-export const leafThickness=.05;
+export const leafThickness=.032;
 
 // Some households shade one side, others pull both leaves almost to.
 // A terrace above the lane can come right up to the rear or side
@@ -28,7 +28,7 @@ export function shutterAngles(x,y,z,yaw,w,h){
   });
 }
 
-// In the merged box stream each leaf is a 50 mm board. Require a complete
+// In the merged box stream each leaf is a 32 mm board. Require a complete
 // upright box and the height and width of its original opening, excluding
 // balustrades, lintels and the thinner trim framing the door panels.
 export function shutterFaces({wood,recess}){
@@ -70,21 +70,34 @@ export function doorLeaf(b){
 
 export function shutterJoinery(house,doors=[]){
   const m=new MeshBuilder();
-  for(const {w,h,matrix} of shutterFaces(house)){
+  const leaves=shutterFaces(house);
+  // Four makes, one to a house: boards on two battens, the same with a brace,
+  // a frame with a sunk panel, and close-set slats. No shutter survives from
+  // Classical Athens. The makes are conjectural.
+  const make=leaves.length?Math.floor(4*hash01(...leaves.flatMap(q=>[Math.round(50*q.w),Math.round(50*q.h)]).slice(0,6),leaves.length)):0;
+  for(const {w,h,matrix} of leaves){
     m.push().apply(matrix);
-    // Three narrow planks joined by two battens. The existing leaf
-    // closes the joints and presents a plain back to the interior.
-    for(let i=0;i<3;i++){
-      const x=(i-1)*w/3;
-      boxC(m,x,0,.0015,w/3-.009,h-.008,.013,0,[.87+.11*Math.sin(x*11+matrix.elements[12]),0,0,0]);
-    }
-    for(const side of [-1,1]){
+    // The existing leaf closes the joints and shows a plain back to the room.
+    const tone=x=>.87+.11*Math.sin(x*11+matrix.elements[12]),part=(x,y,z,a,b,d,k)=>boxC(m,x,y,z,a,b,d,0,[k,0,0,0]);
+    if(make<2)for(let i=0;i<3;i++){const x=(i-1)*w/3;part(x,0,.0015,w/3-.009,h-.008,.013,tone(x))}
+    if(make<2)for(const side of [-1,1]){
       const y=h*.307*side;
-      boxC(m,0,y,.021,w-.018,.073,.034,0,[.64,0,0,0]);
-      for(let i=-1;i<=1;i++){
-        const x=w*i/3;
-        boxC(m,x,y,.039,.019,.022,.01,0,[.19,0,0,0]);
-      }
+      part(0,y,.014,w-.018,.062,.02,.64);
+      for(let i=-1;i<=1;i++)part(w*i/3,y,.026,.017,.02,.008,.19);
+    }
+    if(make===1){
+      const run=w-.06,rise=h*.614-.07;
+      m.push().rotateZ(Math.atan2(rise,run));part(0,0,.013,Math.hypot(run,rise)-.05,.05,.016,.58);m.pop();
+    }
+    if(make===2){
+      for(const s of [-1,1]){part(s*(w/2-.034),0,.009,.066,h-.006,.02,.74);part(0,s*(h/2-.037),.0085,w-.13,.07,.019,.70)}
+      part(0,-h*.06,.0085,w-.13,.055,.019,.70);
+      for(const [y,t] of [[h*.2,h*.26],[-h*.28,h*.2]])part(0,y,.004,w-.21,t,.012,.96);
+    }
+    if(make===3){
+      for(const s of [-1,1]){part(s*(w/2-.026),0,.011,.05,h-.006,.024,.72);part(0,s*(h/2-.028),.0105,w-.1,.052,.023,.68)}
+      const n=9;
+      for(let i=0;i<n;i++){m.push().translate(0,((i+.5)/n-.5)*(h-.12),.016).rotateX(-.3);part(0,0,0,w-.1,(h-.12)/n*.86,.009,.78+.2*((i*7)%5)/5);m.pop()}
     }
     m.pop();
   }

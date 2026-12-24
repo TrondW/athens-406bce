@@ -4,6 +4,7 @@
 // `MARBLE_DEBUG`, `BOUNCE`, `terracottaRoofMaterial`, `roofTileMaterial`, `plasterWallMaterial`,
 // `spallingPlasterMaterial`, `plasterBrickMaterial`, `ashlarWallMaterial`, `mossyAshlarMaterial`,
 // `flagstoneMaterial`).
+import {declareFinish} from './finish.js';
 import * as THREE from 'three/webgpu';
 import {brickCourse,mudbrickWidth} from './attic-earth.js';
 import {
@@ -143,6 +144,34 @@ export function noiseTexture() { return null; }
 
 // Calibrated linear-friendly Mediterranean sRGB hex presets for Three.js r186 WebGPU + AgX + Sky PMREM IBL.
 // Grounded in luminous warm Pentelic ivory (#e6dbc6 / #ede4d2) matching ac_landmarks_01.jpg & media/shot5.jpg.
+// What each variant is, for the WebGL finishes. The colours are the ones that
+// the shaders above mix in uniforms.
+const FINISHES = {
+  weathered: { kind: 'marble', color: 0xcbbba0 },
+  pentelic: { kind: 'marble', color: 0xdfd3bc },
+  parian: { kind: 'marble', color: 0xe7decb },
+  polished: { kind: 'polished', color: 0xdfd4bf },
+  eleusinian: { kind: 'marble', color: 0x454442 },
+  hymettian: { kind: 'marble', color: 0x949a9e },
+  poros: { kind: 'stone', color: 0xcab596, coursed: true },
+  ashlarWall: { kind: 'rubble', color: 0xc6b18e },
+  mossyAshlar: { kind: 'rubble', color: 0xb6a484 },
+  limestone: { kind: 'stone', color: 0xb09b7c, coursed: true },
+  ruined: { kind: 'stone', color: 0xc0ae94 },
+  mossy: { kind: 'rubble', color: 0xb0a38c },
+  interior: { kind: 'marble', color: 0x968570 },
+  terracotta: { kind: 'roof', color: 0xb06a4b },
+  mudbrick: { kind: 'plaster', color: 0xd4c3a7 },
+  spallingPlaster: { kind: 'plaster', color: 0xd8cab2 },
+  plasterBrick: { kind: 'plaster', color: 0xdacbb2 },
+  terracottaFloor: { kind: 'pottery', color: 0xb26444 },
+  flagstone: { kind: 'paving', color: 0xb4a48c },
+  timber: { kind: 'wood', color: 0x7b5435 },
+  egyptian_blue: { kind: 'pigment', color: 0x1f4e84 },
+  cinnabar_red: { kind: 'pigment', color: 0x9e3226 },
+  ochre_gold: { kind: 'pigment', color: 0xd49a38 },
+};
+
 const VARIANTS = {
   weathered: {
     base: 0xcbbba0, vein: 0x918169, rough: 0.50, weather: 0.64, ochre: 0.35, dark: 0.0,
@@ -626,6 +655,7 @@ export function dressedPoros() {
   if (_cache.has(key)) return _cache.get(key);
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.8 });
   mat.name = key;
+  declareFinish(mat, { kind: 'stone', tinted: true });
   const n = normalize(normalWorld);
   const a = readSafeArchCoord();
   const aux = readSafeAux();
@@ -711,6 +741,7 @@ export function marbleMaterial(o = {}) {
     side,
   });
   mat.name = `stone:${variantName}`;
+  declareFinish(mat, { ...FINISHES[variantName], tinted: true });
   // The node graph uses uniforms, leaving material.color at white. Carry
   // the same cached values to WebGL without changing the default palette.
   if(tintHex!=null)mat.userData.stoneTint=tintHex;
@@ -2484,6 +2515,7 @@ export function atticMosaicFloorMaterial(o = {}) {
     side,
   });
   mat.name = `attic-mosaic:${roomW.toFixed(1)}x${roomD.toFixed(1)}`;
+  declareFinish(mat,{kind:'paving'});
 
   const stonePbr = getNodePbrSet('marble_01'); // 3 bindings only (map, armMap, normalMap)
   const wp = positionWorld;
@@ -2720,6 +2752,7 @@ export function classicalFrescoWallMaterial(o = {}) {
     side,
   });
   mat.name = `classical-fresco:${dadoHex.toString(16)}`;
+  declareFinish(mat, { kind: 'plaster', variant: 'fresco', dado: dadoHex });
 
   const clayPbr = getNodePbrSet('clay_plaster'); // Lean 3 bindings with authentic hand-troweled lime/clay plaster normal relief!
 
@@ -2947,6 +2980,7 @@ export function beatenEarthFloorMaterial(o = {}) {
     side,
   });
   mat.name = `beaten-earth:${baseHex.toString(16)}`;
+  declareFinish(mat, { kind: 'earth', color: baseHex });
 
   const earthPbr = getNodePbrSet('stony_dirt_path'); // Lean 3 bindings, 4 fetches total!
   const wp = positionWorld.add(vec3(float(seed * 9.7), float(0.0), float(seed * 5.3)));
@@ -3070,6 +3104,7 @@ export function rawMudbrickWallMaterial(o = {}) {
 
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, metalness: 0.0, side });
   mat.name = `raw-mudbrick:${brickHex.toString(16)}`;
+  declareFinish(mat, { kind: 'plaster', variant: 'rawBrick', color: brickHex, dado: brickHex });
 
   const stonePbr = getNodePbrSet('old_stone_wall_02'); // 3 bindings
   const plasterPbr = getNodePbrSet('clay_plaster');    // +3 bindings = 6 <= 10!
@@ -3326,6 +3361,7 @@ export function sootyLimewashWallMaterial(o = {}) {
 
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0.0, side });
   mat.name = `sooty-limewash:${wallHex.toString(16)}`;
+  declareFinish(mat, { kind: 'plaster', variant: 'limewash', color: wallHex, dado: wallHex });
 
   const clayPbr = getNodePbrSet('clay_plaster'); // Lean 3 bindings, 3 planar fetches!
   const wp = positionWorld.add(vec3(float(seed * 8.3), float(0.0), float(seed * 5.9)));
@@ -3462,6 +3498,7 @@ export function agoraPlazaEarthMaterial(o = {}) {
     polygonOffsetUnits: -2,
   });
   mat.name = 'athens-agora-beaten-earth-plaza-r36';
+  declareFinish(mat,{kind:'street',variant:'gravel'});
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;

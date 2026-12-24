@@ -6,11 +6,15 @@
 // gilded phialai, bronze lychnoi, amphorae).
 // Specific tapestry motifs, Eleusinian die cladding and plinth proportions are
 // conjectural period-appropriate restorations.
+import { prizeJarTexture } from '../sculpt/prize-painting.js';
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitted, phiale, prizeJar, wrapPrizeJar } from '../sculpt/wares.js';
 import { loadMuseumScanGeometry } from '../world/athens_sculptures.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
 import { getTempleFlameMaterial, makeTempleFlameVanes } from './temple-fire.js';
+import {declareRole} from '../core/roles.js';
 
 function makeTapestryTex(baseHex, borderHex, goldHex) {
   if (typeof document === 'undefined') return null;
@@ -53,46 +57,8 @@ function makeTapestryTex(baseHex, borderHex, goldHex) {
   return t;
 }
 
-function makeAmphoraTex() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#c86a3a';
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = '#1b1410';
-  ctx.fillRect(0, 0, 128, 22);
-  ctx.fillRect(0, 96, 128, 32);
-  ctx.fillStyle = '#d9a44a';
-  ctx.fillRect(0, 24, 128, 5);
-  ctx.fillRect(0, 88, 128, 5);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 function makePhialeGeo(r = 0.13) {
-  const pts = [
-    new THREE.Vector2(0.004, 0.008),
-    new THREE.Vector2(r * 0.25, 0.022),
-    new THREE.Vector2(r * 0.42, 0.006),
-    new THREE.Vector2(r * 0.85, 0.028),
-    new THREE.Vector2(r, 0.052),
-  ];
-  const g = new THREE.LatheGeometry(pts, 18);
-  // Reverse winding so concave upper surface renders front-facing
-  const idx = g.index;
-  if (idx) {
-    for (let i = 0; i < idx.count; i += 3) {
-      const b = idx.getX(i + 1);
-      idx.setX(i + 1, idx.getX(i + 2));
-      idx.setX(i + 2, b);
-    }
-    idx.needsUpdate = true;
-  }
-  g.computeVertexNormals();
-  return g;
+  return fitted(phiale(r));
 }
 
 function makeLampGeo() {
@@ -111,17 +77,7 @@ function makeLampGeo() {
 }
 
 function makeAmphoraGeo() {
-  const pts = [
-    new THREE.Vector2(0.004, 0.0),
-    new THREE.Vector2(0.08, 0.0),
-    new THREE.Vector2(0.05, 0.08),
-    new THREE.Vector2(0.14, 0.24),
-    new THREE.Vector2(0.17, 0.40),
-    new THREE.Vector2(0.12, 0.54),
-    new THREE.Vector2(0.055, 0.60),
-    new THREE.Vector2(0.078, 0.68),
-  ];
-  return new THREE.LatheGeometry(pts, 14);
+  return wrapPrizeJar(fitted(prizeJar(0.68)), 0.68);
 }
 
 function makeFlameGeo() {
@@ -138,8 +94,7 @@ export function buildNikeInterior(grp, s) {
   if (!grp || !s) return null;
   const ig = new THREE.Group();
   ig.name = 'TempleOfAthenaNike:interior';
-  // Furniture and wall bands are not floors to walk on.
-  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
+  declareRole(ig, { fires: 'apart' });
   grp.add(ig);
 
   const cw = s.W - 0.30;               // 5.14 m
@@ -153,10 +108,10 @@ export function buildNikeInterior(grp, s) {
 
   const madderMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-madder', color: 0x6f2d26, roughness: 0.80, metalness: 0.02 });
   const blueMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-blue', color: 0x223b56, roughness: 0.82, metalness: 0.02 });
-  const goldMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 });
-  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const marbleMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
-  const eleusMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-eleusinian', color: 0x2c2f34, roughness: 0.58, metalness: 0.06 });
+  const goldMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Nike:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 }),{kind:'gold'});
+  const bronzeMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Nike:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 }),{kind:'bronze'});
+  const marbleMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Nike:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 }),{kind:'marble'});
+  const eleusMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Nike:interior-eleusinian', color: 0x2c2f34, roughness: 0.58, metalness: 0.06 }),{kind:'marble'});
   const flameMat = getTempleFlameMaterial();
   const pomeMat = new THREE.MeshStandardMaterial({ name: 'Nike:pomegranate', color: 0x9c2c24, roughness: 0.38, metalness: 0.25 });
   const tapCrimsonMat = new THREE.MeshStandardMaterial({
@@ -171,7 +126,7 @@ export function buildNikeInterior(grp, s) {
   });
   const amphoraMat = new THREE.MeshStandardMaterial({
     name: 'Nike:amphora',
-    map: makeAmphoraTex(),
+    map: prizeJarTexture(),
     roughness: 0.46, metalness: 0.05,
   });
 

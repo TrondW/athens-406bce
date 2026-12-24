@@ -1,4 +1,4 @@
-import './old-plan.mjs';
+import {wallMoved} from './old-plan.mjs';
 import {before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Group,InstancedMesh,Matrix4,MeshBasicMaterial,PerspectiveCamera,Quaternion,Vector3} from 'three';
@@ -110,7 +110,7 @@ function walk(line,hz){
   }
   return r;
 }
-test('from each closed side entrance the walker can turn onto its own route and return',t=>{
+test('from each closed side entrance the walker can turn onto its own route and return',wallMoved,t=>{
   const issues=[],stats={legs:0,ticks:0,air:0,hits:0,misses:0,spawns:0,fromWall:0,far:0};
   for(const [i,d] of accessDoors.entries()){
     const trace=routedLandings.indexOf(baseLandings+i);

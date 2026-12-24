@@ -1,6 +1,7 @@
 // The masonry channel supports a strip of damp grass just outside its
 // coping. Along the open Ilissos, wider stands follow the low terraces
 // beside the shingle. Reserve the high bank for the riverside walk.
+import {declareFinish} from '../materials/finish.js';
 import {InstancedMesh,MeshStandardMaterial,
   DoubleSide,Color,Object3D} from 'three/webgpu';
 import {ANCIENT_STREAMS,ANCIENT_ROADS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
@@ -11,6 +12,7 @@ import {RNG} from '../core/rng.js';
 import {ilissosBoulders} from './ilissos-boulders.js';
 import {hardRush,loosestrife,spikeMap} from './bank-herbs.js';
 import {filterStaticInstances} from './tree-batches.js';
+import {reedStand} from '../plants/reed.js';
 
 const tau=Math.PI*2;
 
@@ -98,12 +100,13 @@ export function riparianSites(bases,{width,data},soil){
 export function addRiparianGrowth(root,bases,chart,soil){
   const groups=new Map(),pose=new Object3D(),tint=new Color();
   const shapes=[hardRush(),loosestrife()];
-  const mat=new MeshStandardMaterial({name:'riparian-growth',vertexColors:true,side:DoubleSide,roughness:.9});
+  const mat=declareFinish(new MeshStandardMaterial({name:'riparian-growth',vertexColors:true,side:DoubleSide,roughness:.9}),{kind:'leaf'});
   mat.userData.groundFlora=true;
   const flower=mat.clone();
   flower.map=spikeMap();
   flower.alphaTest=.32;
-  for(const p of riparianSites(bases,chart,soil)){
+  const sites=riparianSites(bases,chart,soil);
+  for(const p of sites){
     const key=p.name+'-'+(p.bloom?'loosestrife':'rushes')+':'+Math.floor(p.x/184);
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(p);
@@ -124,6 +127,32 @@ export function addRiparianGrowth(root,bases,chart,soil){
       batch.setColorAt(i,tint.setRGB(1.26-.46*wet,.93+.18*wet,.74+.49*wet).multiplyScalar(light));
     }
     filterStaticInstances(batch,.08,false,range);
+    root.add(batch);
+  }
+  // Canes over head height in broken beds at the wettest turns of the Ilissos.
+  // Each root clump fits inside the clearance its rush was given. They keep clear of each other, so the water shows between them.
+  const beds=new Map(),stood=[];
+  for(const p of sites){
+    const bed=Math.sin(p.x*.047+1.3)+Math.sin(p.z*.061-.7);
+    if(p.name!=='ilissos'||p.bloom||p.wet<.5||p.size<.7||bed<.35)continue;
+    if(stood.some(q=>(q.x-p.x)**2+(q.z-p.z)**2<2.1))continue;
+    stood.push(p);
+    const key=stood.length%2+':'+Math.floor(p.x/420);
+    if(!beds.has(key))beds.set(key,[]);
+    beds.get(key).push(p);
+  }
+  const canes=[reedStand(1),reedStand(2)];
+  for(const [key,items] of beds){
+    const batch=new InstancedMesh(canes[+key[0]],mat,items.length);
+    batch.name='ilissos-reeds-'+key;
+    batch.castShadow=batch.userData.castShadow=false;batch.receiveShadow=true;
+    batch.userData.streetDetailMaxDist=210;
+    for(const [i,{x,y,z,size,yaw,wet,tint:light}] of items.entries()){
+      const s=.72+.28*size;
+      pose.rotation.y=yaw;pose.position.set(x,y-.05,z);pose.scale.set(s,s*(.8+.25*wet),s);pose.updateMatrix();
+      batch.setMatrixAt(i,pose.matrix);batch.setColorAt(i,tint.setScalar(light));
+    }
+    filterStaticInstances(batch,.6,false,200);
     root.add(batch);
   }
 }

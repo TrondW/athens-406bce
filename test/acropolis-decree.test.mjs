@@ -8,8 +8,8 @@ const g=stele.geometry;
 const {position:p,color:c}=g.attributes;
 
 test('decree retains its court site, footprint and one material',()=>{
-  assert.deepEqual(stele.position.toArray(),[-69,149.88,-12.6]);
-  assert.equal(stele.rotation.y,-.3);
+  assert.deepEqual(stele.position.toArray(),[-65.5,149.88,-15]);
+  assert.equal(stele.rotation.y,Math.PI+.36);
   assert.ok(!Array.isArray(stele.material)&&stele.castShadow&&stele.receiveShadow);
   const {min,max}=g.boundingBox;
   assert.ok(min.x>=-.711 && max.x<=.711 && min.z>=-.481 && max.z<=.481);

@@ -29,7 +29,7 @@ test('hewn houses carry the same stone courses through the distance change witho
   assert.equal(finish(distance),close);
   assert.equal(finish(cut,'neighborhoods:contour-walls:0'),close);
   assert.equal(finish(cut,'neighborhoods:cellar-stone:0'),close);
-  assert.equal(finish(cut,'monuments-zone:acropolis'),standard);
+  assert.equal(finish(plain,'monuments-zone:acropolis'),standard);
   assert.notEqual(close.customProgramCacheKey(),standard.customProgramCacheKey());
   const a=compile(close),b=compile(standard);
   assert.deepEqual(Object.keys(a.uniforms),Object.keys(b.uniforms));

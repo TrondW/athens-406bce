@@ -1,5 +1,9 @@
 {
   "location": "erechtheion",
+  "observations": [
+    "Marjoram v015 keeps the supporting courses below the maidens continuous in shadow. In v016 the dark doorway is visible beyond the fluted porch columns. This view rose from 8.4 fps in Laurel to 45.6 fps, with a 34.8 ms peak in Marjoram. The six views still need comparison in motion.",
+    "In Ochre v015 the dotted highlights along the two lower courses beneath the maidens have disappeared. The bed joints still read in shadow. This view ran at 52.1 fps with a 50.1 ms peak. The gateway view reached 116.7 ms."
+  ],
   "history": {
     "yearBCE": 406,
     "findings": [
@@ -21,6 +25,97 @@
         "evidence": "The restoration service dates the temple to 421–406 BCE.",
         "model": "The city shows the building completed. Its precise state in the summer of 406 is uncertain.",
         "sources": [
+          "https://www.ysma.gr/en/monuments/erechtheion/"
+        ]
+      },
+      {
+        "view": "porch",
+        "subject": "Stance of the six korai",
+        "status": "corrected",
+        "evidence": "The museum records a bent left knee for Kore B and a bent right knee for Kore E. The two groups of three stand in mirrored poses. The figures carry basket-shaped capitals.",
+        "model": "The six maidens are three carved figures, of which the east trio is the mirror image, restored after the scanned cast of Kore C. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-b",
+          "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-e",
+          "https://perseus-aa.github.io/items/aa_2157.html",
+          "https://etheses.whiterose.ac.uk/id/eprint/21534/1/CR%20O%27NEILL%20THESIS%201.pdf#page=47"
+        ]
+      },
+      {
+        "view": "v015",
+        "subject": "Unfinished rosettes above the Korai",
+        "status": "corrected",
+        "evidence": "The building report for 409/8 BCE lists unfinished rosettes on the architrave above the maidens. Lesk and Clements describe these carvings as never completed.",
+        "model": "The projecting discs now have plain marble faces. Their number, spacing and dimensions, the relief on the basket capitals and the profile of the bead moulding on the podium remain estimates.",
+        "sources": [
+          "https://www.atticinscriptions.com/inscription/Caskey/fr-2",
+          "https://www.anasynthesis.co.uk/images/Alex_pdfs/1_arethusa_401_lesk.pdf#page=6",
+          "https://jscholarship.library.jhu.edu/bitstream/1774.2/39598/1/CLEMENTS-DISSERTATION-2015.pdf#page=187"
+        ]
+      },
+      {
+        "view": "v016",
+        "subject": "North porch and split levels",
+        "status": "corrected",
+        "evidence": "Lesk describes the lowest north step 3.24 m below the lowest east step. Four Ionic columns on the north face and a return on each side support a coffered ceiling.",
+        "model": "The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The full crypt remains unmodelled.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://perseus-aa.github.io/items/aa_44.html",
+          "https://www.ysma.gr/en/monuments/erechtheion/"
+        ]
+      },
+      {
+        "view": "gateway",
+        "subject": "Passage to the Pandroseion",
+        "status": "interpretation",
+        "evidence": "A small doorway in the north porch led to the sanctuary of Pandrosos. The marble jambs of the larger doorway bear rosettes.",
+        "model": "A clear 1.318 m opening links the lower court to the north porch. The west gateway, approach, door leaves, bracket details and bronze fittings are conjectural.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://upload.wikimedia.org/wikipedia/commons/4/41/Brochure_Series_of_Architectural_Illustration_%28IA_brochureseriesof02bostuoft%29.pdf#page=47"
+        ]
+      },
+      {
+        "view": "olive",
+        "subject": "Olive of Athena",
+        "status": "interpretation",
+        "evidence": "Pausanias 1.27.2 connects the olive with the contest for Attica and describes the adjacent sanctuary of Pandrosos. His account is much later than the period shown.",
+        "model": "The tree grows in the lower west court. The planting bed, offerings, branch pattern and size are scenic choices.",
+        "sources": [
+          "https://www-current.chs.harvard.edu/primary-source/a-pausanias-reader-in-progress-description-of-greece-scrolls-1-10/"
+        ]
+      },
+      {
+        "view": "porch",
+        "subject": "Dedications on the summit approach",
+        "status": "corrected",
+        "evidence": "The Lateran portrait type of Sophocles is generally dated to about 330 BCE. An earlier bronze tripod from the Acropolis attests to vessel dedications in the sanctuary.",
+        "model": "Six bronze offering bowls replace copies of the much later theatre portrait in the 406 BCE scene. The bowl profiles, pedestals and their positions are conjectural.",
+        "sources": [
+          "https://archeologie.kreas.ff.cuni.cz/en/collection/lateran-type-sophocles/",
+          "https://www.theacropolismuseum.gr/en/hermes-athena-herakles-and-flute-player-tripod"
+        ]
+      },
+      {
+        "view": "v016",
+        "subject": "North, east and west pediments",
+        "status": "corrected",
+        "evidence": "Jacquelyn H. Clements reports no surviving indications of carved decoration in the three pediments. She treats painted fields as a possibility and notes the limited evidence for floral roof ornaments.",
+        "model": "All three gables now omit the projecting marble discs. The blue fields, painted trim and floral akroteria remain interpretive.",
+        "sources": [
+          "https://jscholarship.library.jhu.edu/bitstream/1774.2/39598/1/CLEMENTS-DISSERTATION-2015.pdf#page=180"
+        ]
+      },
+      {
+        "view": "v016",
+        "subject": "Aperture in the north porch",
+        "status": "interpretation",
+        "evidence": "Lesk places a pavement opening at the southeast corner below an omitted coffer. Earlier survey accounts describe a lining between the ceiling and the roof. The association with the marks of Poseidon’s trident is an interpretation.",
+        "model": "The open roof and missing coffer align with a shallow floor recess. The dimensions, stone curb, bronze grate and colour are conjectural. Use northPorch=closed to compare a continuous floor and ceiling. No passage below the stonework is modelled.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://upload.wikimedia.org/wikipedia/commons/3/39/The_Acropolis_of_Athens_%28IA_gri_33125014983122%29.pdf#page=252",
           "https://www.ysma.gr/en/monuments/erechtheion/"
         ]
       }

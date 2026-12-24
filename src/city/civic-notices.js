@@ -107,8 +107,10 @@ function surface(){
   return map;
 }
 
+let notices;
 export function publicNotices(){
+  if(notices)return notices;
   const mat=new MeshStandardNodeMaterial({map:surface(),roughness:.87});
   mat.name='athens-eponymous-leukomata-tsl';
-  return mat;
+  return notices=mat;
 }

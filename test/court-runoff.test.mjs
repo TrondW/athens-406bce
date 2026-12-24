@@ -10,8 +10,10 @@ import {hewnHouseGeometry,distantHouseGeometry} from '../src/city/hewn-house.js'
 import {clayCourses} from '../src/city/house-tiles.js';
 import {lowerCourtFinish} from '../src/city/court-runoff.js';
 import {addHouseholdWater} from '../src/city/household-water.js';
-import {openSky} from '../docs/coordination/evidence/court-sky.mjs';
+import {evidence,needs,optional} from './support/evidence.mjs';
 
+const sky=evidence('court-sky.mjs');
+const {openSky}=await optional(sky);
 const fetch=globalThis.fetch;
 try{
   globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
@@ -57,7 +59,7 @@ test('only the selected empty court gets a finish, outside the vessel count',()=
   assert.equal(lowerCourtFinish([twin],atticaGround),undefined);
 });
 
-test('near clay and the structural eave have distinct drip edges and open-sky areas',t=>{
+test('near clay and the structural eave have distinct drip edges and open-sky areas',needs(sky),t=>{
   const edges=[];
   for(const [level,shell] of shells.entries()){
     const hit=z=>top([floor,...shell],3.35,z,11);

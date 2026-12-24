@@ -16,97 +16,41 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { columnInfo } from './orders.js';
+import { reliefFigure } from './frieze-relief.js';
 
+// Pentelic marble, carved in the block, with thin remains of paint over it.
 const POLYS = {
-  0: [0.88, 0.71, 0.52], // hoplite / hero: warm ochre flesh
-  1: [0.76, 0.36, 0.28], // warrior: cinnabar-madder chlamys
-  2: [0.34, 0.48, 0.66], // seated Olympian: Egyptian-blue himation
-  3: [0.90, 0.75, 0.54], // standing goddess / maiden: golden ochre
-  4: [0.78, 0.40, 0.30], // elder / Zeus: madder mantle
-  5: [0.85, 0.70, 0.52], // fallen warrior
-  6: [0.68, 0.49, 0.34], // cavalry horse: warm bay-ochre coat
+  0: [0.90, 0.85, 0.76], // hero, bare marble
+  1: [0.84, 0.70, 0.61], // warrior, madder chlamys worn thin
+  2: [0.74, 0.79, 0.83], // seated god, blue himation
+  3: [0.90, 0.83, 0.67], // standing goddess, ochre
+  4: [0.84, 0.72, 0.64], // elder, madder mantle
+  5: [0.89, 0.83, 0.73], // fallen warrior
+  6: [0.83, 0.74, 0.62], // horse, bay
 };
-
-function makeFigure(figures, id, height, width, depth, yaw, mirror, tintScale = 1.0) {
-  const src = figures[id];
-  if (!src) return null;
-  const g = src.clone();
-  g.rotateY(yaw);
-  g.computeBoundingBox();
-  const sz = g.boundingBox.getSize(new THREE.Vector3());
-  if (sz.y < 1e-4 || sz.z < 1e-4) return null;
-  g.center();
-  g.scale((mirror * width) / Math.max(1e-4, sz.x), height / sz.y, depth / sz.z);
-  if (mirror < 0) {
-    const idx = g.index.array;
-    for (let i = 0; i < idx.length; i += 3) {
-      const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t;
-    }
-  }
-  g.deleteAttribute('uv');
-  g.computeVertexNormals();
-  const { position, normal } = g.attributes;
-  const base = POLYS[id] || [0.88, 0.74, 0.56];
-  const col = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) {
-    const z = position.getZ(i);
-    const back = THREE.MathUtils.smoothstep(-normal.getZ(i), 0.5, 0.96);
-    const surf = 0.5 * (z + Math.sqrt(z * z + 0.0008)) + 0.004;
-    position.setZ(i, surf - (surf + 0.003) * back);
-    const proud = THREE.MathUtils.clamp(position.getZ(i) / Math.max(0.015, depth), 0, 1);
-    const ao = (0.64 + 0.36 * proud) * tintScale;
-    const ivory = proud * 0.14;
-    col[i * 3]     = Math.min(1, base[0] * ao + ivory);
-    col[i * 3 + 1] = Math.min(1, base[1] * ao + ivory * 0.94);
-    col[i * 3 + 2] = Math.min(1, base[2] * ao + ivory * 0.80);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
-}
 
 function buildRun(figures, wall, len, h) {
   const parts = [];
-  const depth = 0.042;
+  // The relief depth is an estimate, about a fifth of the band's height.
+  const depth = h * .19;
   const usable = len - 0.16;
   let x = -usable / 2, idx = 0;
-  while (x < usable / 2 - 0.12) {
-    let id, w, fh, yaw = 0, mirror = idx % 2 === 0 ? 1 : -1, step = 0.24;
-    if (wall === 'east') {
-      // Assembly of the Olympian Gods
-      const cycle = [2, 3, 2, 4, 2, 3, 2];
-      id = cycle[idx % cycle.length];
-      fh = 0.90 * h;
-      w = id === 2 ? 0.21 : 0.16;
-      yaw = mirror * 0.38;
-      step = id === 2 ? 0.25 : 0.20;
-    } else if (wall === 'north') {
-      // Battle vs northern Greeks / Boiotians (includes cavalry)
-      const cycle = [0, 6, 1, 5, 0, 6, 1];
-      id = cycle[idx % cycle.length];
-      fh = id === 5 ? 0.56 * h : 0.90 * h;
-      w = id === 6 ? 0.34 : id === 5 ? 0.24 : 0.17;
-      yaw = mirror * 0.18;
-      step = id === 6 ? 0.32 : 0.21;
-    } else if (wall === 'south') {
-      // Battle of Marathon (Greeks vs Persians)
-      const cycle = [0, 1, 5, 0, 1, 0, 5];
-      id = cycle[idx % cycle.length];
-      fh = id === 5 ? 0.56 * h : 0.90 * h;
-      w = id === 5 ? 0.24 : 0.17;
-      yaw = mirror * 0.22;
-      step = 0.21;
-    } else {
-      // West: inter-Greek hoplite battle
-      const cycle = [1, 0, 1, 5, 0, 1];
-      id = cycle[idx % cycle.length];
-      fh = id === 5 ? 0.56 * h : 0.90 * h;
-      w = id === 5 ? 0.24 : 0.17;
-      yaw = mirror * 0.24;
-      step = 0.21;
-    }
-    const g = makeFigure(figures, id, fh, w, depth, yaw, mirror);
-    if (g) {
-      g.translate(x + step * 0.45, -h * 0.48 + fh * 0.5, 0.010);
+  while (x < usable / 2 - 0.05) {
+    // [cycle, turn of the bodies]. Poses and order are ours.
+    const [cycle, turn] = {
+      east: [[2, 3, 2, 4, 2, 3, 3], .38],      // assembly of the gods
+      north: [[0, 6, 1, 5, 0, 1, 6, 1], .30],  // northern Greeks, with cavalry
+      south: [[0, 1, 5, 0, 1, 0, 1, 5], .34],  // Persians
+      west: [[1, 0, 1, 5, 0, 1, 0], .36],      // hoplites
+    }[wall];
+    const id = cycle[idx % cycle.length], mirror = (idx * 7 + (idx >> 1)) % 3 ? 1 : -1;
+    const fh = (id === 5 ? .60 : id === 2 ? .84 : .93 - .04 * (idx % 3)) * h;
+    const step = h * (id === 6 ? .86 : id === 5 ? .52 : id === 2 ? .66 : .54);
+    const src = figures[id];
+    if (src) {
+      const g = reliefFigure(src, { height: fh, relief: depth * (id === 5 ? .8 : 1), wide: id === 6 ? 1 : 1.1,
+        yaw: turn * Math.sin(idx * 2.4 + 1), mirror, tint: POLYS[id], bury: id === 5 ? .08 : .30 });
+      g.translate(x + step * .5, -h * .47, .011);
       parts.push(g);
     }
     x += step;
@@ -114,7 +58,6 @@ function buildRun(figures, wall, len, h) {
   }
   if (!parts.length) return null;
   const merged = mergeGeometries(parts);
-  if (merged) merged.computeVertexNormals();
   return merged;
 }
 

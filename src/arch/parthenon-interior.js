@@ -11,160 +11,20 @@
 // Conjectural staging: exact placements, hues, textile weave patterns, and
 // warm firelight intensity are interpretive reconstructions respecting the
 // unobstructed central sightline to Athena Parthenos and the Pandora plinth.
+import { prizeJarTexture } from '../sculpt/prize-painting.js';
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitted, oinochoe, phiale, prizeJar, wrapPrizeJar } from '../sculpt/wares.js';
+import { wallCloth, woolMaterial } from '../materials/wool.js';
 import { sanctuary as room, plinthFront } from './naos.js';
+import { inscribedSlabs } from './poikile-decor.js';
 import { plan, partitionZ } from './parthenon.js';
+import { greatRobe } from '../data/great-robe.js';
+import { SHEET } from '../data/gate-hangings.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
 import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
-
-function makeTapestryTexture(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
-  const W = 256, H = 512;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-
-  // Rich woven wool ground with subtle vertical warp ribbing
-  ctx.fillStyle = primary;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(0,0,0,0.08)';
-  for (let x = 0; x < W; x += 4) ctx.fillRect(x, 0, 1, H);
-  ctx.fillStyle = 'rgba(255,235,200,0.05)';
-  for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
-
-  // Outer indigo/purple framing borders
-  ctx.fillStyle = secondary;
-  ctx.fillRect(0, 0, 22, H);
-  ctx.fillRect(W - 22, 0, 22, H);
-  ctx.fillRect(0, 0, W, 34);
-  ctx.fillRect(0, H - 56, W, 56);
-
-  // Gold woven trim lines
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(24, 36, W - 48, H - 94);
-  ctx.lineWidth = 2;
-  ctx.strokeRect(34, 46, W - 68, H - 114);
-
-  // Classical Greek key / meander bands (top & bottom)
-  const drawMeanderBand = (y0, bandH) => {
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 3;
-    const step = 28;
-    for (let x = 28; x < W - 40; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, y0 + bandH - 4);
-      ctx.lineTo(x, y0 + 4);
-      ctx.lineTo(x + step - 6, y0 + 4);
-      ctx.lineTo(x + step - 6, y0 + bandH - 10);
-      ctx.lineTo(x + 8, y0 + bandH - 10);
-      ctx.lineTo(x + 8, y0 + 11);
-      ctx.lineTo(x + step - 13, y0 + 11);
-      ctx.stroke();
-    }
-  };
-  drawMeanderBand(52, 26);
-  drawMeanderBand(H - 112, 26);
-
-  // Central gold sun/palmette medallion + rhythmic geometric diamond motifs
-  ctx.save();
-  ctx.translate(W / 2, H * 0.44);
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(0, 0, 56, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 44, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = gold;
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    ctx.save();
-    ctx.rotate(a);
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(7, -34);
-    ctx.lineTo(0, -42);
-    ctx.lineTo(-7, -34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-  ctx.beginPath();
-  ctx.arc(0, 0, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  // Subtle woven diamond lattice above & below medallion
-  ctx.strokeStyle = 'rgba(212,168,79,0.55)';
-  ctx.lineWidth = 2;
-  for (const cy of [122, H - 156]) {
-    for (let x = 58; x <= W - 58; x += 35) {
-      ctx.beginPath();
-      ctx.moveTo(x, cy - 12);
-      ctx.lineTo(x + 12, cy);
-      ctx.lineTo(x, cy + 12);
-      ctx.lineTo(x - 12, cy);
-      ctx.closePath();
-      ctx.stroke();
-    }
-  }
-
-  // Bottom golden fringe tassels
-  ctx.fillStyle = gold;
-  for (let x = 8; x < W - 4; x += 10) {
-    ctx.fillRect(x, H - 52, 4, 48);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function makeAmphoraTexture() {
-  const W = 128, H = 256;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-  // Warm Attic orange-red clay ground
-  ctx.fillStyle = '#c46c3a';
-  ctx.fillRect(0, 0, W, H);
-  // Glossy black slip neck, foot & shoulder bands
-  ctx.fillStyle = '#1f1916';
-  ctx.fillRect(0, 0, W, 42);
-  ctx.fillRect(0, H - 48, W, 48);
-  ctx.fillRect(0, 60, W, 12);
-  ctx.fillRect(0, 178, W, 10);
-  // Stylized black-figure athletic frieze band
-  ctx.fillStyle = '#1c1613';
-  for (let x = 10; x < W - 10; x += 28) {
-    ctx.beginPath();
-    ctx.arc(x + 10, 108, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(x + 5, 114, 10, 28);
-    ctx.fillRect(x + 3, 142, 5, 24);
-    ctx.fillRect(x + 12, 142, 5, 24);
-    ctx.fillRect(x - 2, 118, 8, 5);
-    ctx.fillRect(x + 14, 118, 8, 5);
-  }
-  // Ochre ray band near foot
-  ctx.fillStyle = '#d8a66a';
-  for (let x = 0; x < W; x += 16) {
-    ctx.beginPath();
-    ctx.moveTo(x, H - 48);
-    ctx.lineTo(x + 8, H - 72);
-    ctx.lineTo(x + 16, H - 48);
-    ctx.closePath();
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
+import {declareRole} from '../core/roles.js';
 
 function makeShieldGeo(r = 0.56) {
   const pts = [
@@ -187,19 +47,7 @@ function makeShieldGeo(r = 0.56) {
 }
 
 function makeAmphoraGeo(scale = 1.0) {
-  const pts = [
-    new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.11, 0.00),
-    new THREE.Vector2(0.08, 0.08),
-    new THREE.Vector2(0.22, 0.30),
-    new THREE.Vector2(0.27, 0.52),
-    new THREE.Vector2(0.21, 0.72),
-    new THREE.Vector2(0.08, 0.84),
-    new THREE.Vector2(0.09, 0.98),
-    new THREE.Vector2(0.15, 1.04),
-    new THREE.Vector2(0.11, 1.06),
-  ].map(v => v.multiplyScalar(scale));
-  return new THREE.LatheGeometry(pts, 14);
+  return wrapPrizeJar(fitted(prizeJar(1.06 * scale)), 1.06 * scale);
 }
 
 function makeLampstandGeo() {
@@ -249,18 +97,7 @@ function makeFlameGeo() {
 }
 
 function makePhialeGeo(r = 0.20) {
-  const pts = [
-    new THREE.Vector2(0.00, 0.03),
-    new THREE.Vector2(r * 0.28, 0.01),
-    new THREE.Vector2(r * 0.65, 0.01),
-    new THREE.Vector2(r * 0.95, 0.05),
-    new THREE.Vector2(r, 0.065),
-  ];
-  const g = new THREE.LatheGeometry(pts, 14);
-  const idx = g.index.array;
-  for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
-  g.computeVertexNormals();
-  return g;
+  return fitted(phiale(r));
 }
 
 /**
@@ -271,6 +108,7 @@ export function buildParthenonInterior(grp) {
   if (!grp) return null;
   const ig = new THREE.Group();
   ig.name = 'Parthenon:interior-furnishings';
+  declareRole(ig, { fires: 'apart' });
   ig.userData.basis = 'conjectural-ig-i3-343';
 
   const hw = plan.cw * 0.5 - plan.t - 0.01; // inner side wall face X (~9.92 m)
@@ -294,24 +132,24 @@ export function buildParthenonInterior(grp) {
     roughness: 0.82,
     metalness: 0.02,
   });
-  const goldMat = new THREE.MeshStandardMaterial({
+  const goldMat = declareFinish(new THREE.MeshStandardMaterial({
     name: 'Parthenon:interior-gilt',
     color: 0xd9b04c,
     roughness: 0.30,
     metalness: 0.86,
-  });
-  const bronzeMat = new THREE.MeshStandardMaterial({
+  }),{kind:'gold'});
+  const bronzeMat = declareFinish(new THREE.MeshStandardMaterial({
     name: 'Parthenon:interior-bronze',
     color: 0x5c4328,
     roughness: 0.42,
     metalness: 0.78,
-  });
-  const marbleMat = new THREE.MeshStandardMaterial({
+  }),{kind:'bronze'});
+  const marbleMat = declareFinish(new THREE.MeshStandardMaterial({
     name: 'Parthenon:interior-marble-table',
     color: 0xe6dac5,
     roughness: 0.62,
     metalness: 0.02,
-  });
+  }),{kind:'marble'});
   const cedarMat = new THREE.MeshStandardMaterial({
     name: 'Parthenon:interior-cedar',
     color: 0x6b4528,
@@ -321,24 +159,9 @@ export function buildParthenonInterior(grp) {
   const flameMat = getTempleFlameMaterial();
   const smokeMat = getTempleSmokeMaterial();
 
-  // Two woven tapestry palettes (crimson + deep indigo-purple)
-  const tapCrimsonMat = new THREE.MeshStandardMaterial({
-    name: 'Parthenon:tapestry-crimson',
-    map: makeTapestryTexture('#6d221f', '#21354f', '#dfb354'),
-    roughness: 0.90,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
-  const tapIndigoMat = new THREE.MeshStandardMaterial({
-    name: 'Parthenon:tapestry-indigo',
-    map: makeTapestryTexture('#2b2c52', '#6d2420', '#dfb354'),
-    roughness: 0.90,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
   const amphoraMat = new THREE.MeshStandardMaterial({
     name: 'Parthenon:panathenaic-amphora',
-    map: makeAmphoraTexture(),
+    map: prizeJarTexture(),
     roughness: 0.46,
     metalness: 0.05,
   });
@@ -358,7 +181,7 @@ export function buildParthenonInterior(grp) {
 
   // --- 1. Painted Madder Dado + Gilded Fillet + Egyptian-Blue Upper Band + Rosettes ---
   const dadoGeos = [], bandGeos = [], giltGeos = [], bronzeGeos = [], marbleGeos = [], cedarGeos = [], flameGeos = [], smokeGeos = [];
-  const tapCrimsonGeos = [], tapIndigoGeos = [], amphoraGeos = [];
+  const owlCloths = { 1: [], [-1]: [] }, amphoraGeos = [];
 
   const eastLen = zEast - zPartE;
   const eastMidZ = (zEast + zPartE) * 0.5;
@@ -391,40 +214,30 @@ export function buildParthenonInterior(grp) {
       giltGeos.push(rosBase.clone().translate(xFace - s * 0.03, 5.20, z));
     }
 
-    // --- 2. Monumental Woven Parapetasmata (Tapestry Hangings) on Gilded Rods ---
-    const tapW = 2.05, tapH = 3.85;
-    const addTapestry = (z, yTop, target) => {
-      const plane = new THREE.PlaneGeometry(tapW, tapH, 4, 6);
-      // Gentle draped vertical fabric ripple
-      const pp = plane.attributes.position;
-      for (let i = 0; i < pp.count; i++) {
-        const px = pp.getX(i), py = pp.getY(i);
-        pp.setZ(i, 0.035 * Math.sin(px * 4.2) * (0.35 + 0.65 * (0.5 - py / tapH)));
+    // --- 2. Woven hangings (parapetasmata) on gilded rods ---
+    // Athena's owl, cut from the cloths of the gates (gate-hangings.js) without
+    // their field of stars. IG I3 343 lists patterned hangings here; that these
+    // showed the owl is our conjecture. The great robe hangs alone on its wall.
+    const tapW = 2.05, rows = SHEET.tall, tall = rows.reduce((n, [u, v]) => n + v - u, 0), tapH = tapW * tall / SHEET.w;
+    const addTapestry = (z, yTop, k) => {
+      // 29 rows: the 24th falls on the seam. Each triangle takes its picture from one side of it.
+      const cloth = wallCloth({ w: tapW, h: tapH, ties: 7, deep: .045, nu: 48, nv: 29, sway: .10 }).toNonIndexed(), { uv } = cloth.attributes;
+      for (let i = 0; i < uv.count; i += 3) {
+        const [top, foot] = rows, seam = top[1] - top[0], at = [0, 1, 2].map(j => (1 - uv.getY(i + j)) * tall), low = (at[0] + at[1] + at[2]) / 3 > seam;
+        at.forEach((mm, j) => uv.setXY(i + j, (k + uv.getX(i + j)) / 2, 1 - (low ? foot[0] + Math.max(0, mm - seam) : Math.min(top[1], top[0] + mm)) / SHEET.h));
       }
-      plane.computeVertexNormals();
-      plane.rotateY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
-      plane.translate(xFace - s * 0.14, yTop - tapH * 0.5, z);
-      target.push(plane);
-      // Gilded bronze suspension rod + acorn finials
-      const rod = new THREE.CylinderGeometry(0.032, 0.032, tapW + 0.34, 8)
-        .rotateX(Math.PI * 0.5)
-        .translate(xFace - s * 0.14, yTop + 0.04, z);
-      giltGeos.push(rod);
-      for (const end of [-1, 1]) {
-        giltGeos.push(new THREE.SphereGeometry(0.06, 8, 6).translate(xFace - s * 0.14, yTop + 0.04, z + end * (tapW * 0.5 + 0.18)));
-      }
+      owlCloths[s].push(cloth.translate(s * z, yTop, 0));
+      const x = xFace - s * 0.19;
+      giltGeos.push(new THREE.CylinderGeometry(0.032, 0.032, tapW + 0.34, 8).rotateX(Math.PI * 0.5).translate(x, yTop + 0.03, z));
+      for (const end of [-1, 1]) giltGeos.push(new THREE.SphereGeometry(0.06, 8, 6).translate(x, yTop + 0.03, z + end * (tapW * 0.5 + 0.18)));
     };
-
-    const eastTapZs = [-2.6, 2.2, 7.0, 11.8, 16.6, 21.0];
-    eastTapZs.forEach((z, idx) => addTapestry(z, 6.08, idx % 2 === 0 ? tapCrimsonGeos : tapIndigoGeos));
-
-    const westTapZs = [-21.0, -16.2, -11.4];
-    westTapZs.forEach((z, idx) => addTapestry(z, 4.78, idx % 2 === 0 ? tapIndigoGeos : tapCrimsonGeos));
+    [-2.6, 7.0, 16.6].forEach((z, i) => { if (s !== greatRobe.side || z !== greatRobe.z) addTapestry(z, 6.08, (i + (s > 0 ? 1 : 0)) % 2); });
+    [-21.0, -16.2, -11.4].forEach((z, i) => addTapestry(z, 4.78, (i + (s > 0 ? 0 : 1)) % 2));
 
     // --- 3. Embossed Gilded Bronze Votive Shields (Aspides) ---
     const shGeo = makeShieldGeo(0.56);
     const shRim = new THREE.TorusGeometry(0.56, 0.04, 6, 20);
-    const shieldZsEast = [-0.2, 4.6, 9.4, 14.2, 19.0];
+    const shieldZsEast = s === greatRobe.side ? [-0.2, 4.6, 9.4, 13.67, 19.33] : [-0.2, 4.6, 9.4, 14.2, 19.0];
     for (const z of shieldZsEast) {
       const sh = shGeo.clone().rotateY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
       sh.translate(xFace - s * 0.08, 4.35, z);
@@ -451,17 +264,31 @@ export function buildParthenonInterior(grp) {
     dadoGeos.push(new THREE.BoxGeometry(hw - 3.0, 1.56, 0.04).translate(s * (hw + 3.0) * 0.5, pY + 0.78, zPartE + 0.02));
     giltGeos.push(new THREE.BoxGeometry(hw - 3.0, 0.09, 0.08).translate(s * (hw + 3.0) * 0.5, pY + 1.58, zPartE + 0.03));
   }
-  // Behind Athena: deep royal madder-red & gilt tapestry backdrop framing her gold & ivory silhouette
+  // The great robe that was the sail of the festival ship: gods against giants
+  // in saffron and sea purple. The subject and the colours are attested; that
+  // it hung here is our conjecture (data/athena-festival.js, great-robe.js).
   {
-    const backTap = new THREE.PlaneGeometry(5.6, 5.2, 6, 8);
-    const bp = backTap.attributes.position;
-    for (let i = 0; i < bp.count; i++) {
-      bp.setZ(i, 0.04 * Math.sin(bp.getX(i) * 3.0));
+    const { side, z, w, h, top, rail } = greatRobe, x = side * (hw - 0.14);
+    const robe = new THREE.Mesh(wallCloth({ w, h }), woolMaterial({ file: 'peplos-sail.webp', w, h }));
+    robe.name = 'Parthenon:sail-robe';
+    robe.position.set(x, top, z);
+    robe.rotation.y = -side * Math.PI * 0.5;
+    robe.receiveShadow = true;
+    robe.userData.noMerge = true;
+    ig.add(robe);
+    giltGeos.push(new THREE.CylinderGeometry(0.04, 0.04, w + 0.44, 10).rotateX(Math.PI * 0.5).translate(x - side * 0.05, top + 0.03, z));
+    for (const e of [-1, 1]) giltGeos.push(new THREE.SphereGeometry(0.075, 10, 8).translate(x - side * 0.05, top + 0.03, z + e * (w * 0.5 + 0.24)));
+    // Bronze posts with a cord of red wool between them.
+    const posts = 4, at = i => rail.from + (rail.to - rail.from) * i / (posts - 1), rx = side * rail.x;
+    for (let i = 0; i < posts; i++) {
+      const outline = [[0, 0], [.125, 0], [.13, .02], [.05, .045], [.022, .09], [.016, rail.h * .55], [.02, rail.h * .57], [.014, rail.h * .6], [.017, rail.h - .03], [.034, rail.h - .012], [.036, rail.h + .015], [.02, rail.h + .045], [0, rail.h + .055]];
+      bronzeGeos.push(new THREE.LatheGeometry(outline.map(q => new THREE.Vector2(...q)), 14).translate(rx, aY, at(i)));
+      if (i) {
+        const za = at(i - 1), zb = at(i), y = aY + rail.h - .035;
+        const line = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, k) => { const t = k / 8; return new THREE.Vector3(rx, y - .15 * 4 * t * (1 - t), za + (zb - za) * t); }));
+        dadoGeos.push(new THREE.TubeGeometry(line, 14, .013, 6));
+      }
     }
-    backTap.computeVertexNormals();
-    backTap.translate(0, 4.10, zPartE + 0.14);
-    tapCrimsonGeos.push(backTap);
-    giltGeos.push(new THREE.CylinderGeometry(0.04, 0.04, 6.2, 8).rotateZ(Math.PI * 0.5).translate(0, 6.76, zPartE + 0.14));
   }
 
   // --- 4. Two Rows of Tall Bronze Oil Lampstands (Lychnoi) along the East Nave ---
@@ -518,7 +345,7 @@ export function buildParthenonInterior(grp) {
   const ampGeo = makeAmphoraGeo(1.0);
   const eastAmpSpots = [
     [-4.6, 22.8], [-5.25, 22.4], [4.6, 22.8], [5.25, 22.4],
-    [-8.6, 18.2], [-8.6, 17.5], [8.6, 18.2], [8.6, 17.5],
+    [-9.2, 13.3], [-9.2, 14.0], [8.6, 18.2], [8.6, 17.5],
     [-8.6, 8.6],  [8.6, 8.6],
   ];
   for (const [ax, az] of eastAmpSpots) {
@@ -564,6 +391,10 @@ export function buildParthenonInterior(grp) {
     for (const ox of [-0.90, -0.45, 0.0, 0.45, 0.90]) {
       giltGeos.push(phialeGeo.clone().translate(tx + ox, pY + 0.94, tz));
     }
+    // Wine jugs of silver gilt between the bowls (oinochoai: IG I³ 343 and after).
+    for (const ox of [-0.675, -0.225, 0.225, 0.675]) {
+      giltGeos.push(fitted(oinochoe(0.25, { sides: 32 }).rotateY(Math.PI + ox)).translate(tx + ox, pY + 0.94, tz + 0.24));
+    }
   }
 
   // --- 6b. Gilded Laurel Festoon Garlands between Lower Colonnade Bays ---
@@ -587,20 +418,10 @@ export function buildParthenonInterior(grp) {
   }
 
   // --- 6c. Inscribed Marble Treasurer Inventory Stelai (IG I³ 343) & Diphroi Stools ---
-  const addStele = (x, z, fy, rotY) => {
-    const m = new THREE.Matrix4().makeRotationY(rotY).setPosition(x, fy, z);
-    // Stepped base + tapered slab + pediment cap
-    marbleGeos.push(new THREE.BoxGeometry(0.76, 0.16, 0.42).translate(0, 0.08, 0).applyMatrix4(m));
-    marbleGeos.push(new THREE.BoxGeometry(0.56, 1.48, 0.16).translate(0, 0.90, 0).applyMatrix4(m));
-    marbleGeos.push(new THREE.BoxGeometry(0.68, 0.12, 0.24).translate(0, 1.70, 0).applyMatrix4(m));
-    // Central gilt acroterion boss & bronze inlay plaque border
-    giltGeos.push(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 1.82, 0).applyMatrix4(m));
-    bronzeGeos.push(new THREE.BoxGeometry(0.42, 1.10, 0.03).translate(0, 0.92, 0.085).applyMatrix4(m));
-  };
-  addStele(-8.55, 14.6, aY, Math.PI * 0.5);
-  addStele( 8.55, 14.6, aY, -Math.PI * 0.5);
-  addStele(-8.55, -16.8, pY, Math.PI * 0.5);
-  addStele( 8.55, -16.8, pY, -Math.PI * 0.5);
+  // The yearly lists of the treasurers open with these words.
+  ig.add(inscribedSlabs('Parthenon:inventories', [
+    [-8.55, aY, 14.6, 1], [8.55, aY, 14.6, -1], [-8.55, pY, -16.8, 1], [8.55, pY, -16.8, -1],
+  ].map(([x, y, z, s]) => ({ x, y, z, turn: s * Math.PI / 2, w: .54, h: 1.6, t: .16, head: 'ΤΑΔΕΠΑΡΕΔΟΣΑΝ' }))));
 
   const addDiphros = (x, z, fy, rotY) => {
     const m = new THREE.Matrix4().makeRotationY(rotY).setPosition(x, fy, z);
@@ -624,8 +445,15 @@ export function buildParthenonInterior(grp) {
   addMerged('Parthenon:interior-chests', cedarGeos, cedarMat);
   addMerged('Parthenon:interior-flames', flameGeos, flameMat);
   addMerged('Parthenon:interior-incense-smoke', smokeGeos, smokeMat);
-  addMerged('Parthenon:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
-  addMerged('Parthenon:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
+  for (const side of [-1, 1]) {
+    const m = new THREE.Mesh(mergeGeometries(owlCloths[side]), woolMaterial({ file: 'owl-hangings.webp', w: 2.5, h: 3 }));
+    m.name = 'Parthenon:owl-hangings';
+    m.position.x = side * (hw - 0.14);
+    m.rotation.y = -side * Math.PI * 0.5;
+    m.receiveShadow = true;
+    m.userData.noMerge = true;
+    ig.add(m);
+  }
   addMerged('Parthenon:interior-amphorae', amphoraGeos, amphoraMat);
 
   // --- 6c. Dark Eleusinian Limestone & Pentelic Marble Processional Nave Inlay ---
@@ -709,10 +537,9 @@ export function buildParthenonInterior(grp) {
     ig.add(pt);
   }
 
-  // Furniture and wall bands are not floors to walk on.
 
-  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
-
+  // Behind a door five metres wide at most, in the half-light of the cella.
+  ig.traverse(o => { if (o.isMesh) declareRole(o, { indoors: 240 }); });
   grp.add(ig);
   return ig;
 }

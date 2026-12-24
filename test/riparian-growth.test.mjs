@@ -39,20 +39,23 @@ test('two river species leave dry roots, open water, clear streets and a gap acr
   const group=new Group(),pose=new Matrix4(),v=new Vector3();
   addRiparianGrowth(group,[],chart,atticaGround);
   const counts={ilissos:[0,0],eridanos:[0,0]};
-  assert.ok(group.children.length<=56);
+  assert.ok(group.children.length<=66,group.children.length+"");
   for(const batch of group.children){
     const name=batch.name.split('-')[0],stream=ANCIENT_STREAMS[name];
     assert.ok(batch.userData.filteredTrees&&!batch.castShadow&&batch.receiveShadow);
     assert.equal(classifyFinish(batch.material,batch),'leaf');
     const {position:p,normal:n}=batch.geometry.attributes;
     assert.ok(n.array.every(Number.isFinite));
-    assert.ok(batch.geometry.index.count<=3*110);
-    counts[name][batch.name.includes('rushes')?0:1]+=batch.count;
+    // Canes lean out over the shingle above head height. Their roots obey
+    // the same bank limits as the rushes.
+    const reeds=batch.name.includes('reeds');
+    assert.ok(batch.geometry.index.count<=3*(reeds?1200:110));
+    if(!reeds)counts[name][batch.name.includes('rushes')?0:1]+=batch.count;
     const roots=[];
     let radius=0;
     for(let i=0;i<p.count;i++){
       if(p.getY(i)<0)roots.push(i);
-      radius=Math.max(radius,Math.hypot(p.getX(i),p.getZ(i)));
+      if(!reeds||p.getY(i)<0)radius=Math.max(radius,Math.hypot(p.getX(i),p.getZ(i)));
     }
     assert.ok(roots.length>15);
     for(let i=0;i<batch.count;i++){

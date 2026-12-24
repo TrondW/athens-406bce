@@ -1,7 +1,9 @@
+import {steleScale} from '../src/city/kerameikos-life.js';
+import {gravePlan} from '../src/data/grave-reliefs.js';
 import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Mesh,Vector3,Raycaster,Matrix4,PerspectiveCamera,Triangle} from 'three';
+import {Mesh,Vector3,Raycaster,Matrix4} from 'three';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildKerameikosTombs} from '../src/city/athens_neighborhoods.js';
 import {burialFootprints,generatedKerameikosPlots,touchesGeneratedPlot} from '../src/city/kerameikos-plots.js';
@@ -9,7 +11,7 @@ import {drawApproaches} from '../src/city/house-approaches.js';
 import {burialPlots,roadsidePlots,roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot,kerameikosFurnishings} from '../src/city/kerameikos-plots.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {atticaGround} from '../src/world/attica-ground.js';
-import {selectForGL} from '../src/world/tree-batches.js';
+import {statueSites,readCast} from '../src/sculpt/gallery.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 
 let geometries;
@@ -88,63 +90,28 @@ test('the generated tombs leave the riverbanks, wall passage and Sacred Way clea
       }
     }
   });
-  assert.equal(seen.size,505);
+  assert.equal(seen.size,497); // eight fewer beside the straightened roads
   for(const [x,z] of [[-751.93,-729.75],[-734.51,-722.13]])assert.equal(touchesGeneratedPlot(x,z,.5),false);
   for(const [x,z] of [[-750,-735],[-790,-749]])assert.ok(touchesGeneratedPlot(x,z));
 });
 
-test('the carved reliefs key into each marble field with feet on the ledge and no free edges',()=>{
-  const group=offlineMonument(buildKerameikosTombs);
-  const plots=generatedKerameikosPlots();
-  const expected=plots.reduce((n,p)=>n+(p.isNaiskos?1:2),0);
-  const meshes=group.children.filter(m=>m.name.includes('kerameikos-relief:'));
-  assert.equal(meshes.length,2);
-  assert.equal(meshes.reduce((n,m)=>n+m.count,0),expected);
-  const matrix=new Matrix4(),point=new Vector3(),tri=new Triangle();
-  for(const m of meshes){
-    const g=m.geometry,p=g.attributes.position;
-    assert.ok(m.userData.filteredTrees&&!m.castShadow);
-    assert.ok(g.index.count/3<6000);
-    const edges=new Map();
-    for(let i=0;i<g.index.count;i+=3){
-      for(let j=0;j<3;j++){
-        const a=g.index.getX(i+j),b=g.index.getX(i+(j+1)%3);
-        tri[['a','b','c'][j]].fromBufferAttribute(p,a);
-        const id=Math.min(a,b)*p.count+Math.max(a,b);
-        edges.set(id,(edges.get(id)??0)+1);
-      }
-      assert.ok(tri.getArea()>1e-10);
-    }
-    for(const [id,count] of edges){
-      if(count===2)continue;
-      assert.equal(count,1);
-      assert.ok(p.getZ(Math.floor(id/p.count))<0&&p.getZ(id%p.count)<0);
-    }
-    g.computeBoundingBox();
-    const {min,max}=g.boundingBox;
-    assert.ok(min.x>-.36&&max.x<.36&&min.y>=0&&max.y<1.47&&max.z>.105);
-    for(let i=0;i<m.count;i++){
-      m.getMatrixAt(i,matrix);
-      const {x,z}=point.setFromMatrixPosition(matrix);
-      const plot=plots.find(p=>Math.hypot(p.x-x,p.z-z)<.3);
-      assert.ok(plot);
-      const dx=x-plot.x,dz=z-plot.z,c=Math.cos(plot.rotY),s=Math.sin(plot.rotY);
-      const scale=Math.hypot(matrix.elements[4],matrix.elements[5],matrix.elements[6])/(plot.isNaiskos?1.53:1.053);
-      assert.ok(Math.abs(c*dx-s*dz)<.0002);
-      const face=(s*dx+c*dz)/scale;
-      assert.ok(Math.abs(plot.isNaiskos?face+.23:Math.abs(face)-.105)<.0002);
-    }
-    const camera=new PerspectiveCamera(60,1.78,.06,500);
-    camera.position.copy(point).add(new Vector3(0,1,10));
-    camera.updateMatrixWorld();
-    const total=m.count;
-    selectForGL(m,camera,null);
-    assert.ok(m.count>0&&m.count<total);
-    camera.position.y+=100;
-    camera.lookAt(point);
-    camera.updateMatrixWorld();
-    selectForGL(m,camera,null);
-    assert.equal(m.count,0);
+test('the carved reliefs lie on each marble field with feet on the ledge',()=>{
+  const boxes={},slab=f=>boxes[f]??=(b=>readCast(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))[0].geometry.boundingBox)(readFileSync(new URL('../assets/sculpture/'+f+'.bin',import.meta.url)));
+  const from=statueSites().length;offlineMonument(buildKerameikosTombs);
+  const plots=generatedKerameikosPlots(),reliefs=statueSites().slice(from).filter(s=>s.figure.startsWith('stele-'));
+  // The other fronts carry stones from the library of reliefs (test/reliefs.test.mjs).
+  const plan=gravePlan(plots);assert.equal(reliefs.length,plots.reduce((n,p,i)=>n+(plan[i].mode!=='statue'?0:p.isNaiskos?1:2),0));
+  for(const r of reliefs){
+    const i=plots.findIndex(p=>Math.hypot(p.x-r.x,p.z-r.z)<.4),plot=plots[i];assert.ok(plot);
+    const dx=r.x-plot.x,dz=r.z-plot.z,c=Math.cos(plot.rotY),s=Math.sin(plot.rotY),size=steleScale(plot,i),shrine=plot.isNaiskos;
+    assert.equal(r.figure==='stele-mistress',shrine);
+    assert.ok(Math.abs(c*dx-s*dz)<.0002);
+    const face=(s*dx+c*dz)/size;assert.ok(shrine?Math.abs(face+.229)<.0002:Math.abs(Math.abs(face)-.106)<.0002);
+    // The slab's true size from its own data. The fields are 1.48 by 2.33 and .74 by 1.66 m; a sleeve may
+    // reach 2 cm over the frame, and the figures fill the field: they once stood 2.5 times too large.
+    const {min,max}=slab(r.figure),k=r.scale/size,w=(max.x-min.x)*k,h=(max.y-min.y)*k,d=max.z*k;
+    assert.ok(w<(shrine?1.48:.785)&&h<(shrine?2.33:1.66),r.figure+' '+[w,h]);
+    assert.ok(h>(shrine?2.0:1.55)&&d<(shrine?.36:.14),r.figure+' '+[h,d]);
   }
 });
 
@@ -231,7 +198,7 @@ test('burial beds follow the ground and every enclosure leaves a walkable openin
     if(rise<0){
       assert.ok(Math.abs(rise+.03)<.001&&p.getY(i)<atticaGround(p.getX(i),p.getZ(i)));
       toes++;
-    }else assert.ok(Math.abs(rise-.045)<.001);
+    }else assert.ok(rise>.044&&rise<.45,'bed '+rise); // above every nearby terrain triangle
   }
   assert.ok(toes>=burialPlots.length*5);
   for(const {cx,cz,ry,d} of burialPlots){

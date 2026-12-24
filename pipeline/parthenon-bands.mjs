@@ -2,7 +2,7 @@
 // Material names stand in for WebGPU nodes during headless export.
 import {readFileSync} from 'node:fs';
 import {Group,MeshBasicMaterial} from 'three';
-import {parthenon as p} from '../src/arch/parthenon.js';
+import {parthenon as p,plan} from '../src/arch/parthenon.js';
 import {readFigures} from '../src/arch/parthenon-relief.js';
 import {addDoricPolychromyBands} from '../src/world/athens_monuments.js';
 
@@ -15,7 +15,7 @@ export function parthenonBands(figures=reliefFigures()){
   const materials=Object.fromEntries(Object.entries(labels).map(([key,name])=>
     [key,Object.assign(new MeshBasicMaterial(),{name})]));
   const group=new Group();
-  addDoricPolychromyBands(group,p.W,p.L,p.colH,p.front,p.side,p.pitch,{materials,figures,emblems:false});
+  addDoricPolychromyBands(group,p.W,p.L,p.colH,p.front,p.side,p.pitch,{materials,figures,emblems:false,outer:plan.outer});
   group.updateMatrixWorld(true);
   return group;
 }

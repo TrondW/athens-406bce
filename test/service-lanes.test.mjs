@@ -1,18 +1,17 @@
 import './old-plan.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
-import {candidates,profile} from '../tools/service-lanes.mjs';
 import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
+import {digest,evidence,needs,optional,record} from './support/evidence.mjs';
 
-const read=name=>readFileSync(new URL('../docs/coordination/evidence/'+name+'.json',import.meta.url));
-const register=JSON.parse(read('lanes')),probe=JSON.parse(read('lane-returns'));
+const binding=evidence('service-atlas-binding.mjs'),lanes=evidence('lanes.json'),returns=evidence('lane-returns.json');
+const {candidates,profile}=await optional('tools/service-lanes.mjs',binding);
+const register=record(lanes),probe=record(returns);
 const clear=t=>!t.stop&&t.finish<=.08&&t.spawn===0&&t.lateral<.08&&!t.air&&!Object.keys(t.contacts).length;
 
-test('the lane sample keeps protected or obstructed references out and fails closed on drift',()=>{
-  assert.equal(createHash('sha256').update(read('lanes')).digest('hex'),probe.options.lanes);
+test('the lane sample keeps protected or obstructed references out and fails closed on drift',needs(binding,lanes,returns),()=>{
+  assert.equal(digest(lanes),probe.options.lanes);
   const sample=candidates(register);
   assert.deepEqual(sample.map(r=>r.index),probe.results.map(r=>r.index));
   assert.equal(sample.length,39);
@@ -24,7 +23,7 @@ test('the lane sample keeps protected or obstructed references out and fails clo
   assert.throws(()=>profile([0,0],[0,1],()=>NaN));
 });
 
-test('a return does not make a crossing acceptable when the walker clips or loses support',()=>{
+test('a return does not make a crossing acceptable when the walker clips or loses support',needs(returns),()=>{
   const {world,results,totals}=probe;
   assert.deepEqual([world.people,world.carts,world.trunks,world.radius],[false,6,8931,.42]);
   const trials=results.flatMap(row=>{
@@ -57,7 +56,7 @@ function gap(row,b){
   return min;
 }
 
-test('archived shortcuts touched protected space and the basement crossing is still excluded',async()=>{
+test('archived shortcuts touched protected space and the basement crossing is still excluded',needs(returns),async()=>{
   const {landings}=await cityLayout();
   const {stairBases,basementSpots}=prepareNeighborhoodPlan();
   // Reconstruct the former reservations from the unchanged wall ends.

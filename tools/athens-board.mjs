@@ -31,7 +31,9 @@ export function fileHash(path) {
   return hash(readFileSync(file));
 }
 
-export function definitions(archive=current()) {
+// The decision journal is kept beside the repository; a fresh copy has none.
+const recorded=()=>{try{return json(desk+'events.json')}catch(e){if(e.code==='ENOENT')return [];throw e}};
+export function definitions(archive=current(),events=recorded()) {
   const tasks = json(desk+'tasks.json').map(t=>({...t,queue:'project'}));
   const cues = json('docs/city-notes.json');
   for (const scene of locations) {
@@ -52,15 +54,26 @@ export function definitions(archive=current()) {
     if (file.endsWith('.json')&&file!=='work.json')
       for (const f of json('data/archaeology/'+file).finds) volumes.set(f.id,file);
   }
-  for (const t of archive.tasks) {
+  // A reclassified site loses its native dating task. Keep the signed decision
+  // addressable from old timeline posts without inventing legacy approvals.
+  const work=json('data/archaeology/work.json');
+  const retained=[];
+  for(const key of new Set(events.map(e=>e.id))) {
+    if(!key.endsWith('/date')||native.has(key)) continue;
+    const id=key.split('/')[0], entry=work[key];
+    requireThat(finds.has(id)&&entry?.status==='done','Orphaned decision '+key);
+    retained.push({id,key,entry,stage:'date',needs:[],status:'done',digest:entry.digest,archived:true});
+  }
+  for (const t of [...archive.tasks,...retained]) {
     const f = finds.get(t.id), entry = t.entry;
+    const needs=t.stage==='locate'&&retained.some(d=>d.id===t.id)?[...t.needs,t.id+'/date']:t.needs;
     const builder = native.get(t.id+'/build')?.entry?.owner;
     const issues = [];
     if(t.status==='stale') issues.push('New source or dependency. Recheck this stage in tools/reconstruct.mjs.');
     if (t.stage==='review' && builder && entry?.owner?.toLowerCase()===builder.toLowerCase())
       issues.push('The builder cannot conduct the excavation review');
     tasks.push({queue:'archaeology',id:t.key,title:f.name+' · '+t.stage,priority:t.stage==='review'?1:2,
-      critic:stageRole[t.stage],needs:t.needs,criteria:briefs[t.stage]+' '+f.locator+' · '+f.limits,
+      ...(t.archived?{archived:true}:{}),critic:stageRole[t.stage],needs,criteria:briefs[t.stage]+' '+f.locator+' · '+f.limits,
       inputs:entry?.file?[entry.file]:[],issues, native:t.status,
       references:['data/archaeology/'+volumes.get(t.id),'data/survey/'+volumes.get(t.id)],
       owner:entry?.owner??null,note:entry?.note??'',revision:digest([t.digest,entry]),
@@ -222,6 +235,7 @@ export function assemble(tasks, events, fingerprint=fileHash) {
     } else {
       for (const e of history) transition(row,e,true);
     }
+    if(t.archived) requireThat(row.status==='accepted','Unresolved dating verdict '+t.id);
     const signature = proof=>digest([t.id,t.title,t.criteria,t.critic,t.revision,prior.map(p=>[p.id,p.digest]),
       file(desk+'CRITICS.md'),[...new Set([...t.inputs,...proof])].map(p=>[p,file(p)])]);
     row.fingerprint = signature;
@@ -242,6 +256,7 @@ export function assemble(tasks, events, fingerprint=fileHash) {
 export function decide(rows, id, action, who, note, proof=[], at=new Date().toISOString()) {
   const row = rows.find(t=>t.id===id);
   requireThat(row,'Unknown task '+id);
+  requireThat(!row.archived,'Restore the uncertain phase before revisiting archived dating evidence');
   const e={id,action,who,at,note};
   if (row.queue==='archaeology') e.nativeRevision=row.revision;
   if (action==='submit'||action==='pass') e.proof=proof;

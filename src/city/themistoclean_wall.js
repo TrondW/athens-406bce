@@ -1,12 +1,13 @@
-// Themistoclean City Wall (~6.5 km circuit), 9 Historic Gates, Square Towers & Long Walls to Piraeus
-// Historically grounded 406 BCE construction: rough stone socle + plastered sun-dried mudbrick ramparts,
-// crenellated battlements, timber wall-walk brackets, quoin-dressed double-tower gates with Aegean-blue
-// Athenian banners, and wartime pitched-canvas refugee encampments with campfires (Thucydides 2.17).
+// The city wall of 406 BCE, its thirteen gates and towers, and the Long Walls.
+// "The foundations are of all sorts of stones, in some places not worked to
+// fit but set down as each man brought them, and many grave stelai and worked
+// stones were built in" (Thuc. 1.93). Above the stone stands sun-dried brick
+// under lime plaster. See docs/FORTIFICATION_SURVEY.md. Upper works are inferred.
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three/webgpu';
 import {
   color, vec2, vec3, float, uv, attribute, positionLocal, positionWorld, normalWorld, normalWorldGeometry,
-  cameraViewMatrix, transformNormalByViewMatrix, texture, normalMap, time,
-  mix, smoothstep, clamp, abs, select, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float,
+  cameraViewMatrix, transformNormalByViewMatrix, texture, normalMap,   mix, smoothstep, clamp, abs, select, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { chamferBox } from '../arch/geom.js';
@@ -19,18 +20,22 @@ import {filterStaticInstances} from '../world/tree-batches.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan, gateCourt, gateClosure } from './athens_master_plan.js';
 import {dryWallSpans} from '../geo/wall-channels.js';
 import {courtTower,courtDoors} from './kerameikos-gates.js';
-import {buildLongWallShelters,shelterCloth} from './long-wall-shelters.js';
+import {roadGate} from './road-gates.js';
+import {buildLongWallShelters} from './long-wall-shelters.js';
 import {campKitchen} from './camp-kitchen.js';
 import {campEarth} from './camp-earth.js';
 import {waysideOffering} from './itonian-offering.js';
 import {roadsideWork} from './roadside-work.js';
 import {campSites} from './long-wall-camp.js';
+import {declareRole} from '../core/roles.js';
+import {campDwellings} from './camp-dwellings.js';
 import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
 import {beamSpacing,deckRebate,galleryFinish} from './kerameikos-walk.js';
 import {runoff,outerPlaster,plasterTint} from './curtain-runoff.js';
 import {wallMargin,marginClumps,highwayMargins} from './wall-margin.js';
 import {plantingClearance} from '../world/house-clearance.js';
 import { mulberry32 } from '../core/rng.js';
+import {fire,fireMaterial} from '../materials/fire-kit.js';
 
 function nonIdx(g) {
   const out = g.index ? g.toNonIndexed() : g;
@@ -133,187 +138,7 @@ function buildTiledPyramidRoofGeo(w, d, h, overhang = 0.65) {
   return mergeGeometries(parts, false);
 }
 
-/** Animated WebGPU TSL Aegean-blue Athenian Gatehouse Banner material with gold border & owl emblem motif. */
-function createAthenianBannerMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.78,
-    metalness: 0.05,
-    side: THREE.DoubleSide,
-  });
-  mat.name = 'athens-gate-banner-tsl';
-
-  const u = uv().x;
-  const v = uv().y; // 1 = top rod, 0 = bottom swallowtail hem
-  const wp = positionWorld;
-
-  // Gentle breeze billow anchored at top crossbar (v = 1 -> 0 displacement)
-  const hang = float(1.0).sub(v);
-  const wave = sin(time.mul(2.3).add(wp.x.mul(0.25)).add(wp.z.mul(0.25)).add(hang.mul(4.5)))
-    .mul(hang.mul(hang)).mul(0.22);
-  const ripple = cos(time.mul(3.6).add(u.mul(6.0)).add(hang.mul(5.5))).mul(hang).mul(0.05);
-  mat.positionNode = positionLocal.add(vec3(float(0.0), float(0.0), wave.add(ripple)));
-
-  // Woven fabric texture
-  const weave = sin(u.mul(90.0)).mul(sin(v.mul(180.0))).mul(0.03);
-  const clothNoise = mx_noise_float(wp.mul(2.5)).mul(0.5).add(0.5);
-
-  // V6 Vibrant Royal Aegean Blue (#1e4675) + Burnished Gold Athena Owl & Olive Wreath Banner (media/shot1.jpg & shot2.jpg!)
-  const aegeanDeep = color(0x112c56);
-  const aegeanMid = color(0x1e4675);
-  const goldTrim = color(0xe4b64a);
-
-  const sideBorder = smoothstep(0.06, 0.085, u).mul(float(1.0).sub(smoothstep(0.125, 0.15, u)))
-    .add(smoothstep(0.85, 0.875, u).mul(float(1.0).sub(smoothstep(0.915, 0.94, u))));
-  const innerLine = smoothstep(0.165, 0.18, u).mul(float(1.0).sub(smoothstep(0.195, 0.21, u)))
-    .add(smoothstep(0.79, 0.805, u).mul(float(1.0).sub(smoothstep(0.82, 0.835, u))));
-  const hemBorder = smoothstep(0.12, 0.145, v).mul(float(1.0).sub(smoothstep(0.185, 0.21, v)))
-    .add(smoothstep(0.87, 0.89, v).mul(float(1.0).sub(smoothstep(0.92, 0.94, v))));
-
-  // Stylized Athenian golden olive-wreath medallion + owl body & wings centered on upper-middle banner
-  const du = u.sub(0.5).mul(1.0);
-  const dv = v.sub(0.58).mul(2.4);
-  const rad = du.mul(du).add(dv.mul(dv)).sqrt();
-  const wreathRing = smoothstep(0.24, 0.27, rad).mul(float(1.0).sub(smoothstep(0.31, 0.34, rad)));
-  const owlBody = float(1.0).sub(smoothstep(0.09, 0.13, du.mul(1.35).mul(du.mul(1.35)).add(dv.mul(0.85).mul(dv.mul(0.85))).sqrt()));
-  const owlHead = float(1.0).sub(smoothstep(0.06, 0.09, du.mul(1.15).mul(du.mul(1.15)).add(dv.sub(0.11).mul(dv.sub(0.11))).sqrt()));
-  const goldMask = clamp(sideBorder.add(innerLine.mul(0.75)).add(hemBorder).add(wreathRing).add(owlBody.mul(0.92)).add(owlHead.mul(0.95)), 0.0, 1.0);
-
-  const sunFade = float(1.0).sub(smoothstep(0.0, 0.35, v)).mul(0.10);
-  let col = mix(aegeanDeep, aegeanMid, clothNoise.mul(0.50).add(v.mul(0.32)));
-  col = mix(col, goldTrim, goldMask);
-  col = mix(col, col.mul(vec3(1.10, 1.06, 1.00)), sunFade);
-  col = col.mul(float(0.90).add(weave.mul(1.8)).add(clothNoise.mul(0.12)));
-
-  mat.colorNode = col;
-  mat.metalnessNode = goldMask.mul(0.42);
-  mat.roughnessNode = clamp(mix(float(0.84), float(0.42), goldMask), 0.38, 0.92);
-  return mat;
-}
-
-/** Build a subdivided hanging banner geometry with swallowtail notch at bottom (top at y = 0, hangs down to -H). */
-function buildBannerGeo(W = 1.65, H = 4.6) {
-  const nx = 4, ny = 8;
-  const parts = [];
-  for (let j = 0; j < ny; j++) {
-    for (let i = 0; i < nx; i++) {
-      const u0 = i / nx, u1 = (i + 1) / nx;
-      const v0 = j / ny, v1 = (j + 1) / ny;
-      const pt = (u, v) => {
-        const x = (u - 0.5) * W;
-        // Subtle swallowtail V-cut along bottom edge (v == 0)
-        const notch = (1 - v) * (1 - v) * Math.max(0, 1 - Math.abs(u - 0.5) * 2.2) * 0.55;
-        const y = -(1 - v) * H + notch;
-        return [x, y, 0];
-      };
-      parts.push(quadG(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), [u0, v0], [u1, v0], [u1, v1], [u0, v1]));
-    }
-  }
-  return mergeGeometries(parts, false);
-}
-
-/** Weathered woven canvas TSL material for wartime Long Walls refugee tents. */
-function createRefugeeCanvasMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    color: 0xffffff,
-    roughness: 0.92,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
-  mat.name = 'refugee-weathered-canvas-tsl';
-  // Share the stitched linen with the individually fitted households.
-  // This kit uses one UV interval for the entire length of a panel.
-  mat.map=mat.bumpMap=shelterCloth().clone();
-  mat.map.repeat.set(4.6,3.62);
-  mat.bumpScale=.0024;
-
-  const wp = positionWorld;
-  const u = uv().x;
-  const v = uv().y;
-  const weave = sin(u.mul(120.0)).mul(sin(v.mul(120.0))).mul(0.03);
-  const grime = mx_noise_float(wp.mul(0.85)).mul(0.5).add(0.5);
-  const dustBase = float(1.0).sub(smoothstep(0.0, 0.38, v));
-  const seam = smoothstep(0.46, 0.50, abs(u.sub(0.5))).mul(0.18);
-
-  let col = vec3(1.0, 0.98, 0.93).mul(float(0.82).add(grime.mul(0.24)).add(weave));
-  col = mix(col, col.mul(vec3(0.72, 0.65, 0.56)), dustBase.mul(0.55));
-  col = col.mul(float(1.0).sub(seam));
-
-  mat.colorNode = col.mul(texture(mat.map,uv().mul(vec2(4.6,3.62))).rgb);
-  mat.normalNode = bumpMap(grime.mul(0.5).add(weave.mul(5.0)), float(0.28));
-  return mat;
-}
-
 /** Animated translucent additive volumetric fire TSL material (ZERO opaque orange cones!). */
-function createCampfireFlameMaterial() {
-  const mat = new THREE.MeshBasicNodeMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-  });
-  mat.name = 'refugee-campfire-flame-tsl';
-
-  const u = uv().x.sub(0.5).mul(2.0);
-  const v = uv().y;
-  const wp = positionWorld;
-  const turb = mx_noise_float(vec3(u.mul(3.4).add(wp.x), v.mul(4.8).sub(time.mul(4.8)), wp.z)).mul(0.34);
-  const halfW = float(0.86).mul(pow(clamp(float(1.0).sub(v), 0.001, 1.0), float(0.85))).mul(smoothstep(0.0, 0.16, v));
-  const dist = abs(u.add(turb.mul(v))).div(halfW.add(0.001));
-  const mask = smoothstep(1.0, 0.12, dist).mul(smoothstep(1.0, 0.42, v)).mul(smoothstep(0.0, 0.08, v));
-  const core = smoothstep(0.74, 0.05, dist).mul(float(1.0).sub(v.mul(0.75)));
-
-  const colOuter = color(0xff4208);
-  const colMid = color(0xff9b1e);
-  const colCore = color(0xfff0aa);
-  const flameCol = mix(mix(colOuter, colMid, smoothstep(0.10, 0.55, core)), colCore, smoothstep(0.55, 0.92, core));
-  mat.colorNode = flameCol.mul(float(2.2));
-  mat.opacityNode = clamp(mask.mul(0.90), 0.0, 1.0);
-  return mat;
-}
-
-/** Build crossed volumetric flame vane geometry for gate torches & campfires (replaces solid ConeGeometry!). */
-function buildCrossedFlameGeo(w = 0.56, h = 0.92) {
-  const parts = [];
-  for (const ang of [0, Math.PI * 0.33, Math.PI * 0.67]) {
-    const p = new THREE.PlaneGeometry(w, h, 3, 6);
-    p.translate(0, h * 0.5, 0);
-    p.rotateY(ang);
-    parts.push(nonIdx(p));
-  }
-  return mergeGeometries(parts, false);
-}
-
-/** Add projecting alternating long/short stone corner quoins up all 4 vertical corners of a tower. */
-function addTowerQuoins(group, porosMat, tw, th, td, xCenter, yBase, zCenter) {
-  const quoinParts = [];
-  const courseH = 0.72;
-  const nCourses = Math.floor((th - 0.6) / courseH);
-  for (let c = 0; c < nCourses; c++) {
-    const cy = yBase + 0.4 + c * courseH;
-    const even = c % 2 === 0;
-    const qx = even ? 1.05 : 0.62;
-    const qz = even ? 0.62 : 1.05;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        quoinParts.push(boxG(
-          qx, courseH - 0.08, qz,
-          xCenter + sx * (tw * 0.5 - qx * 0.5 + 0.14),
-          cy,
-          zCenter + sz * (td * 0.5 - qz * 0.5 + 0.14),
-        ));
-      }
-    }
-  }
-  // Horizontal stone stringcourse & top cornice band
-  quoinParts.push(boxG(tw + 0.42, 0.36, td + 0.42, xCenter, yBase + th * 0.52, zCenter));
-  quoinParts.push(boxG(tw + 0.52, 0.42, td + 0.52, xCenter, yBase + th - 0.15, zCenter));
-
-  const mesh = new THREE.Mesh(mergeGeometries(quoinParts, false), porosMat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  group.add(mesh);
-}
-
 // Four normalized bytes carry the terrain datum, rise above the bedding,
 // fall below the cap and the transverse box coordinate through both merges.
 // The long sloped runs use the height of their own section at each station.
@@ -371,6 +196,7 @@ function createWallStoneSocleMaterial() {
   const marblePbr = getNodePbrSet('marble_01');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.84, metalness: 0.0 });
   mat.name = 'themistoclean-wall-socle-pbr';
+  declareFinish(mat,{kind:'wallStone',variant:'campStone',wear:'socle'});
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
@@ -414,6 +240,7 @@ function createWallMudbrickMaterial() {
   const plasterPbr = getNodePbrSet('plastered_stone_wall');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.90, metalness: 0.0 });
   mat.name = 'themistoclean-wall-mudbrick-pbr';
+  declareFinish(mat,{kind:'plaster',color:0xd6c8ad,wear:'mudbrick'});
   mat.vertexColors=true;
 
   const wp = positionWorld;
@@ -486,6 +313,7 @@ function createGateAshlarMaterial() {
   const marblePbr = getNodePbrSet('marble_01');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.0 });
   mat.name = 'themistoclean-gate-ashlar-pbr';
+  declareFinish(mat,{kind:'wallStone',color:0xc3b294,wear:'gate'});
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
@@ -527,6 +355,7 @@ function createWallRoofTileMaterial() {
   const tilePbr = getNodePbrSet('clay_roof_tiles_03');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.74, metalness: 0.0 });
   mat.name = 'themistoclean-wall-terracotta-pbr';
+  declareFinish(mat,{kind:'roof',color:0xb9805c,wear:'terracotta'});
 
   const wp = positionWorld;
   const tileUV = uv().mul(vec2(0.55, 0.55));
@@ -559,6 +388,7 @@ function createWallTimberMaterial() {
   const woodPbr = getNodePbrSet('rough_wood');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.84, metalness: 0.0 });
   mat.name = 'themistoclean-wall-timber-pbr';
+  declareFinish(mat,{kind:'wood',variant:'campTimber'});
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
@@ -681,6 +511,52 @@ function pushContinuousRibbon(targetList, stations, nx, nz, {
   targetList.push(g);
 }
 
+// Two tiled slopes and a row of cover tiles over one merlon.
+function tileSaddle(length){
+  const l=length/2,w=.56,e=.05,r=.36,parts=[];
+  for(const s of [-1,1]){
+    const a=[-l,e,s*w],b=[l,e,s*w],c=[l,r,0],d=[-l,r,0],uv=[[0,0],[length,0],[length,.64],[0,.64]];
+    parts.push(s>0?quadG(a,b,c,d,...uv):quadG(b,a,d,c,...uv));
+    parts.push(s>0?quadG([-l,-.03,w],[l,-.03,w],b,a,[0,0],[length,0],[length,.08],[0,.08]):quadG([l,-.03,-w],[-l,-.03,-w],a,b,[0,0],[length,0],[length,.08],[0,.08]));
+    const x=s*l,z=s*w;
+    parts.push(quadG([x,-.03,z],[x,-.03,-z],[x,e,-z],[x,e,z],[0,0],[1,0],[1,.08],[0,.08]),triG([x,e,z],[x,e,-z],[x,r,0],[0,0],[1,0],[.5,.4]));
+    const n=5;for(let i=0;i<n;i++){const u=-l+.09+(length-.18)*i/(n-1);parts.push(beamBetweenG([u,e+.03,s*(w+.02)],[u,r+.02,0],.11,.07));}
+  }
+  parts.push(boxG(length+.04,.11,.2,0,r+.03,0),boxG(length,.05,2*w,0,-.045,0));
+  return mergeGeometries(parts,false);
+}
+
+// Most of the walk lies open to the sky. The decree that roofs it from end
+// to end is a century later (IG II2 463, 307/6 BCE), but towers and works of
+// this war already had covered walks (Thuc. 3.21). About one length in four
+// carries a light tiled roof for the watch. Which ones is conjectural.
+const roofedWalk=(i,gate)=>!gate&&(i*7+3)%4===1;
+function roofWalk(stations,{nx,nz,half,eave,deck,hidden},tiles,timber){
+  const at=(s,n,y)=>[s.x+nx*n,s.y+y,s.z+nz*n],out=-half-.5,inn=half+1.32,rise=.95,run=inn-out;
+  const top=n=>eave+rise*(n-out)/run;
+  for(let k=1;k<stations.length;k++){
+    const a=stations[k-1],b=stations[k],L=b.d-a.d,u=a.d,v=b.d,S=Math.hypot(run,rise);
+    if(hidden((u+v)/2))continue;
+    tiles.push(quadG(at(b,out,top(out)+.12),at(a,out,top(out)+.12),at(a,inn,top(inn)+.12),at(b,inn,top(inn)+.12),[v,0],[u,0],[u,S],[v,S]));
+    timber.push(quadG(at(a,out,top(out)),at(b,out,top(out)),at(b,inn,top(inn)),at(a,inn,top(inn)),[0,0],[L,0],[L,S],[0,S]));
+    tiles.push(quadG(at(b,out,top(out)),at(a,out,top(out)),at(a,out,top(out)+.12),at(b,out,top(out)+.12),[v,0],[u,0],[u,.12],[v,.12]));
+    tiles.push(quadG(at(a,inn,top(inn)),at(b,inn,top(inn)),at(b,inn,top(inn)+.12),at(a,inn,top(inn)+.12),[u,0],[v,0],[v,.12],[u,.12]));
+    const n=Math.max(1,Math.round(L/2.6));
+    for(let i=0;i<n;i++){
+      const t=(i+.5)/n,s={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t};
+      timber.push(beamBetweenG(at(s,half+1.0,deck),at(s,half+1.0,top(half+1.0)-.1),.15,.15));
+      timber.push(beamBetweenG(at(s,out+.06,top(out)-.09),at(s,inn-.05,top(inn)-.09),.13,.15));
+      timber.push(beamBetweenG(at(s,half+1.0,top(half)-.95),at(s,half+.2,top(half)-.16),.09,.1));
+    }
+    timber.push(beamBetweenG(at(a,half+1.0,top(half+1)-.24),at(b,half+1.0,top(half+1)-.24),.14,.16));
+    const m=Math.round(L/.62);
+    for(let i=0;i<m;i++){
+      const t=(i+.5)/m,s={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t};
+      tiles.push(beamBetweenG(at(s,out-.02,top(out)+.15),at(s,inn+.02,top(inn)+.15),.15,.09));
+    }
+  }
+}
+
 /**
  * Build the terrain-following curtain. Near the Sacred Gate the masonry
  * follows the phase-2 interpretation in Theocharaki (2011), p. 112.
@@ -691,7 +567,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const group = new THREE.Group();
   group.name = name;
 
-  const { socleMat, mudbrickMat, porosMat, roofMat, timberMat, bronzeMat, darkSlitMat, bannerMat, flameMat, thresholdMat } = sharedMats;
+  const { socleMat, mudbrickMat, porosMat, roofMat, timberMat, bronzeMat, darkSlitMat, flameMat, thresholdMat } = sharedMats;
 
   const isLongWall = name.startsWith('long-wall-');
   const grade=isLongWall?(x,z)=>atticaGround(x,z,heightAt):heightAt;
@@ -704,7 +580,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
   // Keep the existing crown alignment and the distant Long Walls. A
   // lower stone bed replaces the high band on the urban circuit.
-  const fitted=[];
+  const fitted=[],courses=group.userData.courses=[];
   const socleH = isLongWall ? 3.75 : stoneBed;
   const stringH = 0.44;        // Prominent projecting stone water-table stringcourse casting a crisp horizontal shadow band
   const corniceH = 0.42;       // Deep overhanging stone parapet drip cornice under battlements
@@ -780,7 +656,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         const stone=stoneFaces(40600+i*1024);
         stone.curtain(stations,half);
         fitted.push(stone.finish('curtain-'+i,sharedMats.limestone));
-      }
+      }else courses.push({stations,half,nx,nz,towers});
     }else{
       // Retain the distant Long Walls profile.
       pushContinuousRibbon(socleGeos, stations, nx, nz, {
@@ -891,7 +767,9 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
       // Classical spaced crenellated merlons (epalxeis) + pitched 3D terracotta saddle coping tiles
       const merlonPitch = isLongWall ? 4.4 : 3.5;
-      const merlonW = isLongWall ? 2.45 : 1.98;
+      const merlonW = isLongWall ? 2.45 : 2.62;
+      const roofed=!isLongWall&&!gallery&&roofedWalk(i,gate0||gate1);
+      if(roofed)roofWalk(stations,{nx,nz,half:halfT,eave:yBreastTop+merlonH+.06,deck:yRampartTop-.16,hidden:d=>meetsTower(d,.25)},copingGeos,walkGeos);
       const mStart = dStart + 1.8;
       const mEnd = dEnd - 1.8;
       const bCenterN = bSide * (halfT - 0.24);
@@ -918,10 +796,25 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
           gallery.saddle(md,merlonW,bCenterN,yBreastTop+merlonH-yRampartTop);
           continue;
         }
-        // Simpler caps on the distant sectors.
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.30, 0.15, 1.12, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.22, 0.13, 0.74, mx, yMid + yBreastTop + merlonH + 0.19, mz, slopePitch));
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.11, 0.34, mx, yMid + yBreastTop + merlonH + 0.30, mz, slopePitch));
+        if(isLongWall){
+          copingGeos.push(makeSlopedWallBox(merlonW + 0.30, 0.15, 1.12, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
+          copingGeos.push(makeSlopedWallBox(merlonW + 0.22, 0.13, 0.74, mx, yMid + yBreastTop + merlonH + 0.19, mz, slopePitch));
+          continue;
+        }
+        // A saddle of roof tiles, its eaves clear of the plaster. Under
+        // the roofed lengths the rafters rest here instead.
+        const place=g=>nonIdx(g.rotateZ(slopePitch).rotateY(rotY).translate(mx,yMid+yBreastTop+merlonH+.03,mz));
+        if(!roofed)copingGeos.push(place(tileSaddle(merlonW+.22)));
+        // Timber flaps close the narrow openings, hinged at the head
+        // (thyrides, IG II2 463). Some are propped open for the watch.
+        const next=md+merlonPitch;
+        if(next<=mEnd&&!meetsTower(next,merlonW*.5+.14)&&!meetsTower(md+merlonPitch/2,.5)){
+          const gap=merlonPitch-merlonW,h=.98,seed=Math.sin(md*12.99+i*78.2)*43758.5,open=seed-Math.floor(seed);
+          const fx=p0[0]+tx*(md+merlonPitch/2),fz=p0[1]+tz*(md+merlonPitch/2),fy=sampleStationY(md+merlonPitch/2)+yBreastTop+.1;
+          const flap=new THREE.BoxGeometry(gap+.02,h,.055).translate(0,-h/2,0).rotateX(open<.38?-.86:open<.5?-.3:0).translate(0,h+.06,-.05);
+          const bar=new THREE.BoxGeometry(gap+.3,.13,.17).translate(0,h+.12,0);
+          for(const g of [flap,bar])walkGeos.push(nonIdx(g.rotateZ(slopePitch).rotateY(rotY).translate(fx+nx*bCenterN,fy,fz+nz*bCenterN)));
+        }
       }
 
       if (!isLongWall && bSide === -1) {
@@ -1097,7 +990,9 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       const qz = even ? 0.56 : 0.92;
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
-          tBodyParts.push(boxG(qx, 0.96, qz, sx * (tW * 0.5 - qx * 0.5 + 0.12), cy, sz * (tW * 0.5 - qz * 0.5 + 0.12)));
+          // Dressed nearly flush. At 12 cm proud, their sides caught the low
+          // sun as a row of pale dashes on a shaded face.
+          tBodyParts.push(boxG(qx, 0.96, qz, sx * (tW * 0.5 - qx * 0.5 + 0.02), cy, sz * (tW * 0.5 - qz * 0.5 + 0.02)));
         }
       }
     }
@@ -1136,33 +1031,57 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const tRoofGeo = buildTiledPyramidRoofGeo(tW, tW, 0.96, 0.48);
     tRoofGeo.translate(0, tH - 2.02, 0);
 
-    const tBodyIM = new THREE.InstancedMesh(tBodyGeo, porosMat, towerTransforms.length);
-    const tTimberIM = new THREE.InstancedMesh(tTimberGeo, timberMat, towerTransforms.length);
-    const tRoofIM = new THREE.InstancedMesh(tRoofGeo, roofMat, towerTransforms.length);
-    tBodyIM.castShadow = true; tBodyIM.receiveShadow = true;
-    tTimberIM.castShadow = false; tTimberIM.userData.castShadow = false;
-    tRoofIM.castShadow = false; tRoofIM.userData.castShadow = false;
-
-    towerTransforms.forEach((t,idx)=>{
-      dummy.position.set(t.x, t.y, t.z);
-      dummy.rotation.set(0, t.rotY, 0);
-      dummy.scale.set(t.scale,t.sy,t.scale);
-      dummy.updateMatrix();
-      tBodyIM.setMatrixAt(idx, dummy.matrix);
-      tTimberIM.setMatrixAt(idx, dummy.matrix);
-      tRoofIM.setMatrixAt(idx, dummy.matrix);
-    });
-    for(const im of [tBodyIM,tTimberIM,tRoofIM])im.userData.staticPlacements=true;
-    group.add(tBodyIM, tTimberIM, tRoofIM);
+    // Every other tower of the city wall has a stone foot, a brick shaft
+    // under plaster and an open fighting platform in place of the roof.
+    const open=isLongWall?[]:towerTransforms.filter((t,i)=>i%2),covered=isLongWall?towerTransforms:towerTransforms.filter((t,i)=>!(i%2));
+    const sets=[[covered,[[tBodyGeo,porosMat,true],[tTimberGeo,timberMat],[tRoofGeo,roofMat]]]];
+    if(open.length){
+      const foot=mergeGeometries([boxG(tW+.36,8.1,tW+.36,0,-1.95,0),boxG(tW+.54,.2,tW+.54,0,2.1,0),
+        boxG(tW+.3,.2,tW+.3,0,tH-2.05,0)],false);
+      const deck=tH-1.95,shaft=[boxG(tW,low-2.1,tW,0,(low+2.1)/2,0),boxG(tW,tH-2-high,tW,0,(high+tH-2)/2,0)],caps=[];
+      for(const f of [-1,1]){
+        const face=f*(tW-jamb)/2;
+        for(const [a,b] of [[-tW/2,-1.83],[-1.07,1.07],[1.83,tW/2]])shaft.push(boxG(b-a,1.38,jamb,(a+b)/2,wy,face));
+        for(const side of [-1,1]){const end=tW/2-jamb;shaft.push(boxG(jamb,1.38,end-.38,face,wy,side*(end+.38)/2))}
+        shaft.push(boxG(tW+.2,.75,.48,0,deck+.37,f*(tW/2-.14)),boxG(.48,.75,tW-.7,f*(tW/2-.14),deck+.37,0));
+        for(let i=0;i<4;i++){
+          const u=(i-1.5)*1.86;
+          shaft.push(boxG(1.2,1.2,.48,u,deck+1.35,f*(tW/2-.14)));
+          caps.push(tileSaddle(1.32).scale(1,.75,.6).translate(u,deck+1.97,f*(tW/2-.14)));
+          if(i%3){shaft.push(boxG(.48,1.2,1.2,f*(tW/2-.14),deck+1.35,u));
+            caps.push(tileSaddle(1.32).scale(1,.75,.6).rotateY(Math.PI/2).translate(f*(tW/2-.14),deck+1.97,u))}
+        }
+      }
+      const brick=mergeGeometries(shaft,false);
+      wallProfile(foot,0);wallProfile(brick,0);plasterTint(brick);
+      // Shutters, sills and the ends of the floor beams.
+      const wood=[...tTimberParts.filter((g,i)=>i!==1&&i<tTimberParts.length-3),boxG(tW-.6,.12,tW-.6,0,deck+.02,0)];
+      for(const y of [low-.4,tH-2.35])for(let i=-2;i<=2;i++)wood.push(boxG(.17,.19,tW+.5,i*1.45,y,0));
+      sets.push([open,[[foot,porosMat,true],[brick,mudbrickMat,true],[mergeGeometries(wood,false),timberMat],[mergeGeometries(caps,false),roofMat]]]);
+    }
+    for(const [spots,kinds] of sets)for(const [geo,mat,cast] of kinds){
+      const im=new THREE.InstancedMesh(geo,mat,spots.length);
+      im.castShadow=!!cast;if(!cast)im.userData.castShadow=false;else im.receiveShadow=true;
+      spots.forEach((t,i)=>{
+        dummy.position.set(t.x,t.y,t.z);dummy.rotation.set(0,t.rotY,0);dummy.scale.set(t.scale,t.sy,t.scale);
+        dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+      });
+      im.userData.staticPlacements=true;
+      group.add(im);
+    }
   }
 
   // Monumental Double-Tower Gatehouses (Dipylon, Sacred Gate, Piraeus Gate, etc.)
   // with deep sloped-terrain plinths, dressed Pentelic stone threshold paving slabs, sunk bronze
   // gate-pivot sockets (`strophinges`), carved stone wheel-guard bollards (`proboloi`),
   // projecting corner quoins, crenellated gallery parapets & crisp battlement shadow corbels!
-  const bannerGeo = buildBannerGeo(2.55, 7.6);
   const gateAudit = [];
   for (const gs of gateSpecs) {
+    if(!gateClosure(gs.gate)){
+      const {group:road,limestone,audit}=roadGate(gs,sharedMats,{quadG,triG,beamBetweenG,boxG,merge:mergeGeometries,hipRoof:buildTiledPyramidRoofGeo,saddle:tileSaddle});
+      group.add(road);fitted.push(limestone);gateAudit.push(audit);
+      continue;
+    }
     const g = new THREE.Group();
     g.name = `gate-${gs.gate.id}`;
     const y = heightAt(gs.x, gs.z);
@@ -1184,8 +1103,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     let worstCornerGap = 0;
 
     const closure=gateClosure(gs.gate);
-    const dressed=closure?stoneFaces(95000+gs.gate.idx*100):null;
-    const backing=width=>dressed?coreWidth(width):width;
+    const dressed=stoneFaces(95000+gs.gate.idx*100);
+    const backing=coreWidth;
     // Flanking twin stone gate towers with per-corner terrain-seated 2-tier stepped stone plinths, ashlar courses & quoins
     for (const side of [-1, 1]) {
       const tx = side * offset;
@@ -1204,16 +1123,14 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       const lowerBot = Math.min(-3.8, minCornerRel - 2.6);
       const lowerTop = Math.max(1.08, maxCornerRel + 0.42);
       const lowerH = lowerTop - lowerBot;
-      const upperH = dressed ? .72 : 1.48;
+      const upperH = .72;
       const upperTop = lowerTop + upperH;
       if (lowerBot > minCornerRel) worstCornerGap = Math.max(worstCornerGap, lowerBot - minCornerRel);
 
       // 2-tier stepped ashlar stone plinth base seating tower deeply into sloped terrain (0 floating corners!)
-      if(dressed){
-        const foot=Math.max(lowerBot,minCornerRel-.45);
-        dressed.plinth(tx,tw/2+.81,td/2+.81,foot,lowerTop,toWorldXZ,y);
-        dressed.plinth(tx,tw/2+.42,td/2+.42,lowerTop,upperTop,toWorldXZ,y);
-      }
+      const foot=Math.max(lowerBot,minCornerRel-.45);
+      dressed.plinth(tx,tw/2+.81,td/2+.81,foot,lowerTop,toWorldXZ,y);
+      dressed.plinth(tx,tw/2+.42,td/2+.42,lowerTop,upperTop,toWorldXZ,y);
       const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(backing(tw + 1.62), lowerH, backing(td + 1.62)), socleMat);
       plinthLower.position.set(tx, (lowerBot + lowerTop) * 0.5, 0);
       plinthLower.receiveShadow = true;
@@ -1230,55 +1147,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       plinthCap.castShadow = true;
       g.add(plinthCap);
 
-      if(dressed){
-        courtTower(g,sharedMats,tx,tw,td,upperTop+.20,th,[-1.8,1.8]);
-      }else{
-        // Main dressed ashlar tower shaft extending cleanly down into foundation plinth
-        const towerBot = Math.min(-2.5, lowerBot + 0.5);
-        const towerH = th - towerBot;
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, towerH, td), porosMat);
-        tower.position.set(tx, towerBot + towerH * 0.5, 0);
-        tower.castShadow = true;
-        tower.receiveShadow = true;
-        g.add(tower);
-
-        // Projecting alternating long/short stone corner quoins + stringcourses (clamped to exact tower roof height `th`)
-        const quoinBase = Math.max(0, lowerTop - 0.25);
-        addTowerQuoins(g, socleMat, tw, th - quoinBase, td, tx, quoinBase, 0);
-
-        // Recessed 3D wooden shuttered tower windows (stone lintel & sill, cedar casing, paired open wooden shutters & bronze straps!)
-        for (const fz of [-1, 1]) {
-          for (const sx of [-1.8, 1.8]) {
-            const wy = th - 3.6;
-            const wz = fz * (td * 0.5 + 0.03);
-            const slit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.65, 0.16), darkSlitMat);
-            slit.position.set(tx + sx, wy, wz);
-            g.add(slit);
-            const lintel = new THREE.Mesh(chamferBox(1.36, 0.26, 0.34, 0.032, 1), socleMat);
-            lintel.position.set(tx + sx, wy + 0.94, fz * (td * 0.5 + 0.10));
-            g.add(lintel);
-            const sill = new THREE.Mesh(chamferBox(1.30, 0.22, 0.36, 0.030, 2), socleMat);
-            sill.position.set(tx + sx, wy - 0.92, fz * (td * 0.5 + 0.12));
-            g.add(sill);
-            // Cedar timber window jambs & paired open defensive wooden shutters
-            for (const jx of [-0.46, 0.46]) {
-              const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.64, 0.20), timberMat);
-              jamb.position.set(tx + sx + jx, wy, fz * (td * 0.5 + 0.08));
-              g.add(jamb);
-              const shut = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.56, 0.09), timberMat);
-              shut.position.set(tx + sx + (jx < 0 ? -0.68 : 0.68), wy, fz * (td * 0.5 + 0.16));
-              shut.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
-              g.add(shut);
-              // Forged bronze shutter hinge strap
-              const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.11), bronzeMat);
-              strap.position.set(tx + sx + (jx < 0 ? -0.64 : 0.64), wy + 0.42, fz * (td * 0.5 + 0.17));
-              strap.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
-              g.add(strap);
-            }
-          }
-        }
-
-      }
+      courtTower(g,sharedMats,tx,tw,td,upperTop+.20,th,[-1.8,1.8]);
 
       // Overhanging timber eave fascia + projecting rafter tails + 3D corrugated-tile hipped pyramid roof
       const eave = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.15, 0.30, td + 1.15), timberMat);
@@ -1296,382 +1165,14 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       roof.position.set(tx, th + 0.20, 0);
       roof.castShadow = true;
       g.add(roof);
-      // Low carved poros battlement cornice parapet rim framing the shallow roof eave
-      if(!dressed)for (const fz of [-1, 1]) {
-        for (let mi = -2; mi <= 2; mi++) {
-          const merl = new THREE.Mesh(chamferBox(1.05, 0.72, 0.48, 0.040, 1), socleMat);
-          merl.position.set(tx + mi * (tw * 0.21), th + 0.36, fz * (td * 0.5 + 0.08));
-          merl.castShadow = false; merl.userData.castShadow = false;
-          g.add(merl);
-        }
-      }
-      if (false) {
-        for (const fz of [-1, 1]) {
-          const bz = fz * (td * 0.5 + 0.46);
-          // Projecting timber banner crossbar + bronze finials
-          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.85, 8), timberMat);
-          bar.rotation.z = Math.PI / 2;
-          bar.position.set(tx, th - 3.65, bz);
-          g.add(bar);
-
-          for (const ex of [-1.48, 1.48]) {
-            const finial = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), bronzeMat);
-            finial.position.set(tx + ex, th - 3.65, bz);
-            g.add(finial);
-          }
-
-          // Projecting horizontal bracket arm tying banner rod into tower wall
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.62), timberMat);
-          arm.position.set(tx, th - 3.65, fz * (td * 0.5 + 0.22));
-          g.add(arm);
-
-          // Animated royal-blue & gold Athenian Owl banner draped dramatically down tower face
-          const banner = new THREE.Mesh(bannerGeo, bannerMat);
-          banner.position.set(tx, th - 3.70, bz);
-          if (fz < 0) banner.rotation.y = Math.PI;
-          banner.castShadow = true;
-          g.add(banner);
-        }
-      }
     }
 
-    // Both Kerameikos courts open at the country end. Bypass the
-    // generic outer gallery, hardware and paving for these two gates.
-    if(closure){
-      group.add(g,courtDoors(closure,sharedMats,buildTiledPyramidRoofGeo));
-      for(const {stations,half,top} of gs.courtRuns)dressed.curtain(stations,half,{top,capEnds:true});
-      fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
-      gateAudit.push({id:gs.gate.id,worstCornerGap:Number(worstCornerGap.toFixed(3)),
-        hasThreshold:true,bollards:0,pivotSockets:closure.doors.length});
-      continue;
-    }
-
-    // Overhead bridge / lintel gallery spanning the gate passage + shadowed arch/lintel recess + crenellated battlements
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(gw + 2.2, 3.8, 6.6), porosMat);
-    lintel.position.set(0, 8.6, 0);
-    lintel.castShadow = true;
-    lintel.receiveShadow = true;
-    g.add(lintel);
-
-    // Deeply recessed Classical trabeated gate portal: flat shadowed soffit, drafted horizontal ashlar flat-arch
-    // lintel course (ZERO crooked diagonal blocks jutting below the soffit in G12!) & stepped stone impost corbels!
-    const vaultSoffit = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.2, 0.42, 6.2), darkSlitMat);
-    vaultSoffit.position.set(0, 6.68, 0);
-    g.add(vaultSoffit);
-    for (const fz of [-1, 1]) {
-      // Deeply recessed dark portal shadow frame cleanly tucked behind lintel face
-      const archShadow = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.2, 0.48, 0.34), darkSlitMat);
-      archShadow.position.set(0, 6.82, fz * 3.12);
-      g.add(archShadow);
-      // Crisp Classical Greek horizontal drafted flat-arch ashlar lintel blocks seated FLUSH at soffit y = 6.72..7.58m!
-      const nBlocks = 7;
-      const spanW = gw + 0.4;
-      const blkW = spanW / nBlocks;
-      for (let v = 0; v < nBlocks; v++) {
-        const isKey = v === Math.floor(nBlocks / 2);
-        const bx = -spanW * 0.5 + (v + 0.5) * blkW;
-        const bh = isKey ? 1.02 : 0.84;
-        const bd = isKey ? 0.56 : 0.44;
-        // Seat bottom strictly at y = 6.72m (flush with lintel soffit — ZERO dangling tilted blocks below lintel!)
-        const bStone = new THREE.Mesh(chamferBox(blkW - 0.05, bh, bd, 0.032, 1), socleMat);
-        bStone.position.set(bx, 6.72 + bh * 0.5, fz * (isKey ? 3.38 : 3.32));
-        bStone.castShadow = true;
-        bStone.receiveShadow = true;
-        g.add(bStone);
-      }
-      // Crisp moulded horizontal architrave taenia crowning the drafted lintel blocks
-      const taenia = new THREE.Mesh(chamferBox(gw + 1.4, 0.22, 0.52, 0.035, 2), socleMat);
-      taenia.position.set(0, 7.66, fz * 3.36);
-      taenia.castShadow = true;
-      g.add(taenia);
-      // Flanking stepped stone impost corbel jambs supporting the horizontal lintel cleanly
-      for (const sx of [-1, 1]) {
-        const corbel = new THREE.Mesh(chamferBox(0.95, 0.92, 0.68, 0.042, 1), socleMat);
-        corbel.position.set(sx * (gw * 0.48 - 0.22), 6.26, fz * 3.18);
-        corbel.castShadow = true;
-        g.add(corbel);
-      }
-    }
-
-    const galleryCornice = new THREE.Mesh(chamferBox(gw + 2.5, 0.36, 7.35, 0.048, 2), socleMat);
-    galleryCornice.position.set(0, 10.66, 0);
-    galleryCornice.castShadow = true;
-    g.add(galleryCornice);
-
-    // Projecting carved stone cornice corbels beneath overhead gate gallery (crisp battlement shadow band in G12!)
-    const nCorbels = Math.max(5, Math.round(gw / 1.15));
-    for (const fz of [-1, 1]) {
-      for (let ci = 0; ci < nCorbels; ci++) {
-        const cx = -gw * 0.46 + (ci / Math.max(1, nCorbels - 1)) * gw * 0.92;
-        const corb = new THREE.Mesh(chamferBox(0.28, 0.34, 0.42, 0.028, 1), socleMat);
-        corb.position.set(cx, 10.34, fz * 3.44);
-        corb.castShadow = true;
-        g.add(corb);
-      }
-    }
-
-    // Crenellated merlons crowning the overhead gate bridge on both outer & inner edges with 2-tier pitched terracotta coping
-    const nGateMerlons = Math.max(3, Math.round(gw / 2.2));
-    for (const fz of [-1, 1]) {
-      for (let m = 0; m < nGateMerlons; m++) {
-        const mx = -gw * 0.44 + (m / Math.max(1, nGateMerlons - 1)) * gw * 0.88;
-        const merlon = new THREE.Mesh(chamferBox(1.18, 1.32, 0.64, 0.045, 1), porosMat);
-        merlon.position.set(mx, 11.46, fz * 3.05);
-        merlon.castShadow = true;
-        g.add(merlon);
-        const capLower = new THREE.Mesh(chamferBox(1.38, 0.16, 0.88, 0.032, 2), roofMat);
-        capLower.position.set(mx, 12.18, fz * 3.05);
-        capLower.castShadow = true;
-        g.add(capLower);
-        const capRidge = new THREE.Mesh(chamferBox(1.26, 0.13, 0.46, 0.028, 2), roofMat);
-        capRidge.position.set(mx, 12.31, fz * 3.05);
-        g.add(capRidge);
-      }
-    }
-
-    // Authentic 5th-c. hoplite shields & watch-torches on Dipylon & Sacred Gate arches (ZERO medieval blue banners!)
-    if (isMajor) {
-      const gateTorchFlameGeo = buildCrossedFlameGeo(0.58, 0.88);
-      for (const fz of [-1, 1]) {
-        // Hanging round wooden defense shields (hoplite aspides w/ bronze rims & bosses) along gatehouse battlements!
-        const shieldDiskGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.10, 12);
-        shieldDiskGeo.rotateX(Math.PI / 2);
-        const shieldRimGeo = new THREE.TorusGeometry(0.55, 0.055, 6, 14);
-        const shieldBossGeo = new THREE.SphereGeometry(0.14, 8, 6);
-        for (const sx of [-gw * 0.36, -gw * 0.16, gw * 0.16, gw * 0.36]) {
-          const shZ = fz * 3.44;
-          const disk = new THREE.Mesh(shieldDiskGeo, timberMat);
-          disk.position.set(sx, 11.35, shZ);
-          disk.castShadow = false; disk.userData.castShadow = false;
-          g.add(disk);
-          const rim = new THREE.Mesh(shieldRimGeo, bronzeMat);
-          rim.position.set(sx, 11.35, shZ + fz * 0.05);
-          rim.castShadow = false; rim.userData.castShadow = false;
-          g.add(rim);
-          const boss = new THREE.Mesh(shieldBossGeo, bronzeMat);
-          boss.position.set(sx, 11.35, shZ + fz * 0.08);
-          boss.castShadow = false; boss.userData.castShadow = false;
-          g.add(boss);
-        }
-
-        // Glowing bronze fire braziers on battlement corners + wall-bracketed bronze torch sconces flanking portal jambs!
-        const brazierPositions = [
-          { x: -gw * 0.48, y: 10.85, z: fz * 3.15, wallMount: false },
-          { x:  gw * 0.48, y: 10.85, z: fz * 3.15, wallMount: false },
-          { x: -gw * 0.48 - 1.1, y: 3.85, z: fz * (td * 0.5 + 0.58), wallMount: true },
-          { x:  gw * 0.48 + 1.1, y: 3.85, z: fz * (td * 0.5 + 0.58), wallMount: true },
-        ];
-        for (const bp of brazierPositions) {
-          const { x: bx, y: by, z: bz, wallMount } = bp;
-          if (wallMount) {
-            // Sturdy forged-bronze wall sconce backplate, horizontal arm & angled knee brace anchoring torch cleanly into tower face!
-            const wallZ = fz * (td * 0.5);
-            const plate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.05, 0.12), bronzeMat);
-            plate.position.set(bx, by + 0.18, wallZ + fz * 0.04);
-            plate.castShadow = false; plate.userData.castShadow = false;
-            g.add(plate);
-            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.68), bronzeMat);
-            arm.position.set(bx, by + 0.48, wallZ + fz * 0.30);
-            arm.castShadow = false; arm.userData.castShadow = false;
-            g.add(arm);
-            const strut = new THREE.Mesh(beamBetweenG([bx, by - 0.25, wallZ + fz * 0.06], [bx, by + 0.46, bz], 0.10, 0.10), bronzeMat);
-            strut.castShadow = false; strut.userData.castShadow = false;
-            g.add(strut);
-          }
-          // Bronze pedestal/cup + flared bronze fire bowl + translucent volumetric fire vanes
-          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.78, 12), bronzeMat);
-          stand.position.set(bx, by + 0.42, bz);
-          stand.castShadow = false; stand.userData.castShadow = false;
-          g.add(stand);
-          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.24, 0.36, 14), bronzeMat);
-          bowl.position.set(bx, by + 0.96, bz);
-          bowl.castShadow = false; bowl.userData.castShadow = false;
-          g.add(bowl);
-          const flame = new THREE.Mesh(gateTorchFlameGeo, flameMat);
-          flame.position.set(bx, by + 1.08, bz);
-          flame.castShadow = false; flame.userData.castShadow = false;
-          g.add(flame);
-        }
-      }
-
-      // Wood-and-rope supply hoist derrick projecting from the inner (+Z) Dipylon / Sacred Gate tower!
-      const hx = offset;
-      const hz = td * 0.5;
-      const hoistParts = [
-        boxG(0.24, 0.24, 3.1, hx, th - 1.8, hz + 1.45), // projecting timber hoist boom
-        beamBetweenG([hx, th - 3.6, hz + 0.15], [hx, th - 1.85, hz + 2.15], 0.18, 0.18), // angled timber knee strut
-        nonIdx(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 10).rotateZ(Math.PI / 2).translate(hx, th - 2.18, hz + 2.75)), // pulley wheel
-        boxG(0.07, 5.2, 0.07, hx, th - 4.75, hz + 2.75), // taut hoist rope
-        boxG(1.15, 0.92, 1.05, hx, th - 7.65, hz + 2.75, 0, 0.22), // suspended wooden supply crate
-      ];
-      const hoistMesh = new THREE.Mesh(mergeGeometries(hoistParts, false), timberMat);
-      hoistMesh.castShadow = false; hoistMesh.userData.castShadow = false;
-      g.add(hoistMesh);
-    }
-
-    // -------------------------------------------------------------------------
-    // Round 51: Authentic Dressed Pentelic Stone Gate Threshold Paving Slabs,
-    // Sunk Bronze Pivot Sockets (`strophinges`), Central Locking-Bolt Plate &
-    // Carved Stone Wheel-Guard Bollards (`proboloi`) across ALL 9 Historic Gates!
-    // -------------------------------------------------------------------------
-    const paveMat = thresholdMat || porosMat;
-    const zRows = [
-      { z: -4.45, len: 1.35, yLift: 0.135, isApron: true },
-      { z: -2.85, len: 1.75, yLift: 0.195, isApron: false },
-      { z: -1.15, len: 1.55, yLift: 0.215, isApron: false },
-      { z:  0.00, len: 0.88, yLift: 0.238, isSill: true }, // Monumental central threshold sill (`oudos`)!
-      { z:  1.15, len: 1.55, yLift: 0.215, isApron: false },
-      { z:  2.85, len: 1.75, yLift: 0.195, isApron: false },
-      { z:  4.45, len: 1.35, yLift: 0.135, isApron: true },
-    ];
-    const nCols = Math.max(4, Math.round(gw / 1.85));
-    const slabSpanW = (gw + 0.36) / nCols;
-    for (let ri = 0; ri < zRows.length; ri++) {
-      const row = zRows[ri];
-      const stagger = (!row.isSill && ri % 2 === 1) ? slabSpanW * 0.25 : 0;
-      for (let ci = 0; ci < nCols; ci++) {
-        const sx = -((gw + 0.36) * 0.5) + (ci + 0.5) * slabSpanW + (ci > 0 && ci < nCols - 1 ? stagger * 0.35 : 0);
-        const hC = relGroundAt(sx, row.z);
-        const hF = relGroundAt(sx, row.z + row.len * 0.45);
-        const hB = relGroundAt(sx, row.z - row.len * 0.45);
-        const hL = relGroundAt(sx - slabSpanW * 0.45, row.z);
-        const hR = relGroundAt(sx + slabSpanW * 0.45, row.z);
-        const pitchX = -Math.atan2(hF - hB, row.len * 0.90);
-        const pitchZ = Math.atan2(hR - hL, slabSpanW * 0.90);
-        const slabH = 0.86; // solid ashlar depth rooted -0.65m into terrain (0 floating corners!)
-        const slab = new THREE.Mesh(
-          new THREE.BoxGeometry(slabSpanW - 0.045, slabH, row.len - 0.04),
-          paveMat,
-        );
-        slab.position.set(sx, hC + row.yLift - slabH * 0.5, row.z);
-        slab.rotation.set(pitchX, 0, pitchZ);
-        slab.castShadow = false;
-        slab.userData.castShadow = false;
-        slab.receiveShadow = true;
-        g.add(slab);
-      }
-    }
-
-    // Central forged-bronze gate-bar locking-bolt socket plate sunk flush into the central threshold sill
-    {
-      const boltY = relGroundAt(0, 0) + 0.245;
-      const boltPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.46), bronzeMat);
-      boltPlate.position.set(0, boltY, 0);
-      boltPlate.castShadow = false; boltPlate.userData.castShadow = false;
-      g.add(boltPlate);
-      const boltHole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.16), darkSlitMat);
-      boltHole.position.set(0, boltY + 0.004, 0);
-      boltHole.castShadow = false; boltHole.userData.castShadow = false;
-      g.add(boltHole);
-    }
-
-    // Sunk circular forged-bronze gate-pivot sockets (`strophinges`) directly beneath both heavy timber gate leaves!
-    for (const side of [-1, 1]) {
-      const pivX = side * (gw * 0.48 - 0.14);
-      const pivZ = -0.34;
-      const pivY = relGroundAt(pivX, pivZ) + 0.24;
-      // Dressed Pentelic corner pivot-socket stone block
-      const pivBlock = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.76), paveMat);
-      pivBlock.position.set(pivX, pivY - 0.43, pivZ);
-      pivBlock.castShadow = false; pivBlock.userData.castShadow = false;
-      pivBlock.receiveShadow = true;
-      g.add(pivBlock);
-      // Sunk forged-bronze outer pivot collar ring, inner bearing cup & radial anchor straps
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.036, 7, 16).rotateX(Math.PI * 0.5), bronzeMat);
-      collar.position.set(pivX, pivY + 0.02, pivZ);
-      collar.castShadow = false; collar.userData.castShadow = false;
-      g.add(collar);
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.045, 14), bronzeMat);
-      cup.position.set(pivX, pivY + 0.015, pivZ);
-      cup.castShadow = false; cup.userData.castShadow = false;
-      g.add(cup);
-      const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.052, 12), darkSlitMat);
-      bore.position.set(pivX, pivY + 0.018, pivZ);
-      bore.castShadow = false; bore.userData.castShadow = false;
-      g.add(bore);
-      const strapA = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.026, 0.07), bronzeMat);
-      strapA.position.set(pivX, pivY + 0.014, pivZ);
-      strapA.castShadow = false; strapA.userData.castShadow = false;
-      g.add(strapA);
-      const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.026, 0.56), bronzeMat);
-      strapB.position.set(pivX, pivY + 0.014, pivZ);
-      strapB.castShadow = false; strapB.userData.castShadow = false;
-      g.add(strapB);
-    }
-
-    // Carved Stone Wheel-Guard Bollards (`proboloi`) flanking ALL 4 inner & outer gate passage jamb corners!
-    for (const side of [-1, 1]) {
-      for (const fz of [-1, 1]) {
-        const bx = side * (gw * 0.48 - 0.34);
-        const bz = fz * 3.55;
-        const by = relGroundAt(bx, bz) + 0.20;
-        // Grounded dressed stone plinth deeply buried -0.78m into passage edge
-        const bPlinth = new THREE.Mesh(chamferBox(0.76, 1.02, 0.76, 0.042, 1), socleMat);
-        bPlinth.position.set(bx, by - 0.36, bz);
-        bPlinth.castShadow = true;
-        bPlinth.receiveShadow = true;
-        g.add(bPlinth);
-        // Tapered monolithic carved Attic stone wheel-deflector post (octagonal shaft tilted gently away from road!)
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.31, 1.04, 8), paveMat);
-        shaft.position.set(bx + side * 0.03, by + 0.62, bz);
-        shaft.rotation.z = -side * 0.08;
-        shaft.castShadow = true;
-        shaft.receiveShadow = true;
-        g.add(shaft);
-        // Carved stone collar molding + domed bollard finial cap
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.24, 0.10, 10), socleMat);
-        neck.position.set(bx + side * 0.07, by + 1.12, bz);
-        neck.castShadow = false; neck.userData.castShadow = false;
-        g.add(neck);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 7).scale(1.0, 0.72, 1.0), paveMat);
-        dome.position.set(bx + side * 0.08, by + 1.20, bz);
-        dome.castShadow = false; dome.userData.castShadow = false;
-        g.add(dome);
-      }
-    }
-
-    // Open bronze-studded heavy planked timber gate doors swung inward inside passage (seated on local passage terrain!)
-    const doorLen = gw * 0.42;
-    const bossGeo = new THREE.SphereGeometry(0.11, 7, 5);
-    bossGeo.scale(0.55, 1.0, 1.0);
-    for (const side of [-1, 1]) {
-      const doorX = side * (gw * 0.48);
-      const doorZ = -gw * 0.22;
-      const doorBaseY = relGroundAt(doorX, doorZ) + 0.22;
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 6.4, doorLen), timberMat);
-      door.position.set(doorX, doorBaseY + 3.2, doorZ);
-      door.castShadow = true;
-      g.add(door);
-      // Heavy vertical oak framing stiles & cross-rail ledges on gate leaf
-      for (const szOff of [-doorLen * 0.44, 0, doorLen * 0.44]) {
-        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.54, 6.32, 0.24), timberMat);
-        stile.position.set(doorX, doorBaseY + 3.2, doorZ + szOff);
-        g.add(stile);
-      }
-      // Heavy bronze reinforcement hinge bands + raised hemispherical domed bronze bosses/studs across timber leaves
-      for (const by of [1.1, 2.4, 3.8, 5.2]) {
-        const band = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, doorLen - 0.10), bronzeMat);
-        band.position.set(doorX, doorBaseY + by, doorZ);
-        g.add(band);
-        // 5 raised hemispherical bronze rivet studs along each bronze band on both faces
-        for (let st = 0; st < 5; st++) {
-          const sz = doorZ - doorLen * 0.38 + (st / 4) * (doorLen * 0.76);
-          const stud = new THREE.Mesh(bossGeo, bronzeMat);
-          stud.position.set(doorX - side * 0.29, doorBaseY + by, sz);
-          g.add(stud);
-        }
-      }
-      // Heavy bronze gate-pull ring knocker & escutcheon boss
-      const escutcheon = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 10).rotateZ(Math.PI * 0.5), bronzeMat);
-      escutcheon.position.set(doorX - side * 0.28, doorBaseY + 2.55, doorZ - doorLen * 0.28);
-      g.add(escutcheon);
-      const ringBoss = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.048, 7, 12), bronzeMat);
-      ringBoss.rotation.y = Math.PI / 2;
-      ringBoss.position.set(doorX - side * 0.32, doorBaseY + 2.34, doorZ - doorLen * 0.28);
-      g.add(ringBoss);
-    }
-    gateAudit.push({ id: gs.gate.id, worstCornerGap: Number(worstCornerGap.toFixed(3)), hasThreshold: true, bollards: 4, pivotSockets: 2 });
-    group.add(g);
+    // Both Kerameikos courts open at the country end.
+    group.add(g,courtDoors(closure,sharedMats,buildTiledPyramidRoofGeo));
+    for(const {stations,half,top} of gs.courtRuns)dressed.curtain(stations,half,{top,capEnds:true});
+    fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
+    gateAudit.push({id:gs.gate.id,worstCornerGap:Number(worstCornerGap.toFixed(3)),
+      hasThreshold:true,bollards:0,pivotSockets:closure.doors.length});
   }
   group.userData.gateAudit = gateAudit;
 
@@ -1684,7 +1185,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
   group.traverse((obj) => {
     if (!obj.isMesh || obj.isInstancedMesh) return;
-    if (obj.material === sharedMats.bannerMat || obj.material === sharedMats.flameMat) {
+    if (obj.material === sharedMats.flameMat) {
       obj.castShadow = false;
       obj.userData.castShadow = false;
       return;
@@ -1721,6 +1222,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     m.userData.castShadow = b.castShadow;
     m.receiveShadow = true;
     m.name = `${name}:batched-${b.castShadow ? 'shadow' : 'fast'}`;
+    declareRole(m, { sector: isLongWall ? 840 : 320 });
+    if(!isLongWall && b.mat === mudbrickMat && b.castShadow) declareRole(m, { occluder: 'cityWall' });
     group.add(m);
   }
   // Each small sector retains its indexed faces and its own culling bounds.
@@ -1729,125 +1232,16 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 }
 
 /** Build a pitched weathered-canvas tent geometry with catenary-sagging side slopes & open front flap. */
-function buildRefugeeTentGeos() {
-  const W = 4.2, L = 4.6, hWall = 1.05, hRidge = 2.65;
-  const hw = W * 0.5, hl = L * 0.5;
-
-  // Subdivided pitched canvas roof + side walls + back triangular gable (sagging gently between ridge & eaves)
-  const canvasParts = [];
-  const nx = 4, nz = 4;
-  for (const sx of [-1, 1]) {
-    const pt = (u, v) => {
-      // u = 0..1 along length (-hl..+hl), v = 0..1 from eave (sx*hw, hWall) to ridge (0, hRidge)
-      const z = -hl + u * L;
-      const x = sx * hw * (1 - v);
-      const sag = 0.14 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
-      const y = hWall + (hRidge - hWall) * v - sag;
-      return [x, y, z];
-    };
-    for (let j = 0; j < nz; j++) {
-      for (let i = 0; i < nx; i++) {
-        const u0 = i / nx, u1 = (i + 1) / nx;
-        const v0 = j / nz, v1 = (j + 1) / nz;
-        if (sx < 0) {
-          canvasParts.push(quadG(pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1), [u0, v0], [u1, v0], [u1, v1], [u0, v1]));
-        } else {
-          canvasParts.push(quadG(pt(u1, v0), pt(u0, v0), pt(u0, v1), pt(u1, v1), [u1, v0], [u0, v0], [u0, v1], [u1, v1]));
-        }
-      }
-    }
-    // Lower vertical canvas skirt walls (ground -> hWall)
-    const z0 = -hl, z1 = hl;
-    if (sx > 0) {
-      canvasParts.push(quadG([hw, 0, z1], [hw, 0, z0], [hw, hWall, z0], [hw, hWall, z1], [1, 0], [0, 0], [0, 0.35], [1, 0.35]));
-    } else {
-      canvasParts.push(quadG([-hw, 0, z0], [-hw, 0, z1], [-hw, hWall, z1], [-hw, hWall, z0], [0, 0], [1, 0], [1, 0.35], [0, 0.35]));
-    }
-  }
-  // Closed back wall (-Z)
-  canvasParts.push(quadG([hw, 0, -hl], [-hw, 0, -hl], [-hw, hWall, -hl], [hw, hWall, -hl], [0, 0], [1, 0], [1, 0.35], [0, 0.35]));
-  canvasParts.push(triG([hw, hWall, -hl], [-hw, hWall, -hl], [0, hRidge, -hl], [0, 0.35], [1, 0.35], [0.5, 1]));
-  // Tie both flaps into the rafters and leave a clear entrance.
-  const lintel=hRidge-(hRidge-hWall)*.45/hw;
-  canvasParts.push(quadG([-hw, 0, hl], [-0.72, 0, hl], [-0.45, lintel, hl], [-hw, hWall, hl], [0, 0], [0.35, 0], [.393,.86], [0,.35]));
-  canvasParts.push(quadG([0.72, 0, hl], [hw, 0, hl], [hw, hWall, hl], [0.45, lintel, hl], [0.65, 0], [1, 0], [1,.35], [.607,.86]));
-  canvasParts.push(triG([-.45,lintel,hl],[.45,lintel,hl],[0,hRidge,hl],[.393,.86],[.607,.86],[.5,1]));
-
-  // Exposed timber A-frame poles, projecting ridge beam, lean-to windbreak, supply crates & firewood beside tent
-  const timberParts = [
-    boxG(0.14, 0.14, L + 0.72, 0, hRidge + 0.04, 0), // projecting ridge pole
-    boxG(0.12, hRidge + 0.25, 0.12, 0, hRidge * 0.5, -hl - 0.08), // rear king post
-    ...[-1,1].map(s=>beamBetweenG([s*(hw+.06),hWall,hl+.04],[0,hRidge+.04,hl+.04],.1,.12)),
-    boxG(0.10, hWall + 0.15, 0.10, -hw - 0.06, hWall * 0.5, -hl),
-    boxG(0.10, hWall + 0.15, 0.10, hw + 0.06, hWall * 0.5, -hl),
-    boxG(0.10, hWall + 0.15, 0.10, -hw - 0.06, hWall * 0.5, hl),
-    boxG(0.10, hWall + 0.15, 0.10, hw + 0.06, hWall * 0.5, hl),
-    // Side lean-to awning frame poles
-    boxG(0.09, 1.55, 0.09, -hw - 1.15, 0.77, -0.85),
-    boxG(0.09, 1.55, 0.09, -hw - 1.15, 0.77, 1.15),
-    boxG(0.09, 0.09, 2.35, -hw - 1.15, 1.54, 0.15),
-    // Supply crates, wooden barrel, stacked firewood bundle & leaning windbreak beside entrance
-    boxG(0.88, 0.68, 0.74, hw + 0.68, 0.34, hl - 0.55),
-    boxG(0.60, 0.50, 0.58, hw + 0.65, 0.92, hl - 0.50, 0, 0.25),
-    nonIdx(new THREE.CylinderGeometry(0.32, 0.30, 0.86, 8).translate(hw + 1.38, 0.43, hl - 0.25)), // wooden supply cask
-    boxG(0.95, 0.28, 0.44, -hw - 0.62, 0.14, hl - 0.40, 0, 0.14),
-    boxG(0.88, 0.24, 0.36, -hw - 0.60, 0.38, hl - 0.40, 0, -0.08),
-    // Clothesline poles & hanging weathered linen blanket between tent & windbreak
-    boxG(0.08, 1.85, 0.08, hw + 1.85, 0.92, -0.45),
-    boxG(0.08, 1.84, 0.08, hw + 1.85, 0.91, 1.77),
-    boxG(0.05, 0.05, 2.35, hw + 1.85, 1.72, 0.65),
-  ];
-  // Sew the shade to the middle seam of three roof panels. The old
-  // detached edge hovered over the eave and exposed a strip of sky.
-  const join=u=>[-hw/2,(hWall+hRidge)/2-.14*Math.sin(Math.PI*u),-hl+u*L];
-  const rail=u=>[-hw-1.15,1.56,-.95+2.2*(u-.25)*2];
-  for(const u of [.25,.5]){
-    const v=u+.25;
-    canvasParts.push(quadG(join(u),rail(u),rail(v),join(v),[u,0],[u,.64],[v,.64],[v,0]));
-  }
-  canvasParts.push(quadG(
-    [hw + 1.88, 0.72, -0.10], [hw + 1.88, 0.72, 1.22],
-    [hw + 1.85, 1.70, 1.22], [hw + 1.85, 1.70, -0.10],
-    [0, 0], [1, 0], [1, 1], [0, 1],
-  ));
-
-  // Terracotta water/grain amphorae tucked beside refugee tents
-  const clayParts = [];
-  const profile=[[.113,0],[.186,.3],[.158,.435],[.077,.523],[.09,.598],[.063,.608],[.054,.51]];
-  for(const [x,z,s] of [[hw+.45,hl+.28,1],[hw+.82,hl+.42,.86]]){
-    const shape=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),8);
-    clayParts.push(nonIdx(shape.scale(s,s,s).translate(x,0,z)));
-    clayParts.push(nonIdx(new THREE.CircleGeometry(.057*s,8).rotateX(-Math.PI/2).translate(x,.51*s,z)));
-  }
-
-  return {
-    canvasGeo: mergeGeometries(canvasParts, false),
-    timberGeo: mergeGeometries(timberParts, false),
-    clayGeo: mergeGeometries(clayParts, false),
-  };
-}
-
 /** Build dense wartime 406 BCE refugee camp inside the Long Walls corridor & inner wall margins (Thucydides 2.17). */
 function buildLongWallsRefugeeShelters(sharedMats) {
   const group = new THREE.Group();
   group.name = 'long-walls-refugee-shelters';
-  const rnd = mulberry32(4060217);
-
   const timberMat = sharedMats.timberMat;
-  const canvasMat = createRefugeeCanvasMaterial();
   const stoneMat = sharedMats.socleMat;
-  const clayMat = new THREE.MeshStandardMaterial({color:0x9c563d,roughness:.86});
-  clayMat.name='refugee-pottery';
   const flameMat = sharedMats.flameMat;
   const emberMat = new THREE.MeshBasicNodeMaterial({ color: 0xff5a14 });
 
-  const {tents,fires}=campSites();
-  const count=tents.length;
-  const { canvasGeo, timberGeo, clayGeo } = buildRefugeeTentGeos();
-  const canvasIM = new THREE.InstancedMesh(canvasGeo, canvasMat, count);
-  const timberIM = new THREE.InstancedMesh(timberGeo, timberMat, count);
-  const clayIM = new THREE.InstancedMesh(clayGeo, clayMat, count);
-
+  const {fires}=campSites();
   // Campfire rings + wooden cooking tripods over 48 glowing campfires along the Long Walls corridor & inner wall camps
   const fireCount=fires.length;
   const ringParts = [];
@@ -1870,42 +1264,36 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   for(const x of [-.21,.21])tripodParts.push(beamBetweenG([x,.97,0],[0,1.52,0],.025,.025));
   const tripodGeo = mergeGeometries(tripodParts, false);
   const emberGeo = nonIdx(new THREE.CylinderGeometry(0.58, 0.64, 0.14, 10).translate(0, 0.08, 0));
-  const flameGeo = buildCrossedFlameGeo(0.72, 1.08);
+  // Under the pot, whose floor hangs 62 cm above the ring.
+  const flameGeo = fire('hearth', { y: 0.15, bowl: 0.40, height: 0.62 });
 
   const ringIM = new THREE.InstancedMesh(fireRingGeo, stoneMat, fireCount);
   const tripodIM = new THREE.InstancedMesh(tripodGeo, timberMat, fireCount);
   const emberIM = new THREE.InstancedMesh(emberGeo, emberMat, fireCount);
   const flameIM = new THREE.InstancedMesh(flameGeo, flameMat, fireCount);
 
-  const tentPalette = [0xe4d5b7, 0xd4be97, 0xc7aa82, 0xceb38e, 0xbc8c68, 0x9aa49e, 0xdccaa8, 0xb89672];
-  const col = new THREE.Color();
-  for(const [i,{matrix}] of tents.entries()){
-    for(const batch of [canvasIM,timberIM,clayIM])batch.setMatrixAt(i,matrix);
-    canvasIM.setColorAt(i,col.setHex(tentPalette[Math.floor(rnd()*tentPalette.length)]));
-  }
   for(const [i,{matrix}] of fires.entries()){
     for(const batch of [ringIM,tripodIM,emberIM,flameIM])batch.setMatrixAt(i,matrix);
   }
-  canvasIM.instanceColor.needsUpdate = true;
-  for (const im of [timberIM, clayIM, emberIM, flameIM]) {
+  for(const batch of [ringIM,tripodIM,emberIM,flameIM])declareRole(batch,{look:'camp'});
+  for (const im of [emberIM, flameIM]) {
     im.castShadow = false;
     im.userData.castShadow = false;
   }
-  // The cloth carries the distant shelter silhouette. Submit only tents
-  // in the sun frustum during the depth pass, even on the long road views.
-  for(const im of [canvasIM,tripodIM,ringIM]){
+  for(const im of [tripodIM,ringIM]){
     im.castShadow=im.receiveShadow=im.userData.castShadow=true;
     filterStaticInstances(im,.12,true,Infinity,true);
   }
-  for(const im of [canvasIM,timberIM,clayIM,ringIM,tripodIM])im.userData.staticPlacements=true;
-  group.add(canvasIM, timberIM, clayIM, ringIM, tripodIM, emberIM, flameIM);
-  group.add(buildLongWallShelters(),campKitchen(),campEarth());
+  for(const im of [ringIM,tripodIM])im.userData.staticPlacements=true;
+  group.add(ringIM, tripodIM, emberIM, flameIM);
+  group.add(buildLongWallShelters(),campKitchen(),campEarth(),campDwellings());
   return group;
 }
 
 export function buildAthensFortifications(soil=heightAt) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-fortifications';
+  declareRole(root,{front:'own'});
 
   const gateMap = new Map(HISTORIC_GATES.map((g) => [g.idx, g]));
   const sharedMats = {
@@ -1918,11 +1306,9 @@ export function buildAthensFortifications(soil=heightAt) {
     timberMat: createWallTimberMaterial(),
     bronzeMat: bronzeMaterial(),
     darkSlitMat: new THREE.MeshStandardNodeMaterial({ color: 0x352a22, roughness: 0.94, metalness: 0.0 }),
-    bannerMat: createAthenianBannerMaterial(),
-    flameMat: createCampfireFlameMaterial(),
+    flameMat: fireMaterial(),
   };
 
-  // 1. ~6.5 km Themistoclean City Wall + 9 Historic Gates + Towers + Battlements & Banners
   root.add(buildFortificationPolyline(THEMISTOCLEAN_WALL_RING, {
     closed: true,
     gateIndices: gateMap,
@@ -1949,6 +1335,9 @@ export function buildAthensFortifications(soil=heightAt) {
   root.add(wallMargin(soil,vacant),roadsideWork(vacant));
   root.add(marginClumps('long-walls:highway-verges',highwayMargins(atticaGround,vacant),92));
   root.add(waysideOffering(soil,sharedMats.limestone));
+  // Flames for the gate torches and watch fires (gate-fires.js).
+  // Read by outworks.js for the fitted stones near the walker.
+  root.userData.limestone=sharedMats.limestone;
 
   return root;
 }

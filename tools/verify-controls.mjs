@@ -43,7 +43,7 @@ async function main() {
   });
 
   try {
-    const page = await browser.newPage();
+    const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
     const errors = [];
     page.on('console', (m) => {

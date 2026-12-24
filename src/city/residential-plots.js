@@ -4417,7 +4417,11 @@ const turns={
   '0:-906:859':{"front":0},
 };
 
+// A house keeps this name for good. It comes from the seat where the plot was
+// first drawn, so moving the house, or dropping its neighbours, changes no name.
 export function residentialPlot(index,x,z){
-  const key=index+':'+Math.round(x)+':'+Math.round(z);
-  return {pose:poses[key],turns:turns[key]};
+  const id=index+':'+Math.round(x)+':'+Math.round(z);
+  return {id,pose:poses[id],turns:turns[id]};
 }
+// A plot of a street plan is named by its street and its place on it.
+export const plannedHouse=lot=>'plan:'+lot.street+':'+Math.round(lot.x*10)/10+':'+Math.round(lot.z*10)/10;

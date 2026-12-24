@@ -1,5 +1,7 @@
 // Six offerings at the tripod. Each profile describes a different thrown
 // form. All are imagined wares, separate from the catalogued bridal hydria.
+import {declareFinish} from '../materials/finish.js';
+import {declareRole} from '../core/roles.js';
 import * as T from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {attribute,bumpMap,mix,mx_noise_float,positionGeometry,texture,uv} from 'three/tsl';
@@ -229,7 +231,7 @@ export function paintedSlip(){
   material.colorNode=mix(clay,dark,rubbed).mul(pores.mul(.12).add(firing.mul(.23)).add(1));
   material.roughnessNode=pores.mul(.09).add(.72).sub(rubbed.mul(.33));
   material.normalNode=bumpMap(pores,.00043);
-  return material;
+  return declareFinish(material,{kind:'pottery'});
 }
 
 export function votiveWares(floor){
@@ -237,6 +239,7 @@ export function votiveWares(floor){
   const material=paintedSlip();
   const mesh=new T.Mesh(geometry,material);
   mesh.name='Tripods:painted-offerings';
+  declareRole(mesh,{runs:'fittings'});
   mesh.userData.streetDetailMaxDist=112;
   mesh.userData.noMerge=true;
   mesh.receiveShadow=mesh.castShadow=true;

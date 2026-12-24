@@ -7,6 +7,7 @@ import {reliefFigures} from '../pipeline/parthenon-bands.mjs';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {buildNikeBastion} from '../src/world/athens_monuments.js';
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
+import {readCast,statueSites} from '../src/sculpt/gallery.js';
 import {nikeFaces,nikeRelief} from '../src/arch/nike-parapet.js';
 import {nikePlan} from '../src/arch/nike-plan.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
@@ -19,12 +20,11 @@ try{
 }finally{globalThis.fetch=saved}
 
 const figures=reliefFigures();
-const positions=figures.map(g=>g.attributes.position.array.slice());
 const site=offlineMonument(()=>buildNikeBastion(figures));
 site.updateMatrixWorld(true);
 const relief=site.getObjectByName('athena-nike:balustrade-reliefs');
 
-test('the Three and offline paths share one interpretive Pentelic relief without modifying the source statues',()=>{
+test('the Three and offline paths share one bare screen of slabs',()=>{
   const pieces=[];
   visitMonument(site,(label,g,frame,material)=>{
     if(label===relief.name)pieces.push({g,frame,material});
@@ -34,10 +34,8 @@ test('the Three and offline paths share one interpretive Pentelic relief without
   assert.equal(g,relief.geometry);
   assert.equal(material,'stone:pentelic');
   assert.ok(new Vector3().applyMatrix4(frame).length()<1e-6);
-  assert.deepEqual(figures.map(t=>t.attributes.position.array),positions);
-  assert.deepEqual(nikeRelief(figures).attributes.position.array,g.attributes.position.array);
+  assert.deepEqual(nikeRelief().attributes.position.array,g.attributes.position.array);
   for(const key of ['position','normal','uv'])assert.ok(g.attributes[key].array.every(Number.isFinite));
-  assert.ok(nikeRelief(null).index.count<g.index.count/2);
 });
 
 test('the carved faces sit below the rail and project outward on three sides only',()=>{
@@ -47,22 +45,36 @@ test('the carved faces sit below the rail and project outward on three sides onl
   assert.ok(min.x>=-5.91&&max.x<=5.91&&min.z>=-6.81&&max.z<=6.75);
   const p=mesh.geometry.attributes.position;
   for(let i=0;i<p.count;i++)assert.ok(Math.abs(p.getX(i))>5.71||p.getZ(i)<-6.61);
-  for(const {side,origin,yaw,length,groups} of nikeFaces){
+  for(const {side,origin,yaw,length,slabs} of nikeFaces){
     const frame=new Matrix4().makeRotationY(yaw).setPosition(...origin);
     const dir=new Vector3(0,0,-1).transformDirection(frame);
-    let carved=0;
-    for(let i=0;i<groups.length;i++){
-      const x=length*((i+.5)/groups.length-.5);
-      const eye=new Vector3(x,-.15,.7).applyMatrix4(frame);
-      const [hit]=new Raycaster(eye,dir,0,.7).intersectObject(mesh);
-      assert.ok(hit,side+' slab '+i);
-      if(hit.distance<.64)carved++;
+    for(let i=0;i<slabs.length;i++){
+      const eye=new Vector3(length*((i+.5)/slabs.length-.5),-.15,.7).applyMatrix4(frame);
+      const [hit]=new Raycaster(eye,dir,0,.75).intersectObject(mesh);
+      assert.ok(Math.abs(hit?.distance-.681)<.002,side+' slab '+i);
     }
-    assert.ok(carved>=3,side+' has raised forms');
   }
   for(const x of [-1.4,0,1.4]){
     const ray=new Raycaster(new Vector3(x,0,8),new Vector3(0,0,-1),0,3.3);
     assert.equal(ray.intersectObject(mesh).length,0);
+  }
+});
+
+test('twelve carved slabs hang in their places between ledge and cornice, no two alike side by side',()=>{
+  const sites=statueSites().filter(q=>q.parent===site),far=readCast(readFileSync(new URL('../assets/sculpture/far.bin',import.meta.url)).buffer.slice(0));
+  assert.equal(sites.length,28);assert.equal(new Set(sites.map(q=>q.figure)).size,12);
+  let i=0;
+  for(const {origin,yaw,length,slabs} of nikeFaces){
+    const back=new Matrix4().makeRotationY(yaw).setPosition(...origin).invert();
+    slabs.forEach((name,k)=>{
+      const q=sites[i++],p=new Vector3(q.x,q.y,q.z).applyMatrix4(back),cast=far.find(c=>c.name===q.figure+'-painted');
+      if(k)assert.notEqual(name.replace('-',''),slabs[k-1].replace('-',''));
+      assert.ok(cast,name);assert.ok(Math.abs(p.x-length*((k+.5)/slabs.length-.5))<1e-6);
+      assert.ok(p.z>.019&&p.z+cast.hi[2]*q.scale<.17,'depth');assert.ok(p.y>-.40&&p.y+cast.hi[1]*q.scale<.512,'height');
+      // Reduced edges may reach up to 1.5 cm into the next slab, below its face.
+      assert.ok((cast.hi[0]-cast.lo[0])*q.scale*q.wide<=length/slabs.length+.015,name+' width');
+      assert.ok(cast.hi[2]*q.scale>.10,'relief is deep');
+    });
   }
 });
 

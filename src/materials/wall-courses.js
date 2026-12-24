@@ -9,7 +9,6 @@
 import * as T from 'three';
 
 export const COURSE={height:.48,length:2.45,minHeight:.85,minLength:.7};
-export const coursedStone=/^stone:(?:poros|limestone)$/;
 
 export function layCourses(mesh) {
   const g=mesh.geometry;

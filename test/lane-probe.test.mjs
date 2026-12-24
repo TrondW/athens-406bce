@@ -5,16 +5,18 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
-const {control,rejected,candidate}=JSON.parse(read('docs/coordination/evidence/lane-probe-20261218.json'));
+const probe=evidence('lane-probe-20261218.json'),replay=evidence('lane-replay-20261218.json');
+const {control,rejected,candidate}=record(probe)??{};
 const ids=[1458,1460,8122,8028,6978];
 const pairs=[[1458,1460],[8122,8028],[6978,7069]];
 const distance=([x,z],[u,v])=>Math.hypot(x-u,z-v);
 const get=(r,id)=>r.flights.find(f=>f.id===id);
 const walks=(r,id)=>r.walks.filter(t=>t.id===id);
 
-test('three trials use the same source and walking setup, with three time steps and offsets',()=>{
+test('three trials use the same source and walking setup, with three time steps and offsets',needs(probe),()=>{
   const rig=createHash('sha256').update(read('tools/lane-probe.mjs')).digest('hex');
   assert.match(control.hashes.baseline,/^700d3fad/);
   assert.equal(control.hashes.trial,control.hashes.baseline);
@@ -43,7 +45,7 @@ test('three trials use the same source and walking setup, with three time steps 
   }
 });
 
-test('direct controls lose support and the discarded fit breaks its previously served neighbour',()=>{
+test('direct controls lose support and the discarded fit breaks its previously served neighbour',needs(probe),()=>{
   for(const [id] of pairs)assert.ok(walks(control,id).every(t=>!t.clean&&t.air>0));
   for(const id of [1460,8028])assert.ok(walks(control,id).every(t=>t.clean));
   for(const id of [1458,8122])assert.equal(get(control,id).transfer.clear,0);
@@ -70,7 +72,7 @@ function clearance(a,b,boxes){
   return gap;
 }
 
-test('all five transfers and seven wear segments clear the stated strips and preserve the existing mouths',()=>{
+test('all five transfers and seven wear segments clear the stated strips and preserve the existing mouths',needs(probe),()=>{
   assert.deepEqual(candidate.flights.flatMap(f=>f.geometry).length,7);
   for(const [id,receiver] of pairs)assert.equal(get(candidate,id).receiver,receiver);
   for(const f of candidate.flights){
@@ -95,7 +97,7 @@ test('all five transfers and seven wear segments clear the stated strips and pre
   assert.equal(candidate.walks.reduce((n,t)=>n+t.moved,0).toFixed(2),'850.51');
 });
 
-test('the isolated generator export matches every previously proposed walk record',()=>{
+test('the isolated generator export matches every previously proposed walk record',needs(probe,replay),()=>{
   const path=fileURLToPath(new URL('../tools/lane-replay.mjs',import.meta.url));
   const output=execFileSync(process.execPath,[path,'--verify'],{encoding:'utf8'});
   assert.match(output,/Matched 45 trial records and all five approaches/);

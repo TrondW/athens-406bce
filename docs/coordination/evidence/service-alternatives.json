@@ -1,0 +1,579 @@
+{
+  "atlas": "f5279fab24c703822933ea03b77996bbf582e4ad3a44cc6eabeb1aca989f3d66",
+  "lots": 5045,
+  "groups": [
+    {
+      "roles": [
+        "well"
+      ],
+      "removed": "lot-991-6004",
+      "starts": 280,
+      "unreachable": 0,
+      "extraMedian": 164,
+      "extra95": 165,
+      "extraMax": 189,
+      "over500": 0,
+      "homes": {
+        "starts": 243,
+        "unreachable": 0,
+        "extraMedian": 164,
+        "extra95": 165,
+        "extraMax": 175,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "kollytos",
+          "starts": 258,
+          "unreachable": 0,
+          "extraMedian": 164,
+          "extra95": 165,
+          "extraMax": 189,
+          "over500": 0,
+          "homes": 222
+        },
+        {
+          "area": "melite_koile",
+          "starts": 22,
+          "unreachable": 0,
+          "extraMedian": 164,
+          "extra95": 165,
+          "extraMax": 165,
+          "over500": 0,
+          "homes": 21
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot-922-4783",
+          "role": "well",
+          "starts": 241,
+          "previous": 88
+        },
+        {
+          "id": "lot--6257-1873",
+          "role": "well",
+          "starts": 39,
+          "previous": 194
+        }
+      ],
+      "cases": [
+        {
+          "area": "kollytos",
+          "starts": 222,
+          "id": "lot-825-5869",
+          "to": "lot-922-4783",
+          "old": 25,
+          "now": 200,
+          "extra": 175
+        },
+        {
+          "area": "melite_koile",
+          "starts": 21,
+          "id": "lot--4942-5740",
+          "to": "lot-922-4783",
+          "old": 757,
+          "now": 922,
+          "extra": 165
+        }
+      ],
+      "digest": "f6220074bed83058ec17a26da363f0edfb17b06f615ab8a986ee02518cd3ebed"
+    },
+    {
+      "roles": [
+        "shrine"
+      ],
+      "removed": "lot-56--5824",
+      "starts": 364,
+      "unreachable": 0,
+      "extraMedian": 102,
+      "extra95": 102,
+      "extraMax": 161,
+      "over500": 0,
+      "homes": {
+        "starts": 303,
+        "unreachable": 0,
+        "extraMedian": 102,
+        "extra95": 102,
+        "extraMax": 145,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "skambonidai",
+          "starts": 364,
+          "unreachable": 0,
+          "extraMedian": 102,
+          "extra95": 102,
+          "extraMax": 161,
+          "over500": 0,
+          "homes": 303
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot-1627--5490",
+          "role": "shrine",
+          "starts": 272,
+          "previous": 171
+        },
+        {
+          "id": "lot--1361--6118",
+          "role": "shrine",
+          "starts": 92,
+          "previous": 68
+        }
+      ],
+      "cases": [
+        {
+          "area": "skambonidai",
+          "starts": 303,
+          "id": "lot-362--5735",
+          "to": "lot-1627--5490",
+          "old": 41,
+          "now": 186,
+          "extra": 145
+        }
+      ],
+      "digest": "5e72eed0b8f0925438e2284a10b860b558f920e01e5b23d52df8002dd440e9aa"
+    },
+    {
+      "roles": [
+        "grain"
+      ],
+      "removed": "lot-2610-3982",
+      "starts": 700,
+      "unreachable": 0,
+      "extraMedian": 72,
+      "extra95": 540,
+      "extraMax": 545,
+      "over500": 143,
+      "homes": {
+        "starts": 598,
+        "unreachable": 0,
+        "extraMedian": 72,
+        "extra95": 540,
+        "extraMax": 540,
+        "over500": 125
+      },
+      "districts": [
+        {
+          "area": "kollytos",
+          "starts": 677,
+          "unreachable": 0,
+          "extraMedian": 72,
+          "extra95": 540,
+          "extraMax": 545,
+          "over500": 143,
+          "homes": 578
+        },
+        {
+          "area": "melite_koile",
+          "starts": 23,
+          "unreachable": 0,
+          "extraMedian": 47,
+          "extra95": 47,
+          "extraMax": 72,
+          "over500": 0,
+          "homes": 20
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot--88-1942",
+          "role": "grain",
+          "starts": 630,
+          "previous": 115
+        },
+        {
+          "id": "lot--5582-475",
+          "role": "grain",
+          "starts": 62,
+          "previous": 202
+        },
+        {
+          "id": "lot--7215-2614",
+          "role": "grain",
+          "starts": 8,
+          "previous": 365
+        }
+      ],
+      "cases": [
+        {
+          "area": "kollytos",
+          "starts": 578,
+          "id": "lot-5031-2962",
+          "to": "lot--88-1942",
+          "old": 335,
+          "now": 875,
+          "extra": 540
+        },
+        {
+          "area": "melite_koile",
+          "starts": 20,
+          "id": "lot--4263-6129",
+          "to": "lot--88-1942",
+          "old": 1139,
+          "now": 1211,
+          "extra": 72
+        }
+      ],
+      "digest": "46e198eecb8f57e6342391e98eef343d1ccdf3c9b3c280911873149a073d87ed"
+    },
+    {
+      "roles": [
+        "bread",
+        "produce"
+      ],
+      "removed": "lot-1109-3654",
+      "starts": 399,
+      "unreachable": 0,
+      "extraMedian": 87,
+      "extra95": 87,
+      "extraMax": 97,
+      "over500": 0,
+      "homes": {
+        "starts": 344,
+        "unreachable": 0,
+        "extraMedian": 87,
+        "extra95": 87,
+        "extraMax": 94,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "kollytos",
+          "starts": 377,
+          "unreachable": 0,
+          "extraMedian": 87,
+          "extra95": 87,
+          "extraMax": 97,
+          "over500": 0,
+          "homes": 323
+        },
+        {
+          "area": "melite_koile",
+          "starts": 22,
+          "unreachable": 0,
+          "extraMedian": 87,
+          "extra95": 87,
+          "extraMax": 87,
+          "over500": 0,
+          "homes": 21
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot--418-2074",
+          "role": "produce",
+          "starts": 358,
+          "previous": 74
+        },
+        {
+          "id": "lot-2002-3947",
+          "role": "produce",
+          "starts": 35,
+          "previous": 58
+        },
+        {
+          "id": "lot--2503-2969",
+          "role": "produce",
+          "starts": 6,
+          "previous": 129
+        }
+      ],
+      "cases": [
+        {
+          "area": "kollytos",
+          "starts": 323,
+          "id": "lot-844-3810",
+          "to": "lot-2002-3947",
+          "old": 26,
+          "now": 120,
+          "extra": 94
+        },
+        {
+          "area": "melite_koile",
+          "starts": 21,
+          "id": "lot--4942-5740",
+          "to": "lot--418-2074",
+          "old": 1121,
+          "now": 1208,
+          "extra": 87
+        }
+      ],
+      "digest": "84fe48c6cd0816918f64c8989d80eec807c7bc102a02cc15274cd67aafb7d373"
+    },
+    {
+      "roles": [
+        "pottery",
+        "stone",
+        "smith",
+        "leather",
+        "textiles"
+      ],
+      "removed": "lot--3443-1306",
+      "starts": 62,
+      "unreachable": 0,
+      "extraMedian": 48,
+      "extra95": 48,
+      "extraMax": 51,
+      "over500": 0,
+      "homes": {
+        "starts": 57,
+        "unreachable": 0,
+        "extraMedian": 48,
+        "extra95": 48,
+        "extraMax": 48,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "kollytos",
+          "starts": 48,
+          "unreachable": 0,
+          "extraMedian": 48,
+          "extra95": 48,
+          "extraMax": 51,
+          "over500": 0,
+          "homes": 44
+        },
+        {
+          "area": "melite_koile",
+          "starts": 14,
+          "unreachable": 0,
+          "extraMedian": 46,
+          "extra95": 48,
+          "extraMax": 48,
+          "over500": 0,
+          "homes": 13
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot--3769-1552",
+          "role": "textiles",
+          "starts": 46,
+          "previous": 4
+        },
+        {
+          "id": "lot--5671-1582",
+          "role": "textiles",
+          "starts": 6,
+          "previous": 58
+        },
+        {
+          "id": "lot--1967--2000",
+          "role": "leather",
+          "starts": 4,
+          "previous": 30
+        },
+        {
+          "id": "lot--2320-2079",
+          "role": "textiles",
+          "starts": 4,
+          "previous": 25
+        },
+        {
+          "id": "lot--5238--934",
+          "role": "smith",
+          "starts": 2,
+          "previous": 21
+        }
+      ],
+      "cases": [
+        {
+          "area": "kollytos",
+          "starts": 44,
+          "id": "lot--3247-531",
+          "to": "lot--3769-1552",
+          "old": 141,
+          "now": 189,
+          "extra": 48
+        },
+        {
+          "area": "melite_koile",
+          "starts": 13,
+          "id": "lot--4484-1399",
+          "to": "lot--3769-1552",
+          "old": 184,
+          "now": 232,
+          "extra": 48
+        }
+      ],
+      "digest": "3be668a585fa8518dc83f6d89a7f9614015717779264d95971b920d65bf903fb"
+    },
+    {
+      "roles": [
+        "bread"
+      ],
+      "removed": "lot-1109-3654",
+      "starts": 592,
+      "unreachable": 0,
+      "extraMedian": 243,
+      "extra95": 244,
+      "extraMax": 257,
+      "over500": 0,
+      "homes": {
+        "starts": 503,
+        "unreachable": 0,
+        "extraMedian": 243,
+        "extra95": 244,
+        "extraMax": 253,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "kollytos",
+          "starts": 521,
+          "unreachable": 0,
+          "extraMedian": 243,
+          "extra95": 244,
+          "extraMax": 257,
+          "over500": 0,
+          "homes": 439
+        },
+        {
+          "area": "kydathenaion",
+          "starts": 49,
+          "unreachable": 0,
+          "extraMedian": 81,
+          "extra95": 82,
+          "extraMax": 82,
+          "over500": 0,
+          "homes": 43
+        },
+        {
+          "area": "melite_koile",
+          "starts": 22,
+          "unreachable": 0,
+          "extraMedian": 96,
+          "extra95": 102,
+          "extraMax": 200,
+          "over500": 0,
+          "homes": 21
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot--2875-3057",
+          "role": "bread",
+          "starts": 357,
+          "previous": 156
+        },
+        {
+          "id": "lot--2068--1062",
+          "role": "bread",
+          "starts": 133,
+          "previous": 111
+        },
+        {
+          "id": "lot-3304-3304",
+          "role": "bread",
+          "starts": 54,
+          "previous": 70
+        },
+        {
+          "id": "lot--7054-2490",
+          "role": "bread",
+          "starts": 38,
+          "previous": 338
+        },
+        {
+          "id": "lot-2165--976",
+          "role": "bread",
+          "starts": 10,
+          "previous": 525
+        }
+      ],
+      "cases": [
+        {
+          "area": "kollytos",
+          "starts": 439,
+          "id": "lot-350-3146",
+          "to": "lot-3304-3304",
+          "old": 100,
+          "now": 353,
+          "extra": 253
+        },
+        {
+          "area": "kydathenaion",
+          "starts": 43,
+          "id": "lot-2536-1461",
+          "to": "lot--2068--1062",
+          "old": 704,
+          "now": 786,
+          "extra": 82
+        },
+        {
+          "area": "melite_koile",
+          "starts": 21,
+          "id": "lot--4263-6129",
+          "to": "lot--7054-2490",
+          "old": 988,
+          "now": 1188,
+          "extra": 200
+        }
+      ],
+      "digest": "be139464a6cb8f274a0d16303306ef43e1e90083a5e1b4f7abf619c2e4a0e15d"
+    },
+    {
+      "roles": [
+        "produce"
+      ],
+      "removed": "lot--685--5999",
+      "starts": 536,
+      "unreachable": 0,
+      "extraMedian": 194,
+      "extra95": 210,
+      "extraMax": 214,
+      "over500": 0,
+      "homes": {
+        "starts": 444,
+        "unreachable": 0,
+        "extraMedian": 194,
+        "extra95": 210,
+        "extraMax": 210,
+        "over500": 0
+      },
+      "districts": [
+        {
+          "area": "skambonidai",
+          "starts": 536,
+          "unreachable": 0,
+          "extraMedian": 194,
+          "extra95": 210,
+          "extraMax": 214,
+          "over500": 0,
+          "homes": 444
+        }
+      ],
+      "destinations": [
+        {
+          "id": "lot--2671--6111",
+          "role": "produce",
+          "starts": 380,
+          "previous": 275
+        },
+        {
+          "id": "lot-4696--3693",
+          "role": "produce",
+          "starts": 156,
+          "previous": 224
+        }
+      ],
+      "cases": [
+        {
+          "area": "skambonidai",
+          "starts": 444,
+          "id": "lot--603--7148",
+          "to": "lot--2671--6111",
+          "old": 149,
+          "now": 359,
+          "extra": 210
+        }
+      ],
+      "digest": "b6ba3aaa6d878792eca15de8fdb2173d723678dcd9ff75785b83b1ee1623d596"
+    }
+  ]
+}

@@ -19,12 +19,15 @@ test('field limestone shades the ground and clears every road, kerb and the Ilis
     const ctx=new Proxy({},{get:()=>()=>ctx});
     globalThis.document={createElement:()=>({getContext:()=>ctx})};
     const terrain=buildAtticaTerrainGroup();
-    const rocks=terrain.getObjectByName('attica-grounded-limestone-boulders');
+    // Four split shapes share the stones between them.
+    const batches=['','-1','-2','-3'].map(k=>terrain.getObjectByName('attica-grounded-limestone-boulders'+k));
     const ground=terrainSurface(terrain.getObjectByName('terrain-core-2400m-0').geometry.attributes.position);
-    assert.ok(rocks.castShadow&&rocks.userData.castShadow&&rocks.userData.filteredTrees);
-    const p=rocks.geometry.attributes.position,m=new Matrix4(),v=new Vector3();
+    const m=new Matrix4(),v=new Vector3();
     const river=ANCIENT_STREAMS.ilissos;
     let nearWater=Infinity,outer=0;
+    for(const rocks of batches){
+    assert.ok(rocks.castShadow&&rocks.userData.castShadow&&rocks.userData.filteredTrees);
+    const p=rocks.geometry.attributes.position;
     for(let i=0;i<rocks.count;i++){
       rocks.getMatrixAt(i,m);
       const [x,,z]=m.elements.slice(12,15);
@@ -43,12 +46,14 @@ test('field limestone shades the ground and clears every road, kerb and the Ilis
         nearWater=Math.min(nearWater,distToPolylineWithTangent(v.x,v.z,river.pts).dist-river.width/2);
       }
     }
+    }
     assert.ok(outer>140);
     assert.ok(nearWater>0&&nearWater<7,'keep the Ilissos open and the bank outcrops in place');
     for(const road of ANCIENT_ROADS){
       const pts=roadTrace(road),id=road.id;
       let nearest=Infinity;
-      for(let i=0;i<rocks.count;i++){
+      for(const rocks of batches)for(let i=0;i<rocks.count;i++){
+        const p=rocks.geometry.attributes.position;
         rocks.getMatrixAt(i,m);
         // Bound from the final mesh, independent of how the generator
         // seats its stones. Include both the neck and the wider turn.
@@ -67,7 +72,7 @@ test('field limestone shades the ground and clears every road, kerb and the Ilis
     // without flattening footpaths or changing the contact-map boundary.
     const map=approachTexture(),{width:n,data}=map.image;
     const before=data.slice();
-    shadeBoulderSoil(rocks,map);
+    for(const rocks of batches)shadeBoulderSoil(rocks,map);
     let shaded=0,soft=0,paths=0;
     for(let i=0;i<data.length;i+=2){
       if(data[i]>200&&before[i]<=200)shaded++;
@@ -76,18 +81,23 @@ test('field limestone shades the ground and clears every road, kerb and the Ilis
     }
     assert.ok(shaded>0&&soft>shaded,'no soft shade under the stones');
     assert.equal(paths,0);
-    const full=rocks.count,eye=new PerspectiveCamera(45,1,.1,200);
+    const eye=new PerspectiveCamera(45,1,.1,200);
     const sun=new OrthographicCamera(-51,51,51,-51,.1,440);
     eye.position.set(-951,83,-86);eye.lookAt(-940,81,-69);
     sun.position.set(-951,280,-86);sun.lookAt(-951,80,-86);
     eye.updateMatrixWorld();sun.updateMatrixWorld();
-    selectForGL(rocks,eye,sun);
-    const count=rocks.count;
     const renderer={isWebGLRenderer:true};
-    rocks.onBeforeShadow(renderer,null,eye,sun);
-    assert.ok(rocks.count>0&&rocks.count<full*.1);
-    rocks.onAfterShadow(renderer,null,eye,sun);
-    assert.equal(rocks.count,count);
+    let full=0,shadows=0;
+    for(const rocks of batches){
+      full+=rocks.count;
+      selectForGL(rocks,eye,sun);
+      const count=rocks.count;
+      rocks.onBeforeShadow(renderer,null,eye,sun);
+      shadows+=rocks.count;
+      rocks.onAfterShadow(renderer,null,eye,sun);
+      assert.equal(rocks.count,count);
+    }
+    assert.ok(shadows>0&&shadows<full*.1);
   }finally{
     globalThis.fetch=fetch;
     if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;

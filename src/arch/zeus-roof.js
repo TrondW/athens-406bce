@@ -27,6 +27,26 @@ export function zeusBase(site,section,heightAt){
   return northStoaBase(site,heightAt);
 }
 
+/** Carved bands along its three fronts, over the red and blue fascia (see stoaBands). */
+export function zeusBands({W,D,width,depth,span,front,frieze,ridge,pitch}){
+  const eaveY=ridge+.37-pitch*(D/2+.46),leaf=frieze+.004,h=eaveY-.125-leaf,inner=W/2-width,out=[];
+  const face=(x,z,length,yaw)=>{
+    const c=Math.cos(yaw),s=Math.sin(yaw),at=o=>({x:x+s*o,z:z+c*o,yaw});
+    out.push({...at(.075),length,key:frieze-.6833,h:.0726},{...at(.0015),length,bead:frieze-.05});
+  };
+  face(0,D/2+.04,W-2*width,0);
+  out.push({x:0,z:D/2+.4515,length:2*(inner-.45),leaf,h});
+  for(const s of [-1,1]){
+    face(s*span,front+.045,width,0);
+    face(s*(span-width/2-.04),front-depth/2,depth,-s*Math.PI/2);
+    const a=inner-.45,b=W/2+.41,far=front+.455,near=D/2+.45;
+    out.push({x:s*(a+b)/2,z:far+.0015,length:b-a,leaf,h,ends:1},
+      {x:s*(a-.0015),z:(near+far)/2,yaw:-s*Math.PI/2,length:far-near,leaf,h},
+      {x:s*(b+.0015),z:(far-D/2)/2,yaw:s*Math.PI/2,length:far+D/2,leaf,h});
+  }
+  return out;
+}
+
 function member(m,a,b,width,height,bevel=0) {
   const [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,dz=b[2]-z;
   const flat=Math.hypot(dx,dz);

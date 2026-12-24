@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 import {atlasRecord,renderBoard} from '../docs/coordination/board.mjs';
-import {definitions} from '../tools/athens-board.mjs';
+import {definitions,desk} from '../tools/athens-board.mjs';
 import {current} from '../tools/reconstruct.mjs';
+import {record} from './support/evidence.mjs';
 
-const rows=definitions(current());
+// The journal adds the retired tasks. It is not in every checkout.
+const rows=definitions(current(),record(desk+'events.json')??[]);
 const atlas=readFileSync(new URL('../docs/Reconstruction.html',import.meta.url),'utf8');
 const data=JSON.parse(atlas.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
 const ids=new Set(data.finds.map(f=>f.id));

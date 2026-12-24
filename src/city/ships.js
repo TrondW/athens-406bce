@@ -40,6 +40,11 @@ function hullGeometry(spec, seed) {
     const a = i * (M + 1) + j, b = (i + 1) * (M + 1) + j, c = b + 1, d = a + 1;
     idx.push(a, d, b, b, d, c);
   }
+  // Close the narrow ends behind the stem and stern posts.
+  for (let j = 1; j < M; j++) {
+    const e = NT * (M + 1);
+    idx.push(0, j + 1, j, e, e + j, e + j + 1);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aW', new THREE.Float32BufferAttribute(aW, 4));

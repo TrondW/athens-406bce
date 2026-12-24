@@ -1,11 +1,14 @@
 // The roadside precincts in Dörpfeld's trench, a paired hillside frontage
 // on Koile road and two climbs. Local fits, not geodetic building corners.
 // See docs/WESTERN_HILLS.md for dates, comparison plans and omitted phases.
+import {declareFinish,declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardMaterial,Float32BufferAttribute} from 'three/webgpu';
 import {MeshBuilder,boxC,cylinder} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
-import {RectIndex} from './lots.js';
+import {RectIndex} from '../core/rect-index.js';
 import {mulberry32} from '../core/rng.js';
+import {furnish,fittingSize} from './home-fittings.js';
+import {paintHouse} from './room-paint.js';
 
 function frame(x,z,angle){
   const c=Math.cos(angle),s=Math.sin(angle);
@@ -100,6 +103,40 @@ const fixtures=[
   [large,lane(11.6,13.25),.86,.59,lane.yaw,.62],
   ...horoi.map(p=>[zeus,p,.9,.44,0,.62]),
 ];
+const isHome=b=>b.findId===row||b.findId===plateau;
+// The floor of beaten earth lies this far above the sill, over the bare rock.
+const EARTH=.145;
+// What stands in the eight rooms on the Pnyx and at the Koile road. Nothing
+// was found that places furniture here. INTERPRETATION throughout: one room
+// a household, as small rock-cut houses must have been lived in.
+// L, R, B, F are the inner faces: left, right, rear and front.
+const Q=Math.PI/2;
+const rooms=[
+  (L,R,B,F)=>[['kline',R-1.05,B+.42],['chest',R-.3,B+1.6,-Q],['hearth',L+1.1,B+1.1],['vessels',L,B+1.3,Q],['jars',L+.45,F-.5],['walllamp',R,B+2.2,-Q],['stool',.2,B+1.4]],
+  (L,R,B,F)=>[['loom',L+.32,.2,Q],['basket',L+1.2,.5],['stool',L+1.3,-.4],['weights',L+1.1,-1.1],['kline',R-1.05,B+.42],['walllamp',L,-1.0,Q],['cushions',.5,-.2],['pithos',L+.5,F-.55]],
+  (L,R,B,F)=>[['toolbench',R-.4,-.3,-Q],['stool',R-1.2,-.3],['hides',L+.9,B+.35],['shelf',R,B+.8,-Q],['kline',L+.45,.5,Q],['walllamp',R,-1.1,-Q],['brazier',.1,.1],['cloak',L,F-.55,Q]],
+  (L,R,B,F)=>[['kline',L+1.05,B+.42],['kline',L+.45,.1,Q],['table',L+1.5,-.5],['hearth',R-1.1,-.6],['vessels',R,-.6,-Q],['pithos',R-.55,B+.6],['walllamp',L,-1.2,Q],['hangbasket',R-.6,.6],['toys',.2,.7]],
+  (L,R,B,F)=>[['quern',L+.6,B+.7,Q],['mortar',L+.6,B+1.7],['pithos',L+1.7,B+.6],['jars',L+.45,F-.5],['kline',R-.45,-.1,-Q],['mat',R-1.6,-.1],['walllamp',R,-1.4,-Q],['chest',R-1.0,B+.35],['firewood',.3,B+.3]],
+  (L,R,B,F)=>[['loom',0,B+.32],['basket',.9,B+.9],['stool',.1,B+1.2],['kline',L+.45,.2,Q],['walllamp',R,-.6,-Q],['hearth',R-.8,-.4],['cloak',R,.8,-Q]],
+  // The rock ledge at the rear of the two Koile rooms serves as a bench.
+  (L,R,B,F)=>[['mat',L+1.2,B+.65,Q,{lift:.6}],['jars',R-.6,B+.5,0,{lift:.6}],['kline',R-.45,.55,-Q],['table',R-1.3,.6],['hearth',L+.9,.4],['vessels',L,.5,Q],['walllamp',R,-.7,-Q],['chest',-.6,B+1.75],['cloak',L,F-.55,Q]],
+  (L,R,B,F)=>[['amphorae',L+.8,B+.45,0,{lift:.6}],['basket',.2,B+.6,0,{lift:.6}],['jars',R-.7,B+.5,0,{lift:.6}],['loom',L+.32,.3,Q],['stool',L+1.2,.3],['basket',L+1.1,1.1],['cushions',.5,.3],['walllamp',L,-1.0,Q],['brazier',R-.6,-.2],['shelf',R,.9,-Q]],
+];
+const LEDGE=1.32;
+const inner=({w,d,findId})=>[-w/2+.4,w/2-.4,-d/2+.44,d/2-.4,findId===row?LEDGE:0];
+const goodsOf=(b,i)=>rooms[i](...inner(b));
+// Walls beside the open door and the heavier goods, for the walker.
+function homeParts(b,i,floorY,span){
+  const {at,w,d,door,opening}=b,D=d/2,out=[],gap=Math.max(opening/2,.52);
+  const put=(x,z,halfW,halfD,turn=0)=>{const [cx,cz]=at(x,z);out.push({cx,cz,halfW,halfD,rotY:at.yaw+turn,...span})};
+  for(const side of [-1,1])put(side*(w/2-.19),0,.19,D);
+  put(0,-D+.21,w/2,.21);
+  for(const [x0,x1] of [[-w/2,door-gap],[door+gap,w/2]])put((x0+x1)/2,D-.19,(x1-x0)/2,.19);
+  if(b.findId===row)put(0,-D+LEDGE/2,w/2,LEDGE/2);
+  for(const [kind,x,z,turn=0,{lift=0}={}] of goodsOf(b,i)){const q=fittingSize[kind];if(q&&!lift)put(x,z,q[0],q[1],turn)}
+  return out;
+}
+export const hillRooms=()=>buildings.filter(isHome).map(({at,w,d})=>[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(q=>at(...q)));
 function level({at,w,d,findId},ground){
   const back=(findId===row||findId===plateau)?-.1:-d/2;
   return Math.max(...[-w/2,w/2].flatMap(x=>[back,d/2].map(z=>ground(...at(x,z)))))+.14;
@@ -115,11 +152,14 @@ export function hillBases(ground){
     const floor=ground(cx,cz);
     out.push({findId,cx,cz,halfW,halfD,rotY,minY:floor-3,maxY:Math.max(floor+.2,maxY),...props});
   };
+  const homes=buildings.filter(isHome);
   for(const b of buildings){
     const {at,w,d,h,findId,door}=b;
-    const floorY=level(b,ground);
-    push(findId,at(0,0),w/2,d/2,at.yaw,floorY+h+1,{floorY});
-    if(findId===row||findId===plateau)push(findId,at(door,d/2+1.25),.78,1.25,at.yaw,floorY);
+    const floorY=level(b,ground),home=isHome(b);
+    push(findId,at(0,0),w/2,d/2,at.yaw,floorY+h+1,{floorY,
+      ...(home?{collisionParts:homeParts(b,homes.indexOf(b),floorY,{minY:floorY-3,maxY:floorY+h+1})}:{})});
+    // The flight before the door is walked on, not into.
+    if(home)push(findId,at(door,d/2+1.25),.78,1.25,at.yaw,floorY,{walkableSteps:true});
   }
   for(const [id,a,b] of enclosures){
     const h=Math.max(ground(...a),ground(...b));
@@ -156,7 +196,7 @@ function finish(root,findId,parts){
     g.setAttribute('color',new Float32BufferAttribute(color,3));
     g.deleteAttribute('aux');
     ensureStoneUV(g);
-    const material=new MeshStandardMaterial({name:'hill-'+name,color:palette[name],roughness:.89,vertexColors:true});
+    const material=declareWare(new MeshStandardMaterial({name:'hill-'+name+(/limestone/.test(name)?'-fieldstone':''),color:palette[name],roughness:.89,vertexColors:true}),name);
     const mesh=new Mesh(g,material);
     mesh.name=findId+':'+name;
     mesh.castShadow=mesh.receiveShadow=mesh.userData.castShadow=true;
@@ -235,10 +275,17 @@ function building(parts,b,ground,random){
   block(stone,door,-.15,D-.11,opening+.12,.3,.52,1.07,.02);
   block(base,door,(bottom-floor-.29)/2,D-.19,opening+.03,floor-bottom-.29,.38,.78);
   block(wood,door,doorH-.04,D-.17,opening+.36,.16,.404,.91);
-  block(parts.joint,door,doorH/2-.06,D-.19,opening,doorH-.12,.07);
+  if(!home)block(parts.joint,door,doorH/2-.06,D-.19,opening,doorH-.12,.07);
   for(const k of [-1,1]){
     block(wood,door+k*(opening/2-.043),doorH/2-.06,D-.119,.086,doorH-.12,.208,.82);
     const leaf=opening/2-.09;
+    // The houses stand open, their leaves folded back inside.
+    if(home){
+      wood.push().translate(door+k*(opening/2-.06),EARTH,D-.36).rotateY(k*1.42);
+      for(let j=0;j<4;j++)block(wood,-k*(j+.5)*leaf/4,doorH/2-.13,0,leaf/4-.004,doorH-.29,.05,.85+random()*.25,.004);
+      for(const y of [.28,doorH-.6])block(wood,-k*leaf/2,y,.036,leaf-.01,.096,.03,.81);
+      wood.pop();continue;
+    }
     for(let j=0;j<4;j++)block(wood,door+k*(j+.5)*leaf/4,doorH/2-.06,D-.093,leaf/4-.004,doorH-.146,.082,.85+random()*.25,.004);
     for(const y of [.28,doorH-.46])block(wood,door+k*leaf/2,y,D-.037,leaf-.01,.096,.043,.81);
   }
@@ -265,6 +312,7 @@ function building(parts,b,ground,random){
     const gable=[[-hi,h-.02,D*side],[hi,h-.02,D*side],[0,ridge,D*side]];
     if(side<0)gable.reverse();
     render.triP(...gable,shade(.95));
+    if(home)render.triP(...[...gable].reverse().map(([x,y,z])=>[x,y,z-side*.02]),shade(.95));
     // Adjoining rooms leave as little as 0.18 m between returns.
     const overhang=id===plateau?.037:.23;
     const angle=-side*Math.atan(pitch),run=(hi+overhang)*Math.sqrt(1+pitch*pitch);
@@ -298,6 +346,47 @@ function treads(stone,a,b,w,ground,random){
     block(stone,0,0,0,length/n+.009,.48,w*(.95+.08*random()),.88+.14*random(),.018);
     stone.pop();
   }
+}
+
+// Floors, painted walls and furniture of the open rooms, and the treads and
+// floor a visitor walks on.
+function furnishHomes(group,id,ground){
+  const m=new MeshBuilder();
+  buildings.filter(isHome).forEach((b,i)=>{
+    if(b.findId!==id)return;
+    const {at,w,d,door,opening}=b,D=d/2,y=level(b,ground),[x,z]=at(0,0),step=stepInfo(b,ground);
+    m.push().translate(x,y,z).rotateY(at.yaw);
+    block(m,0,EARTH-.05,.02,w-.7,.1,d-.76,1,.004);
+    block(m,door,EARTH-.05,D-.36,opening-.1,.1,.2,.96,.004);
+    // The hewn rock at the rear, left rough above the floor.
+    {
+      const nx=Math.ceil((w-.7)/.17),ny=9,rough=mulberry32(711+i),from=id===row?.6:0,z0=-D+(id===row?.45:.45);
+      const p=Array.from({length:ny+1},(_,j)=>Array.from({length:nx+1},(_,k)=>[-w/2+.35+(w-.7)*k/nx+(k%nx?.05*(rough()-.5):0),EARTH+from+(1.63-EARTH-from)*j/ny+(j%ny?.05*(rough()-.5):0),z0+.02+.085*rough()*(j<ny?1:.2)]));
+      for(let j=0;j<ny;j++)for(let k=0;k<nx;k++)m.quadP(p[j][k],p[j][k+1],p[j+1][k+1],p[j+1][k],shade(1.12+.22*rough()));
+    }
+    if(id===row)block(m,0,.3,-D+LEDGE/2,w-.7,.6+EARTH,LEDGE,.8,.03);
+    for(let j=0;j<step.n;j++)block(m,door,-j*step.rise-.02,D+(j+.5)*step.depth,1.5,.052,step.depth-.03,.86,.004);
+    m.pop();
+    const inside=furnish('hill-home-'+i,goodsOf(b,i),(u,v)=>EARTH,5207+31*i);
+    // One room, lived in: plain colour over a darker foot, or limewash.
+    const half=.2,colour=['red','white','ochre','blue','plain','red','ochre','white'][i],rank=[2,1,2,2,1,1,2,1][i],{h}=b,W=w/2-.4;
+    const paint=paintHouse('hill-home-'+i,[
+      ...[-1,1].map(k=>({a:[k*(w/2-.19),-D],b:[k*(w/2-.19),D],half,top:h,sides:[k]})),
+      {a:[-w/2,D-.19],b:[w/2,D-.19],half,top:h,openings:[[door+w/2,opening+.1,2.08]],sides:[-1]}],()=>EARTH,()=>({id:'room',rank,colour}),
+      {gables:[1,-1].map(k=>({n:[0,-k],a:[k*W,k*(D-.03)],b:[-k*W,k*(D-.03)],foot:h-.02,gable:[[0,0],[2*W,0],[W,W*.247+.06]]}))});
+    if(paint)inside.add(paint);
+    for(const mesh of [...inside.children]){
+      mesh.position.set(x,y,z);mesh.rotation.y=at.yaw;mesh.userData.streetDetailMaxDist=48;group.add(mesh);
+    }
+  });
+  if(m.empty)return;
+  const g=m.geometry(),aux=g.attributes.aux,color=new Float32Array(3*aux.count);
+  for(let i=0;i<aux.count;i++)color.fill(aux.getX(i)||1,3*i,3*i+3);
+  g.setAttribute('color',new Float32BufferAttribute(color,3));g.deleteAttribute('aux');ensureStoneUV(g);
+  const mesh=new Mesh(g,declareFinish(new MeshStandardMaterial({name:'hill-beaten-earth',color:0xb08a5e,roughness:.95,vertexColors:true}),{kind:'earth'}));
+  mesh.name=id+':beaten-earth';mesh.receiveShadow=true;
+  Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:4});
+  group.add(mesh);
 }
 
 function assemble(ground){
@@ -360,6 +449,7 @@ function assemble(ground){
       }
     }
     finish(root,id,parts);
+    if(id===row||id===plateau)furnishHomes(root.children.at(-1),id,ground);
   }
   return root;
 }

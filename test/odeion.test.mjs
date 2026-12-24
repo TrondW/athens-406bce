@@ -296,7 +296,8 @@ test('each visible corner has a single exposed face on the fascia, parapet and r
   }
   const lip=site.getObjectByName('Odeion:antefixes');
   const wall=site.getObjectByName('podium:analemma-buttresses');
-  const cap=site.getObjectByName('podium:chamfered-coping');
+  const cap=site.getObjectByName('podium:parapet-caps');
+  assert.equal(cap.userData.walkable,false);
   const down=vec(0,-1,0);
   for(let i=-19;i<=19;i++){
     const [hit]=new T.Raycaster(vec(i*plan.bay/4,8.08,36),vec(0,0,-1)).intersectObject(site);
@@ -450,13 +451,27 @@ test('all eight handles have open rings in front of the door leaves at hand heig
 });
 
 test('the completed hall and its original orders remain within the local study budget',()=>{
-  let count=0,triangles=0;
+  // The hall keeps the budget it was built to. What came later has its own, a
+  // tenth above its cost: the furniture of the porch (fc58cf8), 12,740 triangles,
+  // and the carved tile ends of the eaves (dbc75ce), 59,904 where one stands close.
+  const furniture=site.getObjectByName('Odeion:south-porch-decor');
+  const hall={count:0,triangles:0},porch={count:0,triangles:0},near={count:0,triangles:0},far={count:0,triangles:0};
   site.traverse(m=>{
     if(!m.isMesh)return;
-    count++;
-    triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)*(m.isInstancedMesh?m.count:1)/3;
+    let part=hall;
+    for(let o=m;o!==site;o=o.parent){
+      if(o===furniture)part=porch;
+      if(o.parent.isLOD)part=o.parent.levels[0].object===o ? near : far;
+    }
+    part.count++;
+    part.triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)*(m.isInstancedMesh?m.count:1)/3;
   });
-  assert.ok(triangles<120000&&count<36);
+  assert.ok(hall.triangles<120000&&hall.count<36);
+  assert.ok(porch.triangles<14000&&porch.count<=8);
+  assert.ok(near.triangles<65900&&near.count<=13);
+  // Each run of tile ends is drawn in one of its two forms, the plain one from some fifty metres on.
+  assert.ok(far.count===near.count&&far.triangles<near.triangles/9);
+  site.traverse(o=>{if(o.isLOD)assert.ok(o.levels.length===2&&o.levels[1].distance<55)});
 });
 
 test('the narrow Odeion beds keep their full recess without flashing between shade and sun',()=>{

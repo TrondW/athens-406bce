@@ -10,6 +10,7 @@ import {southStoaPlan} from '../arch/south-stoa.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {streetPanels} from './gl-street-walls.js';
 import {cellaMask} from './gl-cella.js';
+import {roleOf} from './roles.js';
 
 function outside(lo,hi,len,u,d,r){
   // Signed distances to the planes through the eye and aperture edges.
@@ -159,7 +160,8 @@ function templeDoors(temple,otherWalls){
       // Include the entire corridor from the eye through the door. In
       // particular retain the nearby porch shafts while backing out.
       localArea.min.set(-half-2,.15,enclosed>0?partitionZ-2:Math.min(z,plan.z0)-2);
-      localArea.max.set(half+2,ceiling(enclosed)+2,enclosed>0?Math.max(z,plan.z1)+2:partitionZ+2);
+      // The eaves of the roof come down to the top of the walls.
+      localArea.max.set(half+2,Math.min(ceiling(enclosed)+2,plan.wallTop-.02),enclosed>0?Math.max(z,plan.z1)+2:partitionZ+2);
       terrainBounds=area.copy(localArea).expandByScalar(2).applyMatrix4(temple.matrixWorld);
     }
     return true;
@@ -259,7 +261,7 @@ function templeDoors(temple,otherWalls){
       if(!inside)return members.get(mesh)??(masked?mask.columns.get(mesh):undefined);
       if(terrainBounds&&mask.columns.has(mesh))return closed;
       if(terrainBounds&&mesh.parent===temple&&mesh.matrixWorld.equals(temple.matrixWorld)&&
-        (mesh.name==='Parthenon:dressed'||mesh.name==='Parthenon:roof')){
+        roleOf(mesh).occluder==='temple'){
         // The interior bed is at least 12 mm above the dressed porch.
         // Check the actual surface bounds, even after a sector split.
         const g=mesh.geometry;
@@ -392,7 +394,9 @@ export function roomVisibility(entries,root,horizon,temple){
     roomBox.max.set(spec.w/2,ceiling,spec.d/2);
     terrainBounds=roomBox.expandByScalar(2).applyMatrix4(frame);
   }
+  let views=0,byHill=false;
   function begin(camera){
+    views++;
     land=horizon?.begin(camera);
     summit=chambers?.begin(camera);
     insideHall=halls?.begin(camera);
@@ -466,11 +470,18 @@ export function roomVisibility(entries,root,horizon,temple){
     return true;
   }
   function otherWalls(local,world){
-    return !!((insideHall&&halls.occluded(local,world))||(room&&behindWalls(local,world))||
-      (street&&walls.occluded(local,world))||(outsideHouses&&panels.occluded(local,world))||
-      (land&&horizon.occluded(local,world)));
+    if((insideHall&&halls.occluded(local,world))||(room&&behindWalls(local,world))||
+      (street&&walls.occluded(local,world))||(outsideHouses&&panels.occluded(local,world)))return true;
+    return byHill=!!(land&&horizon.occluded(local,world));
   }
   return {
+    // A ball found hidden hides everything inside it (see view-grid.js).
+    hidesWholes:true,
+    // Counts the views, so that a test need not be repeated in each (sight.js).
+    get views(){return views},
+    // Whether a hill gave the last answer, and for how long that holds.
+    get byHill(){return byHill},
+    get place(){return land?horizon.place:0},
     begin,forMesh:chambers?.forMesh,
     get templeEnclosed(){return chambers?.enclosed??false},
     get terrainBounds(){return terrainBounds},
@@ -480,6 +491,7 @@ export function roomVisibility(entries,root,horizon,temple){
     },
     get revision(){return 4*(panels?.revision??0)+(chambers?.revision??0)},
     occluded(local,world){
+      byHill=false;
       return !!(summit&&chambers.occluded(local,world)) || otherWalls(local,world);
     },
   };

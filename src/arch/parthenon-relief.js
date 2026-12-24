@@ -43,7 +43,8 @@ export function metopeSubject(wall,n) {
     if([5,7,10,14].includes(n))return 'chariot';
     return n===4||n===11?'trio':'gods';
   }
-  if(wall==='west')return n%2?'amazon':'duel';
+  // West 8 breaks the rhythm: a rider again. Source of every field: data/history/parthenon-sculpture.json.
+  if(wall==='west')return n%2||n===8?'amazon':'duel';
   if(wall==='south')return n>=13&&n<=21?'hall':'centaur';
   if(n===1)return 'chariot';
   if(n===29)return 'selene';
@@ -152,7 +153,8 @@ function carve(figures,frame,w,h,wall,n,subject,stone,metal){
     return;
   }
   if(subject==='centaur'){
-    const foe=[0,1,3,5,1,0,5,1,0,3,0,1][(n-1)%12];
+    // Women on 10, 12, 22, 25 and 29: the same table, from the stones and the drawings of 1674.
+    const foe=[10,12,22,25,29].includes(n)?3:[0,1,0,5,1,0,5,1,0,1,0,1][(n-1)%12];
     const down=foe===5;
     const d=n%3===0?-sign:sign;
     cast(7,-d*(down?.045:.117),-.453,.87+.042*pitch,down?.86:.718,

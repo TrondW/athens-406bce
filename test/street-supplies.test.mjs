@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Group,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three/webgpu';
+import {Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three/webgpu';
 import {addStreetHearths} from '../src/city/bread-oven.js';
 import {ovenSites,roadsideSupplies,troughSites} from '../src/city/street-supplies.js';
+import {createFires} from '../src/materials/gl-fires.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {touchesBurialPlot} from '../src/city/kerameikos-plots.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
@@ -11,7 +12,7 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 
 test('a clear view through the firebrick arch reaches a lined chamber, open flue and hot hearth',()=>{
   const group=new Group(),mat=new MeshBasicMaterial();
-  addStreetHearths(group,()=>0,{stone:mat,water:mat,smokeMaterial:mat});
+  addStreetHearths(group,()=>0,{stone:mat,water:mat});
   const part=name=>group.getObjectByName('street-oven-'+name);
   const dome=new Mesh(part('dome').geometry,mat);
   const {color}=dome.geometry.attributes;
@@ -44,10 +45,22 @@ test('a clear view through the firebrick arch reaches a lined chamber, open flue
   for(const x of [-.08,0,.08])assert.equal(cast([x,1.33,-.08],[0,1,0]),undefined);
   const lip=cast([.159,3,-.08],[0,-1,0]);
   assert.ok(Math.abs(lip.y-2.307)<.001);
-  const smoke=part('smoke').geometry;
-  smoke.computeBoundingBox();
-  assert.ok(smoke.boundingBox.min.y<lip.y&&smoke.boundingBox.max.y>lip.y+3);
-  assert.ok(Math.abs(smoke.boundingBox.getCenter(new Vector3()).z+.08)<.001);
+  // The fire kit draws all smoke (c0aa747). Ask it what stands over this oven:
+  // one column, up through the vent, and none out of the baking mouth.
+  const kit=createFires(),eye=new PerspectiveCamera(50,1.6,.1,500);
+  eye.position.set(0,2,6);eye.updateMatrixWorld();
+  kit.see(new Mesh(part('fire').geometry,part('fire').material));kit.update(eye,0,0,1080);
+  const plume=kit.group.getObjectByName('fires:smoke').geometry;
+  assert.equal(plume.instanceCount,1);
+  const [x,foot,z,tall]=plume.attributes.iSeat.array,[,wide,,strength]=plume.attributes.iForm.array;
+  assert.ok(Math.abs(x)<.001&&Math.abs(z+.08)<.001&&strength>.5);
+  // It begins in the throat, is no wider than that, and rises two metres. The
+  // pictures it replaced stood three metres high and faded towards the top.
+  assert.ok(foot<lip.y&&foot>1.86&&foot+tall>lip.y+1.9,'plume from '+foot+' to '+(foot+tall));
+  for(let i=0;i<16;i++){
+    const a=Math.PI*i/8,wall=cast([0,foot,-.08],[Math.sin(a),0,Math.cos(a)]);
+    assert.ok(Math.hypot(wall.x,wall.z+.08)>wide,'smoke through the wall of the flue');
+  }
   const bed=part('coals'),{position:p,uv}=bed.geometry.attributes;
   assert.ok(bed.material.emissiveMap);
   const deck=cast([0,1.45,.24],[0,-1,0],new Mesh(part('stone').geometry,mat)).y;

@@ -1,6 +1,8 @@
 // Storage pithoi, scaled to the original stalls and cart beds. Compare
 // Acropolis Museum, node 23425, for the ring foot, applied neck ring and
 // broad lip. The larger capacities, lugs and fitted covers are interpretive.
+import {declareFinish} from '../materials/finish.js';
+import {declareRole} from '../core/roles.js';
 import {
   Color, DataTexture, FrontSide, Float32BufferAttribute, InstancedMesh, LatheGeometry,
   LinearFilter, LinearMipmapLinearFilter, MeshStandardNodeMaterial, Object3D,
@@ -155,7 +157,7 @@ function glazed(geometry,clay,glaze,name){
   }
   geometry.deleteAttribute('color');
   const material=paintedSlip();
-  material.name=name;
+  material.name=name;declareFinish(material,{kind:'pottery'});
   return {geometry,material};
 }
 
@@ -264,7 +266,7 @@ export function earthenware(){
   grit.magFilter=LinearFilter;
   grit.needsUpdate=true;
   const clay=new MeshStandardNodeMaterial({vertexColors:true,roughness:.79,roughnessMap:grit,bumpMap:grit,bumpScale:.0023});
-  clay.name='pottery:market-pithoi';
+  clay.name='pottery:market-pithoi';declareFinish(clay,{kind:'pottery',variant:'storageJar'});
   return clay;
 }
 
@@ -276,6 +278,7 @@ export function storageJars(first,second,material=earthenware()){
     if(!items.length)continue;
     const mesh=new InstancedMesh(pithosGeometry(style===1),material,items.length);
     mesh.name='agora:storage-pithoi-'+(style?'sealed':'open');
+    declareRole(mesh,{shadow:'street',cull:'furniture'});
     mesh.receiveShadow=true;
     mesh.castShadow=true;
     const pose=new Object3D();

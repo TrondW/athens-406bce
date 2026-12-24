@@ -69,3 +69,24 @@ export async function loadOrBuild(name, build) {
   console.log(`[cache] ${name} not baked, building at runtime`);
   return build();
 }
+
+/** Several geometries in one file: { key: BufferGeometry } ⇄ ArrayBuffer */
+export function packGeometries(set) {
+  const parts = Object.entries(set).map(([key, geo]) => [key, new Uint8Array(serializeGeometry(geo))]);
+  const head = new TextEncoder().encode(JSON.stringify(parts.map(([key, b]) => [key, b.length])));
+  const out = new Uint8Array(4 + head.length + parts.reduce((n, [, b]) => n + b.length, 0));
+  new DataView(out.buffer).setUint32(0, head.length);
+  out.set(head, 4);
+  let o = 4 + head.length;
+  for (const [, b] of parts) { out.set(b, o); o += b.length; }
+  return out.buffer;
+}
+export function unpackGeometries(buf) {
+  const n = new DataView(buf).getUint32(0), out = {};
+  let o = 4 + n;
+  for (const [key, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))) {
+    out[key] = deserializeGeometry(buf.slice(o, o + size));
+    o += size;
+  }
+  return out;
+}

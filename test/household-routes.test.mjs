@@ -1,4 +1,4 @@
-import './old-plan.mjs';
+import {wallMoved} from './old-plan.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {serviceRoutes,routesOnNetwork,serviceGroups} from '../tools/household-routes.mjs';
@@ -66,7 +66,7 @@ test('a crossing of two continuous lanes is usable before reaching the receiving
   assert.deepEqual(routesOnNetwork(lots,data)[0][1],[1,14]);
 });
 
-test('Athens services use audited starts, real destinations and feasible lower bounds',async()=>{
+test('Athens services use audited starts, real destinations and feasible lower bounds',wallMoved,async()=>{
   await cityLayout(false);
   const layout=prepareNeighborhoodPlan(),{lots}=layout;
   const table=serviceRoutes(lots,layout);
@@ -93,5 +93,5 @@ test('Athens services use audited starts, real destinations and feasible lower b
   });
   // Allow isolated streets to lack a class of service and reject false
   // positive links to households outside the audited area.
-  assert.ok(count.every(c=>c>starts.size*.95&&c<=starts.size));
+  assert.ok(count.every(c=>c>starts.size*.95&&c<=starts.size),starts.size+" "+count);
 });

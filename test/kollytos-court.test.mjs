@@ -1,21 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {courtId,courtPoint,courtRoute,courtBlocks,courtFloor,quern,dressCourt} from '../src/city/kollytos-court.js';
 import {Group,Raycaster,Vector3} from 'three';
-import {sweep,bag} from '../tools/grain-carry.mjs';
+import {evidence,needs,optional,record} from './support/evidence.mjs';
 
-const evidence=JSON.parse(readFileSync(new URL('../docs/coordination/evidence/kollytos-carry-20261218.json',import.meta.url)));
-const {house:p}=JSON.parse(readFileSync(new URL('../docs/coordination/evidence/rear-court-8190-20261218.json',import.meta.url)));
+const carry=evidence('kollytos-carry-20261218.json'),survey=evidence('rear-court-8190-20261218.json');
+// The carrying tool loads the door register, which takes this module from the evidence.
+const binding=evidence('service-atlas-binding.mjs');
+const {sweep,bag}=await optional('tools/grain-carry.mjs',binding);
+await cityLayout(false);
+const {lots,houseColliders,landings}=prepareNeighborhoodPlan();
+const p=lots.find(l=>l.id===courtId).house;
 const y=p.y+p.scaleY*courtFloor;
 const point=(u,v)=>courtPoint(p,u,v);
 
-test('only the private Kollytos plot opens and only to its rear approach',async()=>{
-  await cityLayout(false);
-  const {lots,houseColliders,landings}=prepareNeighborhoodPlan();
+test('only the private Kollytos plot opens and only to its rear approach',()=>{
   const homes=lots.filter(l=>l.arch===3);
   const open=homes.filter(l=>houseColliders[lots.indexOf(l)].collisionParts);
   assert.deepEqual(open.map(l=>l.id),[courtId]);
@@ -65,7 +67,7 @@ test('the tread is continuous through the two bends and food tools rest under th
   assert.equal(tools.position.y,y);
 });
 
-test('a turn checks the bag between frames even when both endpoints are clear',()=>{
+test('a turn checks the bag between frames even when both endpoints are clear',needs(binding),()=>{
   const world=new AthensCollisionWorld();
   world.addOBB({cx:-bag.offset,cz:0,halfW:.045,halfD:.045,rotY:0,minY:0,maxY:1.55,tag:'test-post'});
   const start={x:0,z:0,y:0,yaw:0};
@@ -74,8 +76,11 @@ test('a turn checks the bag between frames even when both endpoints are clear',(
   assert.equal(sweep(world,0,0,0,Math.PI,start).hit,'test-post');
 });
 
-test('the 3.2 L return is continuous from the quern past both sills with traffic',()=>{
-  const {route,environment,trials}=evidence;
+test('the 3.2 L return is continuous from the quern past both sills with traffic',needs(binding,carry,survey),()=>{
+  // The house still stands exactly where it was surveyed and walked.
+  const {house}=record(survey);
+  for(const k of ['x','y','z','rotY','scaleX','scaleY','scaleZ'])assert.ok(Math.abs(p[k]-house[k])<1e-6,k);
+  const {route,environment,trials}=record(carry);
   assert.equal(route.home,courtId);
   assert.equal(route.seller,'lot--5582-475');
   assert.equal(environment.carts,6);

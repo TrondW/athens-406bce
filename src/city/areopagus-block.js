@@ -2,6 +2,8 @@
 // https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=23
 // Local coordinates run east and uphill from the NW corner. These are
 // rectified fits to the published restoration. See docs/RECONSTRUCTION.md.
+import {clayFloorMaterial} from '../materials/mortar.js';
+import {declareFinish,declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardNodeMaterial,Color,Float32BufferAttribute,DoubleSide} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {yardHerb} from './yard-herbs.js';
@@ -11,6 +13,12 @@ import {buildSocle} from './house-socle.js';
 import {mulberry32} from '../core/rng.js';
 import {stoaFrame,blockYaw} from './district-streets.js';
 import {furnish,fittingSize} from './home-fittings.js';
+import {northExtra} from './home-plans.js';
+import {paintHouse,ranksFrom} from './room-paint.js';
+import {roomAt} from './quarter-rooms.js';
+import {setDining} from './dining-rooms.js';
+import {FloorWork} from '../arch/floor-work.js';
+import {layPlain,plainFloors} from './picture-rooms.js';
 
 export const housePoint=(x,z)=>stoaFrame(x-21,z+17);
 // The two western courts are less secure. Omit the divided SW phase
@@ -37,15 +45,15 @@ export const northHouses=[
 const E=Math.PI/2,W=-Math.PI/2,S=Math.PI;
 export const northGoods=[
   {items:[['jars',.85,4.3,E],['stool',1.1,7.1],['louterion',4.2,4.3],['altar',5.7,5.7],
-    ['kline',4.65,.9],['table',5.4,2.2],['chest',7.3,.75,W],['mat',5.7,2.4],
+    ['kline',4.68,.88],['kline',6.75,.88],['table',5.0,1.95],['table',7.0,1.95],['chest',9.5,7.33,S],
     ['kline',10.25,5,W],['chest',9,3.95],['table',9,5.6],['shelf',10.63,6.9,W],
     ['loom',9.4,10.45,S],['basket',8.3,9.9],['stool',9.6,9.5],['pithos',4.3,10.1],['pithos',5.3,10.1]],
-    pots:[['aic-87669',7.3,.56,.75]]},
-  {items:[['jars',20.9,1,W],['chest',19.25,.55],['louterion',19.4,6.8],['altar',17,5.6],
+    pots:[['aic-87669',9.5,.56,7.33]]},
+  {items:[['jars',20.9,1,W],['chest',19.25,.55],['louterion',15.0,7.38],['altar',18.3,5.7],
     ['loom',11.75,4.3,E],['basket',12.6,5],['stool',12.6,3.9],['quern',12,7.45,E],
-    ['kline',12.5,.9],['kline',14.6,.9],['kline',11.7,2.4,E],['table',13,2.1],['table',14.7,2],
+    ['kline',13.2,.88],['kline',15.25,.88],['kline',17.3,.88],['kline',11.69,2.32,E],['table',13.5,1.95],['table',16.9,1.95],
     ['pithos',15.9,10.45],['pithos',16.9,10.45],['jars',18.1,10.2,W],['brazier',15.9,9]],
-    pots:[['aic-84551',17.6,0,1.6,0,.8],['aic-65202',18.55,0,6.6]]},
+    pots:[['aic-84551',12.75,0,3.05,0,.8],['aic-65202',18.55,0,6.6]]},
   {items:[['stool',2.7,13.3],['brazier',4.6,12],['jars',6.9,11.55],['shelf',5.4,11.22],
     ['louterion',4,17.9],['altar',6.6,17.3],['pithos',7.1,13.5],
     ['kline',10.3,13,W],['chest',9,11.55],['table',9.3,13.2],['mat',9.3,16],['kline',10.3,17,W],
@@ -58,6 +66,14 @@ export const northGoods=[
     ['kline',21,21.4,W],['chest',19,22.35,S],['jars',16,22.1,E],['shelf',17.6,22.45,S]],
     pots:[['aic-84551',17.9,0,12.6,.3,.8],['aic-158',13.8,.56,15.2]]},
 ];
+northGoods.forEach((home,i)=>home.items.push(...northExtra[i]));
+northGoods.forEach((home,i)=>setDining(['agora-north-nw','agora-north-ne','agora-north-sw','agora-north-se'][i],home));
+// Rooms as the partitions make them; the one with the court in it is a yard.
+const northPlans=northHouses.map(h=>({wings:[{rect:h.rect,partitions:h.partitions.map(q=>q.slice(0,4))}]}));
+const northRoom=i=>{
+  const plan=northPlans[i],[a,b,d,e]=northHouses[i].court,rank=ranksFrom(northGoods[i].items,(u,v)=>roomAt(plan,u,v)),yard=roomAt(plan,(a+d)/2,(b+e)/2);
+  return (u,v)=>{const k=roomAt(plan,u,v);return k<0?null:{id:'room-'+k,...(k===yard?{rank:1,colour:'yard'}:rank(k))}};
+};
 // Every wall of the block: [x,z,u,v,door,thickness,exterior,house,shared].
 // door is the coordinate of the opening along the wall.
 export function northWalls(){
@@ -268,6 +284,12 @@ export function buildNorthBlock(ground){
       wall(x0,z0,x1,z1,gap,base,shared?Math.max(base,heights[i+1])+2.955:exterior?high:base+2.79,color,T,exterior);
     }
     group.add(furnish(northHouses[i].id,northGoods[i].items,()=>base,5100+i,northGoods[i].pots));
+    const inside=northWalls().filter(w=>w[7]===i||w[8]&&w[7]===i-1).map(([x0,z0,x1,z1,gap,T,exterior,house,shared])=>({a:[x0,z0],b:[x1,z1],half:T/2,
+      top:shared?Math.max(heights[house],heights[house+1])+2.955:heights[house]+(exterior?2.955:2.79),
+      openings:gap===null?[]:[[Math.abs(gap-(x0===x1?z0:x0)),1.05,heights[house]+1.99]],
+      sides:exterior?[((x+u)/2-x0)*(z0-z1)+((z+v)/2-z0)*(x1-x0)>0?1:-1]:[1,-1]}));
+    const painted=paintHouse(northHouses[i].id,inside,()=>base,northRoom(i));if(painted)group.add(painted);
+    for(const o of layPlain(new FloorWork(base),plainFloors[northHouses[i].id],inside).meshes(northHouses[i].id+':fittings')){o.userData.streetDetailMaxDist=48;group.add(o)}
     if(post){
       boxC(stone(),post[0],base+.11,post[1],.43,.22,.43,.018);
       boxC(timber(),post[0],base+1.49,post[1],.215,2.62,.215,.013);
@@ -297,15 +319,6 @@ export function buildNorthBlock(ground){
     lathe(weight,[[.049,0],[.047,.014],[.023,.098],[.009,.103],[0,.103]],7);
     weight.pop();
   }
-  // Cobbled courts are known in the group. Select a worn area of the
-  // northeastern court without assigning an excavated pavement to it.
-  for(let j=0;j<13;j++)for(let i=0;i<12;i++){
-    if(random()<.1||i+j*.58>14+random()*3)continue;
-    const rock=stone().push().translate(14.78+.302*i+.13*(j%2),heights[1],4.06+.237*j);
-    rock.rotateY((random()-.5)*.27);
-    boxC(rock,0,-.014,0,.247+.048*random(),.065+.017*random(),.213,.031);
-    rock.pop();
-  }
   const plants=[];
   northHouses.forEach(({court:[x,z,u,v]},i)=>{
     for(const [a,b] of [[x+.38,z+.36],[u-.43,v-.4]])for(let j=0;j<5;j++){
@@ -314,8 +327,8 @@ export function buildNorthBlock(ground){
         .translate(a+(random()-.5)*.39,heights[i]-.023,b+(random()-.5)*.36));
     }
   });
-  const herbs=new Mesh(mergeGeometries(plants),new MeshStandardNodeMaterial({
-    name:'areopagus-grass',vertexColors:true,side:DoubleSide,roughness:.88}));
+  const herbs=new Mesh(mergeGeometries(plants),declareFinish(new MeshStandardNodeMaterial({
+    name:'areopagus-grass',vertexColors:true,side:DoubleSide,roughness:.88}),{kind:'leaf'}));
   herbs.name='areopagus-court-herbs';herbs.userData.streetDetailMaxDist=55;
   herbs.receiveShadow=true;group.add(herbs);
   for(const [name,b] of layers){
@@ -330,9 +343,10 @@ export function buildNorthBlock(ground){
     g.deleteAttribute("aux");
     ensureStoneUV(g);
     g.setAttribute('color',new Float32BufferAttribute(colors,3));
-    const mat=new MeshStandardNodeMaterial({vertexColors:true,roughness:.89});
-    mat.name='areopagus-'+name;
-    const mesh=new Mesh(g,mat);mesh.name=mat.name;
+    // The one earthen layer here is the floor of the rooms.
+    const mat=name==='earth'?clayFloorMaterial():new MeshStandardNodeMaterial({name:'areopagus-'+name,vertexColors:true,roughness:.89});
+    if(name!=='earth')declareWare(mat,name);
+    const mesh=new Mesh(g,mat);mesh.name='areopagus-'+name;
     if(name==='fieldstone-steps'){
       mesh.userData.walkable=true;
       mesh.userData.walkableMaxLift=1.35;

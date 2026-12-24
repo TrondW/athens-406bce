@@ -46,7 +46,7 @@ const browser = await puppeteer.launch({
 
 let errorCount = 0;
 try {
-  const page = await browser.newPage();
+  const page = await (await browser.createBrowserContext()).newPage();
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
   page.on('console', (msg) => {
     const type = msg.type();

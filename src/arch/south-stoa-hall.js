@@ -1,16 +1,23 @@
 // Geometry for South Stoa I. All supports and clearances are temple-local
 // metres on the shared stoa platform. The portico opens toward +Z.
+import {addBeatenFloor} from './stoa-floor.js';
+import {declareRole} from '../core/roles.js';
+import {declareFinish} from '../materials/finish.js';
 import {texture,uv} from 'three/tsl';
 import {Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {MeshBuilder,boxC,disk,ellipsoid,lathe,surface} from './geom.js';
 import {doricCapital} from './orders.js';
+import {registerDistantGeometry} from '../core/gl-batches.js';
 import {stoaInterior} from './agora-stoa.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {couchFrame,diningTable,pavingBlock,pebbleGeometry,pebbleFloor} from './greek-dining.js';
 import {roomSupper,roomDoorShadow,porticoService} from './south-stoa-supper.js';
 import {servingStand,tablePottery} from './south-stoa-service.js';
 import {pillowContacts,serviceContacts,diningContacts,southStoaPorticoContacts,southStoaWallContacts} from './dining-contacts.js';
-import {makeMosaicInlayMesh} from './pebble-mosaic.js';
+import {stoaLife} from './south-stoa-life.js';
+import {layPebbles} from './pebble-floor.js';
+import {FloorWork,box} from './floor-work.js';
+import {WovenGoods} from './woven-goods.js';
 
 // A separate stylobate block under each outer shaft. Alternate the
 // joints below it and carry the five courses down to the coping.
@@ -69,6 +76,23 @@ function plainDoric({height,diameter}){
   return shaft.geometry();
 }
 
+// The same shafts from across the square: outline, base and capital only.
+function farDoric({height,diameter:D}){
+  const mb=new MeshBuilder(),r=D/2,neck=height-.458*D;
+  lathe(mb,[[r,0],[r*.946,height*.32],[r*.885,height*.60],[r*.79,neck],[r*.84,neck+.07*D],[.535*D,height-.17*D]],14);
+  boxC(mb,0,height-.085*D,0,1.1*D,.17*D,1.1*D,0);
+  return mb.geometry();
+}
+function farIonic({height,diameter:D}){
+  const mb=new MeshBuilder(),r=D/2,top=height-.38*D;
+  boxC(mb,0,.085*D,0,1.4*D,.17*D,1.4*D,0);
+  lathe(mb,[[.68*D,.17*D],[.68*D,.30*D],[.55*D,.36*D],[.59*D,.48*D],[r,.52*D],[r*.909,.52*D+.30],[r*.827,top-.1],[r*.9,top],[.60*D,top+.14*D]],14);
+  boxC(mb,0,height-.13*D,0,1.36*D,.20*D,1.30*D,0);
+  for(const s of [-1,1]){mb.push().translate(s*.62*D,top+.10*D,0).rotateX(Math.PI/2);lathe(mb,[[0,-.68*D],[.28*D,-.68*D],[.22*D,0],[.28*D,.68*D],[0,.68*D]],10);mb.pop()}
+  boxC(mb,0,height-.02*D,0,1.3*D,.04*D,1.3*D,0);
+  return mb.geometry();
+}
+
 function hearthFloor(mb,r,h,floor){
   const {clay,ash,pottery}=mb;
   for(const b of [clay,ash,pottery])b.push().translate(h.x,floor,h.z);
@@ -97,15 +121,16 @@ function hearthFloor(mb,r,h,floor){
   for(const b of [clay,ash,pottery])b.pop();
 }
 
+export {plainDoric,farDoric,farIonic};
 export function buildSouthStoaHall(p,materials={}){
   const hall=new Group(),{W,D,floor,wallH,doorH}=p;
   hall.name='South Stoa I · dining rooms and portico';
   const top=floor+wallH,mb={};
   const plain=(name,color,roughness)=>new MeshStandardMaterial({name,color,roughness});
   materials={...materials,pebble:pebbleFloor(),red:materials.ochre,
-    pottery:plain('pottery:clay',0xb66034,.74),
-    slip:plain('pottery:black-slip',0x211a15,.26),
-    blue:plain('linen:blue',0x405765,.94),
+    pottery:declareFinish(plain('pottery:clay',0xb66034,.74),{kind:'pottery'}),
+    slip:declareFinish(plain('pottery:black-slip',0x211a15,.26),{kind:'pottery',color:0x443530}),
+    blue:declareFinish(plain('linen:blue',0x405765,.94),{kind:'cloth'}),
     ash:plain('wood ash',0x605551,.98)};
   for(const k of ['poros','plaster','lintels','boards','ochre','clay','pavement','bronze','ash','pottery'])
     mb[k]=new MeshBuilder();
@@ -115,15 +140,22 @@ export function buildSouthStoaHall(p,materials={}){
     const material=materials[finish]??new MeshStandardMaterial({name:finish});
     const mesh=locations?new InstancedMesh(geometry,material,locations.length):new Mesh(geometry,material);
     if(locations)locations.forEach(([x,y,z],i)=>mesh.setMatrixAt(i,new Matrix4().makeTranslation(x,y,z)));
-    mesh.name='South Stoa I:'+name;
+    mesh.name='South Stoa I:'+name;declareRole(mesh,name.endsWith('-columns')?{cull:'standing'}:{});
     mesh.receiveShadow=true;
     mesh.castShadow=true;
     mesh.userData.noMerge=true;
     hall.add(mesh);
     return mesh;
   }
-  add('exterior-columns',plainDoric(p.exterior),'poros',p.columns.map(([x,z])=>[x,.3,z]));
-  add('interior-columns',stoaInterior(p,p.inner.height),'poros',p.inner.xs.map(x=>[x,floor,p.inner.z]));
+  // Sixty-seven shafts face the whole square. Across it a shaft is a few pixels
+  // wide, and the same outline with fewer facets looks no different.
+  for(const [name,near,far,height,at] of [
+    ['exterior-columns',plainDoric(p.exterior),farDoric(p.exterior),p.exterior.height,p.columns.map(([x,z])=>[x,.3,z])],
+    ['interior-columns',stoaInterior(p,p.inner.height),farIonic(p.inner),p.inner.height,p.inner.xs.map(x=>[x,floor,p.inner.z])],
+  ]){
+    const mesh=add(name,near,'poros',at);ensureStoneUV(far);
+    registerDistantGeometry(mesh,far,{height,enterPixels:92,leavePixels:102});
+  }
 
   // The outer order carries a plain Doric frieze. Repeated carved
   // reliefs, gilded finials and lion spouts would overstate the evidence.
@@ -191,42 +223,44 @@ export function buildSouthStoaHall(p,materials={}){
   }
   // Brown clay floors. Only Room V has the reinforced, raised border
   // with its central break for draining wash water below the threshold.
+  const rooms=[];
   for(const r of p.rooms){
     const hearth=p.hearths.find(h=>h.room===r.number);
     if(hearth){hearthFloor(mb,r,hearth,floor);continue;}
-    const mat=r.number===5?pavement:clay;
-    boxC(mat,r.x,floor-.018,(r.south+r.north)/2,r.west-r.east,.036,r.north-r.south);
+    if(r.number!==5){
+      // One level sheet, walked dull between the couches. Less lime than in the porticoes: these were brown.
+      const mid=(r.south+r.north)/2;
+      rooms.push({x0:r.east,x1:r.west,z0:r.south,z1:r.north,lines:[[mid,(r.north-r.south)*.2,.7]]});continue;
+    }
+    boxC(pavement,r.x,floor-.018,(r.south+r.north)/2,r.west-r.east,.036,r.north-r.south);
   }
+  addBeatenFloor(hall,'South Stoa I:room floors',rooms,floor,.3);
   const border=new MeshBuilder();
   for(const b of p.borders)pavingBlock(border,b.x,floor+.05,b.z,b.width,.05,b.depth);
   const borderMesh=add('pebble',pebbleGeometry(border),'pebble');
   borderMesh.userData.walkable=true;
-  // Classical pebble mosaic panel inside South Stoa I Room V (raised klinai border).
-  // Conjectural ornament informed by late 5th-c. BCE Olynthos & Thompson (Hesperia).
-  if (typeof document !== 'undefined' && p.rooms[4]) {
-    const r5 = p.rooms[4];
-    const rw = (r5.west - r5.east) - 1.72;
-    const rd = (r5.north - r5.south) - 1.72;
-    if (rw > 1.2 && rd > 1.2) {
-      hall.add(makeMosaicInlayMesh({
-        name: 'South Stoa I:room5-pebble-mosaic',
-        width: rw, depth: rd,
-        x: r5.x, y: floor + 0.007, z: (r5.south + r5.north) * 0.5,
-        style: 'meander-panel', seed: 5,
-      }));
-    }
-  }
+  // Pebbled centre of Room V, dark figures on a pale ground, inside the attested
+  // raised border. OUR CONJECTURE in the manner of Corinth.
+  // Plain pale pebbles fill the sunk field and the way in to the door.
+  {const r=p.rooms[4],b=.985,work=new FloorWork(floor),field=box(r.east+b,r.south+b,r.west-b,r.north-b),mid=[r.x,(r.south+r.north)/2],h=1.4;
+    work.field('field-pale',field,[mid[0]-h,mid[1]-h,mid[0]+h,mid[1]+h],{lift:.007});
+    work.field('field-pale',box(r.door-.68,r.north-b,r.door+.68,r.north),null,{lift:.007});
+    // The floor beneath carries feet and furniture.
+    for(const o of work.meshes('South Stoa I:room5',{indoor:1})){o.userData.walkable=false;hall.add(o)}}
+  hall.add(layPebbles({file:'stoa-wheel',indoor:1,name:'South Stoa I:room5-pebble-mosaic',x:p.rooms[4].x,y:floor+.007,z:(p.rooms[4].south+p.rooms[4].north)/2}));
   const setting=Object.fromEntries(['boards','linen','blue','red','clay','slip'].map(k=>[k,new MeshBuilder()]));
+  const goods=new WovenGoods();Object.defineProperty(setting,'goods',{value:goods});
   const pillows=p.couches.map((f,i)=>{
     const pillow=couchFrame(setting,f,i,floor+.05,f.width,f.depth);
     if(pillow)pillow.after=setting.linen.count;
     return pillow;
   }).filter(Boolean);
+  hall.add(goods.mesh('South Stoa I:bench:covers'));
   const tables=p.tables.map(t=>diningTable(setting,t,t.jug,floor));
   for(const [key,part] of [['supper',roomSupper(p,setting,tables)],['shade',roomDoorShadow(p)]]){
     materials[key]=part.material;
     const mesh=add('bench:'+key,part.geometry,key);
-    mesh.userData.walkable=false;
+    mesh.userData.walkable=false;if(key==='shade')declareRole(mesh,{front:'opening'});
     mesh.userData.castShadow=mesh.castShadow=false;
   }
   const charts={pots:[],stands:[]};
@@ -249,6 +283,7 @@ export function buildSouthStoaHall(p,materials={}){
   for(const [key,b] of Object.entries(mb)){
     const mesh=add(key,b.geometry(),key);
     if(['clay','pavement','pottery','ash'].includes(key))mesh.userData.walkable=true;
+    if(['clay','pottery','ash'].includes(key))mesh.userData.tread='clay';
     if(key==='plaster'||key==='poros')walls.push(mesh);
     if(key==='pavement'){
       const {x,south,north}=p.rooms[4];
@@ -263,11 +298,12 @@ export function buildSouthStoaHall(p,materials={}){
   // limewash's shelter term and the material's ordinary AO response.
   const render=hall.getObjectByName('South Stoa I:plaster').material;
   if(render.isNodeMaterial){
-    render.name='athens-lime-plaster-pbr';
+    render.name='athens-lime-plaster-pbr';declareFinish(render,{kind:'plaster',variant:'lime'});
     render.userData.stoneTint=0xcbb696;
     render.aoMap.name='house-wall-visibility';
     render.aoNode=texture(render.aoMap,uv(1)).r;
     render.aoMapIntensity=.27;
   }
+  hall.add(stoaLife(p));
   return hall;
 }

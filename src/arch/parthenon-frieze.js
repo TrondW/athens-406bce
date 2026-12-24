@@ -1,18 +1,62 @@
-// Continuous ~160 m Ionic Panathenaic frieze around the exterior top of the
-// Parthenon cella wall and hexastyle pronaos/opisthodomos entablatures.
-//
-// Primary references:
-// - Jenkins, I. (1994), The Parthenon Frieze (British Museum Press):
-//   ~159.4 m circumference, 1.01-1.06 m tall, shallow 4-6 cm bas-relief.
-// - Verri et al., Antiquity (2023): VIL Egyptian-blue, yellow-ochre, and
-//   cinnabar/madder pigment traces on Parthenon marble sculpture.
-//
-// Figure sequence is interpretive (reuses the project's 9 sculpted relief
-// casts from parthenon-relief.bin arranged by canonical wall subject:
-// East = maidens + seated Olympians + central peplos scene;
-// West = cavalry mounting; North/South = cavalry, chariots & procession).
+// The Ionic frieze of the Parthenon, about 160 m round the cella: the procession to Athena.
+// East side: nine blocks, carved and painted in pipeline/parthenon_frieze after the stones, the drawings of 1674 and the
+// catalogue of A. H. Smith (1892). Block V, the gods and the robe, is the best of them and keeps its full shape for longer.
+// Who stands where, and what is conjectural, block by block: data/history/parthenon-sculpture.json.
+// West, north and south still carry the older casts, in an order of our own, until their blocks are carved; the first one that
+// is, West II with two riders, stands in its place among them.
+// Blue ground and traces of paint: Verri et al., Antiquity 97 (2023).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { lists, placeRelief } from '../sculpt/relief-library.js';
+
+// Its neighbours in the order: the field of a gable and the metopes, read from the same plan.
+export { gableField, metopeFields } from './temple.js';
+
+/**
+ * Where the frieze runs, in temple metres above the stylobate; the sources stand with the plan (parthenon.js).
+ * On the long sides it crowns the cella wall, on the fronts it stands on the architrave of the porch columns.
+ * x, z: planes of its ground, 21.18 m long on the fronts and 58.50 m on the sides, 159.4 m round, four corners with
+ * no gap. The ground lies `cut` behind the face of the wall, so the highest relief ends flush with that; the stone
+ * behind is 12 mm deeper still.
+ */
+export function friezeSeat({ cw, zPorchF, porchBeam, frieze: { foot, top, cut } }) {
+  const x = cw / 2 - cut, z = zPorchF + porchBeam / 2 - cut;
+  return { foot, top, height: top - foot, x, z, cut, length: 4 * (x + z) };
+}
+
+// The carved blocks, left to right as the eye meets them, and their lengths in metres. Block V is as long as the stone, 4.42 m.
+// Smith gives no length for the others, only the whole front (69 ft 6 in, 21.18 m): theirs are taken from the museums'
+// photographs, and the spaces between their figures drawn together by 3.4 in a hundred so that all end at the corners.
+// Files: assets/reliefs/NAME; `parthenon` is the list with their common picture for the distance.
+export const friezeBlocks = Object.freeze({
+  east: [.599, 1.179, 3.131, 3.333, 4.42, 4.28, 2.019, 1.546, .676].map((w, i) => ({ name: `pf-e${i + 1}`, w, size: i > 2 && i < 6 ? 6 : 3 })),
+});
+// Single blocks in the row of casts: `at` metres from the left corner. West II, two riders, stands beside the one marshal of
+// block I at the north corner; the width of block I is our estimate.
+export const friezeFinds = Object.freeze({ west: [{ name: 'pf-w2', w: 1.72, at: .62, size: 6 }] });
+// The blue of the ground on all four sides: that of block V, which the packer writes here (pipeline/parthenon_frieze/block.py).
+export const GROUND = 0x7b8f9d;
+if (!lists.includes('parthenon')) lists.push('parthenon');
+
+const SIDES = { east: [0, 0, 1], west: [Math.PI, 0, -1], north: [Math.PI / 2, 1, 0], south: [-Math.PI / 2, -1, 0] };
+// One block with its middle u metres right of the middle of the side, its ground in the plane of the seat.
+// Nobody stands nearer than ten metres: near shape to 12.6 m, middle shape to 42 m, then one picture for all.
+// The blocks with the gods and West II have twice that reach: every fold is shape to 25 m, light mesh and slope picture go to 84 m.
+function layBlock(parent, side, seat, b, u, wide = 1) {
+  const [ry, fx, fz] = SIDES[side];
+  return placeRelief({ name: b.name, parent, x: fx * seat.x + Math.cos(ry) * u, y: seat.foot, z: fz * seat.z - Math.sin(ry) * u, ry, wide, size: b.size, cast: false, worn: -.55 });
+}
+/** Lays the blocks of one side edge to edge from corner to corner, on the ground plane of the seat. */
+export function layBlocks(parent, side, seat) {
+  const blocks = friezeBlocks[side], length = 2 * (SIDES[side][2] ? seat.x : seat.z);
+  const wide = length / blocks.reduce((n, b) => n + b.w, 0);
+  if (Math.abs(wide - 1) > .004) throw Error(`the ${side} side is ${length.toFixed(2)} m long, its blocks do not fit`);
+  let at = -length / 2;
+  return blocks.map(b => {
+    const u = at + b.w * wide / 2; at += b.w * wide;
+    return layBlock(parent, side, seat, b, u, wide);
+  });
+}
 
 const POLYS = {
   0: [0.88, 0.71, 0.52], // striding youth / rider: warm ochre flesh
@@ -69,10 +113,10 @@ function makeReliefFigure(figures, id, height, width, depth, yaw, mirror, tintSc
 
 // Fill one frieze face in local space (along X from -halfLen..+halfLen, facing +Z).
 function buildWallRun(figures, wallName, len, friezeH) {
+  const taken = friezeFinds[wallName] || [], free = (a, b) => taken.every(f => b < f.at - len / 2 || a > f.at + f.w - len / 2);
   const parts = [];
   const depth = 0.068;
-  // Slightly inset from corners so adjacent walls never z-fight.
-  const margin = 0.55;
+  const margin = 0.06;
   const usable = len - margin * 2;
   let x = -usable / 2;
   let idx = 0;
@@ -81,30 +125,7 @@ function buildWallRun(figures, wallName, len, friezeH) {
     const norm = (x + usable / 2) / usable; // 0..1 along wall
     let id, w, h, yaw = 0, mirror = 1, step = 0.72, tint = 1.0;
 
-    if (wallName === 'east') {
-      // Canonical East Frieze: maidens at both ends, eponymous heroes,
-      // seated Olympians flanking the central peplos ceremony.
-      const d = Math.abs(norm - 0.5);
-      mirror = norm < 0.5 ? 1 : -1;
-      if (d < 0.045) {
-        // Central peplos folding priests & child
-        id = idx % 2 === 0 ? 4 : 3;
-        h = 0.92 * friezeH; w = 0.44; yaw = mirror * 0.25; step = 0.56; tint = 1.06;
-      } else if (d < 0.24) {
-        // Seated Olympian deities (slightly larger isocephaly scale)
-        id = 2;
-        h = 0.86 * friezeH; w = 0.62; yaw = mirror * 0.55; step = 0.84;
-        tint = (idx % 3 === 0) ? 1.04 : 0.96;
-      } else if (d < 0.32) {
-        // Standing Eponymous Heroes / marshals
-        id = idx % 2 === 0 ? 4 : 0;
-        h = 0.94 * friezeH; w = 0.44; yaw = mirror * 0.28; step = 0.50;
-      } else {
-        // Procession of Ergastinai maidens
-        id = 3;
-        h = 0.92 * friezeH; w = 0.44; yaw = mirror * 0.32; step = 0.48;
-      }
-    } else if (wallName === 'west') {
+    if (wallName === 'west') {
       // Canonical West Frieze: cavalry preparing & mounting horses.
       mirror = (idx % 5 === 0) ? 1 : -1;
       if (idx % 2 === 0) {
@@ -115,14 +136,15 @@ function buildWallRun(figures, wallName, len, friezeH) {
         h = 0.88 * friezeH; w = 0.48; yaw = mirror * 0.28; step = 0.52;
       }
     } else {
-      // North & South Friezes: moving from West toward East.
-      mirror = wallName === 'north' ? 1 : -1;
-      if (norm < 0.52) {
+      // Both long sides move from the west to the east: to the viewer's left on the north, to his right on the south.
+      const north = wallName === 'north', along = north ? 1 - norm : norm;
+      mirror = north ? -1 : 1;
+      if (along < 0.52) {
         // Galloping cavalry ranks (tight overlap, dynamic forward surge)
         id = idx % 3 === 0 ? 0 : 6;
         if (id === 6) { h = 0.90 * friezeH; w = 1.10; yaw = mirror * 0.10; step = 0.82; }
         else          { h = 0.86 * friezeH; w = 0.48; yaw = mirror * 0.24; step = 0.46; }
-      } else if (norm < 0.72) {
+      } else if (along < 0.72) {
         // Four-horse chariot & apobates zone
         id = idx % 2 === 0 ? 6 : 1;
         if (id === 6) { h = 0.92 * friezeH; w = 1.14; yaw = mirror * 0.08; step = 0.90; }
@@ -135,9 +157,9 @@ function buildWallRun(figures, wallName, len, friezeH) {
       }
     }
 
-    const g = makeReliefFigure(figures, id, h, w, depth, yaw, mirror, tint);
+    const mid = x + step * 0.45, g = free(mid - w / 2, mid + w / 2) && makeReliefFigure(figures, id, h, w, depth, yaw, mirror, tint);
     if (g) {
-      g.translate(x + step * 0.45, -friezeH * 0.48 + h * 0.5, 0.015);
+      g.translate(x + step * 0.45, -friezeH * 0.48 + h * 0.5, 0.004);
       parts.push(g);
     }
     x += step;
@@ -159,40 +181,17 @@ function buildWallRun(figures, wallName, len, friezeH) {
  */
 export function buildParthenonIonicFrieze(grp, plan, figures) {
   if (!grp || !plan || !figures?.length) return null;
-  const friezeH = 1.02;
-  // Sit right beneath the peristyle coffered ceiling beam soffit (colH + 0.15).
-  const yMid = plan.colH - 0.62;
-  const halfX = plan.cw * 0.5 + 0.04;
-  // Mount flush on the solid cella exterior wall (z0..z1) — behind the
-  // hexastyle pronaos/opisthodomos columns. Project East/West 0.24 m as a
-  // continuous Ionic frieze course supported directly by the 0.22 m doorway
-  // cornices (solidly returned into the wall via 0.28 m deep backing slabs).
-  const zFront = plan.z1 + 0.24;
-  const zBack = plan.z0 - 0.24;
-  const halfZ = (plan.z1 - plan.z0) * 0.5 + 0.04;
-  const fullX = halfX * 2;
-  const fullZ = halfZ * 2;
+  const seat = friezeSeat(plan), friezeH = seat.height;
+  const yMid = seat.foot + friezeH / 2;
 
   const friezeGrp = new THREE.Group();
   friezeGrp.name = 'Parthenon:panathenaic-frieze';
 
-  // Continuous Egyptian-blue ground slab & Pentelic/madder framing mouldings.
+  // Continuous Egyptian-blue ground. The mouldings below and above belong to parthenon-ceiling.js.
   const bgMat = new THREE.MeshStandardMaterial({
     name: 'Parthenon:frieze-ground',
-    color: 0x26415c,
+    color: GROUND, // seen from the steps the former dark one swallowed whoever stood in the shade
     roughness: 0.86,
-    metalness: 0.0,
-  });
-  const taeniaMat = new THREE.MeshStandardMaterial({
-    name: 'Parthenon:frieze-taenia',
-    color: 0x7b3a2e,
-    roughness: 0.82,
-    metalness: 0.0,
-  });
-  const sillMat = new THREE.MeshStandardMaterial({
-    name: 'Parthenon:frieze-sill',
-    color: 0xdfd3be,
-    roughness: 0.78,
     metalness: 0.0,
   });
   const figMat = new THREE.MeshStandardMaterial({
@@ -202,12 +201,12 @@ export function buildParthenonIonicFrieze(grp, plan, figures) {
     metalness: 0.02,
   });
 
-  const bgGeos = [], topGeos = [], botGeos = [];
+  const bgGeos = [];
   const walls = [
-    { name: 'east',  len: fullX, pos: [0, yMid, zFront], rotY: 0 },
-    { name: 'west',  len: fullX, pos: [0, yMid, zBack],  rotY: Math.PI },
-    { name: 'north', len: fullZ, pos: [halfX, yMid, 0],  rotY: Math.PI * 0.5 },
-    { name: 'south', len: fullZ, pos: [-halfX, yMid, 0], rotY: -Math.PI * 0.5 },
+    { name: 'east',  len: 2 * seat.x, pos: [0, yMid, seat.z],  rotY: 0 },
+    { name: 'west',  len: 2 * seat.x, pos: [0, yMid, -seat.z], rotY: Math.PI },
+    { name: 'north', len: 2 * seat.z, pos: [seat.x, yMid, 0],  rotY: Math.PI * 0.5 },
+    { name: 'south', len: 2 * seat.z, pos: [-seat.x, yMid, 0], rotY: -Math.PI * 0.5 },
   ];
 
   for (const w of walls) {
@@ -215,24 +214,24 @@ export function buildParthenonIonicFrieze(grp, plan, figures) {
       .makeRotationY(w.rotY)
       .setPosition(w.pos[0], w.pos[1], w.pos[2]);
 
-    const isEnd = w.name === 'east' || w.name === 'west';
-    const bgDepth = isEnd ? 0.28 : 0.04;
-    const bg = new THREE.BoxGeometry(w.len, friezeH, bgDepth);
-    if (isEnd) bg.translate(0, 0, -bgDepth * 0.5 + 0.02);
-    bg.applyMatrix4(m4);
-    bgGeos.push(bg);
-
-    const topDepth = isEnd ? 0.36 : 0.13;
-    const top = new THREE.BoxGeometry(w.len + 0.08, 0.14, topDepth);
-    top.translate(0, friezeH * 0.5 + 0.07, isEnd ? -topDepth * 0.5 + 0.11 : 0.045);
-    top.applyMatrix4(m4);
-    topGeos.push(top);
-
-    const botDepth = isEnd ? 0.34 : 0.11;
-    const bot = new THREE.BoxGeometry(w.len + 0.06, 0.11, botDepth);
-    bot.translate(0, -friezeH * 0.5 - 0.055, isEnd ? -botDepth * 0.5 + 0.09 : 0.035);
-    bot.applyMatrix4(m4);
-    botGeos.push(bot);
+    // Each side runs from corner to corner, its face in the plane of the seat. Carved blocks bring their own ground:
+    // behind them it stands back, and shows only until their files are there.
+    const carved = !!friezeBlocks[w.name];
+    const finds = friezeFinds[w.name] || [], back = (a, b, z) => {
+      if (b - a < 1e-3) return;
+      const bg = new THREE.BoxGeometry(b - a, friezeH, 0.05);
+      bg.translate((a + b) / 2, 0, z);
+      bg.applyMatrix4(m4);
+      bgGeos.push(bg);
+    };
+    if (carved) { back(-w.len / 2, w.len / 2, -0.034); layBlocks(friezeGrp, w.name, seat); continue; }
+    let from = -w.len / 2;
+    for (const f of finds) {
+      const a = f.at - w.len / 2;
+      back(from, a, -0.025); back(a, a + f.w, -0.034); from = a + f.w;
+      layBlock(friezeGrp, w.name, seat, f, a + f.w / 2);
+    }
+    back(from, w.len / 2, -0.025);
 
     const reliefGeo = buildWallRun(figures, w.name, w.len, friezeH);
     if (reliefGeo) {
@@ -252,17 +251,7 @@ export function buildParthenonIonicFrieze(grp, plan, figures) {
   mBg.receiveShadow = true;
   mBg.userData.noMerge = true;
 
-  const mTop = new THREE.Mesh(mergeGeometries(topGeos), taeniaMat);
-  mTop.name = 'Parthenon:frieze-madder-taenia';
-  mTop.receiveShadow = true;
-  mTop.userData.noMerge = true;
-
-  const mBot = new THREE.Mesh(mergeGeometries(botGeos), sillMat);
-  mBot.name = 'Parthenon:frieze-lower-moulding';
-  mBot.receiveShadow = true;
-  mBot.userData.noMerge = true;
-
-  friezeGrp.add(mBg, mTop, mBot);
+  friezeGrp.add(mBg);
   grp.add(friezeGrp);
   return friezeGrp;
 }

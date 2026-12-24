@@ -1,3 +1,4 @@
+import {declareFinish} from '../materials/finish.js';
 import {meliteCounter} from './curbside-stalls.js';
 // The work yard between the long-fronted pottery and the marble counter.
 // Scuffs and shelter are painted into the terrain field. Only the fine
@@ -8,6 +9,7 @@ import {ensureStoneUV} from '../arch/temple-distance.js';
 import {mulberry32} from '../core/rng.js';
 import {sherd} from '../streaming/fired-clay.js';
 import {streetWear} from './agora-footfall.js';
+import {declareRole} from '../core/roles.js';
 
 // The three-riser flight is 3.396 m across including its cheeks. Work
 // outwards from its head. The end of the bottom tread is at v=.98.
@@ -121,10 +123,10 @@ export function workshopApron(root,ground,jars,counters,image){
     g.deleteAttribute('aux');
     const mat=shadow?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}):
-      new T.MeshStandardMaterial({name:'Melite pottery fragments',vertexColors:true,roughness:.93});
+      declareFinish(new T.MeshStandardMaterial({name:'Melite pottery fragments',vertexColors:true,roughness:.93}),{kind:'pottery'});
     const mesh=new T.Mesh(g,mat);
     mesh.name=shadow?'Melite:workshop-contact':'Melite:workshop-sweepings';
-    mesh.receiveShadow=!shadow;
+    mesh.receiveShadow=!shadow;if(shadow)declareRole(mesh,{front:'none'});
     mesh.userData.streetDetailMaxDist=53;
     root.add(mesh);
   }

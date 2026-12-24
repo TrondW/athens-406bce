@@ -3,6 +3,7 @@
 // index list. The bounds must include *all three* corners, including long
 // triangles which cross a sector boundary.
 import {Box3, BufferAttribute, BufferGeometry, Sphere, Vector3} from 'three';
+import {roleOf} from './roles.js';
 
 // Renderer metadata belongs to the *final* index. Don't put the bounds
 // on userData, where cloning a neighbouring tile would copy the wrong runs.
@@ -26,7 +27,7 @@ function registerRuns(geometry,sections){
 // cliffs and the appended refinements under the Long Walls. Sliding the
 // ends of the draw preserves vertex sharing, face order and seam normals.
 export function terrainRuns(mesh){
-  if(!/^terrain-(?:core-2400m|macro-30km)-\d+$/.test(mesh.name))return;
+  if(roleOf(mesh).runs!=='terrain')return;
   const g=mesh.geometry,{index,attributes:{position}}=g;
   const stride=3*128;
   if(!index||!position||index.count<=stride||index.count%3||g.groups.length||
@@ -69,15 +70,13 @@ export function sectionBounds(g,triangles){
 // Dense stationary contents use the same conservative clipping as
 // architectural strips. Exclude deforming stems and textural proxies.
 export function fixedFittings(mesh){
-  return mesh.userData.staticFittings===true||
-    /^(?:Tripods:(?:painted-offerings|offerings|fruit-vendor)|enterable-shell-precinct:.+)$/.test(mesh.name);
+  const {runs}=roleOf(mesh);
+  return mesh.userData.staticFittings===true||runs==='fittings'||runs==='precinct';
 }
 
 export function pavingRuns(mesh){
-  const recess=/^neighborhoods:recess-merged:q\d_\d$/.test(mesh.name);
-  const verge=!mesh.name&&mesh.parent?.name==='athens-road-moss-verges';
-  if(!recess&&!verge&&(!fixedFittings(mesh)||mesh.userData.facadeSections)&&
-     !/^(?:Parthenon:(?:tiles|gold|roof)|monuments-zone:[\w-]+:slab-m\d+|athens-steep-road-stairs-mesh|peripatos-(?:analemmata-walls|stone-stair-flights))$/.test(mesh.name))return;
+  const {runs}=roleOf(mesh),recess=runs==='recess',verge=runs==='verge';
+  if(!recess&&!verge&&(!fixedFittings(mesh)||mesh.userData.facadeSections)&&runs!=='strip')return;
   const g=mesh.geometry;
   if(!g.attributes.position||g.groups.length||mesh.isSkinnedMesh||
     (g.index?.count??g.attributes.position.count)<12000||
@@ -108,7 +107,7 @@ export function pavingRuns(mesh){
 // A doorway may see only the end of a front wall. Bound shorter runs
 // within each house without crossing its material or frontage boundary.
 export function frontageRuns(mesh){
-  if(!mesh.name.startsWith('enterable-shell-precinct:'))return;
+  if(roleOf(mesh).runs!=='precinct')return;
   const g=mesh.geometry,p=g.attributes.position,parts=mesh.userData.facadeSections;
   if(g.index||!p||!parts?.length||g.groups.length||mesh.isSkinnedMesh||mesh.morphTargetInfluences||
     Array.isArray(mesh.material)||mesh.material.displacementMap||mesh.material.transparent)return;
@@ -155,19 +154,6 @@ export function sectionGeometry(source,span){
   });
 }
 
-function sectorSize(mesh){
-  // The merged Acropolis zone also contains the west gateway and Nike.
-  // Avoid submitting both monuments while looking into the east chamber.
-  // Leave walkable slabs, stair batches and individual room portals whole.
-  if(/^monuments-zone:acropolis-[\w-]+:m\d+$/.test(mesh.name))return 55;
-  if(/^monuments-zone:theatre-south-slope:m\d+$/.test(mesh.name))return 64;
-  if(mesh.name==='Parthenon:dressed')return 20;
-  if(/^themistoclean-city-wall:batched-/.test(mesh.name))return 320;
-  if(/^long-wall-(north|south|phaleric):batched-/.test(mesh.name))return 840;
-  if(/^tripods-choregic-(bronze|gilt|marble|trim)$/.test(mesh.name))return 50;
-  if(!mesh.name&&/^athens-(stone-road-curbs|stream-embankments)$/.test(mesh.parent?.name))return 384;
-}
-
 // Only immutable opaque builders are eligible. Do this before computing
 // the walking index so ground queries also get the tighter bounds.
 export function partitionStreets(root){
@@ -175,7 +161,7 @@ export function partitionStreets(root){
   root.traverse(mesh=>{
     if(!mesh.isMesh||mesh.isInstancedMesh||mesh.isSkinnedMesh||mesh.children.length||
        !mesh.parent||Array.isArray(mesh.material)||mesh.material.transparent)return;
-    const span=sectorSize(mesh);
+    const span=roleOf(mesh).sector;
     if(!span)return;
     const g=mesh.geometry;
     if((g.index?.count??g.attributes.position.count)<84000||

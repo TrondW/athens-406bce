@@ -243,7 +243,7 @@ function buildOlive(x,z,ground,street) {
       const a=spin+j*PI*.5+u*.6+(rnd()-.5)*.35;
       const spread=side.clone().multiplyScalar(q(a)).addScaledVector(cross,s(a));
       for(const sign of [-1,1]){
-        const size=(.087+.022*rnd())*(1-.16*u*u);
+        const size=(.087+.017*rnd())*(1-.16*u*u);
         const stem=spread.clone().multiplyScalar(sign).addScaledVector(tangent,.54+u*.52);
         stem.y*=.84;
         stem.normalize();
@@ -464,4 +464,42 @@ export function oliveBed(batch,tree,ground){
       batch.blade(l,u,end.clone().sub(side),end.add(side),tone,.008,.021);
     }
   }
+}
+
+// From the squares below the rock the crown is a few dozen pixels wide. The
+// same mesh then draws a second list at the end of its buffers: every ninth
+// blade grown to cover for its neighbours, and wood without the finest twigs.
+export const OLIVE_NEAR=70;
+export function thinFarOlive(tree){
+  const g=tree.geometry,{position:p,uv:w}=g.attributes,index=g.index.array,full=index.length,parent=Uint32Array.from({length:p.count},(_,i)=>i);
+  const find=i=>{while(parent[i]!==i)i=parent[i]=parent[parent[i]];return i};
+  for(let t=0;t<full;t+=3)for(const k of [1,2]){const a=find(index[t]),b=find(index[t+k]);if(a!==b)parent[b]=a}
+  const parts=new Map();
+  for(let t=0;t<full;t+=3){const k=find(index[t]);let q=parts.get(k);if(!q)parts.set(k,q=[]);q.push(t)}
+  const from=[],place=[],tail=[];let blade=0;
+  for(const list of parts.values()){
+    const leaf=list.some(t=>w.getY(index[t])>0||w.getY(index[t+1])>0||w.getY(index[t+2])>0);
+    if(!leaf){if(list.length>=36)for(const t of list)tail.push(index[t],index[t+1],index[t+2]);continue}
+    if(list.length>2||blade++%9)continue;
+    const ids=[...new Set(list.flatMap(t=>[index[t],index[t+1],index[t+2]]))],root=ids.reduce((a,b)=>w.getY(b)<w.getY(a)?b:a),first=p.count+from.length;
+    for(const i of ids){from.push(i);place.push(...['getX','getY','getZ'].map(f=>p[f](root)+2.9*(p[f](i)-p[f](root))))}
+    for(const t of list)for(let k=0;k<3;k++)tail.push(first+ids.indexOf(index[t+k]));
+  }
+  for(const [name,a] of Object.entries(g.attributes)){
+    const n=a.itemSize,out=new a.array.constructor(a.array.length+n*from.length);out.set(a.array);
+    from.forEach((i,k)=>{for(let j=0;j<n;j++)out[a.array.length+n*k+j]=name==='position'?place[3*k+j]:a.array[n*i+j]});
+    g.setAttribute(name,new THREE.BufferAttribute(out,n,a.normalized));
+  }
+  const all=new Uint32Array(full+tail.length);all.set(index);all.set(tail,full);
+  g.setIndex(new THREE.BufferAttribute(all,1));g.setDrawRange(0,full);
+  tree.userData.farOlive={start:full,count:tail.length};
+  const at=new THREE.Vector3(),eye=new THREE.Vector3();
+  const choose=(camera)=>{
+    at.copy(g.boundingSphere.center).applyMatrix4(tree.matrixWorld);eye.setFromMatrixPosition(camera.matrixWorld);
+    const far=at.distanceToSquared(eye)>OLIVE_NEAR**2;g.setDrawRange(far?full:0,far?tail.length:full);
+  };
+  tree.onBeforeRender=(renderer,scene,camera)=>choose(camera);
+  // Called with the eye's camera, then the sun's.
+  tree.onBeforeShadow=(renderer,object,camera)=>choose(camera);
+  return tree;
 }

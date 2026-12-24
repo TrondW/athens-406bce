@@ -202,7 +202,7 @@ function hephaisteionPaving(m,p){
 
 export function buildHephaisteion({interior=interiorMode,figure}={}){
   const p=hephaisteionPlan(interior);
-  const B=peripteralTemple({...options,plan:p,stylobateDepth:p.W-2*p.ax});
+  const B=peripteralTemple({...options,roles:{columns:{cull:'standing',distant:'hephaisteion'}},plan:p,stylobateDepth:p.W-2*p.ax});
   hephaisteionPaving(B.mb.paving,p);
   porchSteps(B.mb.paving,p);
   const floor=p.floorY+.012;

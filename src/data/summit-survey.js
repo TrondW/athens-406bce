@@ -32,12 +32,16 @@ export function plateauLevel(x){
 
 // Distance from the wall face, positive outside, with the nearest run and the
 // distance past either end of the line, where the western approach is open.
+const runs=circuitFace.slice(1).map(([c,d],i)=>{const [a,b]=circuitFace[i],dx=c-a,dz=d-b;return {a,b,dx,dz,l:Math.hypot(dx,dz)}});
 export function rimDistance(x,z){
   let best=Infinity,side=1,run=0,past=0,foot;
-  const n=circuitFace.length-1;
+  const n=runs.length;
   for(let i=0;i<n;i++){
-    const [a,b]=circuitFace[i],[c,d]=circuitFace[i+1],dx=c-a,dz=d-b,l=Math.hypot(dx,dz);
-    const s=((x-a)*dx+(z-b)*dz)/l,t=Math.min(l,Math.max(0,s)),e=Math.hypot(x-a-dx*t/l,z-b-dz*t/l);
+    const {a,b,dx,dz,l}=runs[i];
+    const s=((x-a)*dx+(z-b)*dz)/l,t=Math.min(l,Math.max(0,s)),u=x-a-dx*t/l,v=z-b-dz*t/l;
+    // Clearly farther than the nearest so far. Close calls are measured below.
+    if(u*u+v*v>best*best*1.000001+1e-6)continue;
+    const e=Math.hypot(u,v);
     const cross=((x-a)*dz-(z-b)*dx)/l;
     // At a corner two runs are equally near. The one faced more squarely tells the side.
     if(e<best-1e-9||e<best+1e-9&&Math.abs(cross)>Math.abs(side)){

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
-import {agoraCover,summitCover,wallDistance} from '../src/world/civic-ground.js';
+import {agoraCover,squareDepth,summitCover,wallDistance} from '../src/world/civic-ground.js';
 import {createCivicGrowth,planCivicTile,species,TILE} from '../src/world/civic-growth.js';
 import {createSmallKit,findClear,objects,pitches,smallKitSite} from '../src/world/small-kit.js';
 import {marketPaths} from '../src/city/road-sections.js';
@@ -24,7 +24,12 @@ test('walked lines stay bare while unwalked ground carries growth',()=>{
     assert.ok(agoraCover(x,z)[0]<.35,'grass across the path at '+[x,z]);
   let grown=0,n=0;
   for(let x=-430;x<-270;x+=3)for(let z=-540;z<-300;z+=3){n++;grown+=agoraCover(x,z)[0]>.35}
-  assert.ok(grown/n>.2&&grown/n<.75,'share grown '+grown/n);
+  assert.ok(grown/n>.04&&grown/n<.5,'share grown '+grown/n);
+  let weeds=0,m=0;
+  for(let x=-390;x<-260;x+=2)for(let z=-500;z<-300;z+=2)if(squareDepth(x,z)>8){m++;weeds+=agoraCover(x,z)[0]>.35}
+  assert.ok(m>1500&&weeds/m<.09,'weeds in the swept square '+weeds/m);
+  // Nor does grass hold the middle of the sanctuary on the rock.
+  for(let x=-60;x<40;x+=2)for(let z=-52;z<-20;z+=2)assert.ok(summitCover(x,z)[0]<=.31,'grass on the summit at '+[x,z]);
   for(let x=-170;x<90;x+=5)for(let z=-90;z<70;z+=5)for(const v of summitCover(x,z))assert.ok(v>=0&&v<=1);
 });
 

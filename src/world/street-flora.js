@@ -83,7 +83,9 @@ export function oatTussock(dry) {
     const spread=i===0?0:rng.range(.12,.24);
     const scale=i===0?1.64:rng.range(.88,1.36);
     const first=positions.length/3;
-    tip.setHex(rng.pick(dry?species.grass.dry:species.grass.green));
+    // Ripe stems over a green foot: three in five still carry living leaves.
+    const pick=rng.pick(dry?species.grass.dry:species.grass.green),live=dry&&i%5!==0&&i!==3;
+    tip.setHex(live?species.grass.green[i%3]:pick);root.setHex(dry&&!live?species.grass.dryRoot:species.grass.greenRoot);
     for(let j=0;j<position.length/3;j++){
       const k=j*3, x=position[k]*scale+spread, z=position[k+2]*scale;
       positions.push(c*x-s*z,position[k+1]*scale,s*x+c*z);

@@ -102,9 +102,9 @@ test('at the Acharnian cart passage the scanned hooves hold the road during stan
     // toes at each frame as well as the yoke at the shaft tips.
     let clock=128;
     for(const [id,start,duration] of [
-      ['acharnian_road',198.4,500],
-      ['street_of_marble_workers',428.2,620],
-      ['street_of_marble_workers',984.8,620],
+      ['acharnian_road',186.9,500],
+      ['street_of_marble_workers',507.8,900],
+      ['street_of_marble_workers',1138.5,1100],
     ]){
       while(clock+.08<start)update(clock+=.08,.08);
       const wagon=cart(id),hooves=contact(body(id),ground);
@@ -115,7 +115,8 @@ test('at the Acharnian cart passage the scanned hooves hold the road during stan
         update(clock+=1/60,1/60);
         const next=yoke();
         assert.ok(next.distanceTo(prev)<.045,'yoke jump '+[id,j]);
-        for(const {gap} of hooves())assert.ok(gap>-.018&&gap<.106,'toe contact '+[id,j,gap]);
+        // The road stands 7 cm above its verge: a hoof set half over that edge.
+        for(const {gap,at} of hooves())assert.ok(gap>-.06&&gap<.106,'toe contact '+[id,j,gap,...at.toArray(),...wagon.position.toArray()]);
         prev=next;
       }
       assert.ok(first.dot(new Vector3(0,0,1).applyQuaternion(wagon.quaternion))<-.98);
@@ -134,11 +135,11 @@ test('the ox takes shorter planted side steps as the axle pivots at a road end',
   const lane=Array.from({length:161},(_,i)=>
     cartPose({pre,lane:-2.79,dir:1,u:(30+i*.1)/pre.total,turn:0}));
   // Approach the southern end of the route at its ordinary travel speed.
-  for(let j=1;j<=2480;j++)update(j*.08,.08);
+  for(let j=1;j<=2336;j++)update(j*.08,.08);
   const heading=new Vector3(0,0,1).applyQuaternion(wagon.quaternion);
   let old=feet(),contacts=0,slide=0;
   for(let j=1;j<=500;j++){
-    update(198.4+j/60,1/60);
+    update(186.88+j/60,1/60);
     const now=feet();
     for(const {x,z} of lane)assert.equal(world.resolveCapsule(x,z,0,.42,1.72).hitCount,0);
     for(let i=0;i<4;i++){

@@ -4,15 +4,31 @@
 // plausible for the date. Where each one stands is invented.
 //
 // Shapes are in metres with the ground at y = 0. Colours are linear.
-import {BoxGeometry,BufferAttribute,CatmullRomCurve3,ConeGeometry,CylinderGeometry,DoubleSide,Group,IcosahedronGeometry,
-  LatheGeometry,Mesh,MeshStandardMaterial,Object3D,SphereGeometry,TorusGeometry,TubeGeometry,Vector2,Vector3} from 'three';
+import {BoxGeometry,BufferAttribute,CatmullRomCurve3,ConeGeometry,CylinderGeometry,Group,IcosahedronGeometry,
+  LatheGeometry,Mesh,Object3D,SphereGeometry,TorusGeometry,TubeGeometry,Vector2,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
+import {kitMaterial,surfaced} from './sanctuary-surface.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],willow=[.27,.175,.078],rush=[.20,.175,.075],
   clay=[.46,.20,.093],soot=[.024,.021,.019],hemp=[.41,.31,.17],hide=[.205,.098,.044],cream=[.70,.60,.41],
   marble=[.63,.60,.54],lime=[.72,.70,.65],iron=[.055,.05,.047],linen=[.50,.43,.31],wet=[.20,.205,.20],
   silver=[.36,.40,.42],garlic=[.68,.60,.50],onion=[.33,.125,.045],straw=[.52,.39,.17],green=[.14,.17,.06];
+
+// A bulb with its dry neck, a tuft of root and ribs of papery skin.
+// Garlic is squat and cloved, onions round with a brown sheen.
+export function bulb(k,r,c,[x,y,z],{clove=false,dir=1,sides=8,turn=0,tilt=0}={}){
+  const g=new LatheGeometry([[0,-.80],[.66,-.60],[.97,-.10],[.88,.32],[.30,.84],[.12,1.2],[.09,1.66]].map(([a,b])=>new Vector2(a*r,b*r*(clove?.86:.95))),sides);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const a=Math.atan2(p.getZ(i),p.getX(i)),h=p.getY(i)/r,m=1+(clove?.10:.035)*Math.cos(a*(clove?5:sides/2))*(h<.8?1:0);
+    p.setXYZ(i,p.getX(i)*m,p.getY(i),p.getZ(i)*m);
+  }
+  g.computeVertexNormals();
+  const spin=[tilt+(dir<0?Math.PI:0),turn,tilt*.6];
+  k.add(g,c,[x,y,z],spin,1,.24);
+  k.add(new ConeGeometry(r*.24,r*.34,5),[.24,.18,.11],[x,y-dir*r*.86,z],[dir>0?Math.PI:0,0,0]);
+}
 
 // Collects painted parts, then hands back one geometry.
 export function kit(seed){
@@ -51,10 +67,16 @@ export function kit(seed){
     add(new CylinderGeometry(r*.9,r*(1-flare),h*.7,14),c.map(v=>v*.45),[p[0],p[1]+h*.36,p[2]]);
     if(fill)for(let i=0;i<Math.round(r*r*.75/(lump*lump));i++){
       const a=i*2.4,d=r*.82*Math.sqrt(rng.random());
+      if(fill===onion||fill===garlic){
+        bulb({add},lump*rng.range(.78,1.0),fill,[p[0]+Math.cos(a)*d,p[1]+h*.80+.55*(r-d)*.35,p[2]+Math.sin(a)*d],{clove:fill===garlic,turn:a,tilt:rng.range(-1.5,1.5)});rng.range(0,3);continue;
+      }
       ball(lump*rng.range(.8,1.15),fill,[p[0]+Math.cos(a)*d,p[1]+h*.80+.55*(r-d)*.35,p[2]+Math.sin(a)*d],[1,rng.range(.75,1),1],[rng.range(0,3),0,0],lump<.03?0:1);
     }
   }
-  return {rng,add,box,rod,cord,turn,ball,basket,done(){
+  // The finer kit of the sanctuaries gives surfaces a material. Here a shared model
+  // may ask for one, and only its colour counts.
+  const as=(_kind,draw)=>draw();
+  return {coarse:true,rng,add,box,rod,cord,turn,ball,basket,as,done(){
     const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g;
   }};
 }
@@ -111,7 +133,7 @@ export const objects={
       const x=-.70+.2*i,red=i%3===1,n=k.rng.int(5,10);
       k.cord([[x,1.56,0],[x+.012,1.3,.03],[x,1.5-n*.083,.015]],.010,straw,8);
       for(let j=0;j<n;j++)for(const s of [-1,1])
-        k.ball(red?.040:.031,red?onion:garlic,[x+s*.034,1.43-j*.083-(s>0?.03:0),.018+k.rng.range(-.02,.02)],[1,red?.82:.9,1]);
+        bulb(k,red?.036:.029,red?onion:garlic,[x+s*.034,1.43-j*.083-(s>0?.03:0),.018+k.rng.range(-.02,.02)],{clove:!red,turn:j*2.1+s,tilt:.35*s});
     }
     k.basket(.25,.22,willow,[-.32,0,.13],{fill:garlic,lump:.034});
     k.basket(.22,.20,willow,[.26,0,.05],{fill:onion,lump:.042});
@@ -350,12 +372,12 @@ export function findClear([,x0,z0,radius],{soil,walkableHeightAt,collisionWorld,
 export function createSmallKit({root,soil,walkableHeightAt,collisionWorld}){
   const group=new Group(),placed=[],up=new Vector3(0,1,0),normal=new Vector3();
   group.name='small-kit';
-  const material=new MeshStandardMaterial({vertexColors:true,roughness:.86,side:DoubleSide});
-  material.name='small-kit';
+  // Wood, wicker, hide and marble in the grain of the finer kit.
+  const material=kitMaterial();
   for(const site of pitches){
     const spot=findClear(site,{soil,walkableHeightAt,collisionWorld});
     if(!spot)continue;
-    const [name,,,radius,yaw]=site,[x,z]=spot,y=soil(x,z),mesh=new Mesh(smallKitSite(site),material);
+    const [name,,,radius,yaw]=site,[x,z]=spot,y=soil(x,z),mesh=new Mesh(surfaced(smallKitSite(site)),material);
     mesh.name='small-kit:'+name;
     mesh.position.set(x,y-.004,z);
     normal.set(soil(x-.6,z)-soil(x+.6,z),1.2,soil(x,z-.6)-soil(x,z+.6)).normalize();

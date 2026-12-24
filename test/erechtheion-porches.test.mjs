@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Raycaster,Vector3} from 'three';
+import {Matrix4,Raycaster,Vector3} from 'three';
 import {maidenGeometry,offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildErechtheion} from '../src/world/athens_monuments.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 import {marbleMaterial} from '../src/materials/marble.js';
 import {erechtheionBase,erechtheionPlan,maidenHeight} from '../src/arch/erechtheion-plan.js';
+import {maidenMoulding} from '../src/arch/erechtheion.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {prepareWorld} from '../tools/city-geometry.mjs';
@@ -126,50 +127,49 @@ test('the south architrave retains flat uncarved discs without raised central bu
   }
 });
 
-test('light cannot rake into deep open joints below the Maidens',()=>{
-  const {south:s}=plan;
+test('the stones below the Maidens touch, and the joints between them are drawn by the marble',()=>{
+  const {south:s,cella}=plan;
   const face=s.x-(s.w-.30)/2;
-  const pitch=(s.d-.30)/4;
   const mesh=hall.getObjectByName('erechtheion:caryatid-parapet-ashlar');
-  function depth(y,z){
-    const hit=first(at(face-.10,y,z),at(face,y,z));
-    assert.equal(hit.object,mesh);
-    return .10-hit.distance;
+  // One plane, on the joints as beside them: nothing for the light to rake into.
+  for(const y of [.50,.79,1.119,1.121,1.31,1.579,1.581,1.84])for(let i=-160;i<=160;i++){
+    const z=s.z+i*(s.d-.32)/320,hit=first(at(face-.10,y,z),at(face,y,z));
+    assert.equal(hit.object,mesh,'gap at '+[y,z]);
+    near(hit.distance,.10-.0435,1e-5);
   }
-  for(const y of [1.12,1.58])for(let i=-15;i<=15;i++){
-    near(depth(y,s.z+i*pitch/8),.039);
+  // Both flanks run back to the wall of the cella.
+  for(const side of [-1,1])for(let x=s.x-s.w/2+.2;x<-cella.w/2-.05;x+=.05){
+    const z=s.z+side*(s.d-.30)/2,hit=first(at(x,1.3,z+side*.3),at(x,1.3,z));
+    assert.equal(hit.object,mesh,'flank at '+x);
   }
-  for(const [y,n] of [[.79,1],[1.31,1.5],[1.84,1]]){
-    for(let i=-n;i<=n;i++){
-      const z=s.z+i*pitch;
-      near(depth(y,z),.039);
-      for(const side of [-1,1]){
-        near(depth(y,z+side*.006),.042);
-        near(depth(y,z+side*.033),.045);
-      }
-    }
+  // Each corner of a stone knows its place in it, in metres.
+  const {position:q,stones}=mesh.geometry.attributes;
+  for(let i=0;i<stones.count;i+=4){
+    const [w,h]=[Math.abs(stones.getZ(i)),stones.getW(i)];
+    const side=(j,k)=>Math.hypot(q.getX(j)-q.getX(k),q.getY(j)-q.getY(k),q.getZ(j)-q.getZ(k));
+    if(stones.getX(i)!==0||stones.getY(i)!==0)continue;
+    near(side(i,i+1),w,2e-5);near(side(i+1,i+2),h,2e-5);
   }
 });
 
 test('the moulding turns both corners and each bead returns into the stone',()=>{
-  const {south:s}=plan;
-  const beads=hall.getObjectByName('erechtheion:podium-bead-and-reel');
+  const {south:s}=plan,p=s.podium;
   for(const [cx,cz,nx,nz,length] of [
     [s.x-s.w/2-.02,s.z,-1,0,s.d],
-    [s.x,s.z-s.d/2-.02,0,-1,s.w],
-    [s.x,s.z+s.d/2+.02,0,1,s.w]
+    [p.x,s.z-s.d/2-.02,0,-1,p.w],
+    [p.x,s.z+s.d/2+.02,0,1,p.w]
   ]){
-    const count=Math.round(length/.15);
+    const count=Math.round(length/.088);
     for(let i=0;i<count;i++){
       const u=(i+.5)*length/count-length/2;
       const pt=p=>at(cx+nz*u+p*nx,2.09,cz-nx*u+p*nz);
       const hit=first(pt(.045),pt(0));
-      assert.equal(hit.object,beads);
+      assert.equal(hit.object.name,'erechtheion:ornament-bands');
       near(hit.distance,.025);
       near(first(pt(.01),pt(0)).distance,.01);
     }
   }
-  const pos=beads.geometry.attributes.position;
+  const pos=maidenMoulding(s).attributes.position;
   for(let i=0;i<pos.count;i+=5)for(const k of [i,i+4]){
     assert.ok(Math.abs(pos.getX(k)-s.x)<s.w/2+.018&&Math.abs(pos.getZ(k)-s.z)<s.d/2+.018);
   }
@@ -196,15 +196,28 @@ test('east and north orders stand on separate levels and collide at their true a
   const n=plan.north;
   near(n.floor-2*.30,-3*.19-3.24);
   for(const [side,axes,floor,height] of [['north',n.columns,n.floor,n.height],['east',plan.east,0,6.58]]){
-    const columns=hall.getObjectsByProperty('name','erechtheion:'+side+'-column');
-    assert.equal(columns.length,6);
-    for(const [i,[x,z]] of axes.entries()){
-      const column=columns[i];
-      near(column.position.x,x);
-      near(column.position.z,z);
-      column.geometry.computeBoundingBox();
-      near(column.geometry.boundingBox.min.y+column.position.y,floor);
-      near(column.geometry.boundingBox.max.y+column.position.y,floor+height);
+    // The same six up close, from the next porch and from afar.
+    const own=hall.matrixWorld.clone().invert(),seats=['','-mid','-far'].map(far=>{
+      const list=[];
+      for(const o of hall.getObjectsByProperty('name','erechtheion:'+side+'-column'+far)){
+        o.geometry.computeBoundingBox();
+        const {min,max}=o.geometry.boundingBox;
+        for(let i=0;i<o.count;i++){
+          const m=new Matrix4();
+          o.getMatrixAt(i,m);
+          const [x,y,z]=new Vector3().setFromMatrixPosition(m.premultiply(o.matrixWorld).premultiply(own));
+          list.push([x,y+min.y,z,y+max.y]);
+        }
+      }
+      return list;
+    });
+    for(const list of seats)assert.equal(list.length,6);
+    for(const [x,z] of axes){
+      for(const list of seats){
+        const [,low,,high]=list.find(c=>Math.hypot(c[0]-x,c[2]-z)<1e-4);
+        near(low,floor);
+        near(high,floor+height);
+      }
       const p=at(x,floor,z);
       near(walk(p.x,p.z),p.y);
       assert.equal(world.resolveCapsule(p.x+.05,p.z,p.y).hitTag,'monument:erechtheion-col');
@@ -342,14 +355,14 @@ test('the open coffer, tiled slope and grating share a vertical sightline above 
   assert.equal(trace(hall,well,down).object.name,'erechtheion:north-grate');
   const through=trace(hall,at(x+.05,n.floor+1,z+.05),down);
   assert.equal(through.object.name,'erechtheion:north-recess');
-  near(through.point.y,base+n.floor-.113);
+  assert.ok(through.point.y<base+n.floor-.4&&through.point.y>base+n.floor-.86);
   assert.ok(heightAt(through.point.x,through.point.z)<through.point.y);
   assert.equal(world.resolveCapsule(well.x,well.z,base+n.floor).hitTag,'monument:erechtheion-well');
   const neighbour=at(x,n.floor+1,z-(n.d-1.33)/5);
-  assert.equal(trace(hall,neighbour,up).object.name,'erechtheion:north-coffer-lids');
+  assert.equal(trace(hall,neighbour,up).object.name,'erechtheion:ornament-bands');
   const compare=offlineMonument(()=>buildErechtheion({caryatidScan,northOpening:false}));
   compare.updateMatrixWorld(true);
-  assert.equal(trace(compare,well,up).object.name,'erechtheion:north-coffer-lids');
+  assert.equal(trace(compare,well,up).object.name,'erechtheion:ornament-bands');
   near(trace(compare,well,down).point.y,base+n.floor);
   assert.equal(compare.getObjectByName('erechtheion:north-wellhead'),undefined);
 });

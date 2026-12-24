@@ -1,6 +1,7 @@
 // Farm courts sit outside the circuit and follow slopes beyond the house
 // terrace. Reject a yard as a unit if it would cross a road or another
 // enclosure. Keep the farmhouse and its original opening in either case.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,roadWidthAt} from './athens_master_plan.js';
@@ -9,6 +10,7 @@ import {yard} from './kerameikos-yard.js';
 import {touchesBurialPlot} from './kerameikos-plots.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {hewnHouseGeometry} from './hewn-house.js';
+import {declareRole} from '../core/roles.js';
 
 const streets=streetSegments(ANCIENT_ROADS),water=streetSegments(Object.values(ANCIENT_STREAMS));
 function reserved(x,z,r){
@@ -86,7 +88,7 @@ export function addFarmCourts(group,{masonry,pots},stone){
   function scatter(name,geometry,material,sites,range){
     if(!sites.length)return;
     const mesh=new T.InstancedMesh(geometry,material,sites.length);
-    mesh.name='neighborhoods:farmyard-'+name+':all';
+    mesh.name='neighborhoods:farmyard-'+name+':all';declareRole(mesh,{front:'own'});
     mesh.receiveShadow=true;
     mesh.userData.castShadow=false;
     mesh.userData.streetDetailMaxDist=range;
@@ -118,8 +120,8 @@ export function addFarmCourts(group,{masonry,pots},stone){
     colors.push(k,k*.97,k*.93);
   }
   clay.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  scatter('clay',clay,new T.MeshStandardMaterial({
+  scatter('clay',clay,declareFinish(new T.MeshStandardMaterial({
     name:'farm pottery',vertexColors:true,color:0xbe724b,roughness:.76,
-  }),pots,68);
+  }),{kind:'pottery'}),pots,68);
   return pots.length?2:1;
 }

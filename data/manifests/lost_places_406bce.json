@@ -14,8 +14,8 @@
       "dateAttested": "Archaic–Classical (synoikism of Theseus; in active use 406 BCE)",
       "approxDistrict": "East/Northeast Acropolis Slope (Plaka / Agia Aikaterini hypothesis)",
       "suggestedCoords": {
-        "x": 195,
-        "z": -55,
+        "x": 296.4,
+        "z": -4.6,
         "basis": "conjectural-unlocated (Schmalz 2006 / Paus. 1.18.3)"
       },
       "ancientSources": [
@@ -63,8 +63,8 @@
       "dateAttested": "6th–5th c. BCE (active hoplite muster ground 411 BCE)",
       "approxDistrict": "North/Northeast Acropolis Slope (above Aglaureion)",
       "suggestedCoords": {
-        "x": 115,
-        "z": -135,
+        "x": 209,
+        "z": -72,
         "basis": "conjectural-unlocated (Thuc. 8.93.1; Paus. 1.18.1)"
       },
       "ancientSources": [
@@ -108,8 +108,8 @@
       "dateAttested": "ca. 475 BCE (founded by Kimon)",
       "approxDistrict": "North/East of the Acropolis (NOT the Hephaisteion)",
       "suggestedCoords": {
-        "x": 165,
-        "z": -115,
+        "x": 274.2,
+        "z": -118.7,
         "basis": "conjectural-unlocated (Paus. 1.17.2–6; Plut. Thes. 36)"
       },
       "ancientSources": [
@@ -153,8 +153,8 @@
       "dateAttested": "6th c. BCE (site of Hipparchos's assassination, 514 BCE)",
       "approxDistrict": "Northwest Agora / Panathenaic Way",
       "suggestedCoords": {
-        "x": -118,
-        "z": -175,
+        "x": -359.6,
+        "z": -489.5,
         "basis": "conjectural-unlocated (Thuc. 1.20.2; Dem. 54.7)"
       },
       "ancientSources": [
@@ -200,8 +200,8 @@
       "dateAttested": "5th c. BCE (Eion epigrams ca. 476 BCE; Hermokopidai 415 BCE)",
       "approxDistrict": "Northwest Agora entrance (near Stoa Basileios & Poikile)",
       "suggestedCoords": {
-        "x": -162,
-        "z": -212,
+        "x": -402,
+        "z": -517,
         "basis": "conjectural-unlocated (Aeschin. 3.183; Harpokr. s.v. Hermai)"
       },
       "ancientSources": [
@@ -245,8 +245,8 @@
       "dateAttested": "4th c. BCE testimony (Dem. 54.7), cult earlier",
       "approxDistrict": "Central / Northwest Agora (near Leokoreion)",
       "suggestedCoords": {
-        "x": -96,
-        "z": -168,
+        "x": -327,
+        "z": -514,
         "basis": "conjectural-unlocated (Dem. 54.7)"
       },
       "ancientSources": [
@@ -288,8 +288,8 @@
       "dateAttested": "Archaic–Classical (official seat of the Archon Basileus)",
       "approxDistrict": "Near the Prytaneion (East/Northeast Acropolis slope)",
       "suggestedCoords": {
-        "x": 208,
-        "z": -48,
+        "x": 306,
+        "z": 6.9,
         "basis": "conjectural-unlocated (Arist. Ath. Pol. 3.5; [Dem.] 59.73)"
       },
       "ancientSources": [
@@ -333,8 +333,8 @@
       "dateAttested": "Classical (active in 5th–4th c. BCE homicide law)",
       "approxDistrict": "Piraeus / Phaleron coastline",
       "suggestedCoords": {
-        "x": -5240,
-        "z": 3680,
+        "x": -6968,
+        "z": 4225,
         "basis": "conjectural-unlocated (Paus. 1.28.11; Dem. 23.77)"
       },
       "ancientSources": [
@@ -376,8 +376,8 @@
       "dateAttested": "Archaic–Classical (involuntary homicide court)",
       "approxDistrict": "Southeast Athens (near Ilissos / Olympieion)",
       "suggestedCoords": {
-        "x": 420,
-        "z": 365,
+        "x": 426.2,
+        "z": 358.8,
         "basis": "conjectural-unlocated (Arist. Ath. Pol. 57.3; Paus. 1.28.8)"
       },
       "ancientSources": [
@@ -462,8 +462,8 @@
       "dateAttested": "5th c. BCE (Salaminioi genos headquarters in Melite)",
       "approxDistrict": "Melite (west of Kolonos Agoraios)",
       "suggestedCoords": {
-        "x": -265,
-        "z": -65,
+        "x": -501.1,
+        "z": -406.9,
         "basis": "conjectural-unlocated (Harpokr. s.v. Kolonetai; Agora XIX)"
       },
       "ancientSources": [
@@ -592,8 +592,8 @@
       "dateAttested": "Archaic–Classical (dining/office hall of the six Thesmothetai)",
       "approxDistrict": "North/East of Acropolis (near Prytaneion)",
       "suggestedCoords": {
-        "x": 182,
-        "z": -74,
+        "x": 309.5,
+        "z": -13.6,
         "basis": "conjectural-unlocated (Arist. Ath. Pol. 3.5)"
       },
       "ancientSources": [
@@ -635,8 +635,8 @@
       "dateAttested": "5th c. BCE (Aristoph. Thesmophoriazousai, 411 BCE)",
       "approxDistrict": "Pnyx / North Slope hypothesis",
       "suggestedCoords": {
-        "x": -340,
-        "z": 165,
+        "x": -572.3,
+        "z": 85.2,
         "basis": "conjectural-unlocated (Aristoph. Thesm. 279–295)"
       },
       "ancientSources": [
@@ -678,8 +678,8 @@
       "dateAttested": "5th–3rd c. BCE (Agora inscriptions & Demosthenes)",
       "approxDistrict": "West / Central Agora",
       "suggestedCoords": {
-        "x": -145,
-        "z": -95,
+        "x": 286,
+        "z": -126.5,
         "basis": "conjectural-unlocated (Dem. 19.249; IG II² 839)"
       },
       "ancientSources": [
@@ -764,8 +764,8 @@
       "dateAttested": "5th c. BCE (Aeschylus Eumenides 458 BCE; Thuc. 1.126)",
       "approxDistrict": "Northeast cleft of the Areopagus",
       "suggestedCoords": {
-        "x": -185,
-        "z": 38,
+        "x": -262,
+        "z": -140,
         "basis": "conjectural-unlocated (Thuc. 1.126.11; Paus. 1.28.6)"
       },
       "ancientSources": [
@@ -810,8 +810,8 @@
       "dateAttested": "5th c. BCE (officials attested Aristoph. Ach. 723; Ath. Pol. 51.1)",
       "approxDistrict": "North/Central Agora edge overlooking stalls",
       "suggestedCoords": {
-        "x": -132,
-        "z": -138,
+        "x": -364,
+        "z": -431,
         "basis": "city-planner-hypothesis (sightline over market lanes)"
       },
       "ancientSources": [
@@ -853,8 +853,8 @@
       "dateAttested": "5th c. BCE (Ath. Pol. 51.2)",
       "approxDistrict": "Southwest Agora near the Tholos",
       "suggestedCoords": {
-        "x": -158,
-        "z": -62,
+        "x": -377.6,
+        "z": -372,
         "basis": "city-planner-hypothesis (adjacent to official Tholos weights)"
       },
       "ancientSources": [
@@ -896,8 +896,8 @@
       "dateAttested": "414 BCE (IG I³ 421–430 Attic Stelai)",
       "approxDistrict": "West Agora between Bouleuterion and Metroon",
       "suggestedCoords": {
-        "x": -172,
-        "z": -88,
+        "x": -390.5,
+        "z": -410,
         "basis": "city-planner-hypothesis (beside public archives & council)"
       },
       "ancientSources": [
@@ -1232,8 +1232,8 @@
       "dateAttested": "5th c. BCE (Aristoph. Wasps 804, Wealth 594)",
       "approxDistrict": "Melite residential street fork (triodos)",
       "suggestedCoords": {
-        "x": -242,
-        "z": -18,
+        "x": -563,
+        "z": -292,
         "basis": "city-planner-hypothesis (residential three-way fork)"
       },
       "ancientSources": [
@@ -1275,8 +1275,8 @@
       "dateAttested": "5th c. BCE (inferred from Eridanos-side pottery industry)",
       "approxDistrict": "Inner Kerameikos along the Eridanos bank",
       "suggestedCoords": {
-        "x": -395,
-        "z": -515,
+        "x": -627.3,
+        "z": -615.8,
         "basis": "city-planner-hypothesis (gravity-fed runoff beside Eridanos)"
       },
       "ancientSources": [
@@ -1473,18 +1473,937 @@
           "cma-109291"
         ]
       }
+    },
+    {
+      "id": "lost-eleusinion",
+      "name": "City Eleusinion",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -157.5,
+        "z": -227,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Thompson, Hesperia 29 (1960) 334-338",
+        "Andokides 1.110-116"
+      ],
+      "knownDetails": "Temple foundation 11.00 by 17.70 m, altar and precinct wall measured in excavation. Columns and wall height are restored.",
+      "reconstructionPlan": {
+        "footprintM": [
+          26,
+          42
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-eleusinion-base",
+      "name": "Long base in the Eleusinion",
+      "type": "base",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -135.5,
+        "z": -228.2,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Thompson, Hesperia 29 (1960) 338"
+      ],
+      "knownDetails": "Poros base about 2 by 15 m. What stood on it is unknown.",
+      "reconstructionPlan": {
+        "footprintM": [
+          16,
+          3.4
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-eleusinion-north",
+      "name": "Open shrine north of the Eleusinion",
+      "type": "shrine",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -151,
+        "z": -254.2,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Thompson, Hesperia 29 (1960) 334"
+      ],
+      "knownDetails": "One round and two rectangular bases in the open.",
+      "reconstructionPlan": {
+        "footprintM": [
+          7,
+          3.6
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-artemis-aristoboule",
+      "name": "Artemis Aristoboule",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -685.3,
+        "z": -393.4,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Plutarch, Themistokles 22.1-2"
+      ],
+      "knownDetails": "Site excavated. The remains are fourth century. The fifth-century shrine shown is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          11,
+          10.8
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-eros-aphrodite",
+      "name": "Eros and Aphrodite, north slope",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": 28,
+        "z": -95,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Broneer, Hesperia 1 (1932) 31-55"
+      ],
+      "knownDetails": "Niches .17 to .80 m high and two rock-cut texts, mid fifth century. The altar is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          10.6,
+          6.4
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-nymphe",
+      "name": "Shrine of Nymphe",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -202,
+        "z": 155,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "IG I3 1064"
+      ],
+      "knownDetails": "Oval enclosure, boundary stone and wedding jars.",
+      "reconstructionPlan": {
+        "footprintM": [
+          10.6,
+          9.4
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-amyneion",
+      "name": "Amyneion",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -446,
+        "z": 13,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Koerte, Athenische Mitteilungen 21 (1896) 287-332"
+      ],
+      "knownDetails": "Precinct with well, plastered basin and votives. The shrine and table are restored.",
+      "reconstructionPlan": {
+        "footprintM": [
+          19,
+          13
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-aphrodite-pandemos",
+      "name": "Aphrodite Pandemos and Peitho",
+      "type": "sanctuary",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -197.3,
+        "z": 31.8,
+        "basis": "attested-approximate (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Pausanias 1.22.3"
+      ],
+      "knownDetails": "Below the Nike bastion. The altar is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          8,
+          5
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-ge-kourotrophos",
+      "name": "Ge Kourotrophos and Demeter Chloe",
+      "type": "sanctuary",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -195.8,
+        "z": 43,
+        "basis": "attested-approximate (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Pausanias 1.22.3",
+        "Aristophanes, Lysistrata 835"
+      ],
+      "knownDetails": "Shared precinct on the way up to the Acropolis. The altar is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          5,
+          4
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-aphrodite-ourania",
+      "name": "Altar of Aphrodite Ourania",
+      "type": "altar",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -439,
+        "z": -499,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Shear, Hesperia 53 (1984) 24-33",
+        "Pausanias 1.14.7"
+      ],
+      "knownDetails": "Sill 5.08 by 2.40 m and body 4.42 by 1.585 m measured. The upper courses are restored.",
+      "reconstructionPlan": {
+        "footprintM": [
+          5.4,
+          2.8
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-tritopatreion",
+      "name": "Tritopatreion",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -812.4,
+        "z": -785,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "IG I3 1066"
+      ],
+      "knownDetails": "Closed ground with boundary stones that forbid entry.",
+      "reconstructionPlan": {
+        "footprintM": [
+          19,
+          8
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-pythion",
+      "name": "Pythion by the Ilissos",
+      "type": "sanctuary",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": 487,
+        "z": 441,
+        "basis": "attested-approximate (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Thucydides 6.54.6-7",
+        "IG I3 948"
+      ],
+      "knownDetails": "Altar of the younger Peisistratos and choral tripods. The place is uncertain by about 100 m.",
+      "reconstructionPlan": {
+        "footprintM": [
+          21,
+          13
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-herakles-alexikakos",
+      "name": "Herakles Alexikakos",
+      "type": "sanctuary",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": -566.9,
+        "z": -201.3,
+        "basis": "conjectural (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Scholion to Aristophanes, Frogs 501"
+      ],
+      "knownDetails": "Attested in Melite. The place and plan are conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          10,
+          10
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-metroon-agrai",
+      "name": "Metroon at Agrai",
+      "type": "sanctuary",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": 674,
+        "z": 451,
+        "basis": "conjectural (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "IG I3 369"
+      ],
+      "knownDetails": "Cult attested. The place is disputed and the shrine is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          14,
+          9
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-nymphs-demos",
+      "name": "Nymphs and Demos",
+      "type": "shrine",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -765,
+        "z": -190,
+        "basis": "sited (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "IG I3 1065"
+      ],
+      "knownDetails": "Rock-cut marker with an altar bedding, mid fifth century.",
+      "reconstructionPlan": {
+        "footprintM": [
+          5,
+          4.4
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-phaedrus-spring",
+      "name": "Spring of the Nymphs and Acheloos",
+      "type": "shrine",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": 720,
+        "z": 462,
+        "basis": "conjectural (docs/coordination/MISSING-SANCTUARIES-406.md)"
+      },
+      "ancientSources": [
+        "Plato, Phaedrus 229a-230c"
+      ],
+      "knownDetails": "Known from Plato. The place is disputed.",
+      "reconstructionPlan": {
+        "footprintM": [
+          7,
+          6
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-demosion-graves",
+      "name": "Public graves of the war dead",
+      "type": "cemetery",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -939,
+        "z": -1064,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Thucydides 2.34",
+        "Hesperia 33 (1964) 16-21"
+      ],
+      "knownDetails": "On the Academy road. The graves copy excavated ones on Salaminos Street. The lists carry tribe names only.",
+      "reconstructionPlan": {
+        "footprintM": [
+          24,
+          14
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-barathron",
+      "name": "Barathron",
+      "type": "place",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": -1010,
+        "z": -345,
+        "basis": "conjectural (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Xenophon, Hellenika 1.7.20"
+      ],
+      "knownDetails": "Pit of the condemned. Its exact place is unknown.",
+      "reconstructionPlan": {
+        "footprintM": [
+          10,
+          11
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-lawcourt",
+      "name": "Lawcourt with ballot boxes",
+      "type": "court",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -229,
+        "z": -436,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Agora XXVIII"
+      ],
+      "knownDetails": "Open court of about 415 to 400 under the Square Peristyle. The furniture is restored.",
+      "reconstructionPlan": {
+        "footprintM": [
+          18,
+          15.5
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-academy",
+      "name": "Academy",
+      "type": "gymnasium",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -1680,
+        "z": -2225,
+        "basis": "sited (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Plutarch, Kimon 13.8",
+        "Aristophanes, Clouds 1005-1008"
+      ],
+      "knownDetails": "Watered grove with running tracks and altars. No building of 406 is known.",
+      "reconstructionPlan": {
+        "footprintM": [
+          90,
+          64
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-lyceum",
+      "name": "Lyceum",
+      "type": "gymnasium",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": 1464,
+        "z": -263,
+        "basis": "sited (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Plato, Euthydemos 271a",
+        "Pausanias 1.19.3"
+      ],
+      "knownDetails": "Ground of Apollo Lykeios. The excavated wrestling school is later and is left out.",
+      "reconstructionPlan": {
+        "footprintM": [
+          70,
+          50
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-hippodrome-west",
+      "name": "Hippodrome, west post",
+      "type": "track",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": -3327,
+        "z": 3052,
+        "basis": "conjectural (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "See the research brief, Hippodrome"
+      ],
+      "knownDetails": "Attested at Echelidai. The place is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          2,
+          2
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-hippodrome-east",
+      "name": "Hippodrome, east post",
+      "type": "track",
+      "status": "conjectural",
+      "suggestedCoords": {
+        "x": -2947,
+        "z": 3052,
+        "basis": "conjectural (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "See the research brief, Hippodrome"
+      ],
+      "knownDetails": "Attested at Echelidai. The place is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          2,
+          2
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-hippodamian-agora",
+      "name": "Hippodamian Agora",
+      "type": "agora",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -6962.7,
+        "z": 3283.7,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Xenophon, Hellenika 2.4.11"
+      ],
+      "knownDetails": "Named in 404. The place is approximate and the buildings are conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          62,
+          46
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-artemis-mounichia",
+      "name": "Artemis Mounichia",
+      "type": "sanctuary",
+      "status": "sited",
+      "suggestedCoords": {
+        "x": -5930,
+        "z": 3985,
+        "basis": "sited (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Xenophon, Hellenika 2.4.11",
+        "Pausanias 1.1.4"
+      ],
+      "knownDetails": "By the harbour of Mounichia, with many small two-handled cups. The shrine is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          30,
+          21
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-asklepieion-zea",
+      "name": "Asklepieion at Zea",
+      "type": "sanctuary",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -6620,
+        "z": 3930,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "IG I3 1081"
+      ],
+      "knownDetails": "Founded before the city sanctuary of 420. The plan is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          15,
+          12
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-bendideion",
+      "name": "Bendideion",
+      "type": "sanctuary",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -6300,
+        "z": 3550,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Xenophon, Hellenika 2.4.11",
+        "Plato, Republic 327a",
+        "IG I3 136"
+      ],
+      "knownDetails": "On Mounichia, beside the road. The plan is conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          25,
+          18
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-theatre-mounichia",
+      "name": "Theatre at Mounichia",
+      "type": "theatre",
+      "status": "attested-approximate",
+      "suggestedCoords": {
+        "x": -6450,
+        "z": 3500,
+        "basis": "attested-approximate (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
+      },
+      "ancientSources": [
+        "Thucydides 8.93.1"
+      ],
+      "knownDetails": "In use in 411. Timber seats and stage are conjecture.",
+      "reconstructionPlan": {
+        "footprintM": [
+          44,
+          34
+        ]
+      },
+      "tier": "sited-or-attested",
+      "wave": 5
+    },
+    {
+      "id": "lost-moriai-orchard",
+      "name": "Olive orchard with sacred trees",
+      "greekName": "ἐλαιών · μορίαι",
+      "type": "agriculture",
+      "status": "conjectural",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Classical (Lysias 7, about 395 BCE, looks back on the war years)",
+      "approxDistrict": "Between the road to the Academy and the Sacred Way",
+      "suggestedCoords": {
+        "x": -1051,
+        "z": -1012,
+        "basis": "conjectural position on open ground beside the Academy road"
+      },
+      "ancientSources": [
+        "Lysias 7.2, 7.6-7, 7.25, 7.29 (sacred olives on private land, plots cut down in the war, monthly and yearly inspection)",
+        "Aristotle, Ath. Pol. 60.2-3 (oil of the sacred trees for the Panathenaic prizes)",
+        "Sophocles, OC 694-706 (olives near Kolonos)"
+      ],
+      "knownDetails": "Sacred olives (moriai) stood singly among private trees in Attica, fenced and inspected, and many plots were cut down during the war.",
+      "reconstructionPlan": {
+        "builder": "growGreatGrove",
+        "footprintM": [
+          218,
+          102
+        ],
+        "materials": [
+          "fieldstone",
+          "mudbrick",
+          "terracotta",
+          "timber"
+        ],
+        "keyFeatures": [
+          "Rows of old and young olives",
+          "Three fenced sacred trees",
+          "Press house with the press clean and covered",
+          "Cistern, trough and watch hut"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 2
+    },
+    {
+      "id": "lost-piraeus-road-vineyard",
+      "name": "Vineyard at the vintage",
+      "greekName": "ἀμπελών · ληνός",
+      "type": "agriculture",
+      "status": "conjectural",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Classical and earlier (Hesiod, Homer, Demosthenes 53.15; read in translation)",
+      "approxDistrict": "West of the city wall, beside the road to Piraeus",
+      "suggestedCoords": {
+        "x": -1251,
+        "z": -409,
+        "basis": "conjectural position on open sloping ground beside the road to Piraeus"
+      },
+      "ancientSources": [
+        "Hesiod, Works and Days 609-614 (cutting the grapes, ten days in the sun)",
+        "Homer, Odyssey 7.122-126 and Iliad 18.561-572 (drying floor, picking and treading; the vintage on the shield)",
+        "Demosthenes 53.15 (vines on an Attic farm)",
+        "Aristophanes, Knights 1076-1077 (foxes in the vineyards)"
+      ],
+      "knownDetails": "Farm vineyards with a yard for treading and drying lay around Attic towns. No vineyard is located here.",
+      "reconstructionPlan": {
+        "builder": "growVintage",
+        "footprintM": [
+          200,
+          128
+        ],
+        "materials": [
+          "fieldstone",
+          "plaster",
+          "terracotta",
+          "timber",
+          "wicker"
+        ],
+        "keyFeatures": [
+          "Rows of low bush vines, vines on props and vines led between elms",
+          "Plastered treading floor with a sunk tank",
+          "Basket on a legged tray with a jar beneath",
+          "Sunk jars under a reed shade",
+          "Mats with drying grapes",
+          "Watch platform"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 2
+    },
+    {
+      "id": "lost-lyceum-road-pasture",
+      "name": "Pasture, sheepfold and threshing floor",
+      "greekName": "νομός · σηκός · ἅλως",
+      "type": "agriculture",
+      "status": "conjectural",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Classical and earlier (Homer, Hesiod, Plutarch on Solon; read in translation)",
+      "approxDistrict": "East of the city wall, between the road to the Lyceum and the Ilissos",
+      "suggestedCoords": {
+        "x": 662,
+        "z": -132,
+        "basis": "conjectural position on open ground outside the east wall"
+      },
+      "ancientSources": [
+        "Homer, Odyssey 14.5-16 (a herdsman's yard fenced with thorn and stakes)",
+        "Hesiod, Works and Days 597-608 (threshing floor, straw and chaff)",
+        "Homer, Iliad 5.499-502 and 13.588-590 (winnowing)",
+        "Plutarch, Solon 23 (wells)"
+      ],
+      "knownDetails": "Folds and threshing floors belonged to Attic farms. None is located here.",
+      "reconstructionPlan": {
+        "builder": "growPasture",
+        "footprintM": [
+          212,
+          126
+        ],
+        "materials": [
+          "brushwood",
+          "fieldstone",
+          "timber",
+          "straw"
+        ],
+        "keyFeatures": [
+          "Fold with a fence of thorn branches",
+          "Draw well and two stone troughs",
+          "Worn paths and grazed ground",
+          "Round threshing floor with straw stacks"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 2
+    },
+    {
+      "id": "lost-kerameikos-gardens",
+      "name": "Kitchen gardens within the walls",
+      "greekName": "κῆποι",
+      "type": "agriculture",
+      "status": "conjectural",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Classical and earlier (Homer, Aristophanes, Theophrastus; read in translation)",
+      "approxDistrict": "Inner Kerameikos beside the Eridanos, and below the theatre",
+      "suggestedCoords": {
+        "x": -662,
+        "z": -682,
+        "basis": "conjectural positions on unbuilt ground near water"
+      },
+      "ancientSources": [
+        "Homer, Odyssey 7.127-131 and Iliad 21.257-262 (beds and led water)",
+        "Theophrastus, Enquiry into Plants 7 (garden vegetables)",
+        "Plutarch, Solon 23 (wells and distances of trees)"
+      ],
+      "knownDetails": "Vegetables for Athens came from watered plots. None is located here.",
+      "reconstructionPlan": {
+        "builder": "growKitchenGardens",
+        "footprintM": [
+          34,
+          18
+        ],
+        "materials": [
+          "earth",
+          "fieldstone",
+          "hazel",
+          "poros"
+        ],
+        "keyFeatures": [
+          "Raised beds with rims",
+          "Water channels fed from a stone tank",
+          "Well with a sweep",
+          "Beans on poles, gourds on frames"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 2
+    },
+    {
+      "id": "lost-melite-orchard",
+      "name": "Fruit orchard within the walls",
+      "greekName": "ὄρχατος",
+      "type": "agriculture",
+      "status": "conjectural",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Classical and earlier (Homer, Demosthenes 53.15-16, Plutarch on Solon; read in translation)",
+      "approxDistrict": "Behind the western houses of Melite, inside the city wall",
+      "suggestedCoords": {
+        "x": -998,
+        "z": -242,
+        "basis": "conjectural position on unbuilt ground"
+      },
+      "ancientSources": [
+        "Homer, Odyssey 7.112-126 (orchard of pear, pomegranate, apple, fig and olive, with a drying plot)",
+        "Demosthenes 53.15-16 (fruit grafts, vines and a rose bed on an Attic farm)",
+        "Plutarch, Solon 23 (distances of trees)"
+      ],
+      "knownDetails": "Fruit was grown in and around Athens. No orchard is located here.",
+      "reconstructionPlan": {
+        "builder": "growFruitGarden",
+        "footprintM": [
+          44,
+          30
+        ],
+        "materials": [
+          "earth",
+          "fieldstone",
+          "hazel",
+          "reed"
+        ],
+        "keyFeatures": [
+          "Fig, almond, pear and pomegranate in rows",
+          "Watering ring round each tree",
+          "Split figs drying on reed mats"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 2
+    },
+    {
+      "id": "lost-melite-kallias",
+      "name": "House of Kallias",
+      "greekName": "οἰκία Καλλίου",
+      "type": "place",
+      "status": "conjectural",
+      "confidence": "district-by-scholion-plan-unknown",
+      "dateAttested": "House known from Plato, Protagoras 314c-316a (scene set about 433 BCE) and comedy; the deme from a scholion on Aristophanes, Frogs 501",
+      "approxDistrict": "Melite; the exact spot is unknown",
+      "suggestedCoords": {
+        "x": -555.6,
+        "z": -437.3,
+        "basis": "conjectural plot in Melite, between two planned streets"
+      },
+      "ancientSources": [
+        "Plato, Protagoras 314c-316a (porter, two facing walks, high chair among benches, store room cleared for guests)",
+        "Scholion on Aristophanes, Frogs 501, naming Kallias son of Hipponikos as a resident of Melite (Overbeck 393). Another ancient reading takes the line for Herakles of Melite"
+      ],
+      "knownDetails": "Plato describes the house from inside but gives no plan or place. No remains are known.",
+      "reconstructionPlan": {
+        "builder": "buildGrandHouse",
+        "footprintM": [
+          30.5,
+          28.5
+        ],
+        "materials": [
+          "poros",
+          "mudbrick",
+          "lime plaster",
+          "timber",
+          "terracotta"
+        ],
+        "keyFeatures": [
+          "Porter's room beside the street door",
+          "Court with columns on three sides",
+          "Exedra with high chair and benches",
+          "Two dining rooms with pebble floors",
+          "Store room with beds for guests"
+        ],
+        "artifactIds": []
+      },
+      "tier": "hypothesized-conjectural",
+      "wave": 2
     }
   ],
   "counts": {
-    "total": 34,
-    "attestedUnlocated": 18,
-    "hypothesizedConjectural": 16,
+    "total": 68,
+    "attestedUnlocated": 23,
+    "hypothesizedConjectural": 17,
     "byWave": {
       "1": 7,
-      "2": 8,
+      "2": 14,
       "3": 13,
-      "4": 6
-    }
+      "4": 6,
+      "5": 28
+    },
+    "sitedOrAttested": 28
   },
   "cityPlannerConstructionPlan": {
     "waves": [
@@ -1511,6 +2430,12 @@
         "title": "Outer Suburbs & Piraeus Port",
         "goal": "Populate the maritime harbour economy (Deigma, Pentekoste wharf, Sitophylakes grain sheds, Phreatto dock) and suburban gymnasia (Kynosarges, Epilykeion).",
         "count": 6
+      },
+      {
+        "wave": 5,
+        "title": "Known places that the city lacked",
+        "goal": "Build the excavated and firmly attested sanctuaries, graves, courts and gymnasia left out of the first four waves.",
+        "count": 28
       }
     ]
   }

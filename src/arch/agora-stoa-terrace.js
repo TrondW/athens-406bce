@@ -1,6 +1,7 @@
 // Northern Agora. All coordinates are local metres and the open side is +Z.
 // One continuous platform under the hall and returns. The joints of the
 // paving never cut through a bearing or expose the terrain to the floor ray.
+import {addBeatenFloor} from './stoa-floor.js';
 import {Mesh} from 'three/webgpu';
 import {MeshBuilder,boxC,lathe} from './geom.js';
 import {pavingBlock} from './greek-dining.js';
@@ -152,9 +153,13 @@ export function buildNorthTerrace(g,plan,{W,D},heightAt,materials){
   }
   // The interior surface stops behind the bare Doric stylobate. Carry
   // the same surface through the returns without overlapping polygons.
-  boxC(clay,0,.3125,-.29,W-1.30,.025,D-1.88);
-  if(wing)for(const s of [-1,1])
-    boxC(clay,s*((C+A)/2+.29),.3125,B-1.23+L/2,A-C-1.88,.025,L);
+  const back=-B+.65,edge=B-1.23,deep=edge-back,floors=[{x0:-A+.65,x1:A-.65,z0:back,z1:edge,walls:'new',
+    lines:[[edge-.24*deep,.95,.95],[back+.30*deep,.85,.7]]}];
+  if(wing)for(const s of [-1,1]){
+    const x=s*((C+A)/2+.29),half=(A-C-1.88)/2;
+    floors.push({x0:x-half,x1:x+half,z0:edge,z1:edge+L,across:true,walls:'',lines:[[x,.9,.7]]});
+  }
+  addBeatenFloor(g,'monument:'+id+'-floor',floors,.325);
   const cos=Math.cos(g.rotation.y),sin=Math.sin(g.rotation.y);
   const ground=(x,z)=>heightAt(g.position.x+cos*x+sin*z,g.position.z-sin*x+cos*z)-g.position.y;
   function outline(t){

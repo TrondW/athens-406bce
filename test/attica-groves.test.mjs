@@ -247,9 +247,9 @@ test('secondary trees cover the transition to distant shade, including offscreen
     near.updateMatrixWorld();view.updateMatrixWorld();light.updateMatrixWorld();
     selectForGL(near,view,light);
     near.onBeforeShadow(renderer,null,view,light);
-    assert.deepEqual(rows(),[-64,8,-12]);
+    assert.deepEqual(rows(),[8,-12]);
     near.onAfterShadow(renderer,null,view,light);
-    assert.deepEqual(rows(),[-64,8,-12,-81]);
+    assert.deepEqual(rows(),[8,-12,-64,-81]);
     selectForGL(near,view,null);
     assert.deepEqual(rows(),[-64,-12,-81]);
   }

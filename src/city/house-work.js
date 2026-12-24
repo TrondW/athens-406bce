@@ -1,5 +1,6 @@
 // A few shared occupations around the lane. Sit the board on the
 // house's existing stone cap, or let brackets into the plaster above it.
+import {declareWare} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {hashString,mulberry32} from '../core/rng.js';
@@ -245,8 +246,8 @@ export function addHouseWork(root,archetypes,placements,piers,clear,goods,stairs
     const m=new MeshBuilder();
     build(m);
     const finish=kind==='loom'?'linen':kind==='clay'?'pottery':'timber';
-    const mat=new T.MeshStandardMaterial({name:'Household '+finish+' work',
-      side:T.DoubleSide,vertexColors:true,roughness:.83});
+    const mat=declareWare(new T.MeshStandardMaterial({name:'Household '+finish+' work',
+      side:T.DoubleSide,vertexColors:true,roughness:.83}),finish);
     const {geometry}=paintedMesh(m,kind,mat);
     const mesh=new T.InstancedMesh(geometry,mat,list.length);
     mesh.name='neighborhoods:house-work-'+kind;

@@ -204,7 +204,8 @@ test('civic benches retain the fitted builds and stream independently of the Pny
     }
     sequence.set(actor,seat);
   }
-  assert.deepEqual(districts,new Set(['agora','summit','pnyx','vendors']));
+  for(const d of ['agora','summit','pnyx','vendors'])assert.ok(districts.has(d),d);
+  for(const d of districts)assert.ok(/^(agora|summit|pnyx|vendors|port-.+)$/.test(d),d);
   assert.ok(sequence.get('seated_man')>30);
   const stream=new AthensCityStreamer({worldRoot});
   const move=(x,z)=>{

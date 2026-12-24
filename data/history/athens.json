@@ -85,6 +85,7 @@
     "excluded_monuments": [
       {
         "name": "Stoa of Attalos",
+        "earliest": -159,
         "actual_date": "Reign of Attalos II, 159–138 BCE",
         "what_stood_in_406bce": "The eastern edge of the Agora included buildings interpreted as lawcourts beneath the later stoa’s north end. Their remains span the fifth and fourth centuries BCE. The precise 406 layout and any rows of shops remain uncertain.",
         "sources": [
@@ -97,6 +98,7 @@
       },
       {
         "name": "Middle Stoa & South Stoa II",
+        "earliest": -180,
         "actual_date": "Middle Stoa c. 180–140 BCE and South Stoa II in the second half of the second century BCE",
         "what_stood_in_406bce": "The Middle Stoa had yet to divide the Agora square. South Stoa I already stood along the southern side. These building phases do not establish the distribution of shade trees.",
         "sources": [
@@ -109,6 +111,7 @@
       },
       {
         "name": "Odeon of Agrippa & Transplanted Temple of Ares",
+        "earliest": -30,
         "actual_date": "Odeon c. 15 BCE and temple reassembled in the Agora in the late first century BCE",
         "what_stood_in_406bce": "Both footprints lay in the central Agora. The temple reused fifth-century fabric, probably from the sanctuary of Athena Pallenis. The original dedication remains uncertain. Keep the square open here without fixing an orchestra boundary.",
         "sources": [
@@ -126,6 +129,7 @@
       },
       {
         "name": "Lycurgan Stone Theatre of Dionysus",
+        "earliest": -338,
         "actual_date": "Monumental stone rebuilding mainly c. 338–326 BCE",
         "what_stood_in_406bce": "The earlier theatre used timber seating on the slope, a beaten-earth orchestra and a wooden stage building. A rectilinear arrangement is plausible. The seating capacity, orchestra outline and stage configuration in 406 remain uncertain.",
         "sources": [
@@ -143,6 +147,7 @@
       },
       {
         "name": "Pnyx Phase II & Phase III (south-facing bowl)",
+        "earliest": -404,
         "actual_date": "Phase II around 400 BCE and Phase III from the mid-fourth century BCE, with disputed transition dates",
         "what_stood_in_406bce": "The model follows Phase I, with people seated on the natural slope facing north towards the Agora. The attribution of the reversal to a particular year and the exact position of the earlier speaker’s platform are uncertain.",
         "sources": [
@@ -160,6 +165,7 @@
       },
       {
         "name": "Completed Temple of Olympian Zeus (Olympieion)",
+        "earliest": -174,
         "actual_date": "Antiochos IV resumed work in 174 BCE. Hadrian dedicated the temple in the early 130s CE.",
         "what_stood_in_406bce": "The sanctuary held the unfinished remains of the Peisistratid temple project. The extent of visible masonry and the distribution of loose blocks or drums in 406 are uncertain.",
         "sources": [
@@ -172,6 +178,7 @@
       },
       {
         "name": "Tower of the Winds",
+        "earliest": -200,
         "actual_date": "Second or first century BCE, disputed",
         "what_stood_in_406bce": "The site lies east of the Classical Agora. The tower provides no evidence for the density or orientation of buildings on this plot in 406.",
         "sources": [
@@ -184,6 +191,7 @@
       },
       {
         "name": "Roman Agora & Gate of Athena Archegetis",
+        "earliest": -50,
         "actual_date": "Second half of the first century BCE, with the western gate dedicated in 11/10 BCE",
         "what_stood_in_406bce": "The district east of the Agora preceded the Roman market. Street lines and individual buildings within the later enclosure require independent Classical evidence.",
         "sources": [
@@ -196,6 +204,7 @@
       },
       {
         "name": "Library of Hadrian",
+        "earliest": 132,
         "actual_date": "Hadrianic, c. 132 CE",
         "what_stood_in_406bce": "The site lay north of the Acropolis. The library’s perimeter does not establish a Classical block boundary. The earlier subdivisions and uses remain uncertain.",
         "sources": [
@@ -213,6 +222,7 @@
       },
       {
         "name": "Odeon of Herodes Atticus",
+        "earliest": 160,
         "actual_date": "160s CE",
         "what_stood_in_406bce": "The southwest slope of the Acropolis preceded the auditorium. The Roman building does not establish the earlier ground profile or the positions of paths and shrines.",
         "sources": [
@@ -225,6 +235,7 @@
       },
       {
         "name": "Stoa of Eumenes",
+        "earliest": -170,
         "actual_date": "Second century BCE, c. 170–160 BCE",
         "what_stood_in_406bce": "The south slope already supported activity around the theatre and sanctuaries. Omit the stoa’s artificial terrace, massive retaining works and later links to the odeon. Earlier local cuts and fills remain possible.",
         "sources": [
@@ -242,6 +253,7 @@
       },
       {
         "name": "Hadrian's Arch & Hadrian's Aqueduct",
+        "earliest": 125,
         "actual_date": "Arch in the early 130s CE and aqueduct c. 125–140 CE",
         "what_stood_in_406bce": "The earlier Olympieion precinct lay nearby. The arch and aqueduct were separate projects. Neither fixes the course of a Classical street or a water pipe beneath the arch.",
         "sources": [
@@ -259,6 +271,7 @@
       },
       {
         "name": "Choragic Monument of Lysicrates",
+        "earliest": -335,
         "actual_date": "335/334 BCE",
         "what_stood_in_406bce": "Fifth-century victors dedicated tripods on simple rectangular bases along the route and near the theatre. Their number and exact positions, including any dedication on this plot, remain uncertain.",
         "sources": [
@@ -271,6 +284,7 @@
       },
       {
         "name": "Marble Panathenaic Stadium",
+        "earliest": -330,
         "actual_date": "Earthen stadium c. 330 BCE and marble rebuilding in 140–143 CE",
         "what_stood_in_406bce": "The hollow between Agra and Ardittos predates the stadium. Retain the landform without projecting the later track, banks or horseshoe seating back to 406. Earlier local use remains uncertain.",
         "sources": [
@@ -283,6 +297,7 @@
       },
       {
         "name": "Philopappos Monument",
+        "earliest": 114,
         "actual_date": "c. 114–116 CE",
         "what_stood_in_406bce": "The summit of Mouseion Hill predates the Roman tomb. Its earlier ground cover and the use of this exact plot remain uncertain.",
         "sources": [
@@ -295,6 +310,7 @@
       },
       {
         "name": "Southwest Fountain House (Agora)",
+        "earliest": -350,
         "actual_date": "c. 350–325 BCE",
         "what_stood_in_406bce": "The southwestern edge of the Classical Agora was already marked by boundary stones. The exact relationship between earlier traffic and the later fountain house footprint remains uncertain.",
         "sources": [
@@ -307,6 +323,7 @@
       },
       {
         "name": "4th-c. Temple of Apollo Patroos",
+        "earliest": -350,
         "actual_date": "Traditionally late fourth century BCE, revised to the very late fourth or early third century BCE",
         "what_stood_in_406bce": "The west side of the Agora already contained the Stoa of Zeus. The later shrine cannot establish the form, dedication or position of any preceding altar on its plot.",
         "sources": [
@@ -324,6 +341,7 @@
       },
       {
         "name": "Hellenistic Metroon & Relocated Eponymous Heroes (opp. Metroon)",
+        "earliest": -330,
         "actual_date": "Metroon in the mid-second century BCE and surviving Heroes enclosure from c. 330 BCE",
         "what_stood_in_406bce": "The Old Bouleuterion occupied part of the later Metroon site. Its archival arrangements in 406 are uncertain. Literary references place the Eponymous Heroes in Athens by c. 425 BCE, but their original location is debated.",
         "sources": [
@@ -336,6 +354,7 @@
       },
       {
         "name": "Pompeion (Kerameikos)",
+        "earliest": -403,
         "actual_date": "Classical building c. 400 BCE. The site guide places it between 403 and 394 BCE. Earlier work is possible.",
         "what_stood_in_406bce": "Processions already assembled in the gate district. A possible reference around 420/419 BCE could concern planning or an earlier structure. Late fifth-century foundation work is plausible. Neither the completed court nor specific timber sheds are secure for 406.",
         "sources": [
@@ -353,6 +372,7 @@
       },
       {
         "name": "Chalkotheke Northern Doric Portico",
+        "earliest": -400,
         "actual_date": "Northern portico in the early fourth century BCE. The date of the hall is disputed.",
         "what_stood_in_406bce": "The default scene follows La Follette’s argument that hall and portico belong to one fourth-century project. The alternative chronology places a plain hall here in the fifth century. Only the optional early reconstruction shows that hall. Both omit the portico.",
         "sources": [
@@ -370,6 +390,7 @@
       },
       {
         "name": "Skeuotheke (Arsenal) of Philo (Piraeus)",
+        "earliest": -347,
         "actual_date": "Fourth century BCE, specifications c. 347 BCE and construction continuing into the later fourth century",
         "what_stood_in_406bce": "Zea already served the fleet. Earlier storage and ship facilities must be assessed independently of Philo’s specification. The position and construction of a predecessor on this plot are uncertain.",
         "sources": [
@@ -387,6 +408,7 @@
       },
       {
         "name": "Beule Gate, Pedestal of Agrippa, Temple of Roma & Augustus",
+        "earliest": -323,
         "actual_date": "Hellenistic pedestal later rededicated to Agrippa, Augustan temple after 27 BCE and late third-century CE gate",
         "what_stood_in_406bce": "The Classical approach led up to the Propylaia. The precinct east of the Parthenon predates the Roman shrine. Its votive layout cannot be inferred from that later monument.",
         "sources": [
@@ -409,6 +431,7 @@
       },
       {
         "name": "New Temple of Dionysus Eleuthereus & later four-column porch",
+        "earliest": -400,
         "actual_date": "Later temple assigned to the fourth century BCE and four-column porch to a subsequent phase",
         "what_stood_in_406bce": "The sanctuary already contained the east-facing Archaic temple with two columns between the projecting side walls of the porch. The model follows the later dating for the second temple south of it. The earlier shrine’s exact state of repair in 406 is uncertain.",
         "sources": [
@@ -25158,10 +25181,10 @@
         "precision": "gazetteer",
         "uncertainty": 30,
         "scene": [
-          -510,
-          -845
+          -527.2,
+          -854.7
         ],
-        "offset": 19.73
+        "offset": 0.03
       },
       "sources": [
         "reference-118",
@@ -25416,10 +25439,10 @@
         "precision": "gazetteer",
         "uncertainty": 30,
         "scene": [
-          -155,
-          -865
+          175.7,
+          -1054.5
         ],
-        "offset": 381.16
+        "offset": 0.05
       },
       "sources": [
         "reference-115",
@@ -25492,7 +25515,12 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 65
+        "uncertainty": 65,
+        "scene": [
+          386.6,
+          -921.3
+        ],
+        "offset": 0.04
       },
       "sources": [
         "reference-163",
@@ -25711,10 +25739,10 @@
         "precision": "gazetteer",
         "uncertainty": 30,
         "scene": [
-          700,
-          -145
+          487.7,
+          -370.7
         ],
-        "offset": 309.91
+        "offset": 0.05
       },
       "sources": [
         "reference-164",
@@ -25895,7 +25923,12 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 35
+        "uncertainty": 35,
+        "scene": [
+          588.7,
+          177.6
+        ],
+        "offset": 0.01
       },
       "sources": [
         "reference-140",
@@ -26078,10 +26111,10 @@
         "precision": "gazetteer",
         "uncertainty": 45,
         "scene": [
-          125,
-          615
+          415.6,
+          432.9
         ],
-        "offset": 342.96
+        "offset": 0.02
       },
       "sources": [
         "reference-145",
@@ -26190,7 +26223,12 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 45
+        "uncertainty": 45,
+        "scene": [
+          184.5,
+          540.6
+        ],
+        "offset": 0.05
       },
       "sources": [
         "reference-100",
@@ -26299,7 +26337,12 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 30
+        "uncertainty": 30,
+        "scene": [
+          -123,
+          471.7
+        ],
+        "offset": 0.04
       },
       "sources": [
         "reference-110",
@@ -26630,7 +26673,12 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 150
+        "uncertainty": 150,
+        "scene": [
+          -957.7,
+          555
+        ],
+        "offset": 0.05
       },
       "sources": [
         "reference-123",
@@ -26747,10 +26795,10 @@
         "precision": "area",
         "uncertainty": 140,
         "scene": [
-          -835,
-          310
+          -1185.9,
+          412.8
         ],
-        "offset": 365.65
+        "offset": 0.04
       },
       "sources": [
         "reference-151",
@@ -27128,10 +27176,10 @@
         "precision": "gazetteer",
         "uncertainty": 30,
         "scene": [
-          -945,
-          -355
+          -940.2,
+          -477.3
         ],
-        "offset": 122.38
+        "offset": 0.03
       },
       "sources": [
         "reference-156",
@@ -27298,7 +27346,7 @@
       "fit": "reference",
       "evidence": "A name may be ancient without identifying its doorway. No second opening southeast of Zeus is drawn here.",
       "locator": "ToposText FDio, title and Binder note. Theocharaki p. 88",
-      "limits": "Alternative or later identification. Omitted from the geographic study. The walking scene still includes a gate under this name.",
+      "limits": "Alternative or later identification. Omitted from the geographic study. No comparable gate in the walking scene.",
       "location": "City circuit",
       "reference": true,
       "marker": {
@@ -27318,12 +27366,7 @@
           ]
         ],
         "precision": "gazetteer",
-        "uncertainty": 100,
-        "scene": [
-          545,
-          295
-        ],
-        "offset": 80.58
+        "uncertainty": 100
       },
       "sources": [
         "reference-282"
@@ -28681,10 +28724,10 @@
         ],
         "precision": "area",
         "scene": [
-          -5931,
-          3985
+          -5909,
+          4002
         ],
-        "offset": 220.42
+        "offset": 229.71
       },
       "sources": [
         "reference-292",
@@ -28983,12 +29026,12 @@
         "shape": "line",
         "geometry": [
           [
-            -7128.667451169983,
-            3881.3432956367687
+            -7128.137466416932,
+            3900.7760699153305
           ],
           [
-            -7130.080743844787,
-            3829.522564227271
+            -7130.610728597839,
+            3810.089789948709
           ]
         ],
         "precision": "model"
@@ -29021,12 +29064,12 @@
         "shape": "line",
         "geometry": [
           [
-            -6968.083613401225,
-            3617.1392296273184
+            -6974.309041306036,
+            3618.937686577597
           ],
           [
-            -6930.731045972362,
-            3606.348487925647
+            -6924.505618067551,
+            3604.5500309753684
           ]
         ],
         "precision": "model"
@@ -29059,12 +29102,354 @@
         "shape": "line",
         "geometry": [
           [
-            -6997.495548206305,
-            4051.706668607741
+            -6981.420097006074,
+            4062.6379754238983
           ],
           [
-            -7040.36341807359,
-            4022.5565170979876
+            -7056.438869273821,
+            4011.6252102818303
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-south",
+      "name": "Zea · southern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6918.770755076775,
+          4084.425816223169
+        ],
+        "wgs84": [
+          23.6479581,
+          37.93470202
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6906.181423952577,
+            4087.5032082757507
+          ],
+          [
+            -6931.360086200973,
+            4081.3484241705874
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-bight",
+      "name": "Zea · sheds of the western bight",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -7099.314484626854,
+          3958.654415007455
+        ],
+        "wgs84": [
+          23.64590335,
+          37.93583514
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -7078.125337555704,
+            3991.253102809224
+          ],
+          [
+            -7120.503631698004,
+            3926.0557272056863
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-northwest",
+      "name": "Zea · northwestern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -7112.300234184076,
+          3749.244353372859
+        ],
+        "wgs84": [
+          23.64575556,
+          37.93772179
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -7126.39214481778,
+            3785.480695002385
+          ],
+          [
+            -7098.2083235503715,
+            3713.0080117433336
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-upper",
+      "name": "Zea · upper western shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -7044.749376942617,
+          3662.465086788064
+        ],
+        "wgs84": [
+          23.64652435,
+          37.93850361
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -7075.439391154209,
+            3686.335097841524
+          ],
+          [
+            -7014.059362731025,
+            3638.595075734604
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-head",
+      "name": "Zea · sheds at the head of the harbour",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6847.491110842426,
+          3606.319442765163
+        ],
+        "wgs84": [
+          23.64876933,
+          37.93900945
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6885.882802611347,
+            3600.1767720821354
+          ],
+          [
+            -6809.099419073505,
+            3612.4621134481904
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-northeast",
+      "name": "Zea · northeastern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6750.472,
+          3647.296
+        ],
+        "wgs84": [
+          23.64987349,
+          37.93864027
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6781.576,
+            3623.968
+          ],
+          [
+            -6719.3679999999995,
+            3670.624
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-upper-east",
+      "name": "Zea · upper eastern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6681.533786932399,
+          3721.5836168327496
+        ],
+        "wgs84": [
+          23.65065807,
+          37.93797099
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6702.140145719723,
+            3688.6134427730317
+          ],
+          [
+            -6660.927428145076,
+            3754.5537908924675
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-lower-east",
+      "name": "Zea · lower eastern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6660.656189159132,
+          3909.091682890898
+        ],
+        "wgs84": [
+          23.65089568,
+          37.93628167
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6652.307919280977,
+            3877.7856708478175
+          ],
+          [
+            -6669.004459037286,
+            3940.3976949339785
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-301"
+      ]
+    },
+    {
+      "id": "port-zea-southeast",
+      "name": "Zea · southeastern shipsheds",
+      "area": "Zea",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Zea",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6698.043876082967,
+          3995.932504321341
+        ],
+        "wgs84": [
+          23.65047017,
+          37.93549929
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6684.2799899362935,
+            3973.9688562149486
+          ],
+          [
+            -6711.80776222964,
+            4017.896152427734
           ]
         ],
         "precision": "model"
@@ -29097,12 +29482,164 @@
         "shape": "line",
         "geometry": [
           [
-            -5875.141022077076,
-            3652.519104509719
+            -5901.034286639328,
+            3653.6960710807302
           ],
           [
-            -5836.3011252337,
-            3650.753654653202
+            -5810.407860671448,
+            3649.5766880821907
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-299"
+      ]
+    },
+    {
+      "id": "port-mounichia-east",
+      "name": "Mounichia · eastern shipsheds",
+      "area": "Mounichia",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Mounichia",
+      "reference": true,
+      "marker": {
+        "point": [
+          -5743.532819420399,
+          3684.394120691353
+        ],
+        "wgs84": [
+          23.66133337,
+          37.93830605
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -5780.968756790692,
+            3658.7800582801
+          ],
+          [
+            -5706.096882050107,
+            3710.0081831026055
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-299"
+      ]
+    },
+    {
+      "id": "port-mounichia-west",
+      "name": "Mounichia · western shipsheds",
+      "area": "Mounichia",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Mounichia",
+      "reference": true,
+      "marker": {
+        "point": [
+          -5958.9964777074465,
+          3684.414214243714
+        ],
+        "wgs84": [
+          23.6588812,
+          37.93830586
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -5985.695436051506,
+            3702.769748105255
+          ],
+          [
+            -5932.297519363387,
+            3666.058680382173
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-299"
+      ]
+    },
+    {
+      "id": "port-mounichia-inner",
+      "name": "Mounichia · inner shipsheds",
+      "area": "Mounichia",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Mounichia",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6017.158461538462,
+          3748.892307692308
+        ],
+        "wgs84": [
+          23.65821927,
+          37.93772496
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6027.127692307693,
+            3772.8184615384616
+          ],
+          [
+            -6007.189230769231,
+            3724.966153846154
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-299"
+      ]
+    },
+    {
+      "id": "port-mounichia-south",
+      "name": "Mounichia · southern shipsheds",
+      "area": "Mounichia",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Mounichia",
+      "reference": true,
+      "marker": {
+        "point": [
+          -6011.703503793079,
+          3827.1017518965396
+        ],
+        "wgs84": [
+          23.65828135,
+          37.93702034
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -6000.111727397721,
+            3850.2853046872574
+          ],
+          [
+            -6023.295280188438,
+            3803.9181991058217
           ]
         ],
         "precision": "model"
@@ -29135,12 +29672,88 @@
         "shape": "line",
         "geometry": [
           [
-            -7724.08,
+            -7691.68,
             3445.88
           ],
           [
-            -7775.92,
+            -7808.32,
             3445.88
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-302"
+      ]
+    },
+    {
+      "id": "port-kantharos-navy-west",
+      "name": "Kantharos · western naval slips",
+      "area": "Kantharos",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Kantharos",
+      "reference": true,
+      "marker": {
+        "point": [
+          -7889.6700832795395,
+          3425.1777706585044
+        ],
+        "wgs84": [
+          23.63690838,
+          37.94064141
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -7852.50939542043,
+            3436.611828461307
+          ],
+          [
+            -7926.830771138649,
+            3413.7437128557017
+          ]
+        ],
+        "precision": "model"
+      },
+      "sources": [
+        "reference-302"
+      ]
+    },
+    {
+      "id": "port-kantharos-navy-east",
+      "name": "Kantharos · eastern naval slips",
+      "area": "Kantharos",
+      "kind": "shipsheds",
+      "period": "Geographic reference",
+      "fit": "reference",
+      "evidence": "Representative shipsheds along a reconstructed shore. Exact placement and quantities are interpretive.",
+      "locator": "See the linked record and its phase notes.",
+      "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
+      "location": "Kantharos",
+      "reference": true,
+      "marker": {
+        "point": [
+          -7599.978303075653,
+          3420.0650907730424
+        ],
+        "wgs84": [
+          23.64020534,
+          37.94068748
+        ],
+        "shape": "line",
+        "geometry": [
+          [
+            -7550.798560904714,
+            3403.6718433827295
+          ],
+          [
+            -7649.158045246591,
+            3436.458338163355
           ]
         ],
         "precision": "model"
@@ -31811,12 +32424,12 @@
       "reference": true,
       "marker": {
         "point": [
-          -901.102612030772,
-          -1164.284468409491
+          -895.0000968026346,
+          -1155.7918013836666
         ],
         "wgs84": [
-          23.71644463,
-          37.98198943
+          23.71651409,
+          37.98191292
         ],
         "shape": "line",
         "geometry": [
@@ -31829,48 +32442,60 @@
             -120
           ],
           [
-            -210,
-            -220
+            -195,
+            -147
           ],
           [
-            -214,
-            -236
+            -186.5,
+            -156.5
           ],
           [
-            -216,
-            -245
+            -180.5,
+            -168
           ],
           [
-            -220,
+            -178,
+            -181
+          ],
+          [
+            -180,
+            -197.5
+          ],
+          [
+            -183,
+            -210.7
+          ],
+          [
+            -187.5,
+            -225.7
+          ],
+          [
+            -192,
+            -238.5
+          ],
+          [
+            -198,
             -252
           ],
           [
-            -221.8,
-            -258
+            -205.5,
+            -265
           ],
           [
-            -221.5,
-            -264
+            -215,
+            -278.7
           ],
           [
-            -221.3,
-            -273
+            -225.1,
+            -288.1
           ],
           [
-            -222,
-            -281.5
-          ],
-          [
-            -226.5,
-            -289.8
-          ],
-          [
-            -234,
-            -294.6
+            -234.2,
+            -294.1
           ],
           [
             -242,
-            -299
+            -300
           ],
           [
             -248,
@@ -33026,12 +33651,12 @@
       "reference": true,
       "marker": {
         "point": [
-          -304.0592155202864,
-          -276.5320035649356
+          -293.83049798957416,
+          -274.6357341545142
         ],
         "wgs84": [
-          23.72323953,
-          37.97399137
+          23.72335594,
+          37.97397429
         ],
         "shape": "line",
         "geometry": [
@@ -33070,6 +33695,10 @@
           [
             -221.8,
             -258
+          ],
+          [
+            -201,
+            -257.5
           ]
         ],
         "precision": "fitted"
@@ -33972,7 +34601,7 @@
       "kind": "study",
       "period": "Summer 406 BCE",
       "fit": "reference",
-      "evidence": "Inner colonnade · The U-shaped plan has 23 support positions, including two disputed corners. [corrected] Both tiers follow Travlos in using columns at those corners. Counting all rooms, porches and exterior shafts gives 108 columns. The 40 mm aisle rise is interpretive. Parthenon eaves and corner sculpture · The museum records thirteen-petalled antefixes, a decorative lion at each corner and a monumental marble ornament at the apex. Orlandos distinguishes the four shallow corner carvings from the 130 freestanding ornaments. [corrected] The exported mesh has 65 freestanding ornaments on each long eave, four corner reliefs and four solid lions. The carving, poses and roof bedding remain interpretations. Column feet · The west room has four Ionic columns. Doric shafts usually have no separate moulded base. [corrected] Four circular bases in the west and 23 lower Doric shafts in the east sit on individual bearing stones. The 46 outer drums and 12 porch drums bear directly on fitted blocks. Their dimensions and joints are reconstructed. The model keeps the beds level and omits the slight curvature of the original stylobate. Doric capitals of the outer colonnade · The Acropolis Restoration Service describes eight Doric columns at each end and seventeen along each side. The museum guide illustrates a plain Doric capital. Part IV, plate V, figure 1 shows the curved echinus between the narrow rings and the square abacus in section and perspective. [corrected] All 46 outer columns now have a smooth echinus. The earlier model carried an egg-and-dart relief on this surface. The curve, ring profiles and marble finish remain approximations. Stonework on the sides of the access stairs · The Acropolis Museum illustrates a stepped temple platform. Perseus gives the stylobate as 30.88 × 69.50 m. Neither source establishes the additional flights across the sloping terrain in this scene. [interpretation] The two flights allow visitors to reach the porches from the game terrain. The supports beneath up to three successive coping stones share a horizontal bed, with staggered joints in the long courses below. The flight positions, 18 cm rise, 39 cm tread and stone sizes are conjectural. Chalkotheke · La Follette argues for a fourth-century building. Stevens dates a first hall much earlier. [interpretation] The default omits the hall. The chalkotheke=early option restores the earlier hypothesis. Athena Parthenos · IG I³ 458 (445–438 BCE) and 460 (438/7 BCE) document expenditure on the statue before 406 BCE. The accounts do not settle its pose or arm support. Pliny, Natural History 36.18, gives 26 cubits and describes Amazons outside the shield, Giants inside and Centaurs and Lapiths on the sandals. Pausanias 1.24.5–7 mentions a spear, a shield and a Nike of roughly four cubits without specifying whether the wings count. Pausanias 1.24.5–7 describes an ivory Medusa on Athena’s chest, clothing reaching her feet, Nike and the birth of Pandora. The Acropolis Restoration Service places Nike on the right hand and the left hand on a shield. The Roman Strangford fragment (British Museum 1864,0220.18) preserves a central Gorgon and groups of the Amazonomachy. Harrison proposes a 4.5 m field and 27 figures from several conflicting copies. The headless Roman copy Acropolis 1362 (150–200 CE) supports a straight right leg, a flexed left knee and a belted garment. The museum describes long strands of hair falling over the shoulders from the nape. The Varvakeion copy also shows wavy locks in Meyer’s figure 8. The precise costume remains disputed. The Varvakeion copy and other later images differ in their treatment of the headdress. Meyer discusses a central sphinx, lateral winged horses and griffins on the cheek pieces. The fourth-century BCE inventories discussed by Palagia (pp. 123–124) concern a worn wreath and cannot establish a held wreath in 406 BCE. [open] The lowered left hand touches a gilt shield resting on the pedestal. The wrist angle, finger placement, tilt and folds formerly behind the hand remain conjectural. The 27 figures follow Harrison’s proposed count. They reuse metope casts and approximate the poses and grouping. The reverse remains plain. A raised ivory Medusa covers the worn chest carving. The face adapts the Pallas scan and the twelve locks draw on an older bronze, EAM X 6510, by analogy. Pallas Giustiniani and Hebe remain substitutes for Athena and the winged Nike. The grip on the gathered fold, the hand supporting the wreath and the wreath itself are conjectural. Removing the vessels from the Hebe scan left cut faces at both hands. Those faces now follow the folds and the wrist. The four gilded locks, their uneven lengths and the boundary of the ivory at the jaw and neckline are interpretations. The lower sweep of the gold folds and the Pandora group on the 8.065 m pedestal remain interpretations. The headdress, left arm, support and other attributes still need review. SMK KAS255 is a plaster transferred in 1897 after a Roman version of an early fourth-century BCE type. SMK notes a damaged left finger. The project uses SMK KAS2918, a 1990 plaster by Jørgen Bau and Søren Rasmussen after Thorvaldsen’s 1816 Hebe, received on 20 February 2018. Holm’s indexed catalogue note ends with the conflicting number KAS2916. The pipeline removes the right upright without adding a spear. Neither the missing spear nor the plain shield reverse establishes ancient absence. On Stevens’s assumed scale of 11.544 m for 26 cubits including the 1.437 m base, Nike measures 1.924 m (4.33 cubits) from sole to head and 2.451 m (5.52 cubits) with wings and wreath. Serpent and support below Nike · Camp (1996, pp. 241–242, no. 20, pl. 70) identifies the worn 25 mm Agora token MC 1353 from a road deposit of the first half of the fourth century BCE as a probable Parthenos. Coils appear below her right arm. A missing column on so small an image cannot exclude full-size support. Pausanias 1.24.7 places the snake near the spear. Camp (p. 241, n. 17) reports the excavator’s late fifth-century BCE date for Olynthos IV 358 (pl. 37), while Williams (1977, n. 3) groups it with fourth-century material. Neither isolates summer 406 BCE. The Roman Varvakeion copy (Athens NM 129) places the serpent on her left and a column beneath her right hand. Stevens (1961, pp. 3–6, fig. 2) argues for support, considers a tree and questions an early date for the column capital. [open] The serpent coils below the extended right arm. The model omits a column beneath Athena’s hand, as in the two early small images. They cannot establish how the full-size figure stood in 406 BCE. The form and date of any support for the arm remain uncertain. A shallow gilt disc fills the 10.6–88.7 mm gap between Nike’s feet and the hollow of Athena’s palm in the model. Its circular shape, depth and finish are an interpretation of the join between the two substitute casts. The modern disc above the palm spans Y 5.717–5.824 m including overlap. The 91 measured gaps have a median of 65.9 mm. No triangle among 154,976 intersected the test volume underneath (X −3.20 to −2.58 m, Y 0.001 to 5.20 m, Z 0.68 to 1.32 m). This excludes a central upright in that volume only. The serpent’s side and any ancient armature remain uncertain. Four metope cycles · The museum catalogue identifies different narratives on the four sides, including chariot groups on east 5, 7, 10 and 14 and Selene on north 29. [interpretation] The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is still missing. Sanctuary floor · Stevens interpreted tooling and a dowel as bedding for a curb. The date of the installation is uncertain. De Lara modelled a shallow pool over polished marble. [interpretation] Dry pavement is the default. The naos=water comparison adds 30 mm of water across 90 square metres, between the raised aisles. The curb positions and joints are conjectural. Depth of the pediment shelf · Rhys Carpenter gives the east shelf depth as 0.90 m. On page 13 he explains how a seated figure in profile can occupy less depth than one facing forward. [interpretation] The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 sculptural groups remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone. Helios and Selene on the east pediment · The Acropolis Museum records the rising team of Helios, the sinking team of Selene and surviving portions of both drivers. Drill holes indicate metal fittings at the mouths of the horses of Helios. [interpretation] The two corner groups replace six repeated reclining figures. Each driver guides four horses, in two overlapping pairs. Their heads, harness, dimensions and the drivers’ poses are reconstructed. The surrounding reclining figures still use substitute forms. Bronze bowls in the summit courts · The Met records a Greek bronze cauldron with movable handles held by spool fittings, dated to the late sixth or first half of the fifth century BCE. The Acropolis Museum holds a bronze tripod dedicated on the hill. [interpretation] The bronze bowls borrow this form of hanging handle. The use of the vessels as braziers, their positions on stone pads or piers, the planted urns and the seats are scenic choices. Masonry in the western court · The Acropolis Museum records a square wooden fitting, 11 cm wide and 6 cm deep, and a 3 cm diameter aligning pin from a Parthenon column. The Acropolis Restoration Service illustrates centring sockets, lifting bosses and the direct seating of the bottom drum. [interpretation] The loose drums illustrate a fitted socket and an empty one. These smaller drums, the work area, the timber bearers and the stair connecting the sloping game terrain to the western façade are conjectural. The temple is shown complete.",
+      "evidence": "Inner colonnade · The U-shaped plan has 23 support positions, including two disputed corners. [corrected] Both tiers follow Travlos in using columns at those corners. Counting all rooms, porches and exterior shafts gives 108 columns. The 40 mm aisle rise is interpretive. Parthenon eaves and corner sculpture · The museum records thirteen-petalled antefixes, a decorative lion at each corner and a monumental marble ornament at the apex. Orlandos distinguishes the four shallow corner carvings from the 130 freestanding ornaments. [corrected] The exported mesh has 65 freestanding ornaments on each long eave, four corner reliefs and four solid lions. The carving, poses and roof bedding remain interpretations. Column feet · The west room has four Ionic columns. Doric shafts usually have no separate moulded base. [corrected] Four circular bases in the west and 23 lower Doric shafts in the east sit on individual bearing stones. The 46 outer drums and 12 porch drums bear directly on fitted blocks. Their dimensions and joints are reconstructed. The model keeps the beds level and omits the slight curvature of the original stylobate. Doric capitals of the outer colonnade · The Acropolis Restoration Service describes eight Doric columns at each end and seventeen along each side. The museum guide illustrates a plain Doric capital. Part IV, plate V, figure 1 shows the curved echinus between the narrow rings and the square abacus in section and perspective. [corrected] All 46 outer columns now have a smooth echinus. The earlier model carried an egg-and-dart relief on this surface. The curve, ring profiles and marble finish remain approximations. Stonework on the sides of the access stairs · The Acropolis Museum illustrates a stepped temple platform. Perseus gives the stylobate as 30.88 × 69.50 m. Neither source establishes the additional flights across the sloping terrain in this scene. [interpretation] The two flights allow visitors to reach the porches from the game terrain. The supports beneath up to three successive coping stones share a horizontal bed, with staggered joints in the long courses below. The flight positions, 18 cm rise, 39 cm tread and stone sizes are conjectural. Chalkotheke · La Follette argues for a fourth-century building. Stevens dates a first hall much earlier. [interpretation] The default omits the hall. The chalkotheke=early option restores the earlier hypothesis. Athena Parthenos · IG I³ 458 (445–438 BCE) and 460 (438/7 BCE) document expenditure on the statue before 406 BCE. The accounts do not settle its pose or arm support. Pliny, Natural History 36.18, gives 26 cubits and describes Amazons outside the shield, Giants inside and Centaurs and Lapiths on the sandals. Pausanias 1.24.5–7 mentions a spear, a shield and a Nike of roughly four cubits without specifying whether the wings count. Pausanias 1.24.5–7 describes an ivory Medusa on Athena’s chest, clothing reaching her feet, Nike and the birth of Pandora. The Acropolis Restoration Service places Nike on the right hand and the left hand on a shield. The Roman Strangford fragment (British Museum 1864,0220.18) preserves a central Gorgon and groups of the Amazonomachy. Harrison proposes a 4.5 m field and 27 figures from several conflicting copies. The headless Roman copy Acropolis 1362 (150–200 CE) supports a straight right leg, a flexed left knee and a belted garment. The museum describes long strands of hair falling over the shoulders from the nape. The Varvakeion copy also shows wavy locks in Meyer’s figure 8. The precise costume remains disputed. The Varvakeion copy and other later images differ in their treatment of the headdress. Meyer discusses a central sphinx, lateral winged horses and griffins on the cheek pieces. The fourth-century BCE inventories discussed by Palagia (pp. 123–124) concern a worn wreath and cannot establish a held wreath in 406 BCE. [open] The lowered left hand touches a gilt shield resting on the pedestal. The wrist angle, finger placement, tilt and folds formerly behind the hand remain conjectural. The 27 figures follow Harrison’s proposed count. They reuse metope casts and approximate the poses and grouping. The reverse remains plain. A raised ivory Medusa covers the worn chest carving. The face adapts the Pallas scan and the twelve locks draw on an older bronze, EAM X 6510, by analogy. Pallas Giustiniani and Hebe remain substitutes for Athena and the winged Nike. The grip on the gathered fold, the hand supporting the wreath and the wreath itself are conjectural. Removing the vessels from the Hebe scan left cut faces at both hands. Those faces now follow the folds and the wrist. The four gilded locks, their uneven lengths and the boundary of the ivory at the jaw and neckline are interpretations. The lower sweep of the gold folds and the Pandora group on the 8.065 m pedestal remain interpretations. The headdress, left arm, support and other attributes still need review. SMK KAS255 is a plaster transferred in 1897 after a Roman version of an early fourth-century BCE type. SMK notes a damaged left finger. The project uses SMK KAS2918, a 1990 plaster by Jørgen Bau and Søren Rasmussen after Thorvaldsen’s 1816 Hebe, received on 20 February 2018. Holm’s indexed catalogue note ends with the conflicting number KAS2916. The pipeline removes the right upright without adding a spear. Neither the missing spear nor the plain shield reverse establishes ancient absence. On Stevens’s assumed scale of 11.544 m for 26 cubits including the 1.437 m base, Nike measures 1.924 m (4.33 cubits) from sole to head and 2.451 m (5.52 cubits) with wings and wreath. Serpent and support below Nike · Camp (1996, pp. 241–242, no. 20, pl. 70) identifies the worn 25 mm Agora token MC 1353 from a road deposit of the first half of the fourth century BCE as a probable Parthenos. Coils appear below her right arm. A missing column on so small an image cannot exclude full-size support. Pausanias 1.24.7 places the snake near the spear. Camp (p. 241, n. 17) reports the excavator’s late fifth-century BCE date for Olynthos IV 358 (pl. 37), while Williams (1977, n. 3) groups it with fourth-century material. Neither isolates summer 406 BCE. The Roman Varvakeion copy (Athens NM 129) places the serpent on her left and a column beneath her right hand. Stevens (1961, pp. 3–6, fig. 2) argues for support, considers a tree and questions an early date for the column capital. [open] The serpent coils below the extended right arm. The model omits a column beneath Athena’s hand, as in the two early small images. They cannot establish how the full-size figure stood in 406 BCE. The form and date of any support for the arm remain uncertain. A shallow gilt disc fills the 10.6–88.7 mm gap between Nike’s feet and the hollow of Athena’s palm in the model. Its circular shape, depth and finish are an interpretation of the join between the two substitute casts. The modern disc above the palm spans Y 5.717–5.824 m including overlap. The 91 measured gaps have a median of 65.9 mm. No triangle among 154,976 intersected the test volume underneath (X −3.20 to −2.58 m, Y 0.001 to 5.20 m, Z 0.68 to 1.32 m). This excludes a central upright in that volume only. The serpent’s side and any ancient armature remain uncertain. Four metope cycles · The museum catalogue identifies different narratives on the four sides, including chariot groups on east 5, 7, 10 and 14 and Selene on north 29. [interpretation] The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is built: the nine blocks of the east side and one of the west are carved after the originals, the others are free compositions. Sanctuary floor · Stevens interpreted tooling and a dowel as bedding for a curb. The date of the installation is uncertain. De Lara modelled a shallow pool over polished marble. [interpretation] Dry pavement is the default. The naos=water comparison adds 30 mm of water across 90 square metres, between the raised aisles. The curb positions and joints are conjectural. Depth of the pediment shelf · Rhys Carpenter gives the east shelf depth as 0.90 m. On page 13 he explains how a seated figure in profile can occupy less depth than one facing forward. [interpretation] The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 sculptural groups remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone. Helios and Selene on the east pediment · The Acropolis Museum records the rising team of Helios, the sinking team of Selene and surviving portions of both drivers. Drill holes indicate metal fittings at the mouths of the horses of Helios. [interpretation] The two corner groups replace six repeated reclining figures. Each driver guides four horses, in two overlapping pairs. Their heads, harness, dimensions and the drivers’ poses are reconstructed. The surrounding reclining figures still use substitute forms. Bronze bowls in the summit courts · The Met records a Greek bronze cauldron with movable handles held by spool fittings, dated to the late sixth or first half of the fifth century BCE. The Acropolis Museum holds a bronze tripod dedicated on the hill. [interpretation] The bronze bowls borrow this form of hanging handle. The use of the vessels as braziers, their positions on stone pads or piers, the planted urns and the seats are scenic choices. Masonry in the western court · The Acropolis Museum records a square wooden fitting, 11 cm wide and 6 cm deep, and a 3 cm diameter aligning pin from a Parthenon column. The Acropolis Restoration Service illustrates centring sockets, lifting bosses and the direct seating of the bottom drum. [interpretation] The loose drums illustrate a fitted socket and an empty one. These smaller drums, the work area, the timber bearers and the stair connecting the sloping game terrain to the western façade are conjectural. The temple is shown complete.",
       "locator": "docs/scene-reviews/parthenon.json",
       "limits": "This marks a review viewpoint. The cited finds may be elsewhere.",
       "location": "Scene studies",
@@ -34156,7 +34785,7 @@
           "status": "interpretation",
           "subject": "Four metope cycles",
           "evidence": "The museum catalogue identifies different narratives on the four sides, including chariot groups on east 5, 7, 10 and 14 and Selene on north 29.",
-          "model": "The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is still missing.",
+          "model": "The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is built: the nine blocks of the east side and one of the west are carved after the originals, the others are free compositions.",
           "sources": [
             "https://www.theacropolismuseum.gr/en/sculptural-decoration/metopes",
             "https://www.theacropolismuseum.gr/en/parthenon-east-metope-5",
@@ -35179,7 +35808,7 @@
       "kind": "study",
       "period": "Summer 406 BCE",
       "fit": "reference",
-      "evidence": "Archaic temple of Dionysos Eleuthereus · The Ministry describes a Doric temple of about 8 × 13.5 m, built by 480 BCE. Two columns stood between the projecting walls of the east porch. Limestone footings and stylobate supported poros masonry. The larger temple to the south dates to the fourth century and its four-column porch to a subsequent phase. [corrected] The earlier two-column porch replaces the four-column façade. The inner chamber remains closed. A six-metre shift north from the previous marker approximates the reported separation. The precise footprint, stair, heights, door, finish and roof remain restorations. The separate reclining dedication in the forecourt is unrelated to the reported wooden cult image. Reclining dedication in the theatre forecourt · SMK KAS2115 reproduces east pediment figure D from the Parthenon. The British Museum tentatively identifies the reclining youth as Dionysos. The surviving rock preserves a cut bedding face. His right hand and other portions are lost. [interpretation] This scenic dedication reuses the surviving fragment with its rock down. There is no evidence presented for another such statue here in 406 BCE. Its situation, scale, turned rolls and pedestal remain conjectural. The dedication verb comes from an unrelated base on the Acropolis. Sophocles monument · The portrait type of the theatre monument is fourth century. [corrected] Removed the named monument from the 406 BCE theatre. The comparison skyline retains it. Fifth-century stage house · Diazoma describes a timber frame with earthen infill before the fourth-century stone building and side stages. Other studies treat the fifth-century structure as temporary. The later colonnaded façade belongs to a further remodelling. [corrected] A low timber skene with plastered infill and one central opening faces the orchestra. Rear access, the flat roof deck, pigment patterns, retaining courses and the costume rail are reconstructions. The former paired porticoes, wings and tiled gables remain in the comparison skyline. Reserved front seats · Diazoma dates stone front seats of honour to the period of the wooden theatre. The monumental radial seating visible today dates largely to the fourth century BCE. The precise fifth-century outline is disputed. [interpretation] Plain stone slabs replace the elaborate wooden armchairs in the front row. The seat height and number of places are estimates. Wooden audience stands and orchestra · Pöhlmann reports a grid of postholes interpreted by Papastamati as wooden stands on three sides of a rectangular orchestra in the first half of the fifth century BCE. The later configuration in 406 BCE remains disputed. The surviving monumental stone auditorium is substantially later. [interpretation] Three straight banks of timber benches open toward the stage. Two graded side entrances cross the hillside to the beaten earth of the orchestra. The precise outline, approach gradients, seventeen rows, five stairways, crosswalk, rails and joinery are conjectural. The circular version remains in the comparison skyline. Stage crane · Late fifth-century plays used a stage crane. A recent study reconstructs a pivoting, counterweighted beam behind the skene with a near-horizontal resting position. [interpretation] The earlier unsupported beam now rests on a timber fork with a bronze axle. The short end carries a bound ballast block. Location, proportions, materials and the suspended loop are estimates.",
+      "evidence": "Archaic temple of Dionysos Eleuthereus · The Ministry describes a Doric temple of about 8 × 13.5 m, built by 480 BCE. Two columns stood between the projecting walls of the east porch. Limestone footings and stylobate supported poros masonry. The larger temple to the south dates to the fourth century and its four-column porch to a subsequent phase. [corrected] The earlier two-column porch replaces the four-column façade. The leaves of the inner chamber stand open. A six-metre shift north from the previous marker approximates the reported separation. The precise footprint, stair, heights, door, finish and roof remain restorations. The separate reclining dedication in the forecourt is unrelated to the reported wooden cult image. Reclining dedication in the theatre forecourt · SMK KAS2115 reproduces east pediment figure D from the Parthenon. The British Museum tentatively identifies the reclining youth as Dionysos. The surviving rock preserves a cut bedding face. His right hand and other portions are lost. [interpretation] This scenic dedication reuses the surviving fragment with its rock down. There is no evidence presented for another such statue here in 406 BCE. Its situation, scale, turned rolls and pedestal remain conjectural. The dedication verb comes from an unrelated base on the Acropolis. Sophocles monument · The portrait type of the theatre monument is fourth century. [corrected] Removed the named monument from the 406 BCE theatre. The comparison skyline retains it. Fifth-century stage house · Diazoma describes a timber frame with earthen infill before the fourth-century stone building and side stages. Other studies treat the fifth-century structure as temporary. The later colonnaded façade belongs to a further remodelling. [corrected] A low timber skene with plastered infill and one central opening faces the orchestra. Rear access, the flat roof deck, pigment patterns, retaining courses and the costume rail are reconstructions. The former paired porticoes, wings and tiled gables remain in the comparison skyline. Reserved front seats · Diazoma dates stone front seats of honour to the period of the wooden theatre. The monumental radial seating visible today dates largely to the fourth century BCE. The precise fifth-century outline is disputed. [interpretation] Plain stone slabs replace the elaborate wooden armchairs in the front row. The seat height and number of places are estimates. Wooden audience stands and orchestra · Pöhlmann reports a grid of postholes interpreted by Papastamati as wooden stands on three sides of a rectangular orchestra in the first half of the fifth century BCE. The later configuration in 406 BCE remains disputed. The surviving monumental stone auditorium is substantially later. [interpretation] Three straight banks of timber benches open toward the stage. Two graded side entrances cross the hillside to the beaten earth of the orchestra. The precise outline, approach gradients, seventeen rows, five stairways, crosswalk, rails and joinery are conjectural. The circular version remains in the comparison skyline. Stage crane · Late fifth-century plays used a stage crane. A recent study reconstructs a pivoting, counterweighted beam behind the skene with a near-horizontal resting position. [interpretation] The earlier unsupported beam now rests on a timber fork with a bronze axle. The short end carries a bound ballast block. Location, proportions, materials and the suspended loop are estimates.",
       "locator": "docs/scene-reviews/theatre.json",
       "limits": "This marks a review viewpoint. The cited finds may be elsewhere.",
       "location": "Scene studies",
@@ -35222,7 +35851,7 @@
           "subject": "Archaic temple of Dionysos Eleuthereus",
           "view": "v005",
           "evidence": "The Ministry describes a Doric temple of about 8 × 13.5 m, built by 480 BCE. Two columns stood between the projecting walls of the east porch. Limestone footings and stylobate supported poros masonry. The larger temple to the south dates to the fourth century and its four-column porch to a subsequent phase.",
-          "model": "The earlier two-column porch replaces the four-column façade. The inner chamber remains closed. A six-metre shift north from the previous marker approximates the reported separation. The precise footprint, stair, heights, door, finish and roof remain restorations. The separate reclining dedication in the forecourt is unrelated to the reported wooden cult image.",
+          "model": "The earlier two-column porch replaces the four-column façade. The leaves of the inner chamber stand open. A six-metre shift north from the previous marker approximates the reported separation. The precise footprint, stair, heights, door, finish and roof remain restorations. The separate reclining dedication in the forecourt is unrelated to the reported wooden cult image.",
           "sources": [
             "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus-eleuthereus-archaic-temple",
             "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus"
@@ -35685,7 +36314,7 @@
       "kind": "study",
       "period": "Summer 406 BCE",
       "fit": "reference",
-      "evidence": "West façade · The Classical façade had an open grille between the Ionic columns. The familiar three windows belong to a later repair. [corrected] Five screened bays now have an open space behind them. Bar spacing and the depth of the recess are interpretive. Construction phase · The restoration service dates the temple to 421–406 BCE. [interpretation] The city shows the building completed. Its precise state in the summer of 406 is uncertain. Stance of the six korai · The museum records a bent left knee for Kore B and a bent right knee for Kore E. The two groups of three stand in mirrored poses. The figures carry basket-shaped capitals. [corrected] The six supports share a single scanned cast of Kore C. The east trio is reflected. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations. Unfinished rosettes above the Korai · The building report for 409/8 BCE lists unfinished rosettes on the architrave above the maidens. Lesk and Clements describe these carvings as never completed. [corrected] The projecting discs now have plain marble faces. Their number, spacing and dimensions, the relief on the basket capitals and the profile of the bead moulding on the podium remain estimates. North porch and split levels · Lesk describes the lowest north step 3.24 m below the lowest east step. Four Ionic columns on the north face and a return on each side support a coffered ceiling. [corrected] The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The full crypt remains unmodelled. Passage to the Pandroseion · A small doorway in the north porch led to the sanctuary of Pandrosos. The marble jambs of the larger doorway bear rosettes. [interpretation] A clear 1.318 m opening links the lower court to the north porch. The west gateway, approach, door leaves, bracket details and bronze fittings are conjectural. Olive of Athena · Pausanias 1.27.2 connects the olive with the contest for Attica and describes the adjacent sanctuary of Pandrosos. His account is much later than the period shown. [interpretation] The tree grows in the lower west court. The planting bed, offerings, branch pattern and size are scenic choices. Dedications on the summit approach · The Lateran portrait type of Sophocles is generally dated to about 330 BCE. An earlier bronze tripod from the Acropolis attests to vessel dedications in the sanctuary. [corrected] Six bronze offering bowls replace copies of the much later theatre portrait in the 406 BCE scene. The bowl profiles, pedestals and their positions are conjectural. North, east and west pediments · Jacquelyn H. Clements reports no surviving indications of carved decoration in the three pediments. She treats painted fields as a possibility and notes the limited evidence for floral roof ornaments. [corrected] All three gables now omit the projecting marble discs. The blue fields, painted trim and floral akroteria remain interpretive. Aperture in the north porch · Lesk places a pavement opening at the southeast corner below an omitted coffer. Earlier survey accounts describe a lining between the ceiling and the roof. The association with the marks of Poseidon’s trident is an interpretation. [interpretation] The open roof and missing coffer align with a shallow floor recess. The dimensions, stone curb, bronze grate and colour are conjectural. Use northPorch=closed to compare a continuous floor and ceiling. No passage below the stonework is modelled.",
+      "evidence": "West façade · The Classical façade had an open grille between the Ionic columns. The familiar three windows belong to a later repair. [corrected] Five screened bays now have an open space behind them. Bar spacing and the depth of the recess are interpretive. Construction phase · The restoration service dates the temple to 421–406 BCE. [interpretation] The city shows the building completed. Its precise state in the summer of 406 is uncertain. Stance of the six korai · The museum records a bent left knee for Kore B and a bent right knee for Kore E. The two groups of three stand in mirrored poses. The figures carry basket-shaped capitals. [corrected] The six maidens are three carved figures, of which the east trio is the mirror image, restored after the scanned cast of Kore C. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations. Unfinished rosettes above the Korai · The building report for 409/8 BCE lists unfinished rosettes on the architrave above the maidens. Lesk and Clements describe these carvings as never completed. [corrected] The projecting discs now have plain marble faces. Their number, spacing and dimensions, the relief on the basket capitals and the profile of the bead moulding on the podium remain estimates. North porch and split levels · Lesk describes the lowest north step 3.24 m below the lowest east step. Four Ionic columns on the north face and a return on each side support a coffered ceiling. [corrected] The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The full crypt remains unmodelled. Passage to the Pandroseion · A small doorway in the north porch led to the sanctuary of Pandrosos. The marble jambs of the larger doorway bear rosettes. [interpretation] A clear 1.318 m opening links the lower court to the north porch. The west gateway, approach, door leaves, bracket details and bronze fittings are conjectural. Olive of Athena · Pausanias 1.27.2 connects the olive with the contest for Attica and describes the adjacent sanctuary of Pandrosos. His account is much later than the period shown. [interpretation] The tree grows in the lower west court. The planting bed, offerings, branch pattern and size are scenic choices. Dedications on the summit approach · The Lateran portrait type of Sophocles is generally dated to about 330 BCE. An earlier bronze tripod from the Acropolis attests to vessel dedications in the sanctuary. [corrected] Six bronze offering bowls replace copies of the much later theatre portrait in the 406 BCE scene. The bowl profiles, pedestals and their positions are conjectural. North, east and west pediments · Jacquelyn H. Clements reports no surviving indications of carved decoration in the three pediments. She treats painted fields as a possibility and notes the limited evidence for floral roof ornaments. [corrected] All three gables now omit the projecting marble discs. The blue fields, painted trim and floral akroteria remain interpretive. Aperture in the north porch · Lesk places a pavement opening at the southeast corner below an omitted coffer. Earlier survey accounts describe a lining between the ceiling and the roof. The association with the marks of Poseidon’s trident is an interpretation. [interpretation] The open roof and missing coffer align with a shallow floor recess. The dimensions, stone curb, bronze grate and colour are conjectural. Use northPorch=closed to compare a continuous floor and ceiling. No passage below the stonework is modelled.",
       "locator": "docs/scene-reviews/erechtheion.json",
       "limits": "This marks a review viewpoint. The cited finds may be elsewhere.",
       "location": "Scene studies",
@@ -35754,7 +36383,7 @@
           "subject": "Stance of the six korai",
           "status": "corrected",
           "evidence": "The museum records a bent left knee for Kore B and a bent right knee for Kore E. The two groups of three stand in mirrored poses. The figures carry basket-shaped capitals.",
-          "model": "The six supports share a single scanned cast of Kore C. The east trio is reflected. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations.",
+          "model": "The six maidens are three carved figures, of which the east trio is the mirror image, restored after the scanned cast of Kore C. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations.",
           "sources": [
             "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-b",
             "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-e",
@@ -37241,18 +37870,18 @@
       "reference": true,
       "marker": {
         "point": [
-          731,
-          -150
+          519,
+          -372.2
         ],
         "wgs84": [
-          23.73501944,
-          37.9728514
+          23.73260669,
+          37.97485328
         ],
         "shape": "point",
         "geometry": [
           [
-            731,
-            -150
+            519,
+            -372.2
           ]
         ],
         "precision": "model"
@@ -37299,18 +37928,18 @@
       "reference": true,
       "marker": {
         "point": [
-          -996,
-          -310
+          -1000,
+          -452
         ],
         "wgs84": [
-          23.71536461,
-          37.9742929
+          23.71531909,
+          37.97557222
         ],
         "shape": "point",
         "geometry": [
           [
-            -996,
-            -310
+            -1000,
+            -452
           ]
         ],
         "precision": "model"

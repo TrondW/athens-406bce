@@ -1,6 +1,7 @@
 // Where a river meets the coarse basin the cut across the ribbon can
 // stand half a metre above the valley. Fold a low bar of wet gravel
 // over this edge, running out into a narrow wash on the dry ground.
+import {standable} from './ground.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,InstancedMesh,
   Object3D,Color} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
@@ -74,6 +75,7 @@ export function addRiverBars(group,soil,{mat,stone,pebble},reeds){
     const {g,stones,clumps}=bar(group.getObjectByName('stream-'+name),start,soil);
     const mesh=new Mesh(g,mat);
     mesh.name='river-gravel-bar';
+    standable(mesh).userData.tread='gravel';
     mesh.receiveShadow=true;
     group.add(mesh);
     for(const [items,rock] of [[stones,true],[clumps,false]]){

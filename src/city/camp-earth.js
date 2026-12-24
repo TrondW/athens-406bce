@@ -1,3 +1,4 @@
+import {declareFinish} from '../materials/finish.js';
 import {MeshBuilder} from '../arch/geom.js';
 import {looseStone} from '../arch/loose-stone.js';
 import {mulberry32} from '../core/rng.js';
@@ -59,7 +60,7 @@ export function campEarth(){
     bank(m,(u,v)=>atticaGround(...campPoint(site,u,v))-y,rng,site,i);
     m.pop();
   }
-  const mesh=paintedMesh(m,'long-walls:packed-earth');
+  const mesh=paintedMesh(m,'long-walls:packed-earth');declareFinish(mesh.material,{kind:'earth'});
   mesh.position.set(cx,cy,cz);
   mesh.userData.streetDetailMaxDist=175;
   mesh.castShadow=mesh.userData.castShadow=false;

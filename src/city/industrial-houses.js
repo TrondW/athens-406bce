@@ -1,14 +1,18 @@
 // Young, Hesperia 20 (1951), pp. 202–209, 217–219 and fig. 11, upper.
 // Metres from the NW corner of C. Coordinates are fitted, see
 // docs/INDUSTRIAL_HOUSES.md for the measurements and interpolations.
+import {declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardMaterial,Float32BufferAttribute} from 'three/webgpu';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {mulberry32} from '../core/rng.js';
-import {RectIndex} from './lots.js';
+import {RectIndex} from '../core/rect-index.js';
 import {buildSocle} from './house-socle.js';
 import {furnish,fittingSize} from './home-fittings.js';
 import {industrialGoods} from './home-plans.js';
+import {pictureGoods} from './picture-rooms.js';
+import {clayFloorMaterial,tintFloor} from '../materials/mortar.js';
+import {paintHouse} from './room-paint.js';
 import {c4South,c6Pans,layCStones,panFall,panRise,panHalf,panLimits} from './industrial-masonry.js';
 
 const rotY=-.49,c=Math.cos(rotY),s=Math.sin(rotY);
@@ -96,7 +100,7 @@ export const industrialPlans=[
 
 const colors={
   'fieldstone':0xb9ac91,'ashlar-poros':0xc9b493,'mudbrick-plaster':0xe5d5b6,
-  'timber':0x765238,'forged-iron':0x54433b,'beaten-earth':0xb48c5f,
+  'timber':0x765238,'forged-iron':0x54433b,'beaten-earth':0xb48c5f,'clay-floor':0xb48c5f,
   'terracotta':0xca7650,'pottery':0xa85432,'poros-bedding':0xc8b18c,
   'pottery-body':0xa85432,
 };
@@ -112,14 +116,15 @@ function finish(group,parts){
     g.setAttribute('color',new Float32BufferAttribute(values,3));
     g.deleteAttribute('aux');
     ensureStoneUV(g);
-    const mat=new MeshStandardMaterial({name:'industrial-'+key,color:colors[key],
-      vertexColors:true,roughness:key==='forged-iron'?.66:.91,metalness:key==='forged-iron'?.54:0});
+    if(key==='clay-floor')tintFloor(g,colors[key]);
+    const mat=key==='clay-floor'?clayFloorMaterial():declareWare(new MeshStandardMaterial({name:'industrial-'+key,color:colors[key],
+      vertexColors:true,roughness:key==='forged-iron'?.66:.91,metalness:key==='forged-iron'?.54:0}),key);
     const mesh=new Mesh(g,mat);
     mesh.name=group.name+':'+key;
     // The existing ashlar batch contains thresholds and entry treads only.
     // Keep the opt-in local to these stones, including their 13 mm bevels.
     if(key==='ashlar-poros')Object.assign(mesh.userData,{walkable:true,walkableChamfers:true});
-    if(group.userData.archaeology.id==='agora-industrial-d'&&(key==='beaten-earth'||key==='pottery'))
+    if(group.userData.archaeology.id==='agora-industrial-d'&&(key==='beaten-earth'||key==='clay-floor'||key==='pottery'))
       mesh.userData.walkable=true;
     if(group.userData.archaeology.id==='agora-industrial-d'&&key==='beaten-earth')
       mesh.userData.industrialPassage={west:13.26,east:19.46,north:-2.56,south:north(13.55)};
@@ -229,6 +234,29 @@ function floorLevel(name,x,z){
   if(x>=8.8&&x<13.55&&z>=-6.06&&z<n)return 0;
   if(x>=13.55&&x<19.23&&z>=-6.06&&z<-2.56)return .04;
   return null;
+}
+// Colours by room, all conjectural.
+function roomWash(name,x,z){
+  if(name==='C'){
+    if(x>west&&x<east&&z>front&&z<back)return 'white';// court
+    if(x<west)return x<3.28&&z<5.38?'ochre':z>12.28?'plain':'white';
+    if(z<front)return x<10.9||x<13.31&&(x-10.9)*2.14+(z-4)*2.41<0?'red':'blue'; // C2 ends at the slanting wall
+    return z>back?(x<10.68?'ochre':'plain'):'plain';
+  }
+  if(z<-6.06)return x<13.65?'red':'ochre';
+  return x>=13.55?'blue':'white';
+}
+// The rooms by name, and how richly each was done: the room behind the anteroom of C
+// and the back room of D had couches.
+function roomOf(name,x,z){
+  const colour=roomWash(name,x,z);if(floorLevel(name,x,z)===null)return null;
+  if(name==='C'){
+    if(x>west&&x<east&&z>front&&z<back)return {id:'court',rank:1,colour:'yard'};
+    const id=x<west?(x<3.28&&z<5.38?'w1':z>12.28?'w3':'w2'):z<front?(colour==='red'?'f1':'f2'):z>back?(x<10.68?'b1':'b2'):'e';
+    return {id,rank:{f1:3,w1:2,f2:2,b1:2}[id]??1,colour};
+  }
+  const id=z<-6.06?(x<13.65?'d1':'d2'):x>=13.55?'d3':x<8.8?'d4':'d5';
+  return {id,rank:{d1:3,d2:2,d3:2}[id]??1,colour};
 }
 let datums;
 // The same floor in the world, for the walker's feet. Null outside C and D.
@@ -382,10 +410,11 @@ function conduit(m,x0,x1,z,y,support=null){
 }
 
 function floors(parts,plan){
-  const dirt=parts['beaten-earth'];
-  const fill=(l,r,z,u,h,shade=1)=>{
+  // Clay rubbed smooth under a roof, trodden earth in courts and passages.
+  const dirt=parts['beaten-earth'],smooth=parts['clay-floor'];
+  const fill=(l,r,z,u,h,shade=1,to=smooth)=>{
     const p=(x,z)=>[x,h,typeof z==='function'?z(x):z];
-    slab(dirt,p(l,z),p(r,z),p(r,u),p(l,u),.23,shade);
+    slab(to,p(l,z),p(r,z),p(r,u),p(l,u),.23,shade);
   };
   if(plan.name==='C'){
     fill(0,3.28,north,5.38,.68,.85);
@@ -408,7 +437,7 @@ function floors(parts,plan){
     court(from,east,northLip,southLip,.10);
     court(from,east,southLip,back,.27);
     const room=(n,s,h=0,depth=.16)=>{
-      slab(dirt,[east,h,n],[eastAt(n),h,n],[eastAt(s),h,s],[east,h,s],depth,.93);
+      slab(smooth,[east,h,n],[eastAt(n),h,n],[eastAt(s),h,s],[east,h,s],depth,.93);
     };
     const recess=panLimits(upper).bottom;
     room(front,upper.z-panHalf);
@@ -417,7 +446,7 @@ function floors(parts,plan){
     room(northLip,southLip,0,.12);
     room(southLip,back);
     fill(west,10.68,back,south,.24);
-    slab(dirt,[10.68,.24,back],[eastAt(back),.24,back],[se[0],.24,se[1]],
+    slab(smooth,[10.68,.24,back],[eastAt(back),.24,back],[se[0],.24,se[1]],
       [10.68,.24,south(10.68)],.29,.95);
     for(const pan of c6Pans)conduit(parts.pottery,pan.start,pan.end,pan.z,pan.y,
       {body:parts['pottery-body'],earth:dirt,bottom:panLimits(pan).bottom});
@@ -426,9 +455,9 @@ function floors(parts,plan){
     fill(west,8.8,-4.41,north,.03,.97);
     fill(8,13.65,-11.11,-6.06,-.22,.91);
     fill(13.65,18.23,-11.11,-6.06,.004);
-    fill(8.8,13.55,-6.06,north,0);
+    fill(8.8,13.55,-6.06,north,0,1,dirt);
     fill(13.55,19.23,-6.06,-2.56,.04);
-    fill(13.55,17.05,-2.56,north,-.03,.93);
+    fill(13.55,17.05,-2.56,north,-.03,.93,dirt);
     conduit(parts.pottery,13.26,17.14,-1.82,.024);
   }
 }
@@ -470,6 +499,12 @@ export function buildIndustrial(ground){
     finish(group,parts);
     const home=industrialGoods[plan.name];
     group.add(furnish('house-'+plan.name,home.items,(x,z)=>floorLevel(plan.name,x,z)??0,7301+i,home.pots));
+    const middle=plan.outline.reduce(([x,z],[u,v],_,o)=>[x+u/o.length,z+v/o.length],[0,0]);
+    const paintable=[...plan.outer.map(w=>[w,true]),...plan.inner.map(w=>[w,false])].map(([[a,b,openings=[]],outside])=>({a,b,half:.2185,top:3.27,openings:openings.map(([u,w,,level=0])=>[u,w,level+2.20]),
+      sides:outside?[indoors(plan,[a,b])]:[1,-1]}));
+    // The outer walls of the two houses are seen from the street on one side only.
+    const painted=paintHouse('house-'+plan.name,paintable,(x,z)=>floorLevel(plan.name,x,z)??NaN,(x,z)=>roomOf(plan.name,x,z));
+    if(painted)group.add(painted);
     root.add(group);
   }
   return root;
@@ -510,7 +545,7 @@ export function industrialBases(ground){
   for(const edge of [...c0.outer,...c0.inner])walls(houseC,c0,edge,0);
   for(const edge of d0.inner)walls(houseD,d0,edge,1);
   for(const edge of d0.outer)walls(entryD,d0,edge,1);
-  for(const [name,home] of Object.entries(industrialGoods))for(const [kind,x,z,turn=0] of home.items){
+  for(const [name,home] of Object.entries(industrialGoods))for(const [kind,x,z,turn=0] of [...home.items,...pictureGoods('house-'+name)]){
     const size=fittingSize[kind];
     if(!size)continue;
     const [cx,cz]=industrialPoint(x,z),i=name==='C'?0:1;

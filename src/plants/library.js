@@ -13,18 +13,39 @@ import {scans} from './scans.js';
 
 const cutout={alphaTest:.35},leafy=async()=>({...cutout,map:(await import('../city/vineyard.js')).grapeLeafMap(),color:middle(species.vine.leaf)});
 const scan=key=>({form:key,file:'plants/scans.js',scan:scans[key].url});
+// Wood and sprays of trees.js, near or as the distant tier draws them.
+const grown=(kind,form=kind)=>[false,true].map(far=>({form:form+(far?', distant':''),file:'plants/trees.js',make:async()=>{
+  const {growTree}=await import('./trees.js');
+  return Promise.all(growTree(kind).map(async(m,i)=>[await aboveGrade(far?m.far:m.geometry),i?{color:0x7d6a52}:{map:m.material.map,alphaTest:.36}]));
+}}));
 const civic=(form,name=form)=>({form,file:'world/civic-plants.js',make:async()=>(await import('../world/civic-plants.js'))[name]()});
+const waste=form=>({form,file:'plants/waste-ground.js',make:async()=>(await import('./waste-ground.js'))[form]()});
 const crop=name=>({form:name,file:'world/civic-plants.js',make:async()=>{
   const {builder,crops}=await import('../world/civic-plants.js'),{RNG}=await import('../core/rng.js'),m=builder();
   crops[name](m,new RNG('study/'+name),0,0);return m.finish(name)}});
+const sheet=async()=>{const m=(await import('./leaf-blades.js')).bladeMaterial();return {map:m.map,alphaTest:m.alphaTest}};
+const bed=kind=>({form:kind+' in a bed',file:'plants/garden-crops.js',make:async()=>{const m=await import('./garden-crops.js');return m.leafyCrops.has(kind)?[m.gardenCrop(kind),await sheet()]:m.gardenCrop(kind)}});
 const blossom=(form,kind=form,seed=2,far=false)=>({form,file:'world/blossom.js',make:async()=>(await import('../world/blossom.js')).blossomModel(kind,seed,far)});
 const jarStudy=(form,seed,index,far=false)=>({form,file:'world/blossom.js',
   make:async()=>(await import('../world/blossom.js')).doorPlant(seed,index,far)});
 const yard=kind=>({form:'yard '+kind,file:'city/yard-herbs.js',make:async()=>(await import('../city/yard-herbs.js')).yardHerb(kind)});
+// What houses keep and bind, from table-fruit.js and garlands.js. Pieces of
+// sculpt/household.js carry the square root of their colour.
+const larder=(form,fn,...args)=>({form,file:'plants/table-fruit.js',make:async()=>{
+  const {BufferAttribute}=await import('three'),g=(await import('./table-fruit.js'))[fn](...args).geometry(),t=g.attributes.tint;
+  g.setAttribute('color',new BufferAttribute(Float32Array.from({length:t.count*3},(_,i)=>(t.array[(i/3|0)*4+i%3]/255)**2),3));return g;
+}});
+const painted=(form,file,draw)=>({form,file:`plants/${file}.js`,make:async()=>{
+  const {MeshBuilder}=await import('../arch/geom.js'),{paintedGeometry}=await import('../city/household-objects.js'),m=new MeshBuilder();
+  draw(await import(`./${file}.js`),m);return paintedGeometry(m);
+}});
 const basket=kind=>({form:'basket of '+kind,file:'city/market-wares.js',make:async()=>{const m=await import('../city/market-wares.js');return [m.basketFill(kind),{color:m.harvest[kind]}]}});
 
 // Keep these references out of the plant file allowlist. See PLANTS-EMBEDDED.md.
 // The study reuses public builders wherever they can be run without a whole scene.
+const climb=(kind,shape,far=false)=>({form:shape+(far?', distant':''),file:'plants/climbers.js',make:async()=>{
+  const m=await import('./climbers.js');return [m.climberShape(kind,shape)[far?'far':'near'],{map:m.climberMaterial(kind).map,alphaTest:.36}];
+}});
 const embedded=(form,file,fn,make)=>({form,file,embedded:fn,...(make?{make}:{})});
 // The terrain owner draws different sets at the horizon and at the foot of
 // walls. One code path per set, with a distinct texture for each kind.
@@ -159,12 +180,13 @@ async function onionStudy(){
 
 export const library={
   olive:[
+    {form:'orchard tree, old and young',file:'plants/old-olives.js',make:async()=>{const {orchardOlive,oliveLooks}=await import('../plants/old-olives.js'),s=orchardOlive('hollow'),l=oliveLooks();return [[s.wood,{color:species.olive.bark}],[s.leaves,l.leaf]]}},
     {form:'grove tree',file:'world/olive-stand.js'},{form:'grove wood',file:'world/grove-olive.js'},{form:'grove spray atlas',file:'world/olive-stand-pixels.js'},
     {form:'potted tree and cut sprigs',file:'streaming/court-olive.js',make:async()=>{const {branches,foliage,earth}=(await import('../streaming/court-olive.js')).courtOlive(0,0,7);return [[branches,{color:species.olive.bark}],[foliage,{color:species.olive.leaf[4]}],[earth,{color:0x4a3a28}]]}},
     {form:'shoot shared by the potted trees',file:'flora/olive.js'},
     {form:'door sprigs, garlands and wreath',file:'streaming/doorway-garlands.js'},
     {form:'herm garland',file:'arch/stone-herm.js',make:async()=>{const m=await import('../arch/stone-herm.js');return m.hermGarland(m.stoneHerms.court)}},
-    basket('olive'),grove('grove-olive-drooping','searsia'),grove('grove-olive-spreading','island'),
+    basket('olive'),larder('dish','olives'),painted('laid on a table','table-fruit',(f,m)=>f.dishOf(m,'olive',0,0,0,19,{R:.074,rise:0})),grove('grove-olive-drooping','searsia'),grove('grove-olive-spreading','island'),
     {form:'Tripods street tree',file:'world/sacred_olive.js',make:tripodsOlive},
     spill('olive'),
     embedded('processional cut shoots','city/procession-dressing.js','festoonBatches'),
@@ -174,14 +196,20 @@ export const library={
     const {sacredOlive}=await import('../world/sacred_olive.js');
     return aboveGrade(sacredOlive(0,0,()=>.4825).geometry.translate(0,-.4825,0));
   }},{form:'leaves and fruit',file:'world/olive-sprays.js'},{form:'limbs',file:'world/olive-form.js'},{form:'bark',file:'world/olive-bark.js'}],
-  plane:[scan('plane-a'),scan('plane-b')],
-  pine:[scan('stone-pine'),{form:'distant crown',file:'world/pine-canopy.js'}],
+  plane:[...grown('plane-a','broad crown'),...grown('plane-b','spreading crown'),waste('planeLitter')],
+  pine:[...grown('stone-pine','umbrella crown'),{form:'distant crown',file:'world/pine-canopy.js'}],
   cypress:[scan('cypress'),{form:'sprays',file:'world/cypress-sprays.js'}],
-  fig:[basket('fig'),...[false,true].map(far=>({
+  poplar:grown('poplar','white poplar'),elm:grown('elm'),willow:grown('willow'),laurel:grown('laurel','many-stemmed bay'),
+  almond:grown('almond'),pear:grown('pear','garden pear'),quince:[...grown('quince'),larder('bowl, with pomegranates','fruitBowl')],lentisk:grown('lentisk'),'kermes-oak':[...grown('kermes-oak'),climb('myrtle','cushion')],
+  fig:[...grown('fig','many-stemmed tree'),basket('fig'),larder('dish','figs'),painted('laid on a table','table-fruit',(f,m)=>f.dishOf(m,'fig',0,0,0,7,{R:.060,rise:0})),...[false,true].map(far=>({
     form:far?'courtyard study, distant':'courtyard study',file:'world/civic-plants.js',
     make:async()=>(await import('../world/civic-plants.js')).figTree('court fig',far),
   })),spill('fig')],
   vine:[
+    {form:'close, leaf by leaf',file:'plants/climbers.js',make:async()=>[(await import('./climbers.js')).closeVine('gobelet'),await sheet()]},
+    climb('vine','gobelet'),climb('vine','staked'),climb('vine','cutting'),climb('vine','gobelet',true),climb('vine','wall'),climb('vine','swag'),climb('vine','wall',true),
+    {form:'true bunch',file:'plants/grape-bunch.js',make:async()=>{const T=await import('three'),{RNG}=await import('../core/rng.js');return [[(await import('./grape-bunch.js')).grapeBunch(new RNG('library')),{color:0xffffff}]]}},
+    {form:'heap and fruit of a bush',file:'plants/grape-bunch.js',make:async()=>[[(await import('./grape-bunch.js')).vineFruit('library'),{color:0xffffff}]]},
     {form:'leaf mask and vineyard stock',file:'city/vineyard.js',make:async()=>{const T=await import('three');return [new T.PlaneGeometry(1,1).translate(0,.5,0),await leafy()]}},
     {form:'trellis',file:'arch/grape-trellis.js',make:async()=>{const {frame,foliage}=(await import('../arch/grape-trellis.js')).grapeTrellis();return [[frame,{color:0x7a5a3a,plain:true}],[foliage,await leafy()]]}},
     embedded('festival arbour with fruit','arch/dionysos-court.js','arborFruit',async()=>{
@@ -199,13 +227,15 @@ export const library={
     {form:'painted curtain',file:'plants/curtains.js',make:async()=>{const m=await import('./curtains.js');return [m.buildVineCurtainGeo(),{map:m.vineCurtainAtlas(),alphaTest:.4,plain:true}]}},
   ],
   ivy:[
+    climb('ivy','wall'),climb('ivy','slim'),
     {form:'house wall',file:'city/house-ivy.js',make:async()=>(await import('../city/house-ivy.js')).wallIvy(481)},blossom('yard wall','ivy'),blossom('door wall','ivy',1),blossom('distant wall','ivy',2,true),
     {form:'prize crown',file:'living/prize-ivy.js',make:async()=>(await import('../living/prize-ivy.js')).prizeIvy({x:0,y:0,z:0,yaw:0})},
     {form:'painted curtain',file:'plants/curtains.js',make:async()=>{const m=await import('./curtains.js');return [m.buildIvyCurtainGeometry(),{map:m.ivyCurtainAtlas(),alphaTest:.42,plain:true}]}},
   ],
-  pomegranate:[blossom('shrub','pomegranate'),blossom('distant study','pomegranate',2,true),basket('pomegranate'),{form:'fruit pile and stall flowers',file:'living/market-garden.js'}],
-  oleander:[blossom('pink','oleander',2),blossom('white','oleander',3),blossom('distant study','oleander',2,true)],
+  pomegranate:[climb('pomegranate','lean'),...grown('pomegranate','small tree'),blossom('shrub','pomegranate'),blossom('distant study','pomegranate',2,true),basket('pomegranate'),larder('kitchen basket, with quinces','produce'),{form:'fruit pile and stall flowers',file:'living/market-garden.js'}],
+  oleander:[climb('oleander','lean'),blossom('pink','oleander',2),blossom('white','oleander',3),blossom('distant study','oleander',2,true)],
   rose:[
+    climb('rose','wall'),climb('rose','spill'),climb('rose','swag'),
     blossom('climber','rose'),blossom('door wall','rose',1),blossom('distant wall','rose',2,true),
     blossom('lane roof, 3.6 m','arbour-rose',3.6),blossom('distant roof, 3.6 m','arbour-rose',3.6,true),jarStudy('single, five petals',0,0),
     jarStudy('twelve petals',1,1),jarStudy('many petals',3,0),
@@ -216,9 +246,13 @@ export const library={
     blossom('climber','pea'),blossom('door wall','pea',1),blossom('distant wall','pea',2,true),
     blossom('lane roof, 3.6 m','arbour-pea',3.6),blossom('distant roof, 3.6 m','arbour-pea',3.6,true),
   ],
+  honeysuckle:[climb('honeysuckle','wall'),climb('honeysuckle','spill'),climb('honeysuckle','spill',true)],
   bindweed:[blossom('climber','bindweed'),blossom('door wall','bindweed',1),blossom('distant wall','bindweed',2,true)],
   'door-pots':[blossom('jars','pots'),blossom('rose and basil','pots',1)],
+  reed:[{form:'stand of canes',file:'plants/reed.js',make:async()=>(await import('./reed.js')).reedStand(1)}],
   myrtle:[
+    climb('myrtle','lean'),
+    ...grown('myrtle','rooted shrub'),
     {form:'garlands and cut flowers',file:'living/garland-stall.js',make:async()=>(await import('../living/garland-stall.js')).flowerDisplay(0)},
     embedded('market festoon with mixed fruit','living/market.js','festoon'),
   ],
@@ -232,7 +266,7 @@ export const library={
     const {vitex,vitexSurface}=await import('../world/vitex.js');
     return [vitex('study'),vitexSurface()];
   }}],
-  caper:[{form:'bush',file:'world/field-flowers.js',make:async()=>(await import('../world/field-flowers.js')).caperBush()}],
+  caper:[climb('caper','spill'),{form:'bush',file:'world/field-flowers.js',make:async()=>(await import('../world/field-flowers.js')).caperBush()}],
   wildflowers:[
     {form:'stems',file:'world/field-flowers.js',make:async()=>{
       const {stems,petals}=(await import('../world/field-flowers.js')).fieldFlowers();
@@ -257,10 +291,12 @@ export const library={
   smilo:[civic('clump','strawClump'),civic('far clump','strawFar'),civic('sward')],
   barley:[civic('wall barley','barley'),{form:'field ears and stubble strips',file:'world/basin-fields.js'},{form:'cut stubble',file:'world/field-stubble.js'}],
   oats:[{form:'dry',file:'world/street-flora.js',make:async()=>(await import('../world/street-flora.js')).oatTussock(true)},{form:'green',file:'world/street-flora.js',make:async()=>(await import('../world/street-flora.js')).oatTussock(false)},
-    yard('grass'),{form:'tufts round the walker',file:'world/athens_micro_scatter.js'}],
+    yard('grass'),{form:'dry sward round the walker',file:'plants/grass-field.js'},{form:'tufts round the walker',file:'world/athens_micro_scatter.js'}],
+  clover:[{form:'mats in damp low turf',file:'plants/grass-field.js'}],
+  daisy:[{form:'heads in damp low turf',file:'plants/grass-field.js'}],
   mat:[civic('trampled','trampledMat')],
-  mallow:[civic('clump','mallow'),yard('mallow')],pellitory:[civic('pellitory')],thistle:[civic('thistle')],mullein:[civic('mullein')],
-  'wild-cucumber':[civic('cucumber')],thyme:[civic('cushion')],sage:[yard('sage')],asphodel:[civic('asphodel')],
+  mallow:[climb('mallow','spire'),civic('clump','mallow'),yard('mallow')],pellitory:[civic('pellitory')],thistle:[civic('thistle')],mullein:[civic('mullein')],
+  'wild-cucumber':[civic('cucumber')],thyme:[civic('cushion')],sage:[yard('sage')],asphodel:[civic('asphodel')],squill:[waste('seaSquill')],cyclamen:[waste('cyclamen')],chicory:[waste('chicory')],fennel:[waste('dryFennel')],
   verge:[
     {form:'rosettes and tufts',file:'world/street-herbs.js',make:vergeStudy},
     {form:'fallen leaves and grass at the street olive',file:'world/sacred_olive.js',make:oliveFloor},
@@ -278,6 +314,8 @@ export const library={
   'cut-wreath':[embedded('South Stoa dining and portico wreaths','arch/south-stoa-supper.js','wreath')],
   'offering-sprig':[embedded('wayside sprig','city/itonian-offering.js','sprig')],
   'flower-swags':[
+    painted('dining-room festoon of bay','garlands',(f,m)=>{m.translate(0,.34,0);f.festoon(m,1.5,.17,.26)}),
+    painted('altar garland of bay','garlands',(f,m)=>f.garland(m,[-.31,.24,0],[.31,.24,0],{sag:.17,leaves:52,seed:4})),
     embedded('festival garland sprays','living/festival.js','spray'),
     embedded('Dipylon painted leaf swags','city/athens_living_props.js','buildIconicCivicAndSacredLandmarks'),
     embedded('Pandroseion sprays, pots and garlands','living/festival.js','sanctuaryGarden'),
@@ -297,9 +335,12 @@ export const library={
     return [brokenReeds(0,0,()=>0,.8,.7,.15),{color:species.packing.straw,roughness:.96}];
   })],
   cabbage:[crop('cabbage')],leek:[crop('leek')],salad:[crop('salad')],climber:[crop('climber')],gourd:[crop('gourd')],
-  'bottle-gourd':[{...crop('gourd'),form:'young fruit on a trailing plant'}],
-  onion:[{form:'hanging braid',file:'streaming/rafter-stock.js',make:onionStudy}],
-  'drying-herbs':[{form:'hanging bundle',file:'streaming/wall-rack.js',make:async()=>{const {stems,leaves,binds}=(await import('../streaming/wall-rack.js')).herbBundle();return [...stems,...leaves,...binds].map(g=>[g,{color:0x7d8a55}])}}],
+  'bottle-gourd':[{form:'over a frame',file:'plants/garden-crops.js',make:async()=>(await import('./garden-crops.js')).gourdRoof(1)},{...crop('gourd'),form:'young fruit on a trailing plant'}],
+  onion:[{form:'hanging braid',file:'streaming/rafter-stock.js',make:onionStudy},larder('kitchen basket','onions'),larder('kitchen plait','garlicBraid',{kind:'onion',l:.46}),
+    painted('laid on a table','table-fruit',(f,m)=>f.paintFruit(m,'onion',0,.026,0)),bed('onion')],
+  garlic:[larder('plait','garlicBraid')],
+  lettuce:[bed('lettuce')],beet:[bed('beet')],phaselos:[bed('bean')],pulses:[bed('chickpea')],'pot-herbs':[bed('dill')],mints:[bed('mint'),waste('waterMint')],cucumber:[bed('melon')],
+  'drying-herbs':[{form:'hanging bundle',file:'streaming/wall-rack.js',make:async()=>{const {stems,leaves,binds}=(await import('../streaming/wall-rack.js')).herbBundle();return [...stems,...leaves,...binds].map(g=>[g,{color:0x7d8a55}])}},larder('kitchen bunch','herbs'),painted('bunches under the beams','table-fruit',(f,m)=>f.paintHerbs(m,0,0,0,{l:.27,pick:0,seed:67}))],
 };
 
 // Files that place, batch or shade library plants, or whose names only sound
@@ -307,9 +348,9 @@ export const library={
 // file that is on neither list fails test/plant-models.test.mjs.
 export const placement=[
   'world/athens_flora.js','world/athens_neighborhoods.js','world/riparian-growth.js','world/civic-growth.js','world/city-gardens.js','world/summer-meadow.js','world/grove-understory.js',
-  'world/gymnasium-groves.js','world/olive-stand-access.js','world/olive-stand-worker.js','world/retained-ivy.js','world/tree-roots.js','world/tree-batches.js','world/field-cover.js',
+  'world/gymnasium-groves.js','world/great-grove.js','world/great-grove-plan.js','world/vintage.js','world/vintage-plan.js','world/tilled-land.js','world/kitchen-gardens.js','world/garden-plan.js','world/pasture-land.js','world/pasture-plan.js','world/farm-kit.js','world/basin-groves.js','world/shade-planting.js','world/hill-herbs.js','city/lush-streets.js','world/kerameikos-kit.js','world/olive-stand-access.js','world/olive-stand-worker.js','world/retained-ivy.js','world/tree-roots.js','world/tree-batches.js','world/field-cover.js',
   'world/house-clearance.js','world/ground-dressing-plan.js','city/wall-margin.js','city/choregic-sprays.js','city/flower-dressing.js','city/public-places.js','city/athens_neighborhoods.js',
   'city/athens_living_props.js','streaming/interior_streamer.js','world/athens_sculptures.js','city/procession-dressing.js','city/peripatos-north.js',
   'living/market.js','living/olive-gravel.js','living/passing.js','materials/gl-finish-shader.js','props/owl.js','streaming/workshop-craft.js',
 ];
-export const plantFiles=[...new Set(['plants/species.js','plants/library.js',...Object.values(library).flat().filter(f=>!f.embedded).map(f=>f.file)])].sort();
+export const plantFiles=[...new Set(['plants/species.js','plants/tree-forms.js','plants/leaf-atlas.js','plants/leaf-blades.js','plants/grass-field.js','plants/scans.js','plants/library.js',...Object.values(library).flat().filter(f=>!f.embedded).map(f=>f.file)])].sort();

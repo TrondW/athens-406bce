@@ -18,8 +18,8 @@ import {terraceMargins} from '../src/city/house-margins.js';
 
 // The worker multiplies the linear garden pigment by a per-shoot gain.
 function matchesGarden(r,g,b,shade){
-  for(const draw of [.125,.375,.625,.875]){
-    const c=new Color(gardenTone(shade,draw,0).tint);
+  for(const draw of [.125,.375,.5625,.6875,.8125,.9375,.625,.875]){
+    const c=new Color(!shade&&draw>=.5?gardenTone(false,draw-.5,.5).tint:gardenTone(shade,draw,0).tint);
     const gain=g/c.g;
     if(gain>.709&&gain<1.251&&Math.abs(r-c.r*gain)<1e-5&&Math.abs(b-c.b*gain)<1e-5)return true;
   }
@@ -97,7 +97,7 @@ test('the north side of a wall shelters more grass, including on rotated houses'
 });
 
 test('opposite walls reserve a continuous walked strip for both grass layers',()=>{
-  const options=tile(-8,27),{x,z}=options;
+  const options=tile(-9,20),{x,z}=options;
   const angle=.37,c=Math.cos(angle),s=Math.sin(angle);
   const wall=u=>({cx:x+c*u,cz:z-s*u,rotY:angle,halfW:4,halfD:6});
   const footings=[wall(-5.2),wall(5.2)];

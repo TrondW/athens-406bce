@@ -12,7 +12,8 @@ import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {treadDepth,stairSurface} from '../src/world/gateway.js';
-import {gatewayPlan,gatewayCrosswall,gatewayCeiling,gatewayWings,nikeRail} from '../src/arch/propylaea.js';
+import {gatewayPlan,gatewayCrosswall,gatewayCeiling,gatewayOrder,gatewayWings,nikeRail} from '../src/arch/propylaea.js';
+import {gatewayCoffers} from '../src/arch/monument-bands.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
@@ -64,25 +65,28 @@ test('the Nike parapet rail seats on three slab runs and leaves the stair side o
   assert.equal(down(0,6.5).intersectObject(rail).length,0);
 });
 
-test('recessed star lids are seen from below between 21 west and 10 east marble beams',()=>{
-  const {m,beams,panels}=gatewayCeiling(p);
+test('star lids lie deep in their coffers between 21 west and 10 east marble beams',()=>{
+  const ceiling=gatewayCeiling(p),{m,beams,panels}=ceiling;
   assert.deepEqual([0,1,2,3].map(i=>beams.filter(b=>b.aisle===i).length),[7,7,7,10]);
   for(const b of beams)assert.ok(Math.abs(b.length-[6.45,5.47,6.45,7.80][b.aisle])<1e-6);
-  const ceiling=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,new Mesh(v.geometry())]));
-  for(const east of [true,false]){
-    const panel=panels.find(t=>(t.z<p.z)===east&&Math.abs(t.x)<1);
-    const up=new Raycaster(new Vector3(panel.x+.009,2,panel.z+.002),new Vector3(0,1,0));
-    const [star,field]=up.intersectObjects(Object.values(ceiling));
-    assert.equal(star.object,ceiling.stars);
-    assert.equal(field.object,ceiling.blue);
-    assert.ok(star.point.y>panel.y+.1&&field.point.y>star.point.y);
+  // The slabs that close the attic lie above them.
+  const stone=Object.values({...m,...gatewayOrder(p).m}).map(v=>new Mesh(v.geometry()));
+  for(const view of ['near','far']){
+    const carved=gatewayCoffers(ceiling,view);
+    // Every aisle and both ends of the gate, without walking through all of them.
+    for(const panel of panels.filter((_,i)=>i%29===0)){
+      const up=new Raycaster(new Vector3(panel.x+.009,8.2,panel.z+.002),new Vector3(0,1,0));
+      const [lid]=up.intersectObjects([carved,...stone]);
+      assert.ok(lid?.object===carved,'lid at '+[panel.x,panel.z]);
+      assert.ok(lid.point.y>panel.y+(view==='far'?-1e-6:.1)&&lid.point.y<panel.y+.2);
+    }
   }
 });
 
 test('a full chamber, two real windows and an off-axis door belong to the north porch alone',()=>{
   const w=p.wing,{m,roofPlans}=gatewayWings(p);
-  const wall=new Mesh(m.stone.geometry());
-  const blocked=(z,y)=>new Raycaster(new Vector3(-11,y,z),new Vector3(-1,0,0),0,8).intersectObject(wall).length>0;
+  const wall=[m.wall,m.stone].map(k=>new Mesh(k.geometry()));
+  const blocked=(z,y)=>new Raycaster(new Vector3(-11,y,z),new Vector3(-1,0,0),0,8).intersectObjects(wall).length>0;
   assert.ok(Math.abs(w.end-w.start-2*w.t-10.73)<1e-6);
   assert.ok(Math.abs(w.far-w.partition-1.5*w.t-9.4)<1e-6);
   assert.ok(roofPlans[0].width>2*roofPlans[1].width);
@@ -94,7 +98,7 @@ test('a full chamber, two real windows and an off-axis door belong to the north 
     for(const side of [-1,1])assert.equal(blocked(a.z+side*(a.w/2+.1),2),true);
   }
   const route=new Raycaster(new Vector3(12,1.6,w.mid),new Vector3(0,0,1));
-  assert.equal(route.intersectObject(wall).length,0);
+  assert.equal(route.intersectObjects(wall).length,0);
 });
 
 test('live column seats, ascent to all five doors and approaches to both wings have continuous walking surfaces',async()=>{

@@ -8,13 +8,14 @@ import {residentialReserves} from '../city/residential-reserves.js';
 import {phaleronApproach} from '../city/phaleron-approach.js';
 // Root positions feed both the visible tree and the contact/collision
 // maps. Resolve overlaps once, before any of the model loads complete.
-import {prepareNeighborhoodPlan} from '../city/athens_neighborhoods.js';
+import {solvedLayout} from '../city/athens_neighborhoods.js';
 import {ANCIENT_ROADS,DIPYLON,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,
   queryNearestRoad,isCivicOrWaterExcluded,roadTrace,roadWidthAt} from '../city/athens_master_plan.js';
 import {promenadeReserves} from '../city/road-sections.js';
 import {gateCarts} from '../city/barrow.js';
 import {gateYard} from '../city/gate-shelter.js';
 import {placeFloors} from '../city/public-places.js';
+import {cityPlan} from '../city/city-plan.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {campFootprints} from '../city/long-wall-camp.js';
@@ -22,6 +23,8 @@ import {curtainBases} from '../city/wall-margin.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
 import {overlapsStoa} from './stoa-clearance.js';
 import {heightAt,slopeAt} from './athens_heightfield.js';
+import {reservedBy} from '../data/reserved-ground.js';
+import {indoors} from '../city/roofed-rooms.js';
 
 const streetStalls=new Set(['panathenaic_way','street_of_marble_workers','street_of_tripods','peripatos']);
 const cell=x=>Math.floor(x/16);
@@ -120,6 +123,8 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
   for(const b of basementSpots)add(b.x,b.z,Math.cos(b.rotY),Math.sin(b.rotY),b.scaleX*.518,b.scaleZ*.518);
   for(const plots of [siteBases,hillsideBases,yardBases,curtainBases()])for(const p of plots)
     add(p.cx,p.cz,Math.cos(p.rotY),Math.sin(p.rotY),p.halfW,p.halfD);
+  // No tree roots inside a small sanctuary, apart from those planted there.
+  for(const p of cityPlan().sites)if(!p.trees)add(p.x,p.z,Math.cos(p.yaw),Math.sin(p.yaw),p.w+.4,p.d+1.2);
   for(const p of placeFloors())add(p.x,p.z,Math.cos(p.yaw),Math.sin(p.yaw),p.w,p.d,undefined,true);
   // Leave one pace of clear space beyond each projecting staircase.
   for(const p of stairBases){
@@ -166,12 +171,15 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
       }
     }
   }
-  return (x,z,r,tree)=>{
+  // Low turf may grow on the verges kept free of trunks beside the procession.
+  const verges=new Set(promenadeReserves);
+  return (x,z,r,tree,turf)=>{
     if(!fantasy&&reservesZ(x,z,0,r,r))return false;
+    if(reservedBy(x,z,'wild',.5*r)||indoors(x,z))return false;
     const plots=cells.get(key(cell(x),cell(z)));
     if(!plots)return true;
     for(const p of plots){
-      if(tree&&(p.road?.shade||p.floor))continue;
+      if(tree&&(p.road?.shade||p.floor)||turf&&verges.has(p.road))continue;
       const dx=x-p.cx,dz=z-p.cz;
       if(Math.abs(dx*p.c-dz*p.s)>=p.w+r)continue;
       const d=p.road?roadWidthAt(p.road,x,z)*.5:p.d;
@@ -185,7 +193,7 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
 // the index only for the lifetime of that plan.
 const openGround=new WeakMap();
 export function plantingClearance(){
-  const layout=prepareNeighborhoodPlan();
+  const layout=solvedLayout();
   if(!openGround.has(layout))openGround.set(layout,vacantGround(layout));
   return openGround.get(layout);
 }

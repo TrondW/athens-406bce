@@ -6,7 +6,7 @@ Run `npm run athens -- status` for live assignments and `npm run athens -- board
 
 For agents outside this checkout, `python3 tools/athens-handoff.py` builds a dated reading copy in `out/coordination/Athens-Agent-Handoff.zip`. Refresh after changes. A failed check leaves the previous copy intact. Use `python3 tools/athens-handoff.py --review` to share the failures separately in `Athens-Review.zip`. Keep assignments and verdicts in the original checkout.
 
-Explore a reconstruction of Athens on foot, from the Street of the Tripods to the Agora and the Acropolis. The city uses Three.js r185 with WebGL 2 by default. [Lighting and rendering](docs/REALISM.md) covers the offline C++ bake, walking camera and optional WebGPU output.
+Explore a reconstruction of Athens on foot and on horseback, from the harbours at Piraeus to the Agora, the Acropolis and the fields outside the walls. The city uses Three.js r185 with WebGL 2 by default. [Lighting and rendering](docs/REALISM.md) covers the offline C++ bake, walking camera and optional WebGPU output.
 
 [Reconstruction atlas](docs/Reconstruction.html) · [Archaeological inventory and work queue](docs/RECONSTRUCTION.md) · [Street evidence](docs/ROAD_EVIDENCE.md) · [Domestic construction](docs/DOMESTIC_MATERIALS.md) · [Summer vegetation](docs/URBAN_FLORA.md)
 
@@ -18,9 +18,31 @@ Explore a reconstruction of Athens on foot, from the Street of the Tripods to th
 
 The 360° study opens offline in a browser. Drag to turn, scroll or pinch to zoom and use 1–3 to move between the nave, pedestal and north aisle. The panoramas are Blender renders of the temple viewed from standing height.
 
+## Play
+
+Open the city as described below and choose from the title page.
+
+- **Story: The Meal Tub.** Lykos, a freed slave, comes home from the sea battle at Arginousai with four things that belonged to men who drowned. Five acts and an ending lead from Zea to the trial of the generals on the Pnyx. Lykos and his story are invented. The Journal separates what the sources say from what is made up.
+- **Free roam.** Walk or ride anywhere, starting at the Dipylon Gate. Read a label where one is offered.
+- **Guided walks** and **Photo** need no story.
+
+| Action | Keyboard | Action | Keyboard |
+| --- | --- | --- | --- |
+| Walk, look | WASD, mouse | Map | N |
+| Run, sprint | Shift, twice | Journal | J |
+| Stroll | Alt | Read a label | L |
+| Jump, climb | Space | Look closely, sit down | X |
+| Crouch | C | In the story: ask the way | Z |
+| Talk, open, mount | E | Take a photograph | K |
+| See Lykos, or through his eyes | V | Guided walks | O |
+
+On horseback Shift goes faster, Alt slower and Space gets down. Korax waits outside the Dipylon Gate. The Settings page can change every key; a gamepad and touch work too, but neither has been tried on a real device yet.
+
 ## Run locally
 
 Use a recent Node.js release and a WebGL 2 desktop browser. The full scene uses the separate `external_assets/` dataset, including the terrain and citizen models. This workspace already has it. A fresh Git checkout needs those files separately. See [asset sources and licensing](ATTRIBUTIONS.md).
+
+The project is MIT licensed, except three sets of relief files in `assets/reliefs/`: they adapt scans of the Parthenon frieze and stand under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ```sh
 npm ci
@@ -31,13 +53,11 @@ Open [localhost:8080](http://localhost:8080/) in Chrome. Allow time for the firs
 
 ### Architecture and characters
 
-The architectural view opens [at the flower stall at 17:45](http://localhost:8080/?hour=17.75) with people and live animals disabled. [Earlier afternoon light](http://localhost:8080/?hour=15.25) reaches deeper into the street. The two walk cameras, historical stops, doors, market displays and sculpture remain available. Choose [animals only](http://localhost:8080/?animals=1) for wildlife and working animals, or [people only](http://localhost:8080/?people=1&animals=0) to visit the residents without animals. For the summit, start in the [western court](http://localhost:8080/?start=parthenon) or at the [east doorway](http://localhost:8080/?start=parthenon&door=east). The east entrance opens at 09:00 unless an hour is supplied.
-
-[Story mode](http://localhost:8080/?people=1) loads the residents, theatre audience, player avatar and animals. [Experimental pedestrian movement](http://localhost:8080/?people=1&gait=1) adds the separate character trial. Switching to the architectural view leaves the previous story save intact. See the [character study](docs/PEOPLE.md) and [city review plan](docs/CITY_PLAN.md).
+People and animals are there by default. For work on the buildings open [the city without them](http://localhost:8080/?people=0&animals=0). A picture link skips the title page: `?view=7&walk=0&hour=9`. See the [character study](docs/PEOPLE.md), the [city review plan](docs/CITY_PLAN.md) and the [audit of the model](docs/MODEL_AUDIT.md).
 
 ### A painted jar in the market
 
-Press **J** and choose **Visit the painted water jar**, or approach the flower stall on the Street of the Tripods, look down at the painted jar and press **E**. Switch between the model and the Met photograph. The journal describes the parts that have been reconstructed. The resting goat under the olive tree uses a mesh from Three D Scans.
+Approach the flower stall on the Street of the Tripods, look down at the painted jar and press **E**. Switch between the model and the Met photograph. The journal describes the parts that have been reconstructed. The resting goat under the olive tree uses a mesh from Three D Scans.
 
 To prepare these two optional objects on another machine, run `python3 pipeline/fetch_market.py`. It checks the source files against [the manifest](data/manifests/market.json) and runs Blender in the background. Set `BLENDER` to the Blender executable if needed. Tested with Blender 5.3. The city still runs without these two assets, with the jar visit omitted.
 
@@ -51,7 +71,7 @@ For an iterative review, run `node tools/round.mjs market opening hydria goat co
 
 ## A Song for Two
 
-Open [story mode](http://localhost:8080/?people=1), face **Damon** on the starting street and press **E**. A copyist needs to know who deserves credit for a song. Learn a call and an answer from two sisters and bring both to the Theatre of Dionysus. The dedication changes the performance, offerings and what people tell you afterwards. Progress is saved in this browser when local storage is available.
+An earlier, separate little quest. Open the menu, then the Journal, and choose it there. A copyist needs to know who deserves credit for a song. Learn a call and an answer from two sisters and bring both to the Theatre of Dionysus. The dedication changes the performance, offerings and what people tell you afterwards. Progress is saved in this browser when local storage is available.
 
 | Action | Controls |
 | --- | --- |

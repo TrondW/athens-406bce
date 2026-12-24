@@ -329,12 +329,14 @@ test('walking from the porch across the sill and court follows the levels both w
         group.rotation.set(0,0,0);
         group.updateMatrixWorld();
         return group.children.filter(m=>m.material===mats.marbleTrim||
-          m.material===mats.flagstone||m.userData?.roomFinish);
+          m.material===mats.flagstone||m.userData?.roomFinish||
+          m.name.startsWith(spec.id+':court:'));   // pebbles lie over the old floor (court-floors.js)
       });
       for(const [x,z] of [[0,spec.d*.21],[spec.w*.225,0],[0,0],[.28,-hd+1.9]]){
         const ray=new Raycaster(new Vector3(x,.22,z),new Vector3(0,-1,0));
         const [hit]=ray.intersectObjects(all);
-        close(target(x,z),hit.point.y);
+        // Laid stones stand 4 mm out of their mortar bed (floor-work.js), and feet go on the stones.
+        close(target(x,z),hit.point.y+(hit.object.name.endsWith(':mortar floors')?.004:0));
       }
     }
     // At walking speed the ground target changes by less than a

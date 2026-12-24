@@ -321,7 +321,7 @@ test('open gutters face up on both sides of the road and retain their own floor 
   const kerb=mesh('athens-stone-road-curbs').children[0];
   const {position,channel,uv}=kerb.geometry.attributes;
   const a=new T.Vector3(),b=a.clone(),c=a.clone();
-  let top=0,flipped=0,returns=0;
+  let top=0,flipped=0,where=[],returns=0;
   for(let i=0;i<position.count;i+=3){
     if(!channel.getX(i))continue;
     for(let j=1;j<3;j++)assert.equal(channel.getX(i+j),1);
@@ -330,11 +330,11 @@ test('open gutters face up on both sides of the road and retain their own floor 
     a.fromBufferAttribute(position,i);
     b.fromBufferAttribute(position,i+1).sub(a);
     c.fromBufferAttribute(position,i+2).sub(a);
-    if(b.cross(c).y<0)flipped++;
+    if(b.cross(c).y<0){flipped++;where.push(a.toArray().map(v=>v|0).join())}
     top++;
   }
   assert.ok(top>10000&&returns>7000);
-  assert.equal(flipped,0);
+  assert.equal(flipped,0,where.join(' '));
   const {convert}=createGLFinishes({textures:{stone:new T.Texture()}});
   const curb=convert(kerb.material,kerb),s={...ShaderLib.standard,uniforms:{}};
   curb.onBeforeCompile(s);

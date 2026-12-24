@@ -149,13 +149,16 @@ test('oat ribbons form a single grounded patch from every horizontal angle',()=>
     assert.ok(hi-lo>.64&&hi-lo<1.05);
     assert.ok(Math.abs(hi+lo)<.25);
   }
-  let root=0, roots=0, sunlit=0, tips=0;
+  let root=0, roots=0, sunlit=0, tips=0, ripe=0;
   for(let i=0;i<position.count;i++){
     assert.ok(normal.getY(i)>.7);
-    assert.ok(color.getX(i)>color.getY(i)&&color.getY(i)>color.getZ(i));
+    assert.ok(color.getY(i)>color.getZ(i));
+    ripe+=color.getX(i)>color.getY(i);
     if(position.getY(i)<0){root+=color.getY(i);roots++;}
     if(position.getY(i)>.35){sunlit+=color.getY(i);tips++;}
   }
+  // Straw heads over a foot that is still green.
+  assert.ok(ripe>.25*position.count&&ripe<.75*position.count,ripe+' of '+position.count);
   assert.ok(sunlit/tips>2*root/roots);
 });
 

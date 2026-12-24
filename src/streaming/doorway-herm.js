@@ -1,8 +1,13 @@
+import {declareFinish} from '../materials/finish.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
-import {BufferAttribute, BufferGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardNodeMaterial} from 'three/webgpu';
+import {placeStatue} from '../sculpt/gallery.js';
+import {hermHead,setHermHead} from '../world/small-places.js';
+import {BufferAttribute, BufferGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardNodeMaterial} from 'three/webgpu';
 
 // The neckline and contact field in pipeline/doorway-herm.py are relative
 // to the top of the shaft. Bounding-box normalization would lift the neck.
+// The gallery of statues runs in the page's own renderer only.
+const gallery=()=>typeof location!=='undefined'&&!/renderer=webgpu|hdr=1/.test(location.search);
 let carving;
 export function loadDoorwayHerm(){
   return carving??=readCarving().catch(error=>{carving=null;throw error});
@@ -32,9 +37,9 @@ async function readCarving() {
   geometry.setAttribute('color', new BufferAttribute(color, 3, true));
   geometry.setIndex(new BufferAttribute(new Uint16Array(buffer, indices), 1));
   geometry.computeVertexNormals();
-  const material = new MeshStandardNodeMaterial({
+  const material = declareFinish(new MeshStandardNodeMaterial({
     name: 'marble:doorway-herm', color: 0xdacbb2, roughness: .76, vertexColors: true,
-  });
+  }),{kind:'marble'});
   const head = new Mesh(geometry, material);
   head.name = 'Doorway:herm-head';
   head.userData.sharedAsset = true;
@@ -51,6 +56,15 @@ export async function mountHermHeads(group,shafts,seat,scale){
     shafts.getMatrixAt(i,m);
     return m.multiply(offset);
   });
+  if(gallery()){
+    // A marble head for each, detailed as the walker comes near: whole, struck in 415, mended since, or old and worn.
+    const heads=new Group();heads.name='Street:herm-heads';group.add(heads);
+    for(const m of matrices){
+      const e=m.elements,s=Math.hypot(e[0],e[1],e[2]),at={parent:heads,x:e[12],y:e[13],z:e[14],ry:Math.atan2(e[8],e[0]),scale:s},hurt=hermHead(e[12],e[14]);
+      if(hurt)setHermHead(hurt,at);else placeStatue({figure:'herm',finish:'marble',size:.4,...at});
+    }
+    return heads;
+  }
   try{
     const source=await loadDoorwayHerm();
     const heads=new InstancedMesh(source.geometry,source.material,matrices.length);

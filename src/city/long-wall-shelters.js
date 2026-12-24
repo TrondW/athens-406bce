@@ -1,3 +1,4 @@
+import {declareFinish} from '../materials/finish.js';
 import {campContact} from './camp-contacts.js';
 import {Color,DataTexture,DoubleSide,Float32BufferAttribute,Group,LinearFilter,LinearMipmapLinearFilter,
   Mesh,MeshStandardMaterial,RepeatWrapping,Vector3} from 'three/webgpu';
@@ -302,7 +303,7 @@ export function buildLongWallShelters(){
       mat.map=mat.bumpMap=shelterCloth();
       mat.bumpScale=.007;
     }
-    mat.name='long-walls:'+kind;
+    mat.name='long-walls:'+kind;if(kind==='pottery')declareFinish(mat,{kind:'pottery'});
     const mesh=new Mesh(g,mat);
     mesh.name=mat.name;
     mesh.userData.streetDetailMaxDist=310;

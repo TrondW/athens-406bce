@@ -10,6 +10,7 @@ import {cutErechtheionTerrace} from '../arch/erechtheion-plan.js';
 import {cutAsclepieionTerrace} from '../arch/asclepieion.js';
 import {gradeIlissos} from './ilissos-bed.js';
 import {gradeCity} from './city-grading.js';
+import {cutSouthTerraces,southGround,nearSouthTerraces} from './south-terraces.js';
 import {oldPlan} from '../city/city-plan.js';
 import {shapeRock,levelSummit,shapeCourts,raiseKolonos,terraceTholos,gradeAcropolisWays} from './way-grading.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
@@ -24,6 +25,7 @@ export let ilissosLevel = () => .145;
 let _meta = null;
 let _core = null;  // Float32Array (N*N)
 let _macro = null; // Float32Array (N*N)
+let _beforeSouth = null; // samples the slope before the southern terraces
 let _natural = null; // the same grid before the quarters were levelled
 let _coreN = 0, _coreHalf = 1200;
 let _macroN = 0, _macroHalf = 15000;
@@ -134,6 +136,7 @@ export async function loadAthensTerrain(baseUrl = '') {
   if(!oldPlan)gradeAcropolisWays(line('panathenaic_way'),line('peripatos'),peripatosMainPts)(_core,_coreN,_coreHalf);
   if(!fantasy)gradeCity(_core,_coreN,_coreHalf);
   finish();
+  if(!fantasy)_beforeSouth=cutSouthTerraces(_core,_coreN,_coreHalf,(d,x,z)=>sampleBilinear(d,_coreN,_coreHalf,x,z));
   return _meta;
 }
 
@@ -204,6 +207,7 @@ function sampleBilinear(data, N, halfExtent, x, z) {
 /** Sample true 406 BCE elevation (meters ASL) at any ENU (x East, z South) coordinate. */
 export function heightAt(x, z) {
   if (!_core || !_macro) return 0;
+  if (_beforeSouth && nearSouthTerraces(x, z)) return southGround(x, z, _beforeSouth(x, z));
   const ax = Math.abs(x), az = Math.abs(z);
   const r = Math.max(ax, az);
   if (r <= _coreHalf * 0.96) {
@@ -222,6 +226,9 @@ export function heightAt(x, z) {
   }
   return -3.0;
 }
+
+// The slope of the south side before its terraces were cut.
+export const beforeSouthTerraces=(x,z)=>(_beforeSouth??heightAt)(x,z);
 
 // Height before the quarters were levelled.
 export function naturalHeightAt(x,z){

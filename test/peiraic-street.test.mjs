@@ -19,7 +19,7 @@ const samples=densifyPolyline(pts,.25);
 test('Peiraic Gate feeds the workshops directly via Melite, stopping west of the drain',()=>{
   assert.ok(districtStreets.some(r=>r.id===street.id));
   assert.deepEqual(pts[0],existing('peiraic_road')[0]);
-  assert.ok(pts.some(([x,z])=>distToPolyline2D(x,z,existing('west_melite_street'))<.01));
+  assert.ok(samples.some(([x,z])=>distToPolyline2D(x,z,existing('west_melite_street'))<.2));
   assert.ok(distToPolyline2D(...pts.at(-1),existing('street_of_marble_workers'))<.01);
   assert.ok(pts.every(([x])=>x< -420));
   for(const [x,z] of samples)assert.ok(reservesDistrict(x,z,.9,.5,1));

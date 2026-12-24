@@ -56,9 +56,20 @@ function roadCrossing(road,ramps,stream=ANCIENT_STREAMS.ilissos,start=1){
   throw new Error(road+' misses the river');
 }
 export const ilissosCrossings=[
-  roadCrossing('itonian_road',[7,9]),
+  roadCrossing('phaleron_road',[7,9]),
   roadCrossing('olympieion_road',[9,7]),
 ];
 
 // The western span is already authored on the first street segment.
 export const eastRingCrossing=roadCrossing('north_ring_street',[4.5,4.5],ANCIENT_STREAMS.eridanos,2);
+
+// An interpretive timber crossing on the open reach of the Eridanos, separate
+// from the Panathenaic road, with room to step down beside the road's kerb.
+export function timberFootbridge(height){
+  const river=ANCIENT_STREAMS.eridanos,x=-432.9;
+  const i=river.pts.findIndex(([u])=>u<x);
+  const [ax,az]=river.pts[i-1],[cx,cz]=river.pts[i];
+  const z=az+(cz-az)*(x-ax)/(cx-ax),yaw=-Math.atan2(az-cz,ax-cx),c=Math.cos(yaw),s=Math.sin(yaw);
+  const point=(u,v)=>[x+u*c+v*s,z-u*s+v*c],bank=river.width/2+.42;
+  return {x,z,yaw,point,ground:(u,v)=>height(...point(u,v)),bank,end:bank+.48,half:1.32,tread:.34};
+}

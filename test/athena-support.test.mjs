@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry} from 'three';
-import {intersections,measure} from '../docs/coordination/evidence/athena-support.mjs';
+import {evidence,needs,optional} from './support/evidence.mjs';
 
-test('the fitted Nike seat is above the palm and no central prop descends from it',()=>{
+const probe=evidence('athena-support.mjs');
+const {intersections,measure}=await optional(probe);
+
+test('the fitted Nike seat is above the palm and no central prop descends from it',needs(probe),()=>{
   const m=measure();
   assert.equal(m.gapMm.length,91);
   assert.deepEqual([m.gapMm[0],m.gapMm[45],m.gapMm.at(-1)].map(mm=>+mm.toFixed(1)),[10.6,65.9,88.7]);

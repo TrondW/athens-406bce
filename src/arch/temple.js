@@ -3,10 +3,10 @@
 // width along X, length along Z. Returns a Building (call .finalize({position, rotY}) to place it).
 import * as THREE from 'three';
 import { Building } from './build.js';
-import { MeshBuilder, box, boxC, lathe, sweep, rectPath, extrudeOutline, surface, ellipsoid, lerp, clamp, hash3 } from './geom.js';
+import { MeshBuilder, box, boxC, lathe, sweep, rectPath, extrudeOutline, surface, ellipsoid, tube, lerp, clamp, hash3 } from './geom.js';
 import { columnGeometry, columnInfo, ORDER_DEFAULTS } from './orders.js';
 import { Run, doricRun, ionicRun, pediment, tiledRoof } from './entablature.js';
-import { wreath, rosette, shield } from './ornament.js';
+import { lionHeadRelief, wreath, rosette, shield } from './ornament.js';
 import { balustrade } from './elements.js';
 
 const PI = Math.PI;
@@ -24,15 +24,55 @@ export function columnAxes(span, n, k = 1) {
   return out;
 }
 
-/** Doric triglyph centres along a run (s coords) from its column axes */
-export function triglyphCentres(axes, fA, tw) {
+/** Doric triglyph centres along a run (s coords) from its column axes. even: over the narrower bays at both ends
+ *  the middle one moves over until the metopes on its two sides are alike. */
+export function triglyphCentres(axes, fA, tw, even = false) {
   const t = [axes[0] - fA + tw / 2];
   for (let i = 0; i < axes.length - 1; i++) {
     if (i > 0) t.push(axes[i]);
     t.push((axes[i] + axes[i + 1]) / 2);
   }
   t.push(axes[axes.length - 1] + fA - tw / 2);
+  if (even) for (const [k, a, b] of [[1, 0, 2], [t.length - 2, t.length - 3, t.length - 1]]) t[k] = (t[a] + t[b]) / 2;
   return t;
+}
+
+/**
+ * Sizes of a Doric order above the capitals. fA: face of the architrave from the axis of the columns, dA: its
+ * thickness; hA, hF, hG: heights of architrave, frieze and level cornice; ov: how far that projects; tw: triglyph;
+ * hR, simaH: raking cornice and its gutter, square to the slope; set: the tympanum behind the face of the
+ * architrave. All are proportions of the lower diameter unless plan.outer brings measured ones. A measured gable
+ * also gives eaves, the low course under the tiles of the flanks: its raking cornice starts with its upper face,
+ * not its underside, at the edge of the level cornice, and hangs into the field.
+ */
+export function orderOf({ ci, D, outer }, { hA = 0.72, hF = 0.72 } = {}) {
+  return { fA: ci.abacus * 0.5 * 0.97, dA: Math.max(1.0 * D, ci.abacus * 0.95), hA: hA * D, hF: hF * D, hG: 0.38 * D,
+    ov: 0.42 * D, tw: 0.44 * D, hR: 0.32 * D, simaH: 0.24 * D, set: 0.07 * D, ...outer };
+}
+
+/** The field of a gable in temple metres. floor: top of the level cornice; half: half its width there; height: at the
+ *  axis, up to the raking cornice; back: |z| of the tympanum; depth: of the shelf, from there to its edge. */
+export function gableField(plan) {
+  const e = orderOf(plan), pitch = plan.pitch * PI / 180, slope = Math.tan(pitch);
+  const hang = e.eaves === undefined ? 0 : e.hR / Math.cos(pitch);
+  const half = plan.ax + e.fA + e.ov - hang / slope;
+  return { floor: plan.colH + e.hA + e.hF + e.hG, half, height: half * slope, slope, back: plan.az + e.fA - e.set, depth: e.ov + e.set };
+}
+
+/** The metopes of a Doric temple, numbered on each side from the viewer's left. at: middle of the field in the face of
+ *  the architrave, width between the triglyphs, height between architrave and crown of the frieze. */
+export function metopeFields(plan) {
+  const e = orderOf(plan), foot = plan.colH + e.hA, height = e.hF - 0.08 * plan.D, list = [];
+  for (const [wall, axes, face, sign] of [['east', plan.xs, plan.az, 1], ['west', plan.xs, -plan.az, -1],
+    ['north', plan.zs, plan.ax, -1], ['south', plan.zs, -plan.ax, 1]]) {
+    const t = triglyphCentres(axes, e.fA, e.tw, e.even), end = wall === 'east' || wall === 'west', plane = face + Math.sign(face) * e.fA;
+    for (let n = 1; n < t.length; n++) {
+      const i = sign > 0 ? n : t.length - n, along = (t[i - 1] + t[i]) / 2;
+      list.push({ wall, n, along, width: t[i] - t[i - 1] - e.tw, height, foot, face: plane,
+        at: end ? [along, foot + height / 2, plane] : [plane, foot + height / 2, along] });
+    }
+  }
+  return list;
 }
 
 /**
@@ -202,10 +242,30 @@ function bronzeDoor(B, w, h, open = 0.9) {
         for (const sy of [y0 + 0.08, y1 - 0.08]) { mz.push(); mz.translate(sx, sy, 0.035); ellipsoid(mz, 0.035, 0.035, 0.025, 6, 4, [0.1, 0.8, 0, 0]); mz.pop(); }
       }
       // lion-head knocker on the second panel
-      if (i === 1) { mz.push(); mz.translate((x0 + x1) / 2, (y0 + y1) / 2, 0.04); shield(mz, 0.16, { segs: 20 }); mz.pop(); }
+      if (i === 1) {
+        mz.push(); mz.translate((x0 + x1) / 2, (y0 + y1) / 2, 0.028);
+        shield(mz, 0.21, { segs: 28 });
+        mz.push(); mz.translate(0, 0, 0.012); mz.scale(0.78, 0.78, 0.9); lionHeadRelief(mz, 26); mz.pop();
+        tube(mz, (q, p) => { p[0] = 0.105 * Math.sin(q * 2 * PI); p[1] = -0.165 + 0.105 * Math.cos(q * 2 * PI); p[2] = 0.105 + 0.02 * Math.cos(q * 2 * PI); }, 0.011, 24, 6);
+        mz.pop();
+      }
     }
     mz.pop();
   }
+}
+
+/** End of a side wall in the porch. o.anta: {w breadth of its front, d how far it comes out from the door wall,
+ *  strip its breadth on the long side}. The wall itself, thickness t, is there already. */
+function spur(mb, { cw, z0, z1, t, floorY, anta }, s, dir, hc) {
+  const hw = cw / 2, wall = dir > 0 ? z1 : -z0, end = wall + anta.d, aux = [0.05, 0, 0.45, 3.05], out = 0.022;
+  const part = (x0, x1, y0, y1, d0, d1, bevel, a) => box(mb, [Math.min(s * x0, s * x1), y0, Math.min(dir * d0, dir * d1)],
+    [Math.max(s * x0, s * x1), y1, Math.max(dir * d0, dir * d1)], bevel, a);
+  const seam = hw - t + 0.02;
+  part(hw - anta.w, seam, floorY, hc, wall - 0.02, end + out, 0.004, aux);
+  part(seam, hw + out, floorY, hc, end - anta.strip, end + out, 0.004, aux);
+  const cap = [0.2, 0.3, 0.6, 0];
+  part(hw - anta.w - 0.07, seam, hc - 0.35, hc, wall - 0.02, end + 0.07, 0.02, cap);
+  part(seam, hw + 0.07, hc - 0.35, hc, end - anta.strip - 0.05, end + 0.07, 0.02, cap);
 }
 
 /**
@@ -219,14 +279,16 @@ function cella(B, o) {
   const hw = cw / 2;
   const aux = [0.05, 0, 0.45, 3.05];
   const ext = o.frontAntae ?? 0, extB = o.backAntae ?? 0;
-  // side walls (incl. antae)
+  // side walls (incl. antae). o.frieze: a band is cut back for a carved frieze.
+  const bed = o.frieze, courses = bed ? [[floorY, bed.foot, 0], [bed.foot, bed.top, bed.set], [bed.top, h, 0]] : [[floorY, h, 0]];
   for (const s of [-1, 1]) {
-    box(mb, [s < 0 ? -hw : hw - t, floorY, z0 - extB], [s < 0 ? -hw + t : hw, h, z1 + ext], 0.02, aux);
+    for (const [y0, y1, set] of courses) box(mb, [s < 0 ? -hw + set : hw - t, y0, z0 - extB], [s < 0 ? -hw + t : hw - set, y1, z1 + ext], 0.02, aux);
     // interior face darker (separate thin skin)
     box(mi, [s < 0 ? -hw + t : hw - t - 0.02, floorY, z0], [s < 0 ? -hw + t + 0.02 : hw - t, h, z1], 0, [0.3, 0, 0, 3.05]);
     // anta capitals (moulded) at the wall ends
     const xa = s < 0 ? -hw - 0.07 : hw - t - 0.07, xb = s < 0 ? -hw + t + 0.07 : hw + 0.07;
     const hc = o.antaCapY ?? h - 0.3;
+    if (o.anta) { for (const dir of [-1, 1]) spur(mb, o, s, dir, hc); continue; }
     if (ext > 0) box(mb, [xa, hc - 0.35, z1 + ext - 0.9], [xb, hc, z1 + ext + 0.07], 0.02, [0.2, 0.3, 0.6, 0]);
     if (extB > 0) box(mb, [xa, hc - 0.35, z0 - extB - 0.07], [xb, hc, z0 - extB + 0.9], 0.02, [0.2, 0.3, 0.6, 0]);
   }
@@ -271,6 +333,8 @@ function cella(B, o) {
   box(mi, [-hw + t, floorY - 0.02, z0 + t], [hw - t, floorY + (o.westDoor || o.solidBack ? .012 : 0), z1 - t], 0, [0.4, 0, 0, 5.15]);
   B.occBox([-hw, floorY, z0 - extB], [-hw + t, h, z1 + ext]);
   B.occBox([hw - t, floorY, z0 - extB], [hw, h, z1 + ext]);
+  if (o.anta) for (const s of [-1, 1]) for (const [a, b] of [[z1, z1 + ext], [z0 - extB, z0]])
+    B.occBox([s < 0 ? -hw : hw - o.anta.w, floorY, a], [s < 0 ? -hw + o.anta.w : hw, h, b]);
   for (const [zw, dir] of [[z1, 1], [z0, -1]]) {
     const zA = dir > 0 ? zw - t : zw, zB = dir > 0 ? zw : zw + t;
     if(dir<0&&o.solidBack){
@@ -307,7 +371,7 @@ export function peripteralPlan(o = {}) {
   const pD = D * 0.88;
   const pxs = columnAxes(cw - 2 * t * 0.5 - pD * 0.2, porchN, 1);
   const doorW = Math.min(cw * 0.3, 0.45 * colH);
-  return { W, L, nf, ns, colH, ci, D, ax, az, xs, zs, positions, cw, porchN, t, floorY, porchDepth, zPorchF, zPorchB, z0, z1, pD, pxs, doorW };
+  return { W, L, nf, ns, colH, ci, D, ax, az, xs, zs, positions, cw, porchN, t, floorY, porchDepth, zPorchF, zPorchB, z0, z1, pD, pxs, doorW, pitch: o.pitch ?? 14.5 };
 }
 
 /**
@@ -321,7 +385,7 @@ export function peripteralPlan(o = {}) {
 export function peripteralTemple(o = {}) {
   const t0 = performance.now();
   const order = o.order || 'doric';
-  const B = new Building(o.name || 'temple', { detail: o.detail ?? 1, seed: o.seed ?? 1, variant: o.variant, tint: o.tint, overrides: o.overrides, roofTint: o.roofTint, interiorDark: o.interiorDark });
+  const B = new Building(o.name || 'temple', { detail: o.detail ?? 1, seed: o.seed ?? 1, variant: o.variant, tint: o.tint, overrides: o.overrides, roofTint: o.roofTint, interiorDark: o.interiorDark, roles: o.roles ?? { columns: { cull: 'standing' }, porchColumns: { cull: 'standing' } } });
   const detail = B.detail;
   const plan = o.plan ?? peripteralPlan(o);
   const { W, L, nf, ns, colH, ci, D, ax, az, xs, zs, positions, cw, porchN, t, floorY, porchDepth, zPorchF, zPorchB, z0, z1, pD, pxs, doorW } = plan;
@@ -361,21 +425,17 @@ export function peripteralTemple(o = {}) {
     B.occCyl(x, z, D / 2, 0, colH);
   }
   // ---------------------------------------------------------------- entablature runs
-  const fA = ci.abacus * 0.5 * 0.97;
-  const dA = Math.max(1.0 * D, ci.abacus * 0.95);
-  const hA = (o.hA ?? 0.72) * D, hF = (o.hF ?? 0.72) * D, hG = 0.38 * D;
-  const tw = 0.44 * D;
+  const { fA, dA, hA, hF, hG, ov, tw, hR, simaH, set, eaves: lowEaves, even } = orderOf(plan, o);
   const runs = [
     { run: new Run([-ax, az], [ax, az]), axes: xs.map((x) => x + ax), owner: true, id: 'front' },
     { run: new Run([ax, az], [ax, -az]), axes: zs.map((z) => az - z).sort((a, b) => a - b), owner: false, id: 'right' },
     { run: new Run([ax, -az], [-ax, -az]), axes: xs.map((x) => ax - x).sort((a, b) => a - b), owner: true, id: 'back' },
     { run: new Run([-ax, -az], [-ax, az]), axes: zs.map((z) => z + az), owner: false, id: 'left' },
   ];
-  const ov = 0.42 * D;
   let yTop = 0;
   for (const R of runs) {
     if (order === 'doric') {
-      const trig = triglyphCentres(R.axes, fA, tw);
+      const trig = triglyphCentres(R.axes, fA, tw, even);
       const res = doricRun(B, R.run, { y0: colH, D, fA, dA, hA, hF, hG, tw, triglyphs: trig, axes: R.axes, owner: R.owner, detail, seed: seed + R.id.length, ov, plaques: !!o.plaques, gild: o.gild ?? 0, metopes: B.info.metopes, runId: R.id, coursed: o.coursed ?? detail > 0.5 });
       yTop = res.yTop;
     } else {
@@ -391,30 +451,35 @@ export function peripteralTemple(o = {}) {
   B.occBox([ax + fA - dA, yE0, -az - fA], [ax + fA + ovE, yE1, az + fA]);
   B.occBox([-ax - fA - ovE, yE0, -az - fA], [-ax - fA + dA, yE1, az + fA]);
   // ---------------------------------------------------------------- pediments + roof
-  const hR = 0.32 * D, simaH = 0.24 * D;
+  const sunk = lowEaves !== undefined;
   const half = ax + fA + ovE;
   const gutterWidth = 0.35 * D;
   const mitred = o.eaves || o.mitredRakes;
   const pedInfo = [];
   for (const R of [runs[0], runs[2]]) {
-    const res = pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH,
+    const res = pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH, mR: set, sunk,
       returnWidth: mitred ? gutterWidth : 0, acroteria: o.acroteria ?? 'palmette', corners: o.corners ?? 'palmette', detail, gild: o.gild ?? 0, pediments: B.info.pediments, acroScale: o.acroScale ?? 1, apexGroup: o.apexGroup, rakingAntefixes: o.rakingAntefixes ?? detail > 0.45, recess: o.pedRecess ?? 0 });
     pedInfo.push(res);
   }
-  const yEaves = yTop + hR / Math.cos(pitch);
+  const yEaves = yTop + (lowEaves ?? hR / Math.cos(pitch));
   // The fitted rake owns each corner. End the long course at its back
   // instead of laying two coincident front faces over one another.
-  const gutterEnd = mitred ? az + pedInfo[0].back : az + fA + ovE;
+  // A low course runs on under the end of the raking gutter.
+  const gutterEnd = sunk ? az + fA + ovE - 0.045 * D : mitred ? az + pedInfo[0].back : az + fA + ovE;
   for (const s of [-1, 1]) {
     box(B.marble, [s < 0 ? -half : half - gutterWidth, yTop, -gutterEnd], [s < 0 ? -half + gutterWidth : half, yEaves, gutterEnd], 0.01 * D, [0.05, 0.3, 0.6, 0]);
     if ((o.gild ?? 0) > 0) box(B.gold, [s < 0 ? -half - 0.012 : half - 0.02, yEaves - 0.06 * D, -az - fA - ovE], [s < 0 ? -half + 0.02 : half + 0.012, yEaves - 0.035 * D, az + fA + ovE], 0, [0.2, 0.3, 0, 0]);
   }
   const roof = tiledRoof(B, { xo: half, z0: -az - fA - ovE + 0.1 * D, z1: az + fA + ovE - 0.1 * D,
     yEaves, pitch, antefixes: true, eaves: o.eaves, ridgePalmettes: detail > 0.5,
+    corner: sunk ? [yTop - yEaves + 0.008, yTop - yEaves + simaH / Math.cos(pitch) + 0.03] : undefined,
     gild: o.gild ?? 0, antefixH: Math.min(0.55, 0.26 * D) });
   B.occFn([-half, yTop, -az - fA - ovE], [half, roof.yRidge, az + fA + ovE], (x, y) => y < yEaves + (half - Math.abs(x)) * Math.tan(pitch));
   // ---------------------------------------------------------------- ceiling (beams + coffers) over the peristyle
-  const ceilY = colH + hA + hF * 0.85;
+  // plan.wallTop: the caller lays the marble ceiling and the beam over the porch columns itself.
+  // Only a rough deck stays here, above the coffers, to shut out the light under the roof.
+  const own = plan.wallTop !== undefined;
+  const ceilY = plan.wallTop ?? colH + hA + hF * 0.85, deckY = own ? ceilY + .43 : ceilY;
   const mbI = B.mb.interior;
   const deckX=ax+fA-dA, deckZ=az+fA-dA;
   const deck=o.highCella ? [
@@ -422,12 +487,12 @@ export function peripteralTemple(o = {}) {
     [-deckX,z0+t/2,-cw/2+t/2,z1-t/2], [cw/2-t/2,z0+t/2,deckX,z1-t/2],
   ] : [[-deckX,-deckZ,deckX,deckZ]];
   for(const [x,z,X,Z] of deck){
-    box(mbI,[x,ceilY,z],[X,ceilY+.4,Z],0,[.4,0,0,0]);
-    B.occBox([x,ceilY,z],[X,ceilY+.4,Z]);
+    box(mbI,[x,deckY,z],[X,deckY+(own?.2:.4),Z],0,[.4,0,0,0]);
+    B.occBox([x,deckY,z],[X,deckY+(own?.2:.4),Z]);
   }
   // beams across the aisles
   const beamW = 0.32, beamH = 0.42;
-  for (const s of [-1, 1]) {
+  for (const s of own ? [] : [-1, 1]) {
     for (let z = -az + 0.6; z < az - 0.4; z += 1.35) box(B.marble, [s < 0 ? -ax - fA + dA : cw / 2, ceilY - beamH, z - beamW / 2], [s < 0 ? -cw / 2 : ax + fA - dA, ceilY, z + beamW / 2], 0.02, [0.35, 0, 0, 0]);
     // (r5) coffers: longitudinal ribs split each beam bay into square lacunaria with a gilded star (hero temple)
     if (detail > 0.6) {
@@ -448,25 +513,25 @@ export function peripteralTemple(o = {}) {
   const wallTop = ceilY;
   cella(B, { cw, z0, z1, t, h: wallTop, floorY, doorW, doorH: Math.min(colH * 0.85, wallTop - floorY - 1.5), frontAntae: plan.frontAntae ?? porchDepth - 0.4 * D,
     backAntae: plan.backAntae ?? porchDepth - 0.4 * D, solidBack: o.solidBack,
-    antaCapY: plan.antaCapY, westDoor: o.westDoor, eastSwing:o.eastSwing, dark: !!o.darkCella });
+    antaCapY: plan.antaCapY, anta: plan.anta, frieze: plan.frieze, westDoor: o.westDoor, eastSwing:o.eastSwing, dark: !!o.darkCella });
   // porch columns + architrave + frieze band over them
-  const pH = colH - floorY;
+  const porchTop = plan.porchTop ?? colH, pH = porchTop - floorY;
   const pGeo = columnGeometry({ order, height: pH, diameter: pD, detail: detail * 0.8, decorated: false });
   for (const zp of [zPorchF, zPorchB]) {
     pxs.forEach((x, i) => {
       const r = hash3(seed + 5, i, Math.round(zp));
       m4.compose(new THREE.Vector3(x, floorY, zp), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.floor(r * 4) * (PI / 2), 0)), new THREE.Vector3(1, 1, 1));
       B.addInstance('porchColumns', pGeo.geometry, m4);
-      B.occCyl(x, zp, pD / 2, floorY, colH);
+      B.occCyl(x, zp, pD / 2, floorY, porchTop);
     });
     // architrave over porch columns spanning wall to wall
     const dir = zp > 0 ? 1 : -1;
     const halfBeam = dir > 0 && plan.spanFront ? deckX : cw / 2;
-    box(B.marble, [-halfBeam, colH, zp - 0.55 * pD], [halfBeam, colH + hA, zp + 0.55 * pD], 0.015, [0.05, 0, 0.5, 0]);
+    if (!own) box(B.marble, [-halfBeam, colH, zp - 0.55 * pD], [halfBeam, colH + hA, zp + 0.55 * pD], 0.015, [0.05, 0, 0.5, 0]);
     // continuous frieze around the cella top (Parthenon frieze band) with shield/rosette rhythm
-    box(B.marble, [-halfBeam, colH + hA, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD], 0.015, [0.15, 0, 0.5, 3.04]);
-    B.occBox([-halfBeam, colH, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD]);
-    if (detail > 0.4 && o.porchPlaques !== false) {
+    if (!own) box(B.marble, [-halfBeam, colH + hA, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD], 0.015, [0.15, 0, 0.5, 3.04]);
+    B.occBox([-halfBeam, porchTop, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD]);
+    if (detail > 0.4 && o.porchPlaques !== false && !own) {
       for (let i = 0; i < porchN - 1; i++) {
         const x = (pxs[i] + pxs[i + 1]) / 2;
         const tgt = (o.gild ?? 0) > 0 ? B.gold : B.marble;
@@ -485,7 +550,7 @@ export function peripteralTemple(o = {}) {
       }
     }
   }
-  for (const dir of [1, -1]) {
+  for (const dir of own ? [] : [1, -1]) {
     const za = dir > 0 ? zPorchF + 0.55 * pD : -az - fA + dA, zb = dir > 0 ? az + fA - dA : zPorchB - 0.55 * pD;
     for (let x = -ax + 0.5; x < ax - 0.3; x += 1.35) box(B.marble, [x - beamW / 2, ceilY - beamH, za], [x + beamW / 2, ceilY, zb], 0.02, [0.35, 0, 0, 0]);
   }
@@ -500,7 +565,7 @@ export function peripteralTemple(o = {}) {
     }
   }
   // side walls of the cella frieze band (over the cella side walls)
-  for (const s of [-1, 1]) {
+  for (const s of own ? [] : [-1, 1]) {
     box(B.marble, [s < 0 ? -cw / 2 : cw / 2 - t, wallTop - 0.01, zPorchB - 0.55 * pD], [s < 0 ? -cw / 2 + t : cw / 2, ceilY + 0.4, zPorchF + 0.55 * pD], 0, [0.2, 0, 0, 0]);
   }
   // statue slot inside the cella (cult statue, faces the door)
@@ -508,7 +573,7 @@ export function peripteralTemple(o = {}) {
   // ceiling occluder (interior) + cella interior volume closed
 
   // ---------------------------------------------------------------- info
-  B.info.anchors = { W, L, D, colH, crepH, yTop, yEaves, yRidge: roof.yRidge, pitch, half, fA, ax, az, cw, zPorchF, zPorchB, columns: positions.map(([x, z]) => [x, z]), porchColumns: pxs, ovE };
+  B.info.anchors = { W, L, D, colH, crepH, yTop, yEaves, yRidge: roof.yRidge, pitch, half, fA, ax, az, cw, zPorchF, zPorchB, columns: positions.map(([x, z]) => [x, z]), porchColumns: pxs, ovE, hR, simaH, set, sunk };
   B.info.footprint = { hw: W / 2 + (o.steps ?? 3) * (o.tread ?? 0.7) + 0.3, hd: L / 2 + (o.steps ?? 3) * (o.tread ?? 0.7) + 0.3 + (o.stairs ? 0 : 0) };
   B.genMs = Math.round(performance.now() - t0);
   return B;
@@ -521,7 +586,7 @@ export function peripteralTemple(o = {}) {
 export function prostyleTemple(o = {}) {
   const t0 = performance.now();
   const order = o.order || 'ionic';
-  const B = new Building(o.name || 'prostyle', { detail: o.detail ?? 1, seed: o.seed ?? 2, variant: o.variant, tint: o.tint, overrides: o.overrides, roofTint: o.roofTint, interiorDark: o.interiorDark });
+  const B = new Building(o.name || 'prostyle', { detail: o.detail ?? 1, seed: o.seed ?? 2, variant: o.variant, tint: o.tint, overrides: o.overrides, roofTint: o.roofTint, interiorDark: o.interiorDark, roles: o.roles ?? { columns: { cull: 'standing' }, cornerColumns: { cull: 'standing' }, porchColumns: { cull: 'standing' } } });
   const detail = B.detail, seed = o.seed ?? 2;
   const n = o.porch ?? 4;
   const colH = o.colH ?? 7;
@@ -540,13 +605,19 @@ export function prostyleTemple(o = {}) {
   const porchD = o.porchDepth ?? 2.2 * D;
   const z1 = o.plan?.z1 ?? zP - porchD;
   const z0 = o.plan?.z0 ?? (o.amphi ? -zP + porchD : -L / 2 + 0.2);
-  const colGeo = columnGeometry({ order, height: colH, diameter: D, detail: detail * (o.columnDetail ?? 1) });
+  const fine = detail * (o.columnDetail ?? 1);
+  // Volutes are read from below, never at arm's length.
+  const shape = { order, height: colH, diameter: D, detail: fine, head: order === 'ionic' ? Math.min(fine, .45) : fine, banded: o.banded };
+  const colGeo = columnGeometry(shape);
+  // The outer columns of an Ionic front carry a volute on the diagonal (Smith 1892, no. 408).
+  const endGeo = o.plan && order === 'ionic' && columnGeometry({ ...shape, corner: true });
   const m4 = new THREE.Matrix4();
   const rows = o.amphi ? [zP, -zP] : [zP];
   for (const z of rows) xs.forEach((x, i) => {
-    const r = hash3(seed, i, Math.round(z));
-    m4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.plan ? (z<0?PI:0) : Math.floor(r * 4) * (PI / 2), 0)), new THREE.Vector3(1, 1, 1));
-    B.addInstance('columns', colGeo.geometry, m4);
+    const r = hash3(seed, i, Math.round(z)), end = endGeo && (i === 0 || i === xs.length - 1);
+    const turn = end ? (x > 0 ? (z > 0 ? 0 : PI / 2) : z > 0 ? -PI / 2 : PI) : o.plan ? (z < 0 ? PI : 0) : Math.floor(r * 4) * (PI / 2);
+    m4.makeRotationY(turn).setPosition(x, 0, z);
+    B.addInstance(end ? 'cornerColumns' : 'columns', end ? endGeo.geometry : colGeo.geometry, m4);
     B.occCyl(x, z, D / 2, 0, colH);
   });
   // cella walls (full width) from z0 to z1
@@ -556,7 +627,7 @@ export function prostyleTemple(o = {}) {
     doorW:o.plan?.doorW??Math.min(cw*.36,colH*.42),
     frontAntae:o.plan?.frontAntae??porchD-.4*D,
     backAntae:o.plan?.backAntae??(o.amphi?porchD-.4*D:0),
-    screen:o.plan?.screen,solidBack:o.plan?.solidBack,darkFront:o.darkPorch??true,darkBack:!!o.amphi&&!o.plan?.solidBack});
+    screen:o.plan?.screen,eastSwing:o.plan?.eastSwing,solidBack:o.plan?.solidBack,darkFront:o.darkPorch??true,darkBack:!!o.amphi&&!o.plan?.solidBack});
   // entablature: around the whole rectangle at the wall line (walls carry it on the flanks)
   const fA = ci.abacus * 0.5 * 0.97, dA = Math.max(0.9 * D, ci.abacus * 0.9);
   const zE = zP, zB = o.amphi ? -zP : -L / 2 + fA + 0.1;
@@ -598,7 +669,7 @@ export function prostyleTemple(o = {}) {
   const roof = tiledRoof(B, { xo: half, z0: zB - fA - ovE + 0.1 * D, z1: zE + fA + ovE - 0.1 * D, yEaves, pitch, antefixes: detail > 0.3, ridgePalmettes: false, gild: o.gild ?? 0, antefixH: Math.min(0.45, 0.24 * D) });
   B.occFn([-half, yTop, zB - fA - ovE], [half, roof.yRidge, zE + fA + ovE], (x, y) => y < yEaves + (half - Math.abs(x)) * Math.tan(pitch));
   // porch ceiling
-  box(B.mb.interior, [-ax - fA + dA * 0.5, colH + 0.5 * D, z1], [ax + fA - dA * 0.5, colH + 0.5 * D + 0.3, zE], 0, [0.4, 0, 0, 0]);
+  if (!o.plan?.openCeiling) box(B.mb.interior, [-ax - fA + dA * 0.5, colH + 0.5 * D, z1], [ax + fA - dA * 0.5, colH + 0.5 * D + 0.3, zE], 0, [0.4, 0, 0, 0]);
   B.occBox([-ax, colH + 0.5 * D, z1], [ax, colH + 0.8 * D, zE]);
   // statue slots flanking the front steps
   if (o.flankStatues !== false) for (const s of [-1, 1]) B.info.statues.push({ pos: [s * (W / 2 + 0.6), -crepH, L / 2 + steps * (o.tread ?? 0.45) + 1.2], dir: [0, 0, 1], size: colH * 0.32, tag: 'temple-flank', needsPedestal: true });

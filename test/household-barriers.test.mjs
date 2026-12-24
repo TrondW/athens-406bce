@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {checkRecords,stations,barrierAtlas,nearestEdge} from '../tools/household-barriers.mjs';
-import {route} from '../docs/coordination/evidence/provision-atlas-view.mjs';
 import {servicePath} from '../tools/household-routes.mjs';
 import {ATTIC_SHORES,ATTIC_PORTS,coastDistance} from '../src/geo/attic-coast.js';
 import {wgs84ToENU} from '../src/geo/enu.js';
+import {digest,evidence,needs,optional,record,snapshot} from './support/evidence.mjs';
 const raw=readFileSync('docs/Reconstruction.html');
 const d=JSON.parse(raw.toString().split('id="data">')[1].split('</script>')[0]);
-const receipt=JSON.parse(readFileSync('docs/coordination/evidence/provision-barriers-2000-20261219.json'));
+const measured=evidence('provision-barriers-2000-20261219.json'),view=evidence('provision-atlas-view.mjs'),binding=evidence('service-atlas-binding.mjs');
+const receipt=record(measured);
+const {serviceAtlasMatches,verified}=await optional(binding),{route}=await optional(view,binding);
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const subset={finds:d.finds.slice(0,1),scene:{roads:[]}};
 test('rejects reversed world axes, duplicated records, broken linework and orphan road citations',()=>{
@@ -21,21 +23,19 @@ test('rejects reversed world axes, duplicated records, broken linework and orpha
  assert.throws(()=>barrierAtlas('stale',{manifest:{inputs:{'docs/Reconstruction.html':'aaa'}}}));
 });
 test('round trips all register points independently of scene offsets and keeps records with no location unplaced',()=>{
- const r=checkRecords(d);assert.deepEqual(r,receipt.records);
+ const r=checkRecords(d);assert.equal(r.records,d.finds.length);
  assert.equal(r.located+r.missing.length,d.finds.length);
  assert.ok(r.maxRoundTripMetres<.001);
  const src=new Set(d.sources.map(s=>s.id));
  for(const f of d.finds)assert.ok(f.sources.length&&f.sources.every(id=>src.has(id)));
 });
 test('map retains entire coast, water centres offshore, viewpoints ashore and exact model marker geometry',()=>{
- assert.equal(receipt.coast.sha,sha(readFileSync('src/geo/attic-coast.js')));
- assert.deepEqual(receipt.coast.shores,ATTIC_SHORES);
  for(const [id,p] of Object.entries(ATTIC_PORTS)){
   assert.ok(coastDistance(...p.center)<0&&coastDistance(...p.viewpoint)>0);
   assert.deepEqual(d.finds.find(r=>r.id==='harbour-'+id).marker.point,p.center);
  }
  // Mirror the south-only closing edge used for the sea fill in map space.
- const [main,...islands]=receipt.coast.shores;
+ const [main,...islands]=ATTIC_SHORES;
  function inside(x,z,poly){
   let sea=false;
   for(let i=0;i<poly.length;i++){
@@ -52,17 +52,17 @@ test('map retains entire coast, water centres offshore, viewpoints ashore and ex
  }
  assert.ok(count>14000);
 });
-test('rendered routes match the service graph and diagnostics retain each independent reason',()=>{
- assert.equal(sha(raw),receipt.digest);
- const {parcels,network}=d.scene.life;
+test('the walks of 19 December were drawn on the coast of the model and keep each independent reason',needs(measured,view,binding),()=>{
+ assert.equal(digest(measured),'e2176be72cef46227ed8fcaccffb6a81ed0bfa2e304afaa545c8877d434dfa33');
+ assert.deepEqual(receipt.coast.shores,ATTIC_SHORES);
+ assert.ok(!serviceAtlasMatches(sha(raw),sha(raw)));
+ const {network}=d.scene.life;
  assert.equal(receipt.events.length,337);
  assert.equal(new Set(receipt.events.map(r=>r.seq)).size,337);
  let n=0;
  for(const r of receipt.events){
-  const path=route(network,r.i,r.k);assert.deepEqual(path,servicePath(network,r.i,r.k));
-  const p=parcels[r.i],ref=r.k<5?p[14][r.k]:network.goods[r.k-5][r.i];
-  assert.deepEqual([r.j,r.m],ref);
-  if(r.status==='shared endpoint'){assert.equal(path.length,1);assert.equal(r.marks.length,0)}
+  assert.deepEqual(route(network,r.i,r.k),servicePath(network,r.i,r.k));
+  if(r.status==='shared endpoint')assert.equal(r.marks.length,0);
   for(const m of r.marks){
    const [x,,z]=wgs84ToENU(m.ll[1],m.ll[0]);
    assert.ok(Math.hypot(x-m.xz[0],z-m.xz[1])<.0015);n++;
@@ -71,6 +71,17 @@ test('rendered routes match the service graph and diagnostics retain each indepe
  assert.equal(n,399);assert.equal(receipt.changed.length,4);
  assert.ok(receipt.events.some(r=>r.status==='contact'&&r.air&&r.marks.every(m=>m.kind==='ground')));
  assert.throws(()=>route({starts:[[0]],onward:[[0]],points:[[0,0]]},0,0));
+});
+const dated=snapshot({made:'19 December',tool:'tools/household-barriers.mjs',
+ sources:()=>({'docs/Reconstruction.html':verified,'src/geo/attic-coast.js':receipt.coast.sha})},measured,binding);
+test('rendered routes match the service graph and the register the walks were measured on',dated,()=>{
+ assert.ok(serviceAtlasMatches(receipt.digest,sha(raw)));
+ assert.deepEqual(checkRecords(d),receipt.records);
+ const {parcels,network}=d.scene.life;
+ for(const r of receipt.events){
+  assert.deepEqual([r.j,r.m],r.k<5?parcels[r.i][14][r.k]:network.goods[r.k-5][r.i]);
+  if(r.status==='shared endpoint')assert.equal(servicePath(network,r.i,r.k).length,1);
+ }
 });
 test('a nearby axis is a reference only and a missing coordinate cannot create a pin',()=>{
  const road={id:'test',pts:[[0,0],[0,0],[2,0]]};

@@ -11,7 +11,7 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 
 const world=new AthensCollisionWorld();
-const road=ANCIENT_ROADS.find(r=>r.id==='koile_road');
+const road=ANCIENT_ROADS.find(r=>r.id==='melitides_road');
 let load,kerb,tiers,pose;
 before(async()=>{
   const {fetch,Image,document}=globalThis;

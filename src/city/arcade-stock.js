@@ -2,6 +2,7 @@
 // in house coordinates, before the ground fit and independent XYZ scales.
 // Keep all new solid pieces behind the existing house collider at Z=4.9.
 // The hanging cloth is carried on the *outside* of the porch plate.
+import {declareWare} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
@@ -158,8 +159,8 @@ export function addArcadeStock(root,shops){
     geo.setAttribute('color',new T.BufferAttribute(c,3));
     geo.deleteAttribute('aux');
     ensureStoneUV(geo);
-    const mat=new T.MeshStandardMaterial({name:'Arcade '+kind,vertexColors:true,
-      side:cloth?T.DoubleSide:T.FrontSide,roughness:cloth ? .92 : wood ? .78 : .49});
+    const mat=declareWare(new T.MeshStandardMaterial({name:'Arcade '+kind,vertexColors:true,
+      side:cloth?T.DoubleSide:T.FrontSide,roughness:cloth ? .92 : wood ? .78 : .49}),kind);
     const mesh=new T.InstancedMesh(geo,mat,list.length);
     mesh.name='neighborhoods:arcade-'+kind+'-'+style;
     mesh.receiveShadow=true;

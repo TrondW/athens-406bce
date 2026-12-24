@@ -6,7 +6,8 @@ import {ANCIENT_ROADS} from './athens_master_plan.js';
 
 const paths=new Map();
 for(const [id,reach,bend] of [
-  ['sacred_way',177,-1],['acharnian_road',143,1],['demosion_sema',154,-1],['lyceum_road',134,1],
+  ['sacred_way',177,-1],['acharnian_road',143,1],
+  ['eriai_road',118,1],['northeast_road',126,-1],
 ]){
   const {pts,width}=ANCIENT_ROADS.find(r=>r.id===id);
   const [a,b]=pts.at(-2),[x,z]=pts.at(-1);

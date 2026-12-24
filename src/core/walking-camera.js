@@ -80,15 +80,18 @@ export class WalkingCamera {
     const heave = -Math.cos(2 * bobPhase) * this.weight;
     const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
     const side = .015 * transfer + .003 * this.turn;
-    this.x = clamp(x + side * rightX, .045);
-    this.z = clamp(z + side * rightZ, .045);
-    this.roll = clamp(.002 * transfer + .00125 * this.turn + .08 * (x * rightX + z * rightZ), .008);
+    // The visitor's comfort setting scales sway and roll. Stair smoothing
+    // stays, since it removes movement.
+    const k = walker.headMotion ?? 1;
+    this.x = k * clamp(x + side * rightX, .045);
+    this.z = k * clamp(z + side * rightZ, .045);
+    this.roll = k * clamp(.002 * transfer + .00125 * this.turn + .08 * (x * rightX + z * rightZ), .008);
 
     // Smooth stair risers separately from the jump arc. Landing speed
     // excites the suspension once, avoiding a one-frame drop at touchdown.
     const lift = -.8 * rise / (17 * dt);
     this.stairs = clamp(settle(this.stairs, lift, 17, dt), .095);
     if (impact > 0) this.landing.speed -= Math.min(3.6, impact * .62);
-    this.y = this.stairs + this.landing.advance(dt, 0, 19) + .015 * heave - .003 * this.tilt;
+    this.y = this.stairs + k * (this.landing.advance(dt, 0, 19) + .015 * heave - .003 * this.tilt);
   }
 }

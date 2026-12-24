@@ -1,6 +1,7 @@
 // Only full plaster panels qualify. A property's collision footprint can
 // include a courtyard, an open shop or the gap between the wings.
 import {BackSide,DoubleSide,Frustum,Matrix4,Sphere,Vector3} from 'three';
+import {roleOf} from './roles.js';
 
 function rectangles(g){
   const p=g.attributes.position;
@@ -83,8 +84,8 @@ export function streetPanels(root){
   const inverse=root.matrixWorld.clone().invert();
   const curtains=[],districts=[];
   root.traverse(mesh=>{
-    if(mesh.isMesh&&!mesh.isInstancedMesh&&mesh.name==='themistoclean-city-wall:batched-shadow'&&
-       !mesh.isSkinnedMesh&&!mesh.morphTargetInfluences&&mesh.material.name?.includes('wall-mudbrick')){
+    if(mesh.isMesh&&!mesh.isInstancedMesh&&roleOf(mesh).occluder==='cityWall'&&
+       !mesh.isSkinnedMesh&&!mesh.morphTargetInfluences){
       const g=mesh.geometry;
       const panels=curtainRectangles(g);
       if(panels.length){
@@ -101,7 +102,7 @@ export function streetPanels(root){
       return;
     }
     if(!mesh.isInstancedMesh||!mesh.userData.isNeighborhoodFull||
-       !/^neighborhoods:arch\d+-wall:/.test(mesh.name))return;
+       roleOf(mesh).part!=='wall')return;
     const g=mesh.geometry;
     if(!models.has(g))models.set(g,rectangles(g));
     const panels=models.get(g);

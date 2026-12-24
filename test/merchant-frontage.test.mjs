@@ -5,6 +5,7 @@ import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 test('merchant upper floors keep their reservation while a walker can face either closed door',async()=>{
   await cityLayout(false);
@@ -49,11 +50,11 @@ test('merchant upper floors keep their reservation while a walker can face eithe
   }
 });
 
-test('the three textile providers contribute to the same craft count',()=>{
-  const read=file=>readFileSync(new URL('../docs/coordination/'+file,import.meta.url),'utf8');
-  const crafts=JSON.parse(read('evidence/service-alternatives.json')).groups[4];
+const study=evidence('service-alternatives.json'),report='docs/coordination/SERVICE-ALTERNATIVES.md';
+test('the three textile providers contribute to the same craft count',needs(study,report),()=>{
+  const crafts=record(study).groups[4];
   const totals={};
   for(const {role,starts} of crafts.destinations)totals[role]=(totals[role]??0)+starts;
   assert.deepEqual(totals,{textiles:56,leather:4,smith:2});
-  assert.ok(read('SERVICE-ALTERNATIVES.md').includes(totals.textiles+' of '+crafts.starts+' changes'));
+  assert.ok(readFileSync(new URL('../'+report,import.meta.url),'utf8').includes(totals.textiles+' of '+crafts.starts+' changes'));
 });

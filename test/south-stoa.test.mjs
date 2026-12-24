@@ -1,3 +1,7 @@
+import {deskPlan,messPlan} from '../src/arch/south-stoa-life.js';
+import {southPosts} from '../src/living/south-posts.js';
+import {toFaces} from '../src/world/south-ground-patch.js';
+import {southFrames,terraceLocal,terraceWorld,terraceEdges,openness} from '../src/world/south-terraces.js';
 import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -68,7 +72,8 @@ test('the 45 Doric and 22 inner supports bear on the platform and leave both ais
       const {x,y,z}=new T.Vector3().setFromMatrixPosition(m);
       near(y,row===inner?p.floor:.30);
       assert.equal(obstacle(x,z),'monument:south_stoa_i-column');
-      if(i)assert.equal(obstacle((x+last)/2,z),null);
+      const desk=row===inner&&deskPlan(p).some(d=>Math.abs(d.x-(x+last)/2)<.1);
+      if(i)assert.equal(obstacle((x+last)/2,z),desk?'monument:south_stoa_i-desk':null);
       last=x;
     }
   }
@@ -76,6 +81,32 @@ test('the 45 Doric and 22 inner supports bear on the platform and leave both ais
     assert.equal(obstacle(x,z),null);
     const q=at(x,z);
     near(walk(q.x,q.z),q.y,.01);
+  }
+});
+
+test('two more rooms hold seven couches each, and every fitting keeps off the way in',()=>{
+  for(const m of messPlan(p)){
+    assert.equal(m.couches.length,7);
+    for(const c of m.couches){
+      const turned=Math.abs(Math.cos(c.angle))<.5,a=(turned?c.depth:c.width)/2,b=(turned?c.width:c.depth)/2;
+      assert.ok(c.x-a>=m.room.east-.001&&c.x+a<=m.room.west+.001&&c.z-b>=m.room.south-.001&&c.z+b<=m.room.north+.001,'a couch stands in the wall');
+      for(const o of m.couches)if(o!==c)assert.ok(Math.hypot(o.x-c.x,o.z-c.z)>.78);
+      assert.ok(obstacle(c.x,c.z));
+    }
+  }
+  for(const d of deskPlan(p))assert.equal(obstacle(d.x,d.z),'monument:south_stoa_i-desk');
+});
+
+test('everyone posted on the south side stands clear, on the walked level, and the drawn soil keeps to its side of each wall',()=>{
+  for(const post of southPosts())for(const q of post.people){
+    const hit=world.resolveCapsule(q.x,q.z,q.y,.2);
+    assert.ok(!hit.hitTag||q.act==='sit'&&hit.hitTag==='prop:stoa-goods',post.when+' '+q.act+' meets '+hit.hitTag+' at '+[q.x,q.z]);
+    const inside=q.y===southFrames.stoa.level+p.floor;
+    near(q.y,inside?walk(q.x,q.z):heightAt(q.x,q.z),.12);
+  }
+  for(const f of [southFrames.fountain,southFrames.mint])for(let u=-f.w+.8;u<f.w-.8;u+=.37)for(const over of [-.3,.1,.4]){
+    const [x,z]=toFaces(...terraceWorld(f,u,f.d+over)),v=terraceLocal(f,x,z)[1]-f.d;
+    assert.ok(v>.019&&v<.021||v<-.31,'soil corner in a front wall: '+v);
   }
 });
 
@@ -210,7 +241,9 @@ test('east return clears the fountain and the square connects to the raised plat
     let previous=at(x,5).y;
     for(let z=5;z<=26;z+=.05){
       const q=at(x,z),y=walk(q.x,q.z);
-      assert.ok(Math.abs(previous-y)<.21,'step discontinuity at '+[x,z]);
+      // Where the retaining course stands, nobody can walk off the edge.
+      if(Math.abs(z-southFrames.stoa.edge)<.06&&previous-y>.3){assert.equal(world.resolveCapsule(q.x,q.z,previous).hitTag,'terrace-wall');previous=y;continue}
+      assert.ok(Math.abs(previous-y)<(Math.abs(z-southFrames.stoa.edge)<.06?.301:.21),'step discontinuity at '+[x,z]);
       previous=y;
     }
     const q=at(x,26);
@@ -228,57 +261,34 @@ test('all bases and interlocking joints remain supported on the five stone cours
   for(const [x,z] of p.columns)near(top(x,z),.30);
   for(const x of p.inner.xs)near(top(x,p.inner.z),p.floor);
   for(let level=0;level<5;level++){
+    // The courses below the first are bedded in the court.
+    const buried=level>0;
     for(let i=-22;i<22;i++){
       const x=(i+(level%2===0 ? .5 : 0))*1.745,z=p.D/2+level*.34-.149;
       const q=at(x,z,.30-level*.19),surface=top(x,z);
       near(surface,.30-level*.19-.0035);
       // A cached ankle sample may come from either edge of a joint.
-      near(walk(q.x,q.z),hall.position.y+surface,.0036);
+      near(walk(q.x,q.z),hall.position.y+(buried?.11:surface),buried?.03:.0036);
     }
   }
 });
 
-test('the long descent has level landings and no coplanar faces down the exposed return',()=>{
-  let cheeks,steps;
-  hall.traverse(m=>{
-    if(m.name.startsWith('monument:approach-cheeks-south-stoa'))cheeks=m;
-    if(m.name.startsWith('monument:approach-stairs-south-stoa'))steps=m;
-  });
-  const edge=site.D/2+1.36;
-  const across=new T.Vector3(1,0,0).transformDirection(hall.matrixWorld);
-  for(let j=0;j<15;j++){
-    const z=edge+Math.floor(j/10)*3.4+.30*(j%10),top=-.65-j*.19;
-    for(const offset of [.026,.271]){
-      const r=new T.Raycaster(at(-43,z+offset,top-.46),across);
-      assert.equal(r.intersectObject(cheeks).length,1,'exposed face '+j+' at '+offset);
-    }
-  }
-  for(const j of [9,19,29]){
-    const z=edge+Math.floor(j/10)*3.4+2.7;
-    for(const delta of [.09,.36,.68,.81]){
-      const down=new T.Raycaster(at(30,z+delta,0),new T.Vector3(0,-1,0));
-      near(down.intersectObject(steps)[0].distance,.65+.19*(delta>.7?j+1:j));
-    }
-  }
-});
-
-test('daylight cannot pass between the front risers below the closed tread joints',()=>{
-  let steps;
-  hall.traverse(m=>{
-    if(m.name.startsWith('monument:approach-stairs-south-stoa'))steps=m;
-  });
-  const toward=new T.Vector3(0,0,-1).transformDirection(hall.matrixWorld);
-  const w=site.W+2.6,n=Math.round(w/1.85);
-  for(const row of [0,2,6,9]){
-    const z=site.D/2+1.36+row*.30+(row===9?.70:.30);
-    for(let i=2;i<n-1;i+=4){
-      const x=w*(i/n-.5);
-      for(const gap of [-.004,.004]){
-        const ray=new T.Raycaster(at(x+gap,z+.18,-.65-row*.19-.13),toward,0,.19);
-        assert.ok(ray.intersectObject(steps).length,'open riser at '+[row,i,gap]);
-      }
-    }
-  }
+test('one level floor and court with the bank held behind the walls, as in Thompson, fig. 2',()=>{
+  const grade=(u,v)=>{const q=at(u,v);return heightAt(q.x,q.z)-hall.position.y-.30};
+  // Level with the stylobate, one riser down, along the whole front.
+  for(let u=-41;u<=36;u+=1.1)for(const v of [8.2,10,12,14.2,17])if(v<12.5||openness(southFrames.stoa,u)===0)near(grade(u,v),-.19,.001);
+  // The road stood above the floor in the east, and the earth against the rear
+  // wall climbs steadily towards it. Our hill lies lower in the west.
+  assert.ok(grade(-39,-10)>4.3&&grade(-39,-10)<5.3);
+  for(let u=-38;u<=36;u+=2)assert.ok(grade(u,-7.6)<grade(u-2,-7.6)+.05);
+  assert.ok(grade(39,-10)>-.8);
+  let flights=0;hall.traverse(m=>{if(/approach-(stairs|cheeks)/.test(m.name))flights++});
+  assert.equal(flights,0);
+  // Nobody walks through the retaining wall between the two courts, and the
+  // road cannot be left over the roof.
+  assert.equal(obstacle(-41.75,9),'terrace-wall');
+  const road=at(-30,-7.7),q=world.resolveCapsule(road.x,road.z,heightAt(road.x,road.z));
+  assert.match(q.hitTag??'',/south_stoa_i/);
 });
 
 test('each sill spans an open central drain with timber supports on both sides',()=>{
@@ -441,24 +451,21 @@ test('the raised border maps both pebble axes onto each exposed edge',()=>{
   }
 });
 
-test('folded runners follow the curved bedding without clipping it',()=>{
+test('woven covers lie on the bedding and nothing pokes through them',()=>{
   const linen=hall.getObjectByName('South Stoa I:bench:linen');
+  const covers=hall.getObjectByName('South Stoa I:bench:covers'),pos=covers.geometry.attributes.position;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   let checked=0;
-  for(const color of ['blue','red']){
-    const bed=hall.getObjectByName('South Stoa I:bench:'+color);
-    const pos=bed.geometry.attributes.position;
-    for(let i=0;i<pos.count;i+=3){
-      if(pos.getY(i)<p.floor+.60)continue;
-      ray.ray.origin.copy(at(pos.getX(i),pos.getZ(i),pos.getY(i)+.05));
-      const hit=ray.intersectObject(linen)[0];
-      if(!hit)continue;
-      assert.ok(hit.distance>=.04999,'mattress pokes through runner');
-      assert.ok(hit.distance<.08,'runner is suspended above mattress');
-      checked++;
-    }
+  for(let i=0;i<pos.count;i+=23){
+    if(pos.getY(i)<p.floor+.555)continue;
+    ray.ray.origin.copy(at(pos.getX(i),pos.getZ(i),pos.getY(i)+.02));
+    const bed=ray.intersectObject(linen)[0];
+    if(!bed)continue;
+    assert.ok(bed.distance>=.0199,'mattress pokes through cover');
+    assert.ok(bed.distance<.07,'cover is suspended above mattress');
+    checked++;
   }
-  assert.ok(checked>100);
+  assert.ok(checked>60);
 });
 
 test('service vessels carry their painted bands onto the wheel seam in the live finish',()=>{
@@ -766,4 +773,22 @@ test('belongings sit against the portico wall and wine and olives stay in the se
   }
   const door=p.rooms[1].door;
   assert.ok(visibility(door-1.45)<visibility(door+1.45)-70);
+});
+
+test('a low course closes the terrace, and the worn ways lead through its openings',()=>{
+  const f=southFrames.stoa,edges=terraceEdges(heightAt);
+  assert.ok(edges.length>40);
+  for(const e of edges)assert.ok(e.drop>=.3&&e.drop<1,'a low course, '+e.drop);
+  const go=(u,v,y)=>{const [x,z]=terraceWorld(f,u,v);return world.resolveCapsule(x,z,y??heightAt(x,z)).hitTag};
+  // Walk every way up and down: nothing in it, and no slope steeper than 1 in 2.5.
+  for(const u of [f.ramps[0][0],f.ramps[1][0]])for(const off of [-1,0,1]){
+    let last;
+    for(let v=9;v<25;v+=.1){
+      const [x,z]=terraceWorld(f,u+off,v),y=heightAt(x,z);
+      assert.equal(go(u+off,v),null,'clear at '+[u+off,v]);
+      if(last!==undefined)assert.ok(Math.abs(y-last)<.04,'steep at '+[u+off,v,y-last]);
+      last=y;
+    }
+  }
+  for(const u of [-1,14.6,36.4])assert.equal(go(u,f.edge),'terrace-wall');
 });

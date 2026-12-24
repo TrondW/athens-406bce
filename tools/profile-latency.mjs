@@ -179,7 +179,7 @@ async function main() {
   });
 
   try {
-    const page = await browser.newPage();
+    const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: 1440, height: 810, deviceScaleFactor: 1 });
     const consoleErrors = [];
     page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });

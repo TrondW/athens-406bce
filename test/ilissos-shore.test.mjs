@@ -6,7 +6,7 @@ import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
-import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
+import {originX,originZ,planSpan,planSide} from '../src/city/house-approaches.js';
 import {shorePlan,shadeShore,buildIlissosShore} from '../src/world/ilissos-shore.js';
 import {ilissosMargins,ilissosShinglePositions} from '../src/world/ilissos-margins.js';
 import {riverArrival} from '../src/world/gateway.js';
@@ -53,7 +53,7 @@ test('the wet edge is local, repeatable and preserves existing shadows and wear'
 });
 
 test('soil beneath Vitex catches gravel without altering the path through it',()=>{
-  const cells=shorePlan(()=>50),n=3072;
+  const cells=shorePlan(()=>50),n=planSide;
   const field={image:{width:n,data:new Uint8Array(2*n*n)}};
   const at=(x,z)=>2*(Math.floor((x-originX)*n/planSpan)+n*Math.floor((z-originZ)*n/planSpan));
   shadeShore(field);

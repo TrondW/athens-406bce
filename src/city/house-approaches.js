@@ -1,4 +1,4 @@
-import {residentialPaths,routedLandings} from './residential-paths.js';
+import {residentialPaths} from './residential-paths.js';
 import {stillWalked} from './residential-reserves.js';
 import {eastBankWalk} from './east-bank-walk.js';
 import {fantasy} from '../data/period.js';
@@ -9,9 +9,11 @@ import {DataTexture, RGFormat, LinearFilter, LinearMipmapLinearFilter} from 'thr
 import {ANCIENT_ROADS,roadWidthAt,roadTrace} from './athens_master_plan.js';
 
 export const showApproaches = new URLSearchParams(globalThis.location?.search).get('approaches') !== '0';
-export const planSpan = 1792;
-export const originX = -1006, originZ = -1016;
-const side = 3072;
+// 7/12 m a texel. The chart reaches past the city wall on every side.
+export const planSide = 3584;
+export const planSpan = planSide*7/12;
+export const originX = -1006-512*7/12, originZ = -1016-192*7/12;
+const side = planSide;
 let plan;
 
 export function approachTexture() {
@@ -194,37 +196,19 @@ export function drawApproaches(data,size,span,left,top,buildings,doors,roads=ANC
   return paths;
 }
 
-const places=new WeakMap();
-function byPlace(doors,x,z){
-  let cells=places.get(doors);
-  if(!cells){
-    places.set(doors,cells=new Map());
-    doors.forEach((d,i)=>{const k=Math.floor(d.x/4)+','+Math.floor(d.z/4);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});
-  }
-  let best=3,index=-1;
-  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const n of cells.get((Math.floor(x/4)+i)+','+(Math.floor(z/4)+j))??[]){
-    const d=Math.hypot(doors[n].x-x,doors[n].z-z);
-    if(d<best&&doors[n].front!==undefined){best=d;index=n}
-  }
-  return index;
-}
-
 export function layApproaches(buildings,doors,lanes=[]) {
   const map=approachTexture();
-  const served=new Set(),traces=[];
+  const served=new Set(),traces=[],number=new Map(doors.map((d,i)=>[d.door,i]));
   // Follow the service route to the foot of the eastern ramp. It needs
   // both bank traces before the door check can drop either one.
-  if(!fantasy)for(const [i,path] of eastBankWalk(residentialPaths).entries()){
-    const [x,z]=path.pts[0];
+  if(!fantasy)for(const path of eastBankWalk(residentialPaths)){
     if(!stillWalked(path))continue;
-    // Replanning a quarter renumbers the doors after it. Follow the place.
-    let index=routedLandings[i];
-    const off=d=>d?.front===undefined?Infinity:Math.hypot(d.x-x,d.z-z);
-    if(off(doors[index])>3)index=byPlace(doors,x,z);
-    const door=doors[index];
-    // A changed parcel can renumber the following doors. Never aim
-    // a stale chain at a different household.
-    if(door?.front===undefined||Math.hypot(door.x-x,door.z-z)>3)continue;
+    // A route belongs to a door. Without that door, nobody walks it.
+    const index=number.get(path.door);
+    if(index===undefined)continue;
+    // Solved before that door moved. The route must be solved again.
+    const door=doors[index],[x,z]=path.pts[0];
+    if(Math.hypot(door.x-x,door.z-z)>3)continue;
     served.add(index);
     traces.push(path);
   }

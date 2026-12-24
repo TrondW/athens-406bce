@@ -1,4 +1,4 @@
-import './old-plan.mjs';
+import {wallMoved} from './old-plan.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -81,7 +81,7 @@ function* walk(pts,step=.12){
   }
 }
 
-test('reviewed doors and western passage reach a street with trunk, street and traffic collisions enabled',async t=>{
+test('reviewed doors and western passage reach a street with trunk, street and traffic collisions enabled',wallMoved,async t=>{
   t.mock.method(TextureLoader.prototype,'load',()=>new Texture());
   t.mock.method(GLTFLoader.prototype,'load',()=>{});
   const {landings}=await cityLayout();

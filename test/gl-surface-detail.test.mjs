@@ -144,17 +144,25 @@ test('the shop hem moves in both eye and shadow views without shifting a rail or
   assert.equal(frame.customDepthMaterial,undefined);
 });
 
-test('the potter’s woven border follows the loose edge without taking the street stall wind rig',()=>{
-  const {convert}=createGLFinishes({textures});
+test('the woven border follows the loose edge of every pitched cloth and stirs in both views',()=>{
+  const clock={value:7},{convert}=createGLFinishes({textures,clock});
   const source=new MeshStandardNodeMaterial({name:'agora-woven-canopy-sss-tsl',vertexColors:true,side:T.DoubleSide});
   const roof=new T.InstancedMesh(merchantRoof(0),source,1);
-  const plain=new T.InstancedMesh(merchantRoof(1),source,1);
+  const single=new T.Mesh(merchantRoof(1),source);
   const cloth=compile(convert(source,roof));
   assert.match(cloth.fragmentShader,/#define AF_VENDOR_SHADE/);
   assert.match(cloth.vertexShader,/attribute vec2 selvage/);
-  assert.doesNotMatch(cloth.vertexShader,/afBreeze/);
-  assert.equal(roof.customDepthMaterial,undefined);
-  assert.doesNotMatch(compile(convert(source,plain)).fragmentShader,/#define AF_VENDOR_SHADE/);
+  assert.match(compile(convert(source,single)).fragmentShader,/#define AF_VENDOR_SHADE/);
+  assert.notEqual(roof.customDepthMaterial,single.customDepthMaterial);
+  for(const mesh of [roof,single]){
+    const depth={...T.ShaderLib.depth,uniforms:{}};
+    mesh.customDepthMaterial.onBeforeCompile(depth);
+    for(const s of [cloth,depth]){
+      assert.equal(s.uniforms.afTime,clock);
+      assert.match(s.vertexShader,/afFree=max\(0\.,selvage\.x-\.3\)/);
+      assert.equal(s.vertexShader.match(/attribute vec2 selvage/g).length,1);
+    }
+  }
   const {position:p,selvage:s}=roof.geometry.attributes;
   const levels=[],corners=new Map();
   for(let i=0;i<p.count;i++){

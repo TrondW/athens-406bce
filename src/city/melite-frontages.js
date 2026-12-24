@@ -1,6 +1,7 @@
 // Late fifth-century house fronts. Young (Hesperia 20, pp. 191, 207)
 // describes stone socles under mudbrick and bedding for reused sills.
 // Derive all relief from the solved openings rather than imposing a new grid.
+import {declareFinish,declareWare,IRON} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
@@ -9,6 +10,7 @@ import {doorLeaf} from './house-shutters.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {marbleMaterial} from '../materials/marble.js';
 import {mulberry32,hashString} from '../core/rng.js';
+import {declareRole} from '../core/roles.js';
 
 const streets=[
   [-647,-278,27],[-489,-184,24],[-460,-292,25],[-530,-120,31],[-197,-215,18],
@@ -32,11 +34,11 @@ function addBatch(root,parts,station){
     // The live renderer classifies these by material name. A vessel
     // and a roof tile need different surface scale and porosity.
     const small=kind==='pottery'||kind==='iron'||kind==='linen';
-    const mat=small ? new T.MeshStandardMaterial({
+    const mat=small ? declareWare(new T.MeshStandardMaterial({
       name:'Melite:'+variant,color:tint,vertexColors:true,
       side:kind==='linen' ? T.DoubleSide : T.FrontSide,
       roughness:kind==='linen' ? .95 : .65,metalness:kind==='iron' ? .62 : 0,
-    }) : marbleMaterial({variant,tint,vertexColors:true});
+    }),variant) : marbleMaterial({variant,tint,vertexColors:true});
     const g=m.geometry();
     ensureStoneUV(g);
     const p=g.attributes.position,c=new Float32Array(p.count*3);
@@ -160,9 +162,9 @@ function fitDoor({iron,foundation},b,random){
 // and normal. The attachment depth stays fixed when the boards widen.
 function doorIronwork(root,sites){
   const pose=new T.Object3D(),local=new T.Matrix4(),size=new T.Vector3(),rgb=new T.Color();
-  const material=new T.MeshStandardMaterial({
+  const material=declareFinish(new T.MeshStandardMaterial({
     name:'Household forged-iron',color:0x514336,metalness:.62,roughness:.58,
-  });
+  }),IRON);
   for(const [kind,list] of Object.entries(sites)){
     if(!list.length)continue;
     const sample=list[0].b,width=doorLeaf(sample).width;
@@ -172,7 +174,7 @@ function doorIronwork(root,sites){
     geo.deleteAttribute('aux');
     ensureStoneUV(geo);
     const mesh=new T.InstancedMesh(geo,material,list.length);
-    mesh.name='neighborhoods:door-ironwork-'+kind;
+    mesh.name='neighborhoods:door-ironwork-'+kind;declareRole(mesh,{front:'opening'});
     mesh.receiveShadow=true;
     mesh.userData.castShadow=false;
     mesh.userData.streetDetailMaxDist=31;
@@ -310,8 +312,8 @@ function sillItems(root,sites){
     g.setAttribute('color',new T.BufferAttribute(pigment,3));
     g.deleteAttribute('aux');
     ensureStoneUV(g);
-    const mat=new T.MeshStandardMaterial({name:'Household '+kind,vertexColors:true,
-      roughness:linen ? .94 : .58,side:linen?T.DoubleSide:T.FrontSide});
+    const mat=declareWare(new T.MeshStandardMaterial({name:'Household '+kind,vertexColors:true,
+      roughness:linen ? .94 : .58,side:linen?T.DoubleSide:T.FrontSide}),kind);
     const mesh=new T.InstancedMesh(g,mat,list.length);
     mesh.name='neighborhoods:sill-'+kind;
     mesh.receiveShadow=true;
@@ -384,8 +386,8 @@ function rushScreens(root,list){
   g.setAttribute('color',new T.BufferAttribute(color,3));
   g.deleteAttribute('aux');
   ensureStoneUV(g);
-  const mat=new T.MeshStandardMaterial({name:'Woven rush shade',vertexColors:true,
-    roughness:.91,side:T.DoubleSide});
+  const mat=declareFinish(new T.MeshStandardMaterial({name:'Woven rush shade',vertexColors:true,
+    roughness:.91,side:T.DoubleSide}),{kind:'cloth'});
   const mesh=new T.InstancedMesh(g,mat,list.length),pose=new T.Matrix4(),local=new T.Matrix4();
   const scale=new T.Vector3(),tone=new T.Color();
   mesh.name='neighborhoods:rush-screens';

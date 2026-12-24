@@ -52,7 +52,7 @@ test('young ivy fits between shutters and stays on the plaster above the stone c
   assert.ok(count>500);
 });
 
-test('two culled ivy batches serve the residential districts and preserve open facades',()=>{
+test('two culled ivy plants, near and far, serve the residential districts and preserve open facades',()=>{
   const piers=frontagePiers(archetypes,placements);
   const clear=upperClearance(placements,houseColliders,basementSpots);
   const work=workSites(archetypes,placements,piers,clear,[...doorsteps,...terraceItems],stairBases.concat(hillsideBases));
@@ -75,7 +75,9 @@ test('two culled ivy batches serve the residential districts and preserve open f
   }
   assert.ok(eligible>=14);
   assert.ok(occupied.size>2000&&occupied.size<4600&&facing>420,occupied.size+' '+facing);
-  assert.equal(root.children.length,2);
+  // Two plants, each with a light form past about 15 m.
+  assert.equal(root.children.length,4);
+  for(const m of root.children.filter(m=>m.name.endsWith('-far')))assert.ok(m.geometry.index.count/3<450);
   const {map}=root.children[0].material;
   assert.equal(map,root.children[1].material.map);
   assert.ok(map.generateMipmaps&&map.image.width<=128);
@@ -87,7 +89,7 @@ test('two culled ivy batches serve the residential districts and preserve open f
   }
   assert.ok(midrib>blade*1.12);
   for(const mesh of root.children){
-    assert.ok(mesh.userData.filteredTrees&&mesh.geometry.index.count/3<2000);
+    assert.ok(mesh.userData.filteredTrees&&mesh.geometry.index.count/3<(mesh.name.endsWith('-far')?450:3700),mesh.name+" "+mesh.geometry.index.count/3);
     mesh.geometry.computeBoundingBox();
     const {min,max}=mesh.geometry.boundingBox;
     assert.ok(min.x>-.78&&max.x<.78&&min.z>.01&&max.z<.26&&max.y<=2.88);
@@ -111,7 +113,8 @@ test('grape canes wrap both posts and carry green leaves below both ends of the 
     const geo=arborVine(w,d,0,0,0,h);
     const {position:p,color:c,normal}=geo.attributes;
     const {index}=geo;
-    assert.ok(index.count/3<4200&&normal.array.every(Number.isFinite));
+    // Life-sized leaves (15 cm at most) need more of them than the old 40 cm ones.
+    assert.ok(index.count/3<5700&&normal.array.every(Number.isFinite));
     for(let i=0;i<index.count;i+=3){
       triangle.setFromAttributeAndIndices(p,index.getX(i),index.getX(i+1),index.getX(i+2));
       assert.ok(triangle.getArea()>1e-6);

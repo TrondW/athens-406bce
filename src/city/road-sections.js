@@ -19,22 +19,21 @@ export function densifyPolyline(pts, stepM = 8.0) {
 
 /** Compute minimum distance from (px, pz) to a polyline. */
 export function distToPolyline2D(px, pz, pts) {
-  let best = Infinity;
+  let best = Infinity, ox = Infinity, oz = 0;
   for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i];
-    const [bx, bz] = pts[i + 1];
+    const ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1];
     const vx = bx - ax, vz = bz - az;
     const len2 = vx * vx + vz * vz;
     if (len2 < 1e-6) {
-      const d = Math.hypot(px - ax, pz - az);
-      if (d < best) best = d;
+      const ex = px - ax, ez = pz - az, d = ex * ex + ez * ez;
+      if (d < best) { best = d; ox = ex; oz = ez; }
       continue;
     }
     const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / len2));
-    const d = Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
-    if (d < best) best = d;
+    const ex = px - (ax + vx * t), ez = pz - (az + vz * t), d = ex * ex + ez * ez;
+    if (d < best) { best = d; ox = ex; oz = ez; }
   }
-  return best;
+  return Math.hypot(ox, oz);
 }
 
 /** True if (x, z) lies inside the narrow Melite Y-fork gore between street_of_marble_workers & west_melite_street (G03!). */
@@ -124,11 +123,14 @@ export function fitStreetBends(rows,road,reach,both=false){
 // Public courts and cart tracks are drawn in addition to the main road
 // network. Keep their widths, banks and openings available to planting
 // as well. The beaten-earth Agora courts retain their mature shade.
+// `soil`: worn into the ground itself (src/world/civic-ground.js) and not drawn
+// as a strip, since it passes over the terraces of the south side.
+// `soil`: no mesh of its own. The ground shows the wear, and turf beside it.
 export const earthWalkways=[
-  {pts:[[-396,-502],[-402,-450],[-408,-402],[-408,-354],[-402,-318]],width:11.5,shade:true},
-  {pts:[[-386,-508],[-378,-482],[-370,-456]],width:22,shade:true},
-  {pts:[[-396,-312],[-348,-301],[-295,-295],[-254,-292]],width:9,shade:true},
-  {pts:[[-356,-528],[-318,-520],[-286,-494]],width:8.5,shade:true},
+  {pts:[[-396,-502],[-402,-450],[-408,-402],[-408,-354],[-402,-318]],width:11.5,shade:true,soil:true},
+  {pts:[[-386,-508],[-378,-482],[-370,-456]],width:22,shade:true,soil:true},
+  {pts:[[-396,-312],[-348,-301],[-295,-295],[-254,-292]],width:9,shade:true,soil:true},
+  {pts:[[-356,-528],[-318,-520],[-286,-494]],width:8.5,shade:true,soil:true},
   {pts:[[-706,-802],[-746,-826],[-784,-854],[-822,-882]],width:5.8},
   {pts:[[-742,-748],[-768,-772],[-794,-798],[-820,-822]],width:4.8},
   {pts:[[-688,-804],[-654,-818],[-612,-834],[-568,-854]],width:5.6},

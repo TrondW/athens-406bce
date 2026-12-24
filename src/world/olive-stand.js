@@ -124,8 +124,8 @@ function finish(meshes,maps){
     // A generic .32 cut erased all four drooping sprays just before
     // the root switch. Keep both the primary and secondary masks alive.
     const thresholds=leaf.geometry.userData.oliveHabit==='drooping'
-      ? {young:.144,bearing:.168,veteran:.159}
-      : {young:.196,bearing:.246,veteran:.206};
+      ? {young:.149,bearing:.191,veteran:.182}
+      : {young:.188,bearing:.226,veteran:.216};
     leaf.material={map:texture(rgba,512,leaf.age+' foliage'),
       normalMap:texture(normal,512,leaf.age+' relief',false),alphaTest:thresholds[leaf.age]};
     if(far)leaf.farMap={map:texture(far,256,'crown profiles')};

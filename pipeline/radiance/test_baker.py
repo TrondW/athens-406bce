@@ -74,6 +74,36 @@ class Radiance(unittest.TestCase):
         for a,b in zip(got,expected):
             self.assertAlmostEqual(a,b,delta=tol)
 
+    def test_rooms(self):
+        def quad(a, b, c, d):
+            return [(*a, *b, *c, *ONE, *ZERO), (*a, *c, *d, *ONE, *ZERO)]
+        def wall(x0, z0, x1, z1, h=5):
+            return quad((x0,0,z0), (x1,0,z1), (x1,h,z1), (x0,h,z0))
+        def roof(x0, z0, x1, z1, y=5):
+            return quad((x0,y,z0), (x1,y,z0), (x1,y,z1), (x0,y,z1))
+        # The exporter calls it a room from 29 of 32 (closedRooms).
+        def inside(faces, reach=12):
+            self.bake(scene(faces, origin=(0,2,0), sky=ONE), 1, 0, 1, '--rooms', reach)
+            return (self.base / 'light.rooms').read_bytes()[0] >= 29
+        back, sides = wall(-3,-3,3,-3), wall(-3,-3,-3,3)+wall(3,-3,3,3)
+        top = roof(-3,-3,3,3)
+        # A cella with a door 1.2 m wide, then the same walls open to the sky.
+        door = wall(-3,3,-.6,3)+wall(.6,3,3,3)
+        self.assertTrue(inside(back+sides+top+door))
+        self.assertFalse(inside(back+sides+door))
+        # With a reach of 2 m only solid stone counts: a drum, but not the room.
+        drum = wall(-.9,-.9,.9,-.9)+wall(-.9,.9,.9,.9)+wall(-.9,-.9,-.9,.9)+wall(.9,-.9,.9,.9)+roof(-.9,-.9,.9,.9)
+        self.assertTrue(inside(drum, 2))
+        self.assertFalse(inside(back+sides+top+door, 2))
+        # A stoa: closed on three sides, columns of 90 cm every 3 m in front.
+        columns = sum((wall(x-.45,3,x+.45,3) for x in range(-9,10,3)), [])
+        self.assertFalse(inside(wall(-9,-3,9,-3)+wall(-9,-3,-9,3)+wall(9,-3,9,3)
+                                +roof(-9,-3,9,3)+columns))
+        # A lane 2.4 m wide, open above, and with eaves of half a metre.
+        lane = wall(-.4,-40,-.4,40)+wall(2,-40,2,40)
+        self.assertFalse(inside(lane))
+        self.assertFalse(inside(lane+roof(-.4,-40,.1,40)+roof(1.5,-40,2,40)))
+
     def test_floor_contacts_use_nearest_hit_and_ignore_distant_ceilings(self):
         def visibility(faces, threads=1):
             src = scene(faces, [(ZERO, UP)], dims=ZERO)

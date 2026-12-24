@@ -1,4 +1,6 @@
 import {Box3,Float32BufferAttribute,Vector3} from 'three';
+import {finishOf} from './finish.js';
+import {roleOf} from '../core/roles.js';
 
 // The same incense node is used for everything from a small charcoal pan
 // to the Tripods oven. Dimensions below are in metres, in the source frame.
@@ -85,14 +87,14 @@ function makeChart(mesh,kind){
   return true;
 }
 
-export function hearthSmokeFinish(source,mesh){
+export function hearthSmokeFinish(source,mesh,variant=finishOf(source,mesh).variant,look=roleOf(mesh).look){
   const g=mesh.geometry;
   let kind;
-  if(source.name==='athens-aerial-hearth-kiln-smoke-tsl')kind='hearthSmokePlume';
-  else if(mesh.name==='GreatAltar:smoke')kind='hearthSmokeGreat';
-  else if(source.name==='athens-thymiaterion-incense-smoke-tsl'){
-    if(mesh.name.startsWith('street-oven-smoke'))kind='hearthSmokeOven';
-    else if(mesh.name.startsWith('peripatos:smoke'))kind='hearthSmokeAltar';
+  if(variant==='chimneySmoke')kind='hearthSmokePlume';
+  else if(look==='greatSmoke')kind='hearthSmokeGreat';
+  else if(variant==='incense'){
+    if(look==='ovenSmoke')kind='hearthSmokeOven';
+    else if(look==='altarSmoke')kind='hearthSmokeAltar';
     else if(!mesh.isInstancedMesh)kind='hearthSmokeBrazier';
     else{
       // The unnamed bronze pans and thymiateria share their material name.

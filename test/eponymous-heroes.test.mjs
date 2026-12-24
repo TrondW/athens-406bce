@@ -6,8 +6,10 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {heightAt, loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildEarlierHeroesBase} from '../src/city/athens_living_props.js';
 import {buildAgoraEponymousHeroesStatues} from '../src/world/athens_sculptures.js';
+import {statueSites} from '../src/sculpt/gallery.js';
+import {footing} from './statue-feet.mjs';
 
-let base, statues;
+let base, statues, heroes;
 before(async () => {
   const fetch = globalThis.fetch;
   try {
@@ -16,6 +18,7 @@ before(async () => {
   } finally { globalThis.fetch = fetch; }
   base = buildEarlierHeroesBase();
   statues = buildAgoraEponymousHeroesStatues(new T.MeshBasicMaterial());
+  heroes = [...statueSites()];
   base.updateMatrixWorld(true);
   statues.updateMatrixWorld(true);
 });
@@ -44,26 +47,13 @@ test('all ten bronzes have separate footing on a continuous cap', () => {
   const capTop = new T.Box3().setFromObject(cap).max.y;
   assert.ok(Math.abs(capTop-new T.Box3().setFromObject(plinth).min.y)<1e-5);
   const footprints = [];
-  for (const mesh of statues.children.filter(o=>o.isInstancedMesh)) {
-    assert.doesNotMatch(mesh.name,/athena/i);
-    for (let i=0;i<mesh.count;i++) {
-      const m = new T.Matrix4();
-      mesh.getMatrixAt(i,m);
-      m.premultiply(mesh.matrixWorld);
-      const p = mesh.geometry.attributes.position;
-      const foot = new T.Vector3(0,Infinity,0), v = new T.Vector3();
-      const box = new T.Box3();
-      for(let j=0;j<p.count;j++) {
-        v.fromBufferAttribute(p,j).applyMatrix4(m);
-        if (v.y<foot.y) foot.copy(v);
-        box.expandByPoint(v);
-      }
-      const ray = new T.Raycaster(foot.clone().setY(foot.y+.1),new T.Vector3(0,-1,0));
-      assert.ok(Math.abs(ray.intersectObject(plinth)[0]?.distance-.1)<1e-5);
-      assert.ok(Math.abs(ray.intersectObject(cap)[0]?.point.y-capTop)<1e-5);
-      for (const other of footprints) assert.ok(!box.intersectsBox(other));
-      footprints.push(box);
-    }
+  for (const hero of heroes) {
+    assert.doesNotMatch(hero.figure,/athena|maiden/);
+    const {soles,gap,held} = footing(hero,[statues,base]);
+    assert.ok(held===1&&gap<.001,[hero.figure,hero.x,hero.y,hero.z,held,gap]+' steps off the base');
+    // Shoulders may pass behind one another. Feet may not.
+    for (const other of footprints) assert.ok(!soles.intersectsBox(other));
+    footprints.push(soles);
   }
   assert.equal(footprints.length,10);
 });
@@ -125,24 +115,13 @@ test('the adjacent paired bronzes have lettering cut into the marble and level f
   }
 });
 
-test('the two complete market bronzes rest on their marble bed without detached props',async()=>{
+test('the two tyrant slayers stand side by side on their marble',async()=>{
   const {offlineMonument}=await import('../pipeline/monument-models.mjs');
   const {buildAgoraTyrannicidesMonument}=await import('../src/world/athens_sculptures.js');
   const group=offlineMonument(()=>buildAgoraTyrannicidesMonument());
-  assert.equal(group.children.length,3);
-  const q=new T.Vector3();
-  for(const mesh of group.children.slice(1)){
-    const g=mesh.geometry,p=g.attributes.position;
-    assert.ok(g.index.count>=8000*3&&g.index.count<=13000*3);
-    assert.ok(mesh.castShadow&&mesh.receiveShadow);
-    mesh.updateMatrix();
-    const feet=[Infinity,Infinity];
-    for(let i=0;i<p.count;i++){
-      q.fromBufferAttribute(p,i);
-      const foot=+(q.x>0);
-      q.applyMatrix4(mesh.matrix);
-      feet[foot]=Math.min(feet[foot],q.y);
-    }
-    for(const y of feet)assert.ok(y>2.039&&y<=2.06);
-  }
+  assert.equal(group.children.length,1);
+  group.updateMatrixWorld(true);
+  const pair=statueSites().filter(s=>/^(harmodios|aristogeiton)$/.test(s.figure));
+  assert.equal(pair.length,2);
+  for(const s of pair){const {gap,held}=footing(s,group);assert.ok(held===1&&gap<.001,s.figure)}
 });

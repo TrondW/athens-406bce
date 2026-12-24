@@ -4,12 +4,16 @@ import {ShapeUtils,Vector2} from 'three';
 // required letter grid on each stone before cutting the inscription.
 export const pitch=.053,lead=.065;
 
+// The old Attic letters, in public use until 403/2: gamma is a peak, lambda
+// a stem with a rising foot, and there is neither eta (Η is the aspirate) nor
+// omega, xi or psi. After the letter tables of IG I³ and L. H. Jeffery, The
+// Local Scripts of Archaic Greece (1990); from general knowledge.
 // Connected stroke endpoints on a nine-unit grid. Each stroke tapers
 // towards both ends so the chisel can leave little bridges at corners.
 const alphabet={
-  Α:'1135597591 3575', Β:'11151969877515 75836111', Γ:'111989',
+  Α:'1135597591 3575', Β:'11151969877515 75836111', Γ:'115991',
   Δ:'11599111', Ε:'8919151181 1565', Η:'111519 919599 1595',
-  Θ:'143171949779391714 4555', Ι:'5159', Κ:'111519 991591', Λ:'115991',
+  Θ:'143171949779391714 4555', Ι:'5159', Κ:'111519 991591', Λ:'191184',
   Μ:'1119549991', Ν:'11199199', Ο:'143171949779391714', Π:'11199991',
   Ρ:'11151969877515', Σ:'9919551191', Τ:'195999 5159',
   Υ:'195599 5551', Φ:'51535859 58171453949758', Χ:'115599 195591',

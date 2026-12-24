@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {approachChoices,floorSegment,localFrame} from '../tools/grain-approaches.mjs';
+import {evidence,needs,optional,record} from './support/evidence.mjs';
 
-const read=name=>JSON.parse(readFileSync(new URL('../docs/coordination/evidence/'+name+'.json',import.meta.url)));
-const {env,services}=read('provision-night-stops-20261219');
+const stops=evidence('provision-night-stops-20261219.json'),map=evidence('provision-night-map-20261219.json');
+// The approach tool loads the door register, which takes this module from the evidence.
+const binding=evidence('service-atlas-binding.mjs');
+const {approachChoices,floorSegment,localFrame}=await optional('tools/grain-approaches.mjs',binding);
+const {env,services=[]}=record(stops)??{};
 const rows=services.flatMap(s=>s.rows);
 const sum=rs=>rs.reduce((s,r)=>s+r.choices,0);
 
-test('rotated display frame preserves distances and the exact original customer point',()=>{
+test('rotated display frame preserves distances and the exact original customer point',needs(binding),()=>{
   const board={x:-1,z:1.2,rotY:.71},foot={x:-2.5,z:1,rotY:.71};
   const {point,local}=localFrame(board),coords=local(point(3.2,-1.8));
   assert.ok(Math.hypot(coords[0]-3.2,coords[1]+1.8)<1e-12);
@@ -20,7 +22,7 @@ test('rotated display frame preserves distances and the exact original customer 
   }
   assert.deepEqual(approachChoices({board,foot,start:[0,1]},()=>false),[]);
 });
-test('both ends, hidden steps, bad elevations and thin obstacles are tested before the controller',()=>{
+test('both ends, hidden steps, bad elevations and thin obstacles are tested before the controller',needs(binding),()=>{
   const ends=[[0,0],[1,0]];
   for(const pair of [ends,ends.toReversed()]){
     assert.ok(floorSegment(x=>x*.08,()=>false)(...pair));
@@ -30,8 +32,8 @@ test('both ends, hidden steps, bad elevations and thin obstacles are tested befo
       assert.ok(!floorSegment(()=>0,fail)(...pair));
   }
 });
-test('113 distinct approaches account for every off-plot grain, bread and produce assignment',()=>{
-  const data=read('provision-night-map-20261219');
+test('113 distinct approaches account for every off-plot grain, bread and produce assignment',needs(stops,map),()=>{
+  const data=record(map);
   assert.equal(env.routeHash,data.sources['src/city/residential-paths.js']);
   assert.equal(env.atlasHash,data.sources['docs/Reconstruction.html']);
   assert.equal(env.carts,6);
@@ -45,7 +47,7 @@ test('113 distinct approaches account for every off-plot grain, bread and produc
   assert.equal(rows.length,113);
   assert.equal(rows.filter(r=>r.landing===null&&r.display).length,3);
 });
-test('original failures remain inspectable, accepted bends keep their customer endpoints',()=>{
+test('original failures remain inspectable, accepted bends keep their customer endpoints',needs(stops),()=>{
   const failed=rows.filter(r=>r.original.some(s=>!s.clean));
   assert.equal(failed.length,48);
   assert.equal(sum(failed),5664);

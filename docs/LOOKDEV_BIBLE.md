@@ -90,17 +90,42 @@ Every visual round runs the tight **render → inspect 1:1 → fix worst 3 → r
 
 ---
 
-## 5. Fire, Embers & Smoke System (Mandatory for New Fires)
+## 5. Fire, Embers & Smoke (one kit for every fire)
 
-**Never use static opaque `MeshBasicMaterial` `ConeGeometry` flames.** Every new temple lampstand, *thymiaterion*, bronze brazier, hearth, altar, or oven MUST reuse the city's animated volumetric shaders:
+Every flame, bed of coals, lamp and wisp of smoke comes from [`src/materials/fire-kit.js`](../src/materials/fire-kit.js). A maker says what burns and how wide its bed is, and gets the flame, the fuel, the smoke and the light at night:
 
-- **Drop-in helper for temples, stoas & porches:** [`src/arch/temple-fire.js`](../src/arch/temple-fire.js)
-  - `getTempleFlameMaterial()` — returns the shared material named `'sanctuary-brazier-flame'` so `gl-brazier.js` automatically intercepts it in WebGL2 (with a soft radial-gradient fallback `CanvasTexture` for WebGPU/offline renders).
-  - `makeTempleFlameVanes(width, height, x, y, z)` — emits **2 crossed non-indexed vertical vanes** (`72` vertices/vane, `144` total, `uv.y = 0` at base with `uv.x = 0` and `1`), matching `chart(g, 2, 72, 1, -0.052)` in `gl-brazier.js`.
-  - `getTempleSmokeMaterial()` + `makeTempleSmokeVanes(...)` — subtle rising incense smoke wisps above braziers and *thymiateria*.
-- **Volumetric 3D-noise brazier/altar flames:** [`src/materials/gl-brazier.js`](../src/materials/gl-brazier.js) (intercepts `brazier-tsl-flames`, `sanctuary-brazier-flame`, `refugee-campfire-flame-tsl`, `monument:brazier-flame-tsl`).
-- **Blackbody flickering oil-lamp wicks & banked coals:** [`src/materials/gl-wick-fire.js`](../src/materials/gl-wick-fire.js) (OpenEmber `700–2200 K` ramp; matches `Parthenon:wick`, `r33:lamp-wick-*`, and streamed-interior lamps/coals).
-- **Continuous rising smoke plumes:** [`src/materials/gl-hearth-smoke.js`](../src/materials/gl-hearth-smoke.js) (ovens, incense burners, altars, braziers, charcoal pans, kilns).
-- **Interactive tuning/reference page:** [`tools/fire406.html`](../tools/fire406.html) / [`tools/fire406.js`](../tools/fire406.js).
+```js
+import {fires} from '../materials/fire-kit.js';
+root.add(fires([['altar',{x,y,z,bowl:.4}],['wick',{x,y,z}]],'my-altar:fire'));
+```
+
+- **Kinds:** `wick`, `torch`, `brazier` (charcoal), `altar` and `hearth` (split wood), `coals`, `oven`, `incense`, and `flue` for smoke from a vent. `y` is the top of the fuel or the mouth of the lamp, `bowl` the inner radius of the vessel in metres. `height` and `smoke` can be set by hand.
+- `fire(kind,where)` gives one fire as a geometry, to merge or to copy in an `InstancedMesh` that wears `fireMaterial()`. It keeps its kind and size through merging, turning and scaling.
+- `mesh.userData.fireStill=true`: no wind reaches it. `mesh.userData.fireLean=[x,z]`: the bearer walks. `mesh.userData.indoors=true`: it does not light the street.
+- **Drawing:** [`src/materials/gl-fires.js`](../src/materials/gl-fires.js) draws all fires in view in four draws: smoke, flames, wood, charcoal. A flame is walked through as a body of gas, so it does not turn with the eye. Smoke and flames share one wind.
+- **Light:** [`src/core/night-lights.js`](../src/core/night-lights.js) reads the same fires.
+- [`src/arch/temple-fire.js`](../src/arch/temple-fire.js) keeps its old names and now asks the kit.
+- `test/fire-kit.test.mjs` fails when a maker declares a flame, wick or smoke of its own.
+
+Beds of coals built into a vessel may keep the `ember` finish. The older shaders (`gl-brazier.js`, `gl-wick-fire.js`, `gl-hearth-smoke.js`) stay for ember beds, the two far smoke columns over the town and old names. Do not start new work with them.
 
 *Companion data:* [`docs/coordination/evidence/helium-lookdev-palette.json`](coordination/evidence/helium-lookdev-palette.json) · *Historical source of truth:* [`docs/RECONSTRUCTION.md`](RECONSTRUCTION.md) · *Scene catalogue:* [`tools/city-scenes.mjs`](../tools/city-scenes.mjs)
+
+---
+
+## Interface
+
+The interface is a museum label laid over a view. Code: `src/ui/experience.{js,css}`, with `atlas.js` (map), `photo.js`, `touch.js`, `settings.js`; words and citations: `src/data/places.js`.
+
+- **Two surfaces only.** Short words (a place name, a direction, a button) stand straight on the picture with a soft shadow. Anything to read sits on a pale card (`#f6efdf`, ink `#22282a`). No glass panels, borders, glows, meanders or imitation Greek letters.
+- **Type.** Iowan Old Style or Palatino for names and reading; Optima or Gill Sans for controls. Greek names are set in Greek. No capitals with wide spacing.
+- **One accent**, Attic clay `#a8432a`, for the next step and the evidence marks. Aegean blue-green `#1f5a63` marks places visited and links.
+- **Evidence marks.** Full disc: known. Half disc: inferred. Open ring: invented. Always with the word beside it. Every label has all three statements and a list of sources.
+- **Quiet by default.** While walking there is a compass, a dot in the middle and three small buttons. A place names itself on arrival, then the name leaves. Labels open only when asked.
+- **The title comes first.** `src/ui/threshold.js` shows it within a second, over the still picture; a choice made then is carried out when the city opens.
+- **Three quiet offers**, one at a time, at the bottom of the picture (`src/ui/moments.js`): look closely at an object (`src/data/objects.js`), sit down and let the day go by, look at a view (`src/data/outlooks.js`). Each guided walk ends at a view.
+- **Sound levels are measured**, not guessed: `tools/sound-levels.js`. From three metres nothing is louder than people talking; places lie between -35 and -25 LUFS.
+- **The title is the city.** The loading picture is the live title view, taken again with `tools/title-picture.sh`. Retake it when the Dipylon changes, or the two will not match.
+- **Story talks** (`src/game/talk.js`; words in `story-text.js`, quests in `story-acts.js`, both plain data). Full picture, two 5 % bars, words low on a soft dark gradient. Hero and partner 1.15 to 1.5 m apart, eyes a third from the top, background soft, every second line of the other person over a shoulder. The camera stays on one side of the pair. A warm lamp beside the lens (`talkFill` in `src/living/folk.js`) sits about one and a half stops under the sun and gives way where the sun already falls. One line of text at a time: a control hint waits until the narration has gone.
+- **Motion.** Slight head movement by default, none if the system or the visitor asks. A system request for reduced motion also stops the opening camera move.
+- **Check** at `1440×900`, `390×844` and `844×390` with `tools/ui-shots.mjs`, with text at its largest once.

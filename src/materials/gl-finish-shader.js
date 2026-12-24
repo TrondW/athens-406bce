@@ -1,3 +1,4 @@
+import {finishOf} from './finish.js';
 import {brickCourse,mudbrickWidth} from './attic-earth.js';
 import {fieldstoneLayout,fieldstoneSurface} from './gl-fieldstone.js';
 import {impressions} from './street-impressions.js';
@@ -55,7 +56,7 @@ vec3 afSlope(vec3 N, vec2 dh, float limit) {
 const surfaceFunctions = /* glsl */ `
 uniform sampler2D afPlate;
 uniform vec4 afGrain;
-uniform float afWet, afPaint;
+uniform float afWet, afPaint, afCloud;
 #ifdef AF_COURT
   varying vec2 vAfSpan;
   uniform vec4 afPath;
@@ -122,6 +123,9 @@ uniform float afWet, afPaint;
 #ifdef AF_BOND
   varying vec4 vAfBond;
 #endif
+#ifdef AF_STONES
+  varying vec4 vAfStone;
+#endif
 #if defined(AF_BOND) || defined(AF_COURSES) || defined(AF_RETAINING) || defined(AF_CHEEK) || defined(AF_FORT) || defined(AF_ROOM_WALL) || defined(AF_KERB) || defined(AF_HOUSE_WASH)
 // Integrate thin joints over a pixel footprint so a horizontal bed line
 // doesn't shimmer on foreshortened marble when walking past a colonnade.
@@ -173,6 +177,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       dot(blockId,vec2(39.35,11.14)),dot(blockId,vec2(73.16,52.24))))*437.585)-.5;
     p+=laid*blockSeed*vec3(3.1,1.7,3.1);
   #endif
+  #ifdef AF_STONES
+    // Walls from src/arch/ashlar.js. Two numbers of each stone's own pick
+    // its piece of the photograph, so that no vein crosses a joint.
+    vec2 stoneSize=abs(vAfStone.zw);
+    float laid=step(.001,stoneSize.x);
+    p+=laid*(vAfUV.xyx-vec3(.5,.5,.2))*vec3(5.3,3.9,4.7);
+  #endif
   #ifdef AF_COURT
     // Change the cut of the grain across physical slab boundaries, while
     // retaining the world coordinates for continuous silt and footprints.
@@ -196,7 +207,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   // its broadest trowel marks here, keeping their scale fixed in metres.
   // The ordinary plaster samples below still carry the fine aggregate.
   vec2 washUV=patchUV*vec2(.79,.73)+vAfDetail.xy;
-  float undercoat=afLuma(textureLod(afPlate,washUV,5.45).rgb/meanColor)-1.;
+  float undercoat=afLuma(textureLod(afPlate,washUV,6.18).rgb/meanColor)-1.;
   float patchTone=clamp(4.7*undercoat,-.38,.34);
   vec2 lime=vAfLime*afGrain.x+vAfDetail.zw+vAfDetail.yx+.04*patchTone;
   #else
@@ -259,7 +270,9 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   float grain=clamp(.47*tone+.32*wash,-.31,.28);
   #else
   float pores=afLuma(texture2D(afPlate,oblique*4.41).rgb/meanColor)-1.;
-  float wash=afLuma(texture2D(afPlate,oblique*.186).rgb/meanColor)-1.;
+  // Metre-wide clouds. A coarser mip keeps the grain and the voids of a
+  // dressed plate from coming back here as spots a hand wide.
+  float wash=afLuma(texture2D(afPlate,oblique*.186,afCloud).rgb/meanColor)-1.;
   pores*=coverage;
   wash=mix(.31*tone,wash,coverage);
   float grain=clamp(tone*.81+wash*.39+pores*.36,-.68,.59);
@@ -334,6 +347,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     // Surface coordinates survive batching. The horizontal tangent follows
     // each wall even at the diagonal faces on the approach to the gates.
     bool clay=afStyle==14;
+    if(!clay){colorScale=mix(colorScale,vec3(1.),.42*side);relief*=1.-.35*side;}
     float rise=vAfWall.y, drop=vAfWall.z;
     float body=side*smoothstep(.54,1.63,rise+drop);
     float corner=smoothstep(.81,1.,abs(vAfWall.w))*body;
@@ -353,7 +367,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     // stone foundation. Read metre-scale wear from two different parts
     // of the plate so the shorter grain never repeats as a large stamp.
     vec2 course=vec2(along,vAfWorld.y);
-    float plasterLoss=0.,runoff=0.,lime=0.;
+    float plasterLoss=0.,runoff=0.,lime=0.,bare=0.;
     if(clay){
       // Curtain U counts four metres between integral stations. Use its
       // local distance for rivulets and the world position for patches
@@ -365,18 +379,37 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float trail=texture2D(afPlate,stretch*vec2(.24,.033)).g/meanColor.g;
       float rind=texture2D(afPlate,course*vec2(.082,.139)+vec2(.41,.73)).g/meanColor.g;
       float rivulet=afPores(stretch*vec2(3.17,.236)+vec2(9.,.4));
-      float spray=1.-smoothstep(.04,1.46,rise+.62*coat+.31*wash+.19*grain);
-      float scar=1.-rind-.33*grain-.32*wash-.24*coat;
-      float reach=2.69+2.8*rivulet-1.47*coat;
-      runoff=smoothstep(.062,.314,1.-trail+.58*rivulet-.14*pores)*
-        (1.-smoothstep(.08,max(.34,reach),drop+.43*wash))*body;
-      plasterLoss=body*smoothstep(.11,.316,scar+.13*spray+.094*runoff);
-      lime=body*smoothstep(.024,.188,rind-1.+.39*wash+.32*coat);
-      colorScale*=vec3(1.)+body*(vec3(.23,.31,.44)*bay+vec3(.14,.184,.24)*coat
-        -vec3(.088,.119,.163)*spray);
-      relief+=body*(.0042*grain+.0061*(rind-1.)+.007*coat)-.012*plasterLoss;
+      // The city keeps its wall: the coat is made good and limed again
+      // every year or two. The brush fills the pits of the plaster.
+      colorScale=mix(colorScale,vec3(1.),.74*body);
+      relief*=1.-.70*body;
+      float spray=1.-smoothstep(.03,.86,rise+.30*coat+.12*wash);
+      float damp=1.-smoothstep(.02,.27,rise+.11*coat+.05*grain);
+      runoff=smoothstep(.10,.46,1.-trail+.66*rivulet)*
+        (1.-smoothstep(.05,max(.45,1.9+2.1*rivulet-.8*coat),drop))*body;
+      // Lime of different years, brushed on in broad bays.
+      lime=body*smoothstep(-.10,.24,.70*coat+.34*(rind-1.));
+      colorScale*=vec3(1.)+body*(vec3(.045,.060,.088)*bay+vec3(.030,.040,.058)*coat
+        -vec3(.055,.078,.108)*spray-vec3(.10,.125,.15)*damp);
+      // Long, slight waves of the float.
+      relief+=body*(.0032*(rind-1.)+.0046*coat);
+      // Lost plaster only in neglected bays: along the foot, where carts
+      // rub, and in a narrow broken line under the coping.
+      float neglect=smoothstep(.16,.34,afPores(vec2(station*.041+7.,1.7+.02*drop)));
+      float reachIn=neglect*max(1.-smoothstep(.05,.62,rise+.30*coat),.8*(1.-smoothstep(.02,.16,drop+.10*coat)));
+      float edge=1.-rind-.30*coat+.35*reachIn;
+      bare=body*reachIn*smoothstep(.245,.268,edge);
+      plasterLoss=body*reachIn*smoothstep(.15,.24,edge);
+      float lip=plasterLoss*(1.-bare);
+      colorScale*=mix(vec3(1.),vec3(.66,.50,.36)*(1.+.35*grain),bare);
+      colorScale*=1.+.05*lip;relief-=.012*bare;
+      // A hair crack here and there, broken off after a metre or two.
+      float seamNoise=afPores(course*vec2(.83,.41)+vec2(3.1*bay,.21*coat))+.22*afPores(course*vec2(4.7,3.1));
+      float crack=(1.-smoothstep(.3,1.2,abs(seamNoise-.05)/max(.0004,fwidth(seamNoise))))
+        *smoothstep(.17,.30,afPores(course*vec2(.31,.47)+vec2(11.,5.)));
+      colorScale*=1.-.26*crack*body*detail*(1.-smoothstep(5.,19.,length(vViewPosition)));
     }
-    float visible=clay?.06+.13*stain+.77*plasterLoss:1.;
+    float visible=clay?.62*bare:1.;
     float seam=max(bed,head)*body*visible*detail;
     // Keep footprint filtering out of the differentiated height. A second
     // derivative of fwidth is undefined on the target WebGL drivers.
@@ -408,10 +441,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float hood=(1.-smoothstep(.02,.39,drop))*body;
     float drip=(1.-smoothstep(.12,2.6,drop))*rain*body;
     float splash=(1.-smoothstep(.01,.32+.23*rain,rise))*body;
-    float dirt=.35*foot+.21*hood+.16*drip+.09*corner+(clay?.22:.09)*splash;
+    // Clean ashlar below, sound plaster above: only a breath of dust.
+    float dirt=clay?.12*foot+.10*hood+.05*drip+.03*corner:.17*foot+.10*hood+.07*drip+.04*corner+.05*splash;
     colorScale*=vec3(1.)-vec3(.88,1.,1.14)*dirt;
-    colorScale*=vec3(1.)+vec3(.117,.141,.174)*lime
-      -vec3(.179,.227,.275)*runoff-vec3(.22,.313,.388)*plasterLoss;
+    colorScale*=vec3(1.)+vec3(.050,.058,.070)*lime
+      -vec3(.066,.084,.102)*runoff-vec3(.04,.055,.07)*plasterLoss*(1.-bare);
     colorScale*=1.+face*body*visible*.153-(clay?.34:.47)*seam;
     roughnessFactor+=.065*seam+.051*drip+.08*plasterLoss;
     water=clamp(water+afWet*(.43*foot+.34*drip+.31*runoff-.17*hood),0.,1.);
@@ -437,6 +471,37 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     relief-=laid*side*detail*(.0016*ease+.0018*seam);
   }
   #endif
+  #ifdef AF_STONES
+  {
+    // Fitted dry, face to face. What shows is the line between two eased
+    // arrises, under two millimetres. Spread it over the pixel: it grows
+    // fainter with distance and is gone when it is too fine to see.
+    vec2 rim=min(vAfStone.xy,stoneSize-vAfStone.xy);
+    vec2 px=max(fwidth(vAfStone.xy),vec2(.0002));
+    vec2 line=(1.-smoothstep(max(vec2(0.),.0009-.5*px),.0009+.5*px,rim))*min(vec2(1.),.0018/px);
+    float seam=laid*max(line.x,line.y);
+    float edge=min(rim.x,rim.y);
+    // The size of the pixel has no second derivative and must stay out of the
+    // relief. Widen and flatten the eased arris with distance instead, and
+    // let it go before it is narrower than the pixel.
+    float reach=length(vViewPosition);
+    float roll=max(.0032,.0017*reach);
+    float ease=1.-smoothstep(0.,roll,edge);
+    colorScale*=1.-.58*seam;
+    roughnessFactor+=.05*seam;
+    relief-=laid*.0007*(.0032/roll)*ease*ease*(1.-smoothstep(3.,7.,reach));
+    if(vAfStone.z<0.){
+      // Never finished: a smooth margin along the joints, and inside it the
+      // skin of stone that was to be taken off last, rough from the point.
+      // Its slope is never narrower than two pixels.
+      float skin=smoothstep(.030,.030+max(.011,.0036*reach),edge)*laid;
+      float field=1.-smoothstep(9.,26.,reach);
+      relief+=skin*(.0042+.0016*tone+.0021*pores)*field;
+      colorScale*=1.+skin*(.05*wash+.075*pores*field-.035);
+      roughnessFactor+=.10*skin;
+    }
+  }
+  #endif
   #ifdef AF_COURSES
     // The order generator encodes height above drum zero in aux.w.
     // Masonry keeps the local architectural axes through district merges.
@@ -452,8 +517,14 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float h=drum?1.08:max(.24,(code-3.)*10.);
     float w=2.25*h;
     float x=run.x+fract(floor(y/h)*.5)*w;
+    #ifdef AF_MARBLE
+      // Rubbed and fitted dry: a knife blade does not enter the joints.
+      float bed=afJoint(y,h,drum?.0011:.0021,pixel.y);
+      float head=afJoint(x,w,.0017,pixel.x);
+    #else
     float bed=afJoint(y,h,drum?.0025:.007,pixel.y);
     float head=afJoint(x,w,.005,pixel.x);
+    #endif
     float seam=(drum?bed:wall?max(bed,head):0.)*side*detail;
     colorScale*=1.-seam*.34;
     relief-=seam*.0011;
@@ -595,7 +666,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     }
   #endif
   if(afStyle==1){ // painted marble
-    float loss=clamp(.08+.71*stain+.48*wear,.03,.78);
+    // Wax paint a few decades old. It goes first where rain and hands reach
+    // it, and hardly at all under a cornice or a ceiling.
+    float dry=smoothstep(.3,.9,-N.y);
+    float loss=clamp(.06+(.42*stain+.48*wear)*(1.-.8*dry),.03,.7);
     diffuseColor.rgb=mix(vec3(.76,.681,.56),diffuseColor.rgb,afPaint*(1.-loss));
   }else if(afStyle==2){ // sheltered limewash
     float low=(1.-smoothstep(.04,.82,vAfLocal.y+.24*grain))*side;
@@ -616,7 +690,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       // supplies irregular scars at a scale of a few centimetres.
       vec2 turn=vec2(vAfLocal.x+.91*vAfLocal.z,vAfLocal.y);
       vec2 faultUV=mat2(.196,.043,-.051,.162)*turn+vAfDetail.wz;
-      float fault=clamp(6.8*(1.-afLuma(textureLod(afPlate,faultUV,3.34).rgb/meanColor)),-.46,.56);
+      float fault=clamp(6.8*(1.-afLuma(textureLod(afPlate,faultUV,4.07).rgb/meanColor)),-.46,.56);
       #ifdef AF_LIME_RETURN
         // On the narrow bevel the chart can run almost edge-on. Use
         // the original face width, and exclude triangular gable ends.
@@ -638,13 +712,32 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float splash=1.-smoothstep(.68,1.81,tide);
       float corner=1.-smoothstep(.001,.021,min(vAfUV.x,1.-vAfUV.x)+.019*grain);
       #endif
+      #ifdef AF_OIKIA
+        // Rain and passing loads wear the turn low down. Higher up it is whole.
+        corner*=.22+.78*splash;
+      #endif
+      // Houses were limed again every year or two. The brush fills the
+      // voids of the plaster, so what remains of the plate is a slight
+      // cloudiness; the light falls on the long waves of the float.
+      colorScale=(vec3(1.)+.24*(vec3(grain)+tint*.48)*afGrain.y)*mix(vec3(.77,.72,.65),vec3(1.),mask);
+      relief*=1.-.72*side;
       float scour=.56*patchTone+.29*grain+.12*pores+.34*wash;
-      float exposure=.15*splash+.098*corner+.048*runoff-.064*(1.-mask);
-      float loss=exposure-scour;
-      float exposed=side*smoothstep(.118,.196,loss)
-        *clamp(age*(.21+.71*splash+.34*corner),0.,.87);
-      float edge=exposed*(1.-smoothstep(.174,.226,loss));
-      float chalk=side*smoothstep(.06,.38,scour+.14*stain);
+      float poor=smoothstep(.70,.86,fract(5.31*vAfDetail.z+2.17*vAfDetail.w));
+      float ground=vAfLocal.y+.20*patchTone+.05*grain;
+      // Damp drawn up from the ground, rain thrown up from the lane, and
+      // the line where the last brush stopped.
+      float damp=side*(1.-smoothstep(.05,.40,ground));
+      float dust=side*(1.-smoothstep(.20,1.15,ground));
+      float last=1.9+.9*fract(3.9*vAfDetail.z+vAfDetail.w);
+      float limed=side*smoothstep(.45,.55,fract(9.1*vAfDetail.w+2.3*vAfDetail.z))
+        *(1.-smoothstep(-.10,.10,vAfLocal.y-last+.30*patchTone));
+      colorScale*=vec3(1.)-vec3(.20,.225,.25)*damp-vec3(.055,.080,.115)*dust*(.6+.7*poor)
+        -vec3(.075,.090,.105)*runoff*(1.-dust)+vec3(.030,.036,.044)*limed;
+      // Coats of different years: warm white over cream, metres wide.
+      colorScale*=mix(vec3(1.030,1.022,1.008),vec3(.968,.942,.888),side*smoothstep(-.30,.30,patchTone+.6*wash));
+      float exposed=0.;
+      float edge=side*corner*.5;
+      float chalk=0.;
       // Traces of a second, earth-pigment wash on some lower walls.
       // Interrupt the line of paint with the same scuffs as the finish.
       float height=1.31+.56*vAfDetail.w+.037*wash+.016*grain;
@@ -658,28 +751,55 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float painted=side*smoothstep(.51,.78,vAfDetail.w);
       #ifdef AF_OIKIA
         // The common domestic finish is a plain protective wash.
-        painted*=.44*smoothstep(.90,.985,vAfDetail.w);
+        painted=0.;
       #endif
       float band=painted*(1.-smoothstep(-.012-.5*pixel,.016+.5*pixel,rise));
-      float fade=age*side*smoothstep(-.17,.19,.76*patchTone+.64*wash+.25*grain);
+      float fade=.30*age*side*smoothstep(-.17,.19,.76*patchTone+.64*wash+.25*grain);
       float recipe=fract(7.53*vAfDetail.w+vAfDetail.z);
       vec3 pigment=mix(vec3(.78,.39,.24),vec3(.54,.55,.48),smoothstep(.59,.86,recipe));
       float filet=afJoint(rise-.079,16.,.019,pixel)*painted*smoothstep(.25,.45,recipe);
       diffuseColor.rgb*=mix(vec3(1.),pigment,(band+.81*filet)*(.82-.48*fade));
-      colorScale*=1.+side*(.53*clamp(patchTone,-.45,.45)-.08*grain-.25*edge);
-      colorScale*=vec3(1.)-vec3(.10,.13,.16)*splash*side;
+      #if defined(AF_OIKIA) && defined(AF_LIME_RETURN)
+      {
+        // A painted lower register under the white: red, ochre, blue or soot
+        // black, closed by a thin line. Painted dadoes are known from rooms at
+        // Olynthus. Their use on street walls is conjectural, as is the share.
+        float who=fract(5.17*vAfDetail.w+3.31*vAfDetail.z),pick=fract(who*13.7);
+        // Every house buys its own lime: chalk white, cream, a little ochre
+        // or rose stirred into the bucket.
+        float bucket=fract(who*7.9+vAfDetail.z);
+        vec3 brew=bucket<.36?vec3(.80,.765,.685):bucket<.64?vec3(.775,.690,.535):bucket<.84?vec3(.735,.585,.375):vec3(.725,.545,.435);
+        diffuseColor.rgb=mix(diffuseColor.rgb,brew,.46*side*smoothstep(.22,.45,diffuseColor.b));
+        float pale=smoothstep(.30,.48,diffuseColor.b)*step(.46,who)*side;
+        float top=vAfLocal.y-1.62-.5*fract(who*29.3)-.012*grain-.02*patchTone;
+        vec3 paint=pick<.38?vec3(.43,.115,.070):pick<.80?vec3(.62,.355,.115):pick<.92?vec3(.13,.225,.33):vec3(.085,.075,.068);
+        vec3 line=pick<.38||pick>=.80?paint:vec3(.40,.105,.062);
+        float px=max(.0015,fwidth(top)),under=1.-smoothstep(-px,px,top);
+        float cord=afJoint(top-.075,16.,.021,px)*step(.35,fract(pick*7.));
+        // Rubbed by shoulders and baskets at hip height, never in holes.
+        float worn=.95-.30*fade-.10*smoothstep(.05,.40,scour)-.10*(1.-smoothstep(.0,.35,abs(vAfLocal.y-1.05)+.3*patchTone));
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(line,paint,step(top,0.))*(1.+.16*wash+.10*grain+.10*patchTone),pale*max(under,cord)*worn);
+      }
+      #endif
+      colorScale*=1.+side*(.07*clamp(patchTone,-.45,.45)-.06*edge);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.71,.556),.13*chalk+.17*fade);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.341,.214),exposed);
-      relief+=detail*(.0021*patchTone-.0042*exposed+.00083*edge);
+      relief+=detail*side*(.0034*patchTone+.0006*edge);
       roughnessFactor+=.08*exposed+.04*chalk;
       #ifdef AF_OIKIA
         // Wash flakes off first at the turn and above the stone bed.
         // A ragged lip of fresh lime lies between the painted skin
         // and the rough recessed coat. Retain paint beneath projections.
-        float damage=fault-.54*scour+.14*splash+.12*corner+.23*(age-.59)-.13*(1.-mask);
-        float stress=side*detail*min(1.,corner+.45*splash+.26*runoff);
-        float chip=stress*smoothstep(.175,.304,damage);
-        float flake=stress*smoothstep(.092,.166,damage)*(1.-smoothstep(.166,.273,damage));
+        float lowdown=1.-smoothstep(.10,.66,vAfLocal.y+.25*patchTone);
+        float damage=fault-.30*scour+.10*splash+.08*corner-.13*(1.-mask);
+        float stress=side*detail*min(1.,.55*corner*(1.-smoothstep(.35,1.5,vAfLocal.y))+poor*lowdown);
+        float chip=stress*smoothstep(.255,.330,damage);
+        float flake=stress*smoothstep(.170,.235,damage)*(1.-smoothstep(.235,.310,damage));
+        // Fine cracks run from the openings and stop. Their course follows
+        // the same uneven clay as the losses, never a drawn line.
+        float hair=(1.-smoothstep(.35,1.25,abs(fault-.045)/max(.0006,fwidth(fault))))
+          *smoothstep(.10,.24,wash+.5*patchTone)*(1.-smoothstep(4.,15.,length(vViewPosition)));
+        colorScale*=1.-.24*hair*side*mask;
         float clay=clamp(.52+1.76*grain+.76*wash-.46*fault,.05,.96);
         vec3 aggregate=mix(vec3(.24,.151,.084),vec3(.54,.419,.277),clay);
         // Course lines are visible only through losses in both coats.
@@ -727,10 +847,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
           float mend=field*(1.-smoothstep(.46,1.29,rim));
           float lip=field*(1.-smoothstep(.04,.29,abs(rim-.93)));
           vec3 limeTint=mix(diffuseColor.rgb,vec3(.72,.632,.478),.36+.42*vAfDetail.x);
-          diffuseColor.rgb=mix(diffuseColor.rgb,limeTint,mend*(.11+.24*age));
-          colorScale*=1.-.097*lip+.037*mend;
-          relief+=.0034*mend+.0011*lip;
-          roughnessFactor-=.097*mend;
+          diffuseColor.rgb=mix(diffuseColor.rgb,limeTint,mend*(.05+.09*age));
+          colorScale*=1.-.022*lip+.018*mend;
+          relief+=.0016*mend+.0006*lip;
+          roughnessFactor-=.05*mend;
         }
       #endif
       water+=afWet*.22*splash*side;
@@ -740,17 +860,46 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.103,.081),patina);
     metalnessFactor*=1.-patina*.68;
     roughnessFactor+=.19*patina;
+  }else if(afStyle==17){ // forged iron: black scale, rust in the hollows, bright where it is rubbed
+    float rust=clamp(.52*stain+.34*smoothstep(.02,.34,pores-.4*wash)+.8*cavity-.95*wear,0.,.84);
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.052,.019,.009),vec3(.135,.047,.017),clamp(.45+1.3*pores,0.,1.)),rust);
+    float rub=smoothstep(.34,.92,wear+.42*grain);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.315,.29),.82*rub);
+    metalnessFactor*=1.-.84*rust;
+    roughnessFactor+=.25*rust-.19*rub;
   }else if(afStyle==4){ // ivory/gilt mask and baked local occlusion
     float ivory=clamp(vAfDetail.z,0.,1.);
     // Smooth eye-inlay sentinel handling (vAfDetail.w < 0.05): prevents pitch-black
     // hollow sockets & jagged sawtooth edges, rendering gleaming ivory sclera,
     // glaukopis blue-grey stone irises (ivory ~ 0.45), and deep obsidian pupils (ivory ~ 0.1).
     float eyeMask=1.-smoothstep(0.,.055,vAfDetail.w);
-    vec3 goldIvory=mix(vec3(.86,.47,.106),vec3(.95,.86,.69),ivory);
+    vec3 goldIvory=mix(vec3(.86,.47,.106),vec3(.755,.622,.440),ivory);
     vec3 eyeSclera=vec3(.98,.94,.86);
-    vec3 eyeIris=vec3(.36,.52,.56);
-    vec3 eyePupil=vec3(.07,.10,.13);
-    vec3 eyeCol=mix(eyePupil,mix(eyeIris,eyeSclera,smoothstep(.55,.72,ivory)),smoothstep(.18,.32,ivory));
+    vec3 eyeIris=vec3(.150,.235,.265);
+    vec3 eyePupil=vec3(.018,.022,.028);
+    // The inlay runs from the pupil (.1) over the rim of the iris (.3) and its heart (.5) to the white (.72, in shade, to 1).
+    vec3 eyeCol=mix(eyePupil,mix(eyeIris*mix(.34,1.12,smoothstep(.30,.50,ivory)),eyeSclera*mix(.48,1.,smoothstep(.72,1.,ivory)),smoothstep(.55,.70,ivory)),smoothstep(.18,.32,ivory));
+    // Above 1 the ivory carries colour: a breath of red on the lips of the goddess.
+    float flush=clamp(vAfDetail.z-1.,0.,1.)*(1.-eyeMask);
+    goldIvory=mix(goldIvory,vec3(.66,.275,.195),.72*flush);
+    #ifdef AF_CAST
+      // Plates of ivory: hair-fine joints before the ears, under the jaw and round the
+      // neck, and the faint grain of the tusk. Metres of the cast; only the great head.
+      if(ivory>.6&&eyeMask<.5&&vAfLocal.y>7.45&&vAfLocal.y<9.2&&vAfLocal.x>-1.){
+        vec3 h=vAfLocal-vec3(.215,8.47,.79);h.xz=mat2(.995,.0998,-.0998,.995)*h.xz;
+        float px=max(length(fwidth(h)),1e-5),fine=clamp(.0032/px,0.,1.);
+        float neck=step(h.y,-.60),j=mix(abs(abs(h.x)-.385),abs(h.y+.655+.32*min(0.,h.z+.18)),neck);
+        float joint=(1.-smoothstep(.0008,.0022+px*.8,j))*mix(.16,.52,fine);
+        float tusk=sin(h.y*96.+3.*sin(h.x*7.+h.z*5.))*sin(h.y*37.+h.x*11.);
+        // A trace of brown on the brows, as Greek painters laid it on marble and ivory.
+        float bx=abs(h.x),bt=clamp((bx-.070)/.205,0.,1.),by=.058+.105*bt*(1.-bt)*1.35-.016*bt;
+        float brow=step(h.z,.05)*step(-.32,h.z)*smoothstep(.066,.092,bx)*(1.-smoothstep(.225,.285,bx))*(1.-smoothstep(.25,1.,abs(h.y-by)/mix(.0125,.0065,bt)));
+        goldIvory=mix(goldIvory,vec3(.235,.130,.066),.50*brow);
+        goldIvory*=(1.-joint)*(1.+.022*tusk*clamp(.02/px,0.,1.));
+      }
+      // Cooler where it is thick, warm where the light goes through and in the hollows.
+      goldIvory=mix(goldIvory,goldIvory*vec3(1.03,.86,.66),ivory*(1.-vAfDetail.w)*.85);
+    #endif
     diffuseColor.rgb=mix(goldIvory,eyeCol,eyeMask);
     float aoEff=mix(vAfDetail.w,mix(.74,.95,smoothstep(.25,.70,ivory)),eyeMask);
     colorScale*=.13+.87*aoEff;
@@ -793,6 +942,34 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     colorScale*=1.+.26*lip+(.21+.72*bed)*clods;
     relief+=bed*(.035+.013*clods)+.009*lip;
     gloss+=.052*(1.-bed)-.037*bed;
+  #ifdef AF_PLANK
+  }else if(afStyle==9){ // sawn and planed boards, bare or painted
+    // Paint is known by its hue: no bare timber is that far from brown. It is
+    // rubbed off the arrises first, then off the raised grain where the weather
+    // gets at it. Bare wood darkens in the hollows and shines where it is handled.
+    float halfW=mod(vAfPlank.z,20.),lot=floor(vAfPlank.z/20.)/9.-.5;
+    vec2 rim=vec2(halfW,vAfPlank.w)-abs(vAfPlank.xy),px=max(fwidth(vAfPlank.xy),vec2(.0002));
+    float board=step(.0005,halfW),edge=min(rim.x,rim.y),pixel=max(px.x,px.y);
+    float hue=diffuseColor.g/max(.004,diffuseColor.r),blue=diffuseColor.b/max(.004,diffuseColor.r);
+    // Weathered boards are grey: without some strength of colour nothing counts as paint.
+    float low=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)),high=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
+    float paint=max(smoothstep(.10,.20,abs(hue-.52)),smoothstep(.55,.75,blue))*smoothstep(.28,.48,1.-low/max(.004,high));
+    float ragged=.0015+.0025*smoothstep(-.12,.22,wash+.4*(value-1.));
+    // A house in use keeps its paint: long stretches of each arris are whole.
+    float along=dot(vAfPlank.xy,vec2(.37,1.))+7.3*lot+vAfPlank.z;
+    float spent=smoothstep(.15,.95,.5+.32*sin(along*5.1)+.28*sin(along*12.7+2.*lot));
+    float rub=board*(1.-smoothstep(ragged,ragged+.004+pixel,edge))*min(1.,.010/pixel);
+    float grainUp=smoothstep(1.10,1.42,value)*(1.-smoothstep(.0015,.006,pixel));
+    float bare=clamp(rub*spent*(.16+.19*smoothstep(-.15,.15,wash+.6*grain))+.10*grainUp*smoothstep(-.02,.16,wash),0.,.36)*paint;
+    // Old paint keeps the figure of the wood beneath it.
+    diffuseColor.rgb*=1.+board*(.17*lot+paint*.10*wash);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.108,.068)*(.75+.35*value),bare);
+    diffuseColor.rgb*=1.+.22*rub*(1.-paint);
+    float seam=board*(1.-smoothstep(.0008,.0030+pixel,rim.x))*min(1.,.003/pixel);
+    colorScale*=1.-.30*seam;
+    relief-=.0005*rub*paint;
+    roughnessFactor+=.10*bare-.07*rub*(1.-paint)-.05*paint*(1.-bare);
+  #endif
   }else if(afStyle==16){ // shelter under the eaves and pale exposed tile
     float chalk=up*smoothstep(-.27,.43,wash+.25*grain);
     colorScale*=vec3(.86,.88,.90)+vec3(.15,.25,.31)*chalk;
@@ -934,7 +1111,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
         vec3 opening=vec3(.84,.909,1.)*(1.18*aperture+.56*bounce);
       #endif
       opening*=mix(1.,.085,ivory);
-      float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.11,.34,ivory);
+      float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.11,.18,ivory);
       float eyeM=1.-smoothstep(0.,.055,vAfDetail.w);
       float aoE=mix(vAfDetail.w,mix(.74,.95,smoothstep(.25,.70,ivory)),eyeM);
       float visible=.13+.87*aoE;
@@ -1004,6 +1181,45 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     gloss-=.16*bank+.09*wallSide;
     water=clamp(water+afWet*trough*.71,0.,1.);
   #endif
+  #ifdef AF_MARBLE
+  {
+    // Pentelic marble, a generation or two old: near white with a breath of
+    // honey, fine crystals that catch the sun, and warm light in the hollows
+    // where it has travelled through the stone. Dark marbles keep their hue.
+    float reach=length(vViewPosition);
+    float bright=afLuma(diffuseColor.rgb);
+    float pale=smoothstep(.30,.52,bright);
+    diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.90),bright*vec3(1.20,1.115,.945)),.80*pale);
+    colorScale=mix(colorScale,vec3(1.+.8*(afLuma(colorScale)-1.))+.55*(colorScale-afLuma(colorScale)),pale);
+    colorScale*=1.+pale*cavity*vec3(.17,.06,-.03);
+    vec3 grit=vAfLocal*560.;
+    float px=max(fwidth(grit.x),max(fwidth(grit.y),fwidth(grit.z)));
+    float close=(1.-smoothstep(.45,1.5,px))*(1.-smoothstep(3.,7.,reach));
+    #ifdef AF_COURSES
+      if(wall){
+        // Each block came from its own bed in the quarry.
+        vec2 id=floor(vec2(x/w,y/h))+floor(vAfWorld.xz*.021);
+        float lot=fract(sin(dot(id,vec2(12.99,78.23)))*437.585)-.5;
+        colorScale*=1.+pale*vec3(.075,.085,.105)*lot;
+        // The last pass of the flat chisel, short level strokes.
+        float comb=run.x*3.1+run.y*1256.+3.*lot;
+        float seen=(1.-smoothstep(.9,2.6,fwidth(comb)))*side*close;
+        float stroke=sin(comb)*smoothstep(-.05,.12,wash+.5*lot);
+        relief+=seen*.000055*stroke;
+        colorScale*=1.+.012*seen*stroke;
+      }
+    #endif
+    if(close>.01){
+      vec3 cell=floor(grit),within=fract(grit)-.5;
+      float h1=fract(sin(dot(cell,vec3(12.989,78.233,37.719)))*4375.85);
+      // A crystal is a round speck, seen only from close by, and shines rather than pales.
+      float speck=1.-smoothstep(.12,.46,length(within));
+      float glint=smoothstep(.955,1.,h1)*close*speck*(1.-smoothstep(.6,1.3,reach));
+      colorScale*=1.+close*.022*(h1-.5)*speck;
+      gloss+=.12*glint;
+    }
+  }
+  #endif
   ${roomLayer}
   #ifdef AF_ROOM_RAIN
     // The opening is measured from each house's own eaves, including
@@ -1050,7 +1266,12 @@ const foliage = /* glsl */ `
   vec3 afLeaf = vAfDetail.xyz;
   diffuseColor.rgb*=mix(vec3(.90,1.,.88),vec3(1.15,1.03,.91),afLeaf.z)
                    * (.36+.70*afLeaf.x)*afLeaf.y;
-  diffuseColor.rgb*=gl_FrontFacing?vec3(1.):vec3(1.04,1.06,1.10);
+  #ifdef AF_SILVER
+    // Olive leaves are downy white beneath, so the crown flashes in a breeze.
+    diffuseColor.rgb=gl_FrontFacing?diffuseColor.rgb:mix(diffuseColor.rgb*1.3,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.42,1.48,1.38),.5);
+  #else
+    diffuseColor.rgb*=gl_FrontFacing?vec3(1.):vec3(1.04,1.06,1.10);
+  #endif
   diffuseColor.rgb*=1.-afWet*.14;
   roughnessFactor=mix(.86,.48,afWet);
 `;
@@ -1099,24 +1320,47 @@ const transparent = /* glsl */ `
       // Intersect the viewing ray with the first side of the opening.
       // Plaster, the wooden seat and the inner edge recede independently.
       vec2 mouth=uvw-.5;
+      // The mudbrick wall is a forearm thick and limed round the opening.
       vec2 side=(.5-sign(slope)*mouth)/max(abs(slope),vec2(.0001));
-      float depth=clamp(min(side.x,side.y),0.,.196);
-      vec2 reveal=mouth+slope*.196;
+      float depth=clamp(min(side.x,side.y),0.,.26);
+      vec2 reveal=mouth+slope*.26;
       vec2 hit=mouth+slope*depth;
       float extent=max(abs(reveal.x),abs(reveal.y));
       float aperture=1.-smoothstep(.485-pixel,.505+pixel,extent);
       float detail=1.-smoothstep(.05,.2,pixel);
       float nearDetail=1.-smoothstep(.014,.055,pixel);
-      float lip=smoothstep(.115-pixel,.127+pixel,depth);
-      vec3 jamb=mix(vec3(.107,.072,.044),vec3(.044,.022,.011),lip);
-      jamb*=(1.-.54*smoothstep(.0,.196,depth))*(1.-.5*smoothstep(.1,.5,hit.y));
-      vec2 rear=mouth+slope*(1.17+.54*fract(n*.2741));
+      float lip=smoothstep(.215-pixel,.227+pixel,depth);
+      vec3 jamb=mix(vec3(.205,.186,.156),vec3(.075,.043,.022),lip);
+      jamb*=(1.-.62*smoothstep(.0,.26,depth))*(side.x<side.y?1.:hit.y<0.?1.25:.55)*(1.-.5*smoothstep(.1,.5,hit.y));
+      // A plain room: limed walls over a painted dado, an earth floor, joists.
+      vec2 wide=vec2(1.7+.9*fract(n*.713),slope.y<0.?2.15:1.02);
+      vec2 reachTo=(wide-sign(slope)*mouth)/max(abs(slope),vec2(.0001));
+      float back=2.7+1.6*fract(n*.2741),far=min(back,min(reachTo.x,reachTo.y));
+      vec2 rear=mouth+slope*far;
+      bool onBack=far>=back,onFloor=!onBack&&reachTo.y<reachTo.x&&slope.y<0.;
       float overhead=smoothstep(.28,.75,rear.y);
       float floorLight=1.-smoothstep(-.94,-.33,rear.y);
       float sideLight=1.-smoothstep(.62,1.15,abs(rear.x));
       float joists=smoothstep(.52,.95,sin(10.*rear.x+phase*6.28))*overhead;
-      vec3 room=vec3(.031,.020,.012)*(.69+.55*fract(n*.307))
-        *(.73+.27*sideLight+.68*floorLight-.26*overhead-.18*joists);
+      vec3 dado=fract(n*.419)<.5?vec3(.17,.045,.027):vec3(.20,.125,.045);
+      float along=onBack?rear.x:far;
+      vec3 surface=onFloor?vec3(.150,.105,.066):mix(dado,vec3(.235,.212,.172),smoothstep(-.52-2.*pixel,-.50+2.*pixel,rear.y));
+      if(!onFloor){
+        // Jars against the wall and a shelf with a few cups.
+        float jar=0.;
+        for(int i=0;i<3;i++){
+          float at=(fract(n*(.17+.23*float(i)))-.5)*2.6+(onBack?0.:2.);
+          vec2 q=vec2(along-at,(rear.y+1.42)*.78);
+          float neck=1.-smoothstep(.075,.085+pixel,abs(q.x)+step(.62,q.y)*9.+step(q.y,0.)*9.);
+          jar=max(jar,max(1.-smoothstep(.27,.29+pixel,length(q*vec2(1.,.72))),neck));
+        }
+        surface=mix(surface,vec3(.135,.062,.032),jar*step(rear.y,-.72));
+        float shelf=(1.-smoothstep(.018,.026+pixel,abs(rear.y-.16)))*step(abs(along-.3),.85);
+        float cup=(1.-smoothstep(.075,.09+pixel,length(vec2(fract(along*3.1)-.5,(rear.y-.265)*2.2)*vec2(.4,.45))))*step(abs(along-.3),.75)*step(.35,fract(n*.83+floor(along*3.1)*.37));
+        surface=mix(surface,vec3(.052,.034,.022),max(shelf,cup));
+      }
+      vec3 room=surface*(.62+.5*fract(n*.307))*exp(-.17*far)
+        *(.80+.20*sideLight+.30*floorLight-.46*overhead-.18*joists);
       if(nearDetail>0.){
         float along=side.x<side.y?hit.y:hit.x;
         float fleck=afPores(vec2(depth,along)*43.+phase*12.);
@@ -1144,9 +1388,10 @@ const transparent = /* glsl */ `
         lamplight*=1.-.67*linen*nearDetail;
       }
       daylight=mix(daylight,mix(jamb,room,aperture),detail);
+      trim=mix(trim,.72+.28*smoothstep(0.,.05,edge),detail);
       lamplight*=mix(1.,(.18+.82*aperture)*(1.-.57*overhead-.24*joists),detail);
     }
-    diffuseColor.rgb=mix(daylight,lamplight,glow)*trim;
+    diffuseColor.rgb=mix(daylight*(1.-.94*afNight),lamplight*(.25+4.6*dot(daylight,vec3(.3,.6,.1))),glow)*trim;
   }else if(afStyle==2){
     diffuseColor=vec4(vec3(.79,.84,.92),.21);
   }else if(afStyle==3){
@@ -1497,6 +1742,17 @@ function directionalLightChunk(transmission){
   return light.slice(0,end)+transmission+light.slice(end);
 }
 
+// A leaf card is thin, has two faces and is seldom square to the sun. The
+// usual offset along its normal can push the lookup behind the card, which
+// then shades itself in stripes. Step toward the sun instead. The depth row
+// of the shadow matrix points straight away from it.
+export function cardShadows(){
+  const chunk=ShaderChunk.shadowmap_vertex;
+  const along='shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias';
+  if(!chunk.includes(along))throw Error('Missing Three shadow offset');
+  return chunk.replace(along,'-normalize( vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) ) * .055');
+}
+
 const petalTransmission=/* glsl */`
     directLight.color*=1.-.78*vAfBlade.w;
     reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*RECIPROCAL_PI*
@@ -1576,18 +1832,9 @@ function bindFlowerSun(material,uniforms){
 }
 
 const basicStyles={recess:1,rain:2,wick:3,flame:4,dust:5,smoke:6,shadow:7};
-function styleFor(kind,name) {
+function styleFor(kind,wear) {
   if(basicStyles[kind])return basicStyles[kind];
-  if(name==='themistoclean-wall-socle-pbr')return 13;
-  if(name==='themistoclean-wall-mudbrick-pbr')return 14;
-  if(name==='themistoclean-gate-ashlar-pbr')return 15;
-  if(name==='themistoclean-wall-terracotta-pbr')return 16;
-  if(name.includes('verge-earth'))return 5;
-  if(name.includes('wet-riverbank'))return 6;
-  if(name.includes('worn court'))return 10;
-  if(/vineyard-loam/.test(name))return 11;
-  if(name==='athena-promachos-bronze-gilt')return 12;
-  return ({pigment:1,plaster:2,bronze:3,ivory:4,roof:7,road:8,wood:9})[kind]??0;
+  return ({socle:13,mudbrick:14,gate:15,terracotta:16,verge:5,riverbank:6,court:10,loam:11,gilt:12,iron:17})[wear]??({pigment:1,plaster:2,bronze:3,ivory:4,roof:7,road:8,wood:9})[kind]??0;
 }
 
 const flowerMotion=`
@@ -1614,6 +1861,24 @@ const movements={
     transformed.xz+=afPull*afBreeze*vec2(.018,.026);
     float afSpan=sin(uv.x*3.14159)*sin(uv.y*3.14159);
     if(!afHem)transformed.y+=.048*afBreeze*smoothstep(.12,1.,afSpan);`,
+  // The pitched cloths of every size carry their own hem chart (selvage).
+  // Rails and corners stay put; the belly lifts and the hem swings below the rail.
+  // A single stall takes its phase from its bearing, which the moving
+  // origin of the world leaves alone.
+  potterShade:`
+    #ifdef USE_INSTANCING
+      float afPhase=dot(instanceMatrix[3].xz,vec2(.27,.42));
+    #else
+      float afPhase=dot(modelMatrix[0].xz,vec2(3.1,5.3));
+    #endif
+    float afBreeze=sin(afTime*1.91+afPhase+position.x*1.6+position.z);
+    float afFree=max(0.,selvage.x-.3)*1.43;
+    float afPull=afFree*afFree*sin(selvage.y*3.14159);
+    transformed.y-=afPull*.014*(1.+afBreeze);
+    // Out from the beam and back, never through it. The two end hems run
+    // along uv.x, the two side hems along uv.y.
+    transformed.xz+=afPull*.024*(1.+afBreeze)*(abs(uv.x-selvage.y)<.0001?vec2(0.,sign(uv.y-.5)):vec2(sign(uv.x-.5),0.));
+    if(selvage.x<=0.)transformed.y+=.048*afBreeze*smoothstep(.16,1.,sin(uv.x*3.14159)*sin(uv.y*3.14159));`,
   // A gust runs across adjacent plots. Use the tile in absolute space,
   // and blend out the plants over the same interval as the cover map.
   barley:`
@@ -1682,6 +1947,19 @@ const movements={
     #endif
     float sway=sin(afTime*1.27+dot(afAnchor,vec3(.61,.94,.81)));
     transformed.xz+=vec2(.013,.007)*sway*smoothstep(0.,1.4,position.y);`,
+  // Crowns of cards: slow gusts lean the outer boughs, a quicker flutter turns
+  // each spray. Neighbouring trees answer the same gust one after another.
+  aCanopy:`
+    vec3 afAnchor=vec3(0.);
+    #ifdef USE_INSTANCING
+      afAnchor=instanceMatrix[3].xyz;
+    #endif
+    float afGust=.55+.45*sin(afTime*.62-dot(afAnchor.xz+position.xz,vec2(.115,.078)));
+    float afReach=smoothstep(.2,5.,position.y)*.6+.25;
+    float afTurn=dot(position,vec3(1.9,1.3,2.3))+afAnchor.x;
+    transformed.xz+=afReach*afGust*(vec2(.050,.034)*(.6+sin(afTime*1.15+afAnchor.z*.7+position.y*.22))
+      +vec2(.030,-.026)*sin(afTime*2.9+afTurn));
+    transformed.y+=.026*afReach*afGust*sin(afTime*3.7+afTurn*1.31);`,
   dust:`
     #ifdef USE_INSTANCING
       float t=afTime*.66+float(gl_InstanceID)*2.4;
@@ -1696,7 +1974,7 @@ export function installWindDepth(depth,kind,clock){
   depth.onBeforeCompile=shader=>{
     shader.uniforms.afTime=clock;
     shader.vertexShader=shader.vertexShader
-      .replace('#include <common>','#include <common>\nuniform float afTime;')
+      .replace('#include <common>','#include <common>\nuniform float afTime;'+(kind==='potterShade'?'\nattribute vec2 selvage;':''))
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+movements[kind]);
   };
 }
@@ -1740,8 +2018,10 @@ const featureLayout={
   storageJar:['','vec4(0.,0.,fract(dot(instanceMatrix[3].xz,vec2(.317,.173))),0.)'],
   tread:['attribute vec4 stepProfile;','vec4(0.,0.,stepProfile.zw)',
     'vAfLocal=vec3(stepProfile.xy,position.y+stepProfile.y);'],
-  houseTimber:['attribute vec2 afBoard;','vec4(0.)',
-    'vAfUV=afBoard+fract(mat2(.317,.173,-.143,.467)*instanceMatrix[3].xz);'],
+  houseTimber:['attribute vec2 afBoard; attribute vec4 afPlank; varying vec4 vAfPlank;','vec4(0.)',
+    'vAfUV=afBoard+fract(mat2(.317,.173,-.143,.467)*instanceMatrix[3].xz); vAfPlank=afPlank;'],
+  joinery:['attribute vec2 afBoard; attribute vec4 afPlank; varying vec4 vAfPlank;','vec4(0.)','if(afBoard.x<-2.)vAfUV=afBoard; vAfPlank=afPlank;'],
+  joineryAux:['attribute vec4 aux; attribute vec2 afBoard; attribute vec4 afPlank; varying vec4 vAfPlank;','aux','if(afBoard.x<-2.)vAfUV=afBoard; vAfPlank=afPlank;'],
   // Measure silt from the real edges of each stone. Whole slabs scale a
   // unit block, cut ones carry the distance to their nearest joint.
   courtCut:['attribute vec3 slab; varying vec2 vAfSpan;','vec4(0.,0.,slab.yz)',
@@ -1767,6 +2047,8 @@ const featureLayout={
   aux:['attribute vec4 aux;', 'aux'],
   // Visibility filtering compacts the matrix buffer independently for the
   // eye and shadow views. The column's local placement survives that reorder.
+  // Place on the stone and its size, in metres (src/arch/ashlar.js).
+  stones:['attribute vec4 stones; varying vec4 vAfStone;','vec4(0.)','vAfStone=stones;'],
   shaft:['attribute vec4 aux; uniform float afViewportHeight;', 'aux','vAfDetail.z=fract(dot(instanceMatrix[3].xz,vec2(.317,.173)));'],
   finish:['attribute vec2 finish; varying vec2 vAfAxis;', 'vec4(0.,0.,finish)',
     'vAfAxis=normalize(modelMatrix[0].xz);'],
@@ -1785,17 +2067,19 @@ const featureLayout={
   course:['', 'vec4(0.,0.,0.,3.084)', 'vAfLocal=vAfWorld;'],
 };
 
-export function installFinish(material,{kind,data,profile,plate,base,atlas,shared,probe,room,cutBoards=false}) {
-  const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[data==='hangingLeaf'||data==='barley'||data==='stubble'||data==='vendorShade'?data:kind]||'';
+export function installFinish(material,{kind,data,finish=finishOf(material),profile,plate,base,atlas,shared,probe,room,cutBoards=false}) {
+  const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[data==='hangingLeaf'||data==='barley'||data==='stubble'||data==='vendorShade'||data==='potterShade'||data==='aCanopy'?data:kind]||'';
+  if(leaf&&finish.silver)material.defines={...material.defines,AF_SILVER:''};
   const grass=data==='groundFlora'||data==='stubble'||data==='barley';
   const blossoms=kind==='garden', reverse=data==='gardenBoth';
   const solar=reverse||data==='gardenSun', transfer=solar||data==='transfer';
   const family=basic?'sprite':leaf?'leaf':plate&&kind==='street'?'street':plate?'plate':kind==='decal'?'decal':
     blossoms||kind==='hydria'||kind==='goat'?kind:transfer?'stall':'ordinary';
   const facade=data==='facade'||data==='prize';
+  const vineLeaf=leaf&&!!material.map&&!!finish.vine;
   if(family==='ordinary'&&!motion&&data!=='precinctFill'&&!facade)return;
   const [attributes,read,setup='']=featureLayout[solar?'transfer':facade?'facade':data]||['',leaf?'vec4(1.,1.,.5,0.)':'vec4(0.)'];
-  const uniforms={...shared,afStyle:{value:styleFor(kind,material.name)}};
+  const uniforms={...shared,afStyle:{value:styleFor(kind,finish.wear)}};
   if(data==='shaft'){
     const viewport=new Vector4();
     uniforms.afViewportHeight={value:1};
@@ -1828,6 +2112,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   if(plate){
     uniforms.afPlate={value:plate};
     uniforms.afGrain={value:new Vector4(...profile.slice(1,5))};
+    uniforms.afCloud={value:['poros','slab','lime'].includes(profile[0])?2.6:0};
   }
   if(base){
     uniforms.afDetailColor={value:base.map};
@@ -1838,14 +2123,14 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     uniforms.afRoomSize={value:new Vector4(...room)};
     if(data==='roomWall'){
       flags+='#define AF_ROOM_WALL\n';
-      const [finish,tint]=material.name.split(':');
-      uniforms.afWallFinish={value:finish==='classical-fresco'?1:finish==='raw-mudbrick'?2:3};
-      uniforms.afDado={value:new Color(parseInt(tint,16)||0x823326)};
+      uniforms.afWallFinish={value:finish.variant==='fresco'?1:finish.variant==='rawBrick'?2:3};
+      uniforms.afDado={value:new Color(finish.dado??0x823326)};
     }else flags+='#define AF_ROOM_MOSAIC\n';
   }
   if(data==='roomFrame')uniforms.afRainFrame={value:new Vector4(...room)};
   if(data==='roomRain'||data==='roomFrame')flags+='#define AF_ROOM_RAIN\n';
   if(cutBoards)flags+='#define AF_CUT_BOARDS\n';
+  if(['houseTimber','joinery','joineryAux'].includes(data))flags+='#define AF_PLANK\nvarying vec4 vAfPlank;\n';
   if(data==='clayPanel')flags+='#define AF_CLAY_PANEL\n';
   if(data==='streetJar')flags+='#define AF_STREET_JAR\n';
   if(data==='storageJar')flags+='#define AF_STORAGE_JAR\n';
@@ -1868,6 +2153,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   const limed=kind==='stone'&&(data==='aux'||data==='bondAux');
   if(limed)flags+='#define AF_LIMED\n';
   if(data==='bond'||data==='bondAux')flags+='#define AF_BOND\n';
+  if(data==='stones')flags+='#define AF_STONES\n';
   if(data==='retaining')flags+='#define AF_RETAINING\n';
   if(data==='fieldstone')flags+='#define AF_FIELDSTONE\n';
   if(data==='cheek')flags+='#define AF_CHEEK\n';
@@ -1892,6 +2178,8 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     uniforms.afWall={value:partitionZ};
     uniforms.afDais={value:castPosition[2]};
   }
+  const marble=kind==='marble';
+  if(marble)flags+='#define AF_MARBLE\n';
   if(data==='ashlar')flags+='#define AF_ASHLAR\n';
   if(data==='sculpture')flags+='#define AF_SCULPTURE\n';
   if(base)flags+='#define AF_SECONDARY\n';
@@ -1947,7 +2235,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   // Three keys WebGL programs on material capabilities. Include only
   // differences in injected code here. Hue and finish are uniforms.
-  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards,limed].join('/');
+  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards,limed,vineLeaf,marble].join('/');
   material.customProgramCacheKey=()=>signature;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
@@ -1997,19 +2285,20 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
           float afPitch=.156434*afRadius*afViewportHeight*projectionMatrix[1][1]/max(.001,afDepth);
           if(afPitch<8./.75 && afRadius>.01){
             // Full-detail Pentelic shafts have six intervals per flute.
-            // The first chord normal is .745 radial and .667 tangential.
+            // The first chord normal is .665 radial and .747 tangential in a
+            // flute a quarter as deep as it is wide (arch/orders.js).
             vec2 afRadial=position.xz/afRadius;
             // One side of a flute can be nearly edge-on while the other
             // still fills a pixel. Limit the foreshortening correction so
             // the near stone keeps its sharp rim at every view angle.
             if(afPitch>3.){
-              vec2 afChord=objectNormal.xz+1.052*afRadial;
+              vec2 afChord=objectNormal.xz+.837*afRadial;
               vec3 afFace=mat3(modelViewMatrix)*(mat3(instanceMatrix)*vec3(afChord.x,0.,afChord.y));
               vec3 afLook=projectionMatrix[2][3]<0. ? normalize(-afEye.xyz) : vec3(0.,0.,1.);
               float afFacing=clamp(dot(normalize(afFace),afLook),0.,1.);
               afPitch*=mix(.75,1.,afFacing);
             }
-            float afBlur=1.052*(1.-smoothstep(3.,8.,afPitch));
+            float afBlur=.837*(1.-smoothstep(3.,8.,afPitch));
             vec2 afRim=objectNormal.xz+afBlur*afRadial;
             objectNormal.xz=normalize(afRim)*length(objectNormal.xz);
           }
@@ -2036,9 +2325,33 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     }else if(leaf){
       functions='uniform float afWet;';
       apply=grass?groundFlora:foliage;
-      if(grass||data==='aCanopy')shader.fragmentShader=shader.fragmentShader.replace(
+      shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',cardShadows());
+      if(grass||data==='aCanopy'||vineLeaf)shader.fragmentShader=shader.fragmentShader.replace(
         '#include <lights_fragment_begin>',directionalLightChunk(leafTransmission));
+      if(vineLeaf){
+        // The blade puckers between its veins. Read the relief from the
+        // printed veins, and fade it before it becomes glitter.
+        shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+          {
+            vec2 afTexel=1./vec2(textureSize(map,0));
+            float afNear=1.-smoothstep(.6,2.2,length(fwidth(vMapUv))/afTexel.x);
+            if(afNear>0.){
+              float afH=textureLod(map,vMapUv,.5).g;
+              vec2 afSlope=vec2(textureLod(map,vMapUv+vec2(afTexel.x*1.5,0.),.5).g,textureLod(map,vMapUv+vec2(0.,afTexel.y*1.5),.5).g)-afH;
+              vec3 afDx=dFdx(-vViewPosition),afDy=dFdy(-vViewPosition);
+              vec2 afUx=dFdx(vMapUv),afUy=dFdy(vMapUv);
+              vec3 afU=normalize(afDx*afUy.y-afDy*afUx.y),afV=normalize(afDy*afUx.x-afDx*afUy.x);
+              normal=normalize(normal+faceDirection*3.4*afNear*(afU*afSlope.x+afV*afSlope.y));
+            }
+          }`);
+      }
       if(data==='aCanopy'){
+        // A painted spray seen from its edge is a streak. Let it thin away.
+        if(!finish.dense)shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`{
+            vec3 afFacet=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+            diffuseColor.a*=smoothstep(.05,.34,abs(dot(afFacet,normalize(vViewPosition))));
+          }
+          #include <alphatest_fragment>`);
         // The authored normal points out from the branch, independent of
         // which side of the atlas card we see. Undo the material flip once,
         // after the leaf's tangent-space veins have been applied.

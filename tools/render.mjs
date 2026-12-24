@@ -123,7 +123,7 @@ async function main() {
   });
   const t0 = Date.now();
   try {
-    const page = await browser.newPage();
+    const page = await (await browser.createBrowserContext()).newPage();
     page.on('console', (m) => {
       const t = m.text();
       if (t.includes('[vite]')) return;

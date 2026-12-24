@@ -12,7 +12,7 @@ export const PORT_WALL_ENDS={north:[-6612,2708],south:[-6530,2872],phaleric:[-28
 export const ATTIC_PORTS={
   kantharos:{center:[-7760,3060],mouth:[-8290,3450],viewpoint:[-7293,3035]},
   zea:{center:[-6890,3840],mouth:[-6785,4160],viewpoint:[-6661,3850]},
-  mounichia:{center:[-5850,3780],mouth:[-5700,3920],viewpoint:[-5931,3985]},
+  mounichia:{center:[-5850,3780],mouth:[-5700,3920],viewpoint:[-5909,4002]},
   phaleron:{center:[-3150,4410],mouth:[-3600,5080],viewpoint:[-2875,4337]},
 };
 

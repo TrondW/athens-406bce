@@ -5,6 +5,7 @@ Standing and seated cloth is stored in the bind pose for skinning. The walk is s
 """
 import json, os
 import numpy as np
+import true_sums  # noqa: F401  stops where sums come out wrong
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = ROOT + '/out/dress/', ROOT + '/external_assets/people-web/'
 STEP = 2

@@ -1,11 +1,18 @@
 // Planting over the Agora and the Acropolis summit, from the same chart as
 // the soil. Tiles are planned when the walker comes near, then all plants in
 // sight share one instanced draw per species.
+import {greenness} from './green-ground.js';
+import {declareFinish} from '../materials/finish.js';
+import {declareRole} from '../core/roles.js';
+import {frameShare} from '../core/frame-share.js';
 import {DoubleSide,Group,InstancedMesh,Matrix4,MeshStandardMaterial,Object3D,StreamDrawUsage,Color,Vector3} from 'three';
-import {agoraCover,summitCover,civicCharts,drift,wallDistance} from './civic-ground.js';
+import {southTread,terraceTread,agoraCover,summitCover,civicCharts,drift,wallDistance} from './civic-ground.js';
 import {strawClump,strawFar,sward,trampledMat,pellitory,mallow,thistle,mullein,cucumber,cushion,asphodel,barley} from './civic-plants.js';
 import {caperBush} from './field-flowers.js';
 import {RNG} from '../core/rng.js';
+import {chicory,cyclamen,dryFennel,planeLitter,seaSquill,waterMint} from '../plants/waste-ground.js';
+import {hills,planHillTile,planWasteTile,waste} from './hill-herbs.js';
+import {nearPlanes,planSmallTile} from './small-herbs.js';
 import {placeFloors} from '../city/public-places.js';
 import {placeAt} from '../city/place-index.js';
 import {cityPlan} from '../city/city-plan.js';
@@ -20,22 +27,23 @@ export const species={
   pellitory:[pellitory,700,.12,46],mallow:[mallow,260,.17,50],thistle:[thistle,420,.13,REACH],
   mullein:[mullein,200,.16,REACH],cucumber:[cucumber,130,.24,REACH],cushion:[cushion,700,.13,46],
   caper:[caperBush,110,.22,REACH],asphodel:[asphodel,420,.10,REACH],barley:[barley,1300,.10,26],
+  litter:[planeLitter,900,.05,34],cyclamen:[cyclamen,160,.06,18],chicory:[chicory,180,.08,30],mint:[waterMint,420,.12,34],
+  squill:[seaSquill,90,.10,14],squillFar:[()=>seaSquill(true),320,.10,REACH],fennel:[dryFennel,70,.09,14],fennelFar:[()=>dryFennel(true),260,.09,REACH],
 };
+const farForm={straw:['strawFar',17],squill:['squillFar',13],fennel:['fennelFar',13]};
 // Places where the fountain spill and the drain keep the soil damp.
 const damp=[[-369.3,-482,7],[-400,-430,4],[-389,-372,5]];
 
 // Four or five kinds share open ground, but each in its own drifts. Between
 // the drifts the turf is low and the soil shows. `draw` picks inside a drift.
-function standing(x,z,draw,growth,rocky,summit,second){
-  // On the dry summit the turf is thin, low and tufted. Capers root in cracks at
-  // the edge of an outcrop, a few together, and never march over open rock.
+function standing(x,z,draw,growth,summit){
+  // On the summit a crack holds a low cushion or a few blades. Taller stalks
+  // and capers keep to the strip under the circuit wall, where nobody walks.
   if(summit){
-    const knot=drift(x*3.1,z*3.1,7),tuft=drift(x*2.3,z*2.3,8),old=drift(x*1.7,z*1.7,9);
-    if(rocky)return knot>.60&&second<.72?(draw<.24?'caper':draw<.6?'barley':null):tuft>.55?(draw<.5?'cushion':draw<.62?'barley':null):null;
-    if(knot>.63)return draw<.30?'asphodel':draw<.44?'thistle':draw<.8?'barley':null;
-    if(old<.33)return draw<.05?'mullein':draw<.13?'thistle':draw<.62?'straw':null;
-    if(tuft>.50)return draw<.36+.5*growth?'straw':draw<.94?'barley':null;
-    return draw<.16?'cushion':draw<.60?'barley':draw<.72?'straw':null;
+    if(growth<.34)return draw<.34?'cushion':draw<.62?'barley':null;
+    const knot=drift(x*3.1,z*3.1,7);
+    if(knot>.62)return draw<.07?'caper':draw<.20?'asphodel':draw<.62?'barley':null;
+    return draw<.30+.3*growth?'straw':draw<.9?'barley':draw<.95?'cushion':null;
   }
   const tall=drift(x,z,1),herb=drift(x,z,2),dead=drift(x,z,3),low=drift(x,z,4);
   if(herb>.60)return draw<.17?'thistle':draw<.36?'barley':draw<.6?'mat':null;
@@ -54,7 +62,7 @@ export function planCivicTile(ix,iz){
   const cx=(ix+.5)*TILE,cz=(iz+.5)*TILE,out=[];
   const entry=Object.entries(civicCharts).find(([,c])=>cx>c.x-TILE&&cz>c.z-TILE&&cx<c.x+c.w+TILE&&cz<c.z+c.d+TILE);
   if(!entry)return out;
-  const [place,c]=entry,cover=place==='agora'?agoraCover:summitCover;
+  const [place,c]=entry,cover=place==='summit'?summitCover:agoraCover;
   const rng=new RNG('civic/'+ix+'/'+iz),n=Math.floor(TILE/CELL);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const x=ix*TILE+(i+rng.random())*TILE/n,z=iz*TILE+(j+rng.random())*TILE/n;
@@ -65,11 +73,13 @@ export function planCivicTile(ix,iz){
     const wall=wallDistance(x,z),wet=damp.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
     let kind;
     if(wall<-.05||floors()(x,z,.1).length)continue;
-    if(wall<1.3)kind=draw<.45?'pellitory':draw<.84?'straw':draw<.91?'mallow':draw<.96?'caper':'thistle';
+    if(wall<1.3)kind=draw<.45?'pellitory':draw<.84?place==='summit'?'cushion':'straw':draw<.91?'mallow':draw<.96?'caper':'thistle';
     else if(wet)kind=draw<.16?'mallow':draw<.86?'mat':'pellitory';
     // Trodden edges keep only what lies flat.
-    else if(place==='agora'&&(growth<.55||second>.3))kind=draw<.8?'mat':'barley';
-    else kind=standing(x,z,draw,growth,place==='summit'&&second>.25,place==='summit',second);
+    else if(place!=='summit'&&(growth<.55||second>.3))kind=draw<.8?'mat':'barley';
+    else kind=standing(x,z,draw,growth,place==='summit');
+    // Straw stands only where the turf chart is dry.
+    if(kind==='straw'&&place!=='summit'&&draw*13%1<1.15*greenness(x,z))kind=draw*7%1<.06?'mallow':draw*7%1<.55?'mat':null;
     const grown=size*(kind==='straw'?.42+.66*growth:.8+.25*growth);
     // Turf stays green only where water reaches it.
     if(wall>.2&&draw*7%1<.72*(kind?1:.55))out.push({kind:'sward',x:x+.17,z:z-.13,size:.7+.6*growth,yaw:yaw+1,tone,wet});
@@ -80,15 +90,17 @@ export function planCivicTile(ix,iz){
 
 export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,collisionWorld,contacts}){
   const group=new Group(),pose=new Object3D(),tint=new Color(),toCamera=new Matrix4(),point=new Vector3();
-  group.name='civic-summer-growth';
+  group.name='civic-summer-growth';pose.rotation.order='ZXY';
+  declareRole(group,{mirrored:false});
   root.add(group);
   const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.94});
-  material.name='Athens street grass';
+  material.name='Athens street grass';declareFinish(material,{kind:'leaf'});
   material.userData.groundFlora=material.userData.meadowWind=true;
   const meshes={};
   for(const [kind,[shape,count]] of Object.entries(species)){
     const mesh=meshes[kind]=new InstancedMesh(shape(),material,count);
     mesh.name='civic-'+kind;
+    declareRole(mesh,{mirrored:false,...(kind==='sward'?{whole:true}:{})});
     mesh.instanceMatrix.setUsage(StreamDrawUsage);
     mesh.setColorAt(0,tint.set(1,1,1));
     mesh.instanceColor.setUsage(StreamDrawUsage);
@@ -102,7 +114,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
   const tiles=new Map(),queue=[],shaded=new Set();
   function seated(p){
     // Nothing grows on the floors of roofed rooms.
-    if(underRoof(p.x,p.z))return false;
+    if(underRoof(p.x,p.z)||Math.max(southTread(p.x,p.z),terraceTread(p.x,p.z))>.6)return false;
     const [, ,foot]=species[p.kind],radius=foot*p.size,y=soil(p.x,p.z),ground=heightAt(p.x,p.z);
     // Refuse stairs, paving and anything built above the bare soil.
     const floor=walkableHeightAt(p.x,p.z,'wheel');
@@ -112,13 +124,15 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
     const hit=collisionWorld?.resolveCapsule(p.x,p.z,y,radius,.4);
     if(hit?.hitCount&&!/^(traffic|resident):/.test(hit.hitTag??''))return false;
     p.y=y-.008;
+    // Fallen leaves lie on the slope, not level.
+    if(p.kind==='litter'){p.tx=Math.atan((soil(p.x+.45,p.z)-soil(p.x-.45,p.z))/.9);p.tz=Math.atan((soil(p.x,p.z+.45)-soil(p.x,p.z-.45))/.9)}
     return true;
   }
   const spot={x:Infinity,z:Infinity,yaw:Infinity};
   let dirty=true,job=null;
   function update(camera){
     const x=camera.position.x-root.position.x,y=camera.position.y-root.position.y,z=camera.position.z-root.position.z;
-    const near=Object.values(civicCharts).some(c=>x>c.x-REACH&&z>c.z-REACH&&x<c.x+c.w+REACH&&z<c.z+c.d+REACH);
+    const near=Object.values(civicCharts).some(c=>x>c.x-REACH&&z>c.z-REACH&&x<c.x+c.w+REACH&&z<c.z+c.d+REACH)||hills.some(h=>Math.abs(x-h.x)<h.rx+REACH&&Math.abs(z-h.z)<h.rz+REACH)||waste(x,z,REACH)||nearPlanes(x,z);
     group.visible=near&&y-heightAt(x,z)<30;
     if(!group.visible)return;
     const moved=Math.hypot(x-spot.x,z-spot.z);
@@ -135,12 +149,12 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
     }
     // Plan and seat within about two milliseconds a frame. A dense tile
     // holds over two thousand plants, so it carries on over several frames.
-    const start=performance.now();
-    while((job||queue.length)&&performance.now()-start<2){
+    if(job||queue.length)frameShare.give('growth',2,ms=>{const start=performance.now();
+    while((job||queue.length)&&performance.now()-start<ms){
       if(!job){
         const [,i,j]=queue.pop(),key=i+','+j;
         if(tiles.has(key))continue;
-        job={key,list:planCivicTile(i,j),next:0,plants:[]};
+        job={key,list:planCivicTile(i,j).concat(planHillTile(i,j,TILE,soil),planWasteTile(i,j,TILE,soil),planSmallTile(i,j,TILE)),next:0,plants:[]};
         continue;
       }
       const end=Math.min(job.list.length,job.next+24);
@@ -152,7 +166,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
       shaded.add(job.key);
       dirty||=job.plants.length>0;
       job=null;
-    }
+    }});
     if(tiles.size>220)for(const [key,list] of tiles){
       const [i,j]=key.split(',');
       if(Math.hypot((+i+.5)*TILE-x,(+j+.5)*TILE-z)>140)tiles.delete(key);
@@ -171,15 +185,15 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
       const [i,j]=key.split(',');
       if(Math.hypot((+i+.5)*TILE-x,(+j+.5)*TILE-z)>REACH+12)continue;
       for(const p of list){
-        const d=Math.hypot(p.x-x,p.z-z),kind=p.kind==='straw'&&d>17?'strawFar':p.kind;
+        const d=Math.hypot(p.x-x,p.z-z),light=farForm[p.kind],kind=light&&d>light[1]?light[0]:p.kind;
         const [,limit,,reach]=species[kind];
         if(d>reach||used[kind]>=limit)continue;
         point.set(p.x+root.position.x,p.y+root.position.y,p.z+root.position.z).applyMatrix4(toCamera);
         if(d>3&&(point.z>1||Math.abs(point.x)>-point.z*side+1.2))continue;
         // Shrink into the soil over the last quarter, so none pops.
-        const fade=kind==='straw'?1:Math.min(1,(reach-d)/(reach*.25)),mesh=meshes[kind],k=used[kind]++;
+        const fade=farForm[kind]?1:Math.min(1,(reach-d)/(reach*.25)),mesh=meshes[kind],k=used[kind]++;
         pose.position.set(p.x,p.y,p.z);
-        pose.rotation.y=p.yaw;
+        pose.rotation.set(-(p.tz??0),p.yaw,p.tx??0);
         pose.scale.setScalar(p.size*(.15+.85*fade));
         pose.updateMatrix();
         mesh.setMatrixAt(k,pose.matrix);

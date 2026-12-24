@@ -21,11 +21,13 @@ export const species={
     wood:0x523821,cane:0x67492e,shoot:0x819447,
     grape:[0x604563,0x513d56,0x362944,0x60404d,0x433552],bloomed:0x816476,wax:0x7082a2,unripe:0x89934a,stalk:0x766537,
     outline:[[0,0],[-.54,-.08],[-.44,.22],[-.73,.39],[-.31,.55],[0,1],[.34,.53],[.68,.4],[.46,.21],[.52,-.09]],
+    // The same blade with rounder shoulders, for single leaves on walls.
+    wallOutline:[[0,0],[-.30,-.15],[-.50,-.06],[-.47,.14],[-.72,.30],[-.66,.50],[-.42,.56],[-.26,.82],[0,1],[.28,.80],[.45,.55],[.68,.48],[.70,.28],[.48,.13],[.52,-.08],[.28,-.15]],
   },
   ivy:{
     wallTop:[2.564568,3.190288,2.595628,3.146442,2.607829],
     leaf:[0x224932,0x31502a,0x3c6131,0x4a7138,0x61833d],young:0x98b84f,autumn:0xae7e39,wood:0x59462b,
-    outline:[[0,0],[-.48,-.057],[-.36,.19],[-.62,.46],[-.29,.43],[0,1],[.28,.45],[.63,.47],[.36,.21],[.49,-.036]],
+    outline:[[0,0],[-.26,-.12],[-.46,-.04],[-.42,.14],[-.63,.40],[-.44,.43],[-.27,.50],[-.16,.76],[0,1],[.17,.75],[.28,.51],[.45,.44],[.63,.42],[.43,.15],[.47,-.02],[.27,-.11]],
   },
   olive:{
     leaf:[0x495b3e,0x52613e,0x5c683f,0x697549,0x7a8953],silver:0x9b9f84,
@@ -33,7 +35,12 @@ export const species={
     // Basketed fruit is conjecturally preserved stock. Keep a muted range
     // separate from the fresh green drupe still on the tree.
     brined:[0x5c6a2f,0x72813c,0x787731,0x414622,0x666631,0x818349],scar:0x61482d,
+    // Green and black together, oiled, in a dish.
+    table:[0x3f4a1e,0x59612a,0x2d2322,0x4b2d33,0x6d6f35],
   },
+  laurel:{leaf:[0x3d4c28,0x46572a,0x55682f,0x6d7c3c]},
+  // Cut flowers bound into a garland: cream, red and a little gold.
+  'flower-swags':{flower:[0xf1e9da,0xb0473c,0xd9b04a],eye:0xd8a53a},
   mallow:{
     leaf:[0x497c39,0x638c46,0x71964a],stem:0x729047,spent:0xb39958,
     throat:0x932957,petal:[0xe678ab,0xe8a0ce],eye:0xedbd5b,
@@ -71,6 +78,7 @@ export const species={
     wood:0x857253,spent:[0x9e8d65,0xb5a47b,0xc7ba90],flower:[0xb67d9c,0xc88fa9],
   },
   sage:{leaf:[0x648247,0x77915a,0x8b9f67],wood:0x82633f,spent:0xab8e52},
+  reed:{leaf:[0x3f5a30,0x4b6736,0x57733c,0x688046],cane:[0x687848,0x7b8650,0x8f8a5a],plume:0xa8946c},
   myrtle:{leaf:[0x42541e,0x556522,0x65792c,0x738335,0x80923e]},
   fig:{
     fruit:0x623f58,unripe:0x97a453,bark:0x968a76,shoot:0x8d9250,
@@ -88,6 +96,8 @@ export const species={
     // Early fruit with a warm cheek over a yellow or green shoulder.
     harvest:[0xb24120,0x8d2621,0xbb5022,0xac5427,0x9d2b1e],calyx:0xb0672b,
   },
+  // Ripe, in kitchens. The fruit on the tree is still green at this season.
+  quince:{fruit:[0xc9a63a,0xd2b24a,0xb99a36]},
   // Standing dead grass, and the green that survives in shade or near water.
   grass:{
     dry:[0xc8ac67,0xb9a25a,0xb7a879],dryRoot:0x786038,
@@ -107,6 +117,18 @@ export const species={
   leek:{leaf:[0x477962,0x50886b,0x63936a],shaft:0xc6ce8b},
   gourd:{leaf:[0x506e2a,0x5d8934,0x6e973c],stem:0x779144,fruit:0xb9c66c,
     outline:[[0,0],[-.34,-.08],[-.53,.13],[-.49,.32],[-.57,.51],[-.37,.69],[-.22,.74],[0,1],[.25,.76],[.49,.65],[.55,.42],[.46,.3],[.51,.14],[.32,-.06]]},
+  onion:{skin:[0xa86a3c,0x9a4a3a,0xc08a52],leaf:[0x5f8a5a,0x73995f,0x8aa765],dry:0xbfa765},
+  garlic:{skin:[0xe4dac4,0xdccdb8,0xe9e2d2],dry:0xc3b083},
+  // Bay, sage, oregano and thyme hung up by the stalks, from the greenest to the driest.
+  'drying-herbs':{leaf:[0x4c6034,0x5f6a45,0x66703f,0x76784a,0x8a7f55],dry:0x9a915c,stem:0x7d6b41},
+  lettuce:{leaf:[0x5c8a33,0x79a540,0xa1c25a],rib:0xc3d391},
+  beet:{leaf:[0x3b6a2c,0x4a7d33,0x5d8f3e],red:0x8e2440,pale:0xcfd6a0},
+  // The bean of comedy, as a cowpea.
+  phaselos:{leaf:[0x47742f,0x568537,0x6d9843],stem:0x6f8544,pod:0x7f9d4a,dry:0xb39f63,flower:0xd9bfd8},
+  pulses:{straw:[0xb79c5f,0xa58b52,0x8f7947],pod:0xc9ad70},
+  'pot-herbs':{leaf:[0x6d9552,0x82a75e],stem:0x93a05a,seed:0xa98a4c},
+  mints:{leaf:[0x3f7a3b,0x528c45,0x66a052],stem:0x6d7f45,flower:0xb79fc4},
+  cucumber:{leaf:[0x547c33,0x64903c,0x7ba04a],stem:0x7d9348,fruit:[0x86a352,0x9fb665]},
   barley:{ripe:[0xc4aa71,0xc59e62,0xb8a567,0xb5a46e],wild:[0x98924a,0x909456,0x6f8346]},
   // Cut or growing, on a wall, in a jar or in a garland.
   // Reused doorway pots. Heights are the tops of the fifteen existing
@@ -117,6 +139,12 @@ export const species={
     tops:[[.53604102,.57044852,.49294236],[.56191677,.63114363,.57782620],
       [.63460857,.56043178,.50588673],[.53846020,.54106653,.64163721],[.54123086,.52329665,.53523093]],
   },
+  // Sea squill in flower and fennel gone to straw (waste-ground.js).
+  squill:{flower:[0xf1ece2,0xe6dfd6,0xeee4dc],stem:0x8b7a58,bud:0xb9a88c,bulb:0x8a5a3e},
+  fennel:{stem:[0xb79a5c,0xa58a50,0xc4a96c],ray:0x9c8148,seed:0x7e653a,leaf:[0x9a8b4e,0x8c8a50]},
+  cyclamen:{flower:[0xd98bb0,0xe3a6c2,0xcf7aa4],throat:0x8c2f5c,stem:0x7d4a45,leaf:[0x4c6b45,0x5d7a50]},
+  chicory:{stem:0x7c8a52,flower:0x7f9be0,bud:0x64784a,leaf:[0x5f7c3e,0x74883f]},
+  'plane-litter':{leaf:[0x9b7440,0x84602f,0xb08a4c,0x6f5230,0xa8934e]},
   basil:{leaf:[0x3e732e,0x629236,0x7aa840,0x92b553],stem:0x789044,flower:[0xeee7d3,0xf2dcdc],calyx:0xa2a653},
   // Only the stock half of the violet and stock register entry.
   violet:{leaf:[0x587749,0x708958,0x8ea274],stem:0x748956,flower:[0xb279cc,0x9055a8,0xd1a2e0],pod:0xada262},
@@ -127,7 +155,7 @@ export const species={
       3.4:[3.51094103,3.48754835],
       3.6:[3.54130149,3.4998672]},
     wallTop:[2.718520,3.298335,2.701214,3.324508,2.702477],
-    leaf:[0x426531,0x547a38],flower:[0xd45991,0xbd3e78,0xe6bcbc],cut:[0xac5548,0xcd776b,0xbd5957,0xe6ad93],
+    leaf:[0x426531,0x547a38],flower:[0xe2a5b5,0xd98ba3,0xe6d5d2],cut:[0xac5548,0xcd776b,0xbd5957,0xe6ad93],
     stem:0x705b37,eye:0xf1b44b,hip:[0x9c9539,0xc77035,0xc64e30],
   },
   pea:{

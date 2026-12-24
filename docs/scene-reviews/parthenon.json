@@ -1,60 +1,72 @@
 {
   "location": "parthenon",
-  "contrast": "naosstone-1",
+  "contrast": "lion-east",
   "observations": [
-    "The first two runs overlapped the Cycles release. All three runs completed the climb and four portal crossings without a collision. The morning run and the first afternoon run missed timing limits.",
-    "The east recording is stylobate at 09:00, captured before the surrounding precinct revisions. The west recording is naosstone-3 at 15:15. Both use the corrected Parthenon and exclude citizens.",
-    "The packed Blender study isolates the temple. Its terrain and interior light are references. Check the statue, metopes and floor evidence before approval."
+    "18 December 2026 · locality · Athena Parthenos finding, supplement after independent review. The full cast omits a reconstructed spear and leaves the shield reverse plain. Neither omission establishes ancient absence. SMK KAS2918 is the project input. The museum describes a 1990 plaster after Thorvaldsen’s 1816 Hebe, received in 2018. The same Værktekst by Henrik Holm dated 7 March 2018 ends with KAS2916. In the model Nike spans 1.924 m from sole to head or 2.451 m through the added wings. The endpoint in Pausanias 1.24.7 is uncertain. Keep the present scale and both historical flags pending live review of the sill, fifth column line and both outer aisles.",
+    "18 December 2026 · locality · H07, v014 and the near approach. The revised model uses substitute casts for Athena and Nike. A gilt disc above the palm bridges a measured 10.6–88.7 mm gap. No central upright crosses the tested space beneath it. Camp’s MC 1353 and Stevens’s support reconstruction permit different readings. Neither the serpent on Athena’s right nor the open span is secure for 406 BCE. The left grip, helmet, spear and inner shield remain unresolved. See docs/coordination/ATHENA-PERIOD.md for the source comparison, offline tests and outstanding moving views. Both historical findings stay open.",
+    "In Iris Centre v096, narrow stripes of sunlight run from the west stair coping to the ground. Each riser had its own full-height upright. The revised Cycles study shows staggered blocks beneath the coping. A second study shows the smooth flare of the revised capital above the neck rings in the light of v011. Both studies isolate the temple.",
+    "Iris Centre v011 shows dark flecks down the sunlit flutes. A software study of the central shafts compared each sample with a 10 × 10 average per pixel. Of 1,014,600 samples, 15,296 fell more than 55 grey levels below that average. Filtering the more oblique faces reduced the count to 9,213. In v096 the root mean square error rose from 21.29 to 21.52 grey levels. Inspect both in motion before judging the result.",
+    "Marjoram v014 shows the whole winged figure between the east doors. Athena still spans only about 215 pixels of the 810-pixel frame. An isolated study at higher magnification showed a flat bridge from Nike’s hand to the skirt and a spike behind the wreath. The revised cast gathers the cloth into the hand and turns the thumb towards the wreath. This repair and the fitted corner paint postdate the Marjoram frames.",
+    "All five Marjoram walks cleared the architecture. The west climb gained 7.73 m and peaked at 116.4 ms. The east return covered 19.64 m at 34.4 fps. Views v013 and v014 peaked at 233.2 and 233.4 ms. The stills and walks omit citizens. The near view of the statue, populated movement and the remaining pauses need review.",
+    "Ochre v014 at 09:30 preserves the view of Nike through the east doors and the lowered hand beside the round relief. The statue occupies about 215 pixels vertically in the 1440 × 810 frame. A closer view is needed to assess the face, dress and smaller figures.",
+    "All five Ochre walks cleared the architecture, including the 7.73 m climb. The outward leg of the western chamber covered 12.48 m at 28.7 fps. The climb and inward leg peaked at 633.5 and 500.0 ms. The flock view fell to 14.5 fps with a 1,133.3 ms peak. These timings and the populated walk remain open.",
+    "In Cypress v014 at 09:30 the open east doors frame the whole winged figure on Athena’s right hand. In Tamarisk the near leaf concealed most of it. The lowered left hand and the round relief now read against the inner columns. The chest carving is visible as a small pale face. The individual fingers, carving and headdress need a closer study.",
+    "Cypress recorded all five legs without collisions, with a 7.73 m climb and a peak frame time of 98.1 ms. Six of the eleven still views exceeded 100 ms, including the approach at 433.6 ms. All eleven images passed archive checks and the console was clear. This run omitted citizens. A populated walk and a closer review of the figure remain open.",
+    "The 09:00 recording in lion-east uses the final corner reliefs, lion heads and rebaked summit. Eleven static views averaged 55.1 to 60 fps. View v012 peaked at 100.1 ms and the west entry at 101.2 ms. Both exceed the 100 ms limit.",
+    "The afternoon walk in stone-walk climbed 7.73 m and cleared both chambers in both directions. Its recording follows the western path only. The final four reliefs and corner lions were added after that recording.",
+    "A second survey called marble-02 includes the market, grove, Tripods and river. Compare the grove and the bank with olive-shore for the corrected tree and soil. Neither complete survey passed every timing check.",
+    "The packed Cycles file is a study of the isolated temple. Compare the assembled game view to evaluate nearby offerings and the city beyond the precinct.",
+    "The older marble-02 and stone-walk reviews predate the latest floor, metopes, roof joins, Athena, Pandora relief and raised chamber. The packed studies show the revised geometry."
   ],
   "passes": [
     {
-      "round": "naosstone-2",
+      "round": "marble-02",
       "consoleClean": true,
       "checkedInMotion": false,
       "lighting": {
         "score": 8,
-        "note": "The side light separates the west shafts. The outer steps and the paving in direct light still lose fine contrast."
+        "note": "The east interior reads through the sunlit colonnade. The western retaining wall still loses texture near midday."
       },
       "materials": {
         "score": 8,
-        "note": "The west base mouldings and the eastern aisle joint read separately. The gold finish and masonry repeats still need work."
+        "note": "The seams and foot wear are legible in paving. The gable sculpture and painted fields are too uniform at close range."
       },
       "composition": {
         "score": 8,
-        "note": "The colonnades frame the doors and partition. The stairs and exposed retaining face dominate the western view."
+        "note": "The foreground decree anchors the diagonal approach. The row of jars beside the west stair competes with the first landing."
       },
       "movement": {
-        "score": 8,
-        "note": "The west climb reached 38.9 fps. Review the stall while entering the east room. No dedicated recording from this run."
+        "score": 7,
+        "note": "The route clears the bronze doors. The west climb had a long pause, which needs another moving check."
       },
       "rendering": {
         "score": 7,
-        "note": "East entry dropped to 27.7 fps and peaked at 167 ms. The other four legs were above 30 fps."
+        "note": "Eleven stills averaged at least 34 fps each, with peaks of 117 ms in flock and 167 ms in v014. The climb peaked at 299 ms."
       }
     },
     {
-      "round": "naosstone-3",
+      "round": "stone-walk",
       "consoleClean": true,
       "checkedInMotion": true,
       "lighting": {
         "score": 8,
-        "note": "The side light separates the west shafts. The outer steps and the paving in direct light still lose fine contrast."
+        "note": "The long shadows below the columns and the warm lamp stands are distinct. The entrance steps lose some contrast."
       },
       "materials": {
         "score": 8,
-        "note": "The west base mouldings and the eastern aisle joint read separately. The gold finish and masonry repeats still need work."
+        "note": "The joints remain visible in flight up the stairs. The polished gold surfaces and close metopes need more variation."
       },
       "composition": {
         "score": 8,
-        "note": "The colonnades frame the doors and partition. The stairs and exposed retaining face dominate the western view."
+        "note": "The approach frames both cornices until the climb. A near shaft momentarily takes over the view on the way into the treasury."
       },
       "movement": {
         "score": 8,
-        "note": "In the recording, the turn into the west colonnade passes near a shaft before opening onto the recessed lamp stands. The eastern route also cleared the doorway in both directions."
+        "note": "All five measured legs cleared the timing limits. The west recording resolves the square bearing slabs below the Ionic bases and ends with an intentional hold."
       },
       "rendering": {
-        "score": 9,
-        "note": "The eleven views ranged from 31.3 to 48 fps. West climb 37.1 fps. East entry and return 34.4 and 36.2 fps. Peak across all five measured legs 67 ms."
+        "score": 8,
+        "note": "The eleven static views range from 38.5 to 60 fps. Two peak frame times exceed 100 ms. The west climb averaged 52.8 fps and the east entry 48.8 fps."
       }
     }
   ],
@@ -75,14 +87,50 @@
       },
       {
         "status": "corrected",
+        "view": "approach",
+        "subject": "Parthenon eaves and corner sculpture",
+        "evidence": "The museum records thirteen-petalled antefixes, a decorative lion at each corner and a monumental marble ornament at the apex. Orlandos distinguishes the four shallow corner carvings from the 130 freestanding ornaments.",
+        "model": "The exported mesh has 65 freestanding ornaments on each long eave, four corner reliefs and four solid lions. The carving, poses and roof bedding remain interpretations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/parthenon-antefix",
+          "https://www.theacropolismuseum.gr/en/node/23901",
+          "https://www.theacropolismuseum.gr/en/parthenon-fragment-akroterion",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=326"
+        ]
+      },
+      {
+        "status": "corrected",
         "subject": "Column feet",
         "evidence": "The west room has four Ionic columns. Doric shafts usually have no separate moulded base.",
-        "model": "Four circular bases in the west and 23 lower Doric shafts in the east now sit on individual bearing stones. Their dimensions and joint pattern are reconstructed.",
+        "model": "Four circular bases in the west and 23 lower Doric shafts in the east sit on individual bearing stones. The 46 outer drums and 12 porch drums bear directly on fitted blocks. Their dimensions and joints are reconstructed. The model keeps the beds level and omits the slight curvature of the original stylobate.",
         "sources": [
           "https://www.ysma.gr/en/monuments/parthenon/",
           "https://www.metmuseum.org/essays/architecture-in-ancient-greece"
         ],
         "view": "bearing"
+      },
+      {
+        "status": "corrected",
+        "view": "v011",
+        "subject": "Doric capitals of the outer colonnade",
+        "evidence": "The Acropolis Restoration Service describes eight Doric columns at each end and seventeen along each side. The museum guide illustrates a plain Doric capital. Part IV, plate V, figure 1 shows the curved echinus between the narrow rings and the square abacus in section and perspective.",
+        "model": "All 46 outer columns now have a smooth echinus. The earlier model carried an egg-and-dart relief on this surface. The curve, ring profiles and marble finish remain approximations.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/parthenon/",
+          "https://www.theacropolismuseum.gr/sites/default/files/inline-files/Museum%20trail_The%20Parthenon%20Sculptures.pdf#page=4",
+          "https://www.e-rara.ch/download/pdf/5163245.pdf#page=30"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "view": "v096",
+        "subject": "Stonework on the sides of the access stairs",
+        "evidence": "The Acropolis Museum illustrates a stepped temple platform. Perseus gives the stylobate as 30.88 × 69.50 m. Neither source establishes the additional flights across the sloping terrain in this scene.",
+        "model": "The two flights allow visitors to reach the porches from the game terrain. The supports beneath up to three successive coping stones share a horizontal bed, with staggered joints in the long courses below. The flight positions, 18 cm rise, 39 cm tread and stone sizes are conjectural.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/sites/default/files/inline-files/Museum%20trail_The%20Parthenon%20Sculptures.pdf#page=4",
+          "https://perseus-aa.github.io/items/aa_62.html"
+        ]
       },
       {
         "status": "interpretation",
@@ -98,23 +146,112 @@
       {
         "status": "open",
         "subject": "Athena Parthenos",
-        "evidence": "The lost sculpture held Nike and stood beside a shield.",
-        "model": "Replace the Pallas Giustiniani substitute. The pose and attributes differ from the ancient description.",
+        "evidence": "IG I³ 458 (445–438 BCE) and 460 (438/7 BCE) document expenditure on the statue before 406 BCE. The accounts do not settle its pose or arm support. Pliny, Natural History 36.18, gives 26 cubits and describes Amazons outside the shield, Giants inside and Centaurs and Lapiths on the sandals. Pausanias 1.24.5–7 mentions a spear, a shield and a Nike of roughly four cubits without specifying whether the wings count. Pausanias 1.24.5–7 describes an ivory Medusa on Athena’s chest, clothing reaching her feet, Nike and the birth of Pandora. The Acropolis Restoration Service places Nike on the right hand and the left hand on a shield. The Roman Strangford fragment (British Museum 1864,0220.18) preserves a central Gorgon and groups of the Amazonomachy. Harrison proposes a 4.5 m field and 27 figures from several conflicting copies. The headless Roman copy Acropolis 1362 (150–200 CE) supports a straight right leg, a flexed left knee and a belted garment. The museum describes long strands of hair falling over the shoulders from the nape. The Varvakeion copy also shows wavy locks in Meyer’s figure 8. The precise costume remains disputed. The Varvakeion copy and other later images differ in their treatment of the headdress. Meyer discusses a central sphinx, lateral winged horses and griffins on the cheek pieces. The fourth-century BCE inventories discussed by Palagia (pp. 123–124) concern a worn wreath and cannot establish a held wreath in 406 BCE.",
+        "model": "The lowered left hand touches a gilt shield resting on the pedestal. The wrist angle, finger placement, tilt and folds formerly behind the hand remain conjectural. The 27 figures follow Harrison’s proposed count. They reuse metope casts and approximate the poses and grouping. The reverse remains plain. A raised ivory Medusa covers the worn chest carving. The face adapts the Pallas scan and the twelve locks draw on an older bronze, EAM X 6510, by analogy. Pallas Giustiniani and Hebe remain substitutes for Athena and the winged Nike. The grip on the gathered fold, the hand supporting the wreath and the wreath itself are conjectural. Removing the vessels from the Hebe scan left cut faces at both hands. Those faces now follow the folds and the wrist. The four gilded locks, their uneven lengths and the boundary of the ivory at the jaw and neckline are interpretations. The lower sweep of the gold folds and the Pandora group on the 8.065 m pedestal remain interpretations. The headdress, left arm, support and other attributes still need review. SMK KAS255 is a plaster transferred in 1897 after a Roman version of an early fourth-century BCE type. SMK notes a damaged left finger. The project uses SMK KAS2918, a 1990 plaster by Jørgen Bau and Søren Rasmussen after Thorvaldsen’s 1816 Hebe, received on 20 February 2018. Holm’s indexed catalogue note ends with the conflicting number KAS2916. The pipeline removes the right upright without adding a spear. Neither the missing spear nor the plain shield reverse establishes ancient absence. On Stevens’s assumed scale of 11.544 m for 26 cubits including the 1.437 m base, Nike measures 1.924 m (4.33 cubits) from sole to head and 2.451 m (5.52 cubits) with wings and wreath.",
         "sources": [
-          "https://www.ysma.gr/en/monuments/parthenon/"
+          "https://www.ysma.gr/en/monuments/parthenon/",
+          "https://www-current.chs.harvard.edu/description-of-greece-a-pausanias-reader/",
+          "https://www.theacropolismuseum.gr/en/statue-athena-parthenos",
+          "https://www.theacropolismuseum.gr/en/gorgon-head",
+          "https://artsandculture.google.com/asset/fragment-of-a-marble-shield/KwHZcDC-qVwHYQ?hl=en",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147300.pdf#page=12",
+          "https://www.journal.edizioniets.eu/index.php/dioniso/article/download/1552/1352/2974#page=22",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf",
+          "https://www.cambridge.org/core/journals/journal-of-hellenic-studies/article/abs/statuette-of-athene-parthenos/37DF80DA80F3C969E506BBBC46ED8346",
+          "https://d2aohiyo3d3idm.cloudfront.net/publications/virtuallibrary/0892360798.pdf#page=32",
+          "https://www.atticinscriptions.com/inscription/IGI3/458",
+          "https://www.atticinscriptions.com/inscription/IGI3/460",
+          "https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Pliny_the_Elder/36%2A.html",
+          "https://open.smk.dk/artwork/image/kas255",
+          "https://open.smk.dk/artwork/image/KAS2918",
+          "https://eclass.uoa.gr/modules/document/file.php/ARCH247/Palagia%20CLASSICAL%20ATHENS.pdf#page=7"
         ],
         "view": "sanctuary"
       },
       {
         "status": "open",
-        "subject": "Sculpture and floor",
-        "evidence": "The metopes had distinct narrative subjects. A shallow cut in front of the statue has been interpreted as a pool.",
-        "model": "Replace the repeating relief groups and evaluate the floor evidence before reconstructing the water surface.",
+        "subject": "Serpent and support below Nike",
+        "view": "v014",
+        "evidence": "Camp (1996, pp. 241–242, no. 20, pl. 70) identifies the worn 25 mm Agora token MC 1353 from a road deposit of the first half of the fourth century BCE as a probable Parthenos. Coils appear below her right arm. A missing column on so small an image cannot exclude full-size support. Pausanias 1.24.7 places the snake near the spear. Camp (p. 241, n. 17) reports the excavator’s late fifth-century BCE date for Olynthos IV 358 (pl. 37), while Williams (1977, n. 3) groups it with fourth-century material. Neither isolates summer 406 BCE. The Roman Varvakeion copy (Athens NM 129) places the serpent on her left and a column beneath her right hand. Stevens (1961, pp. 3–6, fig. 2) argues for support, considers a tree and questions an early date for the column capital.",
+        "model": "The serpent coils below the extended right arm. The model omits a column beneath Athena’s hand, as in the two early small images. They cannot establish how the full-size figure stood in 406 BCE. The form and date of any support for the arm remain uncertain. A shallow gilt disc fills the 10.6–88.7 mm gap between Nike’s feet and the hollow of Athena’s palm in the model. Its circular shape, depth and finish are an interpretation of the join between the two substitute casts. The modern disc above the palm spans Y 5.717–5.824 m including overlap. The 91 measured gaps have a median of 65.9 mm. No triangle among 154,976 intersected the test volume underneath (X −3.20 to −2.58 m, Y 0.001 to 5.20 m, Z 0.68 to 1.32 m). This excludes a central upright in that volume only. The serpent’s side and any ancient armature remain uncertain.",
         "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148377.pdf#page=11",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147317.pdf#page=3",
+          "https://www.cambridge.org/core/journals/anatolian-studies/article/abs/an-athena-parthenos-from-cilicia/18373B03B5111113B7F0688125767ACC",
+          "https://www-current.chs.harvard.edu/description-of-greece-a-pausanias-reader/"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Four metope cycles",
+        "evidence": "The museum catalogue identifies different narratives on the four sides, including chariot groups on east 5, 7, 10 and 14 and Selene on north 29.",
+        "model": "The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is built: the nine blocks of the east side and one of the west are carved after the originals, the others are free compositions.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/sculptural-decoration/metopes",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-metope-5",
+          "https://www.theacropolismuseum.gr/en/parthenon-west-metope-1",
+          "https://www.theacropolismuseum.gr/en/parthenon-south-metope-21",
+          "https://www.theacropolismuseum.gr/en/parthenon-north-metope-29"
+        ],
+        "view": "frieze"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Sanctuary floor",
+        "evidence": "Stevens interpreted tooling and a dowel as bedding for a curb. The date of the installation is uncertain. De Lara modelled a shallow pool over polished marble.",
+        "model": "Dry pavement is the default. The naos=water comparison adds 30 mm of water across 90 square metres, between the raised aisles. The curb positions and joints are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf#page=28",
+          "https://doi.org/10.1017/S0068245424000145",
           "https://www.ysma.gr/en/monuments/parthenon/",
           "https://perseus-aa.github.io/items/aa_62.html"
         ],
-        "view": "frieze"
+        "view": "sanctuary"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Depth of the pediment shelf",
+        "evidence": "Rhys Carpenter gives the east shelf depth as 0.90 m. On page 13 he explains how a seated figure in profile can occupy less depth than one facing forward.",
+        "model": "The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 sculptural groups remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146567.pdf#page=14"
+        ],
+        "view": "v010"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Helios and Selene on the east pediment",
+        "evidence": "The Acropolis Museum records the rising team of Helios, the sinking team of Selene and surviving portions of both drivers. Drill holes indicate metal fittings at the mouths of the horses of Helios.",
+        "model": "The two corner groups replace six repeated reclining figures. Each driver guides four horses, in two overlapping pairs. Their heads, harness, dimensions and the drivers’ poses are reconstructed. The surrounding reclining figures still use substitute forms.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-pair-horses",
+          "https://www.theacropolismuseum.gr/en/node/23868",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-hand-helios-sun",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-selene"
+        ],
+        "view": "v010"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Bronze bowls in the summit courts",
+        "evidence": "The Met records a Greek bronze cauldron with movable handles held by spool fittings, dated to the late sixth or first half of the fifth century BCE. The Acropolis Museum holds a bronze tripod dedicated on the hill.",
+        "model": "The bronze bowls borrow this form of hanging handle. The use of the vessels as braziers, their positions on stone pads or piers, the planted urns and the seats are scenic choices.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/906321",
+          "https://www.theacropolismuseum.gr/en/hermes-athena-herakles-and-flute-player-tripod"
+        ],
+        "view": "approach"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Masonry in the western court",
+        "evidence": "The Acropolis Museum records a square wooden fitting, 11 cm wide and 6 cm deep, and a 3 cm diameter aligning pin from a Parthenon column. The Acropolis Restoration Service illustrates centring sockets, lifting bosses and the direct seating of the bottom drum.",
+        "model": "The loose drums illustrate a fitted socket and an empty one. These smaller drums, the work area, the timber bearers and the stair connecting the sloping game terrain to the western façade are conjectural. The temple is shown complete.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/node/23902",
+          "https://learnmore.ancienttemple.ysma.gr/constructing-the-temple/?lang=en"
+        ],
+        "view": "v011"
       }
     ]
   }

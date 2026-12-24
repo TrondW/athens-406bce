@@ -40,6 +40,7 @@ After an authorised source edit, coordinate one export using `npm run history:bu
 | Where can people move? | [Fortification survey](FORTIFICATION_SURVEY.md), [street evidence](ROAD_EVIDENCE.md), [residential access](RESIDENTIAL_ACCESS.md) and [service routes](HOUSEHOLD_ROUTES.md). Trampled paths are estimates. The walking scene and 3D wall study have distinct circuits. |
 | How does the port work? | [Attic coast and ports](ATTIC_COAST.md), [river courses](ATTIC_WATERS.md), [independent mesh comparisons](HYDROLOGY.md). Distinguish the city gates at Piraeus, three harbour basins and Phaleron's open roadstead. Verify all water crossings, working quays and dry viewpoints. |
 | How were homes and workshops made? | [Domestic materials](DOMESTIC_MATERIALS.md), [Agora quarters](AGORA_QUARTERS.md), [western hills](WESTERN_HILLS.md), [fitted houses and catalogue](RECONSTRUCTION.md). Record the observed fabric separately from the restored courses, roof, timber, plaster and furnishings. |
+| How was the city fed? | [Land, food and water](#land-food-and-water), [daily life](DAILY_LIFE.md), [ports](ATTIC_COAST.md). |
 | How did people use the spaces? | [Daily life](DAILY_LIFE.md), [courtyard evidence](COURT_LIFE.md), [neighbourhood review](coordination/LIFE.md), [vegetation evidence](URBAN_FLORA.md). The proposed use of each infill lot stays outside the excavation record. |
 
 The [compiler](../tools/history.mjs) joins these inputs by stable place ID. The generated register contains the rules, terrain manifest, exclusions, control list, sites and source index. Follow each site's source IDs within the same snapshot. Cite the URL, edition, page, plate or figure in subsequent work. Generated reference numbers can change with the source order.
@@ -124,6 +125,21 @@ Thirty-four ancient Athenian sites lack securely identified surviving ruins, spl
 - **4-Wave City Planner Plan:** [CITY_PLANNER_LOST_SITES_PLAN.md](CITY_PLANNER_LOST_SITES_PLAN.md) (zoning logic, terrain grading, bordered paving, and verification checklist).
 - **Interactive browser:** [LostPlaces.html](LostPlaces.html) (rebuilt via `node tools/build-lost-places.mjs`, filterable by Tier and Wave).
 - **Ready-to-place conjectural 3D kit:** [lost-places.js](../src/city/lost-places.js) (`buildLeokoreion()`, `buildStoaOfTheHerms()`, `buildPrytaneionHearth()`, `buildPhreattoDock()`), built with `RoundedBoxGeometry` (`D15`) and tagged `userData.conjectural = true` (`D13`). Never present any unlocated or hypothesized placement as `measured`.
+
+## Land, food and water
+
+The city of 406 BCE lived on sea-borne grain and on what grew close to its wall. The Spartans held Dekeleia from 413 BCE, so farmland farther out was unsafe (Thucydides 7.27–28). Each plot below stands on ground without a recorded building. Its place, size and plan are conjecture; what is done there follows the texts named in the source file.
+
+| Place | Plan and sources | What a visitor sees |
+| --- | --- | --- |
+| Great olive orchard by the road to the Academy | [great-grove-plan.js](../src/world/great-grove-plan.js) | Old and young trees, a press house, a cistern, field walls; no harvest, since the olives are still green |
+| Vineyard at the vintage | [vintage-plan.js](../src/world/vintage-plan.js) | Pickers, a treading floor, must carried to jars, grapes drying on mats, a watchman's platform |
+| Three kitchen gardens inside the wall: two on the Eridanos, one below the public well by the theatre | [garden-plan.js](../src/world/garden-plan.js) | Beds and channels, gourds, beans, cabbages, a well with a sweep |
+| Pasture, sheepfold and threshing floor east of the wall | [pasture-plan.js](../src/world/pasture-plan.js) | Sheep and goats near the wall, straw left from the early summer |
+| Fruit orchard inside the western wall, behind Melite | [fruit-plan.js](../src/world/fruit-plan.js) | Fig, almond, pear and pomegranate behind a wattle fence, racks of drying figs |
+| Thirteen old fields along the roads | [wayside-plan.js](../src/world/wayside-plan.js) | Low walls, stone heaps, a path to a shade tree, weeds of a dry summer |
+
+All of them are entered in the [register of reserved ground](../src/data/reserved-ground.js), so houses, trees and grass keep clear. Plants come from the [plant library](PLANT_LIBRARY.md) (`D23`). A plant that Greece did not know in 406 BCE, such as bougainvillea, prickly pear, tomato, maize or orange, never grows here; dog rose, ivy, vine, bindweed and pomegranate give the colour instead.
 
 ## What enforcement covers
 

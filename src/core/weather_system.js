@@ -1,16 +1,13 @@
 // Dynamic Mediterranean Weather (Clear / Golden Mist / Rain & Wet Puddles) +
-// Clustered Night Street-Brazier PointLight Pool for Golden Age Athens (406 BCE).
+// night lamps (night-lights.js) for Golden Age Athens (406 BCE).
 //
 // Zero overhead in default Clear daytime mode:
-//   - Rain particle InstancedMesh stays `visible = false` when `rainIntensity < 0.02`
-//   - Clustered night PointLights stay `intensity = 0` when `nightFactor < 0.03`
+//   - Rain lines stay `visible = false` when `rainIntensity < 0.02`
 //   - Wet-street shader uniforms (`wetness = 0`, `puddleLevel = 0`) are bit-exact no-ops in Clear mode!
 import * as THREE from 'three/webgpu';
-import {
-  vec3, float, uniform, positionLocal, instancedBufferAttribute, time, fract, sin, cos, mix, smoothstep,
-} from 'three/tsl';
+import { uniform } from 'three/tsl';
+import { createNightLights, doorSills } from './night-lights.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { SKY_UNIFORMS } from './webgpu_sky.js';
 import { CITY_GI_UNIFORMS } from './gi_probes.js';
 
 export const WEATHER_UNIFORMS = {
@@ -61,87 +58,47 @@ export const WEATHER_PRESETS = {
 
 const WEATHER_ORDER = ['clear', 'mist', 'rain'];
 
-// Curated 406 BCE street braziers, sanctuary altars, Agora colonnade lamps & Tripods shrines
-// for the clustered nearest-4 dynamic PointLight pool at dusk/night!
-const NIGHT_BRAZIER_SITES = [
-  // Street of the Tripods monuments & doorways
-  [224, 52, 2.6], [229, 32, 2.4], [218, 22, 2.4], [233, 4, 2.6], [220, -14, 2.4], [228, 66, 2.4],
-  // Acropolis Summit: Parthenon West/East, Erechtheion, Propylaea, Promachos
-  [-62, -16, 3.2], [-28, -46, 3.0], [-180, -28, 3.2], [-92, -32, 3.4], [12, -54, 2.6],
-  // Classical Agora: Altar of 12 Gods, Stoa of Zeus, South Stoa, Hephaisteion, Market Crossroads
-  [-348.6, -468.1, 2.8], [-398, -445, 3.0], [-335, -425, 2.6], [-312, -372, 2.6],
-  [-430, -450, 3.2], [-368.5, -488.5, 2.6], [-295, -398, 2.4], [-255.8, -275.2, 2.6],
-  // Theatre of Dionysus & South Slope
-  [92, 106, 2.8], [107, 152, 2.8], [148, 132, 2.6], [178, 121, 3.0],
-  // Melite, Kydathenaion, Kerameikos & Ilissos Rotunda
-  [-512, -135, 2.4], [-528, -124, 2.4], [-632, 4, 2.8], [154, -220, 2.4],
-  [-678, -781, 3.0], [-718, -802, 2.6], [340, 265, 3.2], [305, 226, 2.6],
-];
-
-/**
- * Build a lightweight 1,800-streak GPU-animated camera-centered rain volume (1 single InstancedMesh draw call).
- */
-function createGpuRainVolume() {
-  const COUNT = 1800;
-  // Razor-thin slanted raindrop streak quad (6mm wide × 0.72m long, kept >= 3.2m from camera lens!)
-  const geo = new THREE.PlaneGeometry(0.0065, 0.72, 1, 1);
-  const seedArr = new Float32Array(COUNT * 4);
+// Falling rain as fine lines that stay put in the world: the walker moves
+// through the shower instead of carrying it along. One draw of 9,000 lines.
+function createRain() {
+  const count = 9000, seeds = new Float32Array(count * 2 * 4), ends = new Float32Array(count * 2 * 3);
   let s = 406933;
   const rnd = () => {
     s = (Math.imul(s, 1664525) + 1013904223) | 0;
-    return ((s >>> 0) / 4294967296);
+    return (s >>> 0) / 4294967296;
   };
-  for (let i = 0; i < COUNT; i++) {
-    let rx = (rnd() - 0.5) * 38.0;
-    let rz = (rnd() - 0.5) * 38.0;
-    const d = Math.hypot(rx, rz);
-    if (d < 3.2) {
-      const ang = rnd() * Math.PI * 2;
-      const rad = 3.2 + rnd() * 14.0;
-      rx = Math.cos(ang) * rad;
-      rz = Math.sin(ang) * rad;
-    }
-    seedArr[i * 4]     = rx;                   // local X offset in camera box
-    seedArr[i * 4 + 1] = rnd() * 18.0;         // initial Y phase in [0..18m]
-    seedArr[i * 4 + 2] = rz;                   // local Z offset in camera box
-    seedArr[i * 4 + 3] = 0.82 + rnd() * 0.42;  // fall speed multiplier
+  for (let i = 0; i < count; i++) {
+    const seed = [rnd(), rnd(), rnd(), rnd()];
+    seeds.set(seed, i * 8); seeds.set(seed, i * 8 + 4);
+    ends[i * 6 + 4] = 1;
   }
-  const seedAttr = new THREE.InstancedBufferAttribute(seedArr, 4);
-  const seedNode = instancedBufferAttribute(seedAttr);
-
-  const mat = new THREE.MeshBasicNodeMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(ends, 3));
+  geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
+  const material = new THREE.ShaderMaterial({
+    name: 'athens-rain', transparent: true, depthWrite: false, toneMapped: false,
+    uniforms: { time: { value: 0 }, rain: WEATHER_UNIFORMS.rainIntensity, tint: { value: new THREE.Color(.5, .55, .6) } },
+    vertexShader: /* glsl */`
+      attribute vec4 seed; uniform float time, rain; varying float fade;
+      void main() {
+        const vec3 box = vec3(30., 20., 30.);
+        float speed = 8.2 + 1.6 * seed.w, gust = .8 + .35 * sin(time * .43);
+        vec3 fall = vec3(1.1 * gust, -speed, .5);
+        // Wrapped round the eye, but fixed to the street between wraps.
+        vec3 p = mod(seed.xyz * box + fall * time - cameraPosition, box) - .5 * box;
+        float far = length(p);
+        p += cameraPosition - fall * position.y * (.030 + .016 * seed.w);
+        fade = rain * step(seed.w, .15 + .85 * rain) * smoothstep(1.1, 3.2, far) * (1. - smoothstep(10., 15., far)) * mix(1., .35, position.y);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 tint; varying float fade;
+      void main() { gl_FragColor = vec4(tint, .62 * fade); }`,
   });
-  mat.name = 'athens-rain-streaks-tsl';
-
-  // Wrap falling raindrops continuously inside a 34×18×34m volume around camera (zero CPU per-drop updates!)
-  const fallRate = float(15.5).mul(seedNode.w);
-  const yDrop = float(18.0).sub(fract(seedNode.y.div(18.0).add(time.mul(fallRate.div(18.0)))).mul(18.0)).sub(4.0);
-  const windShearX = positionLocal.y.mul(0.14).mul(WEATHER_UNIFORMS.windStrength);
-  const windDriftX = sin(time.mul(0.7).add(seedNode.z.mul(0.2))).mul(0.45);
-  mat.positionNode = vec3(
-    positionLocal.x.add(seedNode.x).add(windShearX).add(windDriftX),
-    positionLocal.y.add(yDrop),
-    positionLocal.z.add(seedNode.z),
-  );
-  const skyTint = mix(vec3(0.55, 0.62, 0.72), vec3(0.84, 0.88, 0.94), SKY_UNIFORMS.dayFactor);
-  mat.colorNode = skyTint;
-  mat.opacityNode = WEATHER_UNIFORMS.rainIntensity.mul(0.24).mul(smoothstep(float(-4.0), float(-1.0), yDrop));
-
-  const im = new THREE.InstancedMesh(geo, mat, COUNT);
-  im.name = 'athens-weather:gpu-rain-volume';
-  im.frustumCulled = false;
-  im.castShadow = false;
-  im.receiveShadow = false;
-  im.visible = false;
-  const idMat = new THREE.Matrix4();
-  for (let i = 0; i < COUNT; i++) {
-    im.setMatrixAt(i, idMat);
-  }
-  im.instanceMatrix.needsUpdate = true;
-  return im;
+  const lines = new THREE.LineSegments(geometry, material);
+  lines.name = 'athens-weather:rain'; lines.frustumCulled = false; lines.visible = false; lines.renderOrder = 9500;
+  lines.raycast = () => {};
+  return lines;
 }
 
 export class AthensWeatherAndNightSystem {
@@ -153,32 +110,12 @@ export class AthensWeatherAndNightSystem {
     this._onChangeCbs = [];
 
     // 1. Camera-following GPU Rain Volume (attached to scene in render space; hidden unless raining!)
-    this.rainMesh = createGpuRainVolume();
+    this.rainMesh = createRain();
     engine.scene.add(this.rainMesh);
 
-    // 2. Zero-extra-shader-cost Night Brazier PointLights:
-    //    Borrow `interiorStreamer.lightPool` when outdoors at night instead of adding 4 extra PointLights
-    //    to `engine.scene` (keeps all 718 PBR shaders lean & cuts shader precompile by ~35s!).
-    this.nightLights = (interiorStreamer?.lightPool && interiorStreamer.lightPool.length > 0)
-      ? interiorStreamer.lightPool
-      : [];
-    if (this.nightLights.length === 0) {
-      for (let i = 0; i < 2; i++) {
-        const pl = new THREE.PointLight(0xff8c34, 0.0, 24.0, 1.75);
-        pl.castShadow = false;
-        pl.name = `athens-night-brazier-light-${i}`;
-        engine.scene.add(pl);
-        this.nightLights.push(pl);
-      }
-    }
-
-    // Precompute ground heights for all 31 curated night brazier sites
-    this._brazierWorld = NIGHT_BRAZIER_SITES.map(([x, z, dy], idx) => ({
-      x,
-      y: heightAt(x, z) + dy,
-      z,
-      phase: idx * 1.73,
-    }));
+    // 2. Night lamps and fires, lit in the presentation pass. The two point
+    //    lights of the room streamer stay with its rooms.
+    this.engine.nightLights = createNightLights({root: engine.worldRoot, sills: doorSills(engine.worldRoot), ground: heightAt});
   }
 
   onChange(cb) {
@@ -215,10 +152,12 @@ export class AthensWeatherAndNightSystem {
   update(timeSec, dt) {
     const step = dt > 0 ? Math.min(1, dt * 2.4) : 1.0;
     const tgt = this.target;
+    // Streets wet quickly and dry slowly, so the sun comes out on wet stone.
+    const soak = (to, now, rate, seconds) => dt > 0 && to < now ? Math.min(1, dt / seconds) : Math.min(1, step * rate);
 
     WEATHER_UNIFORMS.rainIntensity.value += (tgt.rainIntensity - WEATHER_UNIFORMS.rainIntensity.value) * step;
-    WEATHER_UNIFORMS.wetness.value += (tgt.wetness - WEATHER_UNIFORMS.wetness.value) * Math.min(1, step * 0.7);
-    WEATHER_UNIFORMS.puddleLevel.value += (tgt.puddleLevel - WEATHER_UNIFORMS.puddleLevel.value) * Math.min(1, step * 0.6);
+    WEATHER_UNIFORMS.wetness.value += (tgt.wetness - WEATHER_UNIFORMS.wetness.value) * soak(tgt.wetness, WEATHER_UNIFORMS.wetness.value, 0.7, 45);
+    WEATHER_UNIFORMS.puddleLevel.value += (tgt.puddleLevel - WEATHER_UNIFORMS.puddleLevel.value) * soak(tgt.puddleLevel, WEATHER_UNIFORMS.puddleLevel.value, 0.25, 70);
     WEATHER_UNIFORMS.mistBoost.value += (tgt.mistBoost - WEATHER_UNIFORMS.mistBoost.value) * step;
     WEATHER_UNIFORMS.windStrength.value += (tgt.windStrength - WEATHER_UNIFORMS.windStrength.value) * step;
     WEATHER_UNIFORMS.godRayStrength.value += (tgt.godRayStrength - WEATHER_UNIFORMS.godRayStrength.value) * step;
@@ -251,55 +190,11 @@ export class AthensWeatherAndNightSystem {
     const rainActive = rainT > 0.02;
     this.rainMesh.visible = rainActive;
     if (rainActive && this.engine?.camera) {
-      const cp = this.engine.camera.position;
-      this.rainMesh.position.set(cp.x, cp.y, cp.z);
+      const u = this.rainMesh.material.uniforms, sky = this.engine.atticSky?.uniforms.airSide.value;
+      u.time.value = timeSec % 3600;
+      if (sky) u.tint.value.copy(sky).multiplyScalar(1.5);
     }
 
-    // Update clustered nearest dynamic night brazier PointLights strictly when outdoors at dusk/night!
-    const insideInterior = Boolean(this.interiorStreamer?.stats?.insideBuilding);
-    if (nightT < 0.03 || insideInterior) {
-      return;
-    }
-
-    const ox = this.engine?.worldRoot?.position?.x || 0;
-    const oy = this.engine?.worldRoot?.position?.y || 0;
-    const oz = this.engine?.worldRoot?.position?.z || 0;
-    const camWx = (this.engine?.camera?.position?.x || 0) - ox;
-    const camWz = (this.engine?.camera?.position?.z || 0) - oz;
-    const nSlots = this.nightLights.length;
-
-    const bestIdx = new Array(nSlots).fill(-1);
-    const bestD2 = new Array(nSlots).fill(Infinity);
-    for (let i = 0; i < this._brazierWorld.length; i++) {
-      const b = this._brazierWorld[i];
-      const dx = b.x - camWx;
-      const dz = b.z - camWz;
-      const d2 = dx * dx + dz * dz;
-      if (d2 > 180 * 180) continue;
-      for (let slot = 0; slot < nSlots; slot++) {
-        if (d2 < bestD2[slot]) {
-          for (let k = nSlots - 1; k > slot; k--) {
-            bestD2[k] = bestD2[k - 1];
-            bestIdx[k] = bestIdx[k - 1];
-          }
-          bestD2[slot] = d2;
-          bestIdx[slot] = i;
-          break;
-        }
-      }
-    }
-
-    for (let slot = 0; slot < nSlots; slot++) {
-      const pl = this.nightLights[slot];
-      const bi = bestIdx[slot];
-      if (bi < 0) continue;
-      const b = this._brazierWorld[bi];
-      pl.position.set(b.x + ox, b.y + oy, b.z + oz);
-      pl.color.setHex(0xff8c34);
-      pl.distance = 24.0;
-      pl.decay = 1.75;
-      const flick = 1.0 + Math.sin(timeSec * 6.8 + b.phase) * 0.11 + Math.cos(timeSec * 12.4 + b.phase * 1.9) * 0.05;
-      pl.intensity = 32.0 * nightT * flick;
-    }
+    this.engine.insideRoom = Boolean(this.interiorStreamer?.stats?.insideBuilding);
   }
 }

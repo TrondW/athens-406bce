@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { marbleMaterial } from '../materials/marble.js';
+import {fires} from '../materials/fire-kit.js';
 
 function rbox(w, h, d, r = 0.018, segs = 2) {
   return new RoundedBoxGeometry(w, h, d, segs, Math.min(r, Math.min(w, h, d) * 0.42));
@@ -155,6 +156,7 @@ export function buildPrytaneionHearth() {
   // Circular sacred Hearth of Hestia + ember bed + bronze cauldron
   addMesh(g, new THREE.CylinderGeometry(0.96, 1.04, 0.42, 32), m.marble, 0, 0.61, 0);
   addMesh(g, new THREE.CylinderGeometry(0.68, 0.64, 0.12, 24), m.ember, 0, 0.80, 0, false);
+  g.add(fires([['hearth', { y: 0.87, bowl: 0.56, height: 0.72 }]], 'tholos:hearth-fire'));
   addMesh(g, new THREE.CylinderGeometry(0.36, 0.24, 0.30, 20), m.bronze, 0, 1.12, 0);
 
   // Two revolving wooden axones (Solon's law tablets in cedar frames)

@@ -1,0 +1,285 @@
+[
+  {
+    "utc": "2026-12-18T16:34:27.573Z",
+    "routeHash": "3a431cc073724707b1219e30e3a2a81af2ba05aa9b9041553af13901dff096cd",
+    "atlasHash": "bce3226c7fd081fc1002db827c93859eed43a9f3b65dcae4e55ffa9f29459fe0",
+    "doorHash": "6b46bf30b7c7c957e4766df83ba21bea4cf2ac4c8730e37f66a74b1e0fceb866",
+    "people": false,
+    "animals": true,
+    "neighborhoods": "athens-406bce-neighborhoods",
+    "trunks": 8931,
+    "carts": 6,
+    "playerBraking": true,
+    "roadside": false,
+    "careful": false,
+    "radius": 0.42
+  },
+  {
+    "study": {
+      "wellId": "lot-2311-1601",
+      "washId": "lot-2133-2102",
+      "pad": [
+        2,
+        0.5
+      ],
+      "faces": [
+        6.3,
+        2.3
+      ],
+      "closedDepth": 4.1496,
+      "floor": 85.4658,
+      "water": 85.554,
+      "lip": 86.3862,
+      "axle": 86.9571,
+      "radius": 0.2017,
+      "height": 0.368,
+      "n": 368,
+      "throat": 0.3576,
+      "minimumMargin": 0.1559,
+      "overhead": 0.2028,
+      "depth": 0.0881
+    },
+    "customers": 78,
+    "outside": [
+      [
+        215.9579,
+        217.2461
+      ],
+      [
+        216.0841,
+        217.4385
+      ]
+    ],
+    "inside": [
+      [
+        231.6872,
+        167.2696
+      ],
+      [
+        231.5388,
+        165.3654
+      ],
+      [
+        231.4329,
+        164.0068
+      ],
+      [
+        233.3564,
+        163.5753
+      ]
+    ],
+    "wide": 0.52,
+    "rig": "ea5ee8637c88bf84d332b0354ebefefe1d3156b3f85846874f8d67863dbc3194"
+  },
+  {
+    "id": "lot-2133-2102",
+    "radius": 0.42,
+    "ticks": 9912,
+    "spawn": 0,
+    "turn": 4954,
+    "finish": 0.0733,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 217.7132,
+    "stopped": null
+  },
+  {
+    "id": "lot-2133-2102",
+    "radius": 0.52,
+    "ticks": 9912,
+    "spawn": 0,
+    "turn": 4954,
+    "finish": 0.0733,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 217.7132,
+    "stopped": null
+  },
+  {
+    "id": "lot-2800-432",
+    "radius": 0.42,
+    "ticks": 22329,
+    "spawn": 0,
+    "turn": 11162,
+    "finish": 0.0766,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 490.6223,
+    "stopped": null
+  },
+  {
+    "id": "lot-2800-432",
+    "radius": 0.52,
+    "ticks": 22329,
+    "spawn": 0,
+    "turn": 11162,
+    "finish": 0.0766,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 490.6223,
+    "stopped": null
+  },
+  {
+    "id": "lot-2436-634",
+    "radius": 0.42,
+    "ticks": 18357,
+    "spawn": 0,
+    "turn": 9176,
+    "finish": 0.0621,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 403.4521,
+    "stopped": null
+  },
+  {
+    "id": "lot-2436-634",
+    "radius": 0.52,
+    "ticks": 18357,
+    "spawn": 0,
+    "turn": 9176,
+    "finish": 0.0621,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 403.4521,
+    "stopped": null
+  },
+  {
+    "id": "lot-2452-339",
+    "radius": 0.42,
+    "ticks": 19688,
+    "spawn": 0,
+    "turn": 9842,
+    "finish": 0.0725,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 432.5732,
+    "stopped": null
+  },
+  {
+    "id": "lot-2452-339",
+    "radius": 0.52,
+    "ticks": 19688,
+    "spawn": 0,
+    "turn": 9842,
+    "finish": 0.0725,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 432.5732,
+    "stopped": null
+  },
+  {
+    "id": "lot-2515-494",
+    "radius": 0.42,
+    "ticks": 19816,
+    "spawn": 0,
+    "turn": 9906,
+    "finish": 0.0758,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 435.5366,
+    "stopped": null
+  },
+  {
+    "id": "lot-2515-494",
+    "radius": 0.52,
+    "ticks": 19816,
+    "spawn": 0,
+    "turn": 9906,
+    "finish": 0.0758,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 435.5366,
+    "stopped": null
+  },
+  {
+    "id": "lot-2702-291",
+    "radius": 0.42,
+    "ticks": 22387,
+    "spawn": 0,
+    "turn": 11191,
+    "finish": 0.0647,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 492.015,
+    "stopped": null
+  },
+  {
+    "id": "lot-2702-291",
+    "radius": 0.52,
+    "ticks": 22387,
+    "spawn": 0,
+    "turn": 11191,
+    "finish": 0.0647,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 492.015,
+    "stopped": null
+  },
+  {
+    "id": "lot-2723-617",
+    "radius": 0.42,
+    "ticks": 22541,
+    "spawn": 0,
+    "turn": 11268,
+    "finish": 0.0776,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 495.3632,
+    "stopped": null
+  },
+  {
+    "id": "lot-2723-617",
+    "radius": 0.52,
+    "ticks": 22541,
+    "spawn": 0,
+    "turn": 11268,
+    "finish": 0.0776,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 495.3632,
+    "stopped": null
+  },
+  {
+    "id": "lot-2385-829",
+    "radius": 0.42,
+    "ticks": 18423,
+    "spawn": 0,
+    "turn": 9209,
+    "finish": 0.0635,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 404.9315,
+    "stopped": null
+  },
+  {
+    "id": "lot-2385-829",
+    "radius": 0.52,
+    "ticks": 18423,
+    "spawn": 0,
+    "turn": 9209,
+    "finish": 0.0635,
+    "step": 0.0549,
+    "contacts": {},
+    "air": 0,
+    "moved": 404.9315,
+    "stopped": null
+  },
+  {
+    "tick": 306906
+  }
+]

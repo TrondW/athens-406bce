@@ -1,6 +1,7 @@
 // Packed stone and loam at the outside of each cheek. The top dives
 // into the face, the toe into the soil. The narrow shaded joint keeps
 // sunlight from leaking through the shadow-map bias at ground level.
+import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,Float32BufferAttribute,Color,Matrix4,InstancedMesh,MeshStandardMaterial} from 'three/webgpu';
 import {filterStaticInstances} from '../world/tree-batches.js';
 
@@ -44,7 +45,7 @@ export function stairBedding(stairs,ground){
   geometry.setAttribute('position',new Float32BufferAttribute(p,3));
   geometry.setAttribute('color',new Float32BufferAttribute(rgb,3));
   geometry.setIndex(ix);geometry.computeVertexNormals();
-  const mat=new MeshStandardMaterial({name:'Stair bedding · packed loam',vertexColors:true,roughness:.96});
+  const mat=declareFinish(new MeshStandardMaterial({name:'Stair bedding · packed loam',vertexColors:true,roughness:.96}),{kind:'earth',color:0x68533e});
   const mesh=new InstancedMesh(geometry,mat,runs.length),matrix=new Matrix4(),tone=new Color();
   mesh.name='neighborhoods:cheek-bedding';
   mesh.castShadow=mesh.userData.castShadow=false;

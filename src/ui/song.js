@@ -369,7 +369,7 @@ export class Song {
     camera.quaternion.slerpQuaternions(start.rot, end, t);
     camera.fov = THREE.MathUtils.lerp(start.fov, fov, t);
     camera.updateProjectionMatrix();
-    if (this.walker._avatarGroup) this.walker._avatarGroup.visible = false;
+    this.walker.hero?.hide();
     if (post) {
       post.uniforms.focusDistance.value = distance;
       post.uniforms.focusBlend.value = t * (this.inspecting ? .97 : .95);

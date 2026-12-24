@@ -1,0 +1,773 @@
+[
+  {
+    "utc": "2026-12-18T16:36:23.719Z",
+    "routeHash": "3a431cc073724707b1219e30e3a2a81af2ba05aa9b9041553af13901dff096cd",
+    "atlasHash": "bce3226c7fd081fc1002db827c93859eed43a9f3b65dcae4e55ffa9f29459fe0",
+    "doorHash": "6b46bf30b7c7c957e4766df83ba21bea4cf2ac4c8730e37f66a74b1e0fceb866",
+    "people": false,
+    "animals": true,
+    "neighborhoods": "athens-406bce-neighborhoods",
+    "trunks": 8931,
+    "carts": 6,
+    "playerBraking": true,
+    "roadside": false,
+    "careful": false,
+    "radius": 0.42
+  },
+  {
+    "levels": {
+      "oven": 0.7187,
+      "table": 0.439,
+      "left": 0.5052
+    },
+    "rig": "99a9b0711f42c5c5ec5407fd2e9e62a602a06c2643913d1f9d5fbddf6f59068d",
+    "ends": {
+      "counter": [
+        -578.2166,
+        -690.6728
+      ],
+      "pickup": [
+        -578.8521,
+        -690.0786
+      ],
+      "foot": [
+        -636.0902,
+        -758.5149
+      ],
+      "threshold": [
+        -633.9466,
+        -760.8295
+      ],
+      "run": 2.84,
+      "width": 1.7738,
+      "door": [
+        -633.4438,
+        -761.3725
+      ],
+      "oven": [
+        -624.9163,
+        -760.5925
+      ],
+      "table": [
+        -631.0849,
+        -758.7979
+      ],
+      "tend": [
+        -623.7526,
+        -761.8491
+      ],
+      "rear": [
+        -624.8424,
+        -765.2945
+      ],
+      "customer": [
+        -631.8387,
+        -757.984
+      ],
+      "wingDepth": 3.8718,
+      "left": [
+        -632.6723,
+        -759.6944
+      ],
+      "apron": [
+        [
+          -636.4749,
+          -758.0995
+        ],
+        [
+          -633.7236,
+          -755.5514
+        ]
+      ],
+      "corner": [
+        -622.2451,
+        -762.9094
+      ],
+      "ovenLevel": 52.5609,
+      "tableLevel": 52.3474
+    },
+    "seller": "lot--5747--6965",
+    "baker": "lot--6294--7630",
+    "radius": 0.54,
+    "turnSeconds": 7.1669,
+    "pivot": {
+      "x": -638.826,
+      "z": -735.549,
+      "tx": 0.6802,
+      "tz": 0.733
+    }
+  },
+  {
+    "name": "unopposed",
+    "phase": null,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -485.6688,
+        -581.6879
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 45.2231,
+    "where": [
+      -578.8539,
+      -690.0804
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "shoulder",
+    "phase": 0,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -635.049,
+        -731.4787
+      ],
+      "degrees": 0
+    },
+    "gap": 3.564,
+    "where": [
+      -613.873,
+      -715.3472
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "shoulder",
+    "phase": 0.25,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -635.051,
+        -731.4808
+      ],
+      "degrees": 0
+    },
+    "gap": 3.5649,
+    "where": [
+      -603.0239,
+      -703.6554
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "shoulder",
+    "phase": 0.5,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -635.0488,
+        -731.4784
+      ],
+      "degrees": 0
+    },
+    "gap": 3.5651,
+    "where": [
+      -592.1747,
+      -691.9636
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "shoulder",
+    "phase": 0.75,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -635.0459,
+        -731.4753
+      ],
+      "degrees": 0
+    },
+    "gap": 3.2154,
+    "where": [
+      -587.2694,
+      -686.7048
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "shoulder",
+    "phase": 1,
+    "r": 0.54,
+    "passing": {
+      "time": 62.6667,
+      "x": -635.4965,
+      "z": -738.6502,
+      "axle": [
+        -635.0498,
+        -731.4796
+      ],
+      "degrees": 0
+    },
+    "gap": 3.0837,
+    "where": [
+      -587.6904,
+      -687.151
+    ],
+    "turnPoint": [
+      -634.0112,
+      -760.7608
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11171,
+    "moved": 245.4121,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5584,
+    "clean": true
+  },
+  {
+    "name": "axis",
+    "phase": 0.5,
+    "r": 0.54,
+    "passing": {
+      "time": 64.45,
+      "x": -637.2191,
+      "z": -737.0517,
+      "axle": [
+        -634.1835,
+        -730.546
+      ],
+      "degrees": 0
+    },
+    "gap": 1.8747,
+    "where": [
+      -588.9482,
+      -685.0961
+    ],
+    "turnPoint": [
+      -634.011,
+      -760.761
+    ],
+    "spawn": 0,
+    "finish": 0.0879,
+    "ticks": 11599,
+    "moved": 254.8273,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 5798,
+    "clean": true
+  },
+  {
+    "name": "bend",
+    "phase": 0,
+    "r": 0.54,
+    "passing": {
+      "time": 2.2,
+      "x": -635.4945,
+      "z": -738.648,
+      "axle": [
+        -638.826,
+        -735.549
+      ],
+      "degrees": 26.8857
+    },
+    "gap": 1.5157,
+    "where": [
+      -637.3651,
+      -740.6639
+    ],
+    "turnPoint": [
+      -640.7321,
+      -744.2924
+    ],
+    "spawn": 0,
+    "finish": 0.0792,
+    "ticks": 967,
+    "moved": 21.128,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0066,
+    "turn": 482,
+    "clean": true
+  },
+  {
+    "name": "bend",
+    "phase": 0.25,
+    "r": 0.54,
+    "passing": {
+      "time": 2.2,
+      "x": -635.4945,
+      "z": -738.648,
+      "axle": [
+        -638.826,
+        -735.549
+      ],
+      "degrees": 46.2514
+    },
+    "gap": 0.7594,
+    "where": [
+      -636.7216,
+      -739.9704
+    ],
+    "turnPoint": [
+      -640.7321,
+      -744.2924
+    ],
+    "spawn": 0,
+    "finish": 0.0792,
+    "ticks": 967,
+    "moved": 21.128,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0066,
+    "turn": 482,
+    "clean": true
+  },
+  {
+    "name": "bend",
+    "phase": 0.5,
+    "r": 0.54,
+    "passing": {
+      "time": 2.2,
+      "x": -635.4945,
+      "z": -738.648,
+      "axle": [
+        -638.826,
+        -735.549
+      ],
+      "degrees": 100.0835
+    },
+    "gap": 0.301,
+    "where": [
+      -635.6891,
+      -738.8577
+    ],
+    "turnPoint": [
+      -640.7321,
+      -744.2924
+    ],
+    "spawn": 0,
+    "finish": 0.0792,
+    "ticks": 967,
+    "moved": 21.128,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0066,
+    "turn": 482,
+    "clean": true
+  },
+  {
+    "name": "centre",
+    "phase": 0.5,
+    "r": 0.54,
+    "passing": {
+      "time": 7.85,
+      "x": -636.2022,
+      "z": -735.4781,
+      "axle": [
+        -638.826,
+        -735.549
+      ],
+      "degrees": 100.0835
+    },
+    "gap": -0.0016,
+    "where": [
+      -635.9433,
+      -735.6759
+    ],
+    "turnPoint": null,
+    "spawn": 0,
+    "ticks": 471,
+    "moved": 1.3102,
+    "air": 0,
+    "contacts": {
+      "traffic:ox-cart-0": {
+        "x": -635.9433,
+        "z": -735.6759,
+        "hits": 425
+      }
+    },
+    "step": 0.0056,
+    "turn": null,
+    "stop": {
+      "x": -636.2022,
+      "z": -735.4781,
+      "goal": [
+        -637.2134,
+        -737.0455
+      ]
+    },
+    "clean": false
+  },
+  {
+    "name": "bend",
+    "phase": 0.75,
+    "r": 0.54,
+    "passing": {
+      "time": 2.2,
+      "x": -635.4945,
+      "z": -738.648,
+      "axle": [
+        -638.826,
+        -735.549
+      ],
+      "degrees": 159.0549
+    },
+    "gap": 1.5074,
+    "where": [
+      -633.5539,
+      -736.5566
+    ],
+    "turnPoint": [
+      -640.7321,
+      -744.2924
+    ],
+    "spawn": 0,
+    "finish": 0.0792,
+    "ticks": 967,
+    "moved": 21.128,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0066,
+    "turn": 482,
+    "clean": true
+  },
+  {
+    "name": "bend",
+    "phase": 1,
+    "r": 0.54,
+    "passing": {
+      "time": 2.2,
+      "x": -635.4945,
+      "z": -738.648,
+      "axle": [
+        -637.9167,
+        -734.5691
+      ],
+      "degrees": 180
+    },
+    "gap": 3.07,
+    "where": [
+      -634.1178,
+      -737.1644
+    ],
+    "turnPoint": [
+      -640.7321,
+      -744.2924
+    ],
+    "spawn": 0,
+    "finish": 0.0792,
+    "ticks": 967,
+    "moved": 21.128,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0066,
+    "turn": 482,
+    "clean": true
+  },
+  {
+    "name": "customer",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 0.0167,
+      "x": -636.4979,
+      "z": -758.2514,
+      "axle": [
+        -623.2399,
+        -718.7523
+      ],
+      "degrees": 180
+    },
+    "gap": 39.6744,
+    "where": [
+      -636.4979,
+      -758.2514
+    ],
+    "turnPoint": null,
+    "spawn": 0,
+    "ticks": 1800,
+    "moved": 29.2542,
+    "air": 16,
+    "contacts": {
+      "terrace-ledge": {
+        "x": -633.6997,
+        "z": -758.2312,
+        "hits": 398
+      }
+    },
+    "step": 0.1615,
+    "turn": null,
+    "stop": {
+      "x": -633.0724,
+      "z": -758.8405,
+      "goal": [
+        -631.8387,
+        -757.984
+      ]
+    },
+    "clean": false
+  },
+  {
+    "name": "customer-bend",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 28.4333,
+      "x": -635.3011,
+      "z": -756.8425,
+      "axle": [
+        -560.6079,
+        -653.2207
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 84.3143,
+    "where": [
+      -636.4996,
+      -758.2475
+    ],
+    "turnPoint": null,
+    "spawn": 0,
+    "ticks": 1800,
+    "moved": 28.1626,
+    "air": 0,
+    "contacts": {
+      "terrace-ledge": {
+        "x": -635.2164,
+        "z": -756.9535,
+        "hits": 627
+      }
+    },
+    "step": 0.0049,
+    "turn": null,
+    "stop": {
+      "x": -635.3078,
+      "z": -756.9232,
+      "goal": [
+        -633.7236,
+        -755.5514
+      ]
+    },
+    "clean": false
+  },
+  {
+    "name": "customer-upper",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 0.0167,
+      "x": -636.4979,
+      "z": -758.2514,
+      "axle": [
+        -558.8326,
+        -651.5261
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 130.1279,
+    "where": [
+      -636.4979,
+      -758.2514
+    ],
+    "turnPoint": null,
+    "spawn": 0,
+    "ticks": 1800,
+    "moved": 30.0255,
+    "air": 23,
+    "contacts": {
+      "terrace-ledge": {
+        "x": -632.7435,
+        "z": -759.1365,
+        "hits": 370
+      }
+    },
+    "step": 0.1022,
+    "turn": null,
+    "stop": {
+      "x": -633.1092,
+      "z": -758.8496,
+      "goal": [
+        -631.8387,
+        -757.984
+      ]
+    },
+    "clean": false
+  },
+  {
+    "name": "customer-left",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 0.0167,
+      "x": -636.4979,
+      "z": -758.2514,
+      "axle": [
+        -525.1966,
+        -619.419
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 176.1079,
+    "where": [
+      -636.4979,
+      -758.2514
+    ],
+    "turnPoint": [
+      -632.7322,
+      -759.747
+    ],
+    "spawn": 0,
+    "finish": 0.0781,
+    "ticks": 485,
+    "moved": 10.4751,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0575,
+    "turn": 241,
+    "clean": true
+  },
+  {
+    "name": "oven",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 3.6667,
+      "x": -623.7156,
+      "z": -761.9402,
+      "axle": [
+        -512.0412,
+        -606.8615
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 187.055,
+    "where": [
+      -624.8417,
+      -765.2921
+    ],
+    "turnPoint": [
+      -623.7156,
+      -761.9402
+    ],
+    "spawn": 0,
+    "finish": 0.0782,
+    "ticks": 481,
+    "moved": 8.1933,
+    "air": 0,
+    "contacts": {
+      "house": {
+        "x": -624.5912,
+        "z": -764.5303,
+        "hits": 262
+      }
+    },
+    "step": 0.002,
+    "turn": 220,
+    "clean": false
+  },
+  {
+    "name": "oven-bend",
+    "phase": null,
+    "r": 0.42,
+    "passing": {
+      "time": 4.0167,
+      "x": -623.6824,
+      "z": -761.8997,
+      "axle": [
+        -502.6604,
+        -597.9072
+      ],
+      "degrees": 176.5269
+    },
+    "gap": 199.2665,
+    "where": [
+      -624.8406,
+      -765.2928
+    ],
+    "turnPoint": [
+      -623.6824,
+      -761.8997
+    ],
+    "spawn": 0,
+    "finish": 0.0804,
+    "ticks": 486,
+    "moved": 10.4759,
+    "air": 0,
+    "contacts": {},
+    "step": 0.0049,
+    "turn": 241,
+    "clean": true
+  }
+]

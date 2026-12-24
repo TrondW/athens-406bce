@@ -1,22 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
 import {servicePath} from '../tools/household-routes.mjs';
 import {pedestrianLine} from '../tools/pedestrian-line.mjs';
 import {crossingLine} from '../tools/crossing-guide.mjs';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const archive=label=>JSON.parse(read('docs/coordination/evidence/'+label+'.json'));
-const {parcels,network}=JSON.parse(read('docs/Reconstruction.html').split('id="data">')[1].split('</script>')[0]).scene.life;
+import {evidence,record,snapshot} from './support/evidence.mjs';
+const atlas=readFileSync(new URL('../docs/Reconstruction.html',import.meta.url),'utf8');
+const {parcels,network}=JSON.parse(atlas.split('id="data">')[1].split('</script>')[0]).scene.life;
 
 test('carrier choices preserve endpoints, ignore side branches and reverse along the same line',()=>{
-  const impact={gate:new Set(),wall:new Set()};
-  const counts={gate:0,wall:0};
-  let active=0;
+  // Walks the guide has moved, and walks that take one of the two turns it is
+  // for. The atlas decides how many there are: D34 moved the wall and the
+  // roads, and a quarter of its errands have no way through any more.
+  const moved={gate:[],wall:[]},meant={gate:[],wall:[]};
+  let active=0,offered=0;
   for(let i=0;i<parcels.length;i++)for(let k=0;k<7;k++){
     const p=servicePath(network,i,k);
+    const [provider]=k<5?parcels[i][14][k]:network.goods[k-5][i];
+    if(provider>=0)offered++;
     if(!p.length)continue;
     active++;
+    const passes=(...stops)=>stops.every(([u,v])=>p.slice(1,-1).some(([x,z])=>x===u&&z===v));
+    if(passes([-224,623]))meant.wall.push([i,k]);
+    if(passes([-711.5,-715.75],[-709.090339,-718.613941],[-580,-610],[-508.016997,-568.555241]))meant.gate.push([i,k]);
     const a=pedestrianLine(p),b=crossingLine(p);
     assert.equal(a.length,b.length);
     assert.deepEqual(p[0],b[0]);assert.deepEqual(p.at(-1),b.at(-1));
@@ -36,22 +42,24 @@ test('carrier choices preserve endpoints, ignore side branches and reverse along
       assert.ok(p.some(([x,z])=>x===-508.016997&&z===-568.555241));
       assert.ok(p.some(([x,z])=>x===-580&&z===-610));
     }
-    impact[key].add(i);counts[key]++;
+    moved[key].push([i,k]);
   }
-  assert.deepEqual([active,counts.wall,impact.wall.size,counts.gate,impact.gate.size],[31437,316,51,44,11]);
+  assert.equal(active,offered);
+  assert.ok(meant.wall.length&&meant.gate.length);
+  assert.deepEqual(moved,meant);
 });
 
-test('western entry at both widths, with the wagon rechecked on the way back',()=>{
-  const fixed=archive('house-reader-verge-6c1eb0fe').extra.filter(t=>t.site==='entry');
-  const {inputs,trials}=archive('sacred-crossing');
+const verge=evidence('house-reader-verge-6c1eb0fe.json'),crossing=evidence('sacred-crossing.json');
+const {inputs,trials}=record(crossing)??{};
+// Other atlas studies can advance separately.
+const dated=snapshot({made:'18 December',tool:evidence('sacred-crossing.mjs'),
+  sources:()=>Object.fromEntries(Object.entries(inputs).filter(([path])=>path!=='docs/Reconstruction.html'))},verge,crossing);
+test('western entry at both widths, with the wagon rechecked on the way back',dated,()=>{
+  const fixed=record(verge).extra.filter(t=>t.site==='entry');
   const key=t=>[t.hz,t.radius,t.reverse,t.dir,t.offset];
   assert.equal(fixed.length,168);
   assert.equal(fixed.filter(t=>t.stalled).length,6);
   assert.deepEqual(trials.map(key),fixed.map(key));
-  for(const [path,hash] of Object.entries(inputs)){
-    if(path==='docs/Reconstruction.html')continue; // Other atlas studies can advance separately.
-    assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
-  }
   assert.equal(trials.filter(t=>t.checks.some(c=>c.blocked)).length,18);
   for(const t of trials){
     assert.equal(t.checks.length,2);

@@ -1,6 +1,7 @@
 // Low grass between the taller oats, trees and washes. The patches
 // follow contours parallel to each channel or travelled way. Tussocks
 // taper in size towards the broken edges of each patch.
+import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Group,
   InstancedMesh,MeshStandardMaterial,Object3D} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
@@ -18,24 +19,26 @@ import {vitex,vitexMaterial} from './vitex.js';
 import {caperBush} from './field-flowers.js';
 
 const roads=Object.fromEntries(ANCIENT_ROADS.map(r=>[r.id,r]));
+// The bend at which a road passes through the city wall.
+const gateStation=id=>roads[id].pts.findIndex(p=>THEMISTOCLEAN_WALL_RING.includes(p));
 const {eridanos,ilissos}=ANCIENT_STREAMS;
 const distance=(x,z,pts)=>distToPolylineWithTangent(x,z,pts).dist;
 // Parallel to the footpath between the tents and the main road. The
 // path widens into a bare yard beside the hearths and the entrances.
-const campPath={pts:[[-1215,213.1],[-1245,211],[-1266,212.47],[-1280,203],[-1302,205]],width:3.2};
+const campPath={pts:[[-1196.68,523.19],[-1222.32,538.91],[-1238.56,549.5],[-1255.46,552.73],[-1272.2,567.14]],width:3.2};
 // Anchor the grass to the east bank and temple bend. New branches
 // uphill of the river must not move the meadow onto the approach.
 const agraiStart=roads.olympieion_road.pts.findIndex(([x])=>x>=735);
 const agraiEnd=roads.olympieion_road.pts.findIndex(([x])=>x>=789);
 const sites=[
   // First and last route stations, distance from the edge, patch density.
-  {name:'lyceum',route:roads.lyceum_road,start:2,end:3,reach:167,spread:16,density:.69},
+  {name:'lyceum',route:roads.lyceum_road,start:gateStation('lyceum_road'),end:gateStation('lyceum_road')+2,reach:167,spread:16,density:.69},
   {name:'dromos',route:roads.demosion_sema,start:0,end:1,reach:180,spread:7,density:.52},
   {name:'eridanos',route:eridanos,start:23,end:28,spread:11,density:.56},
   {name:'ilissos',route:ilissos,start:2,end:4,reach:261,spread:23,density:.84},
   {name:'agrai',route:roads.olympieion_road,start:agraiStart,end:agraiEnd,spread:9,density:.94},
   {name:'peiraic',route:roads.peiraic_road,start:0,end:2,spread:30,density:.87},
-  {name:'itonian',route:roads.itonian_road,start:2,end:3,reach:64,spread:19,density:.91},
+  {name:'itonian',route:roads.phaleron_road,start:8,end:9,reach:64,spread:19,density:.91},
   {name:'long-walls',route:campPath,start:0,end:4,spread:14,density:.54},
 ];
 
@@ -177,6 +180,7 @@ export function summerMeadows(soil,clearGround,groves,capers){
   const group=new Group(),geometry=tuft(),pose=new Object3D(),tone=new Color();
   const material=new MeshStandardMaterial({side:DoubleSide,roughness:.94,vertexColors:true});
   material.name='summer-meadow';
+  declareFinish(material,{kind:'leaf'});
   material.userData.groundFlora=true;
   function stand(name,patches,tufts,reach,surface=material){
     if(!patches.length)return;

@@ -5,12 +5,16 @@
 // as a conjectural Archaic/Early Classical cult image, framed by madder dado,
 // Egyptian-blue upper frieze band, woven parapetasmata, Eleusinian limestone
 // floor inlay, marble offering table with gilded phialai, lampstands & amphorae.
+import { prizeJarTexture } from '../sculpt/prize-painting.js';
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitted, phiale, prizeJar, wrapPrizeJar } from '../sculpt/wares.js';
 import { ilissosDimensions, ilissosPlan } from './ilissos.js';
 import { loadMuseumScanGeometry } from '../world/athens_sculptures.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
 import { getTempleFlameMaterial, makeTempleFlameVanes } from './temple-fire.js';
+import {declareRole} from '../core/roles.js';
 
 function makeTapestryTex(baseHex, borderHex, goldHex) {
   if (typeof document === 'undefined') return null;
@@ -51,45 +55,8 @@ function makeTapestryTex(baseHex, borderHex, goldHex) {
   return t;
 }
 
-function makeAmphoraTex() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#c86a3a';
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = '#1b1410';
-  ctx.fillRect(0, 0, 128, 22);
-  ctx.fillRect(0, 96, 128, 32);
-  ctx.fillStyle = '#d9a44a';
-  ctx.fillRect(0, 24, 128, 5);
-  ctx.fillRect(0, 88, 128, 5);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 function makePhialeGeo(r = 0.14) {
-  const pts = [
-    new THREE.Vector2(0.004, 0.008),
-    new THREE.Vector2(r * 0.25, 0.022),
-    new THREE.Vector2(r * 0.42, 0.006),
-    new THREE.Vector2(r * 0.85, 0.028),
-    new THREE.Vector2(r, 0.052),
-  ];
-  const g = new THREE.LatheGeometry(pts, 18);
-  const idx = g.index;
-  if (idx) {
-    for (let i = 0; i < idx.count; i += 3) {
-      const b = idx.getX(i + 1);
-      idx.setX(i + 1, idx.getX(i + 2));
-      idx.setX(i + 2, b);
-    }
-    idx.needsUpdate = true;
-  }
-  g.computeVertexNormals();
-  return g;
+  return fitted(phiale(r));
 }
 
 function makeLampGeo() {
@@ -108,17 +75,7 @@ function makeLampGeo() {
 }
 
 function makeAmphoraGeo() {
-  const pts = [
-    new THREE.Vector2(0.004, 0.0),
-    new THREE.Vector2(0.085, 0.0),
-    new THREE.Vector2(0.052, 0.085),
-    new THREE.Vector2(0.145, 0.26),
-    new THREE.Vector2(0.175, 0.42),
-    new THREE.Vector2(0.125, 0.56),
-    new THREE.Vector2(0.058, 0.62),
-    new THREE.Vector2(0.082, 0.71),
-  ];
-  return new THREE.LatheGeometry(pts, 14);
+  return wrapPrizeJar(fitted(prizeJar(0.71)), 0.71);
 }
 
 function makeFlameGeo() {
@@ -130,9 +87,8 @@ export function buildIlissosInterior(grp, spec = ilissosDimensions) {
   const p = ilissosPlan(spec);
   const ig = new THREE.Group();
   ig.name = 'IlissosTemple:interior';
+  declareRole(ig, { fires: 'apart' });
   ig.userData.basis = 'conjectural-uncertain-dedication';
-  // Furniture and wall bands are not floors to walk on.
-  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
   grp.add(ig);
 
   const hw = spec.innerWidth * 0.5;          // 2.339 m
@@ -144,10 +100,10 @@ export function buildIlissosInterior(grp, spec = ilissosDimensions) {
 
   const madderMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-madder', color: 0x6f2d26, roughness: 0.80, metalness: 0.02 });
   const blueMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-blue', color: 0x223b56, roughness: 0.82, metalness: 0.02 });
-  const goldMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 });
-  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const marbleMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-marble', color: 0xe6dac5, roughness: 0.60, metalness: 0.02 });
-  const eleusMat = new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-eleusinian', color: 0x2c2f34, roughness: 0.56, metalness: 0.06 });
+  const goldMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 }),{kind:'gold'});
+  const bronzeMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 }),{kind:'bronze'});
+  const marbleMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-marble', color: 0xe6dac5, roughness: 0.60, metalness: 0.02 }),{kind:'marble'});
+  const eleusMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Ilissos:interior-eleusinian', color: 0x2c2f34, roughness: 0.56, metalness: 0.06 }),{kind:'marble'});
   const flameMat = getTempleFlameMaterial();
   const tapCrimsonMat = new THREE.MeshStandardMaterial({
     name: 'Ilissos:tapestry-crimson',
@@ -161,7 +117,7 @@ export function buildIlissosInterior(grp, spec = ilissosDimensions) {
   });
   const amphoraMat = new THREE.MeshStandardMaterial({
     name: 'Ilissos:amphora',
-    map: makeAmphoraTex(),
+    map: prizeJarTexture(),
     roughness: 0.46, metalness: 0.05,
   });
 
@@ -258,12 +214,12 @@ export function buildIlissosInterior(grp, spec = ilissosDimensions) {
   }
 
   // Conjectural cult image: local PD Mark 1.0 Acropolis Kore scan in warm Parian marble
-  const statueMat = new THREE.MeshStandardMaterial({
+  const statueMat = declareFinish(new THREE.MeshStandardMaterial({
     name: 'Ilissos:cult-kore-marble',
     color: 0xcbb99b,
     roughness: 0.56,
     metalness: 0.03,
-  });
+  }),{kind:'marble'});
   const statue = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.56, 10).translate(0, 0.78, 0), statueMat);
   statue.name = 'IlissosTemple:cult-statue';
   statue.position.set(0, plinthTopY, plinthZ);

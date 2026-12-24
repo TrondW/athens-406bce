@@ -53,7 +53,7 @@ test('route probes clip the map edges, distinguish detours and retain real obstr
   assert.ok(result.offsets&&result.closed&&result.steps.length);
   assert.ok(result.length<=6&&result.length>5.75);
   assert.equal(result.spans.length,1);
-  assert.equal(ANCIENT_ROADS.length,17);
+  assert.equal(ANCIENT_ROADS.length,25);
   assert.ok(surveyRoads.every(r=>surveyRoad(r,()=>0).poses.length));
   assert.throws(()=>verifyPatrol({round:'partial',group:'roads'}),/full street/);
 });

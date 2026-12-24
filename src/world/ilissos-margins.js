@@ -2,6 +2,8 @@
 // those exact vertices: a second sampling of the channel leaves seams at
 // the bends. The wet toe projects into the water, while the dry shoulder
 // sinks below the terrain. Work in short sections for frustum culling.
+import {standable} from './ground.js';
+import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,DoubleSide,Float32BufferAttribute,Mesh,MeshStandardMaterial,
   Object3D,InstancedMesh,Color,DataTexture,LinearFilter,Vector3} from 'three/webgpu';
 import {getPbrSet} from '../materials/pbr_textures.js';
@@ -311,6 +313,7 @@ export function addIlissosMargins(group,positions,soil){
   roughnessMap.needsUpdate=true;
   const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,roughness:.99,vertexColors:true,alphaHash:true});
   mat.name='ilissos-gravel-earth';
+  declareFinish(mat,{kind:'mapped'});
   mat.normalScale.set(.34,.34);
   const pebble=riverStone(),stone=new MeshStandardMaterial({vertexColors:true,roughness:.56});
   stone.name='ilissos-wet-shingle';
@@ -322,6 +325,7 @@ export function addIlissosMargins(group,positions,soil){
   for(const geometry of ilissosMargins(positions,soil)){
     const mesh=new Mesh(geometry,mat);
     mesh.name='ilissos-gravel-margin';
+    standable(mesh).userData.tread='gravel';
     mesh.receiveShadow=true;
     group.add(mesh);
     const pieces=ilissosShinglePositions(geometry);

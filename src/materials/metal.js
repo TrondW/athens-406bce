@@ -2,6 +2,7 @@
 // Keeps full API compatibility (`goldMaterial`, `bronzeMaterial`, `patinaBronzeMaterial`).
 // Samples real 2K Poly Haven `metal_plate` normal/roughness/AO + diffuse micro-grain in world-space triplanar,
 // layered with `aux` cavity tarnish, burnished edge gleam, and Aegean verdigris patina.
+import {declareFinish} from './finish.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, color, uniform, vec2, vec3, vec4, float, attribute,
@@ -54,7 +55,7 @@ function quantizeHex(hex) {
   return (r << 16) | (g << 8) | b;
 }
 
-function makeMetal(key, {
+function makeMetal(key, finish, {
   baseHex,
   darkHex,
   edgeGiltHex = 0xc49844,
@@ -77,6 +78,7 @@ function makeMetal(key, {
     vertexColors: !!vertexColors,
   });
   mat.name = `metal:${key}`;
+  declareFinish(mat, { ...finish, tinted: true });
 
   // Use uniforms for all per-variant scalar & color parameters so ALL 74 metal materials share ~2 compiled WebGPU/MSL pipelines!
   const baseCol = uniform(new THREE.Color(baseHex));
@@ -214,7 +216,7 @@ export function goldMaterial(o = {}) {
   const dark = quantizeHex(toHex(o.dark, 0x221a0e));
   const rough = Math.round(Math.max(o.roughness ?? 0.44, 0.40) * 8) / 8;
   const wear = Math.round((o.wear ?? 0.54) * 5) / 5;
-  return makeMetal(`gold:${hex}:${dark}:${rough}:${wear}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
+  return makeMetal(`gold:${hex}:${dark}:${rough}:${wear}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, { kind: 'gold' }, {
     baseHex: hex,
     darkHex: dark,
     edgeGiltHex: 0xb88f3e,
@@ -239,7 +241,7 @@ export function bronzeMaterial(o = {}) {
   const rough = Math.round(Math.max(o.roughness ?? 0.44, 0.37) * 8) / 8;
   const wear = Math.round((o.wear ?? 0.52) * 5) / 5;
   const patina = Math.round(Math.max(o.patina ?? 0.52, 0.40) * 5) / 5;
-  return makeMetal(`bronze:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
+  return makeMetal(`bronze:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, { kind: 'bronze' }, {
     baseHex: hex,
     darkHex: dark,
     edgeGiltHex: 0xc29542,
@@ -264,7 +266,7 @@ export function patinaBronzeMaterial(o = {}) {
   const rough = Math.round(Math.max(o.roughness ?? 0.48, 0.40) * 8) / 8;
   const wear = Math.round((o.wear ?? 0.58) * 5) / 5;
   const patina = Math.round(Math.max(o.patina ?? 0.68, 0.54) * 5) / 5;
-  return makeMetal(`patina:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
+  return makeMetal(`patina:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, { kind: 'bronze', color: 0x556051 }, {
     baseHex: hex,
     darkHex: dark,
     edgeGiltHex: 0x9c7838,

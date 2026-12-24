@@ -51,6 +51,8 @@ test('the Z2 plot is reserved in the live plan and clear of other buildings',()=
 test('the eaves, fittings and planted margins clear the curtain, Eridanos and roads',()=>{
   const point=new Vector3(),kinds=new Set(),stream=ANCIENT_STREAMS.eridanos;
   for(const mesh of house.children){
+    // Household goods inside the rooms are checked in excavated-homes.test.mjs.
+    if(mesh.name.includes(':fittings'))continue;
     kinds.add(classifyFinish(mesh.material,mesh));
     const {position,normal,uv}=mesh.geometry.attributes;
     assert.ok(position.count>0&&normal.count===position.count);
@@ -132,6 +134,12 @@ test('the lintelled opening leads into a walkable, unroofed court',()=>{
   }
   for(const u of [-2,-.5,1,2,4,6,8])assert.equal(obstruction(u,3),null);
   for(const b of layout.siteBases.filter(b=>b.id==='east-z2')){
+    if(b.collisionParts)continue;
     assert.equal(collision.resolveCapsule(b.cx,b.cz,heightAt(b.cx,b.cz)+.18).hitTag,'house');
+  }
+  // Doors of the four wings can be walked through, their walls cannot.
+  for(const [u,v,du,dv] of [[-3.55,4.1,1,0],[-3.55,.8,1,0],[-1.845,-.35,0,1],[1.745,-.35,0,1],[9.1,.8,1,0],[9.1,3.8,1,0],[7,6.2,0,1],[3.37,6.2,0,1],[-.45,6.2,0,1],[-6.9,-3.1,0,1],[-3.6,9.1,1,0],[9.4,7.5,1,0]]){
+    for(let t=-.7;t<=.71;t+=.1)assert.equal(obstruction(u+du*t,v+dv*t),null,'door at '+[u,v]+' step '+t.toFixed(1));
+    const side=1.05;assert.equal(obstruction(u+dv*side-du*.15,v+du*side-dv*.15),'house','wall by '+[u,v]);
   }
 });

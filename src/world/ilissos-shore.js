@@ -1,6 +1,7 @@
 // The bend between the southern hillside and the Agrai crossing. Keep the
 // open route on the upper bank. Below it, group shingle along old wash lines,
 // with sedges at the wet edge and straw on the dry shoulder.
+import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
   InstancedMesh, Mesh, MeshStandardMaterial, Object3D} from 'three/webgpu';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
@@ -359,12 +360,12 @@ export function buildIlissosShore(soil,chart=approachTexture()){
   shadeAgrai(chart);
   const pebble=shingle();
   const stone=new MeshStandardMaterial({roughness:.81});
-  stone.name='ilissos-pebble';
+  stone.name='ilissos-pebble';declareFinish(stone,{kind:'stone'});
   const leaf=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.92});
   leaf.userData.groundFlora=true;leaf.name='ilissos-sedge';
   const shrub=vitexMaterial(leaf);
   const stem=new MeshStandardMaterial({color:0x937253,vertexColors:true,side:DoubleSide,roughness:.93});
-  stem.name='ilissos-timber';
+  stem.name='ilissos-timber';declareFinish(stem,{kind:'wood'});
   const obj=new Object3D(),tint=new Color();
   function add(mesh,name){
     mesh.name='ilissos-'+name;

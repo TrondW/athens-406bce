@@ -26,7 +26,7 @@ export function pitchedBays(roof){
 // shrinkage are interpretive, not a survey of a particular Athenian roof.
 export function clayCourses(roof,seed){
   const positions=[],colors=[],texcoords=[],indices=[];
-  const random=mulberry32(seed);
+  const random=mulberry32(seed),mend=mulberry32(seed^0x51ed270b);
   const bays=pitchedBays(roof);
   if(!bays.length)return null;
   // Give the lower pan the exact intervals of its raised covers. Keep
@@ -104,6 +104,18 @@ export function clayCourses(roof,seed){
       const a=edge(-.005,-.002,.41),b=edge(.004,.016,.93),c=edge(.118,-.002,1);
       face(a[0],a[1],b[1],b[0]);
       face(b[0],b[1],c[1],c[0]);
+    }
+    // Years of repair: odd pans from another kiln, some slipped, some canted.
+    // Their own random stream leaves the regular courses as they were.
+    for(let i=0,many=Math.round(pans*rows*.055);i<many;i++){
+      const col=Math.floor(mend()*pans),row=Math.floor(mend()*rows),slip=mend(),turn=(mend()-.5)*.16,k=.62+.78*mend();
+      const cx=(col+.5)*pitch,y0=Math.max(-.02,row*step-(slip>.55?.05+.13*slip:.012)),y1=y0+Math.min(.56,step);
+      const clear=(y1+.05)*inset/length+pitch*.5;
+      if(cx<clear||cx>width-clear||y1>length-.05)continue;
+      const w=pitch*.40,c=Math.cos(turn),s=Math.sin(turn),cy=(y0+y1)/2;
+      const plate=[[-w,y0,.041,1],[w,y0,.041,1],[w,y1,.012,.86],[-w,y1,.012,.86],[-w,y0,.010,.38],[w,y0,.010,.38]]
+        .map(([a,y,h,t])=>point(cx+a*c-(y-cy)*s,cy+a*s+(y-cy)*c,h,k*t));
+      face(plate[0],plate[1],plate[2],plate[3]);face(plate[4],plate[5],plate[1],plate[0]);
     }
   }
   roof.setAttribute('clayPanel',tiles);

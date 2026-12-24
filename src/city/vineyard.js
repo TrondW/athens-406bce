@@ -1,14 +1,17 @@
 // The two tilled plots outside the Dipylon. Each plant owns its shoots and
 // fruit, but all vines share the same four batches before spatial culling.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
 import {heightAt} from '../world/athens_heightfield.js';
 import {terrainSurface} from '../world/ground-dressing.js';
+import {declareRole} from '../core/roles.js';
 
 const up = new T.Vector3(0, 1, 0);
 const tau = Math.PI * 2;
 const {vine} = species;
+const LEAF_COLUMNS=2,LEAF_ROWS=1;
 
 let leafTexture;
 export function grapeLeafMap() {
@@ -19,6 +22,9 @@ export function grapeLeafMap() {
   for(let i=0;i<pixels.length;i+=4){
     pixels[i]=181;pixels[i+1]=184;pixels[i+2]=163;
   }
+  // How far each texel is already lightened by a vein. Joints of a curved
+  // vein overlap, and must not turn into beads.
+  const lit=new Float32Array(size*size);
   // Current-year stem and petioles add coverage. The ribs change only
   // the colour within an existing blade, fading toward its teeth.
   function vein([x,y],[u,v],r,tip,stem=false){
@@ -35,12 +41,24 @@ export function grapeLeafMap() {
         pixels[k]=208+30*gain;pixels[k+1]=155+49*gain;pixels[k+2]=96+21*gain;
         pixels[k+3]=Math.max(pixels[k+3],Math.round(255*gain));
       }else if(pixels[k+3]){
-        const light=gain*(1-.43*t);
-        pixels[k]=Math.min(255,pixels[k]+69*light);
-        pixels[k+1]=Math.min(255,pixels[k+1]+37*light);
-        pixels[k+2]=Math.min(255,pixels[k+2]+14*light);
+        const full=gain*(1-.43*t)*Math.min(1,r),light=full-lit[j*size+i];
+        if(light<=0)continue;
+        lit[j*size+i]=full;
+        pixels[k]=Math.min(255,pixels[k]+27*light);
+        pixels[k+1]=Math.min(255,pixels[k+1]+21*light);
+        pixels[k+2]=Math.min(255,pixels[k+2]+8*light);
       }
     }
+  }
+  // Fine veins close the tissue into small raised cells. 1 at a cell's edge.
+  const spot=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
+  function netting(u,v){
+    const i=Math.floor(u),j=Math.floor(v);let near=9,next=9;
+    for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){
+      const d=Math.hypot(i+a+spot(i+a,j+b)-u,j+b+spot(j+b+31,i+a)-v);
+      if(d<near){next=near;near=d}else if(d<next)next=d;
+    }
+    return Math.max(0,1-(next-near)*3.2);
   }
   function blade(x,y,tilt,scale,age,narrow){
     const c=Math.cos(tilt),s=Math.sin(tilt),unit=size*scale;
@@ -67,9 +85,17 @@ export function grapeLeafMap() {
           const u=a+(e-a)*step+sign*(f-b)*d,v=b+(f-b)*step-sign*(e-a)*d;
           const tooth=at(u,v);
           points.push(tooth,at(a+(e-a)*(j+1)/n,b+(f-b)*(j+1)/n));
-          // A secondary vein branches from the nearest main rib.
-          const t=Math.min(.89,Math.max(.08,(u*axis[0]+v*axis[1])/(axis[0]**2+axis[1]**2)-.23));
-          ribs.push([at(axis[0]*t,axis[1]*t),tooth,.79,.24]);
+          // A secondary vein leaves the nearest main rib, arches toward the
+          // lobe tip and fades before the edge. Most teeth have none.
+          if((3*i+j)%4!==1)continue;
+          const t=Math.min(.86,Math.max(.10,(u*axis[0]+v*axis[1])/(axis[0]**2+axis[1]**2)-.27));
+          const f0=axis[0]*t,f1=axis[1]*t,bow=.17*Math.sign((u-f0)*axis[1]-(v-f1)*axis[0]||1);
+          let last=at(f0,f1);
+          for(let k=1;k<=5;k++){
+            const q=k/5*.93,arch=bow*4*q*(1-q)*.5;
+            const next=at(f0+(u-f0)*q+(v-f1)*arch,f1+(v-f1)*q-(u-f0)*arch);
+            ribs.push([last,next,.80-.10*k,.70-.10*k]);last=next;
+          }
         }
       }
       shape.push(...(sign<0?points:points.reverse()));
@@ -103,9 +129,10 @@ export function grapeLeafMap() {
         if(!area[i])continue;
         const k=4*(j/2*size+i),a=(i+.5-node[0])/unit,b=(j/2+.5-node[1])/unit;
         const u=(a*c-b*s)/narrow,v=b*c+a*s;
-        const fold=18*Math.cos(5*Math.atan2(u,v+.01))+.8*Math.sin(91*v-13*u);
-        const grain=4*Math.sin(32*u+9*v)*Math.cos(44*v-17*u)+3*Math.cos(84*u+32*v);
-        const value=185+30*v+20*u+fold+grain;
+        // The tissue between the ribs bulges a little and is mottled by the sun.
+        const fold=7*Math.cos(5*Math.atan2(u,v+.01));
+        const grain=5*Math.sin(17*u+5*v+3*tilt)*Math.cos(13*v-9*u)+4*Math.sin(41*u-23*v+2*Math.sin(19*v))+3*Math.cos(63*u+37*v+2*Math.sin(29*u));
+        const value=185+30*v+20*u+fold+grain-11*netting(u*21+7*tilt,v*21);
         const rim=age*Math.max(0,Math.abs(u)*3+v-1.43);
         pixels[k]=Math.min(255,value+40*age+79*rim);
         pixels[k+1]=Math.min(255,value+6-15*age-32*rim);
@@ -118,20 +145,32 @@ export function grapeLeafMap() {
   const joint=(x,y)=>[size*x,size*y];
   // The first point sits on the cane. Each later point bears a leaf.
   const nodes=[[.50,0],[.502,.145],[.486,.269],[.51,.408],[.502,.575]];
-  // Blade socket, angle, size, sun ageing and breadth.
-  const leaves=[[.326,.175,-1.52,.224,.94,.89],[.651,.319,1.26,.296,.32,1],
-    [.331,.479,-.909,.296,.19,.96],[.532,.665,.258,.305,.11,.86]];
+  // Four side shoots. A card is up to 90 cm long where it is hung, so a blade
+  // may be no more than a sixth of it (plants/leaf-size.js: 15 cm).
+  const sides=[[[.326,.175],[.17,.215]],[[.651,.319],[.825,.395]],[[.331,.479],[.175,.575]],[[.532,.665],[.505,.805]]];
   for(let i=1;i<nodes.length;i++)
     vein(joint(...nodes[i-1]),joint(...nodes[i]),3.36-i*.29,3.07-i*.29,true);
-  for(let i=0;i<leaves.length;i++){
-    const a=leaves[i];
-    vein(joint(...nodes[i+1]),joint(a[0],a[1]),1.97,1.39,true);
-    blade(...a);
+  // Blade socket, angle, size, sun ageing and breadth.
+  const leaves=[];
+  function hang([x,y],heading,turn,reach,size){
+    const a=heading+turn,k=leaves.length,u=x+reach*Math.sin(a),v=y+reach*Math.cos(a);
+    vein(joint(x,y),joint(u,v),1.7,1.2,true);
+    leaves.push([u,v,a+.16*Math.sin(5*k),size*(.93+.07*Math.cos(3*k)),.08+.42*(.5+.5*Math.sin(7*k+1)),.88+.1*Math.sin(2*k)]);
   }
+  for(const [i,[mid,end]] of sides.entries()){
+    const from=nodes[i+1],line=[from,mid,end];
+    for(const k of [1,2]){
+      const [p,q]=[line[k-1],line[k]],way=Math.atan2(q[0]-p[0],q[1]-p[1]),between=t=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+      vein(joint(...p),joint(...q),k===1?1.97:1.7,k===1?1.7:1.25,true);
+      for(const [t,s] of k===1?[[.55,1],[.95,-1]]:[[.45,1],[.78,-1]])hang(between(t),way,s*1.02,.026,.124);
+      if(k===2)hang(end,way,0,.008,.122);
+    }
+  }
+  for(const a of leaves)blade(...a);
   // Thin stalks need a little weight below the .35 cutoff during
   // filtering. Follow the off-centre shoot. Leave the upper right
   // corner clear even when only two rows of texels remain.
-  const guard=[[0,128,160,352,86],[128,256,128,384,83],[256,479,96,352,83]];
+  const guard=[[0,128,64,448,88],[128,256,32,480,88],[256,479,48,416,88]];
   for(const [start,end,left,right,alpha] of guard){
     for(let j=start;j<end;j++)for(let i=left;i<right;i++){
       const k=4*(j*size+i)+3;
@@ -352,6 +391,7 @@ export function buildVineyard(roads) {
   function batch(name, instances, geometry, material, cast = false) {
     const mesh = new T.InstancedMesh(geometry, material, instances.length);
     mesh.name = 'Kerameikos:'+name;
+    if(name==='vine-roots')declareRole(mesh,{front:'none'});
     mesh.castShadow = mesh.userData.castShadow = cast;
     mesh.receiveShadow = true;
     instances.forEach(({matrix,color}, i) => {
@@ -365,14 +405,19 @@ export function buildVineyard(roads) {
   // Seal just the exposed cut end. The butt is sunk in soil or another cane.
   const index = Array.from(timber.index.array);
   timber.setIndex([...index,0,1,2,0,2,3,0,3,4]);
-  batch('canes',canes,timber,new T.MeshStandardNodeMaterial({name:'vine-timber',roughness:.91}),true);
-  const blade = new T.PlaneGeometry(1,1,2,1).translate(0,.5,0);
+  batch('canes',canes,timber,declareFinish(new T.MeshStandardNodeMaterial({name:'vine-timber',roughness:.91}),{kind:'wood'}),true);
+  // A shoot carries its leaves on both sides of a bent stem. Cup each side
+  // and let the tip hang, so the light breaks across it.
+  const blade = new T.PlaneGeometry(1,1,LEAF_COLUMNS,LEAF_ROWS).translate(0,.5,0);
   const pos = blade.attributes.position;
-  for (let i = 0; i < pos.count; i++) pos.setZ(i,Math.abs(pos.getX(i))*.23 - .13*pos.getY(i));
+  for (let i = 0; i < pos.count; i++) {
+    const x=pos.getX(i),y=pos.getY(i),side=Math.abs(x)*2;
+    pos.setZ(i,.20*Math.sin(side*1.9) - .17*y*y + .045*Math.sin(7*y+3*x));
+  }
   blade.computeVertexNormals();
-  batch('vine-leaves',leaves,blade,new T.MeshStandardNodeMaterial({
+  batch('vine-leaves',leaves,blade,declareFinish(new T.MeshStandardNodeMaterial({
     name:'grape-leaf',map:grapeLeafMap(),alphaTest:.35,side:T.DoubleSide,roughness:.87,
-  }),true);
+  }),{kind:'leaf',vine:true}),true);
   const berry = new T.IcosahedronGeometry(1);
   berry.setAttribute('normal',berry.attributes.position.clone());
   batch('grapes',fruit,berry,new T.MeshStandardNodeMaterial({roughness:.67}));

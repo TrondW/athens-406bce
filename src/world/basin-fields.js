@@ -1,6 +1,7 @@
 // Interpretive dry fields outside the city. One broken line of stones
 // follows a contour, with uncut grain or low fallow growth to one side.
 // Layout is keyed to the plot in absolute metres, independent of travel.
+import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
 import {species} from '../plants/species.js';
@@ -264,7 +265,7 @@ export function basinFields(layer,core,vacant){
     if(stones.length){
       rock??=fieldstone();
       // Use the same triplanar limestone and pore relief as local outcrops.
-      limestone??=new MeshStandardMaterial({name:'Attic karst',vertexColors:true,roughness:.94});
+      limestone??=declareFinish(new MeshStandardMaterial({name:'Attic karst',vertexColors:true,roughness:.94}),{kind:'stone'});
       batch('limestone',rock,limestone,stones);
     }
     return meshes;

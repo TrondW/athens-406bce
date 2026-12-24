@@ -10,6 +10,7 @@ import {pavingBlock} from './greek-dining.js';
 import {councilCourt} from '../world/way-grading.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {chamberMeshes} from './council-chamber.js';
+import {councilLobby,lobbyFittings} from './council-lobby.js';
 
 // Floor of either hall: just clear of the highest ground under its footprint.
 const clearance=.12;
@@ -50,6 +51,7 @@ export function councilPlan(site){
       for(const side of [-1,1])solid(x+side*(span/2-.06),front-t-.55,.12,1.10);
     }
     for(const side of [-1,1])solid(side*(half-t-.39),7.76,.58,2.4);
+    for(const f of lobbyFittings(lobby))solid(f.x,f.z,f.w,f.d);
   }else{
     for(const w of walls)solid(w.x,w.z,w.w,w.d);
     for(const x of doors)for(const end of [-1,1])for(const side of [-1,1])
@@ -142,10 +144,10 @@ function portal(parts,x,y,z,w,h,yaw=0,open=false,sillDepth=.068){
 
 // A closed gateway above a single 18 cm sill. The back board covers
 // the meeting seam and the undercut below the leaves from the court.
-export function courtyardPortal(g,front,w,h,mats){
+export function courtyardPortal(g,front,w,h,mats,open=false){
   const b=batches(['boards','cedar','bronze','stone','pavement']);
-  boxC(b.boards,0,.18+h*.5,front+.267,w+.015,h+.024,.081);
-  portal(b,0,.157,front+.44,w,h,0,false,.18);
+  if(!open)boxC(b.boards,0,.18+h*.5,front+.267,w+.015,h+.024,.081);
+  portal(b,0,.157,front+.44,w,h,0,open,.18);
   finish(g,b,mats,'Civic:gateway');
 }
 
@@ -349,5 +351,6 @@ export function councilWalls(g,site,p,mats){
     finish(g,room,mats.room,'Chamber');
     for(const k of ['earth','treads'])g.getObjectByName('Chamber:'+k).userData.walkable=true;
   }
+  if(old)councilLobby(g,lobby);
   if(old)archiveShade(g.getObjectByName('Bouleuterion:plaster').geometry,p,H);
 }

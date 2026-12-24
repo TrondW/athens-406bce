@@ -2,7 +2,7 @@
 // collision outlines on the same footprints, including their turned corners.
 export const bronzePedestal={x:-362.5,z:-454.5,rotY:.92};
 // East verge at the junction of the Way with the western Melite road.
-export const mintCrossingHerm=[-202.5,-224];
+export const mintCrossingHerm=[-192.6,-261.3];
 // Face the junction from the southwest shoulder, beyond both gutters.
 export const kollytosHerm=[21.5,367.95];
 // Conjectural markers on the Tripods street. Leave the narrow house
@@ -37,14 +37,16 @@ export const royalSeats=[
 ];
 export const royalBasin={x:-371.35,z:-514.22};
 export const civicBasins=[
-  {x:-385.5,z:-482.5},royalBasin,{x:-358,z:-446},
+  // Before the steps of the Stoa of Zeus, clear of the base of the god at (-384, -484).
+  {x:-388,z:-481.2},royalBasin,{x:-358,z:-446},
   {x:-327,z:-356},{x:98,z:143},
 ];
 
 // The seats and their occupants share one list, ordered to preserve the
 // seeded choice of citizen at each end. The last bench flanks the Way.
 export const agoraSeats=[
-  {x:-382,z:-489.1,ry:1.75}, {x:-384,z:-484,ry:1.75},
+  // The second stands end to end with the fourth, clear of the path to the stoa: at (-384, -484) rises the base of Zeus Eleutherios.
+  {x:-382,z:-489.1,ry:1.75}, {x:-384.97,z:-472.08,ry:1.75},
   {x:-385,z:-476,ry:1.75}, {x:-384.5,z:-469.5,ry:1.75},
   ...royalSeats,
   {x:-356,z:-478,ry:.45}, {x:-344,z:-453,ry:-2.4},

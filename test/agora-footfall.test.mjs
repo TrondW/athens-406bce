@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {wearAgora,wearTripods} from '../src/city/agora-footfall.js';
 import {planEdgeDrifts} from '../src/world/ground-dressing-plan.js';
 import {marketPitches,stallBearings} from '../src/city/market-pitches.js';
-import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
+import {originX,originZ,planSpan,planSide} from '../src/city/house-approaches.js';
 
-const width=3072;
+const width=planSide;
 const address=(x,z)=>2*(Math.floor((x-originX)*width/planSpan)+width*Math.floor((z-originZ)*width/planSpan));
 const stalls=marketPitches().stalls.map(s=>Object.freeze(s));
 

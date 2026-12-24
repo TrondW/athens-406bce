@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import {dressRehearsal} from './rehearsal.js';
 import { votiveCuttings } from './market-garden.js';
 // Small, local batches. All ornament is an interpretation of a fictional
@@ -23,7 +24,7 @@ const dye = [0x932e22, 0x204c60, 0xe7b457, 0xf2ddad];
 const leaf = [0x495424,0x85934a,0x7b8142,0x425125,0x677034];
 
 function batch(seed) {
-  const geos = [], pos = [], color = [], wind = [];
+  const geos = [], pos = [], normals = [], color = [], wind = [];
   const rand = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
   const pick = a => a[Math.floor(rand()*a.length)];
   const c = new THREE.Color();
@@ -40,38 +41,93 @@ function batch(seed) {
     geos.push(geo);
   }
 
+  const flat = v(0,0,0), ab = v(0,0,0);
+  function corner(p, n, w) {
+    pos.push(p.x,p.y,p.z);
+    normals.push(n.x,n.y,n.z);
+    color.push(c.r,c.g,c.b);
+    wind.push(0,w);
+  }
+
   function blade(a, b, d, e, tint, root=0, tip=.04) {
     c.setHex(tint);
-    for (const point of [a,b,d,a,d,e]) {
-      pos.push(...point.toArray());
-      color.push(c.r,c.g,c.b);
-      wind.push(0, point===a || point===b ? root : tip);
+    for (const three of [[a,b,d],[a,d,e]]) {
+      flat.subVectors(three[1],three[0]).cross(ab.subVectors(three[2],three[0])).normalize();
+      for (const point of three) corner(point,flat,point===a || point===b ? root : tip);
     }
   }
 
-  function spray(root, size, flowers) {
-    // A loose bunch of stems. Fold each leaf along the midrib.
+  // One leaf at its living size: a pointed oval, folded
+  // along the midrib and rounded over by its normals.
+  function leaflet(from, along, up, long, wide, tint, sway, fine=false) {
+    const side = along.clone().cross(up).normalize(), face = side.clone().cross(along).normalize();
+    const at = (t,u,lift) => from.clone().addScaledVector(along,t*long).addScaledVector(side,u*wide)
+      .addScaledVector(face,lift*wide-.16*long*t*t);
+    const tilt = u => face.clone().addScaledVector(side,u*.62).normalize();
+    const rib = at(.46,0,0), tip = at(1,0,0), end = tilt(0);
+    c.setHex(tint);
+    for (const u of [-1,1]) {
+      const n = tilt(u);
+      if (fine) {
+        // A jar at eye height is looked at from a hand's breadth.
+        const spine = [.16,.4,.64,.86].map(t=>at(t,0,0)), edge = [at(.14,u*.62,.2),at(.36,u,.3),at(.62,u*.82,.26),at(.85,u*.4,.14)];
+        const put = (...three) => { for (const p of three) corner(p,edge.includes(p) ? n : end,sway); };
+        put(from,edge[0],spine[0]);
+        for (let k=0;k<3;k++) { put(spine[k],edge[k],edge[k+1]); put(spine[k],edge[k+1],spine[k+1]); }
+        put(spine[3],edge[3],tip);
+        continue;
+      }
+      const l = at(.42,u,.3);
+      for (const three of [[from,l,rib],[rib,l,tip]])
+        for (const p of three) corner(p,p===l ? n : end,sway);
+    }
+  }
+
+  // A cut flower: rounded petals about a small raised eye.
+  function flower(at, axis, radius, tint) {
+    const across = axis.clone().cross(Math.abs(axis.y)>.8 ? v(1,0,0) : v(0,1,0)).normalize();
+    const other = axis.clone().cross(across);
+    const put = (a,r,lift) => at.clone().addScaledVector(across,cs(a)*r).addScaledVector(other,sn(a)*r).addScaledVector(axis,lift);
+    c.setHex(tint);
+    for (let j=0;j<5;j++) {
+      const a = j*tau/5, open = radius*(.9+.2*rand());
+      const n = axis.clone().addScaledVector(put(a,1,0).sub(at),-.4).normalize();
+      const heel = put(a,open*.1,0), edge = [-.52,-.26,.26,.52].map((u,k)=>put(a+u,open*(k%3 ? .98 : .66),open*(k%3 ? .34 : .28)));
+      for (let k=0;k<3;k++) for (const p of [heel,edge[k],edge[k+1]]) corner(p,p===heel ? axis : n,.07);
+    }
+    c.setHex(0xd9a637);
+    for (let j=0;j<5;j++) for (const p of [put(0,0,radius*.24),put(j*tau/5,radius*.2,radius*.1),put((j+1)*tau/5,radius*.2,radius*.1)]) corner(p,axis,.07);
+  }
+
+  function spray(root, size, flowers, fine=false) {
+    // A loose bunch of cut stems, each with its own small leaves in pairs.
+    // The bunch may be any size; a leaf stays 3 to 6 cm and a flower 5 cm.
     for (let k=0;k<15;k++) {
       const angle = k*2.4, len = size*(.48+rand()*.62);
       const tip = root.clone().add(v(cs(angle)*len, size*(rand()*1.3-.24),sn(angle)*len));
       const mid = root.clone().lerp(tip,.5);
-      mid.y += size*.17;
-      const side = v(sn(angle)*len*.17,0,-cs(angle)*len*.17);
-      const left = mid.clone().add(side), right = mid.clone().sub(side);
-      const stem = root.clone().addScaledVector(side,.07);
-      mid.y += size*.08;
-      blade(root,stem,mid,left, pick(leaf));
-      blade(left,mid,tip,tip.clone().addScaledVector(side,.01),pick(leaf),.04,.07);
-      blade(root,stem,right,mid,pick(leaf));
-      blade(mid,right,tip,tip.clone().addScaledVector(side,.01),pick(leaf),.04,.07);
-      if (flowers && k%3===1) {
-        const tint = pick(flowers);
-        for(let j=0;j<5;j++){
-          const a = j*tau/5;
-          const p = tip.clone().add(v(cs(a)*.035,.019+rand()*.013,sn(a)*.035));
-          const s = v(sn(a)*.019,0,-cs(a)*.019);
-          blade(tip.clone().sub(s.multiplyScalar(.35)),tip,p.clone().add(s.multiplyScalar(3)),p.clone().sub(s),tint,.07,.07);
+      mid.y += size*.21;
+      const greens = [pick(leaf),pick(leaf),pick(leaf),pick(leaf)];
+      const on = t => v(0,0,0).addScaledVector(root,(1-t)**2).addScaledVector(mid,2*t*(1-t)).addScaledVector(tip,t*t);
+      const reach = root.distanceTo(mid)+mid.distanceTo(tip), pairs = Math.max(2,Math.min(6,Math.round(reach/.055)));
+      const across = v(sn(angle),0,-cs(angle)), thick = .0016+.003*size;
+      for (let i=0;i<3;i++) {
+        const a = on(i/3), b = on((i+1)/3), w0 = across.clone().multiplyScalar(thick*(1-i*.22)), w1 = across.clone().multiplyScalar(thick*(1-(i+1)*.22));
+        blade(a.clone().sub(w0),a.clone().add(w0),b.clone().add(w1),b.clone().sub(w1),0x5f6630,.04*i/3,.01*(i+1));
+      }
+      const long = Math.min(.062,Math.max(.03,.022+size*.115));
+      for (let i=0;i<=pairs;i++) {
+        const t = .2+.8*i/pairs, node = on(t), along = on(Math.min(1,t+.05)).sub(on(t-.05)).normalize();
+        const up = across.clone().cross(along).normalize(); if (up.y<0) up.negate();
+        for (const side of i===pairs ? [0] : [-1,1]) {
+          const dir = along.clone().multiplyScalar(side ? .72 : 1).addScaledVector(across,side*(.8+.12*sn(i*5.1+k)))
+            .addScaledVector(up,.24+.26*sn(i*3.7+k*1.9+side)).normalize();
+          leaflet(node,dir,up,long*(.82+.18*cs(i*2.3+k))*(1.1-.3*t),long*.21,greens[(i+(side>0 ? 1 : 0))%4],.04*t,fine);
         }
+      }
+      if (flowers && k%3===1) {
+        const axis = tip.clone().sub(mid).normalize(); axis.y += .5;
+        flower(tip,axis.normalize(),.026,pick(flowers));
       }
     }
   }
@@ -113,19 +169,19 @@ function batch(seed) {
     }
     if(growing) {
       const at = v(x,y+h*.96,z);
-      for(let j=0;j<4;j++) spray(at,.22+rand()*.16,[0xf0dcc0,0xa0362c,0xec8c48]);
+      for(let j=0;j<4;j++) spray(at,.22+rand()*.16,[0xf0dcc0,0xa0362c,0xec8c48],true);
     }
   }
 
   function detail(g){if(g)geos.push(g)}
-  function mesh(name, detail=null) {
+  function mesh(name, role={}, detail=null) {
     if(detail)geos.push(detail);
     if(pos.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
       g.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
       g.setAttribute('uv',new THREE.Float32BufferAttribute(wind,2));
-      g.computeVertexNormals();
+      g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
       geos.push(g);
     }
     const material = new THREE.MeshStandardNodeMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.77});
@@ -135,6 +191,7 @@ function batch(seed) {
     // its shared wind attributes and the lower resolution petal index.
     const m = new THREE.Mesh(geos.length===1?geos[0]:mergeGeometries(geos,false),material);
     m.name=name;
+    declareRole(m,role);
     m.userData.noMerge=true;
     m.userData.streetDetailMaxDist=112;
     m.receiveShadow=m.castShadow=true;
@@ -193,7 +250,7 @@ export function buildFestival(floor, world, reeds=null, tripodsGround=null, {ani
   }
   if(tripodsGround)street.detail(oliveGravel(tripodsGround,animals?kidPlacements:[]));
   const prize=tripodSites().find(site=>site.prize);
-  group.add(street.mesh('Tripods:offerings',prize && prizeIvy(prize)));
+  group.add(street.mesh('Tripods:offerings',{runs:'fittings'},prize && prizeIvy(prize)));
   const stage=batch(414);
   const a=post(stage,88.8,98.7,4.2), b=post(stage,97.45,97.65,4.24);
   stage.garland(a,b,.8,[0xe7c173,0xece5d9]);

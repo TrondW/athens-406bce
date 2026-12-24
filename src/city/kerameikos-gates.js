@@ -33,6 +33,8 @@ export function courtTower(g,materials,x,w,d,bottom,top,centres){
     block(g,clay,x+(start+w/2)/2,wy,z,w/2-start,1.65,depth);
   }
   block(g,wood,x,low+.025,0,w-2*depth,.05,d-2*depth);
+  // Dark boards under the upper floor close the view into the room.
+  block(g,wood,x,high-.03,0,w-2*depth,.06,d-2*depth);
   for(const u of centres)for(const f of [-1,1]){
     block(g,stone,x+u,high+.11,f*(d/2+.09),1.32,.22,.23);
     block(g,stone,x+u,low-.075,f*(d/2+.11),1.19,.15,.26);

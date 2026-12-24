@@ -4,6 +4,7 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {MeshBuilder,box,boxC,cylinder,hash3,tube} from './geom.js';
 import {dionysosTerrace as apron} from './dionysos-plan.js';
+import {stageStore} from './dionysos-dressing.js';
 
 export function dionysosSkenePlan(){
   const front=18.4,rear=23.6,half=10.8,opening=1.5,floor=.19;
@@ -19,6 +20,8 @@ export function dionysosSkenePlan(){
   }
   barriers.push({x:pivot.x,z:pivot.z,w:2.06,d:.76});
   barriers.push({x:-7.7,z:24.34,w:3.37,d:.69}); // costume rail
+  // Shelves, chests, the rolling platform and the altar of the dancers.
+  barriers.push(...Object.values(stageStore));
   const retaining=[{x:0,z:apron.rear,w:2*(apron.half+apron.endOverlap),d:.46}];
   for(const sign of [-1,1])retaining.push({
     x:sign*apron.half,z:(apron.front+apron.rear)/2,

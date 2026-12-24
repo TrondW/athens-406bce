@@ -1,6 +1,7 @@
 // A separate geographic study for summer 406. Never place this over the
 // walking town. The placement evidence is in docs/FORTIFICATION_SURVEY.md
 // and data/survey/roads.json. The clearances and heights are hypotheses.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {fortificationRing as ring,fortificationGates as gates,fortificationControls,
   longWallJunctions as joints} from '../geo/fortification-survey.js';
@@ -54,12 +55,12 @@ function road(id,name,width,gate,inside,outside,finds,confidence='medium'){
   if(gate==='dipylon')gatePts.splice(2,0,at(gate,10,3.4),at(gate,23,3.4));
   return {id,name,width,gate,confidence,finds,pts:[...inside,...gatePts.reverse(),...outside]};
 }
-const way=[-384,-530],kollytos=[-390,135],crossing=[-221.8,-258];
+const way=[-384,-530],kollytos=[-390,135],crossing=[-201,-257.5];
 // Local bends from the 3D monument clearances at the Mint and Basileios.
 // Do not import the old Dipylon, outer approach or summit ascent.
 const procession=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way').pts;
 const core=procession.slice(procession.findIndex(([x])=>x===-465),
-  1+procession.findIndex(([x,z])=>x===-210&&z===-220)).reverse();
+  1+procession.findIndex(([x,z])=>x===-195&&z===-147)).reverse();
 const fragments=[
   [10,'Vourvachi',3],[13,'Vyronos',2.95],[15,'Weiler diagonal',5.5],
   [44,'Pnyx foot ascent',1.1],[45,'Northeast assembly approach',1.8],
@@ -115,7 +116,7 @@ export const surveyRoads=[
     [[-445,-315],[-506,-331],[-607,-354],[-692,-385],[-727,-398],[-833,-438]],
     [[-1100,-462],[-1350,-194],...corridors.external],['roads-f049']),
   {id:'south_road',name:'South Road',width:6,pts:[[-388,-284],[-366,-284],[-352.97,-285.6],
-    [-330.84,-281.5],[-306.26,-276.94],[-271.36,-270.47],[-253,-263],[-236,-258.5],crossing],
+    [-330.84,-281.5],[-306.26,-276.94],[-271.36,-270.47],[-253,-263],[-236,-258.5],[-221.8,-258],crossing],
     confidence:'medium',finds:['roads-f085']},
   {id:'west_road',name:'West Road and Marble Workers',width:3.8,pts:[[-366,-521],[-370,-497],[-382,-451],
     // Over the covered drain and down its east side, then round the Tholos yard.
@@ -609,7 +610,7 @@ export function drapeRoad(r,ground,phase=hashString(r.id)/4294967296*25.6){
 // stream walls or reflectors. Low gravel shoulders join the water to
 // the terrain on both sides. They imply no particular bank construction.
 function surveyStreams(root,ground){
-  const gravel=new T.MeshStandardMaterial({name:'survey-riverbank',vertexColors:true,roughness:.96});
+  const gravel=declareFinish(new T.MeshStandardMaterial({name:'survey-riverbank',vertexColors:true,roughness:.96}),{kind:'earth',color:0x68533e});
   for(const name of ['eridanos','ilissos']){
     const stream=ANCIENT_STREAMS[name],eri=name==='eridanos';
     const water=createRiverWaterMaterial({mode:name});

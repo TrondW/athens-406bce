@@ -9,7 +9,9 @@ import vm from 'node:vm';
 import {checkTimeline, entries, milestone, publish} from '../tools/athens-timeline.mjs';
 import {definitions, desk, read, root} from '../tools/athens-board.mjs';
 import {renderBoard} from '../docs/coordination/board.mjs';
+import {needs} from './support/evidence.mjs';
 
+const timeline=desk+'timeline.html';
 const rows=[{id:'timeline'},{id:'scene-market'},{id:'plot/plan'}];
 const args=['timeline','atlas','Two matched views','The approach changed. The route still needs a walk.',
   'docs/visual-review/rounds/quarry/parthenon.jpg','West court','docs/CITY_PLAN.md','docs/visual-review/rounds/ink/parthenon.jpg'];
@@ -65,19 +67,23 @@ test('preserve plain text and restore a missing index without rewriting evidence
   await assert.rejects(publish(rows,args.with(1,'reader'),dir),/image changed/);
   assert.equal(readFileSync(path,'utf8'),saved);
 });
-test('the offline board, guide, timeline and dated evidence agree',()=>{
+test('the offline board and the guide lead to the timeline',()=>{
   assert.match(renderBoard([]),/href="timeline.html"/);
   assert.match(read('AGENTS.md'),/athens.mjs milestone/);
-  const html=read(desk+'timeline.html');
+});
+test('the timeline page reads offline, refreshes itself and writes plain text only',needs(timeline),()=>{
+  const html=read(timeline);
   assert.match(html,/href="Board.html"/);
   assert.match(html,/setInterval\(refresh,30000\)/);
   assert.match(html,/@media\(max-width:760px\)/);
   assert.doesNotMatch(html,/innerHTML|https?:\/\//);
+});
+test('the index, the dated reports, their pictures and their sources agree',needs(desk+'timeline-data.js',desk+'events.json'),()=>{
   assert.ok(checkTimeline(definitions())>0);
 });
 
 // Run the page script with a small in-memory DOM fixture. No game, GPU or browser required.
-test('the reader keeps its place when a post arrives and supports task links, filtering and comparisons',()=>{
+test('the reader keeps its place when a post arrives and supports task links, filtering and comparisons',needs(timeline),()=>{
   function element(){
     return {value:'',children:[],dataset:{},isConnected:true,
       setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];},
@@ -105,7 +111,7 @@ test('the reader keeps its place when a post arrives and supports task links, fi
     getElementById:id=>feed.children.find(a=>a.id===id)};
   const page={document,location:{hash:''},window:{addEventListener(){}},setInterval(){},Option:class {},
     queueMicrotask:fn=>fn(),scrollY:0,scrollBy(){},scrollTo(){}};
-  vm.runInNewContext(read(desk+'timeline.html').match(/<script>([\s\S]+?)<\/script>/)[1],page);
+  vm.runInNewContext(read(timeline).match(/<script>([\s\S]+?)<\/script>/)[1],page);
   const older=milestone(rows,args,'2026-12-18T00:00:00.000Z');
   const newer=milestone(rows,['plot/plan','survey','A study','A test.',...args.slice(4,7)],'2026-12-18T00:01:00.000Z');
   page.showMilestones([older]);

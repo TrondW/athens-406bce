@@ -21,7 +21,7 @@ test('the metopes run from the viewer’s left across each elevation',()=>{
   }
   assert.deepEqual(list('east','chariot'),[5,7,10,14]);
   assert.deepEqual(list('east','trio'),[4,11]);
-  assert.deepEqual(list('west','amazon'),[1,3,5,7,9,11,13]);
+  assert.deepEqual(list('west','amazon'),[1,3,5,7,8,9,11,13]);
   assert.deepEqual(list('south','hall'),[13,14,15,16,17,18,19,20,21]);
   assert.equal(list('south','centaur').length,23);
   assert.deepEqual(list('north','chariot'),[1]);
@@ -81,7 +81,7 @@ test('metal fittings are batched and disappear with their own elevation',()=>{
 });
 
 test('all 472 painted blocks seat into the stone, including all four corner returns',()=>{
-  const temple=peripteralTemple({...parthenon,stylobateDepth:parthenon.W-2*plan.ax});
+  const temple=peripteralTemple({...parthenon,plan,stylobateDepth:parthenon.W-2*plan.ax});
   const marble=temple.mb.marble.geometry();
   // Restrict ray intersections to the entablature, retaining the actual
   // cut faces at each corner and the raked underside of the cornice.

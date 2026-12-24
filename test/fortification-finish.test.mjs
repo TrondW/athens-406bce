@@ -119,7 +119,7 @@ test('the curtain distinguishes the wall foot and overhang from the short parape
   assert.ok(foot&&cap&&short);
   for(const m of [tower,gate]){
     const q=m.geometry.attributes.wallProfile;
-    assert.ok(q.array.some((v,i)=>i%4===1&&v>150));
+    assert.ok(q.array.some((v,i)=>i%4===1&&v>(m===tower?150:24)));
     assert.ok(q.array.some((v,i)=>i%4===3&&v===0));
     assert.ok(q.array.some((v,i)=>i%4===3&&v===255));
   }
@@ -131,7 +131,7 @@ test('WebGL keeps terrain contact and oriented joints on masonry only, including
     pbr:()=>({map:texture(),armMap:texture()})});
   // The fitted blocks carry real bevels and a quarry tint. A second
   // rectangular joint pattern would run straight across the wedges.
-  const fitted=ring.getObjectByName('Kerameikos:limestone-curtain-20');
+  const fitted=ring.getObjectByName('Kerameikos:limestone-curtain-77');
   const facade=convert(fitted.material,fitted);
   const stone={...ShaderLib.standard,uniforms:{}};
   facade.onBeforeCompile(stone);

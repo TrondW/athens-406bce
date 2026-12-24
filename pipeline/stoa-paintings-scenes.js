@@ -85,14 +85,14 @@ const scenes={
     // the general who calls his men on. His name was not written, it was said.
     hop({x:1.52,y:2.38,s:.158,lean:10,near:[30,-4],far:[-26,-38],arm:[-12,26],hold:'spear',aim:168,arm2:[84,94],open2:true,cloth:C.red,trim:C.gold,cloak:C.white,fly:.8,crest:C.white,cuirass:C.gold});
     pers({f:-1,x:2.52,y:2.38,s:.15,lean:-12,near:[36,4],far:[-22,-40],cloth:C.red,trim:C.gold,leg:C.white,capColor:C.white,arm:[-120,-150],hold:'sword',aim:140,arm2:[50,96],guard:'far',pelta:{field:C.white}});
-    hop({x:3.42,y:2.38,s:.156,lean:2,near:[14,0],far:[-16,-20],arm:[20,60],hold:'sword',aim:70,arm2:[40,80],cloth:C.ochre,trim:C.deep,crest:C.black,stuck:[[.2,-.3,112],[.35,.2,98],[.1,.5,80],[-.1,-.1,124]],name:'ΚΑΛΛΙΜΑΧΟΣ',nx:.1,ny:1.26,ns:.066});
-    person({dress:'chiton',x:4.72,y:2.4,s:.156,cloth:C.brown,trim:C.ochre,beard:true,hair:C.black,cap:'pilos',capColor:C.cream,lean:18,near:[42,-6],far:[-36,-52],arm:[-130,-165],hold:'plough',aim:138,arm2:[40,96],boot:C.deep,name:'ΕΧΕΤΛΟΣ',nx:-.44,ny:.24,ns:.066});
+    hop({x:3.42,y:2.38,s:.156,lean:2,near:[14,0],far:[-16,-20],arm:[20,60],hold:'sword',aim:70,arm2:[40,80],cloth:C.ochre,trim:C.deep,crest:C.black,stuck:[[.2,-.3,112],[.35,.2,98],[.1,.5,80],[-.1,-.1,124]],name:'ΚΑΛΛΙΜΑΧΟΣ',nx:.27,ny:1.27,ns:.066});
+    person({dress:'chiton',x:4.72,y:2.4,s:.156,cloth:C.brown,trim:C.ochre,beard:true,hair:C.black,cap:'pilos',capColor:C.cream,lean:18,near:[42,-6],far:[-36,-52],arm:[-130,-165],hold:'plough',aim:138,arm2:[40,96],boot:C.deep,name:'ΕΧΕΤΛΟΣ',nx:-.5,ny:.24,ns:.066});
     pers({f:-1,x:5.52,y:2.4,s:.15,lean:-26,near:[62,-10],far:[8,-60],cloth:C.white,trim:C.red,leg:C.ochre,arm:[70,130],open:true,arm2:[90,120],open2:true});
     // Theseus rises out of the earth
     within([5.1,.2,1.3,1.18],()=>person({dress:'chiton',x:5.72,y:1.86,s:.138,cloth:C.white,trim:C.red,cloak:C.deep,fillet:C.gold,hair:C.brown,arm:[-140,-170],hold:'sword',aim:150,arm2:[40,96]}));
     raw((g,{shape,line,M,B})=>{shape(()=>{M([5.3,1.42]);B([5.36,1.3],[5.5,1.38],[5.64,1.33]);B([5.8,1.4],[5.98,1.28],[6.12,1.43]);B([5.9,1.47],[5.55,1.48],[5.3,1.42])},C.brown,.012)});label('ΘΕΣΕΥΣ',6.02,.82,.062);
     // the marsh
-    water([[5.95,2.12],[6.5,2.0],[7.3,2.04],[7.6,2.2],[7.7,2.46],[6.0,2.46]],'#6a7260');
+    water([[5.95,2.12],[6.5,2.0],[7.3,2.04],[7.6,2.2],[7.7,2.46],[6.0,2.46]],'#6e6b52');
     pers({x:6.42,y:2.34,s:.146,lean:30,near:[50,-30],far:[-30,-70],cloth:C.red,trim:C.white,leg:C.cream,arm:[100,120],open:true,arm2:[80,110],open2:true});
     pers({x:7.05,y:2.46,s:.146,lean:44,near:[60,-20],far:[-10,-60],cloth:C.ochre,trim:C.black,leg:C.red,capColor:C.red,arm:[60,130],open:true,arm2:[120,140],open2:true});
     pers({x:6.6,y:1.72,s:.122,lean:20,near:[46,-14],far:[-34,-60],cloth:C.white,trim:C.deep,leg:C.ochre,capColor:C.red,arm:[-40,-80],arm2:[70,100],open2:true});

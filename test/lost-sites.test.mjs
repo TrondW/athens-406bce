@@ -7,6 +7,10 @@ import {lostSites,notBuilt,siteGates,sitePlan} from '../src/city/lost-sites.js';
 import {marketPitches,stallBearings} from '../src/city/market-pitches.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {siteFigures,siteThings} from '../src/city/public-places.js';
+import {tradeModel} from '../src/world/trade-kit.js';
+import {statues} from '../src/world/sanctuary-statues.js';
+import {vaseSets} from '../src/world/museum-vases.js';
 import {cityLayout} from '../pipeline/residential-paths.mjs';
 
 const {sites}=cityPlan();
@@ -27,6 +31,33 @@ test('every place on the researched list is either built or explained',()=>{
   assert.deepEqual(places.map(p=>p.id).filter(id=>!known.has(id)),[]);
   assert.deepEqual(lostSites.map(s=>s.id).filter(id=>id in notBuilt),[]);
   assert.deepEqual(sites.map(s=>s.id).sort(),lostSites.map(s=>s.id).sort());
+});
+test('the catalogue gives the positions that are built',()=>{
+  const {items}=JSON.parse(readFileSync(new URL('../data/manifests/lost_places_406bce.json',import.meta.url)));
+  for(const s of sites){
+    const {suggestedCoords:q}=items.find(p=>p.id===s.id);
+    assert.ok(Math.hypot(q.x-s.x,q.z-s.z)<.2,s.id+': run node tools/build-lost-places.mjs');
+  }
+});
+test('every piece of a sanctuary can be made, and stands in or at its site',()=>{
+  const made=new Set();
+  for(const o of siteThings()){
+    if(o.hidden||made.has(o.trade))continue;made.add(o.trade);
+    const g=tradeModel(o.trade,0),p=g.attributes.position;
+    assert.ok(g.attributes.surf&&g.attributes.uv,o.trade);
+    assert.ok(p.array.every(Number.isFinite),o.trade);
+    assert.ok(p.count/3<62000,o.trade+' has '+p.count/3+' triangles');
+  }
+  for(const o of siteFigures())assert.ok(o.statue?o.statue in statues:o.set in vaseSets,o.site);
+  // Nothing solid stands in a gateway or inside another piece.
+  for(const s of sites){
+    const own=siteThings().filter(o=>o.site===s.id),walls=own.filter(o=>/^wall/.test(o.trade)),free=own.filter(o=>!/^(wall|gateway|track|stand|jury|court|shadedWalk|wrestling|awning|nymphe|solid|semnai|ancestors|training)/.test(o.trade));
+    for(const o of free){
+      for(const g of own.filter(q=>q.trade.startsWith('gateway')))assert.ok(!overlap({...g,w:g.w>.9?g.w:.9,d:.9},o),s.id+': '+o.trade+' in the gate');
+      for(const q of walls)assert.ok(!overlap(q,o,.12),s.id+': '+o.trade+' in the wall');
+      for(const q of free)if(q!==o)assert.ok(!overlap(q,o,.12)||/^shrine/.test(o.trade)&&/Base|Image/.test(q.trade)||/^shrine/.test(q.trade)&&/Base|Image/.test(o.trade),s.id+': '+o.trade+' / '+q.trade);
+    }
+  }
 });
 test('no lost place overlaps another, an older building or a main road',()=>{
   for(const s of sites){

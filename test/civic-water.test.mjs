@@ -55,6 +55,11 @@ test('the Agora and theatre benches and bowls are solid at their actual bearings
   for(const b of civicBasins){
     const hit=world.resolveCapsule(b.x,b.z,heightAt(b.x,b.z));
     assert.equal(hit.hitTag,b===royalBasin?'prop:royal-basin':'prop:civic-basin');
+    // One can pass on every side: no statue, bench or stone within 1.2 m of the bowl.
+    for(let i=0;i<48;i++){
+      const u=b.x+Math.cos(i*Math.PI/24)*1.29,v=b.z+Math.sin(i*Math.PI/24)*1.29;
+      assert.equal(world.resolveCapsule(u,v,heightAt(u,v),.6).hitTag,null,'by the basin at '+[b.x,b.z]);
+    }
   }
 });
 

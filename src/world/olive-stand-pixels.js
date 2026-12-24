@@ -71,7 +71,7 @@ function oliveSprays(spreading,age){
         draw(a,b,u-a,v-b,(j?1.95:3.35)*(1-.126*k),bark,1,false);
         a=u;b=v;
       }
-      const pairs=j?Math.ceil(Math.hypot(dx,dy)/(spreading?10.1:9.2)):14;
+      const pairs=j?Math.ceil(Math.hypot(dx,dy)/(spreading?8.0:7.4)):18;
       const phase=rng.range(0,Math.PI),bare=j?rng.range(.09,.36):.32;
       for(let k=0;k<pairs;k++){
         const f=bare+(.99-bare)*(k+rng.range(-.34,.34))/pairs;
@@ -83,10 +83,10 @@ function oliveSprays(spreading,age){
         const spread=Math.abs(Math.cos(turn));
         const angle=Math.atan2(ty-v,tx-u);
         for(const dir of [-1,1]){
-          const reach=(spreading?rng.range(23,29):rng.range(17,23))*(1-.16*f**4);
+          const reach=(spreading?rng.range(24,32):rng.range(20,27))*(1-.16*f**4);
           const pitch=angle+dir*(.19+1.06*spread)*rng.range(.58,1.24);
           const length=reach*(.76+.24*spread);
-          const width=(spreading?rng.range(3.42,4.62):rng.range(2.59,3.53))*(.55+.45*spread);
+          const width=(spreading?rng.range(2.35,3.15):rng.range(2.0,2.7))*(.55+.45*spread);
           draw(u,v,length*Math.cos(pitch),length*Math.sin(pitch),width,
             rng.chance(.18+.13*f)?silver:green,rng.range(.86,1.19),true);
         }

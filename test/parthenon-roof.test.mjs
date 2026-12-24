@@ -71,9 +71,9 @@ test('each end relief is visible beside a projecting lion on a solid flank retur
       assert.ok(hit, 'continuous front face');
       return side * hit.point.x - half;
     };
-    const block = depth(34.55, 0.2);
+    const block = depth(34.45, 0.2);
     const petal = depth(68.425 / 2, 0.38);
-    const nose = depth(35, 0.23), mouth = depth(35, 0.15);
+    const nose = depth(34.75, 0.13), mouth = depth(34.75, 0.05);
     assert.ok(petal > block + 0.02 && petal < block + 0.05);
     assert.ok(nose > block + 0.15 && mouth < nose - 0.08 && mouth > block);
   }
@@ -124,8 +124,8 @@ test('the four winged figures stand on level plinths embedded in the sloping cor
     const z = sz * (az + fA + 0.35 * ovE);
     // Probe the exposed shoulders of the plinth, clear of the figure's feet.
     const shoulders = [0.07, 0.8].map(inset => {
-      const origin = new Vector3(sx * (half - inset), yTop + 1.5, z);
-      const ray = new Raycaster(origin, new Vector3(0, -1, 0), 0, 0.7);
+      const origin = new Vector3(sx * (half - inset), yTop + 1.05, z);
+      const ray = new Raycaster(origin, new Vector3(0, -1, 0), 0, 0.75);
       // The carved return adds a second horizontal stone at the outer shoulder.
       const hits = ray.intersectObject(stone, false);
       return [hits[0].point.y, hits.find(hit => hit.face.normal.y > 0 && hit.face.normal.y < 0.99).point.y,

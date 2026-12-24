@@ -16,7 +16,7 @@ test('both bible editions and the atlas generator link the current offline regis
     if(link.startsWith('#'))assert.ok(html.includes('id="'+link.slice(1)+'"'),link);
     else assert.ok(existsSync(new URL(link,root)),link);
   }
-  for(const [id,status] of [['fig','Proxy'],['rush','Review'],['gazania','Excluded'],['bougainvillea','Excluded']])
+  for(const [id,status] of [['fig','Model'],['myrtle','Model'],['rush','Review'],['gazania','Excluded'],['bougainvillea','Excluded']])
     assert.equal(rows.find(p=>p.id===id).status,status);
 });
 

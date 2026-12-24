@@ -2,14 +2,14 @@
 // graph and the two controller radii is separate from this lightweight check.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {evidence,needs,record} from './support/evidence.mjs';
 
-const archive=s=>JSON.parse(readFileSync(new URL('../docs/coordination/evidence/koile-6978'+s+'.json',import.meta.url)));
-const a=archive(''),w=archive('-walk');
+const trial=evidence('koile-6978.json'),walk=evidence('koile-6978-walk.json');
+const a=record(trial),w=record(walk);
 const length=pts=>pts.slice(1).reduce((v,[x,z],j)=>v+Math.hypot(x-pts[j][0],z-pts[j][1]),0);
 const close=(a,b)=>assert(Math.abs(a-b)<.0001);
 
-test('all mapped produce doors are considered and the closest in plan would make the walk longer',()=>{
+test('all mapped produce doors are considered and the closest in plan would make the walk longer',needs(trial,walk),()=>{
   assert.equal(a.hashes['docs/Reconstruction.html'],w.env.atlasHash);
   assert.equal(a.hashes['src/city/residential-paths.js'],w.env.routeHash);
   assert.equal(a.hashes['src/city/athens_neighborhoods.js'],w.hash['/src/city/athens_neighborhoods.js']);
@@ -29,7 +29,7 @@ test('all mapped produce doors are considered and the closest in plan would make
   assert.equal(Math.round(a.current.distance),909);
 });
 
-test('the trial adds one exterior segment chain without moving the seller, home or doorways',()=>{
+test('the trial adds one exterior segment chain without moving the seller, home or doorways',needs(trial),()=>{
   const {real,direct,bypass}=a.points,{line,checks,cost,saved}=a.trial;
   assert.equal(checks.length,line.length-1);
   assert.deepEqual([a.scan.screened,a.scan.clear.length],[1677,10]);
@@ -51,7 +51,7 @@ test('the trial adds one exterior segment chain without moving the seller, home 
   assert.equal(Math.round(cost),726);
 });
 
-test('provider changes and coordinate-only changes stay distinct',()=>{
+test('provider changes and coordinate-only changes stay distinct',needs(trial),()=>{
   const {affected}=a.trial;
   const rows=affected.flatMap(p=>p.changes);
   const differ=([,j,m,k,d])=>j!==k||m!==d;
@@ -64,7 +64,7 @@ test('provider changes and coordinate-only changes stay distinct',()=>{
   assert.deepEqual(affected.filter(p=>!p.changes.some(differ)).map(p=>p.lot),['lot--7767-1283']);
 });
 
-test('straight trial hits a trunk, bent trial clears it but leaves unprotected grass',()=>{
+test('straight trial hits a trunk, bent trial clears it but leaves unprotected grass',needs(walk),()=>{
   assert.deepEqual([w.env.carts,w.env.people,w.env.trunks],[6,false,8931]);
   assert(w.bark[0].gap<.42&&w.bypassBark[0].gap>1.24);
   assert.equal(w.roots.length,18);

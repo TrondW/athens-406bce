@@ -2,6 +2,7 @@
 // De Lara's area and depth are simulation inputs. The two transverse
 // curbs and their joint spacing are interpretive. Both aisles already rise
 // 40 mm above the floor and the back edge clears the two lamp stands.
+import {declareRole} from '../core/roles.js';
 import {Group,Mesh,PlaneGeometry} from 'three/webgpu';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -36,6 +37,7 @@ export function addBasin(group,stone,finish){
   const bed=new Group();
   bed.name='Parthenon:east-basin';
   surface.name='Parthenon:still-water';
+  declareRole(surface,{water:'basin'});
   rim.name='Parthenon:basin-curb';
   surface.userData.noMerge=rim.userData.noMerge=true;
   rim.receiveShadow=rim.castShadow=true;

@@ -8,12 +8,16 @@ const earlyHall = new URLSearchParams(globalThis.location?.search).get('chalkoth
 // Coordinates in Local Acropolis ENU meters (+X East, -Z North), verified against OpenStreetMap Overpass
 // ruin polygons, ASCSA Athenian Agora plans, YSMA Acropolis Restoration Service drawings, and Travlos.
 
+// `completed` is for people to read. `built` holds the same as years: the earliest
+// and the latest in which it can have been finished, negative before our era.
+// `until` is the last year it stood in this form. See dates.js.
 export const MONUMENTS_406BCE = {
   // ---- ACROPOLIS SUMMIT ----
   parthenon: {
     name: 'Parthenon',
     district: 'Acropolis',
     completed: '438 / 432 BCE',
+    built: [-438, -432],
     enu: [-7.24, -0.37],
     bearingDeg: 77.06, // Faces ENE (Panathenaic sunrise axis)
     W: 30.86,
@@ -25,6 +29,7 @@ export const MONUMENTS_406BCE = {
     name: 'Erechtheion',
     district: 'Acropolis',
     completed: '406 BCE (newly complete!)',
+    built: [-406, -406],
     enu: [-22.77, -65.40],
     bearingDeg: 85.79,
     W: 11.5,
@@ -36,6 +41,7 @@ export const MONUMENTS_406BCE = {
     name: 'Propylaea (Mnesikles)',
     district: 'Acropolis',
     completed: '432 BCE',
+    built: [-432, -432],
     enu: [-137.0, -23.8],
     bearingDeg: 258.0, // Outer gateway faces WSW down Panathenaic ramp
     W: 24.0,
@@ -47,6 +53,7 @@ export const MONUMENTS_406BCE = {
     name: 'Temple of Athena Nike & Parapet',
     district: 'Acropolis',
     completed: '424 BCE (Parapet ~410 BCE)',
+    built: [-424, -424],
     enu: [-159.4, -3.2],
     bearingDeg: 86.0,
     W: 5.44,
@@ -58,6 +65,7 @@ export const MONUMENTS_406BCE = {
     name: 'Colossal Bronze Athena Promachos (Pheidias)',
     district: 'Acropolis',
     completed: 'c. 456 BCE',
+    built: [-456, -456],
     enu: [-84.1, -39.0],
     bearingDeg: 249.0, // Turned to face the way, as her base is cut (Stevens 1936, p. 492)
     height: 9.0,
@@ -67,6 +75,7 @@ export const MONUMENTS_406BCE = {
     name: 'Sanctuary of Artemis Brauronia',
     district: 'Acropolis',
     completed: 'c. 440–430 BCE (proposed)',
+    built: [-440, -430],
     enu: [-114.3, 8.2],
     bearingDeg: 17.0,
     colH: 3.99,
@@ -80,6 +89,7 @@ export const MONUMENTS_406BCE = {
     name: 'East stoa of Artemis Brauronia',
     district: 'Acropolis',
     completed: 'c. 440–430 BCE (proposed)',
+    built: [-440, -430],
     enu: [-93.3, -8.8],
     bearingDeg: 287.0,
     colH: 3.99,
@@ -91,6 +101,7 @@ export const MONUMENTS_406BCE = {
     name: 'Gateway to the west court of the Parthenon',
     district: 'Acropolis',
     completed: 'mid 5th century BCE (elevation conjectural)',
+    built: [-460, -440],
     enu: [-76.0, -12.0],
     bearingDeg: 353.0,
     W: 8.2,
@@ -111,6 +122,7 @@ export const MONUMENTS_406BCE = {
     name: 'Arrephorion',
     district: 'Acropolis',
     completed: 'Late 5th c. BCE',
+    built: [-425, -401],
     enu: [-69.33, -76.76],
     bearingDeg: 170.0,
     W: 12.2,
@@ -121,6 +133,7 @@ export const MONUMENTS_406BCE = {
     name: 'Sanctuary of Zeus Polieus',
     district: 'Acropolis',
     completed: 'Archaic / 5th c. BCE',
+    built: [-600, -401],
     enu: [46.47, -39.93],
     bearingDeg: 84.0,
     W: 18.0,
@@ -131,6 +144,7 @@ export const MONUMENTS_406BCE = {
     name: 'Great Altar of Athena Polias',
     district: 'Acropolis',
     completed: 'Archaic / Classical',
+    built: [-600, -401],
     enu: [12.0, -56.0],
     bearingDeg: 85.0,
     W: 6.0,
@@ -143,6 +157,7 @@ export const MONUMENTS_406BCE = {
     name: '5th-c. Periclean Theatre of Dionysus (Timber Ikria)',
     district: 'South Slope',
     completed: '5th c. BCE (pre-Lycurgan)',
+    built: [-500, -401],
     enu: [92.11, 100.79],
     bearingDeg: 168.0, // Opens S/SSE downslope
     source: 'OSM way/10973697 + Papastamati-von Moock',
@@ -151,6 +166,7 @@ export const MONUMENTS_406BCE = {
     name: 'Sanctuary of Dionysus Eleuthereus and Archaic temple',
     district: 'South Slope',
     completed: 'Late Archaic temple, built by 480 BCE',
+    built: [-500, -480],
     // Provisional centre, 6 m north of the former later-temple anchor.
     // The published separation need not be a centre-to-centre measure.
     enu: [107.02, 160.77],
@@ -163,6 +179,7 @@ export const MONUMENTS_406BCE = {
     name: 'Odeion of Pericles (Pyramidal Hypostyle Hall)',
     district: 'SE Slope',
     completed: 'c. 435 BCE',
+    built: [-435, -435],
     enu: [178.06, 121.12],
     bearingDeg: 160.0,
     W: 62.4,
@@ -173,6 +190,7 @@ export const MONUMENTS_406BCE = {
     name: 'Sanctuary of Asclepius (420 BCE Early Phase)',
     district: 'South Slope',
     completed: '420/419 BCE',
+    built: [-420, -419],
     enu: [-31.46, 71.28],
     // The surveyed point is the sanctuary, not the centre of the west hall.
     // The porch position, spacing and elevation are interpretive.
@@ -190,6 +208,7 @@ export const MONUMENTS_406BCE = {
     // Miles and Lynch, Hesperia 93 (2024), pp. 191–250. The chronology of
     // the building remains disputed. This date belongs to the bronze pair.
     completed: 'Fifth century BCE, cult images installed about 416/415 BCE',
+    built: [-500, -415],
     enu: [-464.66, -455.53],
     bearingDeg: 100.62, // Faces East overlooking Agora
     W: 13.75,
@@ -202,6 +221,7 @@ export const MONUMENTS_406BCE = {
     name: 'Royal Stoa (Stoa Basileios — Site of Euthyphro)',
     district: 'Agora (NW)',
     completed: 'c. 500 / mid-5th c. BCE',
+    built: [-500, -440],
     // The map polygon centre put the south wall across the north wing
     // of Zeus. Fit the two surveyed plans 3.20 m farther up this axis.
     enu: [-382.17, -512.33],
@@ -215,6 +235,7 @@ export const MONUMENTS_406BCE = {
     name: 'Stoa of Zeus Eleutherios (Socrates Haunt)',
     district: 'Agora (W)',
     completed: 'c. 420 BCE',
+    built: [-420, -420],
     enu: [-399.74, -482.29],
     bearingDeg: 101.5, // Opens East onto Agora square
     W: 43.56,
@@ -226,6 +247,7 @@ export const MONUMENTS_406BCE = {
     name: 'Stoa Poikile (Painted Stoa)',
     district: 'Agora (N)',
     completed: 'c. 460 BCE',
+    built: [-460, -460],
     enu: [-358.77, -545.47],
     bearingDeg: 185.0, // Opens South onto Agora square
     W: 40.0,
@@ -237,6 +259,7 @@ export const MONUMENTS_406BCE = {
     name: 'Old Bouleuterion / Metroon (State Archives)',
     district: 'Agora (W)',
     completed: 'c. 500 BCE',
+    built: [-500, -500],
     // Placed from the Tholos by the excavators' plan at 1:400 (Hesperia Suppl. 4,
     // 1940, fig. 62) and checked on Agora XIV, pl. 5. The two agree within 1 m.
     // The mapped outline belongs to the later Metroon on the same ground.
@@ -252,6 +275,7 @@ export const MONUMENTS_406BCE = {
     name: 'New Bouleuterion (Council of 500)',
     district: 'Agora (W)',
     completed: 'c. 412 BCE',
+    built: [-412, -412],
     // From the same two plans. A passage of about 1.2 m parts it from the old hall.
     enu: [-428.2, -408.4],
     bearingDeg: 189.7,
@@ -264,6 +288,7 @@ export const MONUMENTS_406BCE = {
     name: 'Tholos / Skias (Prytaneis Dining Hall)',
     district: 'Agora (SW)',
     completed: 'c. 465 BCE',
+    built: [-465, -465],
     enu: [-418.31, -374.30],
     bearingDeg: 104, // Axis drawn 4 degrees south of the line of the council houses.
     radius: 9.16, // 18.3m exterior diameter
@@ -274,6 +299,7 @@ export const MONUMENTS_406BCE = {
     name: 'Altar of the Twelve Gods (Zero Milestone of Attica)',
     district: 'Agora (NW)',
     completed: '522 BCE',
+    built: [-522, -522],
     enu: [-348.60, -468.09],
     bearingDeg: 72.6,
     // Local +Z is the eastward entrance axis. The long side faces west.
@@ -285,6 +311,7 @@ export const MONUMENTS_406BCE = {
     name: 'Aiakeion (Walled Open Enclosure)',
     district: 'Agora (SW)',
     completed: 'c. 500 BCE',
+    built: [-500, -500],
     enu: [-378.45, -304.83],
     bearingDeg: 356.4,
     W: 31.0,
@@ -295,12 +322,14 @@ export const MONUMENTS_406BCE = {
     name: 'South Stoa I (15-Room Civic Dining Stoa)',
     district: 'Agora (S)',
     completed: 'c. 420 BCE',
+    built: [-420, -420],
     // Extend west from the midpoint of the surviving east return on
     // way/383426709. The fragment centroid overlapped the fountain.
     enu: [-306.35, -290.18],
     bearingDeg: 10.5, // Parallel to the mapped rear wall, facing the square
     W: 80.47,
     D: 14.89,
+    level: 62.10, // see src/world/south-terraces.js
     stoaPlan: 'south',
     source: 'OSM way/383426709 + ASCSA',
   },
@@ -310,26 +339,31 @@ export const MONUMENTS_406BCE = {
     name: 'Southeast Fountain House',
     district: 'Agora (SE)',
     completed: 'c. 520 BCE',
+    built: [-520, -520],
     enu: [-255.84, -275.25],
     bearingDeg: 13.6,
     W: 18.2,
     D: 6.8,
+    level: 67.0, // see src/world/south-terraces.js
     source: 'OSM way/145662890 + ASCSA',
   },
   mint: {
     name: 'The Mint (Argyrokopeion)',
     district: 'Agora (SE)',
     completed: 'c. 406-400 BCE',
+    built: [-406, -400],
     enu: [-237.59, -271.09],
     bearingDeg: 3.7,
     W: 16.6,
     L: 13.6,
+    level: 70.0, // see src/world/south-terraces.js
     source: 'OSM way/145662899 + ASCSA',
   },
   state_prison: {
     name: 'Poros Building (possible State Prison)',
     district: 'SW of Agora (Industrial Dist.)',
     completed: 'c. 450 BCE',
+    built: [-450, -450],
     enu: [-477.02, -247.17],
     bearingDeg: 5.3,
     W: 16.50,
@@ -340,6 +374,7 @@ export const MONUMENTS_406BCE = {
     name: 'House & Shop of Simon the Shoemaker',
     district: 'SW Agora Boundary',
     completed: '5th c. BCE',
+    built: [-500, -401],
     // The first boundary stone of the Agora stands against its terrace wall,
     // at the fork below the Tholos yard. Position from Agora XIV, pl. 5.
     enu: [-397.6, -351.9],
@@ -354,6 +389,7 @@ export const MONUMENTS_406BCE = {
     name: 'The Pnyx — Phase I (North-Facing Democratic Assembly)',
     district: 'Pnyx Hill',
     completed: 'c. 500-404 BCE',
+    built: [-500, -500], until: -404,
     enu: [-639.45, -7.24],
     bearingDeg: 24.0, // Citizens face NNE downhill toward Agora & Acropolis!
     source: 'OSM way/317915132 + Kourouniotes & Thompson',
@@ -362,6 +398,7 @@ export const MONUMENTS_406BCE = {
     name: 'Unfinished Peisistratid Olympieion Platform & Drums',
     district: 'SE / Ilissos',
     completed: 'Abandoned 510 BCE (unfinished in 406 BCE)',
+    built: [-510, -510],
     enu: [579.21, 241.83],
     bearingDeg: 90.11,
     W: 41.0,
@@ -376,6 +413,7 @@ export const MONUMENTS_406BCE = {
     name: 'Sanctuary & Temple of Apollo Delphinios',
     district: 'Ilissos',
     completed: 'c. 450 BCE',
+    built: [-450, -450],
     enu: [552.32, 325.13],
     bearingDeg: 100.82,
     W: 15.0,
@@ -387,6 +425,7 @@ export const MONUMENTS_406BCE = {
     name: 'Ilissos temple, traditionally linked to Artemis Agrotera',
     district: 'Agrai (S Bank of Ilissos)',
     completed: 'Later fifth century BCE, exact date disputed',
+    built: [-450, -401],
     enu: [767.68, 436.04],
     bearingDeg: 65.6,
     ...ilissosDimensions,

@@ -1,25 +1,29 @@
 // Interpretations for the catalogue in data/survey/agora.json. Site fits,
 // chosen entrance positions and phase limits are in docs/AGORA_QUARTERS.md.
-import {Group,Mesh,MeshStandardMaterial,Float32BufferAttribute} from 'three/webgpu';
+import {declareWare} from '../materials/finish.js';
+import {BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {buildSocle} from './house-socle.js';
-import {RectIndex} from './lots.js';
+import {RectIndex} from '../core/rect-index.js';
 import {quarterPoint,quarterPlans,quarterApproaches,pipeEnds,forkPlots} from './agora-layout.js';
 import {furnish,fittingSize} from './home-fittings.js';
+import {paintHouse} from './room-paint.js';
 import {homeFittings} from './home-plans.js';
+import {clayFloorMaterial,tintFloor} from '../materials/mortar.js';
+import {fittedPlots,planFloors,floorHeight,finishRooms,roomAt,rankOf} from './quarter-rooms.js';
 export {quarterPoint,quarterPlans,quarterApproaches};
 // The excavated properties stand open to a visitor. Plots borrowed by the
 // city planner through buildCourt keep their closed doors.
-const fitted=new Set([...quarterPlans,...forkPlots]);
+const fitted=new Set(fittedPlots);
 
-const tints={fieldstone:0xa69c8a,'ashlar-poros':0xc7a777,'mudbrick-plaster':0xe5d4b5,
-  timber:0x865937,terracotta:0xba6745,'beaten-earth':0xb98c67,'forged-iron':0x534736,pottery:0xc37856};
+export const tints={fieldstone:0xa69c8a,'ashlar-poros':0xc7a777,'mudbrick-plaster':0xe5d4b5,
+  timber:0x865937,terracotta:0xb27c5e,'beaten-earth':0xb98c67,'clay-floor':0xb98c67,'forged-iron':0x534736,pottery:0xc37856};
 const tone=value=>[value,0,0,0];
 // Washes for plaster, as linear factors on the plain clay colour. The first
 // means unpainted. White, ochre, rose, red earth, blue-grey and green.
-export const washes=[[1,.988,.96],[1.22,1.36,1.74],[1.16,1.28,1.6],[1.10,.93,.52],[1.0,.72,.36],[.98,.66,.62],[.60,.18,.12],[.58,.84,1.22]];
+export const washes=[[1,.988,.96],[1.22,1.36,1.74],[1.16,1.28,1.6],[1.14,1.06,.84],[1.04,.80,.50],[.84,.50,.42],[.60,.18,.12],[.58,.84,1.22]];
 const walls=([x,z,u,v])=>[[x,z,u,z],[u,z,u,v],[u,v,x,v],[x,v,x,z]];
 const corners=rect=>walls(rect).map(([x,z])=>[x,z]);
 const bounds=(p,x,z,w,d,yaw=0)=>{
@@ -158,20 +162,21 @@ export const quarterParts=()=>Object.fromEntries(Object.keys(tints).map(k=>[k,ne
 export function finish(group,parts,random){
   for(const [key,m] of Object.entries(parts)){
     if(m.empty)continue;
-    const g=m.geometry(),{aux}=g.attributes,tint=[];
+    const g=m.geometry(),{aux}=g.attributes,tint=new Float32Array(aux.count*3);
     const strength=.94+.10*random();
     for(let i=0;i<aux.count;i++){
       const k=(aux.getX(i)||1)*strength;
       // Washes are stored one higher than their index: boxC marks every
       // chamfer with 1 in this channel, which must not read as whitewash.
       const wash=washes[Math.max(0,(aux.getY(i)|0)-1)]??washes[0];
-      tint.push(wash[0]*k,wash[1]*k,wash[2]*k);
+      tint[3*i]=wash[0]*k;tint[3*i+1]=wash[1]*k;tint[3*i+2]=wash[2]*k;
     }
-    g.setAttribute('color',new Float32BufferAttribute(tint,3));
+    g.setAttribute('color',new BufferAttribute(tint,3));
     g.deleteAttribute('aux');
     ensureStoneUV(g);
-    const material=new MeshStandardMaterial({name:'quarter-'+key,color:tints[key],
-      roughness:key==='forged-iron'?.67:.92,vertexColors:true});
+    if(key==='clay-floor')tintFloor(g,tints[key]);
+    const material=key==='clay-floor'?clayFloorMaterial():declareWare(new MeshStandardMaterial({name:'quarter-'+key,color:tints[key],
+      roughness:key==='forged-iron'?.67:.92,vertexColors:true}),key);
     const mesh=new Mesh(g,material);
     mesh.name=group.name+':'+key;
     mesh.castShadow=mesh.receiveShadow=mesh.userData.castShadow=true;
@@ -222,11 +227,13 @@ export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
     }
   }
   let start=-.04;
-  for(const [s,width,bare] of openings.sort((a,b)=>a[0]-b[0])){
-    const l=s-width/2,r=s+width/2,foot=elevation(s)+.095;
+  // A door between level floors brings the height of its sill and how deep
+  // the stone reaches: [along, width, doubled, foot, base].
+  for(const [s,width,bare,foot=elevation(s)+.095,base=foot-.286] of openings.sort((a,b)=>a[0]-b[0])){
+    const l=s-width/2,r=s+width/2;
     solid(start,l);
     const crown=foot+1.93;
-    boxC(dressed,s,foot-.143,0,width,.286,T+.104,.012);
+    boxC(dressed,s,(foot+Math.min(base,foot-.286))/2,0,width,foot-Math.min(base,foot-.286),T+.104,.012);
     for(const t of [l+.051,r-.051])boxC(wood,t,(foot+crown)/2,0,.102,crown-foot,T-.04,.008);
     boxC(wood,s,crown+.09,0,width+.36,.18,T+.032,.008);
     boxC(plaster,s,(crown+.178+high)/2,0,width,high-crown-.178,T-.022,0,[colour,(options.wash??0)+1,0,0]);
@@ -347,24 +354,33 @@ export function buildCourt(p,ground,random){
     const parts=Object.fromEntries(Object.keys(tints).map(k=>[k,new MeshBuilder()]));
     const grade=(x,z)=>ground(...quarterPoint(p,x,z))-level;
     const open=fitted.has(p),list=planWalls(p);
-    const draw=(item,high)=>wall(parts,grade,random,item.seg,item.openings.map(o=>[...o]),high,
+    const plan=open&&p.wings.length?planFloors(p,grade):null,tops=[];
+    const floor=plan?floorHeight(p,plan,grade):(u,v)=>grade(u,v)+.078;
+    const sill=([x,z,u,v],[s,w,bare])=>{
+      const k=s/Math.hypot(u-x,v-z),a=x+(u-x)*k,b=z+(v-z)*k;
+      const d=plan?.doors.find(d=>Math.hypot(d.at[0]-a,d.at[1]-b)<.08);
+      return d?[s,w,bare,d.foot,d.base]:[s,w,bare];
+    };
+    const draw=(item,high)=>wall(parts,grade,random,item.seg,item.openings.map(o=>sill(item.seg,o)),high,
       open?{...item.options,smooth:true,swing:item.swing}:item.options);
     for(const [i,wing] of p.wings.entries()){
       const [l,t,r,b]=wing.rect;
       const high=Math.max(...corners(wing.rect).map(q=>grade(...q)))+2.62+.18*random();
+      tops[i]=high;
       for(const item of list)if(item.wing===i)draw(item,high);
-      // Packed clay bed follows the slope inside the closed shell.
+      // Behind closed doors the clay bed follows the slope. Rooms that can be
+      // entered have level floors (quarter-rooms.js).
       const nx=Math.ceil((r-l)/2),nz=Math.ceil((b-t)/2);
       const q=(i,j)=>{
         const x=l+i*(r-l)/nx,z=t+j*(b-t)/nz;
         return [x,grade(x,z)+.078,z];
       };
-      for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
-        parts['beaten-earth'].quadP(q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j),tone(.96));
+      if(!plan)for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
+        parts['clay-floor'].quadP(q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j),tone(.96));
       roof(parts,random,wing,high);
       // An open shed carries its south eaves on a beam and posts.
       if(wing.openSide===2)for(const [x,w] of [[(l+r)/2,.2],[l+.2,.17],[r-.2,.17]]){
-        const y=grade(x,b);
+        const y=plan?Math.max(grade(x,b),floor(x,b)):grade(x,b);
         boxC(parts['ashlar-poros'],x,y,b,w+.16,.3,w+.16,.02);
         boxC(parts.timber,x,(y+.14+high)/2,b,w,high-y-.14,w,.012);
         if(w===.2)boxC(parts.timber,x,high-.06,b,r-l+.2,.24,.2,.01);
@@ -376,9 +392,23 @@ export function buildCourt(p,ground,random){
     }
     if(p.well)well(parts,grade,p.well,p.id==='agora-industrial-k');
     if(p.vat)trough(parts,grade,p.vat);
+    if(plan)group.add(finishRooms(p,plan,parts,tops));
     finish(group,parts,random);
     const home=open&&homeFittings[p.id];
-    if(home)group.add(furnish(p.id,home.items,(u,v)=>grade(u,v)+.078,9001+p.id.length*97,home.pots));
+    if(home)group.add(furnish(p.id,home.items,floor,9001+p.id.length*97,home.pots));
+    if(home){
+      // Every room its own painted wall, by its rank (city/wall-schemes.js).
+      const painted=paintHouse(p.id,list.filter(w=>w.wing!==undefined).map(({wing,seg,openings,options})=>{
+        const [x,z,u,v]=seg,[l,t,r,b]=p.wings[wing].rect;
+        return {a:[x,z],b:[u,v],half:(options.thickness??.45)/2,top:tops[wing],openings:openings.map(o=>{const [s,w,,foot]=sill(seg,o),k=s/Math.hypot(u-x,v-z);return [s,w,(foot??grade(x+(u-x)*k,z+(v-z)*k)+.095)+2.108]}),
+          sides:options.partition?[1,-1]:[((l+r)/2-x)*(z-v)+((t+b)/2-z)*(u-x)>0?1:-1]};
+      }),floor,(u,v)=>{const i=roomAt(p,u,v);return i<0?null:{id:'room-'+i,rank:rankOf(p,i)}},{house:p.id,gables:p.wings.flatMap(({rect:[l,t,r,b],turn,ridge},i)=>{
+        const run=(turn?r-l:b-t)/2+.31,rise=ridge??Math.min(1.08,.31*run),w=run-.32,y=tops[i]+.01,up=rise+.10;
+        return (turn?[t,b]:[l,r]).map((at,k)=>{const n=turn?[0,k?-1:1]:[k?-1:1,0],mid=turn?(l+r)/2:(t+b)/2,P=s=>turn?[mid+s*w,at]:[at,mid+s*w],flip=(k===1)!==!!turn;
+          return {n,a:P(flip?-1:1),b:P(flip?1:-1),foot:y,gable:[[0,0],[2*w,0],[w,up]]}});
+      })});
+      if(painted)group.add(painted);
+    }
     return group;
 }
 

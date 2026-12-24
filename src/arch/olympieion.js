@@ -1,6 +1,7 @@
 // Peisistratid Olympieion, east towards local +Z. The two lowest steps
 // and rough drums are attested. Surviving positions, weathering, the lines
 // of the walls and the exposed fill are a proposal for the long hiatus.
+import {declareFinish} from '../materials/finish.js';
 import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipMapLinearFilter,Mesh,MeshDepthMaterial,MeshStandardMaterial,DoubleSide,RedFormat} from 'three/webgpu';
 import {MeshBuilder,boxC,vnoise3} from './geom.js';
 import {looseStone} from './loose-stone.js';
@@ -379,6 +380,7 @@ function exposedFill(g,spec,u,v,footprints){
   const {map,normalMap,roughnessMap}=getPbrSet('gravel_floor');
   const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,vertexColors:true,roughness:.97});
   mat.name='olympieion:earth';
+  declareFinish(mat,{kind:'mapped',variant:'precinctFill'});
   mat.normalScale.setScalar(.34);
   const m=new MeshBuilder(),uv=[],uv1=[];
   const {offset,halfLength}=spec.courses;
@@ -525,7 +527,7 @@ export function addArchaicOlympieion(g,spec,poros,limestone){
   drumMesh.userData.noMerge=true;
   drumMesh.customDepthMaterial=new MeshDepthMaterial({polygonOffset:true,polygonOffsetFactor:.68});
   const grass=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,roughness:.94});
-  grass.name='olympieion:dry-grass';
+  grass.name='olympieion:dry-grass';declareFinish(grass,{kind:'leaf'});
   grass.userData.groundFlora=true;
   add(g,straw,grass,'dry-grass');
 }

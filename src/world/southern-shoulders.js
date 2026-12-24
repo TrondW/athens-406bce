@@ -1,5 +1,6 @@
 // Dry pockets of exposed bedding, splinters and summer grass. The groups
 // follow the terrain and road margins, with independent seeds per site.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
 import {RNG} from '../core/rng.js';
@@ -10,7 +11,7 @@ const tau=PI*2;
 const rock=[0x9b8064,0xa99578,0xb29c7a,0xc4b39c,0xaf9372,0xcab9a3];
 const straw=[0xbd9559,0xada268,0x929351,0xbaa466,0xc3aa72,0x87843c];
 const scrub=[0x626633,0x7a7d39,0x5d642f,0x848145,0x696c37];
-const gate=ANCIENT_ROADS.find(r=>r.id==='itonian_road');
+const gate=ANCIENT_ROADS.find(r=>r.id==='phaleron_road');
 const corridor=ANCIENT_ROADS.find(r=>r.id==='piraeus_highway');
 
 function batch(name){
@@ -30,7 +31,7 @@ function batch(name){
     g.computeVertexNormals();
     g.computeBoundingSphere();
     const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.93});
-    m.name=name;
+    m.name=name;if(name.endsWith('-grass'))declareFinish(m,{kind:'leaf'});
     const mesh=new T.Mesh(g,m);
     mesh.name=name;
     mesh.receiveShadow=true;
@@ -158,12 +159,19 @@ export function southernShoulders(soil){
     if(i>=81){
       // Sparser growth on either side of the path past the shelters.
       // Leave its centre and the openings in front of the tents clear.
-      const x=rng.range(-1275,-1248),d=i%3===0?rng.range(2.6,4.1):-rng.range(2.8,8.2);
-      return {x,z:211-(x+1245)*.07+d,scale:rng.range(.36,.79),yaw:rng.range(-.65,.19)};
+      const t=rng.range(8,38),d=i%3===0?rng.range(2.6,4.1):-rng.range(2.8,8.2);
+      return {x:-1222-.92*t-.39*d,z:539+.39*t-.92*d,scale:rng.range(.36,.79),yaw:rng.range(-.65,.19)};
     }
-    const x=rng.range(-1360,-1165);
-    const z=x>-1200?187+(x+1200)*.37:x>-1300?187+(x+1200)*.2:160+(x+1380)*.0875;
-    return {x,z:z+(i%2?1:-1)*(6+rng.random()**2*15),yaw:rng.range(-.4,.3),scale:rng.range(.48,1.33)};
+    // Beside the first reaches of the road beyond the Koile Gate.
+    const along=rng.range(24,205),side=(i%2?1:-1)*(6+rng.random()**2*15);
+    let left=along,k=1;
+    while(k<corridor.pts.length-1){
+      const l=Math.hypot(corridor.pts[k][0]-corridor.pts[k-1][0],corridor.pts[k][1]-corridor.pts[k-1][1]);
+      if(left<l)break;
+      left-=l;k++;
+    }
+    const [a,b]=corridor.pts[k-1],[c,e]=corridor.pts[k],l=Math.hypot(c-a,e-b),u=(c-a)/l,v=(e-b)/l;
+    return {x:a+u*left-v*side,z:b+v*left+u*side,yaw:rng.range(-.4,.3),scale:rng.range(.48,1.33)};
   });
   return result;
 }

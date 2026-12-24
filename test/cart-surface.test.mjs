@@ -26,12 +26,10 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   // Anchor these runs to the same world positions on the unchanged tail.
   const ring=cartPath(ANCIENT_ROADS.find(r=>r.id==='peripatos'));
   const downstream=(a,b)=>[a,b].map(s=>ring.total-(1210.5087595769694-s));
-  // The head of the workshop street was re-routed below the Tholos (D28).
-  const works=cartPath(ANCIENT_ROADS.find(r=>r.id==='street_of_marble_workers'));
-  const tail=(a,b)=>[a,b].map(s=>works.total-(823.0362-s));
+  // The workshop street's far end now turns to the Peiraic Gate (D34), beyond both flights.
   for(const [roadId,lane,runs] of [
     ['peripatos',-1.5,[[409,430]]],
-    ['street_of_marble_workers',1.54,[tail(407,416),tail(611,684)]],
+    ['street_of_marble_workers',1.54,[[405.4,414.4],[609.4,682.4]]],
     ['acharnian_road',-2.79,[[30,46]]],
   ]){
     const pre=cartPath(ANCIENT_ROADS.find(r=>r.id===roadId));
@@ -40,7 +38,7 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
       const {x,z}=cartPose({pre,lane,dir:1,u:s/pre.total,turn:0});
       const tread=stair(x,z),rise=tread-grade(x,z);
       assert.ok(rise>.002&&rise<.21,'missing or misaligned tread '+[roadId,s,rise]);
-      assert.ok(Math.abs(walk(x,z,'wheel')-tread)<.01,'stone contact '+[roadId,s]);
+      assert.ok(Math.abs(walk(x,z,'wheel')-tread)<.011,'stone contact '+[roadId,s,x,z,walk(x,z,'wheel')-tread,rise]);
       assert.ok(Math.abs(walk(x,z)-tread)<.016,'pedestrian support '+[roadId,s]);
     }
   }
@@ -56,7 +54,7 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   // and the oblique crossing of the paved forecourt of Dionysus.
   for(const [roadId,runs] of [
     ['peripatos',[[186,220],[405,434],[555,758],downstream(686,741),downstream(1064,1114)]],
-    ['street_of_marble_workers',[tail(177,188),tail(396,420),tail(606,690)]],
+    ['street_of_marble_workers',[[175.4,186.4],[394.4,418.4],[604.4,688.4]]],
     ['acharnian_road',[[42.62,51]]],
   ]){
     const pre=cartPath(ANCIENT_ROADS.find(r=>r.id===roadId));

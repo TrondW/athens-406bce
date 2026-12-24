@@ -4,6 +4,7 @@ import {columnGeometry,columnInfo,ORDER_DEFAULTS,shaftRadius} from '../arch/orde
 import {ensureStoneUV,shaftSource} from '../arch/temple-distance.js';
 import {zeusSection} from '../arch/zeus-roof.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
+import {roleOf} from './roles.js';
 
 const rings=[0,.42,.72,1];
 const midpoints=rings.slice(1).map((t,i)=>(t+rings[i])/2);
@@ -65,9 +66,9 @@ function distantZeus(mesh){
 // at most 3.3 pixels. Follow the twenty arrises and the original entasis.
 // The flutes, annulets and egg-and-dart relief are smaller than a sample.
 export function distantDoric(mesh){
-  if(mesh.name===MONUMENTS_406BCE.stoa_zeus.name+':exterior-columns')return distantZeus(mesh);
-  const site=mesh.name==='Parthenon:columns'?MONUMENTS_406BCE.parthenon:
-    mesh.name==='Hephaisteion:columns'?MONUMENTS_406BCE.hephaisteion:null;
+  const {distant}=roleOf(mesh);
+  if(distant==='zeus')return distantZeus(mesh);
+  const site=distant==='parthenon'||distant==='hephaisteion'?MONUMENTS_406BCE[distant]:null;
   if(!site)return;
   const {height,D,abacus}=columnInfo({height:site.colH});
   const g=shaftSource(mesh.geometry);

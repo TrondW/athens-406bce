@@ -1,3 +1,4 @@
+import { sacred } from '../game/hero-ledges.js';
 import { fantasy } from '../data/period.js';
 // Best-in-Class Street-Level First/Third-Person Walker & Camera Controller for Classical Athens (406 BCE).
 // Designed for seamless play across ALL 3 input modalities:
@@ -18,8 +19,6 @@ import { fantasy } from '../data/period.js';
 //        5,285 houses, enterable walls & closed doors, monuments, city walls, trees & rolling ox-carts;
 //        3rd-person shoulder spring-arm raycast with instant wall pull-in & smooth ease-out!
 import * as THREE from 'three/webgpu';
-import { uniform } from 'three/tsl';
-import { loadCitizenPbrParts, createCitizenPbrPartMaterial, HERO_CITIZEN_ARCHETYPES } from '../living/crowds.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { ATTIC_WALK_LIMITS } from '../geo/attic-coast.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
@@ -65,6 +64,12 @@ function applyRadialDeadzone(x, y, dz = 0.14, exponent = 1.5) {
   return { x: (x / mag) * curved, y: (y / mag) * curved, mag: curved };
 }
 
+const onTop = (c, x, z) => {
+  const dx = x - c.cx, dz = z - c.cz;
+  if (c.kind === 'cyl') return dx * dx + dz * dz <= (c.radius + .06) ** 2;
+  return Math.abs(dx * c.cosR - dz * c.sinR) <= c.halfW + .06 && Math.abs(dx * c.sinR + dz * c.cosR) <= c.halfD + .06;
+};
+
 export class StreetWalkerController {
   constructor(
     engine,
@@ -96,8 +101,17 @@ export class StreetWalkerController {
 
     this.active = false;
     this.thirdPerson = false;
-    this._avatarGroup = null;
     this._avatarYaw = 0;
+    this.hero = null;        // src/game/hero.js: the body, its movement and the follow camera
+    this.perch = null;       // the wall or box he stands on, from the collision world
+    this._wantsThird = false; // 'now': the visitor asked. 'cut': at the next door, journey or closed menu
+    this.viewChoice = 'third'; // what an ordinary visit begins with, see src/game/hero-controls.js
+    this.onViewChoice = null;
+    this.guided = false;       // a guided walk is seen through the visitor's own eyes
+    this._given = false;       // the visitor has been given control
+    this.pads = { run: 4, jump: 0, crouch: 1, act: 2, view: 11, shoulder: 5, behind: 3 };
+    this.runToggles = false;
+    this._running = false;
     this._shoulderSide = 1; // +1 right shoulder, -1 left shoulder
 
     // 3rd-person spring-arm zoom & collision pullback state
@@ -143,6 +157,10 @@ export class StreetWalkerController {
     this.yaw = 0;
     this.pitch = -0.04;
     this.invertY = false;
+    this.lookScale = 1;
+    this.headMotion = 1;
+    this.touchMove = null; // {x, y, mag, run} from a thumb, set by src/ui/touch.js
+    this.autoWalk = null;  // {x, z, pace} in city axes, set by a guided walk
     this._recenterTargetYaw = null;
     this._keyLookYawVel = 0;
     this._keyLookPitchVel = 0;
@@ -161,7 +179,8 @@ export class StreetWalkerController {
     // Unified input tracking (`this.keys` kept compatible with external harness `walker.keys.add('w')`)
     this.keys = new Set();
     this._codes = new Set();
-    this.activeInputDevice = 'keyboard'; // 'keyboard' | 'mouse' | 'gamepad'
+    this._typed = new Map();
+    this.activeInputDevice = 'keyboard'; // 'keyboard' | 'mouse' | 'gamepad' | 'touch'
     this.gamepadConnected = false;
     this.gamepadName = '';
     this._prevPadButtons = new Array(18).fill(false);
@@ -191,6 +210,8 @@ export class StreetWalkerController {
 
   onModeChange(cb) { this._onModeChange = cb; }
   onInteract(cb) { this._onInteract = cb; }
+  /** E, X or the button on glass: first what Lykos himself can do, then talk and doors. */
+  interact() { if (!this.hero?.act()) this._onInteract?.(this.worldPos, this.lookDir); }
   onFootstep(cb) { this._onFootstep = cb; }
   onPointerLockChange(cb) { this._onPointerLockChange = cb; }
   onCameraModeChange(cb) { this._onCameraModeChange = cb; }
@@ -209,7 +230,7 @@ export class StreetWalkerController {
   /** Smoothly recenter camera behind protagonist (3rd-person) or level pitch to horizon (1st-person). */
   recenterCamera() {
     if (this.thirdPerson) {
-      this._recenterTargetYaw = this._avatarYaw - Math.PI;
+      this._recenterTargetYaw = (this.hero?.leads ? this.hero.yaw : this._avatarYaw) - Math.PI;
     }
     this.pitch = -0.03;
   }
@@ -273,6 +294,7 @@ export class StreetWalkerController {
         name: m.name,
         completed: m.completed || '5th c. BCE',
         district: m.district || 'Athens',
+        record: 'monument-' + key,
         x, y: heightAt(x, z) + lift, z,
       });
     }
@@ -287,6 +309,15 @@ export class StreetWalkerController {
     }
     this._landmarks = list;
     return list;
+  }
+
+  /** Nothing stays pressed when the window, or the hand, is elsewhere. */
+  _dropKeys() {
+    this.keys.clear();
+    this._codes.clear();
+    this._typed.clear();
+    this._dragging = this._running = false;
+    this.touchMove = null;
   }
 
   _hasMoveKey(code, lowerKey) {
@@ -315,6 +346,14 @@ export class StreetWalkerController {
       if (modalOpen) return;
       this.keys.add(k);
       this._codes.add(code);
+      // With Alt or Shift down the same key may come up under another name.
+      this._typed.set(code, k);
+      if (code.startsWith('Shift') && !e.repeat) {
+        if (this.runToggles) this._running = !this._running;
+        this._dash = performance.now() - (this._shiftAt ?? -1e4) < 340;
+        this._shiftAt = performance.now();
+      }
+      if (code.startsWith('Alt') && !e.repeat) this._altAt = performance.now();
       if (
         code === 'KeyW' || code === 'KeyA' || code === 'KeyS' || code === 'KeyD'
         || code.startsWith('Arrow')
@@ -324,8 +363,8 @@ export class StreetWalkerController {
 
       if (code === 'KeyG' && !e.repeat) {
         this.toggle();
-      } else if (this.active && (code === 'KeyE' || code === 'KeyF') && !e.repeat && this._onInteract) {
-        this._onInteract(this.worldPos, this.lookDir);
+      } else if (this.active && (code === 'KeyE' || code === 'KeyF') && !e.repeat) {
+        this.interact();
       } else if (this.active && code === 'Space' && !e.repeat) {
         this._jumpBufferTimer = 0.13;
       } else if (this.active && (code === 'KeyC' || code === 'ControlLeft') && !e.repeat) {
@@ -342,7 +381,11 @@ export class StreetWalkerController {
       const k = e.key.toLowerCase();
       const code = e.code;
       this.keys.delete(k);
+      this.keys.delete(this._typed.get(code));
+      this._typed.delete(code);
       this._codes.delete(code);
+      // While Cmd is down macOS does not tell when other keys come up.
+      if (code.startsWith('Meta')) this._dropKeys();
       if ((code === 'KeyC' || code === 'ControlLeft') && this.isCrouching && this._crouchPressAt > 0) {
         if (performance.now() - this._crouchPressAt > 300) {
           this.isCrouching = false;
@@ -351,11 +394,8 @@ export class StreetWalkerController {
       }
     });
 
-    window.addEventListener('blur', () => {
-      this.keys.clear();
-      this._codes.clear();
-      this._dragging = false;
-    });
+    window.addEventListener('blur', () => this._dropKeys());
+    document.addEventListener?.('visibilitychange', () => { if (document.hidden) this._dropKeys(); });
 
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === dom;
@@ -435,7 +475,7 @@ export class StreetWalkerController {
       }
       this._setInputDevice('mouse');
       this._recenterTargetYaw = null;
-      const sens = document.pointerLockElement === dom ? 0.0022 : 0.0027;
+      const sens = (document.pointerLockElement === dom ? 0.0022 : 0.0027) * this.lookScale;
       const ySign = this.invertY ? -1 : 1;
       this.yaw -= dx * sens;
       this.pitch = THREE.MathUtils.clamp(this.pitch - dy * sens * ySign, -1.25, 1.18);
@@ -484,13 +524,15 @@ export class StreetWalkerController {
   }
 
   _groundYAt(wx, wz) {
-    let y = this.getWalkableY ? this.getWalkableY(wx, wz) : heightAt(wx, wz);
+    // The way under a bridge is not the way over it: say where the feet are.
+    let y = this.getWalkableY ? this.getWalkableY(wx, wz, this._feetY) : heightAt(wx, wz);
     if (this.getInteriorFloorY) {
       const iy = this.getInteriorFloorY(wx, wz);
       if (iy !== null && iy !== undefined) {
         y = Math.max(y, iy);
       }
     }
+    if (this.perch && this.perch.maxY > y && onTop(this.perch, wx, wz)) y = this.perch.maxY;
     // The sea extends into the southwest corner of the playable map.
     // Transfer support from the bottom to buoyancy at shoulder depth.
     return Math.max(y, this.seaLevel - 1.31);
@@ -508,8 +550,10 @@ export class StreetWalkerController {
 
   /** Drop protagonist cleanly onto an unobstructed ENU street/interior point at eye level. */
   enterAt(wx, wz, yaw = -0.35, pitch = -0.02) {
+    this.perch = null;
     let sx = wx;
     let sz = wz;
+    this._feetY = Infinity; // arriving from nowhere, so on the highest floor
     let gy = this._groundYAt(sx, sz);
     // Guarantee spawn point NEVER starts clipped inside a building wall or monument plinth!
     if (this.collisionWorld) {
@@ -538,6 +582,8 @@ export class StreetWalkerController {
     this.velocity.set(0, 0, 0);
     this._resetCameraMotion();
     this.active = true;
+    this._atCut();
+    this.hero?.appear();
     this.controls.enabled = false;
     this.engine.camera.fov = this.baseFov;
     this.engine.camera.updateProjectionMatrix();
@@ -564,22 +610,31 @@ export class StreetWalkerController {
     this.enterAt(wx, wz, yaw, pitch);
   }
 
-  setThirdPerson(on, { fromWheel = false } = {}) {
+  setThirdPerson(on, { fromWheel = false, asked = false } = {}) {
     const next = Boolean(on);
+    // On horseback the view stays behind him.
+    if (!next && !this.guided && this.active && this.hero?.kind === 'horse') return true;
+    if (fromWheel) this.onViewChoice?.(next ? 'third' : 'first');
+    // His body is still loading: change over when he can be seen.
+    if (this.showAvatar && next && !this.hero?.motion) {
+      this._wantsThird = asked || fromWheel ? 'now' : 'cut';
+      this.callHero?.();
+      return this.thirdPerson;
+    }
+    this._wantsThird = false;
     if (this.thirdPerson === next) return this.thirdPerson;
     this.thirdPerson = next;
     if (this.thirdPerson) {
       this._avatarYaw = this.yaw + Math.PI;
       if (!fromWheel) this._desiredArmDist = 3.2;
-      if (this.showAvatar && !this._avatarGroup) {
-        this._buildProtagonistAvatar();
-      }
+      this.hero?.appear();
       if (this._currentArmDist < 0.5) this._currentArmDist = Math.min(this._desiredArmDist, 2.2);
     } else {
       this._currentArmDist = 0;
     }
-    if (this._avatarGroup) {
-      this._avatarGroup.visible = this.active && this.thirdPerson;
+    if (!this.thirdPerson) {
+      this.hero?.hide();
+      this._currentFov = this.baseFov + .01;
     }
     if (this.active) {
       this._head.reset(this);
@@ -590,39 +645,32 @@ export class StreetWalkerController {
   }
 
   toggleThirdPerson() {
-    return this.setThirdPerson(!this.thirdPerson);
+    const next = this._wantsThird === 'now' ? false : !this.thirdPerson;
+    this.onViewChoice?.(next ? 'third' : 'first');
+    return this.setThirdPerson(next, { asked: true });
   }
 
-  _buildProtagonistAvatar() {
-    const g = new THREE.Group();
-    g.name = 'athens-protagonist-avatar';
-    g.rotation.order = 'YXZ'; // Ensure forward stride lean tilts along _avatarYaw, never world X!
-    g.visible = false;
-    this.engine.scene.add(g);
-    this._avatarGroup = g;
+  /** An ordinary visit is handed over: behind Lykos, unless the visitor chose his eyes. */
+  startView() {
+    this.guided = false;
+    this._given = true;
+    return this.setThirdPerson(this.viewChoice !== 'first');
+  }
 
-    // Same cloth, skin, hair and animation code as the close-up cast. The
-    // avatar's walk cycle uses the controller's footfall clock, not wall time.
-    this._gait = uniform(new THREE.Vector4(0, 2.1, 1, 0));
-    this._stepPhase = uniform(0);
-    const spec = HERO_CITIZEN_ARCHETYPES[0];
-    loadCitizenPbrParts(spec.url).then(parts => {
-      for (const part of parts || []) {
-        const material = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, {
-          spec, motionNode: this._gait, playerPhase: this._stepPhase,
-          himationHex: 0x24536a, skinHex: 0xb37d56, hairHex: 0x271711,
-        });
-        const mesh = new THREE.Mesh(part.geometry, material);
-        mesh.castShadow = mesh.receiveShadow = true;
-        g.add(mesh);
-      }
-    });
+  /** His body is ready. In the middle of a walk he waits for a cut. */
+  heroArrived() {
+    if (this._wantsThird === 'now' || (this._wantsThird && !this._given)) this.setThirdPerson(true);
+  }
+
+  _atCut() {
+    if (this._wantsThird && !this.guided && this.hero?.motion) this.setThirdPerson(true);
   }
 
   exitToOrbit() {
     if (!this.active) return;
     this.active = false;
-    if (this._avatarGroup) this._avatarGroup.visible = false;
+    this.hero?.hide();
+    this.perch = null;
     this.isCrouching = false;
     this._velY = 0;
     this._isGrounded = true;
@@ -685,8 +733,10 @@ export class StreetWalkerController {
     const modalOpen = this.isModalOpen ? this.isModalOpen() : false;
 
     // Global gamepad actions (Map, Modal Navigation, Walk/Orbit, Weather, Time)
-    if (justPressed(8) || justPressed(9)) {
+    if (justPressed(9)) {
       if (this._onGamepadAction) this._onGamepadAction('map');
+    } else if (justPressed(8)) {
+      if (this._onGamepadAction) this._onGamepadAction('menu');
     }
     if (modalOpen) {
       if (justPressed(1)) {
@@ -719,16 +769,15 @@ export class StreetWalkerController {
     }
 
     if (this.active && !modalOpen) {
-      if (justPressed(0)) this._jumpBufferTimer = 0.13; // A / Cross: Jump
-      if (justPressed(1)) this.isCrouching = !this.isCrouching; // B / Circle: Crouch toggle
-      if (justPressed(2) && this._onInteract) this._onInteract(this.worldPos, this.lookDir); // X / Square: Door
-      if (justPressed(3)) this.toggleThirdPerson(); // Y / Triangle: 1st/3rd camera
-      if (justPressed(5)) {
+      if (justPressed(this.pads.jump)) this._jumpBufferTimer = 0.13; // A / Cross: Jump
+      if (justPressed(this.pads.crouch)) this.isCrouching = !this.isCrouching; // B / Circle: Crouch toggle
+      if (justPressed(this.pads.act)) this.interact(); // X / Square: Door
+      if (justPressed(this.pads.behind)) this.recenterCamera(); // Y / Triangle: look ahead
+      if (justPressed(this.pads.shoulder)) {
         if (this.thirdPerson) this._shoulderSide = -this._shoulderSide;
       }
-      if (justPressed(11)) {
-        this.recenterCamera();
-      }
+      if (justPressed(10)) this._running = !this._running; // L3: run until the stick is let go
+      if (justPressed(this.pads.view)) this.toggleThirdPerson(); // R3: 1st/3rd camera
     }
 
     // Update edge-trigger latch for next frame
@@ -744,8 +793,8 @@ export class StreetWalkerController {
       this._recenterTargetYaw = null;
       const tOuter = THREE.MathUtils.clamp((rs.mag - 0.75) / 0.25, 0, 1);
       const smoothBoost = 1.0 + 0.48 * tOuter * tOuter * (3 - 2 * tOuter);
-      this.yaw -= rs.x * 2.55 * smoothBoost * dt;
-      this.pitch = THREE.MathUtils.clamp(this.pitch - rs.y * 1.85 * ySign * dt, -1.25, 1.18);
+      this.yaw -= rs.x * 2.55 * smoothBoost * this.lookScale * dt;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - rs.y * 1.85 * ySign * this.lookScale * dt, -1.25, 1.18);
     }
 
     // Full Gamepad Orbit / Lookout Mode controls when `!this.active && !modalOpen`!
@@ -791,8 +840,8 @@ export class StreetWalkerController {
       if (this.engine.camera.position.y < minOrbitY) this.engine.camera.position.y = minOrbitY;
     }
 
-    const padSprint = pressed(4) || pressed(10) || value(7) > 0.35; // LB / L3 / RT
-    return { moveX: ls.x, moveY: ls.y, moveMag: ls.mag, sprint: padSprint };
+    const padSprint = pressed(this.pads.run) || value(7) > 0.35;
+    return { moveX: ls.x, moveY: ls.y, moveMag: ls.mag, sprint: padSprint, dash: value(7) > 0.85 };
   }
 
   /** Ultra-fast (< 0.02ms) live look-at context check for doors & landmarks. */
@@ -860,6 +909,7 @@ export class StreetWalkerController {
           name: lm.name,
           completed: lm.completed,
           district: lm.district,
+          record: lm.record,
           dist,
         };
       }
@@ -876,28 +926,11 @@ export class StreetWalkerController {
       -Math.cos(this.yaw) * cosP
     ).normalize();
 
-    if (this.thirdPerson && this._avatarGroup) {
-      const spd = Math.hypot(this.velocity.x, this.velocity.z);
-      // AAA 3rd-person avatar facing: ONLY turn feet smoothly when moving!
-      // When standing still, camera orbits freely around the protagonist so you can inspect them from any angle!
-      if (spd > 0.25) {
-        const moveYaw = Math.atan2(this.velocity.x, this.velocity.z);
-        let dy = moveYaw - this._avatarYaw;
-        while (dy > Math.PI) dy -= Math.PI * 2;
-        while (dy < -Math.PI) dy += Math.PI * 2;
-        this._avatarYaw += dy * dampAlpha(12.5, dt);
-      }
-
-      // Subtle grounded walking stride bob, forward lean & hip sway (using YXZ Euler order!)
-      const gaitTarget = this._isGrounded ? Math.min(1, spd / 2.3) : 0.22;
-      this._gait.value.x += (gaitTarget - this._gait.value.x) * dampAlpha(16, dt);
-      this._stepPhase.value = this.bobPhase - Math.PI * 0.5;
-      const crouchSquash = this.isCrouching ? 0.78 : 1.0;
-      const strideSway = spd > 0.45 ? Math.cos(this.bobPhase) * 0.025 * Math.min(1.0, spd / 5.0) : 0;
-      this._avatarGroup.position.set(lx, this._feetY + Math.abs(bobOffset) * 0.55, lz);
-      this._avatarGroup.rotation.set(spd > 0.5 ? Math.min(0.08, spd * 0.008) : 0, this._avatarYaw, strideSway);
-      this._avatarGroup.scale.set(1.0, crouchSquash, 1.0);
+    if (this.hero?.leads) {
+      if (this.active) this.hero.frame(dt);
+      return;
     }
+    if (this.active) this.hero?.apart(dt);
     if (this.thirdPerson) {
       // Taper shoulder offset smoothly toward 0 as arm compresses tight against a wall, AND raycast
       // from capsule center -> shoulder pivot so the camera ray origin NEVER starts inside a side wall!
@@ -942,9 +975,6 @@ export class StreetWalkerController {
       const minCamY = Math.max(this.seaLevel + .32, this._groundYAt(cwx, cwz) + 0.42);
       const camLy = Math.max(minCamY, pivLy - this.lookDir.y * this._currentArmDist + 0.16 * (this._currentArmDist / Math.max(0.1, this._desiredArmDist)));
 
-      // Cleanly hide protagonist mesh when squeezed <= 1.18m against a wall so wall compression becomes crisp 1st-person (ZERO giant skull blocking screen!)
-      if(this._avatarGroup)this._avatarGroup.visible = this.active && this._currentArmDist >= 1.18;
-
       this.engine.camera.position.set(camLx, camLy, camLz);
       this.controls.target.set(
         pivLx + this.lookDir.x * 12,
@@ -955,7 +985,6 @@ export class StreetWalkerController {
       return;
     }
 
-    if (this._avatarGroup) this._avatarGroup.visible = false;
     this._lastArmFraction = 1.0;
     const head = this._head;
     const eyeX = lx + head.x, eyeY = Math.max(this.seaLevel + .26, this.worldPos.y + head.y), eyeZ = lz + head.z;
@@ -993,10 +1022,25 @@ export class StreetWalkerController {
 
     // Freeze locomotion & look cleanly while Map modal is open
     if (modalOpen) {
+      this._wasModal = true;
       this.velocity.multiplyScalar(Math.max(0, 1 - clampedDt * 14));
       this._syncCameraToWorld(0, clampedDt);
       return;
     }
+
+    if (this._wantsThird) {
+      const indoors = this.getInteriorFloorY?.(this.worldPos.x, this.worldPos.z) != null;
+      if (this._wasModal || (this._indoors !== undefined && indoors !== this._indoors)) this._atCut();
+      this._indoors = indoors;
+    }
+    this._wasModal = false;
+
+    if (this.hero?.carry(clampedDt)) {
+      this._syncCameraToWorld(0, clampedDt);
+      this.engine.setViewMode('street');
+      return;
+    }
+    if (this.perch && !onTop(this.perch, this.worldPos.x, this.worldPos.z)) this.perch = null;
 
     // 1. Smooth Keyboard Camera Look (Arrow Keys: ← → ↑ ↓ with smooth ramp-up & deceleration!)
     let lookYawIn = 0;
@@ -1013,8 +1057,8 @@ export class StreetWalkerController {
       this._keyLookHoldTime = 0;
     }
     const ramp = 0.42 + 0.58 * Math.min(1.0, this._keyLookHoldTime / 0.22);
-    const targetYawVel = lookYawIn * 2.15 * ramp;
-    const targetPitchVel = lookPitchIn * 1.45 * ramp;
+    const targetYawVel = lookYawIn * 2.15 * ramp * this.lookScale;
+    const targetPitchVel = lookPitchIn * 1.45 * ramp * this.lookScale;
     const lookDamp = dampAlpha(18.0, clampedDt);
     this._keyLookYawVel += (targetYawVel - this._keyLookYawVel) * lookDamp;
     this._keyLookPitchVel += (targetPitchVel - this._keyLookPitchVel) * lookDamp;
@@ -1055,14 +1099,29 @@ export class StreetWalkerController {
       localRight += padState.moveX;
     }
 
+    const touch = this.touchMove;
+    if (touch) {
+      localFwd -= touch.y;
+      localRight += touch.x;
+    }
+    // Being walked along a route. Any movement of the visitor's own wins.
+    if (this.autoWalk && Math.hypot(localFwd, localRight) < .05) {
+      const { x, z, pace } = this.autoWalk;
+      localFwd = (x * fwdX + z * fwdZ) * pace;
+      localRight = (x * rightX + z * rightZ) * pace;
+    }
+
     const rawMag = Math.hypot(localFwd, localRight);
     const analogScale = rawMag > 1.0 ? 1.0 : rawMag;
     const inX = rawMag > 1e-4 ? (fwdX * localFwd + rightX * localRight) / rawMag : 0;
     const inZ = rawMag > 1e-4 ? (fwdZ * localFwd + rightZ * localRight) / rawMag : 0;
+    this.wish = analogScale > .15 ? [inX, inZ] : null; // where he wants to go, for the people in his way
 
-    const shiftHeld = this._codes.has('ShiftLeft') || this._codes.has('ShiftRight') || this.keys.has('shift');
+    if (analogScale < .15 && this._strode) this._running = false;
+    this._strode = analogScale >= .15;
+    const shiftHeld = this.runToggles ? this._running : this._running || this._codes.has('ShiftLeft') || this._codes.has('ShiftRight') || this.keys.has('shift');
     const altHeld = this._codes.has('AltLeft') || this._codes.has('AltRight') || this.keys.has('alt');
-    const wantsSprint = (shiftHeld || Boolean(padState?.sprint)) && analogScale > 0.15;
+    const wantsSprint = (shiftHeld || Boolean(padState?.sprint) || Boolean(touch?.run)) && analogScale > 0.15;
     if (wantsSprint && this.isCrouching) {
       this.isCrouching = false;
     }
@@ -1075,8 +1134,13 @@ export class StreetWalkerController {
       : (this.isCrouching ? this.crouchSpeed : (altHeld ? this.strollSpeed : this.walkSpeed));
     const maxSpeed = THREE.MathUtils.lerp(baseMaxSpeed, Math.min(1.25,baseMaxSpeed), immersion) * analogScale;
 
-    const targetVx = inX * maxSpeed;
-    const targetVz = inZ * maxSpeed;
+    const led = this.hero?.leads ? this.hero.steer(clampedDt, {
+      x: inX, z: inZ, amount: analogScale, walk: altHeld, run: wantsSprint,
+      sprint: wantsSprint && ((shiftHeld && this._dash) || Boolean(padState?.dash)),
+      analog: Boolean(padState?.moveMag > .01 || touch), slow: immersion > .12 ? maxSpeed : 0,
+    }) : null;
+    const targetVx = led ? led.x : inX * maxSpeed;
+    const targetVz = led ? led.z : inZ * maxSpeed;
 
     // Integrate only until reaching the target, then cruise for any time
     // remaining in the frame. Use the interval mean for the capsule sweep
@@ -1089,8 +1153,8 @@ export class StreetWalkerController {
     const dvz = targetVz - this.velocity.z;
     const dvLen = Math.hypot(dvx, dvz);
     const rate = !this._isGrounded ? this.airAccel : (analogScale > 1e-4 ? this.accel : this.decel);
-    const rampSeconds = Math.min(clampedDt, dvLen / rate);
-    const fraction = dvLen <= rate * clampedDt ? 1 : rate * clampedDt / dvLen;
+    const rampSeconds = led ? 0 : Math.min(clampedDt, dvLen / rate);
+    const fraction = led || dvLen <= rate * clampedDt ? 1 : rate * clampedDt / dvLen;
     const endVx = fraction === 1 ? targetVx : this.velocity.x + dvx * fraction;
     const endVz = fraction === 1 ? targetVz : this.velocity.z + dvz * fraction;
     const blend = .5 * rampSeconds / clampedDt;
@@ -1129,6 +1193,16 @@ export class StreetWalkerController {
           if (dirX !== 0 || dirZ !== 0) {
             const rimY = this._groundYAt(tx + dirX * 0.26, tz + dirZ * 0.26);
             if (rimY - Math.max(curRefY, gy) > 0.78) return null;
+          }
+          // No creeping up a steep face by small steps or slides: up is refused where the
+          // ground both falls away on one side and rises on the other within half a stride.
+          const rise = gy - groundY, slide = dirX === 0 && dirZ === 0;
+          if (rise > 0.004 && (slide || rise > 0.35 * Math.hypot(tx - curX, tz - curZ))) {
+            for (let k = 0; k < 4; k++) {
+              const px = Math.cos(k * Math.PI / 4) * 0.55, pz = Math.sin(k * Math.PI / 4) * 0.55;
+              const a = this._groundYAt(tx + px, tz + pz) - gy;
+              if (Math.abs(a) > 0.75 && a * (this._groundYAt(tx - px, tz - pz) - gy) < -0.75 * Math.abs(a)) return null;
+            }
           }
           return gy;
         };
@@ -1310,7 +1384,9 @@ export class StreetWalkerController {
     if (this.seaLevel - groundY > .72) this._jumpBufferTimer = 0;
     if (this._jumpBufferTimer > 0) {
       this._jumpBufferTimer = Math.max(0, this._jumpBufferTimer - clampedDt);
-      if (this._isGrounded || this._coyoteTimer > 0) {
+      if (this.hero?.leap()) {
+        this._jumpBufferTimer = 0;
+      } else if (this._isGrounded || this._coyoteTimer > 0) {
         this._velY = this.jumpVelocity;
         this._isGrounded = false;
         this._coyoteTimer = 0;
@@ -1321,9 +1397,15 @@ export class StreetWalkerController {
 
     if (!this._isGrounded) {
       this._velY += this.gravity * clampedDt;
+      if (led && this._velY < 0 && !this.perch) {
+        const x = this.worldPos.x, z = this.worldPos.z;
+        for (const c of this.collisionWorld?._collect(x - .5, x + .5, z - .5, z + .5) ?? [])
+          if (!c.isPassable?.() && !sacred(c) && c.maxY > groundY && c.maxY <= this._feetY + .05 && c.maxY > this._feetY - .8 && onTop(c, x, z)) { this.perch = c; groundY = c.maxY; }
+      }
       this._feetY += this._velY * clampedDt;
       if (this._feetY <= groundY) {
         const impactSpeed = -this._velY;
+        if (this.hero?.leads) this.hero.landed(impactSpeed * impactSpeed / (-2 * this.gravity));
         this._feetY = groundY;
         this._velY = 0;
         this._isGrounded = true;
@@ -1331,7 +1413,7 @@ export class StreetWalkerController {
         if (impactSpeed > 1.6) {
           impact = impactSpeed;
           if (this.thirdPerson && !reduced) this._landDip = -Math.min(0.11, impactSpeed * 0.018);
-          if (this._onFootstep) {
+          if (this._onFootstep && !led) {
             this._onFootstep(this._surfaceTypeAt(this.worldPos.x, this.worldPos.z), isSprinting, true);
           }
         }
@@ -1359,7 +1441,7 @@ export class StreetWalkerController {
       const stepIdx = Math.floor(this.bobPhase / Math.PI);
       if (stepIdx !== this._lastStepIndex) {
         this._lastStepIndex = stepIdx;
-        if (this._onFootstep) {
+        if (this._onFootstep && !led) {
           this._onFootstep(this._surfaceTypeAt(this.worldPos.x, this.worldPos.z), isSprinting, false);
         }
       }
@@ -1369,7 +1451,7 @@ export class StreetWalkerController {
     // deceleration phase. Leave independently framed story shots alone.
     const running = reduced ? 0 : THREE.MathUtils.smoothstep(actualSpeed, this.walkSpeed, this.sprintSpeed);
     const targetFov = this.baseFov + running * (this.sprintFov - this.baseFov);
-    if (targetFov !== this._currentFov) {
+    if (!led && targetFov !== this._currentFov) {
       this._currentFov += (targetFov - this._currentFov) * dampAlpha(9.5, clampedDt);
       if (reduced || Math.abs(targetFov - this._currentFov) <= .02) this._currentFov = targetFov;
       this.engine.camera.fov = this._currentFov;

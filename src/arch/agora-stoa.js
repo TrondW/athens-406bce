@@ -135,16 +135,24 @@ export function stoaGutterHead(){
 
 // Unpainted interpretive relief at the foot of a cover tile. A raised
 // central fold and a scalloped outline catch light along the eave.
-export function stoaAntefix(){
+// From afar the same outline stands there as a plain leaf of stone.
+export function stoaAntefix(flat=false){
   const b=new MeshBuilder();
-  boxC(b,0,.024,0,.165,.048,.10,.003);
+  if(!flat)boxC(b,0,.024,0,.165,.048,.10,.003);
   const centre=[0,.042,.052],rear=[0,.042,-.047];
   const rim=(i,z)=>{
     const a=Math.PI*i/28;
     const lobe=[.79,.972,1,.972][i%4];
     return [.09*lobe*Math.cos(a),.042+.218*lobe*Math.sin(a),z];
   };
-  for(let i=0;i<28;i++){
+  if(flat){
+    const foot=[[-.082,0,.05],[.082,0,.05],[.082,.045,.05],[-.082,.045,.05]];
+    b.quadP(...foot);
+    for(let i=0;i<28;i+=4){
+      b.triP(centre,rim(i,.05),rim(i+4,.05));
+      b.triP(rear,rim(i+4,-.047),rim(i,-.047));
+    }
+  }else for(let i=0;i<28;i++){
     const lip=i=>rim(i,[.040,.046,.055,.046][i%4]);
     const a=lip(i),c=lip(i+1),d=rim(i,-.047),e=rim(i+1,-.047);
     b.triP(centre,a,c);

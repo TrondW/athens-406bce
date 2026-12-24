@@ -1,4 +1,5 @@
 import {LatheGeometry, SplineCurve, TorusGeometry, Vector2} from 'three';
+import {fire} from '../materials/fire-kit.js';
 
 // Each profile follows the foot and shoulder, turns over the lip, then
 // descends inside the pot. Retain the painted bands on the outside only.
@@ -111,16 +112,8 @@ export function thrownVessel(kind,scale=1){
   return scale===1?result:result.scale(scale,scale,scale);
 }
 
-// The flame rises from the mouth of the wick tube and bends at the tip.
-// Keep the whole fitting in one local frame when the lychnos turns.
-export function wickFlame(){
-  const profile=[[0,0],[.005,.003],[.006,.009],[.004,.016],[.002,.021],[0,.029]];
-  const g=new LatheGeometry(profile.map(p=>new Vector2(...p)),10);
-  const p=g.attributes.position;
-  for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)+.004*(p.getY(i)/.029)**2);
-  g.computeVertexNormals();
-  return g;
-}
+// The flame at the mouth of the wick tube. It stays in the frame of its lamp.
+export const wickFlame=()=>fire('wick',{height:.029});
 
 export function oilLamp(){
   const body=thrownVessel('lamp');

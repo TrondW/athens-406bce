@@ -301,7 +301,8 @@ test('earth is banked to the lowest step of the temple and falls to the square',
       if(prev!==undefined)assert.ok(Math.abs(prev-h)<.204,'broken approach at '+[q.x,q.z,h-prev]);
       prev=h;
     }
-    near(prev,level+p.floorY);
+    // The inlay lies on the marble floor, two centimetres thick.
+    assert.ok(prev-level-p.floorY>-1e-5&&prev-level-p.floorY<.0201,'chamber floor '+(prev-level-p.floorY));
   }
 
   const altar=group.getObjectByName('Hephaisteion:east-altar');

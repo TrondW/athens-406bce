@@ -2,15 +2,19 @@
   "id": "summit",
   "spp": 768,
   "bounces": 5,
-  "triangles": 1982319,
+  "triangles": 1974687,
   "texels": 28512,
   "probes": 29565,
-  "input": "75325b49776849ce7f6820a2cdcae5a78039c1eb8ac49862e7915840e30523b3",
+  "input": "ef5919aa3ba69d3d9f1d2808f99d2130b6cfec0277f7704518d8bb2196aa3ee4",
   "implementation": {
-    "pipeline/radiance/baker.cpp": "c5883217e98c3c58fae034059cac6310050e132b6f088c9a664290eb949338a7",
-    "pipeline/bake-irradiance.mjs": "427d1d263e6a9006385ffd3d6a08dddc008836a6a6c0afc8837dc91addc319be",
-    "pipeline/probe-gaps.mjs": "566d4cf2b24b0b96689f99d9a0029aa26deba91ea0a8b156abaafa8b928aa2af",
+    "pipeline/radiance/baker.cpp": "9fb214db3267bf7aa47a47cf3e2df0673c71d9c3104e32b86fde40a00a2ff32f",
+    "pipeline/bake-irradiance.mjs": "8ece0a15075ac4a86ce993d69231f9019cd1b6abd4a867c6cdfbba9b825a47c3",
+    "pipeline/probe-gaps.mjs": "42677070ac2263d1d273f48d2eef45210d5d27001be064f089dca62573241d55",
     "src/core/irradiance-data.js": "87582c68b7d15e9a06f4e54b98510404f8c0b409f0f0fc242a37db970b4d18bc"
   },
-  "asset": "baac7d86206c4a67c5bbb59b159717ba0f8b4b43c717787139c605ebb029b0da"
+  "asset": "971d68443a82610c0eea290b3748bae2a681c0b8e10c96b6feedcc68ffdd597d",
+  "gaps": {
+    "solidProbes": 1032,
+    "litSolids": 588
+  }
 }

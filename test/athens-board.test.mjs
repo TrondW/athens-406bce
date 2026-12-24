@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {assemble, decide, definitions, desk, fileHash, read, roles} from '../tools/athens-board.mjs';
 import {current} from '../tools/reconstruct.mjs';
 import {locations} from '../tools/city-scenes.mjs';
+import {needs} from './support/evidence.mjs';
 
+const journal=desk+'events.json',charter=desk+'CRITICS.md';
 const task = (id, fields={}) => ({
   id, title:id, queue:'project', priority:1, critic:'survey',
   criteria:'Check the ties against the plan.', inputs:[id+'.plan'], ...fields
@@ -38,16 +40,19 @@ function fixture(...tasks) {
 
 test('all current scenes and excavation stages have independent critic briefs',()=>{
   const archive=current();
-  const rows=assemble(definitions(archive),[]);
+  const rows=assemble(definitions(archive,[]),[]);
   const ids=queue=>rows.filter(r=>r.queue===queue).map(r=>r.id).sort();
   assert.deepEqual(ids('scene'),locations.map(s=>'scene-'+s.id).sort());
   assert.deepEqual(ids('archaeology'),archive.tasks.map(t=>t.key).sort());
-  const charter=read(desk+'CRITICS.md');
-  for (const role of roles) assert.ok(charter.split('\n').includes('## '+role),role);
   for (const row of rows) {
     assert.ok(roles.includes(row.critic)&&row.criteria.trim(),row.id);
     assert.notEqual(row.status,'accepted',row.id+' requires a separate decision');
   }
+});
+
+test('every critic role has its charter',needs(charter),()=>{
+  const lines=read(charter).split('\n');
+  for (const role of roles) assert.ok(lines.includes('## '+role),role);
 });
 
 test('exclusive ownership, recovery from blocks and contributor independence survive handoff',()=>{
@@ -198,8 +203,8 @@ test('changed native submission cannot inherit its old verdict or reviewer',()=>
   assert.equal(act(site.id,'take','fresh').reviewer,'fresh');
 });
 
-test('the shared journal replays against current sources and every submitted task resolves',()=>{
-  const rows=assemble(definitions(),JSON.parse(read(desk+'events.json')));
+test('the shared journal replays against current sources and every submitted task resolves',needs(journal),()=>{
+  const rows=assemble(definitions(),JSON.parse(read(journal)));
   for(const item of rows) {
     for (const location of [...item.inputs,...item.references??[]]) assert.ok(fileHash(location));
     if(item.status==='accepted') {
@@ -229,4 +234,23 @@ test('named contributors cannot take an independent review',()=>{
   act('gate','claim','builder');
   act('gate','submit','builder',['gate.report']);
   assert.throws(()=>act('gate','take','specialist'));
+});
+
+test('dated milestones retain only independently reviewed history after reclassification',needs(journal,desk+'ALLEY31.md'),()=>{
+  const id='agora-ne-alley/date',site=id.split('/')[0];
+  const events=JSON.parse(read(journal)).filter(e=>e.id===id);
+  const archive=current();
+  archive.tasks=archive.tasks.filter(t=>t.key!==id);
+  for(const fit of ['compatible','excluded']){
+    archive.finds.find(f=>f.id===site).fit=fit;
+    const defs=definitions(archive,events).filter(t=>t.archived);
+    assert.deepEqual(defs.map(t=>t.id),[id]);
+    const rows=assemble(defs,events);
+    assert.equal(rows[0].status,'accepted');
+    assert.equal(rows[0].reviewer,events.findLast(e=>e.action==='pass').who);
+    assert.throws(()=>assemble(defs,events.filter(e=>e.action!=='pass')),/Unresolved/);
+    assert.throws(()=>decide(rows,id,'reopen','reviewer','New evidence'),/Restore/);
+    assert.equal(assemble(defs,events,path=>path.endsWith('ALLEY31.md')?'altered':fileHash(path))[0].status,'stale');
+    assert.equal(assemble(defs,events,()=>{throw Error('gone')})[0].status,'stale');
+  }
 });

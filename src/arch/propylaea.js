@@ -2,7 +2,8 @@
 // Museum. Widths, levels and jamb profiles fit the existing game footprint.
 // The front of this model faces west (+Z).
 import {Float32BufferAttribute,Matrix4} from 'three';
-import {MeshBuilder,box,boxC} from './geom.js';
+import {MeshBuilder,box,boxC,hash3} from './geom.js';
+import {Ashlar} from './ashlar.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {mulberry32} from '../core/rng.js';
 
@@ -50,19 +51,61 @@ export function gatewayPlan(){
   return {z,west,east,axis,edge,depth,facades,ionic,openings,piers,rise,pitch,wing};
 }
 
-export function gatewayCrosswall({z,depth,openings,piers}){
-  const m=new MeshBuilder(),top=11.28;
-  for(const pier of piers){
-    // Dressed marble courses. Full-height masonry returns into both jambs.
-    for(let row=0;row<12;row++){
-      const h=top/12;
-      boxC(m,pier.x,(row+.5)*h,z,pier.w,h,depth,.004);
+// Heights of the courses, tall stones first. All walls share the lines of the gate wall, one of which
+// runs along the cornice of the middle door. The height of a course is near that of the Erechtheion
+// (.49 m); that of this building has not been looked up.
+const course=.4925;
+const courses=(from,to,tall=1.05)=>{
+  const lines=[from],first=8.659+Math.ceil((from+tall-8.659)/course)*course;
+  for(let y=first;y<to-.2;y+=course)lines.push(y);
+  return [...lines,to];
+};
+
+// The building was left unfinished in 432. The lifting bosses still stand
+// on the outer faces of its side walls (Tanoulas; Dinsmoor, The Propylaia),
+// and the last skin of stone was never taken off between the drafted margins.
+// The size and spacing of the bosses are estimates.
+export function gatewayBosses(bosses,plain){
+  const m=new MeshBuilder(),c=.74,shape=plain?[[1,1],[-1,1],[-1,-1],[1,-1]]
+    :[[1,c],[c,1],[-c,1],[-1,c],[-1,-c],[-c,-1],[c,-1],[1,-c]],n=shape.length;
+  // A foot, a shoulder and a head: how far out, half width, half height, and how much each faces outwards.
+  const rings=plain?[[0,.12,.095,.3],[.080,.095,.070,.8]]:[[0,.128,.102,.25],[.050,.113,.088,.62],[.080,.080,.057,.95]];
+  for(const [axis,face,y,s,out] of bosses){
+    // Cut by eye, worn round by the ropes: no two alike.
+    const v=k=>hash3(y*31,s*17,k)-.5,wide=1+.30*v(1),tall=1+.26*v(2),deep=1+.45*v(3),turn=.16*v(4),lean=.030*v(5);
+    const put=(d,a,b,na,nb,no)=>{
+      const u=wide*(a+turn*b)+lean*d/.08,w=tall*(b-turn*a)+.022*v(6+(a>0?1:0))*d/.08,l=Math.hypot(na,nb,no);
+      return axis===2?m.v(s+u,y+w,face+out*d*deep,na/l,nb/l,out*no/l):m.v(face+out*d*deep,y+w,s+u,out*no/l,nb/l,na/l);
+    };
+    const all=rings.map(([d,w,h,f])=>shape.map(([c,e])=>put(d,w*c,h*e,c**5*(1-f),e**5*(1-f),f)));
+    all.push(Array(n).fill(put(plain?.082:.086,0,0,0,0,1)));
+    const flip=(axis===2?out:-out)<0;
+    for(let k=1;k<all.length;k++)for(let i=0;i<n;i++){
+      const j=(i+1)%n,quad=[[all[k-1][i],all[k-1][j],all[k][j]],...(k<all.length-1?[[all[k-1][i],all[k][j],all[k][i]]]:[])];
+      for(const [p,q,r] of quad)flip?m.t(p,r,q):m.t(p,q,r);
     }
   }
-  for(const {x,w,h} of openings){
-    // The lintel replaces the bottom course over each opening. Two
-    // coincident soffits produce a black stripe in ray-traced views.
-    boxC(m,x,(top+h+.296)/2,z,w,top-h-.296,depth,.005);
+  return m.geometry();
+}
+/** A face as the masons left it: rough inside the margins, with a boss on every stone that a crane set. */
+function unfinished(wall,bosses,axis,side,face,from,to,lines){
+  for(const [a,b,y0,y1,row] of wall.wall(axis,side,face,from,to,lines,{rough:true})){
+    // Too low for a dressing scaffold, too high for passing hands.
+    if(row<1||y1>lines.at(-1)-.3||b-a<.8)continue;
+    bosses.push([axis,face-side*.004,(y0+y1)/2-.02,(a+b)/2+((row*7)%3-1)*.05,side]);
+  }
+}
+
+export function gatewayCrosswall({z,depth,openings,piers,edge,rise}){
+  const wall=new Ashlar(),top=11.28;
+  // Dressed marble courses on both faces, from the level of the threshold. The lintels end on the
+  // architraves below: two coincident soffits produce a black stripe in ray-traced views.
+  const voids=openings.map(({x,w,h})=>({a:x-w/2,b:x+w/2,sill:-1,head:h+.296}));
+  for(const side of [-1,1])wall.wall(2,side,z+side*depth/2,-edge,edge,courses(rise,top),{openings:voids});
+  for(const {x,w} of piers)wall.core(x,top/2,z,w,top,.3);
+  for(const {x,w,h} of openings)wall.core(x,(top+h+.3)/2,z,w,top-h-.3,.3);
+  for(const s of [-1,1])wall.core(s*(edge+.2),top/2,z,.4,top,.3);
+  wall.plain(m=>{for(const {x,w,h} of openings){
     for(const side of [-1,1]){
       boxC(m,x+side*(w/2+.105),h/2,z,.22,h,depth+.12,.012);
       for(const face of [-1,1]){
@@ -71,8 +114,8 @@ export function gatewayCrosswall({z,depth,openings,piers}){
     }
     boxC(m,x,h+.148,z,w+.51,.296,depth+.16,.013);
     boxC(m,x,h+.339,z,w+.625,.089,depth+.262,.009);
-  }
-  return m.geometry();
+  }});
+  return wall.geometry();
 }
 
 // The Acropolis Museum identifies rail sockets in the c. 410 BCE parapet
@@ -172,36 +215,16 @@ function wingPlan(){
 
 // Each ceiling has its own bearing plane. The side beams span 6.45 m
 // and the central ones span 5.47 m. Recessed marble faces, blue lids and
-// flat stars follow the Acropolis Museum double-panel fragment.
-// The exact lid spacing, star shape and color are interpretations.
-function coffer(m,x,z,y,w,d){
-  const v=(i,k,h)=>{
-    const a=i===0||i===3?-1:1,b=i<2?-1:1;
-    return [x+a*w*k,y+h,z+b*d*k];
-  };
-  for(let i=0;i<4;i++){
-    const next=(i+1)%4;
-    for(const [k1,h1,k2,h2] of [[.5,0,.426,0],[.426,0,.384,.049],[.384,.049,.32,.049],[.32,.049,.284,.105]])
-      m.lip.quadP(v(i,k1,h1),v(next,k1,h1),v(next,k2,h2),v(i,k2,h2));
-  }
-  m.blue.quadP(...[0,1,2,3].map(i=>v(i,.284,.105)));
-  const ray=i=>{
-    const a=i*Math.PI/8,r=Math.min(w,d)*(i%2?.058:.207);
-    return [x+Math.cos(a)*r,y+.103,z+Math.sin(a)*r];
-  };
-  for(let i=0;i<16;i++)m.stars.triP([x,y+.103,z],ray(i),ray(i+1));
-}
-
+// flat stars follow the Acropolis Museum double-panel fragment; the coffers
+// themselves are drawn by coffers.js. Their number is an interpretation.
 export function gatewayCeiling(p){
-  const m={beam:new MeshBuilder(),lip:new MeshBuilder(),blue:new MeshBuilder(),stars:new MeshBuilder()};
+  const m={beam:new MeshBuilder()};
   const {axis,z,west,east,pitch}=p;
   const beams=[],panels=[];
   function panel(x0,x1,z0,z1,y,nx,nz){
     const w=(x1-x0)/nx,d=(z1-z0)/nz;
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
-      const x=x0+(i+.5)*w,u=z0+(j+.5)*d;
-      coffer(m,x,u,y,w,d);
-      panels.push({x,z:u,y});
+      panels.push({x:x0+(i+.5)*w,z:z0+(j+.5)*d,y,w,d});
     }
   }
   // Each epistyle bears directly on the three Ionic capitals, at 9.8 m.
@@ -219,18 +242,19 @@ export function gatewayCeiling(p){
     const a=coords[i],b=coords[i+1];
     for(let j=1;j<8;j++){
       const u=z+j*pitch;
-      beams.push({x:(a+b)/2,z:u,length:b-a,aisle:i});
+      beams.push({x:(a+b)/2,z:u,length:b-a,aisle:i,half,top:10.87});
       boxC(m.beam,(a+b)/2,10.655,u,b-a,.43,2*half,.008);
     }
     for(let j=0;j<8;j++){
-      const z0=z+j*pitch+(j===0?p.depth/2:half),z1=z+(j+1)*pitch-(j===7?.62:half);
-      panel(a+(i===0?.085:.39),b-(i===2?.085:.39),z0,z1,10.87,i===1?9:11,2);
+      // The last bay ends at the ledge inside the west entablature, with one row.
+      const z0=z+j*pitch+(j===0?p.depth/2:half),z1=z+(j+1)*pitch-(j===7?1.055:half);
+      panel(a+(i===0?.085:.39),b-(i===2?.085:.39),z0,z1,10.87,i===1?9:11,j===7?1:2);
     }
   }
   const dx=18.20/11;
   for(let i=1;i<=10;i++){
     const x=-9.10+i*dx;
-    beams.push({x,z:(east+z)/2,length:z-east,aisle:3});
+    beams.push({x,z:(east+z)/2,length:z-east,aisle:3,half,top:11.80});
     boxC(m.beam,x,11.54,(east+z)/2,2*half,.52,z-east,.009);
   }
   for(let i=0;i<11;i++){
@@ -246,34 +270,41 @@ export function gatewayCeiling(p){
 export function gatewayWings(p){
   const w=p.wing;
   const m=Object.fromEntries(['stone','band','wood','bronze','floor','beam','blue','red'].map(k=>[k,new MeshBuilder()]));
+  const wall=m.wall=new Ashlar(),bosses=[];
   const {t,front,colX,partition,far,start,end,mid,top}=w;
   const innerStart=start+t,innerEnd=end-t,ceiling=top+.46;
   const high=top+1.56,low=.36;
-  function masonry(x,z,sx,sz,y0=0,y1=ceiling){
-    if(y0<low){
-      boxC(m.band,x,(low+y0)/2,z,sx,low-y0,sz,.004);
-      y0=low;
+  const lines=courses(low,ceiling,.9);
+  // Each wall shows four faces. The outer ones of both wings were never dressed down.
+  for(const {x,z,w:sx,d:sz} of w.walls){
+    boxC(m.band,x,low/2,z,sx,low,sz,.004);
+    if(Math.abs(x)!==colX&&x!==-partition)wall.core(x,(low+ceiling)/2,z,sx<sz?.24:sx-.4,ceiling-low,sx<sz?sz+.4:.24);
+    const side=Math.sign(x);
+    for(const s of [-1,1]){
+      const outerX=s===side&&Math.abs(x)+sx/2>partition+t/4&&(side>0||Math.abs(x)+sx/2>far-.01);
+      const outerZ=(s<0?z<start+t:z>end-t)&&Math.abs(Math.abs(x)-colX)>.1;
+      const across=[0,s,x+s*sx/2,z-sz/2,z+sz/2,lines],along=[2,s,z+s*sz/2,x-sx/2,x+sx/2,lines];
+      if(x===-partition)continue;
+      if(outerX)unfinished(wall,bosses,...across);else wall.wall(...across);
+      if(outerZ)unfinished(wall,bosses,...along);else wall.wall(...along);
     }
-    const n=Math.max(1,Math.round((y1-y0)/.62));
-    const l=(y1-y0)/n;
-    for(let i=0;i<n;i++)
-      boxC(m.stone,x,y0+(i+.5)*l,z,sx,l,sz,.003);
   }
-  for(const b of w.walls){
-    if(b.x===-partition)continue;
-    masonry(b.x,b.z,b.w,b.d);
-  }
-  let off=innerStart;
+  // The wall between porch and chamber, with its door and two windows.
+  const voids=w.portals.map(a=>({a:a.z-a.w/2,b:a.z+a.w/2,sill:a.sill>0?a.sill-.096:-1,head:a.sill+a.h+.204}));
+  for(const s of [-1,1])wall.wall(0,s,-partition+s*t/2,innerStart,innerEnd,lines,{openings:voids,bear:.28});
+  [...voids,null].forEach((o,i)=>{
+    const from=i?voids[i-1].b:innerStart-.2,to=o?o.a:innerEnd+.2;
+    wall.core(-partition,(low+ceiling)/2,(from+to)/2,.24,ceiling-low,to-from);
+    if(!o)return;
+    wall.core(-partition,(o.head+ceiling)/2,(o.a+o.b)/2,.24,ceiling-o.head,o.b-o.a);
+    if(o.sill>0)wall.core(-partition,o.sill/2,(o.a+o.b)/2,.24,o.sill,o.b-o.a);
+  });
   for(const a of w.portals){
-    const left=a.z-a.w/2,right=a.z+a.w/2;
-    masonry(-partition,(left+off)/2,t,left-off);
-    off=right;
     if(a.sill>0){
-      masonry(-partition,a.z,t,a.w,0,a.sill-.096);
+      boxC(m.band,-partition,low/2,a.z,t,low,a.w,.004);
       boxC(m.stone,-partition,a.sill-.048,a.z,t+.21,.096,a.w+.3,.009);
     }
     const head=a.sill+a.h;
-    masonry(-partition,a.z,t,a.w,head+.204,ceiling);
     for(const s of [-1,1]){
       const z=a.z+s*(a.w/2+.051);
       boxC(m.stone,-partition,a.sill+a.h/2,z,t+.14,a.h,.114,.008);
@@ -292,7 +323,6 @@ export function gatewayWings(p){
     boxC(m.stone,-partition,head+.102,a.z,t+.16,.204,a.w+.29,.009);
     boxC(m.stone,-partition,head+.243,a.z,t+.245,.078,a.w+.397,.006);
   }
-  masonry(-partition,(off+innerEnd)/2,t,innerEnd-off);
   // Nine joists above the unobstructed chamber, eighteen closer-spaced
   // members above the portico. Only the edge pieces have reduced widths.
   const roofPlans=[];
@@ -349,12 +379,13 @@ export function gatewayWings(p){
     boxC(m.stone,side*(tip-t/2),ceiling+.47,mid,t,.94,d-2*t,.006);
     boxC(m.stone,cx,high-.08,mid,width+.62,.16,d+.62,.005);
   }
-  return {m,roofPlans};
+  return {m,roofPlans,bosses};
 }
 
 // Unsculpted metopes and an extra triglyph bay above the enlarged opening.
 export function gatewayOrder(p){
   const m=Object.fromEntries(['stone','band','blue','red'].map(k=>[k,new MeshBuilder()]));
+  const wall=m.wall=new Ashlar(),bosses=[];
   const ends=[p.west,p.east];
   const roofs=[];
   for(const z of ends){
@@ -367,8 +398,12 @@ export function gatewayOrder(p){
     const run=Math.abs(end-back),center=(end+back)/2;
     for(const side of [-1,1]){
       boxC(m.band,side*9.8,level+.285,center,.95,.57,run,.004);
-      const h=(top-level-.57)/15;
-      for(let i=0;i<15;i++)boxC(m.stone,side*9.8,level+.57+(i+.5)*h,center,.95,h,run,.004);
+      // Smooth within, on the anta and towards the hall; outside as the masons left it.
+      const lines=courses(level+.57,top),lo=Math.min(end,back),hi=Math.max(end,back);
+      wall.wall(0,-side,side*(9.8-.475),lo,hi,lines);
+      wall.wall(2,dir,end,side*9.8-.475,side*9.8+.475,lines);
+      unfinished(wall,bosses,0,side,side*(9.8+.475),lo,hi,lines);
+      wall.core(side*9.8,(level+.57+top)/2,center,.4,top-level-.57,run-.2);
       boxC(m.stone,side*9.8,y-.124,end,1.086,.248,1.03,.008);
       boxC(m.stone,side*9.8,y+(top-y)/2,(end+z)/2,.95,top-y,1.54,.004);
     }
@@ -383,6 +418,11 @@ export function gatewayOrder(p){
       for(let j=0;j<n;j++)xs.push(a+(b-a)*j/n);
     }
     xs.push(p.facades[5]);
+    // Mutules over every triglyph and every metope.
+    xs.forEach((x,i)=>{
+      boxC(m.blue,x,y+1.858,face+dir*.245,.538,.056,.165,.003);
+      if(i)boxC(m.blue,(x+xs[i-1])/2,y+1.858,face+dir*.17,.538,.056,.31,.003);
+    });
     for(const x of xs){
       boxC(m.blue,x,y+1.395,face+dir*.047,.538,.96,.101,.006);
       for(let i=-1;i<=1;i++)boxC(m.blue,x+i*.178,y+1.395,face+dir*.118,.127,.935,.061,.006);
@@ -390,8 +430,9 @@ export function gatewayOrder(p){
       for(let n=0;n<6;n++)boxC(m.blue,x+(n-2.5)*.086,y+.683,face+dir*.098,.056,.078,.056,.003);
     }
   }
-  box(m.stone,[-9.46,11,p.z],[9.46,11.065,p.west]);
-  box(m.stone,[-9.46,11.93,p.east],[9.46,12.06,p.z]);
+  // Over the lids of the coffers.
+  box(m.stone,[-9.46,11.075,p.z],[9.46,11.14,p.west]);
+  box(m.stone,[-9.46,12.0,p.east],[9.46,12.12,p.z]);
   boxC(m.stone,0,11.835,p.z,19.46,1.11,.742);
-  return {m,roofs};
+  return {m,roofs,bosses};
 }

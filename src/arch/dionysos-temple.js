@@ -1,5 +1,6 @@
 // The Archaic temple remained in the sanctuary in 406. Two columns stand
 // between long projecting side walls. See docs/DIONYSOS_TEMPLE.md.
+import {declareFinish} from '../materials/finish.js';
 import {Matrix4,MeshStandardNodeMaterial} from 'three/webgpu';
 import {Building} from './build.js';
 import {MeshBuilder,boxC} from './geom.js';
@@ -9,6 +10,8 @@ import {columnGeometry,columnInfo} from './orders.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {marbleMaterial} from '../materials/marble.js';
 import {archaicDionysusPlan} from './dionysos-temple-plan.js';
+import {dionysosImage} from './dionysos-dressing.js';
+import {frames,paintings} from '../world/paintings.js';
 
 export function buildArchaicDionysus(ground){
   const p=archaicDionysusPlan(ground);
@@ -75,10 +78,14 @@ export function buildArchaicDionysus(ground){
     boxC(poros,sign*ax,H-.182,end,.865,.072,.865,.01);
     boxC(poros,sign*ax,H-.073,end,.918,.146,.918,.009);
     boxC(wood,sign*.892,doorH/2,porchZ+.141,.156,doorH,.305,.012);
-    for(let i=0;i<4;i++)boxC(wood,sign*(i+.5)*.202,doorH/2,porchZ,.198,doorH-.048,.123,.006);
-    for(const r of [.35,1.48,2.59])boxC(wood,sign*.406,r,porchZ+.083,.789,.097,.068,.006);
-    for(const r of [.35,1.48,2.59])for(const a of [.088,.711])
-      boxC(B.bronze,sign*a,r,porchZ+.128,.035,.035,.031,.006);
+    // The leaves stand open for the festival. A low gate keeps the room.
+    for(const m of [wood,B.bronze])m.push().translate(sign*.80,0,porchZ-.10).rotateY(-sign*1.46);
+    for(let i=0;i<4;i++)boxC(wood,-sign*(i+.5)*.197,doorH/2,0,.194,doorH-.048,.075,.006);
+    for(const r of [.35,1.48,2.59]){
+      boxC(wood,-sign*.394,r,.055,.77,.097,.05,.006);
+      for(const a of [.088,.70])boxC(B.bronze,-sign*a,r,.087,.035,.035,.031,.006);
+    }
+    for(const m of [wood,B.bronze])m.pop();
   }
   boxC(limestone,0,.036,porchZ+.2,doorW,.072,.74,.008);
   // A plain timber soffit above the porch. The roof and any surface
@@ -126,8 +133,8 @@ export function buildArchaicDionysus(ground){
     hypothetical:['height','wall coursing','roof','door','stairs'],ridge:ridge.yRidge};
   const finishes={
     limestone:marbleMaterial({variant:'limestone',tint:0xc9bea3,coursing:0}),
-    timber:new MeshStandardNodeMaterial({name:'dionysus-cedar-timber',color:0x754830,roughness:.88}),
-    roof:new MeshStandardNodeMaterial({name:'dionysus-terracotta',color:0xb7744c,roughness:.91}),
+    timber:declareFinish(new MeshStandardNodeMaterial({name:'dionysus-cedar-timber',color:0x754830,roughness:.88}),{kind:'wood'}),
+    roof:declareFinish(new MeshStandardNodeMaterial({name:'dionysus-terracotta',color:0xb7744c,roughness:.91}),{kind:'roof'}),
   };
   for(const mesh of group.children){
     const key=mesh.name.split(':').at(-1);
@@ -137,5 +144,13 @@ export function buildArchaicDionysus(ground){
     if(mesh.userData.walkable)mesh.userData.noMerge=true;
     ensureStoneUV(mesh.geometry);
   }
+  group.add(dionysosImage(p));
+  // Hephaistos brought home, Pentheus and Lykourgos punished, Ariadne asleep
+  // (Paus. 1.20.3). He does not say in which of the two temples they were nor
+  // when they were painted; here they hang in the older one, as a conjecture.
+  const inner=p.ax-p.wall/2-.09,face=p.porchZ+p.wall/2+.03,seen=[
+    {name:'hephaistos-return',at:[-inner,1.2,.55],turn:Math.PI/2},{name:'ariadne',at:[inner,1.2,.55],turn:-Math.PI/2},
+    {name:'pentheus',w:1.62,at:[-2.18,1.3,face]},{name:'lykourgos',w:1.62,at:[2.18,1.3,face]}];
+  group.add(paintings(seen,{name:'ArchaicTempleOfDionysus:pictures',reach:45}),frames(seen,{name:'ArchaicTempleOfDionysus:picture-frames'}));
   return group;
 }

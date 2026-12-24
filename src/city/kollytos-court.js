@@ -106,7 +106,7 @@ export function dressCourt(root,p){
   finish.position.set(p.x,p.y,p.z);
   finish.rotation.y=p.rotY;
   finish.scale.set(p.scaleX,p.scaleY,p.scaleZ);
-  finish.userData.walkable=true;
+  finish.userData.walkable=true;finish.userData.tread='clay';
   finish.castShadow=false;
   root.add(finish);
   // Keep portable objects at their actual model scale, under the cloth

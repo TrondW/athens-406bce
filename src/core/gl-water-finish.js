@@ -1,22 +1,14 @@
 import * as THREE from 'three';
 import { getWaterOpticsTexture } from './webgpu_water.js';
 import { skyRadiance } from './gl-sky.js';
+import { roleOf } from './roles.js';
+import { declareFinish, finishOf } from '../materials/finish.js';
 
 // Only liquid surfaces. The same parent contains bridges, wet masonry,
 // reeds, ceramics and banks. In particular, do not match "stream-*"
 // generally or match an object's ancestors.
 export function waterKind(mesh) {
-  const name = mesh.name || '';
-  const source = mesh.material?.name || '';
-  if (name === 'Parthenon:still-water') return 'basin';
-  if (name === 'saronic-gulf-sea' || source === 'athens-aegean-sea-optical-tsl') return 'sea';
-  if (name === 'agora-great-drain' || /-river-water-drain-/.test(source)) return 'drain';
-  if (/^stream-(eridanos(-east|-west)?|ilissos)$/.test(name) || source.startsWith('athens-river-water-')) return 'river';
-  if (source === 'monument:stone-cistern-water' || source.startsWith('athens-basin-water-')) return 'pool';
-  if (source.startsWith('athens-calm-trough-')) return source.includes('78634a_') ? 'clay' : 'trough';
-  if (source.startsWith('athens-fountain-jet-')) return 'jet';
-  if (source.startsWith('athens-fountain-splash-')) return 'splash';
-  return null;
+  return roleOf(mesh).water ?? (mesh.material && finishOf(mesh.material, mesh).water) ?? null;
 }
 
 // Reuse the DEM-derived optical depth that the terrain builder already
@@ -194,15 +186,22 @@ const surface = /* glsl */`
     float wFocus = texture2D(uWaterOptics, wP1*.53 + .39*wSlope).r;
     float wGravel = smoothstep(.26,.87,.69*wStone+.31*wFine);
     vec3 wBody = mix(vec3(.038,.035,.021), vec3(.212,.151,.083), wGravel);
-    float wSilt = 1.-exp(-4.7*wDepth);
-    wBody = mix(wBody,vec3(.012,.059,.049),wSilt*(.94+.11*wEddy));
+    float wSilt = 1.-exp(-3.1*wDepth);
+    // Late summer: a thin, clear, brown-green stream over silt and pebbles.
+    wBody = mix(wBody,vec3(.044,.043,.018),wSilt*(.80+.11*wEddy));
+    #ifdef WATER_RIVER
+      // Water weed trails down the current from the foot of either bank.
+      float wTrail = texture2D(uWaterOptics,vec2(wBedAt.x,wBedAt.y)*.21+.02*wSlope).a;
+      float wWeed = (1.-smoothstep(.12,.95,wBank+.55*(wTrail-.5)))*smoothstep(.36,.66,.55*wTrail+.45*wStone);
+      wBody = mix(wBody,mix(vec3(.022,.036,.010),vec3(.085,.098,.026),wFine),.82*wWeed);
+    #endif
     #ifdef WATER_DRAIN
       wBody *= vec3(1.05,.82,.65);
     #endif
     diffuseColor.rgb = wBody * (.89+.32*(wFine-.5));
     // Transmission through the water column along the refracted ray.
     // The unconverted fraction comes from the actual bed in the buffer.
-    float wScatter = 1.-exp(-3.4*wDepth/max(-wThrough.y,.4));
+    float wScatter = 1.-exp(-2.7*wDepth/max(-wThrough.y,.4));
     diffuseColor.a = mix(wScatter,1.,wFresnel);
   #else
     vec4 wStone = texture2D(uWaterOptics, wP*.42 + wSlope*.19);
@@ -370,6 +369,7 @@ export function waterFinish(kind, shared, sky) {
     polygonOffset: kind === 'splash', polygonOffsetFactor:-2,
     envMapIntensity: 0,
   });
+  declareFinish(material, { kind: 'plain', water: kind === 'basin' ? 'pool' : kind });
   material.forceSinglePass = true;
   material.customProgramCacheKey = () => 'athens-water-' + kind + (useAtticSky ? '-attic' : '');
   material.onBeforeCompile = shader => {

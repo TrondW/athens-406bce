@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Athens | Streets and household walks</title>
+<style>
+:root{font:15px/1.43 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#173834;background:#faf8f0;--line:1px solid #c0c8bc;--green:#006351;--muted:#4e6259;--rust:#9d3d20}
+*{box-sizing:border-box}body{max-width:1700px;margin:0 auto;padding:0 3vw 40px}
+header,nav,.row,footer,.bar{display:flex;gap:8px 19px;align-items:center;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}header{border-bottom:1px solid #234d47;padding:18px 0}
+h1,h2{font:normal 2rem/1.06 Georgia,serif;margin:4px 0 12px;letter-spacing:-.02em}h1{font-size:clamp(33px,3.65vw,60px);margin:24px 0 8px}
+h2{font-size:28px}h3,.tag,header strong{font-weight:650;font-size:12px;line-height:1.4;letter-spacing:.11em;text-transform:uppercase;color:var(--green);margin:0}
+a{color:var(--green);text-underline-offset:.2em}a:hover{color:var(--rust)}
+p{margin:6px 0 14px}.intro{color:var(--muted);margin-bottom:20px}.row>.intro{max-width:56em}
+#meta{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,31%);border-block:var(--line);align-items:start}
+aside{padding:16px 0 14px 20px;min-width:0}
+#panel{border-right:var(--line);position:sticky;top:0}
+.bar{gap:5px;padding:10px 0}
+button,input,select{font:inherit;color:inherit;background:#fffef9;border:1px solid #a5b6a9;border-radius:4px;min-height:38px;padding:6px 10px}
+button,select,summary{cursor:pointer}
+button:hover,.item:hover{background:#dcebdc}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #007969;outline-offset:1px}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+#map{display:block;touch-action:none;width:100%;height:clamp(425px,62vh,820px);background:#eeeada;cursor:grab}
+#map:active{cursor:grabbing}
+#frame{position:relative}
+.zoom{display:flex;flex-direction:column;position:absolute;right:12px;top:12px;gap:4px}
+.zoom button{font:24px/1 Arial;padding:3px;width:40px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:8px 17px;padding:10px 8px 10px 0;flex-wrap:wrap}
+.legend i{display:inline-block;vertical-align:middle;width:10px;height:10px;margin-right:5px}
+.spot{border-radius:50%;background:#006d5b}.plot{border:2px solid #56776d;border-radius:50%}.bad{background:#b53518;transform:rotate(45deg)}.course{background:#305b86;height:3px!important}
+#search{width:100%;margin:6px 0 8px}
+select{min-width:0;max-width:100%}.filters{display:flex;gap:6px}.filters select{flex:1;font-size:14px}
+#matches{font-size:13px;color:var(--muted);margin:10px 0 5px}
+#results{max-height:200px;overflow:auto;border-block:var(--line);overscroll-behavior:contain}
+.item{text-align:left;display:block;width:100%;background:transparent;border:0;border-radius:0;padding:8px 8px;line-height:1.35;border-bottom:1px solid #d8ddd2}
+.item[aria-current]{background:#dceae0;box-shadow:inset 3px 0 var(--green)}
+.item small{display:block;color:var(--muted);font-size:12px}
+#detail{padding:18px 0 0;overflow-wrap:anywhere}
+#detail .tag{margin-bottom:7px}
+#detail a{display:inline-block;margin:2px 12px 6px 0}#detail button{margin:0 4px 6px 0;text-align:left;font-size:14px}
+#detail h3{margin:14px 0 4px}
+#detail small{display:block;font-size:13px;color:var(--muted);margin:6px 0}
+.attention{padding-left:12px;color:#84381e;border-left:3px solid #af542e}
+#readout{font-size:13px;min-height:32px;margin:0 8px 4px 0;color:var(--muted);font-variant-numeric:tabular-nums}
+footer{padding-top:14px;color:var(--muted);font-size:14px}
+details{max-width:78ch;color:var(--muted);margin:8px 0 15px}summary{color:#194c43}
+[hidden]{display:none!important}
+@media(max-width:875px){#layout{grid-template-columns:1fr}#panel{border:0;position:relative}aside{border-top:var(--line);padding:15px 0}#map{height:48vh;min-height:305px}#results{max-height:130px}header nav{font-size:13px}button{font-size:14px}.intro{margin-bottom:12px}}
+</style>
+<header><strong>Athens &nbsp; / &nbsp; Summer 406 BCE</strong><nav><a href="../Reconstruction.html#bible">Historical bible</a><a href="HouseholdWalks-20261219.html">Live counts</a><a href="Board.html#services">Board</a><a href="timeline.html">Timeline</a></nav></header>
+<main>
+<h1>Streets and household walks</h1>
+<div class="row"><p class="intro">Explore the evidence from the city to the harbours. Choose a house to trace its errands, or select a walk to see where the test met trouble.</p><p id="meta" class="intro"></p></div>
+<p role="status" id="loading">Checking the register and walk records…</p>
+<noscript>Enable JavaScript and use the local Athens server.</noscript>
+<div id="layout" hidden>
+<section id="panel" aria-label="Map">
+<div class="bar" id="views"><button data-view="city">Athens</button><button data-view="agora">Agora</button><button data-view="road">Long Walls</button><button data-view="port">Piraeus</button><button data-view="all">All records</button></div>
+<div id="frame"><canvas id="map" aria-label="North-up map. Drag to pan, use plus or minus to zoom, or choose a record from the list." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="focus" aria-label="Frame selection">◎</button></div></div>
+<div class="legend"><span><i class="spot"></i>Register</span><span><i class="plot"></i>Model reference</span><span><i class="bad"></i>Walk issue</span><span><i class="course"></i>Assigned route</span><a href="../ATTIC_COAST.md">Model shore</a><label><input style="min-height:0;vertical-align:middle" id="issues" type="checkbox" checked> Walk issues</label><label><input style="min-height:0;vertical-align:middle" id="buildings" type="checkbox" checked> Houses</label></div>
+<p id="readout"></p>
+</section>
+<aside>
+<label for="search" class="tag">Find a site, plot, street or walk</label>
+<input id="search" type="search" placeholder="House K, Dipylon, plot 2190, cart…" autocomplete="off">
+<div class="filters"><select aria-label="Record group" id="group"><option value="all">All records</option><option value="works">Walls and gates</option><option value="street">Streets</option><option value="house">Houses and work</option><option value="water">Water and ports</option><option value="plots">Model plots</option><option value="held">Unplaced sites</option><option value="walk">Walk issues</option><option value="change">Mixed outcomes</option></select>
+<select aria-label="Service" id="service"><option value="">All errands</option></select></div>
+<p id="matches" role="status"></p><div id="results" aria-label="Matching records"></div>
+<div id="detail" aria-live="polite"></div>
+</aside></div>
+<details><summary>How to read this map</summary>
+<p>Drag to move, or use the arrow keys on the map. Scroll over it to zoom. Choose Model plots to search by use, district or street. Select a house or enter its plot number to see its neighbours and assigned routes. Model rectangles show collision extents. The fitted plans are a separate layer. Nearby markers appear together in the results list when you select a cluster. Each record has its own link. Use the focus button to return to it.</p>
+<p>The register combines many dates. Only the selected record describes its phase. A point can represent a broad area, a fitted plan or a model reference. The dashed circle shows the recorded uncertainty where given. A dashed tie to a square marks a different scene position. A missing circle does not imply survey accuracy. The shoreline follows the <a href="../ATTIC_COAST.md">model coast</a>. Its small inlets and quays remain interpretations.</p>
+<p>Walking results cover a fixed prefix of the household census. Six moving carts were present and other people were absent. Up to one first contact per object type, the largest support change over 20 cm and the last position of an unfinished walk are plotted separately. More than one mark can come from one call. Blue lines trace the assignment graph. Only the issues and the four clean comparisons for mixed outcomes have individual walk records here. A route drawn for a plot is a proposed trip, even when no test has run. A marker near a road does not identify the cause. All walk positions are model measurements. The first groups alternate long and short journeys, so the sample cannot predict a citywide rate.</p>
+</details>
+</main>
+<footer>19 December 2026 UTC · North up · Model metres · WGS84<nav><a href="RoomA-20261219.html">Room A</a><a href="FoodApproaches-20261219.html">Food approaches</a><a id="receipt" href="evidence/provision-barriers-2000-20261219.json">Measurements</a><a href="../../tools/household-barriers.mjs">Method</a></nav></footer>
+<script type="module" src="evidence/provision-atlas-view.mjs"></script>
+</html>

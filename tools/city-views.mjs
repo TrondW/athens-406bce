@@ -171,7 +171,7 @@ export const SHOTS = [
   {
     id: 24, batch: 2, district: 'Agora',
     name: 'Stoa of Zeus Eleutherios — Winged Colonnade',
-    posXZ: [-381.736, -470.463], dy: 1.672, targetXZ: [-393.890, -483.957], tdy: 2.725, fov: 52, hour: 9.8,
+    posXZ: [-382.85, -469.46], dy: 1.672, targetXZ: [-393.890, -483.957], tdy: 2.725, fov: 52, hour: 9.8,
   },
   {
     id: 25, batch: 2, district: 'Agora',
@@ -243,7 +243,7 @@ export const SHOTS = [
   {
     id: 38, batch: 2, district: 'Agora',
     name: 'South Stoa I, service stands and double colonnade',
-    posXZ: [-267.8286, -283.3558], dy: 4.2222, targetXZ: [-297.282, -289.7198], tdy: 7.2025, fov: 51, hour: 6.8,
+    posXZ: [-267.8286, -283.3558], dy: 2.75, targetXZ: [-297.282, -289.7198], tdy: 2.28, fov: 51, hour: 6.8,
   },
   {
     id: 39, batch: 2, district: 'Agora',
@@ -253,7 +253,7 @@ export const SHOTS = [
   {
     id: 40, batch: 2, district: 'Agora',
     name: 'South Stoa I, dining room V',
-    posXZ: [-290.5149, -284.4178], dy: 6.4338, targetXZ: [-291.8158, -281.9536], tdy: 5.2639, fov: 59, hour: 10.2,
+    posXZ: [-290.5149, -284.4178], dy: 2.69, targetXZ: [-291.8158, -281.9536], tdy: 1.83, fov: 59, hour: 10.2,
   },
 
   // =========================================================================
@@ -272,7 +272,7 @@ export const SHOTS = [
   {
     id: 43, batch: 3, district: 'Themistoclean Wall',
     name: 'Themistoclean Wall Exterior — Steep West Pnyx Slope',
-    posXZ: [-951, -86], dy: 1.9, targetXZ: [-917, -70], tdy: 5.75, fov: 49, hour: 16.2,
+    posXZ: [-1271, 117], dy: 1.9, targetXZ: [-1240, 130], tdy: 5.75, fov: 49, hour: 16.2,
   },
   {
     id: 44, batch: 3, district: 'Themistoclean Wall',
@@ -337,12 +337,12 @@ export const SHOTS = [
   {
     id: 56, batch: 3, district: 'Themistoclean Wall',
     name: 'Peiraic Gate and the outer road to Piraeus',
-    posXZ: [-996, -310], dy: 5.5, targetXZ: [-945, -355], tdy: 7.5, fov: 48, hour: 16.3,
+    posXZ: [-1000, -452], dy: 5.5, targetXZ: [-940, -477], tdy: 7.5, fov: 48, hour: 16.3,
   },
   {
     id: 57, batch: 3, district: 'Themistoclean Wall',
     name: 'Acharnian Gate — Northern Wall & Road Approach',
-    posXZ: [-136, -912], dy: 4.5, targetXZ: [-155, -865], tdy: 7.5, fov: 46, hour: 16.2,
+    posXZ: [190, -1104], dy: 4.5, targetXZ: [175, -1055], tdy: 7.5, fov: 46, hour: 16.2,
   },
   {
     id: 58, batch: 3, district: 'Kerameikos',
@@ -390,7 +390,7 @@ export const SHOTS = [
   },
   {
     id: 66, batch: 4, district: 'Koile',
-    name: 'Koile Gate Approach & SW Sloped Terraces',
+    name: 'Koile Road & SW Sloped Terraces',
     posXZ: [-703.09, 234.19], dy: 1.78, targetXZ: [-705.92, 240.35], tdy: 2.06, fov: 50, hour: 16.2,
   },
   {
@@ -514,12 +514,12 @@ export const SHOTS = [
   {
     id: 89, batch: 5, district: 'Lyceum Suburb',
     name: 'Diochares Gate from the Lyceum road',
-    posXZ: [731, -150], dy: 1.71, targetXZ: [700, -144], tdy: 7.7, fov: 47, hour: 8.35,
+    posXZ: [519, -372.2], dy: 1.71, targetXZ: [487.7, -370.7], tdy: 7.7, fov: 47, hour: 8.35,
   },
   {
     id: 90, batch: 5, district: 'Lyceum Suburb',
     name: 'Lyceum Suburban Olive Groves Looking to City Wall',
-    posXZ: [819, -156.2], dy: 2.25, targetXZ: [700, -145], tdy: 6.8, fov: 41, hour: 9.4,
+    posXZ: [628, -387.1], dy: 4.0, targetXZ: [487.7, -370.7], tdy: 6.8, fov: 41, hour: 9.4,
   },
   {
     id: 91, batch: 5, district: 'Mouseion Hill',
@@ -529,12 +529,12 @@ export const SHOTS = [
   {
     id: 92, batch: 5, district: 'Long Walls',
     name: 'Shelters beside the Piraeus road between the Long Walls',
-    posXZ: [-1245, 211], dy: 2.2, targetXZ: [-1262, 216], tdy: 1.9, fov: 48, hour: 9.4,
+    posXZ: [-1241, 543], dy: 2.2, targetXZ: [-1251, 561], tdy: 1.9, fov: 48, hour: 9.4,
   },
   {
     id: 93, batch: 5, district: 'Phaleron Approach',
-    name: 'Itonian Gate on the southern road',
-    posXZ: [146, 668], dy: 5.0, targetXZ: [125, 615], tdy: 7.5, fov: 46, hour: 16.2,
+    name: 'Phaleric Gate on the southern road',
+    posXZ: [184, 590], dy: 5.0, targetXZ: [184.5, 540.6], tdy: 7.5, fov: 46, hour: 16.2,
   },
   {
     id: 94, batch: 5, district: 'Kerameikos',

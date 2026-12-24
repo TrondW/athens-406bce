@@ -66,8 +66,9 @@ export function porchLayout(spec,plan){
   const herm=parallel?{x:side*1.24,y,z:hd+.644}
     :{x:spec.id==='choragos-house-south'?-1.98:-2.08,y,z:hd+.42};
   shade(herm,parallel?.54:.67,parallel?.54:.58);
-  const lamp=parallel?{x:side*1.61,y:.84,z:hd+.737}
-    :{x:-(plan.landingHalfW+.12),y:.2945,z:hd+plan.landingDepth*.58};
+  // Tops of the two moulded limestone copings and of the baked marble one.
+  const lamp=parallel?{x:side*1.61,y:.86,z:hd+.737}
+    :{x:-(plan.landingHalfW+.12),y:spec.id==='choragos-house-south'?.2945:.324,z:hd+plan.landingDepth*.58};
   shade(lamp,.153,.153);
   return {broom,herm,bench,lamp,scans,pads,shadows,ledges};
 }

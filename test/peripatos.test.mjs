@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ANCIENT_ROADS,LOWER_PERIPATOS,distToPolylineWithTangent,queryRoadReserve,odeionBypass} from '../src/city/athens_master_plan.js';
+import {formerLines,ANCIENT_ROADS,LOWER_PERIPATOS,distToPolylineWithTangent,queryRoadReserve,odeionBypass} from '../src/city/athens_master_plan.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../src/streaming/interior_streamer.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
@@ -110,7 +110,7 @@ test('the new cart route stays below the stair threshold and outside eligible ho
     // turns east around the Odeion while lot selection keeps the old arc.
     const reserve=queryRoadReserve(x,z);
     const before=Math.min(dist(x,z,old),...ANCIENT_ROADS.filter(r=>r!==ring&&r.id!=='peiraic_road')
-      .map(r=>dist(x,z,r.pts)));
+      .map(r=>dist(x,z,formerLines[r.id]??r.pts)));
     assert.ok(Math.abs(reserve.dist-before)<1e-5,'changed parcel '+[x,z]);
   }
 });

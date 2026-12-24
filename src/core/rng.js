@@ -12,18 +12,32 @@ export function hashString(str) {
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
-  return function () {
+  const next = function () {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  // The next number depends on this one alone, so a stream can be taken up
+  // again at any point.
+  next.state = () => a >>> 0;
+  return next;
 }
 
 /** RNG with convenience helpers. `new RNG('temple')` or `new RNG(1234)`. */
 export class RNG {
   constructor(seed = 1) {
-    this.next = mulberry32(typeof seed === 'string' ? hashString(seed) : seed);
+    this.seed = typeof seed === 'string' ? hashString(seed) : seed;
+    this.next = mulberry32(this.seed);
+  }
+  /**
+   * Divide one long work into named parts. Each part begins at its own number,
+   * so adding or removing something in one part leaves all the others alone.
+   * `starts` holds the numbers of parts that were once drawn from one stream.
+   */
+  parts(starts = {}) { this.starts = starts; return this; }
+  begin(part) {
+    this.next = mulberry32(this.starts?.[part] ?? (this.seed ^ hashString(part)));
   }
   random() { return this.next(); }
   range(a, b) { return a + (b - a) * this.next(); }

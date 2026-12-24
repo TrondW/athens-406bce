@@ -5,11 +5,12 @@ import {ANCIENT_ROADS,LONG_WALLS,distToPolylineWithTangent,queryNearestRoad,
   isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {nearFieldPath} from '../city/field-paths.js';
+import {nearTilledLand} from './tilled-land.js';
 import {RNG} from '../core/rng.js';
 
 const paths=[
   'piraeus_highway','peiraic_road','acharnian_road','lyceum_road',
-  'itonian_road','olympieion_road','demosion_sema','sacred_way',
+  'phaleron_road','olympieion_road','demosion_sema','sacred_way',
 ];
 const walls=Object.values(LONG_WALLS);
 
@@ -66,5 +67,6 @@ export function basinGroves(surface){
     if(Math.max(Math.abs(x),Math.abs(z))<1690)continue;
     stand(x,z,rng.range(0,Math.PI*2),rng,'basin');
   }
-  return {trees,shrubs};
+  // The planted orchards stand here now. Drop, so that no other draw changes.
+  return {trees:trees.filter(t=>!nearTilledLand(t.x,t.z)),shrubs:shrubs.filter(t=>!nearTilledLand(t.x,t.z))};
 }

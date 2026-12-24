@@ -87,7 +87,11 @@ test('shared plate programs keep live uniforms and GI hooks on instance transfor
   const col=part('stone:pentelic',{aux:4}),bronze=part('metal:bronze',{aux:4});
   const marble=convert(col.material,col);
   assert.ok(marble.isMeshStandardMaterial&&!marble.isNodeMaterial);
-  assert.equal(marble.customProgramCacheKey(),convert(bronze.material,bronze).customProgramCacheKey());
+  // Marble has its own crystals and tooling. Everything else shares.
+  const gold=part('metal:gold',{aux:4}),shared=convert(bronze.material,bronze).customProgramCacheKey();
+  assert.notEqual(marble.customProgramCacheKey(),shared);
+  assert.equal(convert(gold.material,gold).customProgramCacheKey(),shared);
+  assert.match(compile(marble).fragmentShader,/#define AF_MARBLE/);
   assert.notEqual(marble.color.getHex(),0xffffff);
   assert.equal(col.material.color.getHex(),0xffffff);
   assert.equal(convert(col.material,col),marble);

@@ -10,7 +10,7 @@ export function nikePlan({W,L,colH}){
   const e=.6*D;
   return {xs:columnAxes(W-2*e,4,1),zP:L/2-e,radius:D*.69,
     cw:W-.30,t:.5,z0:-L/2+1.70,z1:L/2-1.67,doorW:1.4,
-    solidBack:true,frontAntae:0,backAntae:0,screen:eastScreen};
+    openCeiling:true,solidBack:true,frontAntae:0,backAntae:0,screen:eastScreen};
 }
 
 function eastScreen(B,{cw,t,z1,h,doorW,doorH}){

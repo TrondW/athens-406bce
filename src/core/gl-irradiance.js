@@ -1,12 +1,15 @@
 // Five nested volumes (city, summit, tripods, theatre, agora). Pack the four signed
 // polynomial coefficients along Y to use just two sampler slots for all fields.
-import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector2,Vector3,Vector4} from 'three';
+import {Color,Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector2,Vector3,Vector4} from 'three';
 import {decodeRegion} from './irradiance-data.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {councilFloor} from '../arch/council.js';
 import {chamber} from '../arch/council-chamber.js';
 import {heightAt} from '../world/athens_heightfield.js';
+import {parthenonBase,plan as parthenon} from '../arch/parthenon.js';
+import {cellaFunctions,cellaUniforms} from './cella-light.js';
+import {createPorchLight,porchFunctions,shadeFront} from './porch-light.js';
 
 export function packFields(regions) {
   const mx=k=>Math.max(...regions.map(r=>r[k]));
@@ -44,15 +47,32 @@ export function chamberLight(ground,spacing){
     inset:new Vector2(.15+Math.hypot(spacing.x,spacing.z),spacing.y+.35)};
 }
 
+// The field was traced while the ceiling of the Parthenon's colonnade lay lower. The probes above it stood in
+// the dark of the roof. Up there a face takes the light 10.2 m over the stylobate instead.
+export function colonnade(ground){
+  const site=MONUMENTS_406BCE.parthenon,a=bearingToRotY(site.bearingDeg),y=parthenonBase(ground),{ax,az,cw,z1,t,outer}=parthenon;
+  const reach=outer.fA-outer.dA+.05;
+  return {place:new Vector4(...site.enu,Math.cos(a),Math.sin(a)),
+    half:new Vector4(ax+reach,az+reach,cw/2-t/2,z1-t/2),height:new Vector2(y+10.2,y+13.98)};
+}
+
 const lightFunctions=/* glsl */`
 uniform highp sampler3D agVolume;
 uniform highp sampler2DArray agFloor;
 struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; float bias; };
 uniform AgGrid agGrid[5];
-uniform float agDay;
+uniform vec3 agDay;
 uniform vec3 agRoot;
 uniform vec4 agRoom,agRoomHalf;
 uniform vec2 agRoomInset;
+uniform vec4 agAisle,agAisleHalf;
+uniform vec2 agAisleTop;
+vec3 agUnder(vec3 p){
+  if(p.y<agAisleTop.x||p.y>agAisleTop.y)return p;
+  vec2 q=abs(mat2(agAisle.z,agAisle.w,-agAisle.w,agAisle.z)*(p.xz-agAisle.xy));
+  if(all(lessThan(q,agAisleHalf.xy))&&any(greaterThan(q,agAisleHalf.zw)))p.y=agAisleTop.x;
+  return p;
+}
 // Returns true in the room, and moves the lookup s clear of its walls.
 bool agIndoors(vec3 p,inout vec3 s){
   if(p.y<agRoomHalf.z||p.y>agRoomHalf.w)return false;
@@ -70,6 +90,10 @@ vec4 agReceiver(ivec3 ij,vec2 cell,float y,vec2 rise){
   vec4 l=texelFetch(agFloor,ij,0);
   float planeY=y+dot(vec2(ij.xy)-cell,rise);
   float weight=1.-smoothstep(.065,.42,abs(planeY-l.a));
+  // Ground that lay inside a solid when the light was traced holds exactly
+  // zero. That is no measurement, so a floor laid there later must not read
+  // it. Leave such texels to the probes in the air above.
+  weight*=smoothstep(.001,.02,max(l.r,max(l.g,l.b)));
   return vec4(l.rgb*weight,weight);
 }
 vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
@@ -120,17 +144,29 @@ vec3 agBounce(vec3 p,vec3 n){
     float city=agEdge(agGrid[0],p.xz);
     if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n,slope),city);
   }
-  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n,slope),summit);
+  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],agUnder(p),n,slope),summit);
   if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
   if(theatre>0.)ambient=mix(ambient,agLight(agGrid[3],p,n,slope),theatre);
   if(agora>0.)ambient=mix(ambient,agLight(agGrid[4],p,n,slope),agora);
   return ambient;
-}`;
+}
+// The field at one place without a face: its mean, and how it leans along each axis.
+vec3 agAround(AgGrid g,vec3 p,out vec3 x,out vec3 y,out vec3 z){
+  vec2 q=(p.xz-g.origin.xz)/g.spacing.xz;
+  vec3 pixel=1./vec3(textureSize(agVolume,0)),at=vec3(q.x,g.base,q.y)+.5;
+  float terrain=textureLod(agVolume,at*pixel,0.).a;
+  at.y+=clamp((p.y-terrain-g.origin.y)/g.spacing.y,0.,g.size.y-1.);
+  at*=pixel;
+  vec3 k=vec3(0.,pixel.y*g.size.y,0.);
+  x=textureLod(agVolume,at+k,0.).rgb;y=textureLod(agVolume,at+2.*k,0.).rgb;z=textureLod(agVolume,at+3.*k,0.).rgb;
+  return textureLod(agVolume,at,0.).rgb;
+}
+`+cellaFunctions+porchFunctions;
 const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-7';
+  material.customProgramCacheKey=()=>key+'/athens-gi-13';
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -142,19 +178,54 @@ export function attachBouncedLight(material,uniforms) {
         vec3 enu=cameraPosition-agRoot-vViewPosition*mat3(viewMatrix);
         vec3 N=normalize(normal*mat3(viewMatrix));
         vec3 gi=agBounce(enu,N);
-        reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.18+material.diffuseColor*gi*agDay;
+        vec3 sunward=vec3(0.,1.,0.),sunlight=vec3(0.);
+        #if NUM_DIR_LIGHTS > 0
+          sunward=directionalLights[0].direction*mat3(viewMatrix);sunlight=directionalLights[0].color;
+        #endif
+        // Under roofs the light comes through their openings: porches and stoas, and the rooms of the Erechtheion.
+        vec3 lamp,back=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
+        float outside,roofed=plLight(enu,N,back,material.roughness,sunward,sunlight,agDay,gi,outside);
+        ${shadeFront}
+        float escape,before=dot(gi,vec3(.2126,.7152,.0722)),cella=ecLight(enu,N,back,material.roughness,sunward,sunlight,agDay,gi,lamp,escape);
+        float agSeen=dot(gi,vec3(.2126,.7152,.0722));
+        // Metal has no diffuse light. Its colour comes from reflections.
+        reflectedLight.indirectDiffuse=(reflectedLight.indirectDiffuse*.095*(1.-cella)*min(1.,agSeen/max(before,1e-4))
+          +material.diffuseContribution*(gi*agDay+lamp));
+        // The sky map does not know about roofs. Where the baked field says
+        // the sky is hidden, reflect the light of the surroundings instead.
+        float agOpen=smoothstep(.04,.34,before)*escape*roofed;
+        reflectedLight.indirectSpecular=mix(gi*agDay*material.specularColorBlended*.8,reflectedLight.indirectSpecular,agOpen);
+        if(cella>0.){
+          reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,
+            ecMirror(enu,back,material.roughness,sunward,sunlight,agDay,gi,lamp)*material.specularColorBlended,cella);
+        }
       }`);
   };
+}
+
+// Probes in the depth of a porch, traced again for the sun and sky that are seen
+// (pipeline/bake-porch-light.mjs). They replace those of the Agora field.
+export function layPorches(region,bytes){
+  const [magic,count,total,version]=new Uint32Array(bytes,0,4),{nx,ny,nz,probes}=region;
+  if(magic!==0x48435250||version!==1||total!==nx*ny*nz||bytes.byteLength!==16+28*count)throw Error('Invalid porch light');
+  for(let at=16;at<bytes.byteLength;at+=28){
+    const probe=16*new Uint32Array(bytes,at,1)[0],light=new Uint16Array(bytes,at+4,12);
+    for(let k=0;k<4;k++)probes.set(light.subarray(3*k,3*k+3),probe+4*k);
+  }
+  return region;
 }
 
 export async function loadIrradiance(origin) {
   const specs=[
     ['city',768,5],
-    ['summit',768,5],
+    // The bias keeps probes inside the Parthenon's masonry from darkening its
+    // outer wall and architrave.
+    ['summit',768,5,.75],
     ['tripods',768,5],
     ['theatre',3072,6],
     ['agora-bounce',768,5,1.5],
   ];
+  const porches=fetch(new URL('../data/irradiance/porches.bin',import.meta.url));
   const regions=await Promise.all(specs.map(async ([name,spp,bounces,bias=0])=>{
     const response=await fetch(new URL('../data/irradiance/'+name+'.bin',import.meta.url));
     if(!response.ok)throw Error('Cannot load '+name+' irradiance. Run npm run bake:gi.');
@@ -162,13 +233,20 @@ export async function loadIrradiance(origin) {
     if(r.samples!==spp||r.bounces!==bounces)throw Error('Unexpected lighting quality for '+name);
     return {...r,bias};
   }));
+  const porch=await porches;
+  if(!porch.ok)throw Error('Cannot load the light of the porches. Run node pipeline/bake-porch-light.mjs.');
+  layPorches(regions[4],await porch.arrayBuffer());
   const {field,surface,meta}=packFields(regions);
   // The terrain loads alongside this file. Read the floor at the first draw.
   let room;
   const fromRoom=key=>({get value(){return (room??=chamberLight(heightAt,meta[4].spacing))[key]}});
-  const uniforms={agRoom:fromRoom('place'),agRoomHalf:fromRoom('half'),agRoomInset:fromRoom('inset'),agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
-    agDay:{value:1},agRoot:origin};
+  let aisle;
+  const fromAisle=key=>({get value(){return (aisle??=colonnade(heightAt))[key]}});
+  const porchLight=createPorchLight(heightAt);
+  const uniforms={...cellaUniforms(heightAt),...porchLight.uniforms,agRoom:fromRoom('place'),agRoomHalf:fromRoom('half'),agRoomInset:fromRoom('inset'),
+    agAisle:fromAisle('place'),agAisleHalf:fromAisle('half'),agAisleTop:fromAisle('height'),agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
+    agDay:{value:new Color(1,1,1)},agRoot:origin};
   return {uniforms,stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces})),
-    attach:material=>attachBouncedLight(material,uniforms),
+    attach:material=>attachBouncedLight(material,uniforms),porchLight,
     dispose(){field.dispose();surface.dispose()}};
 }

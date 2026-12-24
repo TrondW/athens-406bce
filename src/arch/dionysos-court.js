@@ -1,5 +1,6 @@
 // The placements are scenic. Keep the approach to the temple free and
 // let each vessel find its own footing where the three paths intersect.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC,lathe} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
@@ -89,10 +90,10 @@ export function festivalCoals(foot=1.044){
   const map=new T.DataTexture(new Uint8Array([0,0,0,255,255,255,255,255]),2,1);
   map.magFilter=map.minFilter=T.LinearFilter;
   map.needsUpdate=true;
-  const material=new T.MeshStandardNodeMaterial({
+  const material=declareFinish(new T.MeshStandardNodeMaterial({
     name:'sanctuary-glowing-coals',vertexColors:true,roughness:.91,
     emissive:0xff5714,emissiveIntensity:.83,emissiveMap:map
-  });
+  }),{kind:'ember'});
   return {geometry,material};
 }
 
@@ -212,6 +213,7 @@ export function jarContacts(court,jars){
 export function firedClay(color=0xb56e4b){
   const mat=new T.MeshStandardNodeMaterial({color,roughness:.74});
   mat.name='pottery:fired-clay';
+  declareFinish(mat,{kind:'pottery',variant:'fired'});
   return mat;
 }
 

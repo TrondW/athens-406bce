@@ -7,12 +7,14 @@ import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
 import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {baker,seller,radius,distanceToCart,stops} from '../tools/grain-delivery.mjs';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
-const [world,rig,...runs]=JSON.parse(read('docs/coordination/evidence/grain-delivery-20261218.json'));
+const delivery=evidence('grain-delivery-20261218.json'),apron=evidence('service-walks-apron.json');
+const [world,rig,...runs]=record(delivery)??[];
 const group=name=>runs.filter(t=>t.name===name);
 
-test('using the fitted bakery and seller still leaves the private wing closed',async()=>{
+test('using the fitted bakery and seller still leaves the private wing closed',needs(delivery),async()=>{
   await cityLayout(false);
   const p=prepareNeighborhoodPlan(),e=stops(p);
   const {house:h,arch}=p.lots.find(l=>l.id===baker);
@@ -30,7 +32,7 @@ test('using the fitted bakery and seller still leaves the private wing closed',a
   assert.ok(oven.boundingBox.min.z< -2.5&&oven.boundingBox.max.z<-.5);
 });
 
-test('loaded clearance is signed and the cart pivot leaves a bounded roadside gap',()=>{
+test('loaded clearance is signed and the cart pivot leaves a bounded roadside gap',needs(delivery),()=>{
   const cart={cx:1,cz:2,cosR:0,sinR:1,halfW:.94,halfD:2.45};
   assert.equal(distanceToCart(1,2,cart),-.94);
   assert.ok(Math.abs(distanceToCart(1+2.45+3,2+.94+4,cart)-5)<1e-10);
@@ -56,11 +58,11 @@ test('loaded clearance is signed and the cart pivot leaves a bounded roadside ga
   assert.equal(group('oven-bend')[0].clean,true);
 });
 
-test('delivery trial is bound to the measured inputs and separate from the everyday walker',()=>{
+test('delivery trial is bound to the measured inputs and separate from the everyday walker',needs(delivery,apron),()=>{
   assert.deepEqual([world.trunks,world.carts,world.people,world.radius],[8931,6,false,.42]);
   assert.equal(rig.radius,.54);
   assert.equal(rig.rig,createHash('sha256').update(read('tools/grain-delivery.mjs')).digest('hex'));
-  const old=JSON.parse(read('docs/coordination/evidence/service-walks-apron.json'));
+  const old=record(apron);
   const failure=Object.values(old).flat().find(t=>t?.id===baker&&t.service==='grain'&&t.obstruction);
   assert.ok(failure&&Math.hypot(failure.obstruction.x+636.468,failure.obstruction.z+736.698)<.001);
 });

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { seaDepthTexture, waterFinish, waterKind } from './gl-water-finish.js';
 import { atticaGround } from '../world/attica-ground.js';
 import { getCoreGrid } from '../world/athens_heightfield.js';
+import { roleOf } from './roles.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
@@ -313,7 +314,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
         // Skip low ground-cover tufts/stubble/wildflowers in planar reflections:
         // invisible in rippling canal reflections, yet entering tiles trigger
         // synchronous GPU upload stalls inside water capture().
-        if (obj.name && /^(?:roadside|street-grass|field-stubble)--|^neighborhoods:terrace-margins:|^attica-(?:hero-3d-grass|wildflower|lavender|fern|grass-cards|maquis-cards)|^r47-citywide-dry-straw|^demosion_sema-verge-oats|^athens-loose-pebbles/.test(obj.name)) {
+        if (roleOf(obj).mirrored === false) {
           hidden.push(obj);
           obj.visible = false;
           return;
@@ -323,8 +324,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
         if (!bounds) return;
         sphere.copy(bounds).applyMatrix4(obj.matrixWorld);
         const distance = sphere.center.distanceTo(eye);
-        if (distance - sphere.radius > (isSea ? 2600 : 185) ||
-            (distance > 21 && sphere.radius < distance*.003)) {
+        if (distance - sphere.radius > (isSea ? 2600 : 140) ||
+            (distance > 21 && sphere.radius < distance*(isSea ? .003 : .007))) {
           hidden.push(obj);
           obj.visible = false;
         }
@@ -336,6 +337,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       const counts = renderer.info?.render;
       const calls = renderer.info?.autoReset ? 0 : counts?.calls;
       const triangles = renderer.info?.autoReset ? 0 : counts?.triangles;
+      // The same limit inside batches that span the city.
+      mirror.userData.reach = isSea ? undefined : 140;
       renderer.render(scene, mirror);
       if (counts) {
         stats.calls = counts.calls - calls;
@@ -368,9 +371,11 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     uniforms.uWaterSkyRotation.value.setFromMatrix4(inverse.makeRotationFromEuler(scene.backgroundRotation)).transpose();
   }
 
-  function update(dt = 0) {
-    if (disposed || rendering || !surfaces.size) return;
+  // `busy` says that this frame also redraws the shadow map.
+  function update(dt = 0, busy = false) {
+    if (disposed || rendering || !surfaces.size || pass.hold) return;
     stats.calls = stats.triangles = 0;
+    stats.waiting = false;
     elapsed += dt;
     uniforms.uWaterTime.value += dt;
     syncSkyUniforms();
@@ -390,6 +395,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     if (active === best.entry && lastOrigin.equals(origin) &&
         width === target.width && height === target.height && turn > .99 && movement < .4 &&
         Math.abs(stats.level-best.level) < .08 && elapsed < interval) return;
+    // Never both in one frame. The engine leaves the next one to the mirror.
+    if (busy) { stats.waiting = true; return; }
     fitChannelPlane(best.entry,waterPlane,anchor,eye,direction);
     if (!mirrorWaterCamera(camera,mirror,waterPlane)) return reset();
     if (target.width !== width || target.height !== height) target.setSize(width,height);
@@ -440,7 +447,10 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     return mat.uuid + ':' + meshFlags(mesh);
   }
 
-  function warmShaders(extraMeshes = null) {
+  // Later calls only compile what earlier ones have not. `picture` also draws
+  // one mirror image, which reads in every texture at once.
+  const warmed = new Set(), warmedDepth = new Set();
+  function warmShaders(extraMeshes = null, {picture = true, look = true} = {}) {
     if (disposed || rendering) return;
     // Preserve the frame-0 sun.shadow.map guard so we never compile or render
     // a reflection pass before post.render() allocates the comparison shadow map.
@@ -449,7 +459,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     // Register any water meshes currently hidden by spatial streaming so every
     // waterFinish variant (river, drain, sea, pool, trough, clay, jet, splash,
     // basin) compiles during loading rather than mid-walk.
-    worldRoot.traverse(obj => {
+    if (look) worldRoot.traverse(obj => {
       if (obj.isMesh && !surfaces.has(obj)) register(obj);
     });
     const previous = renderer.getRenderTarget();
@@ -464,7 +474,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       //    against the HDR offscreen target so their program cache key matches
       //    post.render() and water.capture() (LinearSRGBColorSpace, NoToneMapping).
       if (typeof renderer.compile === 'function') {
-        const reps = [], seen = new Set();
+        const reps = [], seen = warmed;
         const consider = mesh => {
           if (!mesh?.isMesh || !mesh.geometry || !mesh.material) return;
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -497,11 +507,12 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
         //    scene.fog = null, offscreen target (LinearSRGBColorSpace), and
         //    getDepthMaterial()'s side/alphaTest/map/alphaMap/displacementMap.
         if (sun?.castShadow && renderer.shadowMap.enabled && extraMeshes) {
-          const depthJobs = [], seenDepth = new Set();
+          const depthJobs = [], seenDepth = warmedDepth;
           const isVSM = renderer.shadowMap.type === THREE.VSMShadowMap;
           for (const mesh of extraMeshes) {
             if (!mesh?.isMesh || !mesh.geometry || !mesh.material || surfaces.has(mesh)) continue;
-            if (mesh.name?.startsWith('terrain-core-') || mesh.name?.startsWith('terrain-macro-')) continue;
+            const { ground } = roleOf(mesh);
+            if (ground === 'core' || ground === 'macro') continue;
             const custom = mesh.customDepthMaterial;
             const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
             const flags = meshFlags(mesh);
@@ -578,6 +589,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       //    reference plane below the eye so the oblique mirror camera, target
       //    FBO/depth attachments, atticSky reflection pass and unoccluded upward
       //    reflection path are warmed before the player approaches water.
+      if (!picture) return;
       syncSkyUniforms();
       camera.updateWorldMatrix(true, false);
       eye.setFromMatrixPosition(camera.matrixWorld);
@@ -613,5 +625,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     surfaces.clear();
     finishes.clear();
   }
-  return { register, update, reset, warmTarget, warmShaders, dispose, stats };
+  // While `hold` is set the water shows the sky only.
+  const pass = { register, update, reset, warmTarget, warmShaders, dispose, stats, hold: false };
+  return pass;
 }

@@ -5,23 +5,26 @@ import {MeshBuilder,boxC,cylinder,quadOut,triOut} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {RNG} from '../core/rng.js';
 import {itonianOffering} from '../world/field-reserves.js';
+import {gateAxis} from './gate-parking.js';
 
 // The plots immediately inside Dipylon and the Sacred Gate are already
 // occupied by houses, trees and the paved approach to the cemetery.
 const yards={
   dipylon:   [46,-36,.7],
-  acharnian: [32,-15,0],
-  diochares: [21,-31,.35],
-  itonian:   [17,-12,0],
-  piraeus:   [27,-17,-.35],
+  acharnian: [30,-24,0],
+  diochares: [26,-20,0],
+  phaleric:  [26,-20,0],
+  piraeus:   [26,-21,0],
   sacred:    [37,6,0],
 };
 const posts=[-3.65,0,3.65],rear=-1.90,front=1.90,troughZ=3.08;
 
+// The two Kerameikos yards were fitted on a line to the Acropolis. The rest
+// are set square to the wall.
+export {gateAxis};
 export function gateYard(id,gx,gz){
-  const n=Math.hypot(gx,gz),s=gx/n,c=gz/n;
-  const [inward,across,turn]=yards[id];
-  return {id,x:gx-inward*s+across*c,z:gz-inward*c-across*s,rotY:Math.atan2(-gx,-gz)+turn};
+  const [s,c]=gateAxis(id,gx,gz),[inward,across,turn]=yards[id];
+  return {id,x:gx-inward*s+across*c,z:gz-inward*c-across*s,rotY:Math.atan2(-s,-c)+turn};
 }
 
 export function shelterObstacles(world,site,ground){
@@ -34,7 +37,7 @@ export function shelterObstacles(world,site,ground){
     block(x,0,.075,1.80,1.64);
   }
   block(0,troughZ,1.06,.445,1.08);
-  if(site.id==='itonian'){
+  if(site.id==='phaleric'){
     const {x,z,halfW,halfD}=itonianOffering;
     const level=ground(x,z);
     world._addLocalOBB(itonianOffering,0,0,halfW,halfD,level-.5,level+1.4,'prop:itonian-offering');

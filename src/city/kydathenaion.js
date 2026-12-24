@@ -8,6 +8,7 @@ import {plainWeave,wovenMaterial} from '../arch/woven-cloth.js';
 import {marketBread,produceBasket,harvest,basketFill} from './market-wares.js';
 import {addDoorsteps} from './threshold-crafts.js';
 import {turningLanding} from './hillside-terraces.js';
+import {declareRole} from '../core/roles.js';
 
 // Survey point on the 12-step rear flight after it turns along the lane.
 // The doorway lies 35 cm along the flight and the wall is to its left.
@@ -81,6 +82,7 @@ export function kydathenaionTextiles(){
     const mat=cloth?wovenMaterial(g,color,weave):new MeshStandardMaterial({color,roughness:.91,side:DoubleSide});
     const mesh=new Mesh(g,mat);
     mesh.name='Kydathenaion:'+name;
+    if(name==='timber-rail')declareRole(mesh,{front:'opening'});
     mesh.castShadow=true;
     mesh.receiveShadow=true;
     mesh.userData.streetDetailMaxDist=64;

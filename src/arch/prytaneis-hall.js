@@ -13,6 +13,7 @@
 // CONJECTURE: heights, high windows, door leaves, capitals, roof timbers, the
 // tile scheme above the second row, finial, furniture and height of the yard.
 // Frame: +z runs out through the east door, +x to the north, y = 0 at the floor.
+import {tholosFittings} from './office-fittings.js';
 import {BufferAttribute,BufferGeometry,Mesh} from 'three/webgpu';
 import {MeshBuilder,boxC,lathe,quadOut,triOut} from './geom.js';
 import {stoneGeometry} from './civic-stone.js';
@@ -67,6 +68,7 @@ export function hallColliders(){
   for(const [x,z] of hall.columns)out.push({tag:'monument:tholos-column',x,z,radius:.31,y0:-1,y1:7});
   for(const a of benches)out.push({tag:'monument:tholos-bench',x:8.1*Math.sin(a),z:8.1*Math.cos(a),w:1.05,d:.2,yaw:a,y0:-1,y1:.6});
   for(const {a,r} of tables)out.push({tag:'monument:tholos-table',x:r*Math.sin(a),z:r*Math.cos(a),radius:.3,y0:-1,y1:.7});
+  for(const f of tholosFittings)out.push({tag:'monument:tholos-'+f.kind,x:f.x,z:f.z,w:f.w/2,d:f.d/2,yaw:0,y0:-1,y1:1});
   for(const w of kitchenWalls())out.push({tag:'monument:tholos-kitchen',x:w.x,z:w.z,w:w.w/2,d:w.d/2,yaw:0,y0:-1.5,y1:3.2});
   out.push({tag:'monument:tholos-kitchen',x:kitchen.x[0]+.95,z:kitchen.z[0]+1.02,w:.45,d:.52,yaw:0,y0:-1.5,y1:.2});
   for(const line of yardWalls)for(let i=1;i<line.length;i++){

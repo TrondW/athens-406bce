@@ -283,6 +283,69 @@ Origin: owner directive on excavated detail. Task: `acropolis-plan`.
 7. **Checks.** `test/klepsydra.test.mjs` walks into the court and down to the basin, and back.
 8. **Owner verdict.** Accepted as it stands on 2026-12-22, after two returns (`D10.6`). Every must-fix is corrected.
 
+## D33 Rendering upgrade, hills, vine leaves and skin, 2026-12-22
+
+Origin: owner directive to raise the whole rendering pipeline, and to fix vine leaves, waxy faces and distant hills. Tasks touched: `optics`, `optics-water`, `optics-temporal`. Details: [R-09](RENDERING.md#R-09).
+
+1. **Live city and film.** Sky-matched image light, reflections in polished stone, metal and glazed pottery, object velocity in the temporal resolve, richer grading, eroded hills, bluer distance, vine leaves, leaf shadows and yard-wall detail levels.
+2. **Live city only.** Shutter blur. It is off with reduced motion. The film averages real sub-frames instead.
+3. **Film only.** The new skin shader in `src/living/skin-light.js`. The live crowd keeps its own skin.
+4. **Conjectural.** Hill gullies, scrub, ribs and field plots are a drawn pattern. Only the heights come from the elevation model.
+5. **Status.** Not independently reviewed.
+
+## D34 City wall, thirteen gates and the Panathenaic Way moved to their best-supported line, 2026-12-22
+
+Origin: the owner asked for the places to stand where the evidence puts them. Tasks touched: `piraeus-walls`, `city-planning`, `roads`. It replaces the fitted wall ring used until now.
+
+1. **Wall.** The rendered ring follows the 60 survey controls of the separate wall study (`?survey=1`). Thirteen gates sit on it. Accuracy differs by stretch and is recorded with each control in [FORTIFICATION_SURVEY.md](../FORTIFICATION_SURVEY.md).
+2. **Roads.** Each gate road was led to its new opening. Four roads were added at gates that had none: Eriai (street register f065), North-east (f075), Melitides (the pass road by Koile) and the South Gate. The roads to the Academy and the Lyceum were led on to their grounds. Those last two lines are fitted, not surveyed.
+3. **Panathenaic Way.** Between the Agora and the slope it now follows the mapped line past the Eleusinion, about 30 m east of our old one. The new line is also gentler: about 1 in 5 on average on the last climb and up to 1 in 4 in places (0.26 at about (-209, -129)), where the old one was 1 in 3. This closes most of the gap noted in D32.6.
+4. **Streets and houses.** The quarters were laid out again inside the new ring. The seeded house plots are unchanged. Those outside the wall, on a road or on the ground of a sanctuary are dropped.
+5. **Conjectural.** The infill streets in the west, the tents along the new Long Wall line and all minor lanes.
+6. **Curve of the Way.** Its bend above the Mint and its last climb were fitted by measurement, so that no kerb folds and the Mint stair stays clear. The kerbs and steps of the climb follow the whole curve. The cut gutters end at the foot of the climb (changed the same day, after review: they surfaced on the bend and have no support there). Since 23 December there are none anywhere along the Way: the excavated ones are Hellenistic and later (`docs/ROAD_EVIDENCE.md`).
+7. **Trails.** A trail that the new wall, a house or a yard wall closes is no longer drawn or reserved (`stillWalked`). `test/kept-lanes.test.mjs` walks every trail that remains, in both directions.
+8. **Archived layout.** `?plan=old` keeps the scattered houses, not the old wall. Seven checks that walked every one of its journeys now stop at the moved wall, so they are skipped with that reason (`wallMoved` in `test/old-plan.mjs`).
+9. **Status.** Wall, gates and roads were reviewed on 2026-12-22 by a second agent, which measured 78 points, 6,126 m, 231.9 ha and 13 passable gates and found the text substantially true. The points it corrected are included above. Its limit: the trail check cannot show whether a trail was dropped wrongly.
+
+## D35 Known places the city lacked, 2026-12-22
+
+Origin: the same request, extended to what was still missing. Evidence: [MISSING-SANCTUARIES-406.md](MISSING-SANCTUARIES-406.md) and [MISSING-SUBURBS-PIRAEUS-406.md](MISSING-SUBURBS-PIRAEUS-406.md). Register: wave 5 of `data/manifests/lost_places_406bce.json`.
+
+1. **Built from measured remains.** The Eleusinion temple platform, altar, long base and precinct, the altar of Aphrodite Ourania, the niches of Eros and Aphrodite, the oval shrine of Nymphe and the Tritopatreion boundary stones.
+2. **Built on an attested or approximate site, with a conjectural plan.** Artemis Aristoboule, Amyneion, Pandemos, Ge and Demeter, Pythion, Nymphs and Demos, the war graves, the court of about 415 to 400, Academy, Lyceum, and at Piraeus the Hippodamian Agora, Artemis Mounichia, Asklepieion, Bendideion and Mounichia theatre.
+3. **Conjectural in place as well.** Herakles Alexikakos, the Metroon at Agrai, the spring of the *Phaedrus*, the Barathron and the hippodrome.
+4. **Moved from the brief.** The Metroon stands 26 m south of its point, because our Ilissos runs through it. The Pythion moved about 20 m on to even ground. The Eros and Aphrodite face stands north of its point, clear of the modelled crag. Pandemos and Ge stand beside the west approach, clear of its stairs.
+5. **Inscriptions.** Boundary texts follow the published ones. The casualty lists carry the ten tribe names only, with no invented names of men.
+6. **Left out.** Kronos and Rhea, Dionysos in the Marshes, Zeus Soter, the stone theatre at Zea, the later Eleusinion gateway and stoa, the fourth-century temple of Aristoboule and Plato's school.
+7. **Code.** Models in `src/world/sanctuary-kit.js`, plots in `src/city/lost-sites.js`, temple in `src/arch/eleusinion.js`.
+8. **Status.** Not independently reviewed.
+
+## D36 Shared models instead of workarounds, 2026-12-22
+
+Origin: the owner asked for an audit of workarounds in the code, and then for their repair. Audit, evidence and state of each repair: [MODEL_AUDIT.md](../MODEL_AUDIT.md). Rules that follow for everybody:
+
+1. **Floors.** A thing that people may walk on is declared by its maker with `standable(mesh, reach)` from `src/world/ground.js`. Nobody recognises a floor by its name. Ask heights with `ground.support(x, z, who, feet)`.
+2. **Reserved ground.** Ground that belongs to something is listed once in `src/data/reserved-ground.js`, with the purpose it is kept from. Do not type a building's position into another file. A place kept free of trees gives its reason. Ground is never kept empty for a camera.
+3. **Names of houses and doors.** A house is named by its first seat (`15:-292:-860`) or by its street in the plan (`plan:street:x:z`), a door by house and side. Refer to these names. List numbers change and must not be stored.
+4. **Random numbers.** Planting begins a named part of the stream for each job, old houses one for each row. New work begins its own part, so that it moves nothing else. Prove it with `node tools/city-fingerprint.mjs`.
+5. **Roads.** Level stretches, steps, shoulders and stones are properties in `src/data/road-parts.js`, each with its reason.
+6. **Dates.** Monuments carry `built: [earliest, latest]`, and `stood()` in `src/data/dates.js` answers yes, perhaps or no for 406. For seven monuments the recorded dates allow 406 but do not prove it; `test/dates.test.mjs` names them.
+7. **Shared state.** Modules share the walker, interiors and readiness through `src/core/session.js`, not through `window`.
+8. **The earlier program.** 1,300 lines of it were loaded in every visit through one helper class. It is now cut off, and a test keeps it so. Whether to remove it is the owner's decision.
+
+## D37 The city as a game, and the land that feeds it, 2026-12-22
+
+Origin: owner requests of 22 December: more detail everywhere, play modes, quests and a main person, a decision on riding, natural sound, an olive orchard, more vineyards and pastures, and the supply of daily life. The choices below were made by the lead and are open to change.
+
+1. **An invented hero in recorded events.** Lykos, a freed rower from Arginousai, stands in for the unnamed man of the meal tub (Xenophon, *Hellenika* 1.7.11). His name, past and private scenes are ours, and the Journal says so. The course of the trial follows Xenophon and does not change; the player decides what Lykos says and how four families live with it. The trial fell in October, so a card moves the date.
+2. **Restraint.** No magic, combat, floating markers or score pop-ups. Nobody dies on screen. Sokrates speaks little and is never given an invented quotation.
+3. **The museum stays.** Free roam and guided walks need no story. Picture links and film cameras load no hero. Everything of the game loads late.
+4. **The horse.** Yes, with the rules of the period: bareback or on a cloth, no stirrups, mounted by a leap. The rider gets down at the gate and leads him through the city's crowd. Riding is for the roads and open ground outside.
+5. **Land.** The season is the start of the vintage: grapes ripe, grain long cut, olives green. The great orchard and the vineyard lie outside the wall, on ground without a recorded building; their exact places and plans are conjecture. In a year of war, with Dekeleia in Spartan hands, land close to the wall is worked hard and land farther out lies waste.
+6. **Sound.** Voices of the city come from real things in it: a tree with cicadas, a cart, a hammer. No recording without a clear licence; no music by other people.
+7. **Cast.** Named people have their own bodies in `src/living/cast.js`. Everybody is clothed.
+8. **Status.** Built and tested in parts by separate agents. Not yet played through from beginning to end, not heard by ear, not tried on a real phone or gamepad.
+
 ## Adding a decision
 
 Append the next D number, date, origin, affected IDs, exact scope and reason. Link the source, test or review and the tasks to reopen. Identify any superseded ID and preserve what is still valid. Put measurements in the primary register and dated experiments in their own report. Keep active assignments and verdicts in the journal.

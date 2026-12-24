@@ -10,6 +10,8 @@
 // came in, inscribed right to left across the top and down the left side.
 // CONJECTURE: doors, roofs, furniture, height of the terrace, the neighbours,
 // widths of the stones and how much of them the rising road left clear in 406.
+import {placeRelief} from '../sculpt/relief-library.js';
+import {isCut} from '../data/relief-cut.js';
 import {Group} from 'three/webgpu';
 import {boxC} from '../arch/geom.js';
 import {mulberry32} from '../core/rng.js';
@@ -117,8 +119,15 @@ export function buildSimon(ground){
     const at=(a,b)=>{const u=-2.7+a*.9,v=-2.9+b*.89;return [u,grade(u,v)+.03,v]};
     cut.quadP(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),[.96,0,0,0]);
   }
-  for(const h of horoi)boundaryStone(parts,h.x,grade(h.x,h.z),h.z,h.yaw,h.height,h.mirror);
+  for(const h of horoi){
+    // The stone found beside this house (Agora I 5510): its words cut round a middle left rough. The other, I 7039, runs from right to left.
+    if(!h.mirror&&isCut('horos-agora'))placeRelief({name:'horos-agora',parent:group,x:h.x,y:grade(h.x,h.z)-.17,z:h.z,ry:h.yaw,scale:.92,size:1.3,worn:0});
+    else boundaryStone(parts,h.x,grade(h.x,h.z),h.z,h.yaw,h.height,h.mirror);
+  }
   finish(group,parts,random);
+  // A carved sign beside the street door: a man cuts soles at his bench. That shops had such boards is ours; a slab given by a
+  // shoemaker with a picture of his shop was found in the Agora (I 7396, about 350).
+  placeRelief({name:'sign-shoes',parent:group,x:2.925+.225+.036,y:grade(3.3,1.45)+1.34,z:1.45,ry:Math.PI/2,worn:.3});
   group.userData.archaeology={id:'agora-simon',placement:'fitted',
     source:'Thompson, Hesperia 23 (1954) pp. 51-55, pl. 13b; Agora XIV pp. 117-118, 173-174, pl. 5',
     plan:simonPlot.note,conjecture:'depths, doors, roofs, furniture, terrace height'};

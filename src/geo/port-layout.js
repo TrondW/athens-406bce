@@ -49,12 +49,31 @@ const returns=[
 
 export const PORT_FEATURES=[
   asty,middle,...returns,
+  // Excavated sheds stand in pairs under one gable, 6.5 m from ridge to eave
+  // line. The dockyard lists of the next century count 82 at Mounichia, 196
+  // at Zea and 94 in Kantharos (IG II2 1627-1631). A smaller number is shown
+  // for 406 BCE, on the straight stretches of the inferred shore.
   frontage('zea-east','zea','Zea · eastern shipsheds','shipsheds',[-6670,3770],8,ZE),
-  frontage('zea-west','zea','Zea · western shipsheds','shipsheds',[-7112,3910],8,ZE),
-  frontage('zea-north','zea','Zea · northern shipsheds','shipsheds',[-6990,3640],6,ZE),
-  frontage('zea-southwest','zea','Zea · southwest shipsheds','shipsheds',[-6960,4058],8,ZE),
-  frontage('mounichia-north','mounichia','Mounichia · northern shipsheds','shipsheds',[-5910,3670],6,MO),
-  frontage('kantharos-navy','kantharos','Kantharos · naval slips','shipsheds',[-7680,3430],8,KA),
+  frontage('zea-west','zea','Zea · western shipsheds','shipsheds',[-7112,3910],14,ZE),
+  frontage('zea-north','zea','Zea · northern shipsheds','shipsheds',[-6990,3640],8,ZE),
+  frontage('zea-southwest','zea','Zea · southwest shipsheds','shipsheds',[-6960,4058],14,ZE),
+  frontage('zea-south','zea','Zea · southern shipsheds','shipsheds',[-6870,4080],4,ZE),
+  frontage('zea-bight','zea','Zea · sheds of the western bight','shipsheds',[-7060,3990],12,ZE),
+  frontage('zea-northwest','zea','Zea · northwestern shipsheds','shipsheds',[-7115,3800],12,ZE),
+  frontage('zea-upper','zea','Zea · upper western shipsheds','shipsheds',[-7080,3710],12,ZE),
+  frontage('zea-head','zea','Zea · sheds at the head of the harbour','shipsheds',[-6900,3614],12,ZE),
+  frontage('zea-northeast','zea','Zea · northeastern shipsheds','shipsheds',[-6800,3630],12,ZE),
+  frontage('zea-upper-east','zea','Zea · upper eastern shipsheds','shipsheds',[-6720,3690],12,ZE),
+  frontage('zea-lower-east','zea','Zea · lower eastern shipsheds','shipsheds',[-6664,3860],10,ZE),
+  frontage('zea-southeast','zea','Zea · southeastern shipsheds','shipsheds',[-6688,3950],8,ZE),
+  frontage('mounichia-north','mounichia','Mounichia · northern shipsheds','shipsheds',[-5910,3670],14,MO),
+  frontage('mounichia-east','mounichia','Mounichia · eastern shipsheds','shipsheds',[-5800,3665],14,MO),
+  frontage('mounichia-west','mounichia','Mounichia · western shipsheds','shipsheds',[-5990,3725],10,MO),
+  frontage('mounichia-inner','mounichia','Mounichia · inner shipsheds','shipsheds',[-6015,3785],8,MO),
+  frontage('mounichia-south','mounichia','Mounichia · southern shipsheds','shipsheds',[-5980,3855],8,MO),
+  frontage('kantharos-navy','kantharos','Kantharos · naval slips','shipsheds',[-7680,3430],18,KA),
+  frontage('kantharos-navy-west','kantharos','Kantharos · western naval slips','shipsheds',[-7820,3430],12,KA),
+  frontage('kantharos-navy-east','kantharos','Kantharos · eastern naval slips','shipsheds',[-7530,3380],16,KA),
   frontage('emporion-north','kantharos','Emporion · northern wharf','quay',[-7340,2700],14,KA),
   frontage('emporion-centre','kantharos','Emporion · exchange','quay',[-7270,2960],16,KA),
   frontage('emporion-south','kantharos','Emporion · southern wharf','quay',[-7320,3110],12,KA),
@@ -71,7 +90,8 @@ export const PORT_FEATURES=[
 // would need independent topographic ties before filling out the grid.
 const planSource='https://doi.org/10.1017/9781108614054.017';
 const axis=frame(asty.shore,middle.shore);
-const grid=(inward,south)=>axis.point(south-axis.len/2,inward);
+// Metres from the Asty Gate: in towards the harbours, and south along the wall.
+export const grid=(inward,south)=>axis.point(south-axis.len/2,inward);
 function local(id,u,v){
   const f=PORT_FEATURES.find(p=>p.id===id);
   const c=Math.cos(f.yaw),s=Math.sin(f.yaw);
@@ -124,6 +144,21 @@ const moles=PORT_FEATURES.filter(f=>f.kind==='mole').flatMap(f=>
   }));
 const stations=PORT_FEATURES.filter(f=>f.shore);
 
+// port-town.js, which needs the gates and wharves above, supplies its streets.
+let townStreet=()=>0;
+export const layTownStreets=lift=>{townStreet=lift};
+// Floors of the square and its halls, from port-places.js.
+let townFloor=()=>null;
+export const layTownFloors=floor=>{townFloor=floor};
+
+// The water at the wharf is too shoal for a laden hull, so each berth has a
+// timber jetty beside it. Landing steps go down the face of the wharf to the
+// small boats. Both are conjectural; stepped quays are known elsewhere.
+export const JETTY={from:5,to:25.5,width:2.2},LANDING={length:3,treads:10,from:5.29,to:6.75};
+export const quayBay=(f,i)=>(i+.5-f.count/2)*6;
+export const quayJetties=f=>Array.from({length:Math.ceil((f.count-2)/5)},(_,k)=>quayBay(f,2+5*k)+4.9);
+export const quayLandings=f=>[0,5,10].filter(i=>i<f.count).map(i=>quayBay(f,i)-(i?0:-.4));
+
 export function portSurface(x,z,ground){
   if(x> -2780||x< -8500||z<2630||z>4450)return null;
   for(const f of stations){
@@ -135,6 +170,13 @@ export function portSurface(x,z,ground){
     if(f.kind==='shipsheds'&&v>=back&&v<=front){
       const along=Math.abs(u-bay*(Math.floor(u/bay)+.5));
       return (along<.76?.38:.21)-v/12;
+    }
+    if(f.kind==='quay'&&v>5){
+      if(v<=JETTY.to&&quayJetties(f).some(a=>Math.abs(u-a)<=JETTY.width/2))return 1.6;
+      if(v<=LANDING.to)for(const a of quayLandings(f)){
+        const t=Math.floor((u-a+LANDING.length/2)/LANDING.length*LANDING.treads);
+        if(t>=0&&t<LANDING.treads)return 1.6-.17*(t+1);
+      }
     }
     if(f.kind==='quay'&&v>=-30&&v<=5){
       if(v< -14)return 2.6;
@@ -153,6 +195,10 @@ export function portSurface(x,z,ground){
     }
     if(top!==null)return top;
   }
+  const floor=townFloor(x,z,ground);
+  if(floor!==null)return floor;
+  const lift=townStreet(x,z);
+  if(lift)return ground(x,z)+lift;
   for(const m of moles){
     const dx=x-m.x,dz=z-m.z,c=Math.cos(m.yaw),s=Math.sin(m.yaw);
     if(Math.abs(dx*c-dz*s)<=m.len/2&&Math.abs(dx*s+dz*c)<3.4)return 1.39;
@@ -217,9 +263,8 @@ export function portObstacles(world){
         column(u+3,-14.6,.286);
         if(j%3!==0)box(u+3,-20.54,3.36,.12);
         box(u+3,4.27,.34,.39,-1,2.32);
-        if(j%4===1){
+        if(j%2===1){
           for(const a of [-2,2])for(const b of [-1.5,1.5])column(u+3+a,-4+b,.065);
-          box(u+2.66,-4.18,1.84,1.16,1.6,2.58);
         }
       }
     }

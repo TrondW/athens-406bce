@@ -9,11 +9,16 @@ import {peripatosMainPts} from '../city/peripatos-line.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {PORT_FEATURES} from '../geo/port-layout.js';
 import {sacredWayExtension} from '../city/survey-fortifications.js';
-import {distToPolylineWithTangent} from '../city/athens_master_plan.js';
+import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
+import {declareRole} from '../core/roles.js';
+
+const river=(x,z)=>Math.min(...[ANCIENT_STREAMS.ilissos,ANCIENT_STREAMS.eridanos].map(s=>distToPolylineWithTangent(x,z,s.pts).dist));
+
+const dryness=(x,z)=>Math.min(1,river(x,z)/26);
 
 // The worker knows the original field path, not the extension or the
 // clay platform. Resolve these footprints before instancing the roots.
-function treadClearance(){
+export function treadClearance(){
   const {pts,width,entryWidth}=sacredWayExtension;
   const x0=Math.min(...pts.map(p=>p[0]))-width,x1=Math.max(...pts.map(p=>p[0]))+width;
   const z0=Math.min(...pts.map(p=>p[1]))-width,z1=Math.max(...pts.map(p=>p[1]))+width;
@@ -114,6 +119,8 @@ export function fieldStubble(core,vacant){
     const accepted=[];
     for(let i=0;i<roots.length;i+=8){
       const x=roots[i],z=roots[i+1];
+      // The living sward fills dry ground, so a third of the clumps suffice.
+      if(roots[i+4]*7.3%1<.66*dryness(x,z))continue;
       if(!vacant(x,z,.43)||!clear(x,z,.48*roots[i+2])||onAcropolisWalk(x,z,peripatosMainPts))continue;
       const y=surface(x,z);
       // The low shore carries a moving film of water well above sea
@@ -128,7 +135,7 @@ export function fieldStubble(core,vacant){
     if(tile.x< -640&&tile.z< -675)clearSacredWayPlants(accepted);
     if(!accepted.length)return;
     const mesh=new InstancedMesh(geometry,material,accepted.length);
-    mesh.name='field-stubble-'+tile.key;
+    mesh.name='field-stubble-'+tile.key;declareRole(mesh,{mirrored:false});
     mesh.position.set(tile.x,0,tile.z);
     mesh.receiveShadow=true;
     mesh.userData.castShadow=false;
@@ -138,14 +145,19 @@ export function fieldStubble(core,vacant){
       // Low cut stubble opens into taller islands of uncut grass.
       // Shade neighbouring stalks together, with a pale windward tip.
       const swell=.5+.32*Math.sin(.34*x-.47*z)+.18*Math.sin(x*.83+z*1.3);
-      const growth=.88+.52*swell;
-      pose.scale.set(roots[i+2],roots[i+3]*growth,roots[i+2]);
+      const growth=.88+.52*swell,cut=.24*dryness(x,z);
+      pose.scale.set(roots[i+2],roots[i+3]*growth*(1-cut),roots[i+2]);
       pose.updateMatrix();
       mesh.setMatrixAt(k,pose.matrix);
       tone.fromArray(roots,i+5);
       tone.r*=1.03-.38*swell;
       tone.g*=.95+.19*swell;
       tone.b*=1-.16*swell;
+      // By late August only the river banks keep green stems. Elsewhere the
+      // stubble is the straw of the sward it stands in.
+      const green=1-dryness(x,z);
+      const straw=.62*tone.r+.66*tone.g;
+      tone.r+=(straw*1.42-tone.r)*(1-green);tone.g+=(straw*1.06-tone.g)*(1-green);tone.b+=(straw*.50-tone.b)*(1-green);
       mesh.setColorAt(k,tone);
     }
     mesh.computeBoundingSphere();

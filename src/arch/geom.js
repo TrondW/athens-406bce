@@ -15,8 +15,6 @@ export function chamferBox(w, h, d, r = 0.018, segs = 1) {
   return new RoundedBoxGeometry(w, h, d, segs, rad);
 }
 
-const _v = new THREE.Vector3(), _n = new THREE.Vector3();
-
 class Grow {
   constructor(n = 4096, T = Float32Array) { this.T = T; this.a = new T(n); this.n = 0; }
   ensure(k) { if (this.n + k > this.a.length) { let L = this.a.length * 2; while (L < this.n + k) L *= 2; const b = new this.T(L); b.set(this.a); this.a = b; } }
@@ -49,13 +47,20 @@ export class MeshBuilder {
   setAux(a) { this.auxDefault = a.slice(); return this; }
   // ---------------------------------------------------------------- raw
   /** add vertex (local coords, transformed by the current matrix); aux optional [4] */
+  // This and the two faces below are written out flat. They run some ten million
+  // times while the city loads. The arithmetic is Vector3's, term for term.
   v(x, y, z, nx, ny, nz, aux) {
-    _v.set(x, y, z).applyMatrix4(this.m);
-    _n.set(nx, ny, nz).applyMatrix3(this.nm).normalize();
-    const P = this.P, N = this.N, A = this.A;
-    P.ensure(3); N.ensure(3); A.ensure(4);
-    P.a[P.n++] = _v.x; P.a[P.n++] = _v.y; P.a[P.n++] = _v.z;
-    N.a[N.n++] = _n.x; N.a[N.n++] = _n.y; N.a[N.n++] = _n.z;
+    const P = this.P, N = this.N, A = this.A, e = this.m.elements, k = this.nm.elements;
+    if (P.n + 3 > P.a.length) P.ensure(3);
+    if (N.n + 3 > N.a.length) N.ensure(3);
+    if (A.n + 4 > A.a.length) A.ensure(4);
+    const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+    P.a[P.n++] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
+    P.a[P.n++] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
+    P.a[P.n++] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+    const u = k[0] * nx + k[3] * ny + k[6] * nz, v = k[1] * nx + k[4] * ny + k[7] * nz, q = k[2] * nx + k[5] * ny + k[8] * nz;
+    const l = 1 / (Math.sqrt(u * u + v * v + q * q) || 1);
+    N.a[N.n++] = u * l; N.a[N.n++] = v * l; N.a[N.n++] = q * l;
     const a = aux || this.auxDefault;
     A.a[A.n++] = a[0]; A.a[A.n++] = a[1]; A.a[A.n++] = a[2]; A.a[A.n++] = a[3] ?? 0;
     return this.count++;
@@ -68,7 +73,8 @@ export class MeshBuilder {
     const wx = p3[0] - p0[0], wy = p3[1] - p0[1], wz = p3[2] - p0[2];
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const a = this.v(...p0, nx, ny, nz, aux), b = this.v(...p1, nx, ny, nz, aux), c = this.v(...p2, nx, ny, nz, aux), d = this.v(...p3, nx, ny, nz, aux);
+    const a = this.v(p0[0], p0[1], p0[2], nx, ny, nz, aux), b = this.v(p1[0], p1[1], p1[2], nx, ny, nz, aux);
+    const c = this.v(p2[0], p2[1], p2[2], nx, ny, nz, aux), d = this.v(p3[0], p3[1], p3[2], nx, ny, nz, aux);
     this.q(a, b, c, d);
   }
   triP(p0, p1, p2, aux) {
@@ -76,7 +82,7 @@ export class MeshBuilder {
     const wx = p2[0] - p0[0], wy = p2[1] - p0[1], wz = p2[2] - p0[2];
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    this.t(this.v(...p0, nx, ny, nz, aux), this.v(...p1, nx, ny, nz, aux), this.v(...p2, nx, ny, nz, aux));
+    this.t(this.v(p0[0], p0[1], p0[2], nx, ny, nz, aux), this.v(p1[0], p1[1], p1[2], nx, ny, nz, aux), this.v(p2[0], p2[1], p2[2], nx, ny, nz, aux));
   }
   /** append another builder / BufferGeometry, transformed by the current matrix (× optional extra matrix) */
   merge(src, extra = null, auxOverride = null) {
@@ -296,6 +302,17 @@ export function surface(mb, f, nu, nv, opts = {}) {
         pu0[0] === pu1[0] && pu0[1] === pu1[1] && pu0[2] === pu1[2]) {
       const ring = v === 0 ? vb : va;
       f(ua, ring, pu0); f(ub, ring, pu1);
+    }
+    // An open patch drawn together into a point, such as the round end of
+    // a flute or the eye of a volute, takes its slopes from a little further in.
+    if (!opts.closedU) {
+      const across = pu0[0] === pu1[0] && pu0[1] === pu1[1] && pu0[2] === pu1[2];
+      if (across || (pv0[0] === pv1[0] && pv0[1] === pv1[1] && pv0[2] === pv1[2])) {
+        const s = across ? u : u < (us[0] + us[NU - 1]) / 2 ? u + 2e-3 : u - 2e-3;
+        const w = !across ? clamp(v, eps, 1 - eps) : v < (vs[0] + vs[NV - 1]) / 2 ? v + 2e-3 : v - 2e-3;
+        const h = clamp(s, eps, 1 - eps);
+        f(h - eps, w, pu0); f(h + eps, w, pu1); f(s, w - eps, pv0); f(s, w + eps, pv1);
+      }
     }
     const tx = pu1[0] - pu0[0], ty = pu1[1] - pu0[1], tz = pu1[2] - pu0[2];
     const bx = pv1[0] - pv0[0], by = pv1[1] - pv0[1], bz = pv1[2] - pv0[2];

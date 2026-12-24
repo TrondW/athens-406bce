@@ -1,7 +1,11 @@
+import {declareRole} from '../core/roles.js';
 import {fantasy} from '../data/period.js';
 import {cutTerrain} from './terrain-holes.js';
+import {layGround} from './south-ground-patch.js';
+import {nearSouthTerraces} from './south-terraces.js';
 import {drainHoles} from './agora-drain.js';
 import {klepsydraHoles} from '../arch/klepsydra-plan.js';
+import {quarterHoles} from '../city/quarter-rooms.js';
 import {buildPortModel} from './port-model.js';
 import {refineHarbours,basinSampler} from './harbour-terrain.js';
 import {carveAtticRivers,buildAtticRivers} from './attic-rivers.js';
@@ -22,7 +26,7 @@ import {cityPlan} from '../city/city-plan.js';
 import {terrainSurface} from './ground-dressing.js';
 import {terrainTiles} from './terrain-tiles.js';
 import {filterStaticCasters} from './tree-batches.js';
-import {weatheredTalus} from './limestone-talus.js';
+import {splitBoulder,weatheredTalus} from './limestone-talus.js';
 import {refineLongWallTerrain} from './long-wall-terrain.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,roadTrace,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
@@ -33,7 +37,7 @@ import {
   fract, floor, step, select,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
-import { getCoreGrid, heightAt, naturalHeightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
+import { getCoreGrid, heightAt, naturalHeightAt, beforeSouthTerraces, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
 import { rimDistance } from '../data/summit-survey.js';
 import { oldPlan } from '../city/city-plan.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -83,6 +87,8 @@ export function writeCorePoint(positions,idx,x,z){
   let px = x;
   let pz = z;
   let y = terraceCut(x, z, coreVertex(x, z));
+  // The southern terraces have soil of their own over this grid (layGround).
+  if (nearSouthTerraces(x, z)) y = beforeSouthTerraces(x, z);
 
   if (y > 110.0 && y < 152.5) {
     // Geometrically terrace & facet steep Acropolis limestone escarpments directly in the core mesh!
@@ -1663,12 +1669,14 @@ function buildAcropolisCliffCrags() {
 
   const south = new THREE.Mesh(buildSouthCliffGeometry(), karstMat);
   south.name = 'acropolis-south-cliff-terraced-sculpt';
+  declareRole(south,{ground:'outcrop'});
   south.castShadow = south.userData.castShadow = south.receiveShadow = true;
   group.add(south);
 
   if (!oldPlan) for (const [name, geometry] of Object.entries(buildRimCliffs())) {
     const face = new THREE.Mesh(geometry, karstMat);
     face.name = 'acropolis-rim-cliff-' + name;
+    declareRole(face, { ground: 'outcrop' });
     face.castShadow = face.userData.castShadow = face.receiveShadow = true;
     group.add(face);
   }
@@ -1818,6 +1826,8 @@ function buildAcropolisCliffCrags() {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, karstMat, list.length);
     im.name = batchName;
+    // The same weathered rock as the faces they fell from.
+    declareRole(im,{ground:'outcrop'});
     im.castShadow = doCast;
     im.userData.castShadow = doCast;
     im.receiveShadow = true;
@@ -1862,7 +1872,8 @@ function buildAcropolisCliffCrags() {
   });
   // The field stones sit just above the grade on the downhill side.
   // Let the sun catch those gaps. Only light-visible stones cast.
-  spawnCragBatch(talus, clear, 'attica-grounded-limestone-boulders', true);
+  // Four split shapes in place of one smooth one, in the same envelope.
+  for(let k=0;k<4;k++)spawnCragBatch(splitBoulder(talus,11+k*17), clear.filter((_,i)=>i%4===k), 'attica-grounded-limestone-boulders'+(k?'-'+k:''), true);
 
   return group;
 }
@@ -1929,8 +1940,12 @@ export function buildAtticaTerrainGroup() {
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,drainHoles());
   // The spring house and the court beside it are sunk in the slope.
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,klepsydraHoles());
+  // The houses about the Agora have level floors, dug into the slope.
+  if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,quarterHoles());
+  if(getCoreGrid().data&&!fantasy)layGround(coreGeo,terrainSurface(coreGeo.attributes.position,heightAt));
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
+  declareRole(coreMesh,{ground:'core',runs:'terrain'});
   coreMesh.castShadow = false;
   coreMesh.userData.castShadow = false;
   coreMesh.receiveShadow = true;
@@ -1942,6 +1957,7 @@ export function buildAtticaTerrainGroup() {
   // quadrants contain the fortified roads, camps and shore settlements.
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
+  declareRole(macroMesh,{ground:'macro',runs:'terrain'});
   macroMesh.castShadow = false;
   macroMesh.userData.castShadow = false;
   macroMesh.receiveShadow = false;
@@ -1966,6 +1982,7 @@ export function buildAtticaTerrainGroup() {
   const seaMesh = new THREE.Mesh(seaGeo, createAegeanSeaMaterial());
   seaMesh.position.y = SEA_LEVEL;
   seaMesh.name = 'saronic-gulf-sea';
+  declareRole(seaMesh,{water:'sea'});
   seaMesh.castShadow = false;
   seaMesh.userData.castShadow = false;
   seaMesh.receiveShadow = false;

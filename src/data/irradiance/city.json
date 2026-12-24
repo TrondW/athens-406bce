@@ -2,15 +2,20 @@
   "id": "city",
   "spp": 768,
   "bounces": 5,
-  "triangles": 5268362,
-  "texels": 53900,
-  "probes": 36450,
-  "input": "496010f269a4c37729f63a4b5167c9346cd3b213beda43178dc69b7145ef339a",
+  "triangles": 6629211,
+  "texels": 62100,
+  "probes": 41160,
+  "input": "08973d7a8f44ce9f9db581d6c85790330f372ccdbf60c06d91dc5a2b028d4806",
   "implementation": {
-    "pipeline/radiance/baker.cpp": "c5883217e98c3c58fae034059cac6310050e132b6f088c9a664290eb949338a7",
-    "pipeline/bake-irradiance.mjs": "427d1d263e6a9006385ffd3d6a08dddc008836a6a6c0afc8837dc91addc319be",
-    "pipeline/probe-gaps.mjs": "566d4cf2b24b0b96689f99d9a0029aa26deba91ea0a8b156abaafa8b928aa2af",
+    "pipeline/radiance/baker.cpp": "9fb214db3267bf7aa47a47cf3e2df0673c71d9c3104e32b86fde40a00a2ff32f",
+    "pipeline/bake-irradiance.mjs": "bec3618128871e361f501672129de65103ae0c6cb74d03554da0325133a66451",
+    "pipeline/probe-gaps.mjs": "42677070ac2263d1d273f48d2eef45210d5d27001be064f089dca62573241d55",
     "src/core/irradiance-data.js": "87582c68b7d15e9a06f4e54b98510404f8c0b409f0f0fc242a37db970b4d18bc"
   },
-  "asset": "5f41e254f80591e84e1a70d160d174a4fe0cff6480c74a359bfee19869c8f02d"
+  "asset": "07fb47d3f583a7c05d086985b8057269181853822429667dad01b30e0cec639c",
+  "gaps": {
+    "roomProbes": 3132,
+    "litRooms": 3131,
+    "bridgedProbes": 2765
+  }
 }

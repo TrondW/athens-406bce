@@ -1,8 +1,8 @@
 // A seated figure and a standing relative clasping hands. These are
 // interpretive dexiosis groups, fitted to two sizes of marble field.
 // Coordinates in millimetres from the centre of the lower ledge.
+import {placeStatue} from '../sculpt/gallery.js';
 import * as T from 'three/webgpu';
-import {filterStaticInstances} from '../world/tree-batches.js';
 
 export function graveRelief(beard=false){
   const position=[],uv=[],indices=[];
@@ -157,35 +157,18 @@ export function graveRelief(beard=false){
   return g;
 }
 
-// A tall stele has a shallow field on each face. A naiskos has a
-// single deeper field inside its porch. Keep both formats in the same
-// two near-range batches. All dimensions are in the monument frame.
-export function mountReliefs(group,material,monuments){
-  const dummy=new T.Object3D();
-  const reliefMat=material?material.clone():material;
-  if(reliefMat)reliefMat.vertexColors=true;
-  for(let variant=0;variant<2;variant++){
-    const frames=monuments.filter(f=>f.variant===variant);
-    if(!frames.length)continue;
-    const relief=new T.InstancedMesh(graveRelief(Boolean(variant)),reliefMat,frames.length);
-    relief.name='neighborhoods:kerameikos-relief:'+variant;
-    relief.receiveShadow=true;
-    relief.userData.castShadow=false;
-    relief.userData.streetDetailMaxDist=49;
-    for(let i=0;i<frames.length;i++){
-      const {x,y,z,yaw,scale,shrine,back}=frames[i];
-      const face=(shrine?-.23:back?-.105:.105)*scale;
-      dummy.position.set(x+face*Math.sin(yaw),y+(shrine?.516:.566)*scale,
-        z+face*Math.cos(yaw));
-      dummy.rotation.set(0,back?yaw+Math.PI:yaw,0);
-      if(shrine)dummy.scale.set(1.94,1.53,2.35);
-      else dummy.scale.set(1,1.053,.94);
-      dummy.scale.multiplyScalar(scale);
-      dummy.updateMatrix();
-      relief.setMatrixAt(i,dummy.matrix);
-      relief.setColorAt(i,frames[i].tint);
-    }
-    filterStaticInstances(relief,.08,false,49);
-    group.add(relief);
-  }
+// Three fields carved in pipeline/statues/relief.py stand in the frames of the
+// tombs: husband and wife, a woman and an older man, a seated wife and her
+// husband, each with right hands clasped. That gesture is the commonest on Attic
+// grave reliefs from the late fifth century (C. W. Clairmont, Classical Attic
+// Tombstones, 1993). The compositions are ours, and so is the choice of tomb.
+// A tall stele has a shallow field on each face, a naiskos one deep field.
+const carved={shrine:.92,stele:.704};   // size on the monument against the slab as carved, 2.25 and 2.30 m high
+export function mountReliefs(group,monuments){
+  return monuments.map(({x,y,z,yaw,scale,shrine,back,variant},i)=>{
+    const face=(shrine?-.229:back?-.106:.106)*scale,k=carved[shrine?'shrine':'stele']*scale;
+    return placeStatue({figure:shrine?'stele-mistress':variant?'stele-sisters':'stele-couple',finish:'painted',parent:group,
+      x:x+face*Math.sin(yaw),y:y+(shrine?.52:.56)*scale,z:z+face*Math.cos(yaw),ry:back?yaw+Math.PI:yaw,
+      scale:k,size:.42,mirror:i%4>1,tone:[0xffffff,0xf1e9dc,0xe9e4da][i%3]});
+  });
 }

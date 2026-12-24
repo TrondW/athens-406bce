@@ -1,3 +1,6 @@
+import {limestoneLedge} from './limestone-ledge.js';
+import {splitBoulder} from './limestone-talus.js';
+import {standable} from './ground.js';
 import { fantasy } from '../data/period.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {registerDistantGeometry} from '../core/gl-batches.js';
@@ -45,6 +48,8 @@ import { buildAcropolisSculptures } from './athens_sculptures.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
+import { carryRole, declareRole, roleKey } from '../core/roles.js';
+import { declareFinish, finishKey } from '../materials/finish.js';
 
 // ---------------------------------------------------------------------------
 // 1. REAL POLY HAVEN CC0 PHOTOGRAMMETRY 3D CLIFF & BOULDER SCANS (GLTFLoader)
@@ -58,7 +63,7 @@ const CLIFF_MODEL_SPECS = [
   { id: 'rock_face_01',        tint: 0xa99f8d, roughness: 0.91, normalScale: 1.35 },
   { id: 'rock_face_02',        tint: 0xa29886, roughness: 0.92, normalScale: 1.35 },
   { id: 'boulder_01',          tint: 0xa79d8b, roughness: 0.91, normalScale: 1.30 },
-  { id: 'coast_land_rocks_02', tint: 0x82857d, roughness: 0.90, normalScale: 1.25 },
+  { id: 'coast_land_rocks_02', tint: 0x9b948a, roughness: 0.92, normalScale: 1.25 },
 ];
 
 const _gltfLoader = new GLTFLoader();
@@ -75,11 +80,17 @@ function tuneAtticLimestoneMaterial(srcMat, spec) {
   });
   mat.side = THREE.FrontSide;
   mat.name = `attic-karst-scan:${spec.id}`;
+  declareFinish(mat,{kind:'stone',tinted:true});
   return mat;
 }
 
 function loadCliffModelAsset(spec) {
   if (_cliffAssetCache.has(spec.id)) return _cliffAssetCache.get(spec.id);
+  if (spec.id === 'coast_land_rocks_02') {
+    const ledge = Promise.resolve({ id: spec.id, geometry: limestoneLedge(), material: tuneAtticLimestoneMaterial(null, spec) });
+    _cliffAssetCache.set(spec.id, ledge);
+    return ledge;
+  }
   const url = `/external_assets/pbr/models/${spec.id}.glb`;
   const p = new Promise((resolve) => {
     _gltfLoader.load(
@@ -389,7 +400,6 @@ export function buildPhotogrammetryAcropolisCliffs() {
 
   // Kick off async GLB loading for all 7 photogrammetry scans and populate InstancedMeshes
   const dummy = new THREE.Object3D();
-  const cTmp = new THREE.Color();
   const ground=slopeSurface(),point=new THREE.Vector3();
   function fitSouthwestScan(it,positions){
     // The scan is a thin bed with a long Z axis. On the southwest
@@ -432,6 +442,7 @@ export function buildPhotogrammetryAcropolisCliffs() {
           if (!items.length) return;
           const im = new THREE.InstancedMesh(asset.geometry, asset.material, items.length);
           im.name = `acropolis:photogrammetry-${asset.id}-${suffix}`;
+          declareRole(im,{cull:'standing',ground:'outcrop',...(suffix==='talus'&&asset.id==='coast_land_rocks_02'&&{distant:'talus'})});
           im.castShadow = castShadow;
           if (!castShadow) im.userData.castShadow = false;
           im.receiveShadow = true;
@@ -440,15 +451,12 @@ export function buildPhotogrammetryAcropolisCliffs() {
             dummy.position.set(it.x, it.y, it.z);
             dummy.rotation.set(it.rx, it.ry, it.rz,'XYZ');
             dummy.scale.set(it.sx, it.sy, it.sz);
-            if(asset.id==='coast_land_rocks_02'&&it.x>=-166&&it.x<=-85&&it.z>=14&&it.z<=61)
+            if(asset.id==='coast_land_rocks_02'&&(!oldPlan||it.x>=-166&&it.x<=-85&&it.z>=14&&it.z<=61))
               fitSouthwestScan(it,asset.geometry.attributes.position);
             dummy.updateMatrix();
             im.setMatrixAt(i, dummy.matrix);
-            cTmp.setRGB(it.r, it.g, it.b);
-            im.setColorAt(i, cTmp);
           }
           im.instanceMatrix.needsUpdate = true;
-          if (im.instanceColor) im.instanceColor.needsUpdate = true;
           im.computeBoundingSphere();
           if(!castShadow)filterStaticInstances(im,.10);
           g.add(im);
@@ -555,9 +563,11 @@ export function buildAcropolisPavingTerraces() {
     tinted(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = 'acropolis:' + name;
+    declareRole(mesh, name === 'rock-cut-way' ? { ground: 'outcrop' } : {});
     mesh.castShadow = shadow; mesh.userData.castShadow = shadow;
     mesh.receiveShadow = true;
     if (walkable) Object.assign(mesh.userData, { walkable: true, noMerge: true });
+    else standable(mesh); // where a wall is low enough to step on
     g.add(mesh);
   }
 
@@ -768,6 +778,7 @@ function getAthenianBannerMaterial(styleKey) {
     side: THREE.DoubleSide,
   });
   mat.name = `athenian-owl-banner:${styleKey}`;
+  declareFinish(mat,{kind:'cloth',color:0x395a7e});
   _bannerTexCache.set(styleKey, mat);
   return mat;
 }
@@ -1053,10 +1064,12 @@ export function buildAcropolisCliffSeamScreeAndTerraces() {
   }
 
   if (transforms.length > 0) {
-    const screeIM = new THREE.InstancedMesh(rockGeo, limestone, transforms.length);
+    // Broken from the face above, so of the same rock and with its joints.
+    const screeIM = new THREE.InstancedMesh(oldPlan ? rockGeo : splitBoulder(rockGeo, 29), limestone, transforms.length);
     screeIM.name = 'acropolis:cliff-seam-scree-boulders';
-    screeIM.castShadow = false;
-    screeIM.userData.castShadow = false;
+    declareRole(screeIM, { ground: 'outcrop' });
+    screeIM.castShadow = !oldPlan;
+    screeIM.userData.castShadow = !oldPlan;
     screeIM.receiveShadow = true;
     for (let i = 0; i < transforms.length; i++) screeIM.setMatrixAt(i, transforms[i]);
     screeIM.instanceMatrix.needsUpdate = true;
@@ -1164,7 +1177,7 @@ function mergeStaticAcropolisDetailMeshes(root) {
     const hasCol = needsCol && Boolean(m.geometry.attributes.color);
     const castS = Boolean(m.castShadow);
     const recvS = Boolean(m.receiveShadow);
-    const key = `${materialMergeKey(m.material)}|${castS ? 1 : 0}|${recvS ? 1 : 0}|${isWalkable ? 1 : 0}|${hasCol ? 1 : 0}`;
+    const key = `${materialMergeKey(m.material)}|${castS ? 1 : 0}|${recvS ? 1 : 0}|${isWalkable ? 1 : 0}|${hasCol ? 1 : 0}${roleKey(m)}${finishKey(m.material)}`;
     let b = zone.buckets.get(key);
     if (!b) {
       b = { mat: m.material, castShadow: castS, receiveShadow: recvS, isWalkable, hasCol, items: [] };
@@ -1252,6 +1265,7 @@ function mergeStaticAcropolisDetailMeshes(root) {
       merged.computeBoundingBox();
       merged.computeBoundingSphere();
       const mergedMesh = new THREE.Mesh(merged, b.mat);
+      declareRole(carryRole(b.items[0], mergedMesh), {});
       mergedMesh.castShadow = b.castShadow;
       if (!b.castShadow) mergedMesh.userData.castShadow = false;
       mergedMesh.receiveShadow = b.receiveShadow;
@@ -1287,6 +1301,7 @@ function mergeStaticAcropolisDetailMeshes(root) {
 export function buildAcropolisLookDev() {
   const root = new THREE.Group();
   root.name = 'acropolis-lookdev-detail';
+  declareRole(root,{front:'own'});
   root.add(buildPhotogrammetryAcropolisCliffs());
   root.add(buildAcropolisSacredCaves());
   if(!fantasy)root.add(buildKlepsydraSpring());

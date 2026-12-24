@@ -9,6 +9,7 @@ import {athenaSpear,athenaHelmetCrests,athenaSleeveCuffs,athenaEyes} from './ath
 import {refineIvory,shoulderLocks} from './athena-hair.js';
 import {fitVictory,victorySeat} from './athena-victory.js';
 import {lowerLeftArm} from './athena-pose.js';
+import {headPieces,headReady,loadHead,withoutHead} from './athena-head.js';
 import {sanctuary,plinthTop,pandoraPosition} from './naos.js';
 export const castPosition=[0,plinthTop,sanctuary.centre];
 
@@ -68,7 +69,7 @@ export function readCast(bytes){
 
 export async function loadCast(){
   try{
-    const response=await fetch(new URL('../data/parthenon-cast.bin',import.meta.url));
+    const [response]=await Promise.all([fetch(new URL('../data/parthenon-cast.bin',import.meta.url)),loadHead()]);
     if(!response.ok)throw Error('HTTP '+response.status);
     return readCast(new Uint8Array(await response.arrayBuffer()));
   }catch(error){
@@ -388,24 +389,24 @@ export function templeCast(cast,figures){
     }
     part.setAttribute('finish',new BufferAttribute(finish,2));
   }
+  // With her own head loaded the scan's head goes; without it (tests, a lost file) the older dress stays.
+  const crowned=headReady(),body=crowned?withoutHead(baseCast):baseCast;
   const parts=[
-    baseCast,
+    body,
     ...(patchGeo?[patchGeo]:[]),
     athenaRoundel(cast,figures),
     pieces.gold,
     pieces.ivory,
-    shoulderLocks(),
     athenaSpear(),
-    athenaHelmetCrests(),
     athenaSleeveCuffs(),
-    athenaEyes(),
+    ...(crowned?headPieces(body):[shoulderLocks(),athenaHelmetCrests(),athenaEyes()]),
   ];
   const statue=mergeGeometries(parts);
   // Rows closing on a pole can emit two corners at the same point.
   // Drop only exact coincidences, after all normals and finishes are set.
   const index=statue.index.array,p=statue.attributes.position.array;
   const same=(a,b)=>p[3*a]===p[3*b]&&p[3*a+1]===p[3*b+1]&&p[3*a+2]===p[3*b+2];
-  let end=baseCast.index.count;
+  let end=body.index.count;
   for(let i=end;i<index.length;i+=3){
     const a=index[i],b=index[i+1],c=index[i+2];
     if(same(a,b)||same(b,c)||same(c,a))continue;

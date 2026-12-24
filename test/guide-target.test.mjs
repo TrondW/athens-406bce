@@ -25,14 +25,20 @@ function receive(id,survey){
 }
 
 test('a guide to a model or dry shore never inherits the precision of the published point',()=>{
+  // The Acharnian gate has stood on its published point since the wall moved
+  // (D34). The other three still stand away from theirs.
   for(const survey of [false,true]){
-    for(const id of ['circuit-acharnian','monument-asclepieion','harbour-zea']){
+    for(const id of ['circuit-acharnian','circuit-sacred','monument-asclepieion','harbour-zea']){
       const {pin,text}=receive(id,survey),m=get(id).marker;
-      const reference=survey&&id==='circuit-acharnian';
+      const reference=survey&&id.startsWith('circuit-');
       assert.deepEqual([pin.x,pin.z],reference?m.point:m.scene);
-      if(reference)assert.match(text,/Published locality \(30 m search radius\)/);
-      else if(id==='harbour-zea')assert.match(text,/Shore viewpoint.*from approximate search area/);
-      else assert.match(text,id==='circuit-acharnian'?/Model location · 381\.2 m from published locality.*30 m/:/Model location · 40\.8 m from published locality/);
+      const metres=Math.hypot(m.scene[0]-m.point[0],m.scene[1]-m.point[1]);
+      assert.equal(metres>5,id!=='circuit-acharnian');
+      const away=' · '+metres.toFixed(1)+' m from ';
+      const radius=id.startsWith('circuit-')?' ('+m.uncertainty+' m search radius)':'';
+      const basis=reference?' · Published locality':id==='harbour-zea'?' · Shore viewpoint'+away+'approximate search area':
+        ' · Model location'+away+'published locality';
+      assert.ok(text.endsWith(' · 0 m'+basis+radius),text);
     }
   }
 });

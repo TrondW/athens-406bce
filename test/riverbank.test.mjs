@@ -28,7 +28,7 @@ test('channel sections preserve all the stone and can cull distant banks from th
     if(frustum.intersectsSphere(bound))drawn+=position.count/3;
   }
   // Neither covered reach should carry loose stone into the street.
-  const eridanos=103,ilissos=1428;
+  const eridanos=103,ilissos=1430;
   for(const {x,z} of boulderPlaced)if(z<0){
     assert.ok(x<-414||x>-318);
     assert.ok(x<=-470||x>=-437.2);
@@ -64,5 +64,5 @@ test('the same Ilissos stones darken when covered, without repainting the Eridan
       stones++;
     }
   }
-  assert.equal(stones,1428);
+  assert.equal(stones,1430);
 });

@@ -104,7 +104,7 @@ export const deliveryStock=[
 ];
 
 export const handbarrow={x:222,z:58,ry:.30};
-export const packDonkey={x:228.30,z:53,ry:-2.05,sc:.96};
+export const packDonkey={x:243,z:47.8,ry:-2.05,sc:.96};
 export const tripodsCarts=[
   {x:234.18,z:-43.80,rotY:-.14,tripods:true},
   {x:238.20,z:-72.40,rotY:-.11,tripods:true},

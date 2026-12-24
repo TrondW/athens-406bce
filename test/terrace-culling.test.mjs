@@ -28,7 +28,7 @@ test('offset and splayed terraces keep every vertex and the culling margin after
     m.position.x=512;
     m.updateMatrixWorld();
     selectForGL(m,eye,null,undefined,{
-      occluded(s){spheres.push(s);return false},
+      occluded(s){spheres.push(s.clone());return false},
       occludedBox(b){boxes.push(b);return false},
     });
     assert.equal(m.count,poses.length);

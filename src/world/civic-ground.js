@@ -8,19 +8,23 @@
 // No survey records the cover of either place in 406 BCE. The buildings
 // and the Panathenaic Way are fitted to plans. The lines people walked
 // between them, and the soil pockets, are conjecture from that layout.
-import {summitWay} from '../data/summit-survey.js';
+import {rimDistance,summitWay} from '../data/summit-survey.js';
 import {marketPaths} from '../city/road-sections.js';
-import {marketPitches} from '../city/market-pitches.js';
+import {agoraCounters,marketPitches,potteryTables,stripedStalls} from '../city/market-pitches.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
 import {MONUMENTS_406BCE as monuments} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {hall,kitchen,yardWalls} from '../arch/prytaneis-hall.js';
 import {openDrain,coveredDrain} from './agora-drain.js';
+import {openCourt,southFrames,terraceWorld,terraceLocal,nearSouthTerraces} from './south-terraces.js';
 import {seatFrame,seatDistance} from '../arch/kolonos-benches.js';
 
 export const civicCharts={
   agora:{x:-450,z:-560,w:200,d:280,scale:2,left:0,top:864},
   summit:{x:-180,z:-100,w:280,d:180,scale:2.5,left:640,top:864},
+  // The courts before the fountain house and the Mint, past the corner of the
+  // Agora's chart and at twice its detail.
+  south:{x:-262,z:-312,w:56,d:50,scale:4,left:408,top:864},
 };
 const way=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way').pts;
 // [half width in metres, wear, points]
@@ -61,10 +65,12 @@ let stands;
 function stallWear(x,z){
   if(!stands){
     stands=new Map();
-    for(const s of marketPitches().stalls){
+    // The tents and single tables under the planes wear a smaller patch each.
+    const light=[...stripedStalls,...agoraCounters,...potteryTables].map(({x,z,ry})=>({x,z,rotY:ry,less:1.15}));
+    for(const s of [...marketPitches().stalls,...light]){
       const c=civicCharts.agora;
       if(s.x<c.x-8||s.x>c.x+c.w+8||s.z<c.z-8||s.z>c.z+c.d+8)continue;
-      const p=[s.x+.9*Math.sin(s.rotY),s.z+.9*Math.cos(s.rotY)];
+      const p=[s.x+.9*Math.sin(s.rotY),s.z+.9*Math.cos(s.rotY),s.less??0];
       for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
         const key=(Math.floor(p[0]/8)+i)+','+(Math.floor(p[1]/8)+j);
         if(!stands.has(key))stands.set(key,[]);
@@ -73,16 +79,18 @@ function stallWear(x,z){
     }
   }
   let best=8;
-  for(const [a,b] of stands.get(Math.floor(x/8)+','+Math.floor(z/8))??[])best=Math.min(best,Math.hypot(x-a,z-b));
+  for(const [a,b,less] of stands.get(Math.floor(x/8)+','+Math.floor(z/8))??[])best=Math.min(best,Math.hypot(x-a,z-b)+less);
   return best;
 }
 
 // Plain distance to a line of points, with a cheap rejection per segment.
 function lineDistance(x,z,pts,reach){
-  let best=reach*reach;
+  let best=reach*reach;const r=reach;
   for(let i=1;i<pts.length;i++){
-    const [a,b]=pts[i-1],[u,v]=pts[i],r=reach;
-    if(x<Math.min(a,u)-r||x>Math.max(a,u)+r||z<Math.min(b,v)-r||z>Math.max(b,v)+r)continue;
+    const p=pts[i-1],q=pts[i],a=p[0],u=q[0];
+    if(a<u?x<a-r||x>u+r:x<u-r||x>a+r)continue;
+    const b=p[1],v=q[1];
+    if(b<v?z<b-r||z>v+r:z<v-r||z>b+r)continue;
     const dx=u-a,dz=v-b,t=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
     best=Math.min(best,(x-a-t*dx)**2+(z-b-t*dz)**2);
   }
@@ -138,23 +146,90 @@ export function wallDistance(x,z){
   return best;
 }
 
+// The open square inside its buildings. Officials kept it clear, and sellers,
+// buyers and the August sun kept it bare: grass is left at wall feet, along the
+// drain and in a few corners nobody crosses.
+const square=[[-398,-512],[-352,-520],[-318,-498],[-292,-452],[-268,-402],[-240,-346],[-236,-300],[-262,-284],[-300,-292],[-396,-306],[-402,-330],[-392,-366],[-396,-440]];
+export function squareDepth(x,z){
+  let inside=false;
+  for(let i=0,j=square.length-1;i<square.length;j=i++){
+    const [a,b]=square[i],[c,d]=square[j];
+    if(b>z!==d>z&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+  }
+  const d=lineDistance(x,z,[...square,square[0]],12);
+  return inside?d:-d;
+}
+
+// Ways worn to the draw basins and to the door of the Mint, off the Panathenaic
+// Way and up from the square. Fetching water was daily work for hundreds.
+const drawn=[
+  [2.6,[[-246.5,-302],[-249.6,-293],[-252.6,-285]]],
+  [2.0,[[-280,-309],[-264,-307.5],[-255.6,-298],[-252.9,-286]]],
+  [1.9,[[-235.4,-292.5],[-236.4,-285],[-237.1,-278]]],
+];
+export function southTread(x,z){
+  if(x<-290||x>-222||z<-318||z>-262)return 0;
+  const ragged=cloud(x*.55,z*.55)-.5,court=openCourt(x,z);let feet=0;
+  for(const [half,pts] of drawn)feet=Math.max(feet,1-step(half*.5,half*1.5,lineDistance(x,z,pts,8)+1.6*ragged));
+  if(court&&x>-265.5)feet=Math.max(feet,step(.30,.86,court[3]+.5*ragged));
+  return feet;
+}
+// Whether a plant a metre or so across would stand in a trodden court or terrace.
+export const inTheWay=(x,z)=>[[0,0],[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].some(([a,b])=>Math.max(southTread(x+a,z+b),terraceTread(x+a,z+b))>.35);
+// Ways worn on the terrace of South Stoa I: along its front, up the two openings
+// in the retaining course, and in from the law court at the west end. From the
+// foot of each opening a path leaves for the square or for the Way.
+const long=southFrames.stoa,onTerrace=(...p)=>p.map(q=>terraceWorld(long,...q));
+const terraced=[
+  [2.3,1,onTerrace([-44,10.4],[-20,10],[10,10.3],[38,10.2],[50,12.5])],
+  [2.0,1,[...onTerrace([9.3,9],[9.3,17],[9.6,24]),[-316,-318.5],[-322,-333]]],
+  [1.8,1,[...onTerrace([-12,9],[-12,17],[-12.4,24]),[-281,-323],[-262,-331]]],
+  [1.5,.8,onTerrace([-12,13],[-24,15.6],[-33,18],[-44,21])],
+  [1.6,.8,onTerrace([20,15.8],[29,15.6])],
+];
+export function terraceTread(x,z){
+  let feet=0;const ragged=cloud(x*.5,z*.5)-.5;
+  for(const [half,wear,pts] of terraced)feet=Math.max(feet,wear*(1-step(half*.5,half*1.45,lineDistance(x,z,pts,half*2+1)+1.5*ragged)));
+  // The rest of the court was levelled, rammed and swept.
+  if(nearSouthTerraces(x,z)){const [u,v]=terraceLocal(long,x,z);
+    if(u>-41&&u<41&&v>long.d&&v<long.edge)feet=Math.max(feet,.74+.22*ragged-.30*step(long.edge-1.1,long.edge,v))}
+  return feet;
+}
+// The strip between the street and the Painted Stoa. People come to the hall
+// along its steps and by the street; the turf between them is left (conjectural).
+const painted=monuments.stoa_poikile,pc=Math.cos(bearingToRotY(painted.bearingDeg)),ps=Math.sin(bearingToRotY(painted.bearingDeg));
+export function paintedGreen(x,z){
+  const dx=x-painted.enu[0],dz=z-painted.enu[1],u=dx*pc-dz*ps,v=dx*ps+dz*pc-painted.D/2;
+  return (1-step(20,25,Math.abs(u)))*step(2.2,4.2,v)*(1-step(25,32,v));
+}
 export function agoraCover(x,z){
-  let feet=0;
+  let feet=Math.max(southTread(x,z),terraceTread(x,z));
   const ragged=1.7*(cloud(x*.21,z*.21)-.5);
   for(const [half,wear,pts] of walks){
     const d=lineDistance(x,z,pts,half*1.6+2)+ragged*Math.min(2,half*.5);
     feet=Math.max(feet,wear*(1-step(half*.55,half*1.55,d)));
   }
-  for(const [a,b,r] of trade)feet=Math.max(feet,.40*(1-step(r*.32,r*1.1,Math.hypot(x-a,z-b)+3*ragged)));
-  feet=Math.max(feet,.95*(1-step(3.6,6.2,stallWear(x,z)+1.2*ragged)));
+  for(const [a,b,r] of trade)feet=Math.max(feet,.34*(1-step(r*.32,r*1.1,Math.hypot(x-a,z-b)+3*ragged)));
+  // Between the great lines people, handcarts and goats wear narrow ones that
+  // wind from tree to tree. Where they run is invented.
+  const strand=(k,s)=>1-step(.012,.040,Math.abs(cloud(x*s+k,z*s-2*k)-.5));
+  // They stay within the square: the green before the Painted Stoa has none.
+  const depth=squareDepth(x,z),spared=paintedGreen(x,z);
+  feet=Math.max(feet,.86*step(1,8,depth)*(1-spared)*Math.max(strand(3.1,.034),strand(9.7,.047)));
+  feet=Math.max(feet,.95*(1-step(2.7,4.7,stallWear(x,z)+1.2*ragged)));
+  // Buyers stand and handcarts wait in a wider belt. It is thin, never bare.
+  feet=Math.max(feet,.55*(1-step(3.6,8,stallWear(x,z)+3.4*ragged)));
   // A person rounds a building about a metre off its wall. The foot of
   // the wall itself is left alone, and keeps the run-off from the eaves.
   // Along the drain only what the walker spares can stand.
   const wall=wallDistance(x,z),foot=(1-step(.35,1.5,wall))*(drainDistance(x,z)<=wall?1-feet:1);
   const patch=cloud(x*.083+4,z*.083-7);
+  const swept=step(-3,7,depth+5*ragged)*(1-spared),corner=step(.60,.72,patch)*(1-step(.02,.20,feet));
   const growth=Math.max(.9*foot*step(.3,.55,cloud(x*.4,z*.4)),
-    step(.24,.46,patch)*(1-step(.28,.74,feet)));
-  return [clamp(growth),clamp(Math.max(feet,.24*(1-growth)))];
+    step(.24-.2*spared,.46-.2*spared,patch)*(1-step(.28,.74,feet))*(1-swept),.62*corner*swept);
+  // Between the worn lines the bare square is looser, with drifts of dust.
+  const bare=.24*(1-swept)+(.20+.36*step(.46,.70,cloud(x*.12-6,z*.12+2)))*swept;
+  return [clamp(growth),clamp(Math.max(feet,bare*(1-growth)))];
 }
 
 const southWalk=[[-52,24],[-10,29],[34,22],[46,2]];
@@ -167,12 +242,11 @@ export function summitCover(x,z){
   const feet=Math.max(1-step(2,5.4,lineDistance(x,z,summitWay,8)),
     .8*(1-step(1.1,3.8,lineDistance(x,z,southWalk,8))));
   const wall=wallDistance(x,z),foot=1-step(.4,1.7,wall);
-  // Soil collects in the hollows around the outcrops.
-  const pocket=4*rock*(1-rock);
-  // Beds of thin turf, broken every metre or two, so no wide even gravel is left.
-  const patch=Math.max(step(.27,.49,cloud(x*.12-3,z*.12+6)),.72*step(.40,.62,cloud(x*.43+11,z*.43-2)));
-  const growth=Math.max(.8*pocket*step(.35,.6,cloud(x*.5,z*.5)),
-    .7*foot*step(.4,.62,cloud(x*.37,z*.37)),patch*(1-rock))*(1-.93*feet);
+  // The sanctuary was walked, swept and built over for a century. What grows
+  // is a tuft in a crack, and a dry strip under the circuit wall.
+  const inside=-rimDistance(x,z).d,strip=(1-step(1.8,7.5,inside))*step(.36,.58,cloud(x*.19-3,z*.19+6));
+  const tuft=.30*step(.60,.70,cloud(x*.9+11,z*.9-2))*step(.45,.62,cloud(x*.14+2,z*.14-9));
+  const growth=Math.max(.72*strip,tuft,.26*foot*step(.52,.70,cloud(x*.6,z*.6)))*(1-.96*feet);
   return [clamp(growth),clamp(rock)];
 }
 
@@ -186,7 +260,7 @@ export function civicCover(x,z){
 
 // Store the charts in the unused blue and alpha texels below the camp plan.
 export function drawCivicCharts(atlas,n){
-  for(const [name,cover] of [['agora',agoraCover],['summit',summitCover]]){
+  for(const [name,cover] of [['agora',agoraCover],['summit',summitCover],['south',agoraCover]]){
     const {x,z,w,d,scale,left,top}=civicCharts[name];
     for(let j=0;j<d*scale;j++)for(let i=0;i<w*scale;i++){
       const [a,b]=cover(x+(i+.5)/scale,z+(j+.5)/scale);
@@ -208,9 +282,10 @@ export const civicZones=/* glsl */`
       vec2 q=p-vec2(${f(c.x)},${f(c.z)}),size=vec2(${f(c.w)},${f(c.d)});
       vec2 rim=min(q,size-q);
       if(min(rim.x,rim.y)>0.${name==='summit'?'&&pos.y>126.':''}){
-        ${name}=smoothstep(0.,8.,min(rim.x,rim.y));
-        zone=textureGrad(arFields,(q*${f(c.scale)}+vec2(${f(c.left)},${f(c.top)}))*texel,
-          zoneDx*${f(c.scale)}*texel,zoneDy*${f(c.scale)}*texel).ba*${name};
+        float inside=smoothstep(0.,${name==='south'?'5.':'8.'},min(rim.x,rim.y));
+        ${name==='south'?'agora=max(agora,inside)':name+'=inside'};
+        zone=mix(zone,textureGrad(arFields,(q*${f(c.scale)}+vec2(${f(c.left)},${f(c.top)}))*texel,
+          zoneDx*${f(c.scale)}*texel,zoneDy*${f(c.scale)}*texel).ba,inside);
       }
     }`).join('\n')}
   }

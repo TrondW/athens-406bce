@@ -1,3 +1,4 @@
+import {declareRole} from '../src/core/roles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -37,7 +38,7 @@ test('a closer walker, a longer lens or a stale bake restores the original body'
   src.setAttribute('aCitMotion',motion);
   const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2);
   const skin=new T.InstancedMesh(src,new T.MeshBasicMaterial(),2);
-  skin.name='citizens:agora:'+slot;
+  skin.name='citizens:agora:'+slot;declareRole(skin,{moves:'walker'});
   batch.userData._pbrSiblings=[skin];
   const r={geometry:rows.get(key+'/'+slot).geometry,signature:crc32(pos),vertices:pos.count,faces:src.index.count/3};
   const fixture=new Map([[key+'/'+slot,r]]);
@@ -68,7 +69,7 @@ test('two ranks at the same stall keep their own skin tone, motion and lens hist
   const size=12,group=new T.Group(),material=new T.MeshStandardMaterial();
   const camera=new T.PerspectiveCamera(56,16/9,.1,200);
   const master=new T.InstancedMesh(new T.BoxGeometry(),material,size);
-  master.name='citizens:agora-sophocles';
+  master.name='citizens:agora-sophocles';declareRole(master,{moves:'walker'});
   master.boundingSphere=new T.Sphere(new T.Vector3(0,1,-40),55);
   master.userData.streetDetailMaxDist=135;
   const full=new T.BoxGeometry(),key='citizen_sophocles',slot='mat_skin';

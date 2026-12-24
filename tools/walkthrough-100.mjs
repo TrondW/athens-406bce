@@ -178,7 +178,7 @@ async function main() {
   const heroFps = [];
 
   try {
-    const page = await browser.newPage();
+    const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
     page.on('console', (msg) => {
       const type = msg.type();

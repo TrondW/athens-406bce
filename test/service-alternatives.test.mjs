@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {peak,withdrawals} from '../tools/service-alternatives.mjs';
-const evidence=file=>JSON.parse(readFileSync(new URL('../docs/coordination/evidence/'+file+'.json',import.meta.url)));
+import {evidence,needs,record} from './support/evidence.mjs';
+const [study,grainStudy,walks]=['service-alternatives','grain-alternatives','service-alternative-walks'].map(name=>evidence(name+'.json'));
 test('ties use the lower provider index and absent starts never count',()=>{
   assert.equal(peak([[-1,null],[5,0],[2,5],[-1,null]]),2);
   assert.equal(peak([[-1,null]]),-1);
@@ -14,9 +14,9 @@ test('withdrawal keeps missing pairs and unrelated destinations fixed and record
   for(const [i,pair] of [[0,[2,20]],[0,[1,21]],[2,[2,1]],[3,[2,5]]])
     assert.throws(()=>withdrawals(a,b.with(i,pair),1));
 });
-test('grain alternatives account for every choice and distinguish homes from other origins',()=>{
-  const {groups}=evidence('service-alternatives'),grain=groups[2];
-  const {entries,vendors,digest}=evidence('grain-alternatives');
+test('grain alternatives account for every choice and distinguish homes from other origins',needs(study,grainStudy),()=>{
+  const {groups}=record(study),grain=groups[2];
+  const {entries,vendors,digest}=record(grainStudy);
   assert.equal(digest,grain.digest);
   assert.equal(entries.length,grain.starts);
   assert.equal(new Set(entries.map(r=>r[0])).size,grain.starts);
@@ -31,9 +31,9 @@ test('grain alternatives account for every choice and distinguish homes from oth
     assert.equal(r[6]-r[5],r[7]);
   }
 });
-test('each district example has two distinct, complete controller returns bound to the search',()=>{
-  const {atlas,groups}=evidence('service-alternatives');
-  const [run,...rows]=evidence('service-alternative-walks');
+test('each district example has two distinct, complete controller returns bound to the search',needs(study,walks),()=>{
+  const {atlas,groups}=record(study);
+  const [run,...rows]=record(walks);
   assert.equal(run.atlasHash,atlas);
   assert.equal(run.people,false);
   assert.equal(run.carts,6);

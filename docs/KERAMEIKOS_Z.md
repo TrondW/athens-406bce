@@ -1,6 +1,6 @@
 # Building Z2 by the Sacred Gate
 
-The 406 BCE city includes a **provisional house** south of the Sacred Gate. Its open entrance faces the Eridanos. Walk into the courtyard to see the door recesses, plank leaves, raised stone thresholds, wall bases and roof construction. The closed rooms have no reconstructed interiors.
+The 406 BCE city includes a **provisional house** south of the Sacred Gate. Its open entrance faces the Eridanos. Walk into the courtyard to see the door recesses, plank leaves, raised stone thresholds, wall bases and roof construction. The doors stand open. Light crosswalls, painted plaster and household goods inside the wings are interpretation, with nothing placed from a find.
 
 The site record is [east-z2](../data/archaeology/east.json). The model [kerameikos-z.js](../src/city/kerameikos-z.js) identifies its placement as fitted and its plan as a hypothesis. **The exact Z2 wall plan, heights and coordinates remain unresolved.**
 
@@ -12,7 +12,7 @@ The site record is [east-z2](../data/archaeology/east.json). The model [kerameik
 | The [1978 excavation summary, figs. 22–23](https://chronique.efa.gr/?id=21199&r=report) describes rectangular rooms, mudbrick above stone and a western polygonal limestone footing in the Classical remains. | Individual irregular stones support plastered upper walls. Specific stretches of masonry still need phase attribution. The visible bases approximate the material and construction sequence. |
 | The poros layer above a pit in the court poses a dating problem. The associated ceramics could extend into the early fourth century. See the [discussion of PS 2 and 4.250, p. 7](https://reichert-verlag.de/media/pdf/9783954902903_sample.pdf#page=7). | Expose the local earth surface. The court finish in 406 remains open. |
 | The [entrance study](https://camws.org/sites/default/files/meeting2015/Abstracts2015/263.BuildingZ.pdf) describes continuity of orientation from Z1. The [1991 report, fig. 1](https://chronique.efa.gr/?id=16551&r=report) records a fifth-century drain along the alley beside neighbouring Y and the Sacred Gate curtain. | Keep the approach clear. The exact position of the Z2 doorway and its connection to the alley still require a scaled drawing. |
-| [Earlier stucco](https://chronique.efa.gr/?id=20728&r=report), [rooms O1 and P1](https://chronique.efa.gr/?id=20240&r=report) and the [later two-court rebuilding](https://reichert-verlag.de/media/pdf/9783954902903_sample.pdf#page=7) belong to other phases. | Omit the red finish, prize amphora, second court, mosaics and proposed commercial furnishings. |
+| [Earlier stucco](https://chronique.efa.gr/?id=20728&r=report), [rooms O1 and P1](https://chronique.efa.gr/?id=20240&r=report) and the [later two-court rebuilding](https://reichert-verlag.de/media/pdf/9783954902903_sample.pdf#page=7) belong to other phases. | Omit the red finish (no room is painted red), prize amphora, second court, mosaics and proposed commercial furnishings. |
 
 ## What the model supplies
 

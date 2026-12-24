@@ -68,7 +68,7 @@ export function dryingYard(floor){
     g.computeBoundingBox();
     ware.push(g.translate(x,y-g.boundingBox.min.y,z));
   }
-  const box=(x,y,z,w,h,d,a=0)=>timber.push(chamferBox(w,h,d,0.008,1).rotateY(a).translate(x,y,z));
+  const box=(x,y,z,w,h,d,a=0)=>timber.push(new T.BoxGeometry(w,h,d).rotateY(a).translate(x,y,z));
   for(const side of [-1,1]){
     const x=side*3.32,z=-4.8,h=floor(x,z);
     for(const offset of [-3.15,0,3.15])for(const edge of [-1,1]){
@@ -77,15 +77,16 @@ export function dryingYard(floor){
       if(edge===1)timber.push(chamferBox(.15,.14,2.3,0.010,1).rotateX(.14).translate(u,h+2.339,z));
       if(offset){
         const run=.545*Math.sign(offset),bottom=h+1.45,rise=top-bottom-.11;
-        timber.push(chamferBox(Math.hypot(run,rise),.086,.084,0.007,1)
+        timber.push(new T.BoxGeometry(Math.hypot(run,rise),.086,.084)
           .rotateZ(Math.atan(rise/run)).translate(u-.5*run,bottom+.5*rise,v));
       }
     }
     for(let k=-5;k<=5;k++)
-      timber.push(chamferBox(6.58,.055,.226,0.007,1).rotateX(.14).translate(x,h+2.43-k*.033,z+k*.23));
+      timber.push(new T.BoxGeometry(6.58,.055,.226).rotateX(.14).translate(x,h+2.43-k*.033,z+k*.23));
     for(let i=0;i<2;i++){
       const y=h+.79+.68*i;
       for(const offset of [-3.15,0,3.15])box(x+offset,y-.103,z,.132,.087,1.89);
+      // Square edges, so that a pot standing over a joint still bears on wood.
       for(let j=-3;j<=3;j++)box(x,y-.03,z+j*.256,6.56,.06,.252);
       // Leave hand space between batches. The second bay carries
       // broad jars, the first smaller bowls turned over for trimming.

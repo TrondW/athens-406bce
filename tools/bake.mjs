@@ -19,8 +19,9 @@ for (const [key, geo] of bakeRegistry) {
   if (!entries.find(([k]) => k === key)) entries.push([key, geo]);
 }
 for (const [key, geo] of entries) {
-  const buf = Buffer.from(serializeGeometry(geo));
+  const packed = geo instanceof ArrayBuffer;
+  const buf = Buffer.from(packed ? geo : serializeGeometry(geo));
   fs.writeFileSync(path.join(ROOT, 'generated', `${key}.bin`), buf);
-  console.log(`[bake] ${key}: ${(buf.length / 1e6).toFixed(1)} MB, ${geo.attributes.position.count} verts`);
+  console.log(`[bake] ${key}: ${(buf.length / 1e6).toFixed(1)} MB${packed ? '' : `, ${geo.attributes.position.count} verts`}`);
 }
 console.log(`[bake] done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

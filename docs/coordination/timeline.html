@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Athens · Visual timeline</title>
+<style>
+:root{--ink:#192f2c;--muted:#52635d;--line:#d3d6ca;--oxide:#993e27;--paper:#faf9f3;--green:#15594e;scrollbar-color:#9caea3 var(--paper)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(93%,1390px);margin:auto;padding:28px 0}
+h1,h2,p,figure{margin:0}
+h1,h2{font:400 clamp(36px,4vw,55px)/1.08 Georgia,serif;letter-spacing:-.026em;text-wrap:balance}
+h1 span{color:var(--oxide);font-style:italic}
+h2{font-size:clamp(26px,2.55vw,37px)}
+a,button{color:var(--green);text-underline-offset:4px}
+a:hover,button:hover{color:var(--oxide)}
+button{font:inherit;background:transparent;border:0;padding:0;cursor:pointer;text-decoration:underline}
+:focus-visible{outline:3px solid #b24f24;outline-offset:3px}
+::selection{background:#d1e5d8;color:var(--ink)}
+header,nav,form,footer,.links,.inspect{display:flex;align-items:center;gap:10px 21px;flex-wrap:wrap}
+header,footer,.inspect{justify-content:space-between}
+header{border-top:3px solid var(--green);padding:21px 0 22px}
+nav,form,.links,.inspect{font-size:14px}
+nav,.links{font-weight:550}
+form{border-block:1px solid var(--line);padding:12px 0;gap:10px}
+input,select{height:40px;min-width:0;background:#fff;color:var(--ink);border:1px solid #abb6ad;border-radius:4px;padding:6px 11px;caret-color:var(--green);font:inherit}
+input{width:min(30vw,340px)}
+input::placeholder{color:var(--muted)}
+select{max-width:230px}
+form button{height:40px;padding:0 7px}
+#count{margin-left:auto;color:var(--muted);font-size:13px}
+article{position:relative;display:grid;grid-template-columns:129px minmax(0,1.87fr) minmax(285px,1fr);grid-template-areas:"stamp view story";gap:clamp(18px,2.5vw,38px);padding:34px 0;scroll-margin-top:1rem;overflow-wrap:anywhere}
+article+article{border-top:1px solid var(--line)}
+.stamp{grid-area:stamp;padding-left:21px;display:flex;flex-direction:column;align-items:flex-start;font-size:13px;color:var(--muted)}
+.stamp:before{content:"";position:absolute;left:4px;top:0;bottom:0;border-left:1px solid #bdc6ba}
+.stamp:after{content:"";position:absolute;left:0;top:43px;width:9px;height:9px;background:var(--oxide);box-shadow:0 0 0 5px var(--paper);border-radius:50%}
+time{display:block;font-size:15px;font-weight:650;color:var(--oxide)}
+.stamp a{text-decoration:none}
+.stamp a:hover{text-decoration:underline}
+.stamp b{display:block;margin-top:11px;font-weight:600;color:var(--ink)}
+figure{grid-area:view;min-width:0}
+.frame{display:block;position:relative;width:100%;aspect-ratio:16/9;cursor:zoom-in;background:#ebece3}
+.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.frame svg{position:absolute;right:12px;bottom:12px;color:#fff;background:#162b26d9;padding:8px;width:36px;height:36px;border-radius:3px}
+.frame:hover svg{background:var(--green)}
+figcaption{font-size:13px;color:var(--muted);padding-top:9px}
+.story{grid-area:story;align-self:center}
+p{margin:16px 0 21px;text-wrap:pretty}
+.links{border-top:1px solid var(--line);padding-top:13px;gap:9px 18px}
+.compare{display:inline-flex;align-items:center;gap:12px;margin-top:8px;font-size:13px}
+.compare button{padding:5px 0}
+.compare button[aria-pressed=true]{color:var(--ink);font-weight:650;text-decoration:none}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:18px 0}
+#empty,#error{padding:32px 0}
+#error{color:var(--oxide)}
+#new{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:12px;background:var(--green);color:white;text-decoration:none;padding:10px 18px;border-radius:4px}
+dialog{background:#101e1b;color:#faf9f3;border:0;padding:14px 3vw 22px;max-width:100%;max-height:100%;width:100%;height:100%;margin:0}
+dialog[open]{display:flex;flex-direction:column;gap:12px}
+dialog::backdrop{background:#101e1b}
+body:has(dialog[open]){overflow:hidden}
+dialog a,dialog button,dialog button:hover,dialog a:hover{color:#fff}
+dialog button{padding:8px}
+dialog img{min-height:0;object-fit:contain;flex:1;width:100%}
+#description{font-size:14px;text-align:center;overflow-wrap:anywhere}
+#largeTitle{font:24px Georgia,serif;overflow-wrap:anywhere}
+@media(max-width:1080px){
+  article{grid-template-columns:minmax(0,1.57fr) minmax(260px,1fr);grid-template-areas:"stamp stamp" "view story";gap:15px 24px;padding:24px 0}
+  .stamp{flex-direction:row;align-items:baseline;gap:12px;padding-left:0;flex-wrap:wrap}
+  .stamp b{margin:0}
+  .stamp:after,.stamp:before{display:none}
+  time{display:inline;margin-right:8px}
+  .story{align-self:start}
+  #count{font-size:12px}
+}
+@media(max-width:760px){
+  main{width:91%;padding:13px 0}
+  header{padding:15px 0}
+  article{grid-template-columns:minmax(0,1fr);grid-template-areas:"stamp" "view" "story";padding:21px 0 27px}
+  nav,form{font-size:13px}
+  input,select{width:100%;font-size:16px}
+  form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px}
+  input{grid-column:1/-1}
+  select{max-width:none}
+  #count{grid-column:1/-1;margin:0}
+  select{font-size:14px;padding:6px}
+  p{margin:11px 0 16px}
+  h2{font-size:29px}
+  figcaption{font-size:12px}
+  #largeTitle{font-size:19px}
+  .inspect{gap:4px 10px}
+}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+  <h1>Athens <span>Visual timeline</span></h1>
+  <nav aria-label="Project"><a href="Board.html">Task board</a><a href="../visual-review/market.html">Field reviews</a><a href="README.md#visual-milestones">Agent guide</a></nav>
+</header>
+<form role="search" autocomplete="off">
+  <input type="search" id="search" aria-label="Find a place, task or change" placeholder="Find a place, task or change">
+  <select id="author" aria-label="Filter by contributor"><option value="">All contributors</option></select>
+  <select id="view" aria-label="Filter by visual"><option value="">All visuals</option><option value="archive">Field archive</option><option value="compare">Before &amp; after</option></select>
+  <button type="reset">Reset</button>
+  <span id="count" role="status">Loading milestones…</span>
+</form>
+<div id="error" role="alert" hidden>Couldn’t refresh the timeline. Run <code>node tools/athens.mjs timeline</code> in the Athens checkout and reload.</div>
+<noscript>Enable JavaScript to read the local timeline.</noscript>
+<button id="new" hidden>Show latest updates</button>
+<section id="feed" aria-label="Milestones, newest first"></section>
+<div id="empty" hidden>No matching milestones. <button type="button">Clear filters</button></div>
+<footer><span>Summer 406 BCE reconstruction. The task board holds the independent verdicts.</span><a href="#top">Back to top</a></footer>
+</main>
+<template id="entry">
+  <article>
+    <div class="stamp"><a><time></time> <span></span></a><b></b></div>
+    <figure>
+      <button class="frame" type="button">
+        <img loading="lazy" decoding="async" alt="">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg>
+      </button>
+      <figcaption></figcaption>
+      <div class="compare" hidden><button type="button">Before</button><button type="button">After</button></div>
+    </figure>
+    <div class="story">
+      <h2></h2>
+      <p></p>
+      <div class="links"><a class="task"></a><a class="proof">View evidence</a></div>
+    </div>
+  </article>
+</template>
+<dialog aria-labelledby="largeTitle">
+  <div class="inspect"><span id="largeTitle"></span><nav aria-label="Image"><button id="swap" hidden></button><a id="original" target="_blank" rel="noopener">Original image</a><button id="close" autofocus>Close</button></nav></div>
+  <img id="large" alt="">
+  <div id="description"></div>
+</dialog>
+<script>
+const $ = selector=>document.querySelector(selector);
+const feed=$('#feed'), form=$('form'), author=$('#author'), search=$('#search'), viewer=$('dialog');
+const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const path=file=>'../../'+file.split('/').map(encodeURIComponent).join('/');
+const id=e=>'m-'+e.at.replace(/[-:.]/g,'')+'-'+e.task.replace('/','-');
+let version;
+function add(e) {
+  const article=$('#entry').content.firstElementChild.cloneNode(true);
+  const get=selector=>article.querySelector(selector);
+  article.id=id(e);
+  article.dataset.who=e.who;
+  article.dataset.archive=String(e.image.startsWith('docs/visual-review/'));
+  article.dataset.compare=String(!!e.before);
+  article.dataset.search=[e.title,e.paragraph,e.task,e.who,e.caption,e.at.slice(0,10)].join(' ').toLowerCase();
+  get('time').dateTime=e.at;
+  get('time').textContent=dateFormat.format(new Date(e.at));
+  get('.stamp span').textContent=e.at.slice(11,16)+' UTC';
+  get('.stamp a').href='#'+article.id;
+  get('.stamp a').title='Link to this milestone · '+e.at;
+  get('.stamp b').textContent=e.who;
+  get('h2').textContent=e.title;
+  get('p').textContent=e.paragraph;
+  get('.task').href='Board.html#'+encodeURIComponent(e.task);
+  get('.task').textContent=e.task;
+  get('.proof').href=path(e.source);
+  get('.proof').title=e.source;
+  const round=e.source.match(/^docs\/visual-review\/rounds\/([a-z0-9-]+)\/review\.json$/);
+  if(round) {
+    get('.proof').href='../visual-review/market.html#'+round[1];
+    get('.proof').textContent='Open field review';
+  }
+  const image=get('img'), frame=get('.frame'), caption=get('figcaption');
+  const compare=get('.compare'), [before,after]=compare.children;
+  let previous=false;
+  function show(earlier) {
+    previous=earlier;
+    image.alt=(earlier?'Before · ':e.before?'After · ':'')+e.caption;
+    image.src=path(earlier?e.before:e.image);
+    frame.setAttribute('aria-label','Enlarge image · '+image.alt);
+    caption.textContent=image.alt;
+    before.setAttribute('aria-pressed',String(earlier));
+    after.setAttribute('aria-pressed',String(!earlier));
+  }
+  image.onerror=()=>{caption.textContent='Image unavailable in this checkout. See the linked evidence.';frame.disabled=true;};
+  image.onload=()=>{frame.disabled=false;caption.textContent=image.alt;};
+  compare.hidden=!e.before;
+  before.onclick=()=>show(true);
+  after.onclick=()=>show(false);
+  show(false);
+  frame.onclick=()=>{
+    const swap=$('#swap');
+    $('#largeTitle').textContent=e.title;
+    swap.hidden=!e.before;
+    function display() {
+      $('#large').src=$('#original').href=image.src;
+      $('#description').textContent=$('#large').alt=image.alt;
+      swap.textContent=previous?'Show after':'Show before';
+    }
+    swap.onclick=()=>{show(!previous);display();};
+    display();
+    viewer.showModal();
+  };
+  return article;
+}
+function filter() {
+  const terms=search.value.trim().toLowerCase().split(/\s+/);
+  const view=$('#view').value;
+  let matches=0;
+  for(const article of feed.children) {
+    article.hidden=(view && article.dataset[view]!=='true') || (author.value && article.dataset.who!==author.value) ||
+      terms.some(term=>!article.dataset.search.includes(term));
+    if(!article.hidden) matches++;
+  }
+  $('#count').textContent=matches+' milestone'+(matches===1?'':'s')+' · Newest first';
+  $('#empty').hidden=matches>0 || !feed.children.length;
+  if(!feed.children.length) $('#count').textContent='No milestones published yet';
+}
+function jump() {
+  const target=document.getElementById(location.hash.slice(1));
+  if(target?.parentNode===feed) {
+    if(target.hidden) {form.reset();filter();}
+    target.scrollIntoView();
+  }
+}
+function showMilestones(entries) {
+  $('#error').hidden=true;
+  const revision=JSON.stringify(entries);
+  if(revision===version) return;
+  const initial=version===undefined;
+  version=revision;
+  const selected=author.value;
+  author.length=1;
+  for(const who of [...new Set(entries.map(e=>e.who))].sort()) author.add(new Option(who,who));
+  if(entries.some(e=>e.who===selected)) author.value=selected;
+  const old=new Map([...feed.children].map(a=>[a.id,a]));
+  const anchor=[...old.values()].find(a=>!a.hidden && a.getBoundingClientRect().bottom>0);
+  const offset=anchor?.getBoundingClientRect().top;
+  const reading=scrollY>110 && anchor;
+  const fresh=entries.map(e=>{
+    const existing=old.get(id(e));
+    const record=JSON.stringify(e);
+    if(existing?.record===record) return existing;
+    const article=add(e);
+    article.record=record;
+    return article;
+  });
+  feed.replaceChildren(...fresh);
+  filter();
+  if(initial) jump();
+  else if(reading && anchor.isConnected) {
+    scrollBy(0,anchor.getBoundingClientRect().top-offset);
+    $('#new').hidden=false;
+  }
+}
+function refresh() {
+  if(document.hidden || viewer.open || $('#loading')) return;
+  const script=document.createElement('script');
+  script.id='loading';
+  script.src='timeline-data.js?t='+Date.now();
+  script.onload=()=>script.remove();
+  script.onerror=()=>{script.remove();$('#error').hidden=false;};
+  document.head.append(script);
+}
+form.onsubmit=event=>event.preventDefault();
+form.oninput=filter;
+form.onreset=()=>queueMicrotask(filter);
+$('#empty button').onclick=()=>form.reset();
+$('#new').onclick=()=>{form.reset();scrollTo(0,0);$('#new').hidden=true;};
+$('#close').onclick=()=>viewer.close();
+viewer.onclose=()=>$('#large').removeAttribute('src');
+window.addEventListener('scroll',()=>{if(scrollY<100) $('#new').hidden=true;},{passive:true});
+window.addEventListener('hashchange',jump);
+document.addEventListener('visibilitychange',refresh);
+refresh();
+setInterval(refresh,30000);
+</script>
+</body>
+</html>

@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Walk through a reconstruction of Athens in the summer of 406 BCE. Every label says what is known, what is inferred and what is invented." />
+  <meta name="theme-color" content="#1b2a2e" />
+  <link rel="preload" as="image" href="/media/title.jpg" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23d8a952'/></svg>" />
   <title>Athens — Summer 406 BCE</title>
   <style>
@@ -174,6 +177,7 @@
     }
   </style>
   <link rel="stylesheet" href="/src/ui/athens.css">
+  <link rel="stylesheet" href="/src/ui/experience.css">
   <script type="importmap">
     {
       "imports": {
@@ -185,14 +189,30 @@
       }
     }
   </script>
+  <script src="/src/preload.js"></script>
 </head>
 <body>
+  <!-- The picture is this city seen from where the visit begins
+       (tools/title-picture.sh repeats it), so nothing changes when the live view takes over.
+       Notes: Hellanikos FGrH 323a F 25-26 and Aristophanes, Frogs 720 with scholia, on the
+       melted Victories; Frogs 33, 190 and 693-4 on the freed rowers; population estimates
+       vary widely, see M. H. Hansen, Demography and Democracy (1986). -->
   <div id="loading">
     <div class="loading-card">
-      <div class="loading-title">Athens</div>
-      <div id="loading-text">Tracing the hills of Attica…</div>
-      <div class="loading-track"><div id="loading-bar"></div></div>
-      <div class="loading-sub">Summer &nbsp; · &nbsp; 406 BCE</div>
+      <div class="loading-sub">Summer 406 BCE</div>
+      <h1 class="loading-title">Athens</h1>
+      <div class="loading-wait">
+        <div class="loading-notes" aria-hidden="true">
+          <p>It is the twenty-sixth year of the war with Sparta.</p>
+          <p>To pay for a new fleet, the city has melted down golden statues of Victory from the Acropolis.</p>
+          <p>Enslaved men who rowed in this summer’s fleet were promised their freedom.</p>
+          <p>The marble was painted. Traces of red, blue, green and gold survive on the originals.</p>
+          <p>The streets around the Agora follow the excavations. Most of the houses between them are informed guesses.</p>
+          <p>The people you will meet, and what they say, are invented.</p>
+        </div>
+        <div class="loading-track"><div id="loading-bar"></div></div>
+        <div id="loading-text" role="status">Tracing the hills of Attica…</div>
+      </div>
     </div>
   </div>
   <div id="explore" hidden>
@@ -297,6 +317,7 @@
   </div>
 
   <div id="hud"></div>
+  <script type="module" src="/src/ui/threshold.js"></script>
   <script type="module">
     // Import failures occur before boot() can report them. Keep the loading
     // message useful and let a running survey stop at its last good location.

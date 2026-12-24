@@ -368,9 +368,8 @@ test('Pnyx fill shares both world-space soil cuts and relief with Attica and kee
   const {landscape,terraceSurface}=await import('../src/core/gl-engine.js');
   const {Texture}=await import('three');
   const earth=assembly.getObjectByName('pnyx:earth');
-  const base=landscape({stone:new Texture(),earth:new Texture(),footfall:new Texture()},
-    {value:new Vector3()},{map:new Texture(),armMap:new Texture()},new Texture(),
-    {map:new Texture(),normalMap:new Texture()});
+  const base=landscape({stone:new Texture(),earth:new Texture(),footfall:new Texture(),ground:new Texture(),relief:new Texture()},
+    {value:new Vector3()},{map:new Texture(),armMap:new Texture()},new Texture());
   const m=terraceSurface(base.onBeforeCompile,earth.material.aoMap);
   assert.ok(m.vertexColors&&m.defines.ATTIC_TERRACE);
   assert.equal(base.defines.ATTIC_TERRACE,undefined);
@@ -382,7 +381,7 @@ test('Pnyx fill shares both world-space soil cuts and relief with Attica and kee
     return shader;
   };
   const a=assemble(base),b=assemble(m);
-  for(const key of ['arRoot','arGravel','arLoam','arLoamNormal','arFootfall','arPlan'])
+  for(const key of ['arRoot','arGravel','arGround','arRelief','arFootfall','arPlan'])
     assert.equal(a.uniforms[key].value,b.uniforms[key].value);
   assert.match(b.fragmentShader,/aoMap,vAoMapUv/);
   assert.match(b.fragmentShader,/approachWeight\*wingFade/);
@@ -390,7 +389,7 @@ test('Pnyx fill shares both world-space soil cuts and relief with Attica and kee
   // Both variants must link on 16-unit GPUs. Reserve two samplers
   // each for irradiance and sunlight plus the environment and DFG LUT.
   const lighting=2+2+1+1;
-  const units=src=>[...src.matchAll(/uniform\s+(?:highp\s+)?sampler\w+\s+([^;]+);/g)]
+  const units=src=>[...src.matchAll(/uniform\s+(?:\w+p\s+)?sampler\w+\s+([^;]+);/g)]
     .reduce((n,[,names])=>n+names.split(',').length,0);
   const hill=b.fragmentShader.replace(/#ifndef ATTIC_TERRACE\b[\s\S]*?#endif/g,'');
   assert.doesNotMatch(hill,/\bar(?:Fields|Camp|CampBounds)\b/);

@@ -1,13 +1,9 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
 import {CART_ROUTES,HALF_TRACK} from '../src/city/cart-routes.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {cartPath,cartPose,sampleRoadAt} from '../src/living/cart-motion.js';
-const bytes=file=>readFileSync(new URL('../'+file,import.meta.url));
-const load=name=>JSON.parse(bytes('docs/coordination/evidence/'+name+'.json'));
-const study=load('peripatos-bend');
+import {evidence,record,snapshot} from './support/evidence.mjs';
 
 test('the Peripatos axle follows a tangent bend without moving the underlying road',()=>{
   let count=0;
@@ -47,19 +43,24 @@ test('the Peripatos axle follows a tangent bend without moving the underlying ro
     }
   }
   assert.equal(count,1);
+  // Other routes in the same file have moved since the trials below. This one has not.
+  assert.deepEqual(CART_ROUTES.find(r=>r.roadId==='peripatos'),{roadId:'peripatos',u0:.63844461,dir:1,speed:1.25,lane:.8});
 });
 
-test('braking, passage and restart under the same 108 approaches as the returned revision',()=>{
-  const prior=load('house-reader-herm-20261218').trials.filter(t=>t.which[1]==='after');
-  const replay=load('peripatos-bend-phases').trials.filter(t=>t.which[1]==='after');
+const [bend,phases,herm,walk,returns]=['peripatos-bend','peripatos-bend-phases','house-reader-herm-20261218',
+  'peripatos-bend-walk','peripatos-returns-20261218'].map(name=>evidence(name+'.json'));
+const study=record(bend),tool=evidence('peripatos-bend.mjs');
+const dated=snapshot({made:'18 December',tool,sources:()=>Object.fromEntries(
+  ['src/living/cart-motion.js','src/living/living_traffic.js','tools/pedestrian-line.mjs',tool].map(f=>[f,study.inputs[f]]))},
+  bend,phases,herm,walk,returns);
+test('braking, passage and restart under the same 108 approaches as the returned revision',dated,()=>{
+  const prior=record(herm).trials.filter(t=>t.which[1]==='after');
+  const replay=record(phases).trials.filter(t=>t.which[1]==='after');
   const key=t=>[t.group??t.which[0],t.dir,t.hz,t.reach,t.radius,t.offset];
   assert.equal(prior.length,108);
   assert.equal(prior.filter(t=>t.clean).length,30);
   assert.deepEqual(replay.map(key),prior.map(key));
   assert.deepEqual(study.trials.map(key),prior.map(key));
-  for(const file of ['src/living/cart-motion.js','src/living/living_traffic.js','src/city/cart-routes.js','tools/pedestrian-line.mjs','docs/coordination/evidence/peripatos-bend.mjs']){
-    assert.equal(createHash('sha256').update(bytes(file)).digest('hex'),study.inputs[file],file);
-  }
   assert.equal(study.trials.filter(t=>t.extra).length,12);
   for(const [i,t] of study.trials.entries()){
     assert.ok(replay[i].clean&&t.clean&&t.clear&&t.stopped>0);
@@ -71,5 +72,5 @@ test('braking, passage and restart under the same 108 approaches as the returned
   assert.equal(q.rims,2*q.poses);
   assert.ok(q.low>-.01&&q.high<.01&&q.step<.03);
   assert.ok(q.shoulder>.18&&q.boxEdge>.12&&q.staticGap>1.2);
-  assert.deepEqual(load('peripatos-bend-walk').trials,load('peripatos-returns-20261218').trials);
+  assert.deepEqual(record(walk).trials,record(returns).trials);
 });

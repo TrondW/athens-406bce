@@ -98,8 +98,8 @@ test('all three production bakes have valid signed directional light and terrain
     }
     assert.ok(r.probes.some((x,i)=>i%16>=4&&i%4!==3&&DataUtils.fromHalfFloat(x)<-.005));
   }
-  assert.equal(texels,122156);
-  assert.equal(total,112215);
+  assert.equal(texels,130356);
+  assert.equal(total,116925);
 });
 
 test('terrain-relative probe coefficients and ground atlas occupy disjoint GPU tiles',()=>{

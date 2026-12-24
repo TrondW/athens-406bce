@@ -5,6 +5,7 @@ import * as T from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
+import {declareRole} from '../core/roles.js';
 
 export const tableSpec={x:222.43,z:59.97,w:1.32,d:.52,h:.91,columns:256,rows:100};
 
@@ -53,7 +54,7 @@ export function timberStand(group,floor,fence,supports=[]){
   for(const pole of supports)parts.push(pole.translate(-x,-top,-z));
   const mat=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:1});
   const mesh=new T.Mesh(mergeGeometries(parts,false),mat);
-  mesh.name='Tripods:wood';
+  mesh.name='Tripods:wood';declareRole(mesh,{front:'opening'});
   mesh.userData.tableCount=tableCount;
   mesh.position.set(x,top,z);
   mesh.userData.noMerge=true;

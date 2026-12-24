@@ -1,7 +1,11 @@
 // Split only the most expensive groves. Camera and shadow frusta can then
 // reject a stand of trees without submitting the rest of its district.
 // Keep the original streaming sphere for the distance and LOD decisions.
-import {InstancedMesh,Matrix4,Vector3,Color,Frustum,StreamDrawUsage} from 'three/webgpu';
+import {gridCells,gridFlags} from '../core/view-grid.js';
+import {roleOf} from '../core/roles.js';
+import {sight} from '../core/sight.js';
+import {viewPlanes} from '../core/view-planes.js';
+import {InstancedMesh,Matrix4,Vector3,Color,Frustum,Sphere,StreamDrawUsage} from 'three/webgpu';
 
 export function treeBatches(source,pad=2,placements) {
   const geo=source.geometry;
@@ -65,7 +69,7 @@ export function treeBatches(source,pad=2,placements) {
 // The GL scene hook includes off-screen casters on shadow updates.
 // Also used for non-casting cliffs, architecture and static house parts.
 // All variable attributes must be instanceMatrix or instanceColor.
-const selections=new WeakMap();
+const selections=new WeakMap(),limit={};
 
 // Dynamic groups can supply their own packing step before Three uploads
 // the instance attributes. They must not use a static placement snapshot.
@@ -94,6 +98,9 @@ function uploadSpan(attribute,first,end){
   attribute.needsUpdate=true;
 }
 
+// The full list of placements behind a compacted mesh, for anyone who has to
+// know where things stand and not only what is in view.
+export const allPlacements=new WeakMap();
 export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistance=Infinity,prefix=false,placements) {
   const prefixCasters=prefix===true;
   if((mesh.castShadow&&!includeShadows)||!mesh.isInstancedMesh||selections.has(mesh))return;
@@ -104,6 +111,7 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
   instanceColor?.setUsage(StreamDrawUsage);
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
   const matrices=instanceMatrix.array.slice(), colors=instanceColor?.array.slice();
+  allPlacements.set(mesh,{matrices,count});
   const ids=Uint32Array.from({length:count},(_,i)=>i);
   const transform=new Matrix4(),frustum=new Frustum(),previous=new Matrix4();
   const shrub=mesh.userData.shrubTier;
@@ -111,7 +119,7 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
   const nearCaster=tier==='near'&&!shrub&&prefixCasters;
   // Match the transition to the skyline map. A tighter root limit
   // left broadleaves and cypresses unshadowed within the street map.
-  const casterReach2=72*72;
+  const casterReach2=60*60;
   const eye=tier||Number.isFinite(maxDistance)?new Vector3():null,centre=eye&&new Vector3();
   // Use the untransformed root for the identifier, independent of batch
   // order and floating origin. Stagger adjacent switches along a verge.
@@ -122,7 +130,12 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     const random=seed-Math.floor(seed);
     // Small garden olives have a much narrower crown. Switch both halves
     // together, still beyond the full shadow reach of the street camera.
-    return (shrub?32+9*random:(placements?.[i].detailReach??118)+15*random)**2;
+    return (shrub?32+9*random:(placements?.[i].detailReach??82)+(placements?.[i].detailSpread??15)*random)**2;
+  });
+  // The outer edge of a middle tier: where the next one takes over.
+  const endAt=tier&&placements?.[0]?.detailUntil&&Float32Array.from({length:count},(_,i)=>{
+    const seed=Math.sin(matrices[16*i+12]*12.9898+matrices[16*i+14]*78.233)*43758.5453;
+    return (placements[i].detailUntil+placements[i].detailEnding*(seed-Math.floor(seed)))**2;
   });
   const sunMatrix=new Matrix4(),sunFrustum=new Frustum(),previousSun=new Matrix4();
   let lastSystem,lastDepth,lastTerrain,lastRevision,lastReady,hadShadow=false;
@@ -134,13 +147,15 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
   // metres. Scaling the template sphere by the largest axis turns a
   // 7.6 m foundation into a sphere up to a whole block across. Transform
   // the eight box corners once, including the offset below the doorstep.
-  const terraces=prefixCasters&&mesh.name.startsWith('neighborhoods:stepped-terraces:')&&
+  const terraces=prefixCasters&&roleOf(mesh).part==='terrace'&&
     !geometry.morphAttributes.position&&!mesh.material.displacementMap&&!mesh.material.positionNode;
   const plots=terraces?[]:null;
   if(plots&&!geometry.boundingBox)geometry.computeBoundingBox();
-  const bounds=Array.from({length:count},(_,i)=>{
+  // One flat list of spheres. A walk tests thousands in each frame.
+  const balls=new Float64Array(4*count),sphere=new Sphere();
+  for(let i=0;i<count;i++){
     transform.fromArray(matrices,16*i);
-    const sphere=geometry.boundingSphere.clone();
+    sphere.copy(geometry.boundingSphere);
     if(plots){
       const box=geometry.boundingBox.clone().applyMatrix4(transform).expandByScalar(pad);
       plots.push(box);
@@ -154,8 +169,20 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
       if(i&&x<matrices[16*i-4])ordered=false;
       xPad=Math.max(xPad,Math.abs(sphere.center.x-x)+sphere.radius);
     }
-    return sphere;
-  });
+    balls.set([sphere.center.x,sphere.center.y,sphere.center.z,sphere.radius],4*i);
+  }
+  const ball=i=>{sphere.center.fromArray(balls,4*i);sphere.radius=balls[4*i+3];return sphere};
+  const cells=count>=48?gridCells(balls):null,hidden=sight(count);
+  // Neighbours in the list mostly share a cell. The last copy of each such run.
+  const runEnd=cells&&new Uint32Array(count);
+  if(cells)for(let i=count-1;i>=0;i--)runEnd[i]=i<count-1&&cells[i]===cells[i+1]?runEnd[i+1]:i;
+  const eyePlanes=new Float64Array(24),sunPlanes=new Float64Array(24);
+  // Frustum.intersectsSphere, on the flat lists.
+  function inside(planes,i){
+    const x=balls[4*i],y=balls[4*i+1],z=balls[4*i+2],r=-balls[4*i+3];
+    for(let k=0;k<24;k+=4)if(planes[k]*x+planes[k+1]*y+planes[k+2]*z+planes[k+3]<r)return false;
+    return true;
+  }
   function lowerBound(x){
     let lo=0,hi=count;
     while(lo<hi){
@@ -193,12 +220,14 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     hadShadow=cast;
     if(cast){
       previousSun.copy(sunMatrix);
-      sunFrustum.setFromProjectionMatrix(sunMatrix,shadow.coordinateSystem,shadow.reversedDepth);
+      if(plots)sunFrustum.setFromProjectionMatrix(sunMatrix,shadow.coordinateSystem,shadow.reversedDepth);
+      viewPlanes(sunPlanes,sunMatrix.elements,shadow.coordinateSystem,shadow.reversedDepth);
     }
     previous.copy(transform);
     lastSystem=camera.coordinateSystem;
     lastDepth=camera.reversedDepth;
-    frustum.setFromProjectionMatrix(transform,camera.coordinateSystem,camera.reversedDepth);
+    if(plots)frustum.setFromProjectionMatrix(transform,camera.coordinateSystem,camera.reversedDepth);
+    viewPlanes(eyePlanes,transform.elements,camera.coordinateSystem,camera.reversedDepth);
     // A citywide batch can have a kilometre-wide sphere. Cull individual
     // near details by their closest surface, in the same rebased frame as
     // the eye. Off-screen shadow casters still follow the light frustum.
@@ -222,30 +251,40 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
       start=lowerBound(x-reach);
       stop=lowerBound(x+reach);
     }
+    let flags=null;
+    if(cells){
+      limit.world=mesh.matrixWorld;limit.filter=terrain?.hidesWholes?terrain:undefined;limit.key=terrain?.revision;
+      limit.reach=camera.userData.reach;
+      if(limit.reach){limit.x=camera.matrixWorld.elements[12]-world[12];limit.z=camera.matrixWorld.elements[14]-world[14]}
+      flags=gridFlags(transform,eyePlanes,cast?sunMatrix:null,sunPlanes,limit);
+    }
     for(let i=start;i<stop;i++){
+      if(flags&&!flags[cells[i]]){i=runEnd[i];continue}
       // The shadow and colour passes share one upload. Apply the root
       // switch before accepting offscreen casters so a distant grove can
       // never also draw its high-detail twin. Include a tree's full
       // height above the eye in the short-range shadow allowance.
       let shadowCandidate=cast;
       if(tier&&ready){
-        centre.fromArray(matrices,i*16+12).applyMatrix4(mesh.matrixWorld);
-        const dx=centre.x-eye.x,dz=centre.z-eye.z,dy=shrub?centre.y-eye.y:0;
+        const x=matrices[i*16+12],y=matrices[i*16+13],z=matrices[i*16+14];
+        const dx=world[0]*x+world[4]*y+world[8]*z+world[12]-eye.x,dz=world[2]*x+world[6]*y+world[10]*z+world[14]-eye.z;
+        const height=world[1]*x+world[5]*y+world[9]*z+world[13]-eye.y,dy=shrub?height:0;
         const d2=dx*dx+dz*dz+dy*dy;
         if((d2<switchAt[i])!==(tier==='near'))continue;
-        if(nearCaster&&d2+(centre.y-eye.y)**2>casterReach2)shadowCandidate=false;
+        if(endAt&&d2>=endAt[i])continue;
+        if(nearCaster&&d2+height**2>casterReach2)shadowCandidate=false;
       }
       if(eyeFirst&&cast){
-        if(frustum.intersectsSphere(bounds[i])&&!terrain?.occluded(bounds[i],mesh.matrixWorld))append(i);
-        else if(sunFrustum.intersectsSphere(bounds[i]))deferred[pending++]=i;
+        if(inside(eyePlanes,i)&&!hidden(terrain,i,ball(i),mesh.matrixWorld))append(i);
+        else if(inside(sunPlanes,i))deferred[pending++]=i;
         continue;
       }
       const plot=plots?.[i];
-      if(!(shadowCandidate&&(plot?sunFrustum.intersectsBox(plot):sunFrustum.intersectsSphere(bounds[i])))){
-        if(Number.isFinite(maxDistance)&&centre.copy(bounds[i].center).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>
-          (maxDistance+scale*bounds[i].radius)**2)continue;
-        if(!(plot?frustum.intersectsBox(plot):frustum.intersectsSphere(bounds[i]))||
-          terrain?.occluded(bounds[i],mesh.matrixWorld)||
+      if(!(shadowCandidate&&(plot?sunFrustum.intersectsBox(plot):inside(sunPlanes,i)))){
+        if(Number.isFinite(maxDistance)&&centre.fromArray(balls,4*i).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>
+          (maxDistance+scale*balls[4*i+3])**2)continue;
+        if(!(plot?frustum.intersectsBox(plot):inside(eyePlanes,i))||
+          hidden(terrain,i,ball(i),mesh.matrixWorld)||
           (plot&&terrain?.occludedBox?.(plot,mesh.matrixWorld)))continue;
         if(deferred&&cast){deferred[pending++]=i;continue}
       }

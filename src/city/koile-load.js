@@ -1,5 +1,6 @@
 // An interpretive scene on the commercial road from Piraeus. A carpenter's
 // rack supports pointed transport jars. Nothing is set in the wheel tracks.
+import {declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardMaterial,DoubleSide,Float32BufferAttribute} from 'three/webgpu';
 import {MeshBuilder,lathe,tube,boxC,hash3,vnoise3} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
@@ -241,7 +242,7 @@ export function koileCargo(soil){
       geo.setAttribute('color',new Float32BufferAttribute(colors,3));
     }
     const mat=new MeshStandardMaterial({color,vertexColors:key==='clay'||key==='stone',roughness:key==='clay' ? .74 : .9,side:DoubleSide});
-    mat.name='koile:'+finish;
+    mat.name='koile:'+finish;declareWare(mat,finish);
     const mesh=new Mesh(geo,mat);
     mesh.name=mat.name;
     mesh.castShadow=mesh.receiveShadow=true;

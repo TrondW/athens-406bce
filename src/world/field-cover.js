@@ -4,6 +4,7 @@ import {DataTexture,RGFormat,RGBAFormat,LinearFilter,LinearMipmapLinearFilter} f
 import {fieldLayout} from './basin-fields.js';
 import {getCoreGrid} from './athens_heightfield.js';
 import {drawCivicCharts} from './civic-ground.js';
+import {drawGreen} from './green-ground.js';
 
 export const coverSpan=8192;
 export function fieldCover(){
@@ -61,6 +62,7 @@ export function fieldAtlas(camp){
     atlas[p+2]=pixels[k];atlas[p+3]=pixels[k+1];
   }
   drawCivicCharts(atlas,n);
+  drawGreen(atlas,n,()=>{fields.needsUpdate=true});
   fields.image={width:n,height:n,data:atlas};
   fields.format=RGBAFormat;
   fields.name='Attica · barley plots and camp ground';

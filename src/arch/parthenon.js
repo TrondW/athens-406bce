@@ -8,7 +8,7 @@ import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { summitPoint, summitLocal, westBay } from '../world/parthenon-axis.js';
 import { box, hash3, lathe, tube, ellipsoid, MeshBuilder } from './geom.js';
 import { rosette, wreath } from './ornament.js';
-import { peripteralPlan, peripteralTemple } from './temple.js';
+import { columnAxes, peripteralPlan, peripteralTemple } from './temple.js';
 
 const p = MONUMENTS_406BCE.parthenon;
 // A. K. Orlandos, Hesperia Suppl. 8, pp. 260–266. Across 99 pan widths
@@ -25,6 +25,12 @@ const eaves = {
   ornaments: Array.from({ length: 65 }, (_, i) => (i - 32) * 1.5 * panWidth),
 };
 export const parthenon = Object.freeze({
+  roles: {
+    columns: {cull:'shaft',distant:'parthenon'}, porchColumns: {cull:'shaft'},
+    westIonic: {cull:'chamber'}, eastLower: {cull:'chamber'}, eastUpper: {cull:'chamber'},
+    dressed: {occluder:'temple',sector:20,sparse:true}, roof: {occluder:'temple',runs:'strip',sparse:true},
+    gold: {runs:'strip',sparse:true}, tiles: {runs:'strip'}, timber: {occluder:'solid'},
+  },
   name: 'Parthenon', W: p.W, L: p.L, colH: p.colH, order: 'doric', front: 8, side: 17,
   steps: 3, stepH: .51, tread: .70, pitch: 13.5, porch: 6, gild: .85,
   // A wider opening shows Nike as well as Athena from the east steps.
@@ -39,7 +45,43 @@ export const parthenon = Object.freeze({
   acroteria: 'marblePalmette', corners: 'nike', rakingAntefixes: false, eaves, variant: 'pentelic',
   roofTint: 0xf4eee2, detail: .8, foundation: 9, westDoor: true,
 });
-export const plan = peripteralPlan(parthenon);
+// Measures of the building, in English feet as printed:
+//   F. C. Penrose, An Investigation of the Principles of Athenian Architecture, 2nd ed., 1888, pp. 12-17.
+//   A. H. Smith, Catalogue of Sculpture in the British Museum I, 1892, on the frieze.
+// and in metres: R. Carpenter, The Lost Statues of the East Pediment, Hesperia 2, 1933, pp. 6 and 15;
+//   W. B. Dinsmoor Jr., Hesperia 43, 1974, pp. 145-146.
+const ft=.3048;
+function measured(){
+  const rough=peripteralPlan(parthenon),{ax}=rough,slope=Math.tan(parthenon.pitch*Math.PI/180);
+  // The outer order. Its architrave is 1.113 ft shorter than the upper step of 101.341 ft (p. 17), 4.425 ft high
+  // and 5.836 ft thick; frieze 4.417, level cornice 1.951, together 10.793, on the flanks 11.118 with the fillet
+  // under the tiles; triglyph 2.766, gutter of the gable 1.430 (p. 17). The level cornice is 104.634 ft long, and
+  // the gable rises 6 in 25 from its ends (p. 16). Under the raking cornice stand 3.43 m at the axis (Carpenter,
+  // p. 15); it comes out 3 cm thicker than Penrose's 1.174 ft, for ours includes the moulding below it. The shelf
+  // is .89-.90 m deep (p. 6). The triglyph over the middle of a corner bay stands off centre, for the metopes
+  // of all fronts measure 4.05 to 4.375 ft (p. 17).
+  const face=(101.341-1.113)*ft/2,edge=104.634*ft/2,ov=edge-face;
+  const outer={fA:face-ax,dA:5.836*ft,hA:4.425*ft,hF:4.417*ft,hG:1.951*ft,ov,tw:2.766*ft,
+    hR:(edge*slope-3.43)*Math.cos(Math.atan(slope)),simaH:1.430*ft,set:.895-ov,eaves:(11.118-10.793)*ft,even:true};
+  // The Ionic frieze: 69 ft 6 in on the fronts, 191 ft 11 in on the sides, relief up to 2 1/4 in deep. Its ground
+  // lies so far behind the face of the wall. The top of its course is 12.074 m over the cella floor and the walls
+  // end two courses of .875 m higher (Dinsmoor Jr.); the floor .70 m over the stylobate, 2.291 ft on Penrose.
+  // There the slabs of the marble ceiling lie (parthenon-ceiling.js).
+  const cut=2.25/12*ft,x=69.5*ft/2+cut,z=(191+11/12)*ft/2+cut;
+  const frieze={foot:11.75,top:12.77,cut,set:cut+.012};
+  // The porches: architrave 4.840 ft thick over the columns, with the frieze 6.748 ft high (p. 17). Antae 5.033 ft
+  // broad in front, 5.023 on the inside, 1.560 on the long side (p. 13).
+  const porchBeam=4.840*ft,zPorchF=z-porchBeam/2,porchTop=frieze.top-6.748*ft;
+  const anta={w:5.033*ft,d:5.023*ft,strip:1.560*ft};
+  // The rooms are wider and longer than the 63.01 by 98.145 and 43.803 ft measured inside (pp. 12-13). They keep
+  // their places until they are set right as a whole; so the walls are .7 m thick instead of 3.83 ft, and the
+  // porches 1 m less deep.
+  const roomX=rough.cw/2-rough.t,roomZ=rough.z1-rough.t,t=x-roomX,z1=roomZ+t;
+  return {...rough,cw:2*x,t,z0:-z1,z1,zPorchF,zPorchB:-zPorchF,porchDepth:zPorchF-z1,porchBeam,porchTop,
+    pxs:columnAxes(2*(x-porchBeam/2),parthenon.porch),anta,frontAntae:anta.d,backAntae:anta.d,antaCapY:porchTop,
+    wallTop:13.645,frieze,outer};
+}
+export const plan = measured();
 // Shared layout for the masonry, fittings and walker's collision surfaces.
 export const partitionZ=-7.2;
 export const westColumns=[-19.95,-12.16].flatMap(z=>[-3.41,3.41].map(x=>[x,z]));
@@ -136,7 +178,7 @@ export function parthenonFloor(profile, x, z) {
 }
 
 export function buildParthenon(profile) {
-  const B = peripteralTemple({...parthenon,stylobateDepth:p.W-2*plan.ax});
+  const B = peripteralTemple({...parthenon,plan,stylobateDepth:p.W-2*plan.ax});
   const m = B.mb.dressed = new MeshBuilder();
   retainingWall(m);
   stylobate(m);
@@ -237,7 +279,7 @@ function stylobate(m){
       if(i<zs.length-1)stone(x-half,a-half,x+half,a+half,true);
     }
   }
-  paving(m,insideX*2,insideZ*2,0,(x,z)=>x<plan.cw/2+.48 && z<plan.zPorchF+plan.D*.79);
+  paving(m,insideX*2,insideZ*2,0,(x,z)=>x<plan.cw/2+.595 && z<plan.zPorchF+plan.D*.79);
 }
 
 // Each inner porch has six Doric supports directly on its own paving.

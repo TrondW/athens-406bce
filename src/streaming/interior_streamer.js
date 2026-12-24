@@ -1,5 +1,10 @@
+import { session } from '../core/session.js';
 import {householdPebbles} from './household-pebbles.js';
-import {getPebbleMosaicMaterial} from '../arch/pebble-mosaic.js';
+import {greekTable} from '../world/greek-table.js';
+import {declareRole} from '../core/roles.js';
+import {declareFinish,IRON} from '../materials/finish.js';
+import {kitMaterial} from '../world/sanctuary-surface.js';
+import {courtFloors,paved,LOWER} from './court-floors.js';
 import {species} from '../plants/species.js';
 import {nikiasLoom} from './nikias-loom.js';
 import {sampleRail,chestStock,woolBasket,workingLoom} from './loom-stock.js';
@@ -21,12 +26,14 @@ import {WEATHER_UNIFORMS} from '../core/weather_system.js';
 import {board,bakeryBoard,buildRusticBreadGeo,kneadingBowl,cuttingBoard,linerHeight,basketLining,grainSack} from './bakery-board.js';
 import {fieldstoneRing,openHearth,cinderMaps,breadOvenBase,stokingArch,firingSoot,coalBed,altarFire,breadPeel,flueCollar,firewoodStack} from './hearth-masonry.js';
 import * as THREE from 'three/webgpu';
-import {andronPlan, andronSeating, basketContents, sandals, rosette, lampStand, lampBracket, votiveOwl, wallLyre, wallHanging, dyedWool, klineCovers, rehearsalMantle, supperTable, sideTable, sideTableParts, symposiumService, wellhead, wellRope} from './andron.js';
+import {WovenGoods, covers as couchCovers, pillows} from '../arch/woven-goods.js';
+import {andronPlan, andronSeating, basketContents, sandals, rosette, lampStand, lampBracket, votiveOwl, wallLyre, wallHanging, dyedWool, klineCovers, cushionHeight, rehearsalMantle, supperTable, sideTable, sideTableParts, symposiumService, wellhead, wellRope} from './andron.js';
 import {addCourtyardRoof} from '../city/courtyard-roof.js';
 import {workshopBase} from '../materials/attic-earth.js';
 import {fantasy} from '../data/period.js';
 import {hewnHouseGeometry} from '../city/hewn-house.js';
 import {facadeGrid, lightFacade} from './facade-light.js';
+import {wallPaint} from '../city/room-paint.js';
 import {doorway,frontOpenings,press,atelier,wheel,mill,weave,tavern,tavernService,court,painter,worktable,floorStock,grainBins,drying,slipTray,clayBucket,firingChamber,portico,isOpenCourt,interiorRise} from './workshop-layout.js';
 import {olivePress,pressWear,jarCover,carvingBench,pottersWheel,hopperStone,mealScoop,lebes,whiskBroom} from './workshop-craft.js';
 import {pinaxSprig,shoulderGarland,oliveWreath} from './doorway-garlands.js';
@@ -39,7 +46,6 @@ import {tieBeams,trussFrame,rafterLoads,suspension,onionBraid,hangingBasket} fro
 import {entrancePegs,costumePegs,potteryRack,measuringRack,workshopRack,herbBundle,dipper} from './wall-rack.js';
 import {paintersCup,paintersBrushes} from './painter-bench.js';
 import {cedarChest,dryingFrame,banquette,threeLegTable,squareStool,wallShelves,wallCupboard,timberBoard,endGrain} from './timber-fittings.js';
-import {workshopPeople} from './workshop-people.js';
 import {courtOlive} from './court-olive.js';
 import {grapeLeafMap} from '../city/vineyard.js';
 import {vineRoot,porchVine,tavernVine} from './grapevine.js';
@@ -53,7 +59,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as MarbleMats from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { createCitizenPbrPartMaterial, loadCitizenPbrParts } from '../living/crowds.js';
+import {fire as kitFire,fireMaterial} from '../materials/fire-kit.js';
 
 const {
   marbleMaterial,
@@ -192,7 +198,6 @@ function convertGlbMaterialToWebGPU(rawMat, modelId) {
 const MAX_CONCURRENT_GLB_LOADS = 6;
 let _activeGlbLoads = 0;
 const _glbLoadQueue = [];
-const _artisanPromises = new Map();
 
 function runGlbQueued(task) {
   return new Promise((resolve) => {
@@ -220,6 +225,15 @@ function loadGlbTemplate(modelId) {
   }
   if (_glbPromises.has(modelId)) {
     return _glbPromises.get(modelId);
+  }
+  // Period tables stand in for three later ones.
+  const table=greekTable(modelId);
+  if(table){
+    const scene=new THREE.Group(),mesh=new THREE.Mesh(table,kitMaterial());
+    scene.name=`glb-template:${modelId}`;mesh.castShadow=mesh.userData.castShadow=false;mesh.receiveShadow=true;mesh.userData.sharedAsset=true;scene.add(mesh);
+    const tpl={scene,size:new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3())};
+    _glbTemplates.set(modelId,tpl);
+    return Promise.resolve(tpl);
   }
   const promise = loadPropManifest().then((manifest) => {
     const entry = manifest && manifest[modelId];
@@ -305,79 +319,22 @@ export function drainPendingGlbMounts(maxCount = 2) {
 }
 
 /**
- * Await all currently requested / active interior GLBs + mounted Hero-LOD artisans before capturing frames.
+ * Await all currently requested / active interior GLBs before capturing frames.
  * Lazy-loaded on demand per visible shell / opened interior so cold boot (`__READY`) NEVER stalls on 34+ hidden interiors!
  */
 export async function waitForInteriorAssets() {
   await Promise.all([loadPropManifest(), _doorwayHerm]);
   for (let pass = 0; pass < 4; pass++) {
-    const pending = [..._glbPromises.values(), ..._artisanPromises.values()];
+    const pending = [..._glbPromises.values()];
     if (pending.length === 0) break;
     await Promise.all(pending);
     // Flush microtasks so `.then(mountTemplate)` callbacks finish attaching cloned GLB meshes to scene groups!
     await Promise.resolve();
     await Promise.resolve();
     flushPendingGlbMounts();
-    if (_glbPromises.size + _artisanPromises.size === pending.length) break;
+    if (_glbPromises.size === pending.length) break;
   }
   flushPendingGlbMounts();
-}
-
-const _artisanMatCache = new Map();
-
-function placeInteriorArtisan(parent, {
-  id,
-  url,
-  propKind = 'none',
-  x = 0,
-  y = 0,
-  z = 0,
-  ry = 0,
-  scale = 1.0,
-  chitonHex = 0xc8bba4,
-  himationHex = 0x763e34,
-  skinHex = 0xc4906c,
-  hairHex = 0x1e1612,
-  interiorEmissiveLift = 0.06,
-},onMount) {
-  const mount = (parts) => {
-    if (!parts || !parts.length || parent.userData._disposed) return;
-    const grp = new THREE.Group();
-    grp.name = `interior-artisan:${id}`;
-    grp.position.set(x, y, z);
-    grp.rotation.y = ry;
-    grp.scale.setScalar(scale);
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      const matKey = `${id}:${part.slotName}`;
-      let pMat = _artisanMatCache.get(matKey);
-      if (!pMat) {
-        pMat = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, {
-          spec: { id: `interior-${id}`, propKind },
-          chitonHex,
-          himationHex,
-          skinHex,
-          hairHex,
-          interiorEmissiveLift,
-        });
-        _artisanMatCache.set(matKey, pMat);
-      }
-      const mesh = new THREE.Mesh(part.geometry, pMat);
-      mesh.name = `interior-artisan:${id}:${part.slotName}`;
-      mesh.castShadow = false;
-      mesh.userData.castShadow = false;
-      mesh.receiveShadow = true;
-      mesh.userData.sharedAsset = true;
-      grp.add(mesh);
-    }
-    parent.add(grp);
-    onMount();
-  };
-  const p = loadCitizenPbrParts(url).then((parts) => {
-    mount(parts);
-    return parts;
-  });
-  _artisanPromises.set(`${id}:${url}`, p);
 }
 
 /**
@@ -1614,28 +1571,6 @@ function workshopShaft(parent,hw,window,side,x,z,mat){
 }
 
 /** Add faint vertical translucent rising incense / woodsmoke wisps above an altar or hearth! */
-function addRisingSmokeWisp(parent, x, baseY, z, height, width, mat, seed = 0, driftX = 0.0) {
-  for (let i = 0; i < 2; i++) {
-    const g = new THREE.PlaneGeometry(width, height, 4, 10);
-    const pos = g.attributes.position;
-    for (let vi = 0; vi < pos.count; vi++) {
-      const py = pos.getY(vi);
-      const t = (py + height * 0.5) / height;
-      const sway = Math.sin(t * Math.PI * 2.4 + seed + i * 1.7) * (0.06 + 0.11 * t);
-      pos.setX(vi, pos.getX(vi) * (0.48 + 0.78 * t) + sway + driftX * t * t);
-    }
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, mat);
-    m.position.set(x, baseY + height * 0.5, z);
-    m.rotation.y = (driftX !== 0.0 ? (i === 0 ? 0.12 : -0.34) : (seed + i * Math.PI * 0.48));
-    m.renderOrder = 12;
-    m.castShadow = false;
-    m.userData.castShadow = false;
-    m.receiveShadow = false;
-    parent.add(m);
-  }
-}
-
 // Carry the outline through the mesh so a fallen leaf stays narrow even
 // in an untextured study. The curled margins lift off the paving while
 // the centre vein and stalk follow the existing olive-leaf atlas.
@@ -3968,7 +3903,7 @@ function createAtticCraftTextures() {
     wetGreySlipWheel: new THREE.MeshStandardNodeMaterial({ map: wetGreySlipWheelTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.22, metalness: 0.04 }),
     ovenAshSpill: new THREE.MeshStandardNodeMaterial({ map: ovenAshSpillTex, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.98, metalness: 0.0 }),
     wornTrafficPath: new THREE.MeshStandardNodeMaterial({ map: wornTrafficPathTex, transparent: true, opacity: 0.26, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.96, metalness: 0.0 }),
-    charredEmberLog: new THREE.MeshStandardNodeMaterial({
+    charredEmberLog: declareFinish(new THREE.MeshStandardNodeMaterial({
       color: 0xb7b4ae,
       map: charredLogAlbedoTex,
       emissiveMap: charredLogEmissiveTex,
@@ -3978,7 +3913,7 @@ function createAtticCraftTextures() {
       bumpScale: 0.042,
       roughness: 0.96,
       metalness: 0.0,
-    }),
+    }), { kind: 'mapped', variant: 'roomFire' }),
     ashRingPatch: new THREE.MeshStandardNodeMaterial({ map: ashPatchTex, transparent: true, opacity: 0.30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.98, metalness: 0.0 }),
     wineStainPatch: new THREE.MeshStandardNodeMaterial({ map: winePatchTex, transparent: true, opacity: 0.24, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.55, metalness: 0.0 }),
     sootStreakPatch: new THREE.MeshStandardNodeMaterial({ map: sootStreakTex, transparent: true, depthWrite: false, roughness: 0.98, metalness: 0.0 }),
@@ -4167,39 +4102,18 @@ function computeEnterableStairPlan(spec) {
 function createSharedInteriorMaterials() {
   const craft = createAtticCraftTextures();
   const hasMosaicBuilder = typeof MarbleMats.atticMosaicFloorMaterial === 'function';
-  const hasFrescoBuilder = typeof MarbleMats.classicalFrescoWallMaterial === 'function';
   const hasTerraFloorBuilder = typeof MarbleMats.terracottaFloorMaterial === 'function';
   const hasBeatenEarthBuilder = typeof MarbleMats.beatenEarthFloorMaterial === 'function';
   const hasMudbrickBuilder = typeof MarbleMats.rawMudbrickWallMaterial === 'function';
   const hasSootyLimeBuilder = typeof MarbleMats.sootyLimewashWallMaterial === 'function';
 
   // Per-archetype TSL material caches (prevents duplicate WGSL pipeline compiles on door-open!)
-  const frescoCache = new Map();
   const mudbrickCache = new Map();
   const limewashCache = new Map();
   const mosaicCache = new Map();
 
   const plasterWarm = plasterWallMaterial({ tint: 0xded2be });
   const flagstone = marbleMaterial({ variant: 'flagstone', tint: 0xc2b39a });
-
-  const getFrescoWall = (archetype, wallH) => {
-    if (!hasFrescoBuilder) return plasterWarm;
-    const key = `${archetype}:${wallH.toFixed(2)}`;
-    let m = frescoCache.get(key);
-    if (!m) {
-      m = MarbleMats.classicalFrescoWallMaterial({
-        dadoTint: archetype === 'choragos' ? 0x23404d : archetype === 'andron_courtyard' ? 0x7a261d : 0x823326,
-        upperTint: archetype === 'choragos' ? 0xd6c299 : 0xded3be,
-        friezeOchre: 0xc48e3c,
-        dadoH: 1.05,
-        friezeH: 0.20,
-        wallH,
-        yOffset: 0.0,
-      });
-      frescoCache.set(key, m);
-    }
-    return m;
-  };
 
   const getMudbrickWall = (archetype, wallH) => {
     if (!hasMudbrickBuilder) return craft.mudbrickWall;
@@ -4271,9 +4185,7 @@ function createSharedInteriorMaterials() {
   const wool=dyedWool();
   return {
     plasterWarm,
-    hasFrescoShader: hasFrescoBuilder,
     hasMosaicShader: hasMosaicBuilder,
-    getFrescoWall,
     getMudbrickWall,
     getSootyLimewashWall,
     getMosaicFloor,
@@ -4348,7 +4260,7 @@ function createSharedInteriorMaterials() {
     ashGray: new THREE.MeshStandardNodeMaterial({ color: 0x767068, roughness: 0.98, metalness: 0.0 }),
     hearthAsh: new THREE.MeshStandardNodeMaterial({map:cinders.dust,roughness:.997}),
     hempRope: laidHemp(),
-    wroughtIron: new THREE.MeshStandardNodeMaterial({ color: 0x35312e, roughness: 0.62, metalness: 0.72 }),
+    wroughtIron: declareFinish(new THREE.MeshStandardNodeMaterial({ color: 0x35312e, roughness: 0.62, metalness: 0.72 }),IRON),
     // Smoky soot-darkened inner oven/kiln fire-chamber & flush alcove shadow backing
     darkRecess: new THREE.MeshStandardNodeMaterial({ color: 0x1e1612, roughness: 0.98, metalness: 0.0 }),
     wellWater: wellWater(),
@@ -4382,10 +4294,10 @@ function createSharedInteriorMaterials() {
     oliveGreen:new THREE.MeshStandardNodeMaterial({
       color:species.olive.leaf[4],roughness:.72,vertexColors:true,side:THREE.DoubleSide,
     }),
-    grapeLeafCard:new THREE.MeshStandardNodeMaterial({
+    grapeLeafCard:declareFinish(new THREE.MeshStandardNodeMaterial({
       name:'grape-leaf',map:grapeLeafMap(),color:species.vine.leaf[3],alphaTest:.35,roughness:.87,
       vertexColors:true,side:THREE.DoubleSide,
-    }),
+    }),{kind:'leaf',vine:true}),
     grapeFruit:new THREE.MeshStandardNodeMaterial({color:species.vine.grape[1],vertexColors:true,roughness:.64}),
     wovenWicker: craft.wovenWicker,
     windowLightShaft: craft.windowLightShaft,
@@ -4407,20 +4319,15 @@ function createSharedInteriorMaterials() {
     wineStainedCloth: craft.wineStainedCloth,
     clayStainedCloth: craft.clayStainedCloth,
     // Dark crust reflects the firelight. Heat shows through the fissures.
-    emberGlow: new THREE.MeshStandardNodeMaterial({
+    emberGlow: declareFinish(new THREE.MeshStandardNodeMaterial({
       color: 0x341608,
       emissiveMap: cinders.glow,
       emissive: 0xff8a36,
       emissiveIntensity: 4.4,
       roughness: 0.97,
-    }),
-    // Warm soft oil-lamp wick amber glow (never stark white cones)
-    lampFlame: new THREE.MeshStandardNodeMaterial({
-      color: 0xd65e12,
-      emissive: 0xff620a,
-      emissiveIntensity: 1.65,
-      roughness: 0.65,
-    }),
+    }), { kind: 'plain', variant: 'roomFire' }),
+    // Lamps and open fires, drawn by the kit.
+    lampFlame: fireMaterial(),
     awningCloth: craft.awning,
     tapestryCloth: craft.tapestry,
     tapestryBlueCloth: craft.tapestryBlue,
@@ -4441,6 +4348,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   const furnish=geometryOnly?()=>{}:placeGlbProp;
   const g = new THREE.Group();
   g.name = `enterable-shell-${spec.id}`;
+  declareRole(g,{fires:'apart'});
   g.userData.isEnterableShell = true;
   const stairPlan = computeEnterableStairPlan(spec);
   const { floorY } = stairPlan;
@@ -4777,8 +4685,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       stoneGeos.push(bevelBoxG(.30,.195,.49,x,.0925,hd+.018,.016,2));
       joinery.push(boxG(.26,doorH-.19,.46,x,(doorH+.19)/2,hd-.012));
     }
-    // Drop lintel soffit 14 mm below the plaster header at doorH to eliminate coplanar z-fighting.
-    joinery.push(boxG(doorW+.86,.219,.57,0,doorH+.0955,hd-.014));
+    // Drop lintel soffit 8 mm below the plaster header at doorH to eliminate coplanar z-fighting.
+    joinery.push(boxG(doorW+.86,.213,.57,0,doorH+.0985,hd-.014));
   }else{
     surround.push(
       boxG(0.32, doorH + 0.14, 0.58, -doorW * 0.5 - 0.16, doorH * 0.5 + 0.02, hd + 0.01),
@@ -5240,6 +5148,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     shellFloorMat
   );
   floorMesh.receiveShadow = true;
+  if(paved(spec))floorMesh.position.y=-LOWER; // pebbles take its place (court-floors.js)
   floorMesh.userData.roomContact=spec.id+'/floor';
   rainExposure(floorMesh.geometry,spec);
   floorMesh.castShadow = false;
@@ -5365,9 +5274,10 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
 // ============================================================================
 // 7. MUSEUM-GRADE WALK-IN INTERIORS (ZERO MODERN PROPS, ARTICULATED WALLS!)
 // ============================================================================
-function buildFurnishedInterior(spec, floorY, mats, people) {
+function buildFurnishedInterior(spec, floorY, mats) {
   const g = new THREE.Group();
   g.name = `streamed-interior:${spec.id}`;
+  declareRole(g,{fires:'apart'});
   g.userData._staggerGlbMount = true;
   g.position.set(spec.x, floorY, spec.z);
   g.rotation.y = spec.rotY;
@@ -5376,7 +5286,6 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const hw = w * 0.5 - 0.46;
   const hd = d * 0.5 - 0.46;
 
-  const dadoGeos = [];
   const trimGeos = [];
   const woodGeos = [];
   const darkWoodGeos = [];
@@ -5424,6 +5333,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     charcoalGeos.push(...fire.charcoal.map(place));
     emberGeos.push(...fire.embers.map(place));
     charredLogGeos.push(...fire.fuel.map(place));
+    lampGeos.push(kitFire('hearth',{x,y:y+.075,z,bowl:.21,height:stew?.27:.36,smoke:stew?0:.4}));
   }
   // Transform the whole rack once, including both halves of each handle
   // and the cord in the plane of the plaque.
@@ -5542,7 +5452,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   let sunPatchColor = 0xfff2d2;
 
   // 1. Per-Archetype Authentic 406 BCE Interior Wall Architecture (BREAKS CLONED ROOM SHELLS!)
-  //    - ONLY `andron_courtyard` (03) & residential `weaver_oikia` get the aristocratic red fresco dado + white marble pilasters!
+  //    - `andron_courtyard` (03) and `weaver_oikia` have painted walls of the best kind.
   //    - `pottery_workshop` (04): raw unplastered mudbrick (`plinthos`) over a rough dressed stone socle + dark timber upright posts!
   //    - `bakery` (05): plain weathered lime-wash grading into heavy wood-smoke soot blackening + rough stone oven flue pier!
   //    - `tavern` (06): patchy worn ochre-buff lime-wash with scratched Greek graffiti/tally marks + timber wall posts w/ knee braces!
@@ -5578,7 +5488,15 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const household = archetype === 'andron_courtyard' ? andronPlan(spec.id) : null;
   let liningMat = mats.plasterWarm;
   if (isAristocratic) {
-    liningMat = mats.getFrescoWall(household?.wall ?? archetype, h);
+    // A painted coat over the lining, as in every other house: city/wall-schemes.js.
+    const X=hw-.05,Z=hd-.05,holes=(list,at)=>list.map(o=>[at(o),o.w,o.sill,o.sill+o.h,.05]),room={room:'andron',rank:4,foot:0,high:topH};
+    const coat=wallPaint(`streamed-interior:${spec.id}`,[
+      {...room,a:[-X,-Z],b:[X,-Z],n:[0,1]},
+      {...room,a:[X,Z],b:[-X,Z],n:[0,-1],openings:holes(front,o=>X-o.x)},
+      {...room,a:[-X,Z],b:[-X,-Z],n:[1,0],openings:holes(sideWinLayout.left,o=>Z-o.z)},
+      {...room,a:[X,-Z],b:[X,Z],n:[-1,0],openings:holes(sideWinLayout.right,o=>o.z+Z)},
+    ],{house:spec.id});
+    g.add(coat);
   } else if (archetype === 'pottery_workshop' || archetype === 'olive_press' || archetype === 'sculptor_atelier') {
     liningMat = mats.getMudbrickWall(archetype, h);
   } else if (archetype === 'bakery' || archetype === 'tavern') {
@@ -5602,8 +5520,6 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   for(const sign of [-1,1]){
     darkWoodGeos.push(boxG(.135,doorway.height,.17,sign*(doorway.width+.135)/2,doorway.height/2,hd-.041));
     const start=doorway.width/2+.135,span=hw-start,centre=sign*(start+span/2);
-    if(isAristocratic)trimGeos.push(boxG(span,.05,.075,centre,1.05,hd-.05),
-      boxG(span,.04,.065,centre,1.25,hd-.05));
     if(archetype==='pottery_workshop')stoneGeos.push(boxG(span,.07,.09,centre,workshopBase,hd-.05));
   }
   const plateY = archetype === 'tavern' ? h - 0.24 : topH - 0.07;
@@ -5614,26 +5530,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     boxG(0.14, 0.14, d - 0.84,  hw - 0.08, plateY, 0),
   );
 
-  if (isAristocratic) {
-    // Rich citizen's Andron ONLY: crisp 3D physical moulded dado rail + 4 engaged Pentelic marble pilasters!
-    trimGeos.push(
-      boxG(w - 0.84, 0.05, 0.075, 0, 1.05, -hd + 0.05),
-      boxG(w - 0.84, 0.04, 0.065, 0, 1.25, -hd + 0.05),
-      boxG(0.075, 0.05, d - 0.84, -hw + 0.05, 1.05, 0),
-      boxG(0.065, 0.04, d - 0.84, -hw + 0.05, 1.25, 0),
-      boxG(0.075, 0.05, d - 0.84,  hw - 0.05, 1.05, 0),
-      boxG(0.065, 0.04, d - 0.84,  hw - 0.05, 1.25, 0),
-    );
-    // 2 graceful pale-limestone interior bay pilasters framing the central tapestry (removed outer corner pilasters that created dithered corner trenches!)
-    for (const px of [-w * 0.165, w * 0.165]) {
-      const pilH = topH - 1.38;
-      porosGeos.push(
-        boxG(0.24, pilH, 0.08, px, 1.26 + pilH * 0.5, -hd + 0.06),
-        boxG(0.32, 0.10, 0.12, px, topH - 0.16, -hd + 0.08),
-        boxG(0.30, 0.08, 0.11, px, 1.29, -hd + 0.07),
-      );
-    }
-  } else if (archetype === 'pottery_workshop') {
+  if (archetype === 'pottery_workshop') {
     // Inside, the ledge and the post feet meet the stone at the same height.
     stoneGeos.push(
       boxG(w - 0.84, 0.07, 0.09, 0, workshopBase, -hd + 0.05),
@@ -5785,6 +5682,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     emberGeos.push(...fire.embers.map(offer));
     charcoalGeos.push(...fire.charcoal.map(offer));
     charredLogGeos.push(...fire.fuel.map(offer));
+    lampGeos.push(kitFire('coals',{x:altX,y:.775,z:altZ,bowl:.15}));
     addSurfaceDecal(g, altX, 0.024, altZ, 1.08, 1.08, 0.2, mats.columnBaseGrime, 3);
     // Scattered dried olive-brown alpha-cutout fallen leaves cleanly ON TOP of `03`'s `y = 0.020` sunlit courtyard flagstones!
     addFallenOliveLeaves(-0.35, 0.024, 1.25, 34, 2.85, 1.65, oliveLeafGeos, 19);
@@ -5803,9 +5701,9 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       addAtticOilLamp(sx,2.64,-hd+.229,sx<0?.4:-.4,1.05,terraGeos,lampGeos);
     }
     // Keep the reflected courtyard light faint and broad. The real
-    // colonnade already breaks the sun across the plaster and mosaic.
+    // colonnade already breaks the sun across the plaster. No such patch on
+    // the pebble floor: over the dark stones its edge showed as a line.
     addWallDecal(g, 0.65, 2.25, -hd + 0.068, 3.85, 2.15, 0, mats.andronSunSlash);
-    addSurfaceDecal(g, 0.25, 0.170, -2.55, 3.45, 2.05, 0.18, mats.andronSunSlash, 4);
     // Low-frequency bounce below the courtyard opening.
     addSurfaceDecal(g, -0.15, 0.028,  1.05, 4.45, 2.95, 0.06, mats.courtyardSunPatch, 4);
     addSurfaceDecal(g, -3.65, 0.025,  0.85, 1.85, 4.25, 0.00, mats.peristyleEaveShade, 2);
@@ -5830,15 +5728,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     const mosGeo = new THREE.PlaneGeometry(andronW-2*border, andronD-2*border);
     mosGeo.rotateX(-Math.PI * 0.5);
     const design=[andronW-2*border,andronD-2*border,rehearsal?2:0,rehearsal?6:8];
-    const houseHash = [...String(spec.id || 'oikia')].reduce((acc, ch) => ((acc * 31 + ch.charCodeAt(0)) >>> 0), 0);
-    const houseStyles = ['guilloche-star', 'ivy-scroll', 'checker-lozenge', 'rosette', 'wheel'];
-    const mosStyle = houseStyles[houseHash % houseStyles.length];
-    const useRichPebble = !rehearsal && typeof document !== 'undefined';
-    const mosMat = useRichPebble
-      ? getPebbleMosaicMaterial(mosStyle, 20 + (houseHash % 97))
-      : mats.getMosaicFloor(...design);
-    const mosaicMesh = new THREE.Mesh(mosGeo, mosMat);
-    if (!useRichPebble) mosaicMesh.userData.roomFinish = design;
+    const mosaicMesh = new THREE.Mesh(mosGeo, mats.getMosaicFloor(...design));
+    mosaicMesh.userData.roomFinish = design;
     mosaicMesh.userData.noMerge = true;
     mosaicMesh.userData.roomContact=spec.id+'/mosaic';
     mosaicMesh.position.set(0, platY, andronZ);
@@ -5846,6 +5737,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     mosaicMesh.castShadow = false;
     mosaicMesh.userData.castShadow = false;
     g.add(mosaicMesh);
+    // Stone by stone over that bed, and over the court to the walls.
+    g.add(...courtFloors(spec,{hall:mosaicMesh,court:g.children.find(o=>o.userData.roomContact===spec.id+'/floor')}));
 
     const {couches:klinai,plants,stool,chest}=andronSeating(spec);
     for(const [x,z,ry,scale] of plants)placeGlbProp(g,'potted_plant_02',{x,y:platY,z,ry,scale});
@@ -5902,18 +5795,19 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     hearthIntensity = 3.2;
     hearthColor = 0xffb26b;
     // Both the rear and side rods are pinned to the interior plaster.
-    const hang=(x,y,z,yaw,width,height,mat)=>{
-      const {cloth,rod,pins,rings,fringe}=wallHanging(width,height,x);
+    // Figured cloths like the ones Euripides describes (Ion 1141-65): Night
+    // and Dawn at Nikias's, Dionysos and a maenad at the sponsor of plays.
+    const soft=new WovenGoods(),cushions=new WovenGoods();
+    const hang=(x,y,z,yaw,width,height,design)=>{
+      const {rod,pins}=wallHanging(width,height,x);
       const seat=part=>part.rotateY(yaw).translate(x,y,z);
-      const fabric=new THREE.Mesh(seat(cloth),mat);
-      fabric.castShadow=fabric.userData.castShadow=fabric.receiveShadow=true;
-      g.add(fabric);
-      darkWoodGeos.push(seat(rod));
-      bronzeGeos.push(...[...pins,...rings].map(seat));
-      linenGeos.push(...fringe.map(seat));
+      darkWoodGeos.push(seat(rod.scale(1,.72,.72)));
+      bronzeGeos.push(...pins.map(seat));
+      soft.m.makeRotationY(yaw).setPosition(x,y,z);
+      soft.hanging(design,{y:-.030,z:-.011,w:width,h:height,ties:width>1?11:7,seed:Math.round(50+9*x),sway:.18});
     };
-    for(const [x,width,height] of household.hangings)
-      hang(x,3.50,-hd+.116,0,width,height,rehearsal?mats.tapestryBlueCloth:mats.tapestryCloth);
+    for(const [i,[x,width,height]] of household.hangings.entries())
+      hang(x,3.50,-hd+.116,0,width,height,rehearsal?['tall-dionysos','tall-maenad'][i]:'wide-night');
     if (rehearsal) {
       const lyre = wallLyre(-hd + .05);
       darkWoodGeos.push(...lyre.wood.map(normalizeGeo));
@@ -5954,7 +5848,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     // Turn each frame, headboard and mantle together.
     const wool = rehearsal ? clothSaffron : clothCrimson;
     const piping = rehearsal ? clothCrimson : clothSaffron;
-    for (const k of klinai) {
+    for (const [couch,k] of klinai.entries()) {
       const cosK = Math.cos(k.ry);
       const sinK = Math.sin(k.ry);
       const loc = (lx, ly, lz) => [k.x + lx * cosK + lz * sinK, platY + ly, k.z - lx * sinK + lz * cosK];
@@ -5988,10 +5882,13 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       wool.push(...covers.wool.map(dress));
       piping.push(...covers.trim.map(dress));
 
-      const [px, py, pz] = loc(-0.62, legH + 0.27, 0);
-      placeGlbProp(g, 'throw_pillows_01', { x: px, y: py, z: pz, ry: k.ry + Math.PI * 0.5 + 0.14, scale: 0.84 });
+      // Two cushions at the head, the upper one against the sloping board.
+      const seed=11+7*couch+(rehearsal?50:0);
+      cushions.m.copy(soft.m.makeRotationY(k.ry).setPosition(k.x,platY,k.z));
+      cushions.stuffed(pillows[(couch+(rehearsal?2:0))%4],{x:-.60,y:.812,w:.48,h:.21,d:.66,tilt:.05,seed});
+      cushions.stuffed(pillows[(couch+1+(rehearsal?2:0))%4],{x:-.72,y:.945,w:.40,h:.18,d:.58,tilt:-.30,turn:.06,seed:seed+3});
+      if(!rehearsal)soft.coverlet(couchCovers.fine[[2,0,4][couch%3]],{x:.13,width:1.36,drop:.35,bed:.845,front:.468,half:.392,seed,on:cushionHeight});
 
-      // Draped folded woven Attic wool throw casually laid across foot of couch!
       if (rehearsal && k === klinai[0]) {
         const mantle = rehearsalMantle();
         const place = geo => geo.rotateY(k.ry).translate(k.x, platY, k.z);
@@ -6002,17 +5899,6 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
         clothSaffron.push(normalizeGeo(place(mantle.saffron)),
           ...mantle.fringe.map(thread => normalizeGeo(place(thread))));
         clothCrimson.push(normalizeGeo(place(mantle.red)));
-      } else if (k.hasThrow) {
-        // The blanket follows the same cushion crown and front rail as
-        // the sponsor’s mantle, with a shorter span and a different hem.
-        const throwCloth=rehearsalMantle(k===klinai[0]?.236:-.16,k===klinai[0]?.537:.411);
-        const place=geo=>geo.rotateY(k.ry).translate(k.x,platY,k.z);
-        const blanket=new THREE.Mesh(place(throwCloth.blue),mats.woolThrow);
-        blanket.receiveShadow=true;
-        blanket.name='Folded hearth blanket';
-        g.add(blanket);
-        clothSaffron.push(place(throwCloth.saffron),...throwCloth.fringe.map(place));
-        clothCrimson.push(place(throwCloth.red));
       }
     }
 
@@ -6063,7 +5949,11 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     bronzeGeos.push(lampStand().translate(lampX,platY,lampZ));
     addAtticOilLamp(lampX, platY + 1.50, lampZ, -0.6, 1.25, terraGeos, lampGeos);
 
-    if(!rehearsal)hang(-hw+.116,3.24,-hd+.96,Math.PI/2,.86,1.66,mats.tapestryBlueCloth);
+    if(!rehearsal)hang(-hw+.116,3.24,-hd+.96,Math.PI/2,.86,1.66,'tall-torches');
+    // Covers and hangings lie close to what they hide: only cushions cast.
+    const woven=soft.mesh(spec.id+' woven goods');
+    woven.castShadow=woven.userData.castShadow=false;
+    g.add(woven,cushions.mesh(spec.id+' cushions'));
 
     const pair=sandals(couchX-.60,platY,-hd+1.48,.32);
     darkWoodGeos.push(...pair.sole);
@@ -6852,7 +6742,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addSurfaceDecal(g,  1.22, 0.003, -0.35, 1.45, 2.85, -0.42, mats.wornTrafficPath, 1);
     addSurfaceDecal(g, -0.35, 0.004,  1.65, 2.25, 1.75,  0.22, mats.wornTrafficPath, 1);
     addSurfaceDecal(g, fpX + 0.15, 0.008, fpZ + 0.38, 1.55, 1.35, 0.42, mats.ovenAshSpill, 2);
-    addRisingSmokeWisp(g,calX,stew.position.y,calZ,1.52,.56,mats.hearthSmokeWisp,1.6,.26);
+    lampGeos.push(kitFire('incense',{x:calX,y:stew.position.y,z:calZ,bowl:.13,smoke:.32}));
     stackFuel(g,darkWoodGeos,splitEndGeos,mats,fpX-.57,fpZ-.57,.53,2,1,.416,71);
     placeGlbProp(g,'dry_branches_medium_01',{x:fpX-.95,y:0,z:fpZ-.39,ry:.85,scale:.47});
     placeGlbProp(g, 'ceramic_pot',            { x: fpX + 0.66, y: 0.0, z: fpZ - 0.22, ry: 0.55, scale: 0.58 });
@@ -6916,6 +6806,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     mosMesh.castShadow = false;
     mosMesh.userData.castShadow = false;
     g.add(mosMesh);
+    g.add(...courtFloors(spec,{hall:mosMesh,court:g.children.find(o=>o.userData.roomContact===spec.id+'/floor')}));
 
     const lmZ = -hd + 1.18;
     darkWoodGeos.push(
@@ -7081,15 +6972,6 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     hearthIntensity = lampIntensity;
   }
 
-  const artisans=new Set();
-  if(people)for(const actor of workshopPeople(spec)){
-    placeInteriorArtisan(g,actor,()=>{
-      artisans.add(actor.id);
-      const span=.76*actor.scale;
-      addContactShadowDecals(g,[[actor.x,0,actor.z,span,span,actor.ry]],mats.contactShadow);
-    });
-  }
-
   // Direct sunlight crosses the open court as the day advances. Carry
   // silhouettes from the structural timber, stonework and large vessels
   // into the sun pass, leaving thread, scrolls, decals and lights out.
@@ -7115,7 +6997,6 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addContactShadowDecals(g, workshop.shadows, mats.contactShadow);
     addWallDecal(g, 0, plateY-.65, -hd+.064, w-.98, 1.36, 0, mats.upperCornerShade);
   }
-  addM(dadoGeos, mats.dadoRed);
   addM(trimGeos, mats.marbleTrim);
   addM(stoneGeos, mats.ashlar);
   addM(porosGeos, mats.palePoros);
@@ -7146,6 +7027,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   addM(charredLogGeos, mats.charredEmberLog);
   addM(ashGeos, mats.hearthAsh);
   addM(darkInsideGeos, mats.darkRecess);
+  let hearth=null;
+  if(emberGeos.length){emberGeos[0].computeBoundingBox();hearth=emberGeos[0].boundingBox.getCenter(new THREE.Vector3())}
   addM(emberGeos, mats.emberGlow);
   addM(lampGeos, mats.lampFlame);
   addM(oliveLeafGeos, mats.oliveLeafFallen);
@@ -7178,6 +7061,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     floorY + hy,
     spec.z - hx * sinR + hz * cosR
   );
+  // Where the coals lie, for the ear. Rooms with lamps only have none.
+  const fire=hearth&&new THREE.Vector3(spec.x+hearth.x*cosR+hearth.z*sinR,floorY+hearth.y,spec.z-hearth.x*sinR+hearth.z*cosR);
   let sunPatchWorld = null;
   if (sunPatchLocal) {
     const [sx, sy, sz] = sunPatchLocal;
@@ -7195,7 +7080,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const opening=rainFrame(spec);
   for(const m of g.children)if(m.isMesh&&!m.isInstancedMesh&&weathered.has(m.material))
     m.userData.rainFrame=opening;
-  return { group: g, artisans, daylight, hearthWorld, hearthIntensity, hearthColor, sunPatchWorld, sunPatchIntensity, sunPatchColor };
+  return { group: g, daylight, fire, hearthWorld, hearthIntensity, hearthColor, sunPatchWorld, sunPatchIntensity, sunPatchColor };
 }
 
 function disposeGroup(group) {
@@ -7218,6 +7103,7 @@ function disposeGroup(group) {
 function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
   const precinct = new THREE.Group();
   precinct.name = 'enterable-shell-tripods-precinct';
+  declareRole(precinct,{fires:'apart'});
   precinct.userData.isEnterableShell = true;
 
   const excludeMats = new Set([mats.lampFlame, mats.emberGlow]);
@@ -7300,6 +7186,7 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
     }
     const m = new THREE.Mesh(merged, b.mat);
     m.name = `enterable-shell-precinct:${b.mat.name || 'static'}`;
+    declareRole(m, { runs: 'precinct' });
     if (sections) m.userData.facadeSections = sections;
     m.castShadow = b.cast;
     m.userData.castShadow = b.cast;
@@ -7319,9 +7206,8 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
 // 8. ATHENS INTERIOR STREAMER (8-SLOT LRU CACHE + ZERO-RECOMPILE LIGHT POOL)
 // ============================================================================
 export class AthensInteriorStreamer {
-  constructor(worldRoot, { enabled=true, people=true, frontLight=null, maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
+  constructor(worldRoot, { enabled=true, frontLight=null, maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
     this.worldRoot = worldRoot;
-    this.people=people;
     this.frontLight=frontLight;
     this.maxCached = maxCached;
     this.prefetchDist = prefetchDist;
@@ -7410,8 +7296,8 @@ export class AthensInteriorStreamer {
   }
 
   /**
-   * Zero-stutter idle pre-warm queue: after `window.__READY`, warms 1 uncached Street-of-the-Tripods
-   * interior per idle slice, STRICTLY skipping whenever `window.__BENCH_ACTIVE` is true OR the player
+   * Zero-stutter idle pre-warm queue: once the session is ready, warms 1 uncached Street-of-the-Tripods
+   * interior per idle slice, STRICTLY skipping while somebody is measuring OR the player
    * is moving (waits 1.2s of continuous idle after movement stops before warming the next room!).
    */
   startIdlePrewarm(getPlayerPos = null, isPlayerIdle = null) {
@@ -7432,7 +7318,7 @@ export class AthensInteriorStreamer {
 
     const step = () => {
       const now = performance.now();
-      const benchActive = typeof window !== 'undefined' && Boolean(window.__BENCH_ACTIVE);
+      const benchActive = session.measuring;
       const idleNow = !benchActive && (typeof isPlayerIdle === 'function' ? Boolean(isPlayerIdle()) : true);
 
       if (!idleNow) {
@@ -7668,7 +7554,7 @@ export class AthensInteriorStreamer {
           this.cache.delete(oldestId);
         }
       }
-      const built = buildFurnishedInterior(entry.spec, entry.floorY, this.mats, this.people);
+      const built = buildFurnishedInterior(entry.spec, entry.floorY, this.mats);
       item = { ...built, lastUsedTick: this._tick, mounted: false };
       this.cache.set(entry.spec.id, item);
     }
@@ -7676,7 +7562,6 @@ export class AthensInteriorStreamer {
     if (mountNow && !item.mounted) {
       this.root.add(item.group);
       item.mounted = true;
-      entry.activeArtisans=item.artisans;
     }
     return item;
   }
@@ -7735,7 +7620,7 @@ export class AthensInteriorStreamer {
       // or the door is explicitly open — prevents invisible closed buildings 35m down the street from triggering
       // mid-walk WebGPU shader compilation stalls while keeping all interior & doorway views 100% immediate!
       const shouldMount = dPlayer <= this.activeDist || dDoor <= 12.0 || e.forceOpen;
-      const benchActive = typeof window !== 'undefined' && Boolean(window.__BENCH_ACTIVE);
+      const benchActive = session.measuring;
       const shouldPrefetch = !benchActive && speed < 7.0 && (dPlayer <= this.prefetchDist || dPred <= this.prefetchDist * 0.65);
 
       if (shouldMount) {
@@ -7744,11 +7629,11 @@ export class AthensInteriorStreamer {
         const weight=roomLightWeight(e.spec,locX,locZ,dDoor,e.doorOpenT);
         // Once boot precompile finishes, hide closed-door interior props when outside so 250+ unseen room
         // meshes don't burn CPU/GPU on the street; stays mounted in scene so opening door (`E` or <5m) is 0.02ms!
-        const isReady = typeof window !== 'undefined' && Boolean(window.__READY);
+        const isReady = session.playable;
         const canSeeInside = !isReady || weight>0 || e.forceOpen || e.doorOpenT > 0.02 || dDoor < 6.5;
         if (item.group) item.group.visible = canSeeInside;
         if(canSeeInside&&item.daylight)setDaylight(item.daylight,daylight);
-        e.activeArtisans=canSeeInside?item.artisans:null;
+        e.fire=canSeeInside?item.fire:null;
         activeLights.push({
           d: dPlayer,
           pos: item.hearthWorld,
@@ -7781,7 +7666,7 @@ export class AthensInteriorStreamer {
           if (existing.mounted) {
             this.root.remove(existing.group);
             existing.mounted = false;
-            e.activeArtisans=null;
+            e.fire=null;
           }
           if (dPlayer > this.evictDist && (!existing.prewarmed || this.cache.size > this.maxCached)) {
             disposeGroup(existing.group);

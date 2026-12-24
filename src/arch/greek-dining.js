@@ -1,7 +1,9 @@
 // Shared fifth-century room furnishings and floor finishes. Geometry
 // uses metres. Each building supplies its layout, palette and evidence.
+import {covers} from './woven-goods.js';
 import * as T from 'three/webgpu';
 import {boxC,lathe,tube,surface} from './geom.js';
+import {pawLeg,turnedLeg} from '../sculpt/wares.js';
 import {mulberry32} from '../core/rng.js';
 
 const tau=2*Math.PI;
@@ -132,6 +134,7 @@ function cover(piece,couch,variant,baseY,sx,sz){
 
 // width and depth are measured along the couch's local axes. The
 // Asclepieion and Agora rooms differ in size and surviving clearances.
+const at=new T.Vector3();
 export const couchFeet=[[-.775,-.233],[-.775,.233],[.775,-.233],[.775,.233]];
 export const tableFeet=[[.26,-.136],[-.26,-.136],[0,.136]];
 export function couchFrame(piece,f,index,baseY=0,width=1.67,depth=.596){
@@ -140,7 +143,7 @@ export function couchFrame(piece,f,index,baseY=0,width=1.67,depth=.596){
   for(const m of [boards,linen])m.push().translate(f.x,baseY,f.z).rotateY(f.angle).scale(sx,1,sz);
   for(const [x,z] of couchFeet){
     boards.push().translate(x,0,z);
-    lathe(boards,[[.039,0],[.043,.024],[.026,.072],[.023,.222],[.05,.28],[.035,.302],[.044,.37]],10);
+    boards.merge(turnedLeg(.37,.04875,14));
     boards.pop();
   }
   boxC(boards,0,.381,0,1.67,.088,.596,.007);
@@ -165,7 +168,12 @@ export function couchFrame(piece,f,index,baseY=0,width=1.67,depth=.596){
     linen.pop();
   }
   boards.pop();linen.pop();
-  if(index%3!==2)cover(piece,f,index,baseY,sx,sz);
+  // A woven cover over the bedding, where the room keeps a list of its cloths.
+  if(piece.goods){
+    if(index%5!==3){const w=piece.goods,all=index%2?covers.plain:[...covers.plain,...covers.fine];
+      w.m.makeRotationY(f.angle).setPosition(f.x,baseY,f.z).scale(at.set(sx,1,sz));
+      w.coverlet(all[(index*5+3)%all.length],{x:-.17,width:1.12,half:.282,front:.318,bed:.548,drop:.20,seed:index+31,on:(x,z)=>bedHeight(Math.max(-1,Math.min(1,x/.821)),Math.max(-1,Math.min(1,z/.29)),index)});}
+  }else if(index%3!==2)cover(piece,f,index,baseY,sx,sz);
   return pillow;
 }
 
@@ -232,7 +240,8 @@ export function diningTable(mb,t,jug,baseY=0){
   boxC(boards,0,t.height-.022,0,.71,.044,.42,.006);
   for(const [x,z] of tableFeet){
     boards.push().translate(x,0,z);
-    lathe(boards,[[.027,0],[.03,.03],[.022,.066],[.025,.375],[.04,.415],[.038,.436]],10);
+    // The feet of a table are lion's paws, turned outwards.
+    boards.merge(pawLeg(.438,.050).rotateY(Math.atan2(x,z)));
     boards.pop();
   }
   // Describe the occupied part of the board in the same local frame as

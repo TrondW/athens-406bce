@@ -11,7 +11,7 @@ const tau=2*Math.PI;
 export function builder(){
   const position=[],normal=[],color=[],index=[];
   function vertex(x,y,z,n,c,gain=1){
-    const l=Math.hypot(...n)||1;
+    const l=Math.hypot(n[0],n[1],n[2])||1;
     position.push(x,y,z);normal.push(n[0]/l,n[1]/l,n[2]/l);
     color.push(c[0]*gain,c[1]*gain,c[2]*gain);
     return position.length/3-1;
@@ -318,7 +318,7 @@ export function mallowClump(r,yard){
     const q=bedPoint(0,0,a,d,yard?h*1.22:h*.984);
     m.stem([0,-.045,0],q,.004,stem);
     const dry=!yard&&i%5===0;
-    m.lobed(q,a,size*(yard?2.12:1.67),f.outline,dry?.58:.06+.21*Math.sin(i),linear(dry?f.spent:f.leaf[i%3]));
+    m.lobed(q,a,size*1.20,f.outline,dry?.58:.06+.21*Math.sin(i),linear(dry?f.spent:f.leaf[i%3]));
   }
   for(let i=0;i<(yard?2:1);i++){
     const a=i*2.4+.32,x=.135*Math.cos(a),z=.135*Math.sin(a),h=yard?.6935-i*.146:.31;
@@ -329,7 +329,7 @@ export function mallowClump(r,yard){
       const t=.5+.27*j,b=a+(j?2.3:-.32),p=[x*t,-.045+(h+.045)*t,z*t];
       const q=bedPoint(p[0],p[2],b,(yard?.081:.052)*(1-.31*j),p[1]+.052);
       m.stem(p,q,.0027,stem);
-      m.lobed(q,b,(yard?.103:.074)*(1-.23*j),f.outline,.29*j-.05,linear(f.leaf[i+j]));
+      m.lobed(q,b,(yard?.088:.074)*(1-.23*j),f.outline,.29*j-.05,linear(f.leaf[i+j]));
     }
     const centre=m.vertex(x,h,z,[0,1,0],linear(f.eye));
     for(let j=0;j<5;j++){
@@ -580,7 +580,7 @@ export function barley(){
 // Each builds one plant into the shared builder at x, z.
 // A folded blade with a pale midrib and a curled, uneven margin. The blade
 // starts at the centre of the stem. Older leaves fold back over the soil.
-function gardenBlade(m,p,a,reach,rise,fall,width,c,rib,twist){
+export function gardenBlade(m,p,a,reach,rise,fall,width,c,rib,twist){
   const u=Math.cos(a),v=Math.sin(a);
   let prev;
   for(let j=0;j<=5;j++){
@@ -609,7 +609,7 @@ function gardenBlade(m,p,a,reach,rise,fall,width,c,rib,twist){
 const bedPoint=(x,z,a,d,y)=>[x+Math.cos(a)*d,y,z+Math.sin(a)*d];
 // A shallow petiole needs a horizontal face as well as an edge. Two
 // vertical strips would turn edge-on where the stalk reaches sideways.
-function petiole(m,p,q,r,c){
+export function petiole(m,p,q,r,c){
   const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],d=Math.hypot(x,z),u=x/d,v=z/d;
   const up=[-u*y/d,1,-v*y/d],side=[-v,0,u];
   for(const [offset,n] of [[side,up],[up,side.map(t=>-t)]]){
@@ -784,7 +784,7 @@ export function figTree(seed='court fig',far=false){
         m.stem(origin,twig,far?.019:.013,wood,.48);
         for(let k=0;k<7;k++){
           const angle=c+k*2.4+rng.range(-.4,.4),p=mix(origin,twig,.28+.12*k);
-          const q=along(p,angle,.066,.04),size=rng.range(.18,.29),hang=rng.range(-.43,.71);
+          const q=along(p,angle,.066,.04),size=rng.range(.16,.225),hang=rng.range(-.43,.71);
           const pigment=linear(f.leaf[rng.int(0,3)+(k===6?1:0)]);
           if(far){
             if(k===1||k===5)m.lobed(p,angle,size*1.86,silhouette,hang,pigment,.99);

@@ -1,19 +1,21 @@
 import {ShaderChunk} from 'three';
+import {finishOf} from './finish.js';
+import {roleOf} from '../core/roles.js';
 
 // Small oil flames keep the round cross section of their own spouts.
 // Nothing here adds a light, a particle pass, or a new receiver.
-export function wickFinish(source,mesh){
+export function wickFinish(source,mesh,variant=finishOf(source,mesh).variant,look=roleOf(mesh).look){
   const g=mesh.geometry;
   if(mesh.isInstancedMesh||g?.attributes.normal?.itemSize!==3)return '';
-  if(mesh.name==='Parthenon:wick'&&source.name==='Parthenon:oil-lamp'&&
+  if(look==='templeWick'&&variant==='lampFire'&&
       g.index&&g.attributes.position.count%77===0)return 'templeWick';
   if(g.attributes.uv?.itemSize!==2)return '';
-  if(/^r33:lamp-wick-\d+-[01]$/.test(mesh.name)&&source.isMeshBasicNodeMaterial&&
+  if(look==='lampWick'&&source.isMeshBasicNodeMaterial&&
       g.type==='SphereGeometry'&&g.parameters.radius===.02)return 'bronzeWick';
   // The room builder leaves these materials unnamed, but deliberately
   // excludes them from the static precinct and furniture merges.
   if(!source.isMeshStandardNodeMaterial||source.name||!source.emissiveIntensity||
-      !/^(streamed-interior:|enterable-shell-)/.test(mesh.parent?.name))return '';
+      (variant!=='roomFire'&&look!=='roomFire'))return '';
   if(!source.map&&!source.emissiveMap&&source.emissive.getHex()===0xff620a&&
       !g.index&&g.attributes.position.count%300===0)return 'atticWick';
   if(source.emissiveMap?.isDataTexture&&source.emissive.getHex()===0xff8a36||

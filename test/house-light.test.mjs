@@ -97,7 +97,7 @@ test('the window reveal follows the rebased camera and the lamp cycle in GL',()=
   const frag=shader.fragmentShader;
   assert.ok(frag.indexOf('chartX=dFdx(uvw)')<frag.indexOf('if(n>0. && pixel<.2)'));
   assert.match(frag,/float afPores\(vec2 q\)/);
-  assert.match(frag,/depth=clamp\(min\(side.x,side.y\),0\.,\.196\)/);
+  assert.match(frag,/depth=clamp\(min\(side.x,side.y\),0\.,\.26\)/);
   assert.match(frag,/vec2 cloth=mouth\+slope\*\(\.28\+\.095\*phase\)/);
   assert.match(frag,/lamplight\*=1\.-\.67\*linen\*nearDetail/);
   adapter.dispose();
@@ -114,9 +114,9 @@ test('oblique window rays recover real width and height across both scaled wall 
       const spanY=dy.clone().multiplyScalar(u).addScaledVector(dx,-r).length();
       for(const [metres,span] of [[width,spanX],[height,spanY]]){
         const slope=1.75*area/span;
-        assert.ok(Math.abs(.196*slope*metres-.196*1.75)<1e-10);
-        assert.ok(.28*slope>.196*slope);
-        assert.ok(.5/(slope*8)<.196,'an oblique surface ray hits the jamb before the cloth');
+        assert.ok(Math.abs(.26*slope*metres-.26*1.75)<1e-10);
+        assert.ok(.28*slope>.26*slope);
+        assert.ok(.5/(slope*8)<.26,'an oblique surface ray hits the jamb before the cloth');
       }
     }
   }

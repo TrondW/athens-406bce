@@ -18,7 +18,7 @@ import {buildAthensFortifications} from '../src/city/themistoclean_wall.js';
 import {buildSurveyFortifications,surveyLongWalls} from '../src/city/survey-fortifications.js';
 
 const controls=[
-  ['city','eridanos',441.084,-647.028,520.833,-673.611],
+  ['city','eridanos',520.809,-673.603,520.833,-673.611],
   ['north','eridanos',-2473.133,964.767],
   ['north','kephisos',-3591.689,1428.075],
   ['south','eridanos',-2636.517,1230.517],

@@ -1,5 +1,6 @@
 // Movable serving stands for South Stoa I. The linen, vessels and their
 // decoration are interpretive, separate from the excavated room fittings.
+import {declareFinish} from '../materials/finish.js';
 import {BufferAttribute,Color} from 'three/webgpu';
 import {boxC,ellipsoid,lathe,surface,tube} from './geom.js';
 import {pitcher,bowl} from './greek-dining.js';
@@ -59,6 +60,7 @@ export function tablePottery(geometry,charts){
   geometry.setAttribute('slip',slip);
   const material=paintedSlip();
   material.name='pottery:clay';
+  declareFinish(material,{kind:'pottery'});
   material.color.copy(clay);
   return material;
 }

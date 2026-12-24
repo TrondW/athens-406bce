@@ -1,5 +1,4 @@
-import {Float32BufferAttribute,Group,InstancedMesh,Matrix4,MeshStandardNodeMaterial,Object3D,PlaneGeometry,Vector3} from 'three/webgpu';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {Float32BufferAttribute,Group,InstancedMesh,Matrix4,MeshStandardNodeMaterial,Object3D,Vector3} from 'three/webgpu';
 import {MeshBuilder,boxC,extrudeOutline,lathe} from '../arch/geom.js';
 import {columnGeometry} from '../arch/orders.js';
 import {inscription} from '../arch/summit-dedications.js';
@@ -12,6 +11,7 @@ import {filterStaticInstances} from '../world/tree-batches.js';
 import {streetPose} from '../living/market-stock.js';
 import {paintedPithos} from './storage-jars.js';
 import {arborJar,shadedSeats,hillsideAltars,hillsideTripods,boundaryStones} from './peripatos-sites.js';
+import {fire,fireMaterial} from '../materials/fire-kit.js';
 
 function boundary(){
   const m=new MeshBuilder(),colors=[];
@@ -88,7 +88,7 @@ function stoneSeat(){
   return m.geometry();
 }
 
-export function peripatosOfferings(ground,{vine,smoke}){
+export function peripatosOfferings(ground,{vine}){
   const group=new Group();
   group.name='peripatos-south-slope-shrines-pergolas';
   const marble=marbleMaterial({variant:'pentelic',tint:0xd9ccb6,weatheredTrim:true});
@@ -124,9 +124,7 @@ export function peripatosOfferings(ground,{vine,smoke}){
   const coal=festivalCoals(1.19);
   coal.geometry.scale(.71,.71,.71).translate(0,tableTop-.003-.71*1.19,altarZ);
   batch('peripatos:coals',coal.geometry,coal.material,altars);
-  const plumes=[.3,.3+Math.PI/2].map(yaw=>
-    new PlaneGeometry(.75,2.8,2,10).rotateY(yaw).translate(0,tableTop+1.45,altarZ));
-  batch('peripatos:smoke',mergeGeometries(plumes),smoke,altars,false);
+  batch('peripatos:fire',fire('altar',{y:tableTop+.012,z:altarZ,bowl:.17}),fireMaterial(),altars,false);
 
   const frames=[],seats=[],jars=[];
   for(const [i,p] of shadedSeats.entries()){

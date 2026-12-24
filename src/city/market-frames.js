@@ -8,7 +8,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const {PI,sin,cos}=Math;
 // The sloping rails are rigid. Allow the cloth to belly between them and
 // turn *over* each outer beam, with gathers along the unsupported hems.
-export function linenRoof(type,bearings=stallBearings[type],rail=0,trimmed=false){
+// trimmed: threads, woven borders and the wind (potterShade in gl-finish-shader.js).
+// gathered: the long front edge is drawn up in pleats. Needs a deep front hem.
+export function linenRoof(type,bearings=stallBearings[type],rail=0,trimmed=false,gathered=trimmed){
   const [width,depth,rear,front]=bearings,phase=type*1.76;
   const positions=[],colors=[],uv=[],indices=[],selvage=[];
   const nx=36,nz=20;
@@ -51,7 +53,7 @@ export function linenRoof(type,bearings=stallBearings[type],rail=0,trimmed=false
       const arc=Math.min(1,f*4);
       // A few gathers draw the potter's long front edge upwards. Let
       // each pleat fan out as it leaves the rail, vanishing at the posts.
-      const free=trimmed&&!side&&sign>0&&j>1?loose*f:0;
+      const free=gathered&&!side&&sign>0&&j>1?loose*f:0;
       const fold=free?sin(43*t+1.6*sin(9*t)-1.7*f)+.52*sin(68*t+f):0;
       const tuck=free?(.5+.5*sin(22*t+sin(8*t)))**3:0;
       // Keep even the innermost gathered fold outside the beam face.
@@ -115,7 +117,7 @@ export function merchantFrame(type){
 export function merchantRoof(type){
   const flowers=type==='florist';
   const [w,d,rear,front]=flowers?floristPosts:stallBearings[type];
-  const cloth=linenRoof(flowers?4:type,[w,d,rear,front],.092,type===0);
+  const cloth=linenRoof(flowers?4:type,[w,d,rear,front],.092,true);
   // linenRoof places its surface 20 mm below the post datum. Put the
   // stretched linen 3 mm above each crossbar and the pitched side rail.
   return fitEaves(cloth,w,d,rear,front,{
@@ -371,8 +373,80 @@ export function stripedStand(stall){
       beam(.072,.47,.065,side*(w/2-.18),h-.266,z,0,side*PI/4);
     }
   }
-  const canopy=linenRoof(dye,[w,d,hB+.02,hF+.02],.075);
+  const canopy=linenRoof(dye,[w,d,hB+.02,hF+.02],.075,true,false);
   return {frame:mergeGeometries(frame),canopy};
+}
+
+// A wattle screen at the back of a booth. Demosthenes (18.169) names the gerra
+// of the booths in the Agora, which the clerks had cleared away one evening.
+// Height, posts and the gaps between rods are ours.
+export function boothScreen(type,seed=type){
+  const [w,d,rear]=stallBearings[type],parts=[],width=w-.22,height=Math.min(1.62,rear-.9);
+  const z=-d/2+.03,rows=11,cols=16;
+  // Rods woven in and out of the uprights: a rippled sheet in two halves,
+  // one hung a little lower than the other.
+  for(const side of [-1,1]){
+    const g=new T.PlaneGeometry(width/2-.05,height,cols,rows),p=g.attributes.position,drop=.05+.07*((seed*3+side+1)%3)/2;
+    for(let i=0;i<p.count;i++){
+      const col=i%(cols+1),row=Math.floor(i/(cols+1));
+      p.setZ(i,.013*(((col>>1)+row)%2?1:-1)+.02*sin(col*.8+seed));
+      if(row===0)p.setY(i,p.getY(i)+.022*sin(col*2.3+seed*2));
+    }
+    parts.push(g.translate(side*(width/4+.01),height/2+.10-drop+.05,z));
+  }
+  const cloth=mergeGeometries(parts.map(g=>g.toNonIndexed()));cloth.computeVertexNormals();
+  const uv=cloth.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1.7,uv.getY(i)*2.6);
+  return cloth;
+}
+
+// Split canes bound over and under upright stakes, painted once into a small
+// picture. Plain colour until a page exists to paint on.
+let wattle;
+export function wattleMaterial(){
+  if(wattle)return wattle;
+  wattle=new T.MeshStandardMaterial({color:0xffffff,roughness:.92,side:T.DoubleSide});
+  wattle.name='booth-wattle';wattle.userData.keepShader=true;
+  if(typeof document==='undefined'||!document.createElement)return wattle;
+  const e=document.createElement('canvas');e.width=e.height=256;const c=e.getContext('2d');
+  if(!c?.fillRect)return wattle;
+  const grain=(i,j)=>{const v=sin(i*127.1+j*311.7)*43758.5;return v-Math.floor(v)};
+  c.fillStyle='#2c2013';c.fillRect(0,0,256,256);
+  // Sixteen canes high, eight stakes across; it tiles both ways.
+  for(let j=0;j<16;j++)for(let i=0;i<8;i++){
+    const front=(i+j)%2===0,tone=.70+.42*grain(3,j)+.14*grain(i,j);
+    for(let y=0;y<14;y++){
+      const round=sin((y+1)/15*PI)**.6;
+      for(let x=0;x<32;x+=2){
+        const arch=front?.62+.38*sin((x+1)/32*PI):.34+.10*Math.abs(x/16-1),k=tone*round*arch*(.93+.14*grain(x+i*32,j*16+y));
+        c.fillStyle=`rgb(${Math.min(255,196*k)|0},${Math.min(255,154*k)|0},${Math.min(255,98*k)|0})`;c.fillRect(i*32+x,j*16+y+1,2,1);
+      }
+    }
+    if(!front){c.fillStyle='rgba(104,74,42,.92)';c.fillRect(i*32+13,j*16,6,16);c.fillStyle='rgba(168,126,78,.55)';c.fillRect(i*32+14,j*16,2,16)}
+  }
+  const map=new T.CanvasTexture(e);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  wattle.map=map;return wattle;
+}
+
+// A changer's table: boards on two trestles with a low skirting in front, so
+// that light passes under it. His Greek name came from the table (trapeza).
+export function changersTable(){
+  const parts=[];
+  const plank=(x,y,z,w,h,d,tilt=0)=>parts.push(new RoundedBoxGeometry(w,h,d,1,.006).rotateZ(tilt).translate(x,y,z));
+  for(let i=0;i<4;i++)plank(0,.905,.35+1.10*((i+.5)/4-.5),3.35,.058,.271);
+  for(const x of [-1.22,0,1.22]){
+    plank(x,.845,.35,.10,.062,1.0);
+    for(const j of [-1,1])parts.push(new RoundedBoxGeometry(.085,.98,.085,1,.006).rotateX(-j*.19).translate(x,.38,.35+j*.40));
+    plank(x,.34,.35,.065,.06,.86);
+  }
+  for(const [y,h] of [[.735,.15],[.575,.15]])plank(0,y,.35+.47,3.02,h,.026);
+  plank(0,.955,-.19,3.36,.05,.034);
+  // Chest with a coped lid on two runners, and the open pigeonholes behind.
+  for(const j of [-1,1])plank(-1.18,.045,-.92+j*.19,.86,.09,.07);
+  plank(-1.18,.31,-.92,.92,.44,.56);
+  plank(-1.18,.56,-.92,.97,.07,.61);plank(-1.18,.615,-.92,.95,.06,.42);
+  for(const x of [.055,.60,1.10,1.645])plank(x,.68,-1.12,.045,1.35,.42);
+  for(const y of [.09,.50,.91,1.33])plank(.85,y,-1.12,1.62,.036,.42);
+  return mergeGeometries(parts.map(g=>g.index?g.toNonIndexed():g));
 }
 
 // Use the existing solid planes for the shop counter, with wood grain
@@ -427,7 +501,7 @@ export function districtStand(){
   // Heap a little cloth over the four proud post ends. The side hems
   // follow the same fold as the top, down to the last pendant row.
   const frameSize=[3.10,2.10,2.746,2.346];
-  const canopy=fitEaves(linenRoof(2,frameSize,.09),...frameSize,{
+  const canopy=fitEaves(linenRoof(2,frameSize,.09,true),...frameSize,{
     sideLift:0,endLift:.002,cornerRadius:.132,beamEnd:.06,postLift:.083,
   });
   return {frame:mergeGeometries(frame),joints,canopy};

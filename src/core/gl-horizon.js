@@ -4,6 +4,10 @@
 // A lower bound over an entire ray bundle is safe even at a narrow ridge.
 import {Box3,Vector3,Sphere} from 'three';
 
+// Every test holds for any eye within this many metres. So what a hill hides
+// need not be tested again until the eye has moved. `place` changes in time.
+export const SLACK=.4;
+
 export function terrainHorizon(points,root){
   const patch=points.corePatch,n=(patch?.stride??Math.sqrt(points.count))-1;
   if(!Number.isInteger(n)||n<2||(n&(n-1)))return null;
@@ -41,14 +45,16 @@ export function terrainHorizon(points,root){
     }
     levels.push(next);
   }
-  const eye=new Vector3(),sphere=new Sphere();
-  let active=false,edge,cx,cz;
+  const eye=new Vector3(),sphere=new Sphere(),further=[0,2,4,7,11];
+  let active=false,edge,cx,cz,place=1;const anchor=new Vector3(Infinity,0,0);
   function begin(camera){
     eye.setFromMatrixPosition(camera.matrixWorld).sub(root.position);
     const x=Math.floor((eye.x-x0)/step),z=Math.floor((eye.z-z0)/step);
     // Inside a clipped slope or outside the domain there is no proof the
     // camera is above the terrain. Keep everything in these cases.
-    active=x>=0&&x<n&&z>=0&&z<n&&eye.y>ceil[x+z*n]+.02;
+    const above=x>=0&&x<n&&z>=0&&z<n&&eye.y>ceil[x+z*n]+.02;
+    if(above!==active||!(eye.distanceTo(anchor)<=SLACK/2)){place++;anchor.copy(eye)}
+    active=above;
     // The coarse steps can straddle the entire Acropolis ridge. This
     // ellipse approximates the plateau solely to choose extra sample
     // positions. Only the measured terrain can occlude a surface.
@@ -71,8 +77,8 @@ export function terrainHorizon(points,root){
     // At fraction t every possible ray to the sphere lies inside a square
     // of edge 2*r*t. Choose a level that covers it with at most four cells.
     for(let dist=12;dist<d*.94;dist*=1.85){
-      const t=dist/d,h=t*dy+eye.y+.24;
-      const radius=t*r+.04;
+      const t=dist/d,slack=(1-t)*SLACK,h=t*dy+eye.y+.24+slack;
+      const radius=t*r+.04+slack;
       const level=Math.max(0,Math.ceil(Math.log2(2*radius/step)));
       if(level>=levels.length)break;
       const size=step*(1<<level),w=n>>level;
@@ -93,13 +99,14 @@ export function terrainHorizon(points,root){
     const t=rim+(r*rim+step)/d;
     // The rock drops behind the circuit wall, whose line bows in and out of
     // the ellipse. Look further in as well.
-    return [0,2,4,7,11].some(k=>buried(t+k*step/d,x,z,r,dy));
+    for(let i=0;i<5;i++)if(buried(t+further[i]*step/d,x,z,r,dy))return true;
+    return false;
   }
   function buried(t,x,z,r,dy){
     if(!(t>0&&t<1))return false;
     // Rays to the full sphere at fraction t form a smaller sphere.
     // Allow 20 cm above its centre and expand the radius by 4 cm.
-    const radius=t*r+.04,centre=eye.y+t*(dy-r)+.20;
+    const radius=t*r+.04+(1-t)*SLACK,centre=eye.y+t*(dy-r)+.20;
     const level=Math.max(0,Math.ceil(Math.log2(radius/(2*step))));
     if(level>=levels.length)return false;
     const size=step*(1<<level),w=n>>level;
@@ -155,5 +162,5 @@ export function terrainHorizon(points,root){
     }
     return false;
   }
-  return {begin,occluded,occludedBox};
+  return {begin,occluded,occludedBox,hidesWholes:true,get place(){return place}};
 }

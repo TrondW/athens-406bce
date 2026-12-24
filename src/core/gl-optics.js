@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import * as shaders from './gl-optics-shaders.js';
+import { createMovers } from './gl-movers.js';
+import { lampUniforms } from './night-lights.js';
+import { createMotionBudget } from './quality.js';
 
 // Non-negative gains may also be switched off with false. Lens distortion
 // is expressed as a fraction of the image radius at the corners.
 const defaults = {
   taa: true, ssao: .94, contact: .43, shafts: .68, adaptive: true,
   bloom: .048, distortion: .015, exposure: 1,
-  air:1, contrast:1, dynamic:true,
+  air:1, contrast:1, punch:0, dynamic:true, motionBlur:.5,
 };
 const gain = (value, base) => value === true ? base :
   Number.isFinite(value) ? Math.max(0,value) : 0;
@@ -74,6 +77,9 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   const glow = target('halation',{
     generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,
   });
+  // Allocated by WebGL on the first frame that moves.
+  const velocity = target('velocity',{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  const streaked = target('shutter');
   const meters = ['exposure-a','exposure-b'].map(name=>target(name,{type:THREE.UnsignedByteType}));
   const u = value => ({value});
   const uniforms = {
@@ -86,15 +92,19 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     sunView:u(new THREE.Vector3()),sunlight:u(new THREE.Color()),
     viewUp:u(new THREE.Vector3()), skyFill:u(new THREE.Color()),
     airGain:u(0),contrastGain:u(0),
-    aoGain:u(0),contactGain:u(0),shaftGain:u(0),bloomGain:u(0),lens:u(0),exposure:u(1),
+    aoGain:u(0),contactGain:u(0),shaftGain:u(0),bloomGain:u(0),lens:u(0),exposure:u(1),punch:u(0),
     focusDistance:u(2),focusBlend:u(0),inspectionLens:u(0),
     dt:u(0),phase:u(0),farPlane:u(0),focalPixels:u(0),
     reuse:u(false),metered:u(false),adaptive:u(true),
     logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
   };
+  const movers = settings.movers ?? createMovers().uniforms;
+  Object.assign(uniforms,movers,lampUniforms,{tMotion:u(velocity.texture),shutter:u(0),frameTime:u(0),glowTexel:u(4)});
+  const mirror = settings.mirror;
+  if(mirror)mirror.amScene.value=history[0].texture;
   const passes = {};
   let survey;
-  for(const name of ['atmosphere','resolve','pyramid','adapt','present']) {
+  for(const name of ['atmosphere','resolve','motion','streak','pyramid','adapt','present']) {
     passes[name] = new THREE.ShaderMaterial({
       name:'Athens '+name,uniforms,
       vertexShader:shaders.fullscreen,fragmentShader:shaders[name],
@@ -116,13 +126,12 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   const oldAxis = new THREE.Vector3(), axis = new THREE.Vector3();
   const targetPosition = new THREE.Vector3();
   let valid=false, lastTAA=false, metered=false, frame=0, previous=0, disposed=false;
-  let slow=0,fast=0,reduced=0,turning=0;
+  const budget=createMotionBudget();
   function reset() {
     valid=false;
     metered=false;
     frame=0;
-    slow=fast=turning=0;
-    reduced=0;
+    budget.rest();
   }
   function resize(w,h) {
     city.setSize(w,h);
@@ -133,6 +142,8 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     fastAir.setSize(Math.ceil(fastCity.width/2),Math.ceil(fastCity.height/2));
     glow.setSize(Math.ceil(w/4),Math.ceil(h/4));
     for(const rt of history) rt.setSize(w,h);
+    velocity.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    streaked.setSize(w,h);
     reset();
   }
   function motionBudget(dt,reuse,w,h){
@@ -140,30 +151,8 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     // small windows. Keep the output and reprojected history native.
     const sweep=axis.distanceToSquared(oldAxis);
     const moving=eye.distanceToSquared(oldEye)>(.28*dt)**2 || sweep>(.13*dt)**2;
-    if(!settings.dynamic||!reuse||!moving||uniforms.focusBlend.value>0||w*h<850000){
-      reduced=0;
-      slow=fast=turning=0;
-      return reduced;
-    }
-    // A half turn may finish before the walking budget responds. Only
-    // move directly to the fast target after two slow frames in a row
-    // sweeping over 86 degrees per second. Keep native history on a stop.
-    turning=dt>.036&&sweep>(1.5*dt)**2?turning+1:0;
-    if(turning>=2&&w*h>=1100000){
-      reduced=2;
-      slow=fast=0;
-    }else if(reduced){
-      // Keep full-size temporal history. Ignore occasional shadow-map
-      // spikes, and recover one level at a time during sustained motion.
-      fast=dt<.023?fast+1:0;
-      slow=dt>.036?slow+1:Math.max(0,slow-.5);
-      if(fast>=20){reduced--;slow=fast=0}
-      else if(reduced===1&&slow>=7&&w*h>=1100000){reduced=2;slow=fast=0}
-    }else{
-      slow=dt>1/30?slow+1:Math.max(0,slow-1);
-      if(slow>=3){reduced=1;slow=0}
-    }
-    return reduced;
+    if(!settings.dynamic||!reuse||!moving||uniforms.focusBlend.value>0||w*h<850000)return budget.rest();
+    return budget.step(dt,sweep,w*h>=1100000);
   }
   function updateLight() {
     uniforms.viewUp.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
@@ -176,7 +165,9 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     const depth = shadow?.map?.depthTexture;
     const available = sun?.visible && sun.castShadow && renderer.shadowMap.enabled &&
       depth?.compareFunction != null && sun.intensity > 0;
-    uniforms.tShadow.value = available ? depth : null;
+    // WebGL validates the comparison sampler even when both gains are
+    // zero. At twilight keep the allocated PCF depth map bound.
+    uniforms.tShadow.value = depth?.compareFunction != null ? depth : null;
     uniforms.shaftGain.value = available ? gain(settings.shafts,defaults.shafts)*(1+.6*mist-.72*rain) : 0;
     // Keep moonlit surfaces and reflections independent of this direct
     // sunlight term. The sun's shadow map still handles offscreen casters.
@@ -196,10 +187,16 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
 
   const api = {
     enabled:options.enabled !== false, hdr, settings,
-    get renderScale(){return reduced===2 ? 2/3 : reduced ? .79 : 1},
+    get renderScale(){return [1,.79,2/3][budget.level]},
     // City, depth and visibility buffers otherwise allocate during the
     // first sustained turn. Prepare only reachable scales at the actual
     // drawing-buffer size during the loading-screen shader pass.
+    /** Passes that only a moving picture uses would otherwise be linked at the first step. */
+    warmPasses(){
+      const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2).deleteAttribute('normal'),passes.motion),target=renderer.getRenderTarget();
+      try{renderer.setRenderTarget(city);for(const k of ['motion','streak']){mesh.material=passes[k];renderer.compile(mesh,camera)}}
+      finally{renderer.setRenderTarget(target);mesh.geometry.dispose()}
+    },
     warmMotionTargets(){
       if(disposed||!api.enabled||!settings.dynamic||!settings.taa||!renderer.initRenderTarget)return;
       renderer.getDrawingBufferSize(size);
@@ -314,10 +311,18 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
           camera.projectionMatrix.elements[9] += jitter.y*2;
           camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
         }
+        if(mirror){
+          // Reflections look up the last finished frame.
+          mirror.amScene.value=history[previous].texture;
+          mirror.amClip.value.multiplyMatrices(oldViewProjection,camera.matrixWorld);
+          mirror.amShift.value.set(lastJitter.x,lastJitter.y);
+          mirror.amPhase.value=(frame*.61803398875)%1;
+          mirror.amReady.value=reuse?gain(settings.ssr??1,1):0;
+        }
         renderer.setRenderTarget(sceneTarget);
         renderer.autoClear=true;
         const start=stages?performance.now():0;
-        renderer.render(scene,camera);
+        try{renderer.render(scene,camera)}finally{if(mirror)mirror.amReady.value=0}
         const post=stages?markCity(stages,renderer,start):0;
         let previousMark=post;
         renderer.autoClear=false;
@@ -346,6 +351,17 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         draw(passes.resolve,history[write]);
         if(stages)previousMark=mark(stages,'resolve',previousMark);
         s.tLinear.value = history[write].texture;
+        // A 1/90 s exposure, whatever the frame rate. Skip it when still.
+        const open=reuse&&!(uniforms.focusBlend.value>0)?gain(settings.motionBlur,defaults.motionBlur):0;
+        const sweeping=eye.distanceToSquared(oldEye)>(.35*dt)**2||axis.distanceToSquared(oldAxis)>(.03*dt)**2;
+        if(open>0&&(sweeping||movers.moverCount.value>0)){
+          s.shutter.value=open*Math.min(.6,1/90/dt);
+          s.frameTime.value=dt;
+          draw(passes.motion,velocity);
+          draw(passes.streak,streaked);
+          s.tLinear.value=streaked.texture;
+          if(stages)previousMark=mark(stages,'motion',previousMark);
+        }
         draw(passes.pyramid,glow);
         if(stages)previousMark=mark(stages,'pyramid',previousMark);
         s.tMeter.value = metered ? meters[previous].texture : glow.texture;
@@ -357,6 +373,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         s.tExposure.value = meters[write].texture;
         s.bloomGain.value = gain(settings.bloom,defaults.bloom);
         s.exposure.value = gain(settings.exposure,defaults.exposure);
+        s.punch.value = gain(settings.punch,defaults.punch);
         s.lens.value = Math.min(.06,gain(settings.distortion,defaults.distortion));
         draw(passes.present,output,face,level);
         if(stages)stages.post=mark(stages,'present',previousMark)-post;
@@ -383,7 +400,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
       if (disposed) return;
       disposed=true;
       survey?.dispose();
-      for(const rt of [city,air,movingCity,movingAir,fastCity,fastAir,glow,...history,...meters]) rt.dispose();
+      for(const rt of [city,air,movingCity,movingAir,fastCity,fastAir,glow,velocity,streaked,...history,...meters]) rt.dispose();
       for(const material of Object.values(passes)) material.dispose();
       quad.dispose();
     },

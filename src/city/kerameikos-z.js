@@ -1,5 +1,7 @@
 // Kerameikos Z2, c. 420/410–400 BCE. This is a fitted hypothesis, not a
 // digitisation of Knigge, Beilage 4. See docs/KERAMEIKOS_Z.md and east-z2.
+import {setDining} from './dining-rooms.js';
+import {declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardNodeMaterial,BufferGeometry,DoubleSide,Float32BufferAttribute} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshBuilder,boxC,triOut} from '../arch/geom.js';
@@ -9,12 +11,12 @@ import {buildSocle} from './house-socle.js';
 import {clayCourses} from './house-tiles.js';
 import {yardHerb} from './yard-herbs.js';
 import {pithosGeometry} from './storage-jars.js';
+import {furnish,fittingSize} from './home-fittings.js';
+import {paintHouse} from './room-paint.js';
+import {zPlan,wings,divisions} from './kerameikos-z-plan.js';
+import {planFloors,floorHeight,finishRooms,roomAt,rankOf} from './quarter-rooms.js';
 
-// Long outside wall parallel to the local city curtain. Negative local z
-// faces the alley by the river. Leave the forecourt open on the same side.
-const rotY=-Math.atan2(130,157), c=Math.cos(rotY), s=Math.sin(rotY);
-// Register against the gate wall, retaining the surveyed bank order.
-const origin=[-730.078,-703.217];
+const {rotY,origin}=zPlan,c=Math.cos(rotY),s=Math.sin(rotY);
 export const zPoint=(u,v)=>[origin[0]+u*c+v*s,origin[1]-u*s+v*c];
 const entrance=5.72;
 // Inferred foot traffic along the dry bank. Leave the channel open.
@@ -28,16 +30,54 @@ export const zApproaches=[
   track(1.08,[turn,[entrance,-1],[5.61,.62]]),
   track(1.5,[turn,[6.74,-8.02],[8.03,-13.34],[9.19,-18.17],[9.5,-22.35]]),
 ];
-const wings=[
-  // [west, east, front, back, turn of court-facing facade, doors from facade centre]
-  [-8,-3.55,-7.8,6.2,1,[-4.9,-1.6]],
-  [-3.55,3.3,-4.7,-.35,0,[-1.72,1.87]],
-  [9.1,13.7,-1.2,6.2,-1,[-1.7,1.3]],
-  [-8,13.7,6.2,10.65,2,[-4.15,-.52,3.3]]
-];
+const P=Math.PI;
+export const zGoods={items:[
+  // Men's room in the north-west corner, reached through the room beside it.
+  ['kline',-5.45,-6.92],['kline',-7.13,-5.35,P/2],['table',-5.3,-5.9],['table',-6.05,-4.9,P/2],['walllamp',-5.4,-7.36],['lampstand',-7.2,-6.9],['cloak',-3.99,-3.9,-P/2],
+  ['chest',-4.6,-2.62],['mat',-5.6,-.6],['cushions',-6.2,1.2],['shelf',-7.42,-.4,P/2],['walllamp',-7.56,.9,P/2],['jars',-4.4,-1.6,-P/2],
+  // Kitchen with its hearth, then two store and work rooms along the river side.
+  ['hearth',-6.3,4.4],['quern',-7.3,3.1,P/2],['firewood',-5.2,5.55,P],['vessels',-7.56,4.6,P/2],['walllamp',-6.9,2.6],['stool',-5.2,3.4],['hangbasket',-4.6,5.1],
+  ['pithos',-2.9,-3.9],['pithos',-1.9,-4],['jars',-.75,-3.9],['basket',-.8,-1.7],['walllamp',-2.4,-4.26],
+  ['loom',1.4,-4.05],['basket',2.4,-3.4],['stool',1.2,-3.0],['chest',.45,-2.3,P/2],['walllamp',2.86,-2.6,-P/2],['toys',2.2,-1.8],
+  ['kline',10.7,-.5],['kline',12.95,1.0,-P/2],['table',11.8,.9],['mat',10.9,1.3],['walllamp',11.9,-.76],['cloak',13.26,-.1,-P/2],
+  ['kline',12.95,4.6,-P/2],['chest',11.2,5.5,P],['cushions',11.5,3.6],['vessels',13.26,3.1,-P/2],['walllamp',12.0,2.55],
+  // South range: weaving, on the scale the later house was known for, and stores.
+  ['loom',-1.9,10.1,P],['loom',.3,10.1,P],['weights',-.9,8.9],['basket',-2.9,9.1],['stool',-1.9,9.1],['stool',.4,9.0],['walllamp',1.32,8.6,-P/2],['shelf',-3.42,9.6,P/2],
+  ['kline',-6.9,9.7,P],['chest',-5.1,9.9,P],['walllamp',-7.56,8.1,P/2],['toys',-5.6,8.2],
+  ['counter',3.4,9.0],['shelf',3.4,10.2,P],['amphorae',4.6,9.9,P],['jars',2.1,9.7],['walllamp',5.07,8.0,-P/2],
+  ['pithos',8.6,10.0],['pithos',7.6,10.05],['pithos',6.6,10.0],['mortar',5.9,8.3],['sacks',0,0]].filter(q=>q[0]!=='sacks').concat([
+  ['kline',12.9,8.7,-P/2],['kline',11.4,9.8,P],['table',11.7,8.6],['walllamp',11.0,10.2,P],['chest',12.6,6.9],['altar',-1.6,2.6],['louterion',7.9,4.9]]),
+  pots:[['aic-84551',-5.1,0,-4.5],['aic-87669',-4.6,.56,-2.62],['aic-65202',2.7,0,.4],['aic-158',11.2,.56,5.5]]};
+setDining('east-z2',zGoods);
+// Doors of a wing as [side,distance,width], sides as in the faces drawn below.
+function wingWalls([l,r,f,b,quarter,doors]){
+  const yaw=quarter*Math.PI/2,x=(l+r)/2,z=(f+b)/2,T=.42,h=T/2;
+  const list=[[l,f+h,r,f+h,2],[r-h,f,r-h,b,1],[r,b-h,l,b-h,0],[l+h,b,l+h,f,3]];
+  return list.map(([x0,z0,x1,z1,side])=>({a:[x0,z0],b:[x1,z1],half:h,openings:side!==(quarter+4)%4?[]:doors.map(u=>{
+    const px=x+Math.cos(yaw)*u+Math.sin(yaw)*(quarter%2?r-l:b-f)/2,pz=z-Math.sin(yaw)*u+Math.cos(yaw)*(quarter%2?r-l:b-f)/2;
+    return [Math.abs(px-x0)*(x0===x1?0:1)+Math.abs(pz-z0)*(z0===z1?0:1),1.07];
+  }),sides:[((l+r)/2-x0)*(z0-z1)+((f+b)/2-z0)*(x1-x0)>0?1:-1]}));
+}
+const inWing=([l,r,f,b],[x0,z0,x1,z1])=>(x0+x1)/2>l&&(x0+x1)/2<r&&(z0+z1)/2>f&&(z0+z1)/2<b;
+const crosswalls=w=>divisions.filter(d=>inWing(w,d)).map(([x0,z0,x1,z1,at])=>({a:[x0,z0],b:[x1,z1],half:.14,openings:at?[[at,1.0]]:[],sides:[1,-1]}));
+// Solid lengths of those walls and the heavier goods, for the walker.
+function wingParts(w){
+  const parts=[];
+  for(const {a,b,half,openings} of [...wingWalls(w),...crosswalls(w)]){
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let from=0;
+    for(const [s,o] of [...openings].sort((p,q)=>p[0]-q[0]).concat([[L,0]])){
+      const to=s-(o?Math.max(o/2,.52):0);
+      if(to>from+.02){const m=(from+to)/2,[cx,cz]=zPoint(a[0]+dx*m,a[1]+dz*m);parts.push({cx,cz,halfW:(to-from)/2,halfD:half,rotY:rotY+Math.atan2(-dz,dx)})}
+      from=s+(o?Math.max(o/2,.52):0);
+    }
+  }
+  for(const [kind,u,v,turn=0] of zGoods.items){const q=fittingSize[kind];if(q&&u>w[0]&&u<w[1]&&v>w[2]&&v<w[3]){const [cx,cz]=zPoint(u,v);parts.push({cx,cz,halfW:q[0],halfD:q[1],rotY:rotY+turn})}}
+  return parts;
+}
+export const zRooms=wings.map(([l,r,f,b])=>[[l,f],[r,f],[r,b],[l,b]].map(q=>zPoint(...q)));
 const walls=[[3.3,entrance-1,-1.2,-.78],[entrance+1,9.1,-1.2,-.78]];
 const vessels=[[-2.94,5.62,1,true],[-2.18,5.75,.78,false],
-  [8.52,.34,.8,true],[8.58,1.02,.56,true]];
+  [8.62,2.06,.8,true],[8.68,2.62,.56,true]];
 const footprint=([l,r,f,b])=>{
   const [cx,cz]=zPoint((l+r)/2,(f+b)/2);
   return {cx,cz,halfW:(r-l)/2,halfD:(b-f)/2,rotY};
@@ -63,7 +103,8 @@ function plan(ground){
     const [l,r,f,b]=rect,base=footprint(rect);
     const corners=[height(l,f),height(r,f),height(l,b),height(r,b)];
     const top=rect.length===4 ? height(9.1,-.78)+2.26 : Math.max(...corners)+2.83;
-    return {rect,top,base:{id:'east-z2',...base,minY:Math.min(...corners)-.4,maxY:top+(rect.length===4?.4:.93)}};
+    const y={minY:Math.min(...corners)-.4,maxY:top+(rect.length===4?.4:.93)};
+    return {rect,top,base:{id:'east-z2',...base,...y,...(rect.length===4?{}:{collisionParts:wingParts(rect).map(q=>({...q,...y}))})}};
   });
 }
 export function zBases(ground){
@@ -94,6 +135,8 @@ export function buildZ(ground){
   }
   // Stone bedding follows the grade in short lifts. The foundation runs
   // beneath the terrain, while the earthen upper faces stay continuous.
+  const rooms=planFloors(zPlan,height),under=floorHeight(zPlan,rooms,height);
+  const doorAt=(x,z)=>rooms.doors.find(d=>Math.hypot(d.at[0]-x,d.at[1]-z)<.25);
   function face(x,z,yaw,length,top,doors=[]){
     frame(x,z,yaw,()=>{
       const floor=u=>height(x+Math.cos(yaw)*u,z-Math.sin(yaw)*u);
@@ -118,24 +161,21 @@ export function buildZ(ground){
       }
       let cursor=-length/2;
       for(const u of doors){
-        const half=.535,foot=Math.max(floor(u-half),floor(u+half))+.095,head=foot+1.94;
+        const half=.535,{foot,base}=doorAt(x+Math.cos(yaw)*u-Math.sin(yaw)*.21,z-Math.sin(yaw)*u-Math.cos(yaw)*.21),head=foot+1.94;
         solid(cursor,u-half);
         cursor=u+half;
-        boxC(stone,u,foot-.167,-.145,1.13,.334,.58,.025);
+        boxC(stone,u,(foot+Math.min(base,foot-.334))/2,-.145,1.13,foot-Math.min(base,foot-.334),.58,.025);
         for(const sign of [-1,1])
           boxC(wood,u+sign*.487,(foot+head)/2,-.16,.102,head-foot,.31,.008);
         boxC(wood,u,head+.082,-.18,1.46,.164,.447,.012);
         boxC(plaster,u,(head+.16+top)/2,-.202,1.085,top-head-.16,.404,.019);
-        // Recessed planks back a real cut in the wall. The enclosed
-        // rooms stay closed until there is evidence for their interiors.
-        boxC(wood,u,(head+foot)/2,-.29,.89,head-foot,.04);
-        for(let i=-2;i<=2;i++)
-          boxC(wood,u+.176*i,(head+foot)/2,-.22,.174,head-foot,.103,.004);
-        for(const h of [.32,1.6]){
-          boxC(wood,u,foot+h,-.146,.88,.094,.051,.006);
-          for(const sign of [-1,1])boxC(hardware,u+sign*.35,foot+h,-.115,.027,.027,.024,.006);
+        // A pair of plank leaves folded back against the reveal inside.
+        for(const sign of [-1,1]){
+          for(const m of batch)m.push().translate(u+sign*.43,0,-.33).rotateY(sign*1.38);
+          for(let i=0;i<3;i++)boxC(wood,-sign*(.07+.14*i),(head+foot)/2,0,.136,head-foot-.03,.045,.004);
+          for(const h of [.32,1.6]){boxC(wood,-sign*.21,foot+h,.035,.40,.09,.03,.005);boxC(hardware,-sign*.1,foot+h,.056,.027,.027,.02,.005)}
+          for(const m of batch)m.pop();
         }
-        boxC(hardware,u+.29,foot+.96,-.138,.047,.14,.079,.009);
       }
       solid(cursor,length/2);
     });
@@ -151,6 +191,9 @@ export function buildZ(ground){
         const end=side*width/2;
         triOut(plaster, [end+side*.005,top-.021,-depth/2],[end+side*.005,top-.021,depth/2],
           [end+side*.005,top+rise+.045,0],[side,0,0]);
+        // The same gable seen from the room.
+        triOut(plaster, [end-side*.02,top-.021,-depth/2],[end-side*.02,top-.021,depth/2],
+          [end-side*.02,top+rise+.045,0],[-side,0,0]);
         boxC(wood,0,top-.04,side*(depth/2-.045),width,.14,.164,.009);
         tiles.push().translate(0,bed+rise/2,side*d/2).rotateX(side*angle);
         boxC(tiles,0,-.056,0,2*w,.106,len,.009);
@@ -186,6 +229,20 @@ export function buildZ(ground){
     roof(x,z,yaw,width,depth,top-level);
   }
 
+  // Level floors, their steps, and the light crosswalls.
+  root.add(finishRooms(zPlan,rooms,{'mudbrick-plaster':plaster,fieldstone:stone,'ashlar-poros':stone},levels.slice(0,wings.length).map(l=>l.top-level)));
+  for(const w of wings){
+    const ceiling=levels[wings.indexOf(w)].top-level-.05;
+    for(const {a,b:e,openings} of crosswalls(w)){
+      const L=Math.hypot(e[0]-a[0],e[1]-a[1]),dx=(e[0]-a[0])/L,dz=(e[1]-a[1])/L,yaw=Math.atan2(-dz,dx);
+      const low=Math.min(height(...a),height(...e),...rooms.levels.filter((_,i)=>rooms.rooms[i].wing===wings.indexOf(w)))-.2,run=(s,t,y0,y1)=>{for(const m of batch)m.push().translate(a[0]+dx*(s+t)/2,0,a[1]+dz*(s+t)/2).rotateY(yaw);boxC(plaster,0,(y0+y1)/2,0,t-s,y1-y0,.28,0);for(const m of batch)m.pop()};
+      const [o]=openings;
+      if(!o)run(.3,L-.3,low,ceiling);
+      else{const {foot,base}=doorAt(a[0]+dx*o[0],a[1]+dz*o[0]),y=foot+1.98;run(.3,o[0]-.5,low,ceiling);run(o[0]+.5,L-.3,low,ceiling);run(o[0]-.5,o[0]+.5,y+.13,ceiling);
+        for(const m of batch)m.push().translate(a[0]+dx*o[0],0,a[1]+dz*o[0]).rotateY(yaw);boxC(wood,0,y+.065,0,1.3,.13,.31,.008);boxC(stone,0,(foot+base)/2,0,1,foot-base,.34,.008);for(const k of [-1,1])boxC(wood,k*.525,y-.99,0,.05,1.99,.3,.006);for(const m of batch)m.pop()}
+    }
+  }
+
   // An open, lintelled entry, set back from the line of passing traffic.
   const head=levels.at(-1).top-level;
   for(const [l,r,f,b] of walls){
@@ -218,7 +275,7 @@ export function buildZ(ground){
   const covers=clayCourses(pans,0x5a0240);
   function add(geometry,name,color,vertexColors=false){
     ensureStoneUV(geometry);
-    const material=new MeshStandardNodeMaterial({name:'z2-'+name,color,vertexColors,roughness:.89});
+    const material=declareWare(new MeshStandardNodeMaterial({name:'z2-'+name,color,vertexColors,roughness:.89}),name);
     const mesh=new Mesh(geometry,material);
     mesh.name=root.name+':'+name;
     mesh.castShadow=mesh.receiveShadow=true;
@@ -228,6 +285,13 @@ export function buildZ(ground){
   add(stone.geometry(),'fieldstone',0xb2a590);
   add(plaster.geometry(),'mudbrick-plaster',0xe3cba6);
   add(wood.geometry(),'timber',0x82593f);
+  root.add(furnish('east-z2',zGoods.items,under,4061,zGoods.pots));
+  // No red: the red stucco found belongs to another phase (docs/KERAMEIKOS_Z.md).
+  const painted=paintHouse('east-z2',wings.flatMap((w,i)=>[...wingWalls(w),...crosswalls(w).map(q=>({...q,inner:true}))].map(q=>({...q,top:q.inner?levels[i].top-level-.05:levels[i].top-level,openings:q.openings.map(([s,k])=>[s,k])}))),
+    under,(u,v)=>{const i=roomAt(zPlan,u,v);return i<0?null:{id:'room-'+i,rank:rankOf(zPlan,i)}},{without:['red','deep','rose'],gables:wings.flatMap(([l,r,f,b,quarter],i)=>{
+      const odd=quarter%2,x=(l+r)/2,z=(f+b)/2,W=(odd?b-f:r-l)/2-.03,D=(odd?r-l:b-f)/2-.25,y=levels[i].top-level-.02,up=.26*(D+.5)+.02;
+      return [1,-1].map(k=>{const P=s=>odd?[x+s*D,z+k*W]:[x+k*W,z+s*D],flip=(k===1)!==!!odd;return {n:odd?[0,-k]:[-k,0],a:P(flip?-1:1),b:P(flip?1:-1),foot:y,gable:[[0,0],[2*D,0],[D,up]]}})})});
+  if(painted)root.add(painted);
   add(tiles.geometry(),'terracotta',0x99593c);
   add(pans,'terracotta-pans',0xb27150);
   add(covers,'terracotta-covers',0xbb7a59,true).userData.streetDetailMaxDist=104;

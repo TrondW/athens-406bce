@@ -17,6 +17,33 @@ function roadHeight(floor,x,z){
   return Math.max((h(z-d)+h(z)+h(z+d))/9,floor(x,z)-.055);
 }
 
+// The Way above the level stretch beside the Eleusinion: a curve in short
+// legs up to the bend, then the two straight legs to the gate.
+const climb=road=>road.pts.slice(road.pts.findIndex(([x,z])=>x>-235&&z>-195));
+// Mitre each bend, so that a line at a fixed offset never folds or breaks.
+function mitres(axis){
+  return axis.map((v,i)=>{
+    const a=i?transverse(axis[i-1],v):transverse(v,axis[i+1]);
+    const b=i<axis.length-1?transverse(v,axis[i+1]):a;
+    const d=1+a[0]*b[0]+a[1]*b[1];
+    return [v,[(a[0]+b[0])/d,(a[1]+b[1])/d]];
+  });
+}
+// The curve, the leg to the hairpin and the leg to the gate. `at` gives the
+// ground position `s` metres along at a transverse offset of `w`.
+export function climbLegs(road){
+  const pts=climb(road);
+  return [pts.slice(0,-2),pts.slice(-3,-1),pts.slice(-2)].map(line=>{
+    const knots=mitres(line),stops=[0];
+    for(let i=1;i<line.length;i++)stops.push(stops.at(-1)+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+    return {full:stops.at(-1),at(s,w){
+      let k=1;while(k<stops.length-1&&s>stops[k])k++;
+      const t=(s-stops[k-1])/(stops[k]-stops[k-1]),[c,m]=knots[k-1],[e,n]=knots[k];
+      return [mix(c[0]+m[0]*w,e[0]+n[0]*w,t),mix(c[1]+m[1]*w,e[1]+n[1]*w,t)];
+    }};
+  });
+}
+
 // Keep the rest of both roads and their UVs. A single chord between the
 // kerbs buried the uphill shoulder and left a half-metre lip at the crossing.
 // Subdivide the approach in both directions. Mitre the inside of the bend
@@ -25,7 +52,7 @@ export function westernClimb(geo,road){
   const way=road.id==='panathenaic_way';
   if(!way&&road.id!=='peripatos')return geo;
   const {position:p,uv}=geo.attributes;
-  const axis=road.pts.slice(way?-4:-6);
+  const axis=way?[[0,0],...climb(road)]:road.pts.slice(-6);
   let join=p.count-3,head=2;
   const limit=way?-195:12;
   while(join>2&&(way?p.getZ(join)>limit:p.getZ(join)<limit))join-=5;
@@ -38,12 +65,7 @@ export function westernClimb(geo,road){
   }
   const from=uv.getY(join),floor=slopeSurface();
   const grade=way?(x,z)=>roadHeight(floor,x,z):(x,z)=>Math.max(heightAt(x,z),floor(x,z));
-  const knots=axis.map((v,i)=>{
-    const a=i?transverse(axis[i-1],v):transverse(v,axis[i+1]);
-    const b=i<axis.length-1?transverse(v,axis[i+1]):a;
-    const d=1+a[0]*b[0]+a[1]*b[1];
-    return [v,[(a[0]+b[0])/d,(a[1]+b[1])/d]];
-  });
+  const knots=mitres(axis);
   // Original ribbon rows contain five vertices and eight triangles.
   // Join the subdivided part to its last unchanged cross section.
   const pos=Array.from(p.array.subarray((head-2)*3,(join+3)*3));
@@ -96,18 +118,17 @@ export function westernClimb(geo,road){
 // lane as gravel past the four flights and keeps the limestone treads level
 // despite different inclinations on the two sides of the carriageway.
 export function climbStones(road,audit){
-  const floor=slopeSurface(),axis=road.pts.slice(-4),lateral=[-3.93,-2.77,-1.74,-.66];
+  const floor=slopeSurface(),legs=climbLegs(road),lateral=[-3.93,-2.77,-1.74,-.66];
   const {run,geometry}=contourStairs(audit,lateral);
   function flight(k,low,high,rise){
-    const [x,z]=axis[k-1],[u,v]=axis[k],[rx,rz]=transverse(axis[k-1],axis[k]);
-    const full=Math.hypot(u-x,v-z);
-    const at=(s,w,y)=>[x+s*rz+w*rx,y,z-s*rx+w*rz];
-    const bed=(s,w)=>roadHeight(floor,x+s*rz+w*rx,z-s*rx+w*rz)+.095;
+    const {full,at:place}=legs[k-1];
+    const at=(s,w,y)=>{const [x,z]=place(s,w);return [x,y,z]};
+    const bed=(s,w)=>roadHeight(floor,...place(s,w))+.095;
     run(full,at,bed,low,high,rise);
   }
   // Leave the bend, both sides of the ring crossing, and the gateway
   // approach free of treads. Elevations refer to the terrain datum.
-  flight(1,83.7,97.1,.175);
+  flight(1,85.9,97.1,.175);
   flight(2,100.8,114.45,.175);
   flight(3,117.3,120.6,.175);
   return geometry();
@@ -213,14 +234,18 @@ export function contourStairs(audit,lateral,bond=false){
 
 // The sharp turn within the climb needs a mitre along both kerb lines.
 // Ease the offset into that mitre over 11 m so the inside run never folds.
+// The gentler bends of the curve below need five.
 // Give the extra stations the visible cliff elevation sampler. Away from the
 // turn the road builder derives rx and rz from its ordinary centreline tangent.
 export function westernMargins(dense,road){
   if(!road||!['panathenaic_way','peripatos'].includes(road.id))return dense;
   const way=road.id==='panathenaic_way',out=[],surface=slopeSurface();
-  const [a,b,c]=road.pts.slice(-3);
-  const before=transverse(a,b),after=transverse(b,c);
-  const scale=1+before[0]*after[0]+before[1]*after[1];
+  const line=way?road.pts.slice(road.pts.indexOf(climb(road)[0])-1):road.pts.slice(-3);
+  const bends=line.slice(1,-1).map((b,i)=>{
+    const before=transverse(line[i],b),after=transverse(b,line[i+2]);
+    return {b,before,after,along:[line[i+2][0]-line[i][0],line[i+2][1]-line[i][1]],
+      scale:1+before[0]*after[0]+before[1]*after[1],reach:i===line.length-3?11:5};
+  });
   for(let i=0;i<dense.length;i++){
     const [x,z]=dense[i],[u,v]=dense[i+1]??dense[i];
     if(way ? z<-195 : x>-171||z>4||z<-80){
@@ -230,10 +255,12 @@ export function westernMargins(dense,road){
     const count=Math.max(1,Math.ceil(Math.hypot(x-u,z-v)/.96));
     for(let j=0;j<count;j++){
       const X=mix(x,u,j/count),Z=mix(z,v,j/count);
-      if(!way||Math.hypot(X-b[0],Z-b[1])>11){
+      const bend=way&&bends.find(({b,reach})=>Math.hypot(X-b[0],Z-b[1])<=reach);
+      if(!bend){
         out.push([X,Z,surface]);continue;
       }
-      const n=Z<b[1]?before:after,t=Math.hypot(X-b[0],Z-b[1])/11;
+      const {b,before,after,along,scale,reach}=bend;
+      const n=(X-b[0])*along[0]+(Z-b[1])*along[1]<0?before:after,t=Math.hypot(X-b[0],Z-b[1])/reach;
       out.push([X,Z,surface,...n.map((h,k)=>mix((before[k]+after[k])/scale,h,t))]);
     }
   }

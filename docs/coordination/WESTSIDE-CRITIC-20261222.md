@@ -1,6 +1,6 @@
 # West side of the Agora: independent critic, 22 December 2026
 
-Scope: D26, D27. Tests: 21 of 21 pass. Pictures are `cr-*.jpg` in `/private/tmp/claude-501/s/907663669455/scratchpad/crA/cap/acro/`.
+Scope: D26, D27. Tests: 21 of 21 pass. Pictures are `cr-*.jpg` in `scratch/crA/cap/acro/`.
 
 | Part | Verdict |
 |---|---|

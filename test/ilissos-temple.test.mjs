@@ -48,7 +48,7 @@ function atAgrai(){
 
 test('Ionic lips share light with the fillets without changing the cut or the cached order',()=>{
   const {order,colH:height,D:diameter,detail}=options;
-  const {geometry:source}=columnGeometry({order,height,diameter,detail});
+  const {geometry:source}=columnGeometry({order,height,diameter,detail,head:Math.min(detail,.45)});
   const g=atAgrai().getObjectByName('IlissosTemple:columns').geometry;
   assert.equal(source.index,g.index);
   assert.equal(source.attributes.position,g.attributes.position);
@@ -124,7 +124,7 @@ test('the graded approach, all three temple steps and the chamber carry the walk
     for(const z of [-1,.15,2,4,6.1,6.51,6.85,7.4,8.18]){
       const point=temple.localToWorld(new Vector3(x,.25,z));
       const [top]=new Raycaster(point,new Vector3(0,-1,0)).intersectObject(temple);
-      assert.ok(Math.abs(top.point.y-walk(point.x,point.z))<.025,'floor at '+[x,z]);
+      assert.ok(Math.abs(top.point.y-walk(point.x,point.z))<.025,'floor at '+[x,z,top.object.name,top.point.y-temple.position.y,walk(point.x,point.z)-temple.position.y]);
     }
   }
   // The open bronze leaves leave roughly 92 cm between the two faces.
@@ -136,12 +136,14 @@ test('the graded approach, all three temple steps and the chamber carry the walk
 });
 test('measured room and asymmetric vestibule fit the two four-column elevations',()=>{
   const building=prostyleTemple(options);
-  const columns=building.inst.get('columns').matrices;
-  assert.equal(columns.length,8);
-  for(const [i,m] of columns.entries()){
-    near(m.elements[12],p.xs[i%4]);
-    near(m.elements[14],i<4?p.zP:-p.zP);
-  }
+  // The four at the corners carry their own capital.
+  const [inner,outer]=['columns','cornerColumns'].map(k=>building.inst.get(k).matrices.map(m=>[m.elements[12],m.elements[14]]));
+  const stands=(list,xs)=>{
+    assert.equal(list.length,4);
+    for(const x of xs)for(const z of [p.zP,-p.zP])assert.ok(list.some(q=>Math.hypot(q[0]-x,q[1]-z)<1e-6),'column at '+[x,z]);
+  };
+  stands(inner,[p.xs[1],p.xs[2]]);
+  stands(outer,[p.xs[0],p.xs[3]]);
   near(p.xs[1]-p.xs[0],1.730);
   near(p.xs[2]-p.xs[1],1.679);
   near(p.cw-2*p.t,4.678);

@@ -3,7 +3,10 @@
 // docs/coordination/AMENITIES80-evidence.md. How each one looked at the street
 // is conjecture. Metres, ground at y = 0, front towards +z. Linear colours.
 import {CylinderGeometry} from 'three';
-import {kit} from './small-kit.js';
+import {kit} from './sanctuary-surface.js';
+import {coarse,aspis,lamp} from '../sculpt/wares.js';
+import {owlSeal} from './owl-mark.js';
+import {sanctuaryTrades,sized,sizedModel} from './sanctuary-kit.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],
   meat=[.30,.050,.036],fat=[.62,.45,.34],iron=[.055,.05,.047],bronze=[.30,.19,.07],lime=[.60,.57,.50],willow=[.27,.175,.078],
@@ -25,10 +28,6 @@ function table(k,w,d,h){
 function stool(k,x,z){
   k.box(.38,.035,.32,pale,[x,.42,z]);
   for(const s of [-1,1])for(const e of [-1,1])k.rod([x+s*.19,0,z+e*.15],[x+s*.13,.42,z+e*.11],.018,wood);
-}
-function figure(k,x,y,z,c){
-  k.turn([[0,0],[.042,0],[.034,.05],[.026,.10],[.034,.125],[.012,.145],[0,.148]],c,[x,y,z],[],8);
-  k.ball(.018,c,[x,y+.163,z]);
 }
 
 export const trades={
@@ -52,18 +51,14 @@ export const trades={
       k.box(1.5,.03,.22,pale,[0,.5+r*.27,.2-r*.2]);
       for(let i=0;i<9;i++){
         const x=-.64+.16*i,z=.2-r*.2,c=i%3?clay:soot,y=.53+r*.27;
-        k.turn([[0,0],[.045,0],[.055,.02],[.04,.034],[.02,.026]],c,[x,y,z],[],10);
-        k.rod([x,y+.018,z+.03],[x,y+.024,z+.088],.017,c,6,.012);
+        k.as(i%3?'clay':'paint',()=>k.add(lamp(.043+.004*(i*r%3),{sides:k.coarse?14:22,handle:(i+r)%4!==1}),c,[x,y,z],[0,.12*(i%3-1),0]));
       }
     }
     for(const x of [-.7,.7]){k.rod([x,0,.28],[x,.5,.2],.024,wood);k.rod([x,0,-.26],[x,1.05,-.2],.024,wood)}
   },
   figurines(k){
     table(k,1.5,.5,.72);k.box(1.5,.03,.2,pale,[0,.93,-.14]);
-    for(const x of [-.7,.7])k.box(.03,.2,.18,pale,[x,.83,-.14]);
-    const paint=[clay,lime,red,buff,blue];
-    for(let i=0;i<9;i++)figure(k,-.62+.155*i,.945,-.14,paint[k.rng.int(0,4)]);
-    for(let i=0;i<7;i++)figure(k,-.58+.19*i,.743,.12,paint[k.rng.int(0,4)]);
+    for(const x of [-.7,.7])k.box(.03,.2,.18,pale,[x,.83,-.14]);   // the wares are carved pieces (small-places.js)
   },
   perfume(k){
     table(k,1.25,.45,.74);
@@ -123,7 +118,8 @@ export const trades={
     k.box(.95,.18,.75,lime,[0,.02,0]);k.box(.66,.75,.5,lime,[0,.48,-.03]);
     for(const x of [-.29,.29])k.box(.09,.62,.46,lime,[x,1.16,-.03]);k.box(.6,.62,.06,buff,[0,1.16,-.25]);
     k.box(.78,.09,.6,lime,[0,1.51,-.03]);for(const s of [-1,1])k.box(.44,.05,.62,clay,[s*.19,1.62,-.03],[0,0,s*-.42]);
-    figure(k,0,.86,-.05,lime);k.ball(.045,[.4,.27,.1],[.14,.9,.1]);k.ball(.04,red,[-.13,.89,.11]);
+    // In the niche stands a carved slab (base-reliefs.js), before it what people left.
+    k.ball(.045,[.4,.27,.1],[.14,.9,.1]);k.ball(.04,red,[-.13,.89,.11]);
     k.turn([[0,0],[.045,0],[.055,.02],[.04,.034]],clay,[.02,.86,.15],[],9);
     for(let i=0;i<9;i++)k.ball(.045,leaf,[-.3+.075*i,1.42-.05*Math.sin(i*Math.PI/8),.22],[1,.6,.5]);
   },
@@ -166,11 +162,6 @@ export const trades={
     for(const x of [-.1,.12])k.ball(.09,lime,[x,.06,.48],[1.25,.6,.55]);
     jar(k,1.08,.35,.55);
   },
-  stele(k){
-    k.box(.95,.22,.55,lime,[0,.05,0]);k.box(.56,1.45,.13,[.66,.63,.57],[0,.86,0]);k.box(.62,.1,.17,[.66,.63,.57],[0,1.6,0]);
-    // Lines of letters, too small to read at a walking pace.
-    for(let i=0;i<24;i++)k.box(.46-.05*(i%5===4),.009,.004,[.34,.09,.06],[-.02*(i%5===4),1.46-.045*i,.067]);
-  },
   // For the lost sanctuaries and offices (src/city/lost-sites.js).
   hearth(k){
     // The hearth of Hestia: a round curb, ash and embers, under four posts.
@@ -189,26 +180,7 @@ export const trades={
     for(const y of [.62,1.24]){k.rod([-.66,y,0],[.66,y,0],.028,wood,8);k.box(1.08,.3,.3,pale,[0,y,0],[.3,0,0]);
       for(let i=0;i<7;i++)k.box(.94,.008,.004,soot,[0,y+.115-.036*i+.045,.153],[0,0,0])}
   },
-  altar(k){
-    k.box(1.9,.2,1.3,lime,[0,.02,0]);k.box(1.5,.16,.95,lime,[0,.2,0]);k.box(1.22,.72,.7,lime,[0,.64,0]);k.box(1.4,.12,.86,lime,[0,1.05,0]);
-    for(const x of [-.62,.62])k.rod([x,1.15,-.38],[x,1.15,.38],.07,lime,12);
-    k.turn([[0,0],[.36,0],[.2,.05],[0,.07]],soot,[0,1.11,0],[],14);
-    for(let i=0;i<4;i++)k.rod([-.25+.16*i,1.15,-.12],[-.2+.13*i,1.2,.16],.02,bark,5);
-  },
-  smallAltar(k){
-    k.box(.86,.14,.72,lime,[0,.03,0]);k.box(.6,.62,.48,lime,[0,.4,0]);k.box(.72,.09,.6,lime,[0,.75,0]);
-    k.turn([[0,0],[.1,.01],[.15,.055],[.14,.06],[.09,.02],[0,.018]],clay,[-.1,.795,.05],[],14);k.turn([[0,0],[.03,0],[.045,.05],[.02,.09],[.026,.12]],clay,[.2,.795,-.05],[],10);
-  },
-  // An open gate: stone sill, posts, lintel and both leaves folded back.
-  gateway(k,width){
-    const h=width/2;k.box(width+.5,.24,.62,lime,[0,-.06,0]);
-    for(const s of [-1,1]){k.box(.2,2.3,.5,wood,[s*(h+.02),1.1,0]);
-      for(let i=0;i<4;i++)k.box(.05,1.95,h/4-.012,pale,[s*(h-.12),1.06,-.3-h/4*(i+.5)]);
-      for(const y of [.4,1.65])k.box(.05,.11,h-.04,wood,[s*(h-.17),y,-.3-h/2]);}
-    k.box(width+.7,.2,.56,wood,[0,2.34,0]);k.box(width+.96,.07,.8,clay,[0,2.48,0]);
-  },
   siteBench(k){k.box(3,.13,.46,lime,[0,.39,0]);for(const x of [-1.2,0,1.2])k.box(.24,.5,.38,lime,[x,.1,0])},
-  horos(k){k.box(.34,1.05,.17,lime,[0,.38,0]);k.box(.3,.06,.14,lime,[0,.92,0]);for(let i=0;i<4;i++)k.box(.22-.03*(i%2),.028,.004,soot,[0,.8-.07*i,.087])},
   notice(k){
     // Whitened boards where officials posted names and rules.
     for(const x of [-.75,.75])k.box(.09,1.85,.09,wood,[x,.8,0]);k.box(1.66,.08,.14,wood,[0,1.74,0]);
@@ -216,7 +188,9 @@ export const trades={
   },
   shields(k){
     k.box(3.2,.08,.1,wood,[0,1.5,0]);for(const x of [-1.55,0,1.55])k.box(.1,1.6,.1,wood,[x,.75,0]);
-    for(let i=0;i<4;i++){const x=-1.18+.79*i;k.turn([[0,.1],[.2,.09],[.33,.045],[.35,.01],[.43,0],[.43,-.012],[0,.02]],i%2?bronze:red,[x,.98,.1],[Math.PI/2-.08,0,0],24)}
+    // Bowl, plaited rim and a device on each, the back with arm band and cord.
+    ['legs','bull','dolphin','star'].forEach((sign,i)=>{const at=[-1.18+.79*i,.98,.09],lean=[-.08,0,0],field=i%2?bronze:red,made={face:field,rim:bronze,sign:i%2?soot:lime,back:wood};
+      for(const [part,g] of aspis(.385,sign))k.as(made[part]===bronze?'bronze':part==='back'?'wood':'paint',()=>k.add(g,made[part],at,lean,1,.05))});
     for(let i=0;i<8;i++)k.rod([-1.4+.4*i,-.05,.42],[-1.36+.4*i,2.3,-.02],.013,pale,5);
   },
   votives(k){
@@ -224,36 +198,9 @@ export const trades={
     for(const y of [.55,1.0,1.45])k.box(2.2,.05,.34,pale,[0,y,0]);for(const x of [-1.05,1.05])k.box(.07,1.6,.32,wood,[x,.8,0]);
     for(let r=0;r<3;r++)for(let i=0;i<8;i++){const x=-.88+.25*i,y=.58+.45*r;
       if((i+r)%3===0)k.box(.15,.2,.025,[lime,clay,red][i%3],[x,y+.11,.04],[-.12,0,0]);
-      else if((i+r)%3===1)k.rod([x,y,0],[x+.02,y+.23,.02],.032,buff,8,.022);
-      else figure(k,x,y,.03,[clay,buff,lime][i%3])}
+      else if((i+r)%3===1)k.rod([x,y,0],[x+.02,y+.23,.02],.032,buff,8,.022)}   // and small images between them (small-places.js)
   },
   basin(k){k.turn([[0,0],[.26,0],[.22,.08],[.1,.16],[.09,.62],[.16,.72],[.4,.82],[.44,.9],[.4,.91],[.34,.85],[0,.8]],lime,[0,0,0],[],24);k.add(new CylinderGeometry(.37,.37,.01,24),water,[0,.87,0])},
-  parapet(k){
-    // Low posts and slabs round an untouched patch of ground, open to the sky.
-    k.box(3.8,.16,3.8,[.42,.35,.25],[0,-.04,0]);
-    for(const s of [-1,1])for(const t of [-1,0,1]){k.box(.3,1.12,.3,lime,[s*1.72,.5,t*1.72]);if(t===0)k.box(.3,1.12,.3,lime,[0,.5,s*1.72])}
-    for(const s of [-1,1])for(const t of [-.86,.86]){k.box(.15,.86,1.42,lime,[s*1.72,.46,t]);k.box(1.42,.86,.15,lime,[t,.46,s*1.72])}
-    for(const s of [-1,1]){k.box(.36,.12,3.8,lime,[s*1.72,1.1,0]);k.box(3.08,.12,.36,lime,[0,1.1,s*1.72])}
-    k.box(.9,.34,.7,[.44,.42,.38],[.1,.16,-.1],[.06,.3,.03]);
-    for(let i=0;i<7;i++){const a=i*2.4,r=.5+.12*i;figure(k,Math.cos(a)*r*.9,.04,Math.sin(a)*r*.9,[clay,buff][i%2])}
-    for(let i=0;i<4;i++)jar(k,-.9+.55*i,1.05-.2*(i%2),.24,clay,.04);
-  },
-  hermStoa(k){
-    for(const [i,w,d] of [[0,11.8,4.6],[1,11.4,4.2]])k.box(w,.2,d,lime,[0,-.02+.2*i,0]);
-    k.box(11,3.1,.4,[.60,.53,.40],[0,1.8,-1.75]);for(const s of [-1,1])k.box(.4,3.1,3.4,[.60,.53,.40],[s*5.3,1.8,-.25]);
-    k.box(10.2,.7,.02,red,[0,.65,-1.54]);
-    for(let i=0;i<5;i++){const x=-4+2*i;k.turn([[0,.28],[.24,.28],[.225,1.4],[.19,2.86],[.2,2.9],[.3,3.02],[0,3.02]],lime,[x,0,1.5],[],20);k.box(.62,.13,.62,lime,[x,3.08,1.5])}
-    k.box(11.1,.36,.5,lime,[0,3.32,1.5]);k.box(11.1,.1,.56,blue,[0,3.55,1.5]);
-    for(let j=0;j<9;j++)k.box(11.7,.06,.56,clay,[0,4.42-.085*j,-2.0+.49*j],[.17,0,0],1,.08);
-    for(let i=0;i<32;i++)k.rod([-5.75+.371*i,4.52,-2.25],[-5.75+.371*i,3.74,2.2],.045,clay,6);
-    // The three herms of Eion, each with its verses on the shaft.
-    for(const x of [-2.2,0,2.2]){
-      k.box(.62,.2,.55,lime,[x,.38,-.95]);k.box(.34,1.36,.28,[.66,.63,.57],[x,1.14,-.95]);k.box(.6,.1,.12,[.66,.63,.57],[x,1.66,-.95]);
-      k.turn([[0,0],[.11,0],[.085,.09],[.075,.12]],[.66,.63,.57],[x,1.8,-.95],[],12);k.ball(.125,[.66,.63,.57],[x,2.03,-.94],[.86,1.16,1],[],3);
-      k.ball(.075,[.5,.44,.36],[x,1.92,-.83],[.95,1.35,.7],[],2);k.ball(.132,[.5,.44,.36],[x,2.07,-.975],[.94,1.02,1],[],3);k.box(.026,.055,.035,[.66,.63,.57],[x,2.03,-.815]);
-      for(let i=0;i<9;i++)k.box(.25,.008,.004,red,[x,1.45-.05*i,-.808]);
-    }
-  },
   court(k){
     // Benches on three sides and two rough stones, one for each speaker.
     for(const s of [-1,1]){k.box(.5,.44,5.2,lime,[s*5.6,.2,.2]);k.box(.5,.44,5.2,[.5,.47,.41],[s*4.95,.02,.2])}
@@ -277,14 +224,15 @@ export const trades={
     k.box(2.1,.16,.8,lime,[0,.78,0]);for(const x of [-.75,.75])k.box(.3,.75,.62,lime,[x,.35,0]);
     for(const [x,r] of [[-.75,.2],[-.25,.15],[.12,.11]]){k.turn([[r+.03,.02],[r+.03,.03],[r,.03],[r*.7,.002],[0,.001]],[.42,.40,.36],[x,.86,.05],[],18)}
     for(const [x,r,h] of [[.5,.14,.24],[.82,.1,.17]])k.turn([[0,0],[r,0],[r,h],[r*.92,h],[r*.92,.02]],x<.6?bronze:clay,[x,.86,.05],[],18);
+    // The city's owl on the clay one, towards the buyers.
+    owlSeal(k,[.82,.95,.152],.038,0,clay,soot);
     k.rod([.2,.86,-.3],[.2,1.75,-.3],.02,wood,6);k.rod([-.15,1.68,-.3],[.55,1.72,-.3],.012,bronze,6);
     for(const x of [-.13,.53]){for(const e of [-1,1])k.rod([x,1.69,-.3],[x+e*.09,1.32,-.3],.003,soot,3);k.turn([[0,0],[.08,.012],[.12,.04],[.115,.045],[0,.02]],bronze,[x,1.29,-.3],[],14)}
   },
   hekate(k){
     // Three figures back to back on a pillar at the corner, with a supper bowl.
     k.box(1.5,.18,1.1,lime,[0,.03,0]);k.box(.42,.8,.42,lime,[0,.5,-.1]);k.box(.54,.08,.54,lime,[0,.93,-.1]);
-    for(let i=0;i<3;i++){const a=i*2.094,x=Math.sin(a)*.09,z=-.1+Math.cos(a)*.09;
-      k.turn([[0,0],[.1,0],[.085,.2],[.06,.42],[.085,.55],[.075,.62],[.03,.66],[.03,.7]],[.66,.63,.57],[x,.97,z],[],10);k.ball(.052,[.66,.63,.57],[x*1.1,1.72,-.1+Math.cos(a)*.1],[.9,1.15,1],[],2);k.turn([[.05,0],[.065,.09],[.055,.09]],[.62,.55,.42],[x*1.1,1.74,-.1+Math.cos(a)*.1],[],10)}
+    // The threefold goddess herself is a carved piece (small-places.js, hekate).
     k.turn([[0,0],[.12,.01],[.18,.07],[.165,.075],[.1,.025],[0,.02]],clay,[-.4,.12,.3],[],14);for(let i=0;i<3;i++)k.ball(.04,[.45,.3,.14],[-.44+.05*i,.17,.3],[1.2,.6,1],[],1);
     for(const x of [.3,.48])k.turn([[0,0],[.05,0],[.06,.025],[.035,.04],[0,.03]],soot,[x,.12,.32],[],10);
   },
@@ -322,4 +270,5 @@ export const trades={
     k.turn([[0,0],[.1,0],[.16,.08],[.14,.08]],buff,[-.2,0,.33],[],12);stool(k,.45,.05);
   },
 };
-export function tradeModel(name,variant=0){const k=kit('trade/'+name+'/'+variant);const gate=/^gateway([\d.]+)$/.exec(name);if(gate)trades.gateway(k,+gate[1]);else trades[name](k);return k.done()}
+export function tradeModel(name,variant=0){const k=kit('trade/'+name+'/'+variant);const gate=/^gateway([\d.]+)$/.exec(name);const cut=sized(name);
+  if(gate)sanctuaryTrades.gateway(k,+gate[1]);else if(cut)sizedModel(k,cut);else (trades[name]??sanctuaryTrades[name])(k);return k.done()}

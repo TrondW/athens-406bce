@@ -1,8 +1,36 @@
 {
   "location": "theatre",
+  "observations": [
+    "In Marjoram v005 the dark retaining courses read as continuous stone beneath the cliff. Comparing the same 230 by 100 pixel crop with Laurel gives four isolated bright samples, down from 64. The frame still took 7.61 million triangles and ran at 24.6 fps. The main theatre view ran at 29.5 fps and peaked at 100.2 ms. Both need another moving check.",
+    "In Ochre v005 the stage, sanctuary and upper terrace remain visible while the ridge conceals the Parthenon shafts. The view submitted 8.22 million triangles against 9.36 million in Cypress. It still ran at 23.0 fps. The forecourt view v097 peaked at 183.3 ms. The bright repeated ridges on the rock above the theatre need another check."
+  ],
   "history": {
     "yearBCE": 406,
     "findings": [
+      {
+        "status": "corrected",
+        "subject": "Archaic temple of Dionysos Eleuthereus",
+        "view": "v005",
+        "evidence": "The Ministry describes a Doric temple of about 8 × 13.5 m, built by 480 BCE. Two columns stood between the projecting walls of the east porch. Limestone footings and stylobate supported poros masonry. The larger temple to the south dates to the fourth century and its four-column porch to a subsequent phase.",
+        "model": "The earlier two-column porch replaces the four-column façade. The leaves of the inner chamber stand open. A six-metre shift north from the previous marker approximates the reported separation. The precise footprint, stair, heights, door, finish and roof remain restorations. The separate reclining dedication in the forecourt is unrelated to the reported wooden cult image.",
+        "sources": [
+          "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus-eleuthereus-archaic-temple",
+          "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Reclining dedication in the theatre forecourt",
+        "view": "v005",
+        "evidence": "SMK KAS2115 reproduces east pediment figure D from the Parthenon. The British Museum tentatively identifies the reclining youth as Dionysos. The surviving rock preserves a cut bedding face. His right hand and other portions are lost.",
+        "model": "This scenic dedication reuses the surviving fragment with its rock down. There is no evidence presented for another such statue here in 406 BCE. Its situation, scale, turned rolls and pedestal remain conjectural. The dedication verb comes from an unrelated base on the Acropolis.",
+        "sources": [
+          "https://open.smk.dk/artwork/image/KAS2115",
+          "https://www.britishmuseum.org/sites/default/files/2020-12/Room_18_Parthenon_Large_Print_Guide.pdf#page=23",
+          "https://www.theacropolismuseum.gr/en/inscribed-base-dedication-6",
+          "https://www.theacropolismuseum.gr/en/sanctuaries/sanctuary-and-theatre-dionysos"
+        ]
+      },
       {
         "view": "theatre",
         "subject": "Sophocles monument",
@@ -11,6 +39,50 @@
         "model": "Removed the named monument from the 406 BCE theatre. The comparison skyline retains it.",
         "sources": [
           "https://wilcoxcollection.ku.edu/s/wilcox/item/14659"
+        ]
+      },
+      {
+        "view": "theatre",
+        "subject": "Fifth-century stage house",
+        "status": "corrected",
+        "evidence": "Diazoma describes a timber frame with earthen infill before the fourth-century stone building and side stages. Other studies treat the fifth-century structure as temporary. The later colonnaded façade belongs to a further remodelling.",
+        "model": "A low timber skene with plastered infill and one central opening faces the orchestra. Rear access, the flat roof deck, pigment patterns, retaining courses and the costume rail are reconstructions. The former paired porticoes, wings and tiled gables remain in the comparison skyline.",
+        "sources": [
+          "https://diazoma.gr/en/theaters/theatre-of-dionysos/",
+          "https://www.cambridge.org/core/books/greek-tragedy-after-the-fifth-century/theatre-performance-after-the-fifth-century/5271167C3C4968B4D9A7AD9D1596D556",
+          "https://www.logeion.upatras.gr/sites/logeion.upatras.gr/files/pdffiles/LOGEION_10_2020_02_Pohlmann.pdf"
+        ]
+      },
+      {
+        "view": "auditorium",
+        "subject": "Reserved front seats",
+        "status": "interpretation",
+        "evidence": "Diazoma dates stone front seats of honour to the period of the wooden theatre. The monumental radial seating visible today dates largely to the fourth century BCE. The precise fifth-century outline is disputed.",
+        "model": "Plain stone slabs replace the elaborate wooden armchairs in the front row. The seat height and number of places are estimates.",
+        "sources": [
+          "https://diazoma.gr/en/theaters/theatre-of-dionysos/",
+          "https://www.logeion.upatras.gr/sites/logeion.upatras.gr/files/pdffiles/LOGEION_10_2020_02_Pohlmann.pdf#page=4"
+        ]
+      },
+      {
+        "view": "auditorium",
+        "subject": "Wooden audience stands and orchestra",
+        "status": "interpretation",
+        "evidence": "Pöhlmann reports a grid of postholes interpreted by Papastamati as wooden stands on three sides of a rectangular orchestra in the first half of the fifth century BCE. The later configuration in 406 BCE remains disputed. The surviving monumental stone auditorium is substantially later.",
+        "model": "Three straight banks of timber benches open toward the stage. Two graded side entrances cross the hillside to the beaten earth of the orchestra. The precise outline, approach gradients, seventeen rows, five stairways, crosswalk, rails and joinery are conjectural. The circular version remains in the comparison skyline.",
+        "sources": [
+          "https://diazoma.gr/en/theaters/theatre-of-dionysos/",
+          "https://www.logeion.upatras.gr/sites/logeion.upatras.gr/files/pdffiles/LOGEION_10_2020_02_Pohlmann.pdf#page=4"
+        ]
+      },
+      {
+        "view": "theatre",
+        "subject": "Stage crane",
+        "status": "interpretation",
+        "evidence": "Late fifth-century plays used a stage crane. A recent study reconstructs a pivoting, counterweighted beam behind the skene with a near-horizontal resting position.",
+        "model": "The earlier unsupported beam now rests on a timber fork with a bronze axle. The short end carries a bound ballast block. Location, proportions, materials and the suspended loop are estimates.",
+        "sources": [
+          "https://www.cambridge.org/core/books/technologies-of-the-marvellous-in-ancient-greek-religion/greek-tragedy-and-mechanical-epiphany/DDCDC34C7134E21C2A7AA1231998D137"
         ]
       }
     ]

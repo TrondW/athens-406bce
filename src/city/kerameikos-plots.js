@@ -4,6 +4,7 @@ import {Float32BufferAttribute} from 'three/webgpu';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {isV6MonumentExcluded} from './parcel-exclusions.js';
 import {mulberry32} from '../core/rng.js';
+import {lostSites} from './lost-sites.js';
 import {ANCIENT_ROADS,roadWidthAt,isInsideThemistocleanWall} from './athens_master_plan.js';
 
 // Stations along the two roads measured from the country end of the gate.
@@ -126,7 +127,11 @@ export function plotGeometry(heightAt){
     // A shallow earth bed follows the actual grade, including the entrance.
     const corner=(i,j)=>{
       const x=(w-.45)*(i/12-.5),z=(d-.45)*(j/10-.5);
-      return [x,ground(x,z)+.045,z];
+      // The doorway keeps its low step.
+      if(j===10)return [x,ground(x,z)+.045,z];
+      // Keep above the drawn terrain, whose triangles cut the corners.
+      let y=-Infinity;for(const a of [-.6,0,.6])for(const b of [-.6,0,.6])y=Math.max(y,ground(x+a,z+b));
+      return [x,y+.06,z];
     };
     for(let i=0;i<12;i++)for(let j=0;j<10;j++)
       bed.quadP(corner(i,j),corner(i,j+1),corner(i+1,j+1),corner(i+1,j));
@@ -289,8 +294,61 @@ export function generateCemetery(){
       s.rotY+=plot[2]??0;
     }
   });
+  // The public graves and the ancestors' ground take no private tomb.
+  const open=lostSites.filter(s=>s.at).map(({at:[x,z,yaw],w,d})=>({x,z,s:Math.sin(yaw),c:Math.cos(yaw),w:w+4,d:d+3}));
+  const free=({x,z})=>!open.some(o=>{const u=x-o.x,v=z-o.z;return Math.abs(u*o.c-v*o.s)<o.w&&Math.abs(u*o.s+v*o.c)<o.d});
   // The rubble beside the enclosures continues the same random stream.
-  return {spots,rnd};
+  return {spots:spots.filter(free),rnd};
+}
+
+/** How high a plinth sits: on the visible ground at its centre and ends, with
+ * the upper reveal kept on the uphill side. Drawing and solids share it. */
+export function burialSeat({x,z,rotY,sx,sy,sz},ground){
+  const c=Math.cos(rotY),s=Math.sin(rotY);let y=ground(x,z);
+  for(const u of [-3.2*sx,0,3.2*sx])for(const v of [-2.2*sz,0,2.2*sz])y=Math.max(y,ground(x+c*u+s*v,z-s*u+c*v)-.32*sy);
+  return y;
+}
+
+/** Is a person of radius r, standing at a place, in the masonry of a grave? */
+export function graveFinder(ground){
+  const cells=new Map(),key=(i,j)=>i*8192+j;
+  for(const b of burialSolids(ground)){
+    const e=Math.hypot(b.halfW,b.halfD)+1;
+    for(let i=Math.floor((b.x-e)/8);i<=Math.floor((b.x+e)/8);i++)for(let j=Math.floor((b.z-e)/8);j<=Math.floor((b.z+e)/8);j++)
+      (cells.get(key(i,j))??cells.set(key(i,j),[]).get(key(i,j))).push(b);
+  }
+  return (x,z,r=.34,y=ground(x,z))=>(cells.get(key(Math.floor(x/8),Math.floor(z/8)))??[]).find(b=>{
+    if(y+.35>b.maxY||y+1.7<b.minY)return false;
+    const c=Math.cos(b.rotY),s=Math.sin(b.rotY),dx=x-b.x,dz=z-b.z;
+    return Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-b.halfW),Math.max(0,Math.abs(dx*s+dz*c)-b.halfD))<r;
+  });
+}
+
+/** The masonry of all graves as solid boxes {x,z,rotY,halfW,halfD,minY,maxY}. */
+export function* burialSolids(ground){
+  for(const p of generatedKerameikosPlots()){
+    const y=burialSeat(p,ground),at={x:p.x,z:p.z,rotY:p.rotY},top=y+1.76*p.sy;
+    // The stepped foot, then the body with its coping, then the stone upon it.
+    yield {...at,halfW:3.2*p.sx,halfD:2.2*p.sz,minY:y-1.1*p.sy,maxY:y+.42*p.sy};
+    yield {...at,halfW:3.06*p.sx,halfD:2.08*p.sz,minY:y-1.1*p.sy,maxY:top};
+    yield {...at,halfW:p.isNaiskos?.85:.45,halfD:p.isNaiskos?.4:.18,minY:top-.1,maxY:top+2.2};
+  }
+  for(const {x,z,rotY} of roadsidePlots){
+    const y=ground(x,z);
+    yield {x,z,rotY,halfW:3.75,halfD:2.45,minY:y-2.6,maxY:y+.35};
+    yield {x,z,rotY,halfW:3.69,halfD:2.39,minY:y-2.6,maxY:y+1.66};
+  }
+  for(const {cx,cz,w,d,ry,h} of burialPlots){
+    const c=Math.cos(ry),s=Math.sin(ry),datum=ground(cx,cz);
+    for(const [x,z,length,side] of enclosureWalls(w,d)){
+      const n=Math.ceil(length/1.3),step=length/n;
+      for(let i=0;i<n;i++){
+        const q=(i+.5)*step-length/2,u=x+(side?0:q),v=z+(side?q:0),X=cx+c*u+s*v,Z=cz-s*u+c*v;
+        const top=datum+h+.17*Math.round((ground(X,Z)-datum)/.17)+.13;
+        yield {x:X,z:Z,rotY:ry,halfW:side?.31:step/2,halfD:side?step/2:.31,minY:top-1.6,maxY:top};
+      }
+    }
+  }
 }
 
 let generated;

@@ -1,6 +1,8 @@
+import { session } from '../core/session.js';
+import {createCityGround} from '../world/city-ground.js';
+import {reservedBy,nearestFree} from '../data/reserved-ground.js';
 import {promX,promZ} from '../world/summit-paving.js';
 import {sacredPottery} from '../city/sacred-way.js';
-import {streetSurface} from '../city/stone-streets.js';
 import {aiakeionApproach,marketPitches,marketObstacles,marketAnimals,wayMarkers,counterObstacles,counterBounds,stripedObstacles,tableBounds} from '../city/market-pitches.js';
 import {kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {festivalObstacles} from '../arch/festival-stalls.js';
@@ -9,14 +11,13 @@ import {shadedSeats,hillsideAltars,hillsideTripods,boundaryStones} from '../city
 import {slopeWalks} from '../city/peripatos-route.js';
 import {meliteStreet} from '../city/marble-workers.js';
 import { audienceSightline } from './theatre-sightline.js';
-import { parthenonFloor } from '../arch/parthenon.js';
 import { summitLocal } from '../world/parthenon-axis.js';
 import {surfaceRelief} from '../materials/relief.js';
 import { chorusListener, copyistStand } from './market-arrival.js';
 import {processionCart} from '../city/barrow.js';
+import {filmCrowd} from './film-crowd.js';
 import {handbarrow,tripodsCrowdBuffers} from './market-stock.js';
 import {summitSeats} from '../world/summit-votives.js';
-import { stairSurface } from '../world/gateway.js';
 import {loadSeats,seatDetail,loadStanding,standingDetail,portraitDetail} from './seated-detail.js';
 import { StreetBatch,showsStreetActor } from './street-batch.js';
 import {householdResidents} from '../city/kydathenaion.js';
@@ -48,11 +49,8 @@ import {
   bumpMap, mx_noise_float, step, length, min, max, fwidth, texture, normalViewGeometry,
 } from 'three/tsl';
 import { heightAt } from '../world/athens_heightfield.js';
-import { northFloor } from '../city/areopagus-block.js';
-import { industrialFloor } from '../city/industrial-houses.js';
-import { klepsydraFloor } from '../arch/klepsydra-plan.js';
-import {atticaGround,industrialSurface} from '../world/attica-ground.js';
-import {portSurface} from '../geo/port-layout.js';
+import {} from '../world/attica-ground.js';
+import {portPeople,portSeated,PORT_DISTRICTS} from '../geo/port-people.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {streetDedications,upperDedications,votiveColumns} from '../city/choregic-sites.js';
 import { ANCIENT_ROADS, dipylonLane } from '../city/athens_master_plan.js';
@@ -63,6 +61,8 @@ import { pupilRay, readVisibility, refinePortrait } from './portrait.js';
 import { perform, lipDepth, skinResponse } from './acting.js';
 import { StreetLight } from './street-light.js';
 import { mulberry32 } from '../core/rng.js';
+import {carryRole,declareRole} from '../core/roles.js';
+import {declareFinish} from '../materials/finish.js';
 
 // ---------------------------------------------------------------------------
 // 14 Museum-Sculpted Citizen Archetypes (GLTF Loader + Async Readiness Gate)
@@ -284,8 +284,10 @@ export function loadCitizenScanGeometry(url) {
   return p;
 }
 
-/** Await all 14 crowd + 7 Hero-LOD + Mid + Seated full-PBR citizen GLBs before window.__READY = true. */
-export function waitForCitizenScans() {
+/** Await all 14 crowd + 7 Hero-LOD + Mid + Seated full-PBR citizen GLBs before the session is ready. */
+/** With the townspeople of folk-city.js, only what the theatre has asked for. */
+export function waitForCitizenScans(folk = false) {
+  if (folk) return Promise.all(_citizenPartsCache.values());
   return Promise.all([
     // The standing bake can add a second skin draw in busy markets.
     // Mount those meshes before the streamer indexes the district.
@@ -1080,6 +1082,7 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
     mat.roughnessNode = mix(clothSkinR, float(0.035), isGlossyEye);
   }
   mat.name = `citizen-pbr:${spec.id || 'cit'}:${slotName}`;
+  if (isBronze && !mat.map) declareFinish(mat, { kind: 'bronze' });
 
   const rig = rawMat?.userData?.portrait;
   // Keep the source inputs available to the WebGL bridge. Node graphs
@@ -1389,6 +1392,7 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
     const partGeo = canPool ? _wrapCitizenInstancedGeo(part.geometry, instAttrs) : part.geometry;
     const sim = new THREE.InstancedMesh(partGeo, partMat, masterIM.instanceMatrix.count);
     sim.name = `${masterIM.name}:${part.slotName}`;
+    carryRole(masterIM, sim);
     // SHARE the exact same instanceMatrix buffer by reference so updateCrowds() moves every part in 100% lockstep!
     sim.instanceMatrix = masterIM.instanceMatrix;
     sim.count = masterIM.count;
@@ -1681,382 +1685,18 @@ const SKIN_PALETTE = [0xb98562, 0xb07c59, 0xa77350, 0x9e6b49, 0x966342, 0x8d5c3c
 const HAIR_PALETTE_YOUNG = [0x2e2119, 0x3a2a20, 0x261c15, 0x453226, 0x33241b, 0x3f2e22];
 const HAIR_PALETTE_ELDER = [0x3c3028, 0x4c4038, 0x5c524a, 0x473d36, 0x675e56, 0x382c24];
 
-/**
- * Exact geometry-aware walkable surface height solver.
- * Downward-raycasts ONLY against real walkable paved surfaces (cobblestone roads,
- * Agora/Dipylon/Dionysus flagstone aprons, weathered flagstones, Sanctuary of Dionysus
- * limestone court, Acropolis summit paving terraces, stone bridges, stairs & monument steps)
- * pre-filtered by 2D XZ world AABBs so ZERO citizens EVER have their feet buried beneath
- * raised paving, tiles, curbs, or stone terraces!
- */
-function createWalkableSurfaceSampler(walkableRoots = {}) {
-  const candidates = [];
-  const tmpBox = new THREE.Box3();
-  const tmpNormal = new THREE.Vector3();
-  const tmpMat3 = new THREE.Matrix3();
+// A hoplite stands guard and is drawn like any still figure.
+const citizenRole = (mesh, { id }, moves) => declareRole(mesh, {
+  whole: true,
+  ...(id.startsWith('hoplite') ? {} : { moves, ...(id.includes('elder_staff') ? { staff: true } : {}) }),
+});
 
-  const isExcludedName = (name) => {
-    if (!name) return false;
-    const n = name.toLowerCase();
-    return (
-      n.includes('stream') || n.includes('water') || n.includes('verge') ||
-      n.includes('tripod') || n.includes('embankment') || n.includes('banner') ||
-      n.includes('canopy') || n.includes('awning') || n.includes('roof') ||
-      n.includes('vine') || n.includes('foliage') || n.includes('flora') ||
-      n.includes('cliff') || n.includes('brazier') || n.includes('flame') ||
-      n.includes('statue') || n.includes('column') || n.includes('aqueduct') ||
-      n.includes('pergola') || n.includes('arbor') || n.includes('trellis') ||
-      n.includes('analemma') || n.includes('shrine') || n.includes('horos') ||
-      n.includes('oven') || n.includes('trough') || n.includes('bench')
-    );
-  };
-
-  const hasAncestorNamed = (obj, target) => {
-    let cur = obj;
-    while (cur) {
-      if (cur.name === target) return true;
-      cur = cur.parent;
-    }
-    return false;
-  };
-
-  const isHighClimbMesh = (obj) => {
-    if (!obj) return false;
-    if (obj.userData?.walkable === true) return true;
-    const name = obj.name || '';
-    if (
-      name.startsWith('neighborhoods:entry-stairs-') ||
-      name.startsWith('neighborhoods:stepped-terraces') ||
-      name.startsWith('monument:approach-stairs-')
-    ) {
-      return true;
-    }
-    let cur = obj;
-    while (cur) {
-      const nl = (cur.name || '').toLowerCase();
-      if (nl.includes('propylaea') || nl.includes('hephaisteion')) return true;
-      cur = cur.parent;
-    }
-    return false;
-  };
-
-  const registerRoot = (root, filterFn) => {
-    if (!root) return;
-    root.updateMatrixWorld(true);
-    root.traverse((obj) => {
-      if (!(obj.isMesh || obj.isInstancedMesh) || !obj.geometry) return;
-      if (!filterFn(obj)) return;
-      if (obj.isInstancedMesh) {
-        if (typeof obj.computeBoundingBox === 'function') obj.computeBoundingBox();
-        if (typeof obj.computeBoundingSphere === 'function') obj.computeBoundingSphere();
-        if (!obj.boundingBox) return;
-        tmpBox.copy(obj.boundingBox).applyMatrix4(obj.matrixWorld);
-      } else {
-        if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
-        if (!obj.geometry.boundingBox) return;
-        tmpBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
-      }
-      if (!isFinite(tmpBox.min.x) || !isFinite(tmpBox.max.x)) return;
-      const highClimb = isHighClimbMesh(obj);
-      candidates.push({
-        mesh: obj,
-        minX: tmpBox.min.x - 0.25,
-        maxX: tmpBox.max.x + 0.25,
-        minZ: tmpBox.min.z - 0.25,
-        maxZ: tmpBox.max.z + 0.25,
-        // Long level terraces can exceed the usual lift on the downhill
-        // side. Only explicitly marked walking surfaces may opt in.
-        maxLift: highClimb ? (obj.userData.walkableMaxLift ?? 4.8) : 1.55,
-        skipDownward: highClimb && obj.isInstancedMesh,
-      });
-    });
-  };
-
-  // 1. Roads, Agora/Dipylon/Dionysus cobble aprons, Peripatos walkways/stairs, steep stairs, bridges & road curbs
-  registerRoot(walkableRoots.roads, (obj) => {
-    // The name filter excludes tripod monuments. The namesake street
-    // and the aprons over its intersections are actual walking surfaces.
-    if(obj.userData.walkable===true&&
-       (obj.name==='road-street_of_tripods'||obj.name==='athens-road-junction-aprons'))return true;
-    if (isExcludedName(obj.name)) return false;
-    if (
-      hasAncestorNamed(obj, 'athens-road-moss-verges') ||
-      hasAncestorNamed(obj, 'athens-stream-embankments') ||
-      hasAncestorNamed(obj, 'street-of-the-tripods') ||
-      obj.name === 'peripatos-analemmata-walls'
-    ) return false;
-    return (
-      obj.name.startsWith('road-') ||
-      obj.name === 'ilissos-gravel-margin' || obj.name === 'river-gravel-bar' ||
-      hasAncestorNamed(obj, 'agora-perimeter-paving') ||
-      (obj.userData.walkable && hasAncestorNamed(obj, 'agora-stone-paths-and-runnels')) ||
-      hasAncestorNamed(obj, 'peripatos-south-slope-stairs') ||
-      hasAncestorNamed(obj, 'athens-steep-road-stairs') ||
-      hasAncestorNamed(obj, 'athens-stream-bridges') ||
-      hasAncestorNamed(obj, 'athens-stone-road-curbs')
-    );
-  });
-
-  // 2. Stoa flagstones, the festival court and its approaches.
-  registerRoot(walkableRoots.livingProps, (obj) => (
-    obj.name === 'civic:spring-steps' ||
-    obj.name === 'kerameikos-earth-apron' ||
-    obj.name === 'athens-weathered-flagstones' ||
-    obj.name === 'v6-sanctuary-dionysus-beaten-earth-court'
-  ));
-
-  // 3. Acropolis summit marble paving terraces & Panathenaic approach stairs
-  registerRoot(walkableRoots.acropolis, (obj) => (
-    !isExcludedName(obj.name) && hasAncestorNamed(obj, 'acropolis-paving-terraces')
-  ));
-
-  // 4. Monument approach stairs (ALWAYS registered!) & crepidoma / terrace steps / plaza platforms
-  registerRoot(walkableRoots.monuments, (obj) => {
-    if (obj.userData?.walkable === false) return false;
-    if (obj.name.startsWith('monument:approach-stairs-') || obj.userData?.walkable === true) {
-      return true;
-    }
-    if (isExcludedName(obj.name)) return false;
-    if (obj.isInstancedMesh) return false;
-    if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
-    const bb = obj.geometry.boundingBox;
-    if (!bb) return false;
-    tmpBox.copy(bb).applyMatrix4(obj.matrixWorld);
-    const dx = tmpBox.max.x - tmpBox.min.x;
-    const dy = tmpBox.max.y - tmpBox.min.y;
-    const dz = tmpBox.max.z - tmpBox.min.z;
-    // Only horizontal walkable slabs/steps/platforms (at least 2.2m wide in X & Z, <= 4.5m thick)
-    return dx >= 2.2 && dz >= 2.2 && dy <= 4.5;
-  });
-
-  // 5. Residential ergonomic entry stairs & stepped hillside terraces (walkable citywide!)
-  registerRoot(walkableRoots.neighborhoods, (obj) => {
-    const name = obj.name || '';
-    return (
-      name.startsWith('neighborhoods:entry-stairs-') ||
-      name.startsWith('neighborhoods:stepped-terraces') ||
-      obj.userData?.walkable === true
-    );
-  });
-
-  // Build a fast 2D triangle-level uniform spatial grid (8m cells) of upward-facing walkable triangles!
-  // Eliminates O(N * 100k tris) Raycaster stalls on giant citywide merged road/curb/stair meshes
-  // (10,000x faster boot & silky 0.001ms per-frame StreetWalkerController grounding with 100% exact heights!).
-  const CELL_SIZE = 8;
-  const grid = new Map();
-  const triData = []; // flat stride 14: [x0,y0,z0, x1,y1,z1, x2,y2,z2, minX,maxX,minZ,maxZ, maxLift]
-  const instMat = new THREE.Matrix4();
-  const fullMat = new THREE.Matrix4();
-
-  const addTrianglesFromMesh = (mesh, matWorld, maxLift = 1.55, skipDownward = false) => {
-    const geo = mesh.geometry;
-    const pos = geo.attributes.position;
-    if (!pos) return;
-    const posArr = pos.array;
-    const idx = geo.index;
-    const idxArr = idx ? idx.array : null;
-    const triCount = idx ? (idx.count / 3) | 0 : (pos.count / 3) | 0;
-    const e = matWorld.elements;
-    const m0 = e[0], m1 = e[1], m2 = e[2],
-      m4 = e[4], m5 = e[5], m6 = e[6],
-      m8 = e[8], m9 = e[9], m10 = e[10],
-      m12 = e[12], m13 = e[13], m14 = e[14];
-    const detSign = skipDownward ? (matWorld.determinant() < 0 ? -1 : 1) : 0;
-
-    // A shared mesh may begin with the floor and continue with fixtures.
-    const floorCount=mesh.userData.walkableTriangles ?? triCount;
-    // Only the fitted industrial stair stones opt into their 45° arrises.
-    // Rejecting the 13 mm bevels on both sides leaves a hole at each joint.
-    const minNormalSq=mesh.userData.walkableChamfers===true ? .49 : .6084;
-    // A household tread ends in a worn stone nose. Its final few mm can
-    // exceed the ordinary slope limit after the flight is fitted to the
-    // hill. Only accept the narrow upper bevel on these instanced stairs.
-    const entrySteps=mesh.isInstancedMesh && /^neighborhoods:entry-stairs-\d+step:/.test(mesh.name);
-    for (let t = 0; t < floorCount; t++) {
-      const t3 = t * 3;
-      const i0 = (idxArr ? idxArr[t3] : t3) * 3;
-      const i1 = (idxArr ? idxArr[t3 + 1] : t3 + 1) * 3;
-      const i2 = (idxArr ? idxArr[t3 + 2] : t3 + 2) * 3;
-
-      const ax = posArr[i0], ay = posArr[i0 + 1], az = posArr[i0 + 2];
-      const bx = posArr[i1], by = posArr[i1 + 1], bz = posArr[i1 + 2];
-      const cx = posArr[i2], cy = posArr[i2 + 1], cz = posArr[i2 + 2];
-
-      const x0 = m0 * ax + m4 * ay + m8 * az + m12;
-      const y0 = m1 * ax + m5 * ay + m9 * az + m13;
-      const z0 = m2 * ax + m6 * ay + m10 * az + m14;
-
-      const x1 = m0 * bx + m4 * by + m8 * bz + m12;
-      const y1 = m1 * bx + m5 * by + m9 * bz + m13;
-      const z1 = m2 * bx + m6 * by + m10 * bz + m14;
-
-      const x2 = m0 * cx + m4 * cy + m8 * cz + m12;
-      const y2 = m1 * cx + m5 * cy + m9 * cz + m13;
-      const z2 = m2 * cx + m6 * cy + m10 * cz + m14;
-
-      const e1x = x1 - x0, e1y = y1 - y0, e1z = z1 - z0;
-      const e2x = x2 - x0, e2y = y2 - y0, e2z = z2 - z0;
-      const fnx = e1y * e2z - e1z * e2y;
-      const fny = e1z * e2x - e1x * e2z;
-      const fnz = e1x * e2y - e1y * e2x;
-      const lenSq = fnx * fnx + fny * fny + fnz * fnz;
-      if (lenSq < 1e-10) continue;
-      if (skipDownward && fny * detSign <= 0) continue;
-      const upSq=(fny*fny)/lenSq;
-      if (upSq < minNormalSq) {
-        if (!entrySteps || fny<=0 || upSq<.49) continue;
-        // Exclude full risers, cheeks and the underside regardless of angle.
-        if (Math.max(y0,y1,y2)-Math.min(y0,y1,y2)>.04 ||
-            Math.max(az,bz,cz)-Math.min(az,bz,cz)>.04) continue;
-      }
-
-      const minX = x0 < x1 ? (x0 < x2 ? x0 : x2) : (x1 < x2 ? x1 : x2);
-      const maxX = x0 > x1 ? (x0 > x2 ? x0 : x2) : (x1 > x2 ? x1 : x2);
-      const minZ = z0 < z1 ? (z0 < z2 ? z0 : z2) : (z1 < z2 ? z1 : z2);
-      const maxZ = z0 > z1 ? (z0 > z2 ? z0 : z2) : (z1 > z2 ? z1 : z2);
-      const base = triData.length;
-      triData.push(
-        x0, y0, z0,
-        x1, y1, z1,
-        x2, y2, z2,
-        minX, maxX, minZ, maxZ,
-        maxLift,
-      );
-      const gx0 = Math.floor(minX / CELL_SIZE);
-      const gx1 = Math.floor(maxX / CELL_SIZE);
-      const gz0 = Math.floor(minZ / CELL_SIZE);
-      const gz1 = Math.floor(maxZ / CELL_SIZE);
-      // Guard against degenerate giant triangles spanning >40 cells
-      if ((gx1 - gx0) > 40 || (gz1 - gz0) > 40) continue;
-      for (let gx = gx0; gx <= gx1; gx++) {
-        for (let gz = gz0; gz <= gz1; gz++) {
-          const key = `${gx},${gz}`;
-          let bucket = grid.get(key);
-          if (!bucket) { bucket = []; grid.set(key, bucket); }
-          bucket.push(base);
-        }
-      }
-    }
-  };
-
-  for (let i = 0; i < candidates.length; i++) {
-    const cand = candidates[i];
-    const obj = cand.mesh;
-    if (obj.isInstancedMesh) {
-      const cnt = obj.count || 0;
-      for (let k = 0; k < cnt; k++) {
-        obj.getMatrixAt(k, instMat);
-        fullMat.multiplyMatrices(obj.matrixWorld, instMat);
-        addTrianglesFromMesh(obj, fullMat, cand.maxLift, cand.skipDownward);
-      }
-    } else {
-      addTrianglesFromMesh(obj, obj.matrixWorld, cand.maxLift, cand.skipDownward);
-    }
-  }
-
-  const cache = new Map();
-
-  // D's southeast passage meets rising ground. Restrict the visible terrain
-  // correction to this small return and leave the street and other plots alone.
-  const passage=candidates.find(c=>c.mesh.userData.industrialPassage);
-  // As with the triangle grid, keep the original transform across rebases.
-  const passageFrame=passage?.mesh.matrixWorld.elements.slice();
-  const sampleSinglePoint = (x, z, hDEM) => {
-    if(passage&&x>=passage.minX&&x<=passage.maxX&&z>=passage.minZ&&z<=passage.maxZ+2){
-      const e=passageFrame,dx=x-e[12],dz=z-e[14];
-      const u=dx*e[0]+dz*e[2],v=dx*e[8]+dz*e[10];
-      const {west,east,north,south}=passage.mesh.userData.industrialPassage;
-      if(u>=west&&u<=east&&v>=north&&v<=south)hDEM=industrialSurface(x,z);
-    }
-    // Inside excavated houses the beaten floor, not the hill, carries.
-    hDEM=industrialFloor(x,z,heightAt)??northFloor(x,z,heightAt)??(fantasy?null:klepsydraFloor(x,z))??hDEM;
-    // Cobbles and steps of the planned streets, which are cut as you walk.
-    let bestY = Math.max(hDEM,streetSurface(x,z)??-Infinity);
-    const bucket = grid.get(`${Math.floor(x / CELL_SIZE)},${Math.floor(z / CELL_SIZE)}`);
-    if (!bucket) return bestY;
-
-    for (let i = 0; i < bucket.length; i++) {
-      const b = bucket[i];
-      if (x < triData[b + 9] || x > triData[b + 10] || z < triData[b + 11] || z > triData[b + 12]) continue;
-      const x0 = triData[b],     y0 = triData[b + 1], z0 = triData[b + 2];
-      const x1 = triData[b + 3], y1 = triData[b + 4], z1 = triData[b + 5];
-      const x2 = triData[b + 6], y2 = triData[b + 7], z2 = triData[b + 8];
-      const dx1 = x1 - x0, dz1 = z1 - z0;
-      const dx2 = x2 - x0, dz2 = z2 - z0;
-      const det = dx1 * dz2 - dx2 * dz1;
-      if (Math.abs(det) < 1e-8) continue;
-      const px = x - x0, pz = z - z0;
-      const invDet = 1.0 / det;
-      const u = (px * dz2 - dx2 * pz) * invDet;
-      if (u < -1e-4 || u > 1.0001) continue;
-      const v = (dx1 * pz - px * dz1) * invDet;
-      if (v < -1e-4 || u + v > 1.0001) continue;
-      const hy = y0 + u * (y1 - y0) + v * (y2 - y0);
-      // Accept walkable horizontal surfaces within [-0.15m, +maxLift] of terrain (+1.55m standard, +4.8m tagged stairs/terraces/ramps!)
-      if (hy < hDEM - 0.15 || hy > hDEM + triData[b + 13]) continue;
-      if (hy > bestY) bestY = hy;
-    }
-    return bestY;
-  };
-
-  // Sample center + 8 ankle/hem perimeter offsets (r=0.22m) with 10cm cache grid & damped uphill lift (ZERO sloped-road hover!)
-  const temple=walkableRoots.monuments?.userData?.parthenon;
-  const stairs=walkableRoots.monuments?.userData?.gatewayStairs;
-  const walkableHeightAt = (x, z, support) => {
-    if(x< -2780&&z>2630){
-      const deck=portSurface(x,z,atticaGround);
-      if(deck!==null)return Math.max(deck,atticaGround(x,z));
-    }
-    const surface=parthenonFloor(temple,x,z) ?? stairSurface(stairs,x,z);
-    if(surface!==null){
-      // At the entrance below the Propylaea the ground is a regular
-      // terrain triangle. The DEM alone can lift feet over the stone.
-      const atFoot=stairs?.foot&&(x-stairs.x)*stairs.sin+(z-stairs.z)*stairs.cos>=stairs.foot.from;
-      return Math.max(atFoot?atticaGround(x,z):heightAt(x,z),surface);
-    }
-    // Tyres roll on the centre sample, without the ankle allowance
-    // or the pedestrian cache that rounds coordinates to 10 cm.
-    if(support==='wheel')return sampleSinglePoint(x,z,atticaGround(x,z,heightAt));
-    // The market timbers are bedded in the soil beneath the road.
-    // Never put their support elevations into the pedestrian cache.
-    const stall=support==='stall';
-    const key = `${stall?'s':''}${Math.round(x * 10)},${Math.round(z * 10)}`;
-    const cached = cache.get(key);
-    if (cached !== undefined) return cached;
-
-    // On the outskirts the coarse triangles can differ from the DEM
-    // by metres. Use the same floor as the roads and field boundaries.
-    const hDEM = atticaGround(x,z,heightAt);
-    const yC = stall?hDEM:sampleSinglePoint(x, z, hDEM);
-    let yFootMax = yC,flat=true;
-    const offsets = [
-      [0.20, 0], [-0.20, 0], [0, 0.20], [0, -0.20],
-      [0.14, 0.14], [-0.14, 0.14], [0.14, -0.14], [-0.14, -0.14],
-    ];
-    for (let i = 0; i < offsets.length; i++) {
-      const ox = x + offsets[i][0], oz = z + offsets[i][1];
-      const earth=atticaGround(ox,oz,heightAt);
-      const hy = stall?earth:sampleSinglePoint(ox, oz, earth);
-      if(Math.abs(hy-yC)>=.04)flat=false;
-      if (hy > yFootMax && hy - yC < 0.040) yFootMax = hy;
-    }
-    // Damped uphill compensation (<= +1.4cm) keeps sandals planted on sloped cobbles with ZERO downhill hover gap!
-    const uphillLift = Math.min(0.014, Math.max(0.0, yFootMax - yC) * 0.35);
-    const finalY = yC + uphillLift;
-    // A single 10 cm cache cell may straddle adjacent stair treads.
-    // Reuse the centre only if the whole footprint is on one level.
-    if(flat)cache.set(key, finalY);
-    return finalY;
-  };
-
-  return { walkableHeightAt, candidateCount: candidates.length };
-}
-
-export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, animals=true} = {}) {
+export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, animals=true, film=false, folk=false} = {}) {
   const group = new THREE.Group();
   group.name = 'athens-406bce-living-citizens';
   const rnd = mulberry32(40603991);
-  const { walkableHeightAt, candidateCount } = createWalkableSurfaceSampler(walkableRoots);
+  const ground = walkableRoots.ground ?? createCityGround(walkableRoots);
+  const walkableHeightAt = (x, z, by) => ground.support(x, z, by), candidateCount = ground.meshes.length;
 
   // Sync living-prop animals (01 Tripods chickens/cat/dogs, Agora/Melite/Ilissos flocks) onto exact walkableHeightAt
   // so ZERO animals sink into raised cobblestone street meshes or paving aprons!
@@ -2147,7 +1787,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   // Floor sampling and street solids also serve doors, birds, carts and
   // the player. Stop here before constructing actors or requesting scans.
   if(!people){
-    return { group, citizenCount:0, walkableHeightAt, residents:new Map(),
+    return { group, citizenCount:0, ground, walkableHeightAt, residents:new Map(),
       stepResidents(){}, prepareCrowdView(){} };
   }
 
@@ -2188,7 +1828,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     // Keep strictly outside Athena Promachos, Altar of 12 Gods (-348.6, -468.1),
     // Agora Zeus pedestal (-384.0, -484.0), Agora Krene Fountain (-368.5, -488.5),
     // Theatre Krene Fountain (126.0, 154.0), Agora Hero Flower Stalls (-366.2, -477.2 & -352.0, -438.0),
-    // and View 4 camera lens (-348, -478) so no citizen clips a fountain/stall or photobombs the camera!
+    // so nobody stands inside a fountain or a stall.
     if (Math.hypot(x + 92, z + 32) < 8.2) return false;
     if (Math.hypot(x + 348.6, z + 468.1) < 7.8) return false;
     if (Math.hypot(x + 384.0, z + 484.0) < 3.6) return false;
@@ -2199,13 +1839,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     if (Math.hypot(x + 310.0, z + 395.0) < 3.8) return false;
     if (Math.hypot(x + 372.0, z + 448.0) < 3.8) return false;
     if (Math.hypot(x + 378.0, z + 462.0) < 3.8) return false;
-    // Camera-lens buffers for Shot 07 Panathenaic Way, Shot 05 Kydathenaion & Shot 22 Pnyx!
-    if (Math.hypot(x + 455.0, z + 558.0) < 6.5) return false;
-    if (Math.hypot(x - 158.0, z + 222.0) < 4.8) return false;
-    if (Math.hypot(x + 654.0, z + 34.0) < 5.5) return false;
-    // Exclude water reflecting pools (Agora SW Nymphaeum & Dionysus Reflecting Court), ALL pergolas, shrines, ovens & 8 hero enterable houses!
-    if (Math.hypot(x + 355.0, z + 408.0) < 23.0) return false;
-    if (Math.hypot(x - 66.0, z - 160.0) < 19.5) return false;
+    if (reservedBy(x, z, 'people')) return false;
     const pergolas = [
       ...southArbors,
       [-378.0, -454.0, 4.6], [-343.0, -512.0, 4.6], [-366.0, -432.0, 4.6],
@@ -2220,11 +1854,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       [214.0, 4.5, 6.2], [241.0, -22.0, 6.2], [217.5, -18.5, 6.2], [229.0, 62.5, 6.8],
       [220.0, 53.5, fantasy ? 4.4 : 2.1],  // Lysikrates Choregic Shrine plinth, step corners & tripod brazier (clears `A05` & `P02` background citizen!)
       [handbarrow.x,handbarrow.z,1.8],
-      [223.75, 56.10, 3.4], // P05 Hero Philosopher strict unobstructed camera & shoulder-clearance zone!
+      [223.75, 56.10, 3.4], // Simos sells here; people pass with a shoulder's width to spare
       // Livestock and the procession cart are handled by obsFlat below.
       [-441.4, -545.2, 2.4], [-438.3, -545.6, 2.4], [-434.8, -548.8, 4.2], [221.40, 55.55, 2.2],
-      [223.41, 44.6, 3.8], // 02 Nikias doorway oblique camera lens buffer (ZERO left-edge photobombers!)
-      [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
       ...workshopBuffers,
       // 8 Enterable doorway stair aprons (fixes G02 woman sunk shin-deep in steps + keeps West stairs clear!)
       [225.8, 43.3, 2.65], [229.8, 22.7, 2.75], [233.0, 1.3, 2.65], [235.3, -21.1, 2.65],
@@ -2239,15 +1871,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       const dx = x - ox, dz = z - oz;
       if (dx * dx + dz * dz < orad * orad) return false;
     }
-    if (Math.hypot(x + 372.0, z + 482.0) < 3.4) return false; // G07 Agora Stoa of Zeus camera eye clearance
     if (Math.hypot(x + 366.2, z + 477.2) < 3.15) return false;
     if (Math.hypot(x + 352.0, z + 438.0) < 3.15) return false;
-    if (Math.hypot(x + 348.0, z + 478.0) < 8.8) return false;
-    // Strict unified House of Nikias + 02 doorway camera-to-threshold-to-courtyard sightline exclusion box!
-    // (Prevents ANY street walker or hero citizen from ever entering the 02 doorway threshold!)
+    // The private house of Nikias and its threshold: passers-by stay outside.
     if (x > 221.8 && x < 240.0 && z > 35.5 && z < 50.0) return false;
-    // Keep 09 Erechtheion Caryatid South Porch camera sightline ([-24, -46.8] -> [-23, -61]) clear of half-cut foreground citizens!
-    if (x > -31.5 && x < -14.5 && z > -61.5 && z < -43.5) return false;
     // Exclude the Parthenon podium/stylobate footprint (+0.72 m shoulder margin)
     // so no citizen spawns atop the sheer vertical podium ledge while keeping static forecourt worshippers.
     const [pLocX, pLocV] = summitLocal(x, z);
@@ -2513,7 +2140,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     { id: 'sacred_way', count: 62 },        // Travelers entering Sacred Gate (V9!)
     { id: 'demosion_sema', count: 62 },     // Travelers entering Dipylon Gate (V9!)
     { id: 'acharnian_road', count: 28 },
-    { id: 'itonian_road', count: 24 },
+    { id: 'phaleron_road', count: 24 },
+    { id: 'olympieion_road', count: 22 },
+    { id: 'lyceum_road', count: 26 },
+    { id: 'koile_road', count: 24 },
   ];
   for (const wr of walkerRoads) {
     const r = ANCIENT_ROADS.find((x) => x.id === wr.id);
@@ -2939,8 +2569,6 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     for (const off of [-0.68, 0.64]) {
       if (rnd() < 0.20) continue;
       const sx = bx + rx * off, sz = bz + rz * off;
-      // Keep View 4 bottom camera edge (-348, -478) free of half-cropped foreground figures!
-      if (Math.hypot(sx + 348.0, sz + 478.0) < 9.5) continue;
       // Round 67: Place bench-seated citizens cleanly flush on marble bench front edge (`+0.34m` forward, `y + 0.02m`!)
       const fwdX = Math.sin(bry), fwdZ = Math.cos(bry);
       seatedAgents.push({
@@ -3009,7 +2637,6 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
         const rx = -span * 0.46 + (k / (nSeats - 1)) * (span * 0.92) + (rnd() - 0.5) * 0.25;
         const curveZ = rz + (rx * rx) * 0.008;
         const [sx, sz] = pnToW(rx, curveZ);
-        if (Math.hypot(sx + 654.0, sz + 34.0) < 5.5) continue;
         const yawBema = Math.atan2(bemaWx - sx, bemaWz - sz);
         const pxS = sx + Math.sin(yawBema) * 0.32;
         const pzS = sz + Math.cos(yawBema) * 0.32;
@@ -3285,7 +2912,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   const residentDetail = [];
 
   // Ultra-lean InstancedMesh of Classical Attic wide-brimmed straw/felt sun-hats (petasoi, ~24 tris each, castShadow=false!)
-  if (petasosSpots.length > 0) {
+  if (petasosSpots.length > 0 && !folk) {
     const brim = new THREE.CylinderGeometry(0.24, 0.27, 0.025, 10);
     const crown = new THREE.CylinderGeometry(0.08, 0.13, 0.085, 8);
     crown.translate(0, 0.05, 0);
@@ -3343,6 +2970,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   const STANDING_DISTRICTS = [
     'agora', 'acropolis', 'tripods_theatre', 'dipylon_pnyx', 'melite_kydathenaion',
     'road_panathenaic', 'road_tripods', 'road_dipylon', 'road_west', 'road_east',
+    ...PORT_DISTRICTS,
   ];
   const classifyStandingDistrict = (a) => {
     if (a.explicitDistrict) return a.explicitDistrict;
@@ -3350,8 +2978,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       const rid = a.pre.road.id || '';
       if (rid === 'panathenaic_way' || rid === 'street_of_marble_workers') return 'road_panathenaic';
       if (rid === 'street_of_tripods' || rid === 'peripatos' || rid === 'peripatos_sacred_walkway') return 'road_tripods';
-      if (rid === 'demosion_sema' || rid === 'sacred_way' || rid === 'acharnian_road' || rid === 'north_ring_street') return 'road_dipylon';
-      if (rid === 'koile_road' || rid === 'piraeus_highway' || rid === 'peiraic_road' || rid === 'west_melite_street' || rid === 'south_kollytos_street') return 'road_west';
+      if (rid === 'demosion_sema' || rid === 'sacred_way' || rid === 'acharnian_road' || rid === 'north_ring_street' || rid === 'eriai_road' || rid === 'academy_road') return 'road_dipylon';
+      if (rid === 'koile_road' || rid === 'piraeus_highway' || rid === 'peiraic_road' || rid === 'melitides_road' || rid === 'west_melite_street' || rid === 'south_kollytos_street') return 'road_west';
       return 'road_east';
     }
     const ax = a.x ?? a.cx ?? 0;
@@ -3368,6 +2996,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   fitStreetGroups(streetGroups,walkableRoots.neighborhoods?.userData,canPlaceAt,
     aiakeionApproach(marketStalls,heightAt));
   placeGarlandShopper(standingAgents, canPlaceAt);
+  if(film)filmCrowd(standingAgents,canPlaceAt);
+  standingAgents.push(...portPeople());
+  seatedAgents.push(...portSeated().map(a=>({...a,y:a.y??walkableHeightAt(a.x,a.z)})));
   const standingDistrictBuckets = {};
   for (const d of STANDING_DISTRICTS) {
     standingDistrictBuckets[d] = Array.from({ length: STANDING_COUNT }, () => []);
@@ -3375,10 +3006,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   const seatedCityBuckets = Array.from({ length: CITIZEN_ARCHETYPES.length }, () => []);
   const theatreSeatedBuckets = Array.from({ length: CITIZEN_ARCHETYPES.length }, () => []);
   const theatreFrontMidSeatedBuckets = Array.from({ length: MID_SEATED_CITIZEN_ARCHETYPES.length }, () => []);
+  // The townspeople of folk-city.js take over every place outside the theatre.
+  if(folk)group.userData.folk={standing:standingAgents.splice(0),seats:seatedAgents};
   for (const a of standingAgents) {
     standingDistrictBuckets[classifyStandingDistrict(a)][a.archIdx].push(a);
   }
-  for (const s of seatedAgents) {
+  for (const s of folk?[]:seatedAgents) {
     if (s.isTheatre && s.isFrontMidRow) {
       const msi = Math.max(0, Math.min(MID_SEATED_CITIZEN_ARCHETYPES.length - 1, s.archIdx - STANDING_COUNT));
       theatreFrontMidSeatedBuckets[msi].push(s);
@@ -3529,6 +3162,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     const fallbackGeo = buildFallbackCitizenGeo(spec.seated);
     const im = new THREE.InstancedMesh(fallbackGeo, mat, count);
     im.name = batchName || `citizens:${spec.id}`;
+    citizenRole(im, spec, spec.seated ? 'sitter' : 'walker');
     im.castShadow = spec.castShadow;
     im.userData.castShadow = spec.castShadow;
     im.userData.streetDetailMaxDist = streetMaxDist ?? (isTheatreBatch ? 185 : 105);
@@ -3681,6 +3315,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     const mat = createHeroCitizenMaterial(frontMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(true), mat, count);
     im.name = `citizens:theatre-front-${spec.id}`;
+    citizenRole(im, spec, 'sitter');
     im.castShadow = false;
     im.userData.castShadow = false;
     im.userData.streetDetailMaxDist = 210;
@@ -3721,17 +3356,17 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   // + Mid-LOD (<=44m Street / <=52m Lookout, ~6k tris) Citywide!
   // Collects forward-frustum candidates per archetype and sorts strictly by d2C ascending (closest FIRST!),
   // guaranteeing ANY citizen within 10-18m of ANY camera or walking player is 100% ALWAYS a 28k-tri Hero-LOD scan!
-  const MAX_HERO_PER_ARCH = 10;
-  const HERO_LOD_DIST_LOOKOUT = 24.0;
-  const HERO_LOD_DIST_STREET = 18.0;
+  const MAX_HERO_PER_ARCH = film ? 28 : 10;
+  const HERO_LOD_DIST_LOOKOUT = film ? 44.0 : 24.0;
+  const HERO_LOD_DIST_STREET = film ? 44.0 : 18.0;
   const HERO_LOD_DIST2_LOOKOUT = HERO_LOD_DIST_LOOKOUT * HERO_LOD_DIST_LOOKOUT;
   const HERO_LOD_DIST2_STREET = HERO_LOD_DIST_STREET * HERO_LOD_DIST_STREET;
-  const MAX_MID_PER_ARCH = 64;
-  const MID_LOD_DIST = 52.0;
+  const MAX_MID_PER_ARCH = film ? 200 : 64;
+  const MID_LOD_DIST = film ? 130.0 : 52.0;
   const MID_LOD_DIST2 = MID_LOD_DIST * MID_LOD_DIST;
-  const MID_LOD_DIST2_STREET = 44.0 * 44.0;
+  const MID_LOD_DIST2_STREET = film ? MID_LOD_DIST2 : 44.0 * 44.0;
   const MID_NEAR_ALLAROUND2 = 20.0 * 20.0;
-  const CAND_CAP = 256;
+  const CAND_CAP = film ? 1024 : 256;
   const numHeroArch = HERO_CITIZEN_ARCHETYPES.length;
   const candBi = Array.from({ length: numHeroArch }, () => new Int32Array(CAND_CAP));
   const candK = Array.from({ length: numHeroArch }, () => new Int32Array(CAND_CAP));
@@ -3745,7 +3380,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   const midCounts = new Int32Array(MID_CITIZEN_ARCHETYPES.length);
   const midGeoReady = new Uint8Array(MID_CITIZEN_ARCHETYPES.length);
   let lastCrowdsT = 0;
-  const heroDynPools = HERO_CITIZEN_ARCHETYPES.map((spec, hi) => {
+  const heroDynPools = (folk?[]:HERO_CITIZEN_ARCHETYPES).map((spec, hi) => {
     const motionArr = new Float32Array(MAX_HERO_PER_ARCH * 4);
     const chitonArr = new Float32Array(MAX_HERO_PER_ARCH * 3);
     const himArr = new Float32Array(MAX_HERO_PER_ARCH * 3);
@@ -3767,6 +3402,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     const mat = createHeroCitizenMaterial(dynMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, MAX_HERO_PER_ARCH);
     im.name = `citizens:dyn-hero-${spec.id}`;
+    citizenRole(im, spec, 'portrait');
     im.castShadow = true;
     im.userData.castShadow = true;
     im.receiveShadow = true;
@@ -3783,7 +3419,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     });
     return { spec, im, motionAttr, chitonAttr, himAttr, skinAttr, hairAttr };
   });
-  const midPools = MID_CITIZEN_ARCHETYPES.map((spec, mi) => {
+  const midPools = (folk?[]:MID_CITIZEN_ARCHETYPES).map((spec, mi) => {
     const motionArr = new Float32Array(MAX_MID_PER_ARCH * 4);
     const chitonArr = new Float32Array(MAX_MID_PER_ARCH * 3);
     const himArr = new Float32Array(MAX_MID_PER_ARCH * 3);
@@ -3805,6 +3441,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     const mat = createHeroCitizenMaterial(midMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, MAX_MID_PER_ARCH);
     im.name = `citizens:mid-${spec.id}`;
+    citizenRole(im, spec, 'portrait');
     im.castShadow = false; // Hero-LOD & low-poly base handle shadows; keeps Agora CSM pass fast!
     im.userData.castShadow = false;
     im.receiveShadow = true;
@@ -3940,7 +3577,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       // 2. Near-camera (<= 28m nearest edge): full 60Hz every frame (100% instant Hero-LOD <= 18m & < 1.55m guard!)
       // 3. Mid-distance (28..72m): every 2nd frame staggered by district (`(frameIdx + districtIdx) % 2 === 0`)
       // 4. Far (> 72m): static-only > 140m skipped completely; movers every 4th frame (`(frameIdx + districtIdx) % 4 === 0`)
-      if (!forceAll && batch._initialized) {
+      if (!film && !forceAll && batch._initialized) {
         if (im.visible === false) {
           batch._wasHidden = true;
           continue;
@@ -3972,6 +3609,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
         let x, z, yaw, dip = 0, roll = 0;
         if (a.kind === 'walker') {
           const p = streetStep(a, t);
+          if (film) a._t = t;
           const taper = a.pre.road.id==='street_of_tripods' ? THREE.MathUtils.smoothstep(p.z,38,55) : 0;
           const lane=p.lane??a.laneOffset*(1-.80*taper);
           x = p.x - p.tz * lane;
@@ -4058,45 +3696,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
           x = 126.0 + ktDx * inv;
           z = 154.0 + ktDz * inv;
         }
-        // Keep strictly clear of Agora SW Nymphaeum reflecting pools (-355, -408, r=24.5m) & Dionysus Reflecting Court (66, 160)!
-        const nymDx = x + 355.0, nymDz = z + 408.0;
-        const nymDist = Math.hypot(nymDx, nymDz);
-        if (nymDist < 24.5) {
-          const inv = 25.0 / Math.max(nymDist, 0.01);
-          x = -355.0 + nymDx * inv;
-          z = -408.0 + nymDz * inv;
-        }
-        const drcDx = x - 66.0, drcDz = z - 160.0;
-        const drcDist = Math.hypot(drcDx, drcDz);
-        if (drcDist < 19.5) {
-          const inv = 20.0 / Math.max(drcDist, 0.01);
-          x = 66.0 + drcDx * inv;
-          z = 160.0 + drcDz * inv;
-        }
-        // Keep View 4 camera lens (-348, -478), Shot 07 Panathenaic lens (-455, -558), Shot 05 Kydathenaion (158, -222),
-        // Shot 22 Pnyx (-654, -34) & all 4 Agora monumental column pedestals 100% clear of walkers/photobombers!
-        const c4dx = x + 348.0, c4dz = z + 478.0;
-        const c4Dist = Math.hypot(c4dx, c4dz);
-        if (c4Dist < 8.6) {
-          const inv = 8.9 / Math.max(c4Dist, 0.01);
-          x = -348.0 + c4dx * inv;
-          z = -478.0 + c4dz * inv;
-        }
-        const c7dx = x + 455.0, c7dz = z + 558.0;
-        const c7Dist = Math.hypot(c7dx, c7dz);
-        if (c7Dist < 6.5) {
-          const inv = 6.9 / Math.max(c7Dist, 0.01);
-          x = -455.0 + c7dx * inv;
-          z = -558.0 + c7dz * inv;
-        }
-        // Keep G07 Agora Stoa of Zeus camera eye (-372, -482) strictly clear of idle parkers & walkers!
-        const g7dx = x + 372.0, g7dz = z + 482.0;
-        const g7Dist = Math.hypot(g7dx, g7dz);
-        if (g7Dist < 3.4) {
-          const inv = 3.6 / Math.max(g7Dist, 0.01);
-          x = -372.0 + g7dx * inv;
-          z = -482.0 + g7dz * inv;
-        }
+        // Walk around ground that belongs to a place.
+        const beside = nearestFree(x, z, 'people');
+        if (beside) [x, z] = beside;
         // Push moving/idle citizens cleanly outside ALL marble herms & choregic tripod pedestals (kills G05/05 herm clipping!)
         for (let oi = 0; oi < obsCount; oi++) {
           const ox = obsFlat[oi * 3], oz = obsFlat[oi * 3 + 1], orad = obsFlat[oi * 3 + 2];
@@ -4123,10 +3725,6 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
           hiddenZeroMat.toArray(drawList.poses,k*16);
           continue;
         }
-        // Keep View 09 Erechtheion Caryatid South Porch camera sightline ([-24, -46.8] -> [-23, -61]) clear of half-cut foreground citizens!
-        if (x > -31.5 && x < -14.5 && z > -61.5 && z < -43.5) {
-          z = -43.0;
-        }
         // Strictly push moving wanderers/walkers off ALL South Slope pergolas (ZERO pergola-roof citizens in shot_004!)
         if (x > -48 && x < 154 && z > 74 && z < 164) {
           for (let pi = 0; pi < southArbors.length; pi++) {
@@ -4152,7 +3750,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
               z = hz + hdz * inv;
             }
           }
-          // HARD POST-LOOP GUARD: push ANY stray walker cleanly WEST of the 02 House of Nikias doorway/threshold sightline!
+          // Whoever is pushed into the doorway of Nikias steps back into the street.
           // (Fixes circular-push race where [223.41, 44.6] pushed a walker east into the Nikias threshold!)
           if (x > 221.8 && x < 240.0 && z > 35.5 && z < 50.0) {
             x = 220.6;
@@ -4190,10 +3788,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
         // Living Player Reactivity (active Street Walk mode only — keeps static Orbit/Lookout verification 100% deterministic!):
         //   1. Citizens within 3.6m gently step aside tangentially so you never clip straight through them!
         //   2. Idle solo citizens within 4.6m turn their gaze/shoulders slightly to acknowledge the walking protagonist!
-        const walkReactive = hasCam && typeof window !== 'undefined' && Boolean(window.__WALKER?.active) && t > 0.05;
+        const walkReactive = hasCam && session.walking && t > 0.05;
         if (walkReactive) {
-          const dxP = x - window.__WALKER.worldPos.x;
-          const dzP = z - window.__WALKER.worldPos.z;
+          const dxP = x - session.walker.worldPos.x;
+          const dzP = z - session.walker.worldPos.z;
           const dP2 = dxP * dxP + dzP * dzP;
           if (a.kind==='walker' && a.pre.road.id==='street_of_tripods') {
             const pass=passPlayer(a,t,dxP,dzP,yaw);
@@ -4244,6 +3842,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
           a._cachedZ = z;
           a._cachedY = y;
         }
+        if (engine?.filmPeople?.take(a, x, y, z, yaw)) {
+          hiddenZeroMat.toArray(drawList.poses,k*16);
+          continue;
+        }
         // Natural human height & subtle stance/lean variance (±9% height, subtle hip/torso lean)
         const hMod = 0.92 + (((k * 53 + ai * 19) % 19) / 18) * 0.17;
         const wMod = 0.94 + (((k * 29 + ai * 7) % 13) / 12) * 0.12;
@@ -4262,6 +3864,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
         drawList.strides[k * 4 + 3] = sinY;
 
         dummy.matrix.toArray(drawList.poses,k*16);
+        a._mx = x; a._my = y; a._mz = z;
         if (canHeroArch || canMidArch) {
           const dxC = x - camX;
           const dzC = z - camZ;
@@ -4681,7 +4284,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     // when the camera saw just one person near the flower stall.
     featuredCount = heroPlacements.length;
     const heroGroups = new Map();
-    for (const hp of heroPlacements) {
+    if(folk){
+      group.userData.folk.heroes=heroPlacements;
+      for(const hp of heroPlacements)if(hp.resident)residents.set(hp.resident,{
+        id:hp.resident,x:hp.x,y:(hp.fixedY??walkableHeightAt(hp.x,hp.z))+(hp.yOff||0),z:hp.z,head:HERO_CITIZEN_ARCHETYPES[hp.hi].heightM*hp.sc-.12,
+        baseYaw:hp.yaw,yaw:hp.yaw,scale:hp.sc,phase:hp.ph,speaking:false,voice:0,lookYaw:0,lookPitch:0,attention:0,
+      });
+    }else for (const hp of heroPlacements) {
       // Moving in to speak to a resident must not promote a distant
       // duplicate of the same model or drag its bounds into the lens.
       const key = `${hp.zone}|${hp.hi}|${hp.resident??''}`;
@@ -4734,6 +4343,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
 
       const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, count);
       im.name = `citizens:hero-${zone}-${spec.id}`;
+      citizenRole(im, spec, 'portrait');
       // Hero foreground figures cast crisp grounding shadows on street cobbles, Agora earth & Acropolis limestone (Nikias courtyard figure non-shadow so interiorShadowCasters stays 0!)
       const castHeroShadow = zone !== 'nikias';
       im.castShadow = castHeroShadow;
@@ -4818,6 +4428,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       r.voice += ((r.speaking ? 1 : 0) - r.voice) * (1 - Math.exp(-9 * dt));
       // Ease into a turn, subtly moving the weight from one foot to the other.
       const lean = hear ? Math.sin(6 * t + r.phase) * 0.024 : 0.007 * Math.cos(1.52 * t + r.phase);
+      if(!r.mesh)continue;
       actor.position.set(r.x, r.y, r.z);
       actor.rotation.set(0, r.yaw, lean, 'YXZ');
       actor.scale.setScalar(r.scale);
@@ -4852,5 +4463,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   // Refresh all camera-dependent instance counts at the same simulation
   // time. A normal crowd tick is staggered and would miss some batches.
   const prepareCrowdView=()=>updateCrowds(lastCrowdsT,true);
-  return { group, citizenCount: totalCitizens, walkableHeightAt, residents, stepResidents, prepareCrowdView };
+  if (film) group.userData.agents = standingAgents;
+  // Every walker's drawn position, for object velocity in the renderer.
+  group.userData.movers = (visit) => {
+    for (const { drawList, list } of standingBatches) {
+      const { strides } = drawList;
+      for (let k = 0; k < list.length; k++) {
+        const a = list[k];
+        if (strides[k * 4] > .02 && a._mx !== undefined) visit(a, a._mx, a._my, a._mz, .52, 1.95);
+      }
+    }
+  };
+  return { group, citizenCount: totalCitizens, ground, walkableHeightAt, residents, stepResidents, prepareCrowdView };
 }

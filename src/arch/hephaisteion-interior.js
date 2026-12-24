@@ -8,11 +8,16 @@
 // Conjectural staging: exact placements, tapestry patterns, and warm amber
 // firelight intensity are interpretive reconstructions framing Alkamenes'
 // bronze Athena & Hephaistos on their dark Eleusinian limestone base.
+import { prizeJarTexture } from '../sculpt/prize-painting.js';
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitted, phiale, prizeJar, wrapPrizeJar } from '../sculpt/wares.js';
+import { inscribedSlabs } from './poikile-decor.js';
 import { hephaisteionPlan } from './hephaisteion.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
 import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
+import {declareRole} from '../core/roles.js';
 
 function makeTapestryTex(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
   const W = 256, H = 512;
@@ -69,26 +74,6 @@ function makeTapestryTex(primary = '#6b2220', secondary = '#23344d', gold = '#d4
   return tex;
 }
 
-function makeAmphoraTex() {
-  const W = 128, H = 256;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#c46c3a'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1f1916';
-  ctx.fillRect(0, 0, W, 42); ctx.fillRect(0, H - 48, W, 48);
-  ctx.fillRect(0, 60, W, 12); ctx.fillRect(0, 178, W, 10);
-  for (let x = 10; x < W - 10; x += 28) {
-    ctx.beginPath(); ctx.arc(x + 10, 108, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(x + 5, 114, 10, 28);
-    ctx.fillRect(x + 3, 142, 5, 24); ctx.fillRect(x + 12, 142, 5, 24);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 function makeShieldGeo(r = 0.44) {
   const pts = [
     new THREE.Vector2(0.0, 0.11),
@@ -130,24 +115,11 @@ function makeThymGeo() {
 }
 
 function makeAmphoraGeo() {
-  return new THREE.LatheGeometry([
-    new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.09, 0.00),
-    new THREE.Vector2(0.07, 0.07), new THREE.Vector2(0.18, 0.25),
-    new THREE.Vector2(0.22, 0.44), new THREE.Vector2(0.17, 0.60),
-    new THREE.Vector2(0.07, 0.70), new THREE.Vector2(0.08, 0.82),
-    new THREE.Vector2(0.12, 0.88), new THREE.Vector2(0.09, 0.90),
-  ], 12);
+  return wrapPrizeJar(fitted(prizeJar(0.9)), 0.9);
 }
 
 function makePhialeGeo(r = 0.16) {
-  const g = new THREE.LatheGeometry([
-    new THREE.Vector2(0.00, 0.025), new THREE.Vector2(r * 0.30, 0.01),
-    new THREE.Vector2(r * 0.68, 0.01), new THREE.Vector2(r, 0.055),
-  ], 12);
-  const idx = g.index.array;
-  for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
-  g.computeVertexNormals();
-  return g;
+  return fitted(phiale(r));
 }
 
 function makeFlameGeo() {
@@ -163,6 +135,7 @@ export function buildHephaisteionInterior(grp) {
   const p = hephaisteionPlan();
   const ig = new THREE.Group();
   ig.name = 'Hephaisteion:interior-furnishings';
+  declareRole(ig, { fires: 'apart' });
   ig.userData.basis = 'conjectural-ig-i3-472';
 
   const hw = p.cw * 0.5 - p.t - 0.02;  // ~3.09 m inner wall face X
@@ -174,9 +147,9 @@ export function buildHephaisteionInterior(grp) {
 
   const madderMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-madder', color: 0x6f2d26, roughness: 0.80, metalness: 0.02 });
   const blueMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-blue', color: 0x223b56, roughness: 0.82, metalness: 0.02 });
-  const goldMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 });
-  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const marbleMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
+  const goldMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-gilt', color: 0xd9b04c, roughness: 0.30, metalness: 0.86 }),{kind:'gold'});
+  const bronzeMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 }),{kind:'bronze'});
+  const marbleMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 }),{kind:'marble'});
   const cedarMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-cedar', color: 0x6b4528, roughness: 0.76, metalness: 0.04 });
   const flameMat = getTempleFlameMaterial();
   const smokeMat = getTempleSmokeMaterial();
@@ -192,7 +165,7 @@ export function buildHephaisteionInterior(grp) {
   });
   const amphoraMat = new THREE.MeshStandardMaterial({
     name: 'Hephaisteion:amphora',
-    map: makeAmphoraTex(),
+    map: prizeJarTexture(),
     roughness: 0.46, metalness: 0.05,
   });
 
@@ -321,14 +294,9 @@ export function buildHephaisteionInterior(grp) {
   }
 
   // Two inscribed marble building-account stelai (IG I³ 472) & carved diphroi
+  ig.add(inscribedSlabs('Hephaisteion:accounts', [-1, 1].map(s =>
+    ({ x: s * (hw - 0.32), y: fy, z: 2.8, turn: -s * Math.PI / 2, w: .42, h: 1.22, t: .12, head: 'ΘΕΟΙ' }))));
   for (const s of [-1, 1]) {
-    const mS = new THREE.Matrix4().makeRotationY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5).setPosition(s * (hw - 0.32), fy, 2.8);
-    marbleGeos.push(new THREE.BoxGeometry(0.58, 0.12, 0.34).translate(0, 0.06, 0).applyMatrix4(mS));
-    marbleGeos.push(new THREE.BoxGeometry(0.44, 1.18, 0.12).translate(0, 0.71, 0).applyMatrix4(mS));
-    marbleGeos.push(new THREE.BoxGeometry(0.54, 0.10, 0.20).translate(0, 1.35, 0).applyMatrix4(mS));
-    giltGeos.push(new THREE.SphereGeometry(0.055, 8, 6).translate(0, 1.44, 0).applyMatrix4(mS));
-    bronzeGeos.push(new THREE.BoxGeometry(0.32, 0.88, 0.025).translate(0, 0.72, 0.065).applyMatrix4(mS));
-
     const mD = new THREE.Matrix4().makeRotationY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5).setPosition(s * (hw - 0.42), fy, -1.0);
     cedarGeos.push(new THREE.BoxGeometry(0.60, 0.05, 0.40).translate(0, 0.44, 0).applyMatrix4(mD));
     giltGeos.push(new THREE.BoxGeometry(0.62, 0.02, 0.42).translate(0, 0.40, 0).applyMatrix4(mD));
@@ -426,10 +394,9 @@ export function buildHephaisteionInterior(grp) {
     ig.add(pt);
   }
 
-  // Furniture and wall bands are not floors to walk on.
 
-  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
-
+  // Behind a door five metres wide at most, in the half-light of the cella.
+  ig.traverse(o => { if (o.isMesh) declareRole(o, { indoors: 240 }); });
   grp.add(ig);
   return ig;
 }

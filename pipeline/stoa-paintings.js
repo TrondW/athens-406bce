@@ -5,12 +5,18 @@
 // main figures. The manner follows what is said and copied of Polygnotos and
 // his circle about 460 BCE: contour drawing with flat washes in few colours,
 // names beside the figures, and people set at different heights on rolling
-// ground. Every pose, costume and grouping is our own invention.
+// ground. Four colours carry everything, white, yellow, red and black (Cicero,
+// Brutus 70; Pliny, NH 35.50): the sea is black thinned over white, the leaves
+// are yellow and black. There is no modelled light, which came a generation
+// later with Apollodoros (Pliny, NH 35.60). A wash gathers along its contour,
+// and thinned lines mark muscle and bone, as on white-ground oil flasks.
+// Every pose, costume and grouping is our own invention.
+import {atticStroke} from '../src/arch/attic-lettering.js';
 export const boards={
   oinoe:{w:6.4,h:2.6},amazons:{w:7.4,h:2.6},troy:{w:7.4,h:2.6},marathon:{w:9.4,h:2.6},
 };
 const C={line:'#43271a',white:'#eadfc6',cream:'#d9c49a',ochre:'#bd8a3e',gold:'#c99a45',red:'#96412c',deep:'#6d2a20',
-  black:'#2c2420',brown:'#7a4f30',skin:'#b5764a',pale:'#ead9bd',grey:'#8d8475',blue:'#4d6470',green:'#6f7048',rose:'#b87a60'};
+  black:'#2c2420',brown:'#7a4f30',skin:'#b5764a',pale:'#ead9bd',grey:'#8d8475',blue:'#565c5b',green:'#6b6440',rose:'#b87a60',thin:'rgba(96,48,26,.62)'};
 export {C};
 let g,U,seed=1;
 const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -18,7 +24,21 @@ const rad=a=>a*Math.PI/180;
 const at=(p,a,l)=>[p[0]+Math.sin(rad(a))*l,p[1]+Math.cos(rad(a))*l]; // 0 hangs down, positive is forward
 const mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function ink(w=.045,c=C.line){g.lineWidth=w;g.strokeStyle=c;g.lineJoin=g.lineCap='round'}
-function shape(draw,fill,w=.045,c){g.beginPath();draw();if(fill){g.fillStyle=fill;g.fill()}if(w){ink(w,c);g.stroke()}}
+// A line from a brush held aslant: heavy one way, thin the other.
+function nib(draw,w,c){
+  ink(w*.62,c);g.beginPath();draw();g.stroke();
+  g.save();g.translate(w*.30,w*.20);g.beginPath();draw();g.stroke();g.restore();
+}
+// Colour laid wet pools towards its edge and dries thinner inside.
+function pool(draw,w){
+  g.save();g.beginPath();draw();g.clip();
+  for(const [k,a] of [[7,.055],[4.2,.07],[2.2,.10]]){ink(w*k,'rgba(74,34,18,'+a+')');g.beginPath();draw();g.stroke()}
+  g.restore();
+}
+function shape(draw,fill,w=.045,c){
+  if(fill){g.beginPath();draw();g.fillStyle=fill;g.fill();if(w>.02)pool(draw,w)}
+  if(w)nib(draw,w,c);
+}
 const M=(p)=>g.moveTo(p[0],p[1]),L=(p)=>g.lineTo(p[0],p[1]);
 const B=(a,b,c)=>g.bezierCurveTo(a[0],a[1],b[0],b[1],c[0],c[1]);
 function line(pts,w,c){shape(()=>{M(pts[0]);for(let i=1;i<pts.length-1;i++){const m=mid(pts[i],pts[i+1]);g.quadraticCurveTo(pts[i][0],pts[i][1],...(i===pts.length-2?pts[i+1]:m))}if(pts.length===2)L(pts[1])},null,w,c)}
@@ -26,14 +46,19 @@ function line(pts,w,c){shape(()=>{M(pts[0]);for(let i=1;i<pts.length-1;i++){cons
 function limb(a,b,w0,w1,w2,fill,{t=.32,back=.65,front=.35,outline=.042}={}){
   const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,n=[-d[1]/l,d[0]/l];
   const off=(k,w)=>{const m=mid(a,b,k);return [m[0]+n[0]*w,m[1]+n[1]*w]};
-  g.beginPath();M(off(0,w0));B(off(t*.6,w0+(w1-w0)*2*front),off(t*1.7,w0+(w1-w0)*2*front),off(1,w2));
-  L(off(1,-w2));B(off(t*1.7,-w0-(w1-w0)*2*back),off(t*.6,-w0-(w1-w0)*2*back),off(0,-w0));
-  g.fillStyle=fill;g.fill();
-  if(outline){ink(outline);g.beginPath();M(off(0,w0));B(off(t*.6,w0+(w1-w0)*2*front),off(t*1.7,w0+(w1-w0)*2*front),off(1,w2));g.stroke();
-    g.beginPath();M(off(1,-w2));B(off(t*1.7,-w0-(w1-w0)*2*back),off(t*.6,-w0-(w1-w0)*2*back),off(0,-w0));g.stroke()}
+  const fore=()=>{M(off(0,w0));B(off(t*.6,w0+(w1-w0)*2*front),off(t*1.7,w0+(w1-w0)*2*front),off(1,w2))};
+  const aft=()=>{L(off(1,-w2));B(off(t*1.7,-w0-(w1-w0)*2*back),off(t*.6,-w0-(w1-w0)*2*back),off(0,-w0))};
+  const all=()=>{fore();aft()};
+  g.beginPath();all();g.fillStyle=fill;g.fill();
+  // Close the joint, so that thigh and shin or arm and forearm are one form.
+  for(const [q,w] of [[a,w0],[b,w2]]){g.beginPath();g.arc(q[0],q[1],w*.93,0,7);g.fill()}
+  if(outline){pool(all,outline);nib(fore,outline);nib(()=>{M(off(1,-w2));B(off(t*1.7,-w0-(w1-w0)*2*back),off(t*.6,-w0-(w1-w0)*2*back),off(0,-w0))},outline);
+    // The long muscle, in thinned paint.
+    if(fill===C.skin||fill===C.pale){nib(()=>{M(off(.10,w0*.42));B(off(.3,w1*.05),off(.5,-w1*.25),off(.74,-w2*.35))},.024,C.thin);nib(()=>{M(off(.62,w2*.75));B(off(.74,w2*.5),off(.84,w2*.35),off(.94,w2*.45))},.018,C.thin)}}
 }
 function hand(p,a,skin,open){
   const q=at(p,a,.22);shape(()=>{g.ellipse(...mid(p,q,.6),.15,.11,rad(90-a),0,7)},skin,.035);
+  if(!open)for(const k of [.02,.07,.12])nib(()=>{M(at(at(p,a,.15+k),a+90,.07));L(at(at(p,a,.17+k),a-90,.05))},.016,C.thin);
   if(open)for(const k of [-16,-4,8,20]){line([at(p,a,.2),at(at(p,a,.2),a+k,.24)],.075,C.line);line([at(p,a,.2),at(at(p,a,.2),a+k,.22)],.045,skin)}
 }
 function foot(p,a,skin,boot){
@@ -52,7 +77,9 @@ function head(p,o,skin){
   // the eye is drawn long, in profile
   shape(()=>{M([.12,.545]);B([.2,.61],[.27,.6],[.325,.555]);B([.26,.51],[.18,.51],[.12,.545])},C.white,.022);
   shape(()=>g.arc(.255,.556,.036,0,7),C.black,0);line([[.1,.665],[.22,.715],[.35,.67]],.032);
-  line([[.38,.245],[.29,.24]],.026);
+  line([[.38,.245],[.29,.24]],.026);nib(()=>{M([.40,.375]);B([.35,.40],[.33,.37],[.35,.345])},.018,C.line);nib(()=>{M([.13,.5]);B([.2,.465],[.27,.475],[.32,.51])},.014,C.thin);
+  if(!o.beard)nib(()=>{M([.1,.28]);B([.12,.18],[.18,.1],[.26,.08])},.014,C.thin);
+  if(o.beard)for(let i=0;i<6;i++)nib(()=>{M([.06+.055*i,.24-.02*i]);B([.1+.055*i,.1-.02*i],[.12+.05*i,.0],[.13+.045*i,-.12-.01*i])},.013,C.black);
   if(!o.helmet&&!o.cap){
     shape(()=>{M([.33,.76]);B([.24,.66],[.05,.72],[.02,.5]);B([-.04,.36],[-.14,.4],[-.17,.18]);B([-.5,.1],[-.54,.45],[-.46,.66]);B([-.4,1.0],[-.02,1.08],[.16,.99]);B([.28,.94],[.34,.86],[.33,.76])},hair,.034);
     for(let i=0;i<5;i++)line([[.24-.1*i,.93-.02*i],[.0-.09*i,.8-.05*i],[-.05-.08*i,.58-.07*i]],.02,C.black);
@@ -134,6 +161,7 @@ export function person(o){
   limb(s2,e2,.24,.26,.17,sleeve??skin);limb(e2,w2,.17,.2,.1,sleeve??skin,{t:.25});if(sleeve){pattern(s2,e2,.17,trim);pattern(e2,w2,.13,trim)}hand(w2,b2,skin,o.open2);
   const leg=(h,k,n,S)=>{const t=east?(o.leg??C.cream):skin;limb(h,k,.36,.38,.21,t,{t:.3,back:.45,front:.55});limb(k,n,.2,.25,.11,t,{t:.3,back:.8,front:.2});
     if(east){pattern(h,k,.26,trim);pattern(k,n,.17,trim)}
+    if(!east&&!long)for(const e of [-1,1])nib(()=>{M([k[0]+.03+e*.13,k[1]-.12]);B([k[0]+.03+e*.17,k[1]],[k[0]+.03+e*.13,k[1]+.12],[k[0]+.03+e*.04,k[1]+.15])},.024,C.thin);
     if(o.greaves){limb(at(k,S,-.05),mid(k,n,.93),.21,.25,.13,C.gold,{t:.3,back:.75,front:.25});line([at(k,S,.1),mid(k,n,.6)],.025)}
     if(!long||o.showFeet!==false)foot(n,S,skin,east?C.brown:o.boot)};
   leg(h2,k2,n2,S2);leg(h1,k1,n1,S1);
@@ -154,11 +182,12 @@ export function person(o){
   }else{
     const x0=Math.min(n1[0],n2[0],k1[0]-.1)-.32,x1=Math.max(n1[0],n2[0],k2[0]+.0)+.3,kn=k1[0]>k2[0]?k1:k2,yy=Math.max(n1[1],n2[1])+(.02);
     const z=hem([[x0,yy],[x1,yy]],10,.1);
-    shape(()=>{M([h1[0]-.38,h1[1]-.1]);B([Math.min(k1[0],k2[0])-.45,k1[1]],[x0,yy-.8],z[0]);z.slice(1).forEach(L);B([x1+.02,yy-.6],[kn[0]+.4,kn[1]+.3],[kn[0]+.24,kn[1]-.12]);B([kn[0]-.1,kn[1]-.42],[h2[0]+.5,h2[1]-.2],[h2[0]+.36,h2[1]-.1])},o.skirtColor??cloth,.045);
-    flow([[h1[0]-.3,h1[1]],[h2[0]+.3,h2[1]]],[[x0+.05,yy-.05],[x1-.05,yy-.05]],10,.1);line(hem([[x0+.03,yy-.16],[x1-.03,yy-.16]],10,.1),.06,trim);
+    const inside=(path,draw)=>{g.save();g.beginPath();path();g.clip();draw();g.restore()};
+    const fall=()=>{M([h1[0]-.38,h1[1]-.1]);B([Math.min(k1[0],k2[0])-.45,k1[1]],[x0,yy-.8],z[0]);z.slice(1).forEach(L);B([x1+.02,yy-.6],[kn[0]+.4,kn[1]+.3],[kn[0]+.24,kn[1]-.12]);B([kn[0]-.1,kn[1]-.42],[h2[0]+.5,h2[1]-.2],[h2[0]+.36,h2[1]-.1])};shape(fall,o.skirtColor??cloth,.045);inside(fall,()=>{
+    flow([[h1[0]-.3,h1[1]],[h2[0]+.3,h2[1]]],[[x0+.05,yy-.05],[x1-.05,yy-.05]],10,.1);line(hem([[x0+.03,yy-.16],[x1-.03,yy-.16]],10,.1),.06,trim)});
     if(o.dress==='peplos'){const a=[waist[0]-.52,waist[1]+.42],b=[waist[0]+.55,waist[1]+.36],zz=hem([a,b],7,.12);shape(()=>{M([s1[0]-.08,s1[1]-.12]);B([chest[0]-.7,chest[1]+.4],[a[0],waist[1]],a);zz.slice(1).forEach(L);B([b[0],waist[1]],[chest[0]+.72,chest[1]+.3],[s2[0]+.05,s2[1]-.12]);g.quadraticCurveTo(neck[0],neck[1]+.45,s1[0]-.08,s1[1]-.12)},cloth,.042);flow([s1,s2],[a,b],8,.05);line(hem([[a[0],a[1]-.1],[b[0],b[1]-.1]],7,.11),.05,trim);line([[waist[0]-.45,waist[1]],[waist[0]+.46,waist[1]-.03]],.08,o.belt??trim)}
-    else{const wrap=o.wrap??C.red;shape(()=>{M([s1[0]-.1,s1[1]-.2]);B([s1[0]-.4,chest[1]],[h1[0]-.6,h1[1]],[x0+.02,yy-1.1]);B([0,yy-.7],[kn[0],kn[1]+.5],[kn[0]+.3,kn[1]+.15]);B([kn[0]+.35,kn[1]-.4],[h2[0]+.55,h2[1]],[h2[0]+.42,h2[1]-.35]);B([chest[0]+.4,chest[1]+.6],[chest[0]-.05,chest[1]],[s1[0]+.22,s1[1]-.28])},wrap,.045);
-      for(let i=0;i<7;i++)line([[s1[0]-.02+.05*i,s1[1]+.1+.22*i],[waist[0]-.35+.1*i,waist[1]+.2+.16*i],[h2[0]+.3,h2[1]-.2+.3*i]],.028);line([[s1[0]+.2,s1[1]-.2],[chest[0]+.1,chest[1]+.2],[h2[0]+.4,h2[1]-.3]],.06,trim)}
+    else{const wrap=o.wrap??C.red,wound=()=>{M([s1[0]-.1,s1[1]-.2]);B([s1[0]-.4,chest[1]],[h1[0]-.6,h1[1]],[x0+.02,yy-1.1]);B([0,yy-.7],[kn[0],kn[1]+.5],[kn[0]+.3,kn[1]+.15]);B([kn[0]+.35,kn[1]-.4],[h2[0]+.55,h2[1]],[h2[0]+.42,h2[1]-.35]);B([chest[0]+.4,chest[1]+.6],[chest[0]-.05,chest[1]],[s1[0]+.22,s1[1]-.28])};shape(wound,wrap,.045);inside(wound,()=>{
+      for(let i=0;i<7;i++)line([[s1[0]-.02+.05*i,s1[1]+.1+.22*i],[waist[0]-.35+.1*i,waist[1]+.2+.16*i],[h2[0]+.3,h2[1]-.2+.3*i]],.028)});line([[s1[0]+.2,s1[1]-.2],[chest[0]+.1,chest[1]+.2],[h2[0]+.4,h2[1]-.3]],.06,trim)}
   }
   head([neck[0]+.06,neck[1]-.2],o,skin);
   if(o.hold)weapon(at(w1,b1,.18),o.aim??90,o.hold);
@@ -171,8 +200,18 @@ export function person(o){
   g.restore();
   if(o.name)label(o.name,o.x+(o.nx??0),o.y-(o.ny??1.36),o.ns);
 }
+// Names in the letters of Attica, one brush stroke after another.
 export function label(t,x,y,size=.058){
-  g.save();g.fillStyle=C.line;g.font=`500 ${size*U}px "Gill Sans","Optima",sans-serif`;g.textAlign='center';g.letterSpacing=size*U*.22+'px';g.lineJoin='round';g.lineWidth=.026*U;g.strokeStyle='rgba(222,205,170,.85)';g.strokeText(t,x*U,y*U);g.fillText(t,x*U,y*U);g.restore();
+  const h=size*.80*U,gap=h*1.16,rough=seed;
+  const write=(w,c)=>{[...t].forEach((q,i)=>{
+    const strokes=q!==' '&&atticStroke(q);if(!strokes)return;
+    const wob=k=>Math.sin(i*7.3+k*2.1+t.length)*h*.035,u=x*U+(i-(t.length-1)/2)*gap,v=y*U-h*.36;
+    for(const path of strokes.split(' ')){
+      const draw=()=>{for(let k=0;k<path.length;k+=2){const a=u+(Number(path[k])-5)/8*h+wob(k),b=v-(Number(path[k+1])-5)/8*h+wob(k+3);k?g.lineTo(a,b):g.moveTo(a,b)}};
+      if(c)nib(draw,w,c);else{ink(w,'rgba(222,205,170,.80)');g.beginPath();draw();g.stroke()}
+    }
+  })};
+  g.save();write(h*.42);write(h*.155,C.deep);g.restore();seed=rough;
 }
 // Horse about 1.5 m at the withers against a 1.7 m rider.
 export function horse(o){
@@ -258,6 +297,30 @@ export function finish(name){
   for(let j=1;j<6;j++){const y=j*h/6+.01*Math.sin(j*9);line([[0,y],[w*.5,y+.003],[w,y]],.0045,'rgba(52,32,20,.5)')}
   for(let i=0;i<w*260;i++){const x=rnd()*w,y=rnd()*h,l=.02+rnd()*.13;g.strokeStyle=rnd()>.55?'rgba(246,235,208,.12)':'rgba(70,45,26,.075)';g.lineWidth=.0025+rnd()*.004;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y+(rnd()-.5)*.004);g.stroke()}
   for(let i=0;i<w*13;i++){const x=rnd()*w,y=rnd()*h,r=.008+rnd()*.022;g.fillStyle='rgba(232,219,190,.5)';g.beginPath();for(let k=0;k<7;k++)g.lineTo(x+r*(1+rnd())*Math.cos(k*.9),y+r*(.3+rnd()*.7)*Math.sin(k*.9));g.fill()}
+  hold(w,h);
   const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(58,38,22,.26)');v.addColorStop(.35,'rgba(90,60,34,.05)');v.addColorStop(1,'rgba(90,60,34,.1)');g.fillStyle=v;g.fillRect(0,0,w,h);
   g.restore();
+}
+
+// A smooth random field, one value per lattice point.
+const lattice=(x,y,k)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(k,1442695041);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295-.5};
+function field(x,y,k){const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),v=b*b*(3-2*b);
+  return (lattice(i,j,k)*(1-u)+lattice(i+1,j,k)*u)*(1-v)+(lattice(i,j+1,k)*(1-u)+lattice(i+1,j+1,k)*u)*v}
+// No ruler touched these boards. Bend every contour a few millimetres, and
+// let the ground show through where the brush ran dry along the grain.
+function hold(w,h){
+  const W=Math.round(w*U),H=Math.round(h*U),from=g.getImageData(0,0,W,H),to=g.createImageData(W,H),a=from.data,b=to.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const m=x/U,n=y/U;
+    const sx=x+U*(.011*field(m*4,n*4,1)+.0042*field(m*19,n*19,2)),sy=y+U*(.011*field(m*4,n*4,3)+.0042*field(m*19,n*19,4));
+    const x0=Math.min(W-2,Math.max(0,Math.floor(sx))),y0=Math.min(H-2,Math.max(0,Math.floor(sy))),p=Math.min(1,Math.max(0,sx-x0)),q=Math.min(1,Math.max(0,sy-y0)),o=4*(x+y*W),e=4*(x0+y0*W);
+    const grain=field(m*9,n*130,5)+.6*field(m*30,n*300,6),cloud=field(m*7,n*7,7)+.5*field(m*22,n*22,8),dry=Math.max(0,grain+.55*cloud-.42);
+    const tone=1+.10*cloud+.075*grain;
+    for(let k=0;k<3;k++){
+      const c=(a[e+k]*(1-p)+a[e+4+k]*p)*(1-q)+(a[e+4*W+k]*(1-p)+a[e+4*W+4+k]*p)*q;
+      b[o+k]=(c+([226,208,172][k]-c)*Math.min(.5,dry*1.5))*tone;
+    }
+    b[o+3]=255;
+  }
+  g.putImageData(to,0,0);
 }

@@ -5,6 +5,8 @@ import {Matrix4,Raycaster,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildColossalAthenaPromachos,waitForMuseumScans} from '../src/world/athens_sculptures.js';
+import {statueSites} from '../src/sculpt/gallery.js';
+import {footing} from './statue-feet.mjs';
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
 
 const {fetch}=globalThis,{load}=GLTFLoader.prototype;
@@ -24,6 +26,7 @@ try{
   GLTFLoader.prototype.load=load;
 }
 // Check the actual local mounting surface without changing the scan.
+const ground=base.position.y,cast=statueSites().find(s=>s.scale>4);
 base.position.set(0,0,0);
 base.rotation.y=0;
 base.updateMatrixWorld(true);
@@ -34,22 +37,10 @@ const first=(mesh,x,y,z,direction)=>new Raycaster(new Vector3(x,y,z),direction,0
   .intersectObject(mesh,false)[0]?.point;
 
 test('each edge of the bronze cast sits in the slab with a visible marble lip',()=>{
-  const figure=base.getObjectByName('athena-promachos-figure-group');
-  const cast=figure.children.find(m=>m.userData.noMerge);
-  const p=cast.geometry.attributes.position;
-  const corners=new Set();
-  let count=0,extent=0;
-  for(let i=0;i<p.count;i++){
-    const {x,y,z}=new Vector3().fromBufferAttribute(p,i).applyMatrix4(cast.matrixWorld);
-    if(y>figure.position.y+.01)continue;
-    const top=first(upper,x,y+.14,z,down).y;
-    assert.ok(top>y&&top<y+.009);
-    corners.add(Math.sign(x)+','+Math.sign(z));
-    extent=Math.max(extent,Math.abs(x));
-    count++;
-  }
-  const lip=upper.geometry.boundingBox.max.x;
-  assert.ok(count>32&&corners.size===4&&extent>2.14&&lip>extent+.045);
+  const {soles,gap,held}=footing({...cast,x:0,y:cast.y-ground,z:0,ry:0},upper);
+  assert.ok(held===1&&gap<.012,'the soles sink less than a finger into the slab: '+gap);
+  const edge=upper.geometry.boundingBox.max.x-Math.max(-soles.min.x,soles.max.x,-soles.min.z,soles.max.z);
+  assert.ok(edge>.045,'marble in front of the feet: '+edge);
   for(const x of [-2.19,2.19])near(first(upper,x,4,.04,down).y,3.867);
   assert.ok(upper.geometry.index.count/3<8000);
   assert.ok(upper.geometry.attributes.normal.array.every(Number.isFinite));

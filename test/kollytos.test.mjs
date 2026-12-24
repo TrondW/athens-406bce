@@ -50,5 +50,6 @@ test('the entire Kollytos lane clears the oriented walls, bases and stairs by 40
     g.computeBoundingBox();
     for(const p of tier.placements.filter(near))check(p,g.boundingBox);
   }
-  assert.ok(checked>300);
+  // The planned lots along the lane are checked in city-plan.test.mjs.
+  assert.ok(checked>=15);
 });

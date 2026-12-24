@@ -3,8 +3,8 @@
 // Keep current routes separate from the old sequential seed reservations.
 import {areopagusPass,southFoot} from '../world/way-grading.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
-import {peiraicStreets} from './peiraic-street.js';
-import {cityPlan} from './city-plan.js';
+import {peiraicStreets,formerPeiraic} from './peiraic-street.js';
+import {cityPlan,oldPlan} from './city-plan.js';
 
 const hall=MONUMENTS_406BCE.south_stoa_i;
 export const blockYaw=-hall.bearingDeg*Math.PI/180;
@@ -13,10 +13,10 @@ export function stoaFrame(u,v){
   return [hall.enu[0]+u*c+v*s,hall.enu[1]-u*s+v*c];
 }
 const junction=[-388,-284],east=stoaFrame(2.5,13),west=stoaFrame(-22.5,13);
-const crossing=[-221.8,-258],fork=[-525,-35],pass=[-353,98];
+const crossing=[-201,-257.5],fork=[-525,-35],pass=[-353,98];
 const fitted=[
   {id:'south_road',name:'South Road',width:6,pts:[
-    junction,[-366,-284],stoaFrame(-45,13),west,east,stoaFrame(38,13),[-253,-263],[-236,-258.5],crossing]},
+    junction,[-366,-284],stoaFrame(-45,13),west,east,stoaFrame(38,13),[-253,-263],[-236,-258.5],[-221.8,-258],crossing]},
   {id:'stoa_return',name:'West end of South Stoa I',width:3.25,
     pts:[stoaFrame(-45,13),stoaFrame(-45,-8),[-350,-319],[-347,-342]]},
   {id:'areopagus_east',name:'East lane',width:3,foot:true,
@@ -26,7 +26,7 @@ const fitted=[
   {id:'apollodorou',name:'North foot of the Areopagus',width:3.7,
     pts:[junction,[-378,-267],[-371,-248],[-365,-220]]},
   {id:'aqueduct_road',name:'North of the Eleusinion',width:5.2,
-    pts:[crossing,[-196,-258],[-174,-267],[-152,-288],[-137,-312],[-127,-329.3414634146341]]},
+    pts:[crossing,[-174,-267],[-152,-288],[-137,-312],[-127,-329.3414634146341]]},
   {id:'areopagus_road',name:'Areopagus Street',width:4,
     pts:[junction,[-388,-264],[-392,-251],[-407,-224],[-432,-183],[-474,-114],[-509,-64],fork]},
   {id:'stenopos',name:'Kollytos valley',width:3.8,
@@ -47,7 +47,7 @@ export const districtStreets=[...surveyed,...planned];
 
 // Exact separating axes of a rectangular street section and a rotated lot.
 // The adjoining rectangles meet at each bend. Margins also protect the joins.
-const sections=surveyed.flatMap(({pts,width})=>pts.slice(1).map(([x,z],i)=>{
+const sections=(oldPlan?[...fitted,formerPeiraic]:surveyed).flatMap(({pts,width})=>pts.slice(1).map(([x,z],i)=>{
   const [u,v]=pts[i],h=Math.hypot(x-u,z-v);
   return {x:(u+x)/2,z:(v+z)/2,dx:(x-u)/h,dz:(z-v)/h,l:h/2,r:width/2};
 }));

@@ -6,21 +6,25 @@ import {chamberColliders} from '../arch/council-chamber.js';
 import {simonColliders} from '../city/agora-simon.js';
 import {airingSite,airingTable,benchSite,bench} from '../city/kydathenaion.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
+import {burialSolids} from '../city/kerameikos-plots.js';
+import {atticaGround} from '../world/attica-ground.js';
 import {tripodsObstacles} from '../living/market-stock.js';
 import {gateYard,shelterObstacles} from '../city/gate-shelter.js';
 import {publicPlaces} from '../city/public-places.js';
 import {peripatosObstacles} from '../city/peripatos-sites.js';
 import {streetSupplyObstacles} from '../city/street-supplies.js';
 import {porosPlan} from '../arch/poros-building.js';
+import {prisonFittings} from '../arch/office-fittings.js';
 import {twelveGodsPlan,twelveGodsBasin} from '../arch/twelve-gods.js';
 import {masons,workpieces} from '../world/summit-masons.js';
 import {summitStores,storeLayout} from '../world/summit-stores.js';
+import {giftFootprints} from '../world/summit-gifts.js';
 import {summitFootprints,summitFixtures,smallerDedications,exedraWalls} from '../world/summit-votives.js';
 import {koileLoad,koilePoint} from '../city/koile.js';
 import {agraiCrossing} from '../city/agrai.js';
 import {campClearance} from '../city/long-wall-camp.js';
 import {olympieionFloor,olympieionCourses,courseHeight} from '../arch/olympieion-plan.js';
-import {erechtheionBase,erechtheionPlan,northWellEnabled} from '../arch/erechtheion-plan.js';
+import {erechtheionBase,erechtheionPlan,northWellEnabled,leafPlan,leaves} from '../arch/erechtheion-plan.js';
 import {odeionPlan,odeionLevel,odeionCheeks} from '../arch/odeion.js';
 import {gatewayPlan} from '../arch/propylaea.js';
 import {courtWalls} from '../arch/entrance-court.js';
@@ -33,16 +37,22 @@ import {dionysosSkenePlan} from '../arch/dionysos-skene.js';
 import {archaicDionysusPlan} from '../arch/dionysos-temple-plan.js';
 import {hephaisteionPlan,hephaisteionLevel,hephaisteionBounds} from '../arch/hephaisteion.js';
 import {ilissosPlan} from '../arch/ilissos.js';
-import {workshopPeople} from '../streaming/workshop-people.js';
 import {porchObstacles} from '../streaming/porch-layout.js';
 import {workshopFixtures,doorway} from '../streaming/workshop-layout.js';
 import {sanctuary} from '../arch/naos.js';
 import {southStoaPlan,southStoaBase} from '../arch/south-stoa.js';
+import {galleryPlan} from '../arch/south-stoa-gallery.js';
+import {terraceWallWidth} from '../arch/terrace-walls.js';
+import {terraceWalls,terraceEdges,southFrames} from '../world/south-terraces.js';
+import {southGoodsSolids} from '../arch/south-forecourts.js';
+import {lifeSolids} from '../arch/south-stoa-life.js';
 import { agoraStoa, northStoaBase, royalBenches, royalPorch } from '../arch/agora-stoa.js';
+import { stoaFittings } from '../arch/poikile-decor.js';
 import { asclepieionPlan } from '../arch/asclepieion.js';
 import { earlierHeroesPlan } from '../arch/eponymous-heroes.js';
 import { summitPoint } from '../world/parthenon-axis.js';
 import { doorSwing } from '../arch/temple.js';
+import { greatRobe } from '../data/great-robe.js';
 import { parthenon, plan as temple, parthenonEdges, partitionZ, westColumns, eastColumns, chamberLamps, coffers } from '../arch/parthenon.js';
 import { fantasy } from '../data/period.js';
 import {drainColliders} from '../world/agora-drain.js';
@@ -59,12 +69,16 @@ import {klepsydraColliders} from '../arch/klepsydra.js';
 //   - 3rd-person camera spring-arm raycast (`raycastCameraArm`) so camera NEVER clips inside walls!
 import { heightAt } from '../world/athens_heightfield.js';
 import {portObstacles} from '../geo/port-layout.js';
+import {townObstacles} from '../geo/port-town.js';
+import {fleetObstacles} from '../geo/port-fleet.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan, gateCourt, gateClosure } from '../city/athens_master_plan.js';
 import {dryWallSpans} from '../geo/wall-channels.js';
 import { bearingToRotY } from '../geo/enu.js';
 
 const CELL_SIZE = 16.0;
+// Stones that people keep their distance from: bases, stelai, altars, basins.
+const STONES=/statue|base$|pedestal|plinth|altar|stele|stelai|basin|tripod|shrine|trophy|horos|heroes|promachos|twelve-gods|royal_stoa-laws|^grave:stone/;
 const INV_CELL = 1.0 / CELL_SIZE;
 
 function cellKey(gx, gz) {
@@ -327,12 +341,6 @@ export class AthensCollisionWorld {
         for(const [x,z,w,d,base,top] of porchObstacles(s,entry.stairPlan))
           this._addLocalOBB(s,x,z,w/2,d/2,low+base,low+top,'porch:'+s.id);
       }
-      // Only a visible, successfully loaded figure can block a walk.
-      for(const {x,z,id,scale} of workshopPeople(s)){
-        this._addLocalCyl(s,x,z,.255*scale,low,low+1.72*scale,'artisan:'+id,{
-          blocksCamera:true,isPassable:()=>!entry.activeArtisans?.has(id),
-        });
-      }
     }
     if(leaves.length)this.addDynamicProvider(()=>{
       for(let i=0;i<updates.length;i++)updates[i]();
@@ -344,7 +352,10 @@ export class AthensCollisionWorld {
   populateMonumentsAndProps({animals=true}={}) {
     campClearance(this,heightAt);
     portObstacles(this);
+    townObstacles(this);
+    fleetObstacles(this);
     yardObstacles(this,heightAt);
+    for(const {x,z,rotY,halfW,halfD,minY,maxY} of burialSolids(atticaGround))this.addOBB({cx:x,cz:z,rotY,halfW,halfD,minY,maxY,tag:'grave:stone'}); // not built in the survey study
     {
       const h=heightAt(airingSite.x,airingSite.z),tag='prop:airing-rail';
       this._addLocalOBB(airingSite,0,0,1.78,.11,h-.23,h+1.73,tag);
@@ -372,7 +383,7 @@ export class AthensCollisionWorld {
     if(!fantasy)for(const w of klepsydraColliders())this.addOBB({...w,blocksCamera:false});
     for(const w of courtWalls())this.addOBB({...w,blocksCamera:true});
     for(const [cx,cz] of trophyPosts){const y=heightAt(cx,cz);this.addCylinder({cx,cz,radius:.45,minY:y-.5,maxY:y+3,tag:'acropolis:trophy'})}
-    const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls()];
+    const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls(),...giftFootprints()];
     for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of court){
       const y=heightAt(cx,cz),depth=tag==='dedication'?1.5:.25;
       const base={cx,cz,minY:y-depth,maxY:y+h,tag:'acropolis:'+tag,blocksCamera:tag!=='bench'};
@@ -405,6 +416,7 @@ export class AthensCollisionWorld {
         const spec={x:mx,z:mz,rotY};
         for(const {x,z,w,d} of porosPlan(m).solid)
           this._addLocalOBB(spec,x,z,w/2,d/2,gy-4,gy+9,'monument:state_prison',{blocksCamera:true});
+        for(const {x,z,w,d} of prisonFittings(porosPlan(m)))this._addLocalOBB(spec,x,z,w/2,d/2,gy-4,gy+4,'monument:state_prison-fitting');
         continue;
       }
       // Circular Tholos wall
@@ -584,10 +596,25 @@ export class AthensCollisionWorld {
         for(const b of p.couches)solid(b.x,b.z,b.width,b.depth,'couch',floor+.65,b.angle);
         for(const t of p.tables)solid(t.x,t.z,t.width,t.depth,'table',floor+t.height,t.angle);
         for(const s of p.stands)solid(s.x,s.z,s.width,s.depth,'stand',floor+s.height,s.angle);
+        for(const s of lifeSolids(p))solid(s.x,s.z,s.width,s.depth,s.tag,floor+s.h,s.angle);
         const shaft=(x,z,r)=>this._addLocalCyl(spec,x,z,r,floor-.38,top,
           'monument:south_stoa_i-column',{blocksCamera:true});
         for(const [x,z] of p.columns)shaft(x,z,p.exterior.diameter/2);
         for(const x of p.inner.xs)shaft(x,p.inner.z,p.inner.radius);
+        // The gallery stands level with the road behind. Nobody walks in there.
+        const q=galleryPlan(p),base=southStoaBase(m,heightAt);
+        this._addLocalOBB(spec,0,(q.back+q.front)/2,q.W/2,q.depth/2,base+q.base-.1,base+q.top+1,
+          'monument:south_stoa_i-gallery',{blocksCamera:true});
+        for(const w of terraceWalls(heightAt))
+          this._addLocalOBB({x:w.x,z:w.z,rotY:w.yaw},0,w.last?.32:0,terraceWallWidth/2,w.length/2+(w.last?.32:0),w.foot,Math.max(w.a,w.b),'terrace-wall');
+        for(const w of terraceEdges(heightAt)){
+          const posts=w.posts??[],end=.32*posts.length;
+          this._addLocalOBB({x:w.x,z:w.z,rotY:w.yaw},0,.32*posts.reduce((n,k)=>n+k,0),terraceWallWidth/2,w.length/2+end,w.foot,w.stop,'terrace-wall');
+        }
+        for(const [name,goods] of Object.entries(southGoodsSolids)){
+          const f=southFrames[name],y=f.level-f.step;
+          for(const s of goods)this._addLocalOBB({x:f.x,z:f.z,rotY:Math.atan2(f.s,f.c)},s.u,s.v,s.w,s.d,y-.2,y+s.h,'prop:'+name+'-goods');
+        }
         continue;
       }
 
@@ -633,6 +660,11 @@ export class AthensCollisionWorld {
             const {x,z,w,d}=royalPorch.lawBase;
             this._addLocalOBB(spec,x,z,w/2,d/2,y-.32,y+1.88,'monument:royal_stoa-laws',{blocksCamera:true});
           }
+          if(['royal','painted','zeus'].includes(m.stoaPlan)){
+            const y=northStoaBase(m,heightAt)+.325;
+            for(const f of stoaFittings(m.stoaPlan,m.D))
+              this._addLocalOBB(spec,f.x,f.z,f.w/2,f.d/2,y-.035,y+f.h,'monument:stoa-'+f.kind,{blocksCamera:false});
+          }
           const shaft = (x,z,r) => this._addLocalCyl(spec,x,z,r,gy-2,gy+h,`monument:${id}-column`,{blocksCamera:true});
           for (const [x,z] of plan.columns) shaft(x,z,plan.exterior.diameter / 2);
           for (const x of plan.inner.xs) shaft(x,0,plan.inner.radius);
@@ -648,8 +680,9 @@ export class AthensCollisionWorld {
       if (id === 'parthenon') {
         const spec = { x:mx, z:mz, rotY };
         const min = gy-6, max = gy+h+2;
-        const { positions, cw, t, z1, zPorchF, D, pD, pxs, doorW } = temple;
+        const { positions, cw, t, z1, zPorchF, D, pD, pxs, doorW, anta } = temple;
         const slab=(x,z,w,d,name)=>this._addLocalOBB(spec,x,z,w,d,min,max,'monument:parthenon-'+name);
+        {const {side,rail:r}=greatRobe;this._addLocalOBB(spec,side*r.x,(r.from+r.to)/2,.04,(r.to-r.from)/2+.05,min,max,'monument:parthenon-robe-rail',{blocksCamera:false});}
         for(const {x,z,w,d,low,high,tag} of parthenonEdges(heightAt)){
           this._addLocalOBB(spec,x,z,w,d,low,high,'monument:parthenon-'+tag,{blocksCamera:false});
         }
@@ -664,7 +697,8 @@ export class AthensCollisionWorld {
         for (const [x,z] of positions) pillar(x,z,D/2);
         for (const side of [-1,1]) {
           for (const x of pxs) pillar(x,side*zPorchF,pD/2);
-          slab(side*(cw-t)/2,0,t/2,zPorchF-.4*D,'anta');
+          slab(side*(cw-t)/2,0,t/2,z1+anta.d+.02,'anta');
+          for(const end of [-1,1])slab(side*(cw-anta.w)/2,end*(z1+anta.d/2),anta.w/2,anta.d/2+.02,'anta');
           const swing=side>0?parthenon.eastSwing:doorSwing.west;
           for(const edge of [-1,1]){
             slab(edge*(cw+doorW)/4,side*(z1-t/2),(cw-doorW)/4,t/2,'wall');
@@ -740,13 +774,23 @@ export class AthensCollisionWorld {
       }
 
       if(id==='erechtheion'){
-        const {cella,east,north:n,court,south}=erechtheionPlan(m);
+        const plan=erechtheionPlan(m),{cella,east,north:n,court,south}=plan;
         const site={x:mx,z:mz,rotY},base=erechtheionBase(heightAt);
         const barrier=(x,z,w,d,tag='monument:erechtheion',top=9)=>
           this._addLocalOBB(site,x,z,w/2,d/2,base-8,base+top,tag);
-        barrier(0,cella.z,cella.w,cella.d);
+        // The western rooms are closed. One goes in by the east door between its two open leaves.
+        const {room}=plan,clear=room.door.half-room.door.lining,side=cella.w/2;
+        barrier(0,(cella.back+room.back)/2,cella.w,room.back-cella.back);
+        for(const s of [-1,1]){
+          barrier(s*(room.half+side)/2,(room.back+room.face)/2,side-room.half,room.face-room.back);
+          barrier(s*(clear+side)/2,(room.front+room.face)/2,side-clear,room.face-room.front);
+        }
+        for(const {x,z,turn,hand} of leaves(plan)){
+          const u=x+hand*Math.cos(turn)*leafPlan.width/2,v=z-hand*Math.sin(turn)*leafPlan.width/2;
+          this.addOBB({cx:mx+u*Math.cos(rotY)+v*Math.sin(rotY),cz:mz-u*Math.sin(rotY)+v*Math.cos(rotY),
+            halfW:leafPlan.width/2,halfD:leafPlan.thick/2,rotY:rotY+turn,minY:base-1,maxY:base+5,tag:'monument:erechtheion-door'});
+        }
         barrier(south.x,south.z,south.w+.49,south.d+.49);
-        barrier(0,cella.front+.23,3.12,.48);
         barrier(n.wall+.23,n.z,.48,3.15);
         if(northWellEnabled)barrier(n.well.x,n.well.z,2*n.well.rim,2*n.well.rim,'monument:erechtheion-well',n.floor+.46);
         barrier(2.4,cella.back-.23,1.94,.48);
@@ -995,6 +1039,9 @@ export class AthensCollisionWorld {
     const pedestalY=heightAt(bronzePedestal.x,bronzePedestal.z)-.08;
     this._addLocalOBB(bronzePedestal,0,0,1.75,1.05,pedestalY-.5,pedestalY+.50,'prop:statue-base');
     this._addLocalOBB(bronzePedestal,0,0,1.51,.83,pedestalY+.46,pedestalY+2.06,'prop:statue-base');
+    // The other statues of athens_sculptures.js that stand in the town, with the lowest step of each base.
+    for(const [x,z,rotY,half,top] of [[-384,-484,Math.PI*.44,1.29,1.9],[104.5,148,.22,1.28,1.9],[-381,-472,Math.PI*.62,1.10,1.9]])
+      this._addLocalOBB({x,z,rotY},0,0,half,half,heightAt(x,z)-.6,heightAt(x,z)+top,'prop:statue-base');
     for(const fountain of fountainHouses){
       const y=heightAt(fountain.x,fountain.z);
       // Separate the low basin from the rear wall so the elevated camera
@@ -1062,6 +1109,23 @@ export class AthensCollisionWorld {
       }
     }
     return out;
+  }
+
+  /** The nearest statue base, stele, altar or basin within r of a place: how far its edge is (below 0 inside) and the way out of it, or null. */
+  stoneNear(x,z,r){
+    let best=null;
+    for(const c of this._collect(x-r,x+r,z-r,z+r)){
+      if(!STONES.test(c.tag??''))continue;
+      const dx=x-c.cx,dz=z-c.cz;let d,nx,nz;
+      if(c.kind==='cyl'){const n=Math.hypot(dx,dz)||1e-6;d=n-c.radius;nx=dx/n;nz=dz/n}
+      else{
+        const u=dx*c.cosR-dz*c.sinR,v=dx*c.sinR+dz*c.cosR,a=Math.abs(u)-c.halfW,b=Math.abs(v)-c.halfD;let lx,lz;
+        if(a>0&&b>0){d=Math.hypot(a,b);lx=Math.sign(u)*a/d;lz=Math.sign(v)*b/d}else if(a>b){d=a;lx=Math.sign(u)||1;lz=0}else{d=b;lx=0;lz=Math.sign(v)||1}
+        nx=lx*c.cosR+lz*c.sinR;nz=-lx*c.sinR+lz*c.cosR;
+      }
+      if(d<r&&(!best||d<best.d))best={d,nx,nz,tag:c.tag};
+    }
+    return best;
   }
 
   /**

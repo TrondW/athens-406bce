@@ -1,13 +1,16 @@
 // What closes a laid-out quarter: yard walls along the street wherever no
 // house stands. Each is one wall of plastered mudbrick on a rubble socle that
 // follows the slope, with worn corners and a row of tiles against the rain.
-import {Group} from 'three/webgpu';
+import {declareFinish} from '../materials/finish.js';
+import {BufferGeometry,Color,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {cityPlan} from './city-plan.js';
-import {buildCourt,finish,quarterParts,wall} from './agora-quarters.js';
+import {buildCourt,finish,quarterParts,wall,washes,tints} from './agora-quarters.js';
 import {sitePlan} from './lost-sites.js';
 import {MeshBuilder} from '../arch/geom.js';
+import {ensureStoneUV} from '../arch/temple-distance.js';
 import {buildSocle} from './house-socle.js';
+import {declareRole} from '../core/roles.js';
 
 // Distance along a yard wall to the middle of its gate, or null.
 export function gateAt(length,low){
@@ -63,11 +66,14 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
     if(s<a+.03)tile.quadP(p(0,-w,-.05),p(0,w,-.05),p(0,0,.075),p(0,0,.075),k);
   }
 }
-function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
-  // The line of the ground, smoothed over a few metres.
+// The line of the ground along a wall, smoothed over a few metres.
+function groundLine(grade,[x,z,u,v],length){
   const n=Math.max(1,Math.ceil(length/1.5)),raw=Array.from({length:n+1},(_,i)=>grade(x+(u-x)*i/n,z+(v-z)*i/n));
   const soft=raw.map((y,i)=>i&&i<n?(raw[i-1]+2*y+raw[i+1])/4:y);
-  const line=s=>{const t=Math.min(n-1e-6,Math.max(0,s/length*n)),i=Math.floor(t);return soft[i]+(soft[i+1]-soft[i])*(t-i)};
+  return s=>{const t=Math.min(n-1e-6,Math.max(0,s/length*n)),i=Math.floor(t);return soft[i]+(soft[i+1]-soft[i])*(t-i)};
+}
+function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
+  const line=groundLine(grade,[x,z,u,v],length);
   const gate=gateAt(length,low),T=low?.42:.43;
   const run=(a,b)=>{
     for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(Math.atan2(z-v,u-x));
@@ -81,6 +87,44 @@ function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
   wall(parts,grade,random,[...at(gate-half),...at(gate+half)],[[half,GATE]],Math.max(line(gate-half),line(gate+half))+options.high+.24,{socle:options.socle,wash:options.wash,thickness:.52});
 }
 
+// The same walls beyond the reach of single stones and tiles: a socle, a
+// washed face, a ridge and the dark of the gate, in one mesh for each cell.
+export const FAR_WALL=65;
+const ratio=k=>{const a=new Color(tints[k]),b=new Color(tints['mudbrick-plaster']);return [a.r/b.r,a.g/b.g,a.b/b.b]};
+const socleTint=ratio('fieldstone'),ridgeTint=ratio('terracotta'),gateTint=ratio('timber');
+function farWall(out,grade,ends,{length,low,socle,colour,wash,dado,high}){
+  const [x,z,u,v]=ends,line=groundLine(grade,ends,length),gate=gateAt(length,low),T=.215;
+  const dx=(u-x)/length,dz=(v-z)/length,at=(s,y,o)=>[x+dx*s-dz*o,y,z+dz*s+dx*o];
+  const face=(a,b,c,d,n,tint)=>{
+    for(const p of [a,b,c,a,c,d]){out.position.push(...p);out.normal.push(...n);out.color.push(...tint)}
+  };
+  const paint=washes[Math.max(0,wash-1)].map(k=>k*colour),band=dado?washes[dado-1].map(k=>k*colour):paint;
+  const cuts=new Set([-.05,length+.05]),n=Math.max(1,Math.round(length/5));
+  for(let i=1;i<n;i++)cuts.add(length*i/n);
+  if(gate!==null){
+    for(const s of [...cuts])if(Math.abs(s-gate)<GATE/2+.3&&s>0&&s<length)cuts.delete(s);
+    cuts.add(gate-GATE/2);cuts.add(gate+GATE/2);
+  }
+  const stops=[...cuts].sort((a,b)=>a-b);
+  for(let i=1;i<stops.length;i++){
+    const a=stops[i-1],b=stops[i],p=line(a),q=line(b),door=gate!==null&&Math.abs((a+b)/2-gate)<.01;
+    const levels=door?[[-.34,high,gateTint]]:dado?[[-.34,socle,socleTint],[socle,socle+.62,band],[socle+.62,high,paint]]:[[-.34,socle,socleTint],[socle,high,paint]];
+    for(const o of [T,-T])for(const [l,h,tint] of levels){
+      const e=[at(a,p+l,o),at(b,q+l,o),at(b,q+h,o),at(a,p+h,o)];
+      // The wall's own left is +o. Wind each face to look outward.
+      const m=[-dz*Math.sign(o),0,dx*Math.sign(o)];
+      o>0?face(...e,m,tint):face(e[1],e[0],e[3],e[2],m,tint);
+    }
+    if(low){
+      face(at(a,p+high,T),at(b,q+high,T),at(b,q+high,-T),at(a,p+high,-T),[0,1,0],paint);
+    }else for(const o of [T+.07,-T-.07]){
+      const r=[at(a,p+high-.045,o),at(b,q+high-.045,o),at(b,q+high+.08,0),at(a,p+high+.08,0)];
+      const m=[-dz*Math.sign(o)*.4,.917,dx*Math.sign(o)*.4];
+      o>0?face(...r,m,ridgeTint):face(r[1],r[0],r[3],r[2],m,ridgeTint);
+    }
+  }
+}
+
 export function yardWalls(){
   return cityPlan().blocks.flatMap(b=>(b.walls??[]).map(([a,c])=>({low:b.low,a,c,length:Math.hypot(c[0]-a[0],c[1]-a[1])}))).filter(w=>w.length>.4);
 }
@@ -92,34 +136,146 @@ export function yardBases(ground){
       rotY:Math.atan2(a[1]-c[1],c[0]-a[0]),minY:Math.min(...y)-.3,maxY:Math.max(...y)+(low?1.2:2.3)};
   });
 }
-export function buildPlannedQuarters(ground){
+// Everything drawn close up exists only near the walker. At this distance from
+// the edge of a cell its stones and tiles are built, a little before they show,
+// and they are freed again once well behind.
+const BUILD=FAR_WALL+40,FREE=FAR_WALL+110,TILES=48;
+// Beyond this the plain walls of sixteen cells are drawn as one mesh.
+const QUILT=FAR_WALL+15,SPAN=4;
+export function buildPlannedQuarters(ground,{stream=false}={}){
   const root=new Group(),cells=new Map();
-  root.name='laid-out quarters';
+  root.name='laid-out quarters';declareRole(root,{front:'own'});
+  // One material of each kind for every cell, so the renderer need not
+  // change state between two stretches of the same plaster.
+  const shared=new Map();
+  const share=mesh=>{
+    const m=mesh.material;
+    if(shared.has(m.name)){if(mesh.material!==shared.get(m.name))m.dispose();mesh.material=shared.get(m.name)}else shared.set(m.name,m);
+  };
+  share(new Mesh(undefined,declareFinish(new MeshStandardMaterial({name:'quarter-mudbrick-plaster',color:tints['mudbrick-plaster'],roughness:.92,vertexColors:true}),{kind:'plaster'})));
   for(const w of yardWalls()){
     const key=Math.floor(w.a[0]/64)+','+Math.floor(w.a[1]/64);
     if(!cells.has(key))cells.set(key,[]);
     cells.get(key).push(w);
   }
+  const loaded=[],patches=new Map();
   for(const [key,list] of cells){
-    const group=new Group(),parts=quarterParts(),tiles=new MeshBuilder(),random=mulberry32(4060+list.length*31+cells.size);
+    const group=new Group(),seed=4060+list.length*31+cells.size,random=mulberry32(seed);
     const [ox,oz]=list[0].a,base=ground(ox,oz),grade=(x,z)=>ground(x+ox,z+oz)-base;
     group.name='yard-walls:'+key;group.position.set(ox,base,oz);
-    for(const {a,c,length,low} of list){
-      const wash=[1,1,2,1,2,3,4,5][Math.floor(random()*8)],dado=!low&&random()<.38?[6,6,4,7][Math.floor(random()*4)]:0;
-      yardWall({...parts,tiles},grade,random,[a[0]-ox,a[1]-oz,c[0]-ox,c[1]-oz],{length,low,wash,dado,socle:.40,colour:.919+.11*random(),high:(low?.94:2.0)+.2*random()});
+    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low})=>{
+      const wash=[2,2,3,1,2,3,4,1][Math.floor(random()*8)],dado=!low&&random()<.52?[7,6,5,7][Math.floor(random()*4)]:0;
+      const ends=[a[0]-ox,a[1]-oz,c[0]-ox,c[1]-oz];
+      const look={length,low,wash,dado,socle:.40,colour:.919+.11*random(),high:(low?.94:2.0)+.2*random()};
+      farWall(far,grade,ends,look);
+      return {ends,look};
+    });
+    const swap={cellKey:group.name,lodDistance:FAR_WALL,lodEverywhere:true,noMerge:true};
+    const g=new BufferGeometry();
+    for(const k of ['position','normal','color']){g.setAttribute(k,new Float32BufferAttribute(far[k],3));far[k]=null}
+    ensureStoneUV(g);g.computeBoundingSphere();g.computeBoundingBox();
+    const plain=new Mesh(g,shared.get('quarter-mudbrick-plaster'));
+    plain.name=group.name+':far';
+    plain.castShadow=plain.receiveShadow=plain.userData.castShadow=true;
+    // The stones and tiles, in short steps.
+    const detail=function*(){
+      const parts=quarterParts(),tiles=new MeshBuilder(),random=mulberry32(seed^0x5f356495),made=[];
+      for(const {ends,look} of walls){yardWall({...parts,tiles},grade,random,ends,look);yield}
+      const hold=new Group();hold.name=group.name;
+      for(const [k,m] of Object.entries(parts))if(!m.empty){
+        finish(hold,{[k]:m},random);yield;
+      }
+      for(const m of hold.children){share(m);Object.assign(m.userData,swap,{isNeighborhoodFull:true});made.push(m)}
+      const fine=new Group();fine.name=group.name+':tiles';
+      if(!tiles.empty)finish(fine,{terracotta:tiles},random);
+      for(const m of fine.children){
+        m.userData.streetDetailMaxDist=TILES;m.castShadow=m.userData.castShadow=false;m.userData.noMerge=true;m.userData.lodEverywhere=true;share(m);made.push(m);
+      }
+      return made;
+    };
+    if(stream){
+      plain.userData.noMerge=true;
+      const c=g.boundingSphere,r=Math.hypot(g.boundingBox.max.x-g.boundingBox.min.x,g.boundingBox.max.z-g.boundingBox.min.z)/2;
+      const cell={key:group.name,group,plain,detail,x:c.center.x+ox,y:c.center.y+base,z:c.center.z+oz,r,made:null};
+      loaded.push(cell);
+      const patch=key.split(',').map(k=>Math.floor(k/SPAN)).join();
+      if(!patches.has(patch))patches.set(patch,[]);
+      patches.get(patch).push(cell);
+    }else{
+      const work=detail();let step;do step=work.next();while(!step.done);
+      plain.visible=false;Object.assign(plain.userData,swap,{isNeighborhoodLod:true});
+      if(step.value.length)group.add(...step.value);
     }
-    finish(group,parts,random);
-    const fine=new Group();fine.name=group.name+':tiles';
-    finish(fine,{terracotta:tiles},random);
-    for(const m of [...fine.children]){
-      m.userData.streetDetailMaxDist=48;m.castShadow=m.userData.castShadow=false;m.userData.noMerge=true;group.add(m);
-    }
+    group.add(plain);
     root.add(group);
   }
+  if(stream)root.userData.stream=yardStream(loaded,[...patches].filter(([,cells])=>cells.length>1).map(([key,cells])=>quilt(root,key,cells)));
   for(const [i,s] of cityPlan().sites.entries())if(s.wings.length||s.edges.length){
     const group=buildCourt({...sitePlan(s),yard:{socle:.5,wash:1+i%3}},ground,mulberry32(80627+i));
     Object.assign(group.userData,{conjectural:true,lostPlaceId:s.id});
     root.add(group);
   }
   return root;
+}
+
+
+// The same corners with the same colours, moved to one common origin.
+function quilt(root,key,cells){
+  const g=new BufferGeometry(),o=cells[0].group.position,first=cells[0].plain.geometry;
+  for(const [name,like] of Object.entries(first.attributes)){
+    const size=like.itemSize,whole=new Float32Array(size*cells.reduce((n,c)=>n+c.plain.geometry.attributes.position.count,0));
+    let at=0;
+    for(const {plain,group} of cells){
+      const a=plain.geometry.attributes[name],p=group.position;
+      for(let i=0;i<a.count;i++)for(let k=0;k<size;k++)
+        whole[at++]=a.getComponent(i,k)+(name==='position'?k===0?p.x-o.x:k===1?p.y-o.y:p.z-o.z:0);
+    }
+    g.setAttribute(name,new Float32BufferAttribute(whole,size));
+  }
+  g.computeBoundingSphere();g.computeBoundingBox();
+  const mesh=new Mesh(g,cells[0].plain.material);
+  mesh.name='yard-quilt:'+key;mesh.position.copy(o);mesh.visible=false;
+  mesh.castShadow=mesh.receiveShadow=mesh.userData.castShadow=true;
+  mesh.userData.noMerge=true;declareRole(mesh,{front:'none'});
+  root.add(mesh);
+  return {mesh,cells,far:false};
+}
+
+function yardStream(cells,quilts=[]){
+  const free=c=>{
+    for(const m of c.made){c.group.remove(m);m.geometry.dispose()}
+    c.made=null;c.plain.visible=true;
+  };
+  return {
+    cells,quilts,reach:1,
+    scan(x,z,want){
+      for(const c of cells){
+        const d=Math.hypot(x-c.x,z-c.z)-c.r;
+        if(c.made){if(d>FREE*this.reach)free(c);continue}
+        if(d<BUILD*this.reach)want(c.key,d,function*(){
+          const made=yield* c.detail();
+          for(const m of made){m.visible=false;m.userData.selfStreamed=true;c.group.add(m)}
+          c.made=made;
+        });
+      }
+    },
+    // Swap by distance from the eye, height included. `reach` widens it for film.
+    show(x,y,z){
+      const {reach}=this;
+      for(const c of cells)if(c.made){
+        const d=Math.hypot(Math.max(0,Math.hypot(x-c.x,z-c.z)-c.r),Math.max(0,y-c.y-6));
+        c.plain.visible=!(d<=FAR_WALL*reach);
+        for(const m of c.made)m.visible=!c.plain.visible&&(m.userData.streetDetailMaxDist===undefined||d<=TILES*reach);
+      }
+      for(const q of quilts){
+        const far=q.cells.every(c=>Math.hypot(Math.max(0,Math.hypot(x-c.x,z-c.z)-c.r),Math.max(0,y-c.y-6))>QUILT*reach);
+        if(!far&&!q.far)continue;
+        q.far=q.mesh.visible=far;
+        for(const c of q.cells){
+          if(far){c.plain.visible=false;if(c.made)for(const m of c.made)m.visible=false}
+          else if(!c.made)c.plain.visible=true;
+        }
+      }
+    },
+  };
 }

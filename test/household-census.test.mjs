@@ -5,7 +5,7 @@ import {coverageQueue,idleRequired,classify} from '../tools/household-census.mjs
 
 test('every service choice is tested once, excluded or explicitly on site',()=>{
   const {scene:{life}}=JSON.parse(readFileSync(new URL('../docs/Reconstruction.html',import.meta.url),'utf8').split('id="data">')[1].split('</script>')[0]);
-  const {queue,same,omitted}=coverageQueue(life);
+  const {queue,same,omitted,cut}=coverageQueue(life);
   const expected=new Set();
   for(const [i,p] of life.parcels.entries())for(let k=0;k<7;k++){
     const [j]=k<5?p[14][k]:life.network.goods[k-5][i];
@@ -23,8 +23,22 @@ test('every service choice is tested once, excluded or explicitly on site',()=>{
     assert.ok(expected.delete(i+'/'+k));
   }
   assert.equal(expected.size,0);
-  assert.equal(new Set(omitted.map(o=>o.id)).size,omitted.length);
+  const without=new Set(omitted.map(o=>o.id));
+  assert.equal(without.size,omitted.length);
+  // Since D34 moved the wall and its roads, a household can lose one provider
+  // and keep the others. The census has to list each lost errand.
+  for(const [i,k] of cut){
+    assert.deepEqual(k<5?life.parcels[i][14][k]:life.network.goods[k-5][i],[-1,null]);
+    assert.ok(!without.has(life.parcels[i][0]));
+  }
+  assert.equal(new Set(cut.map(String)).size,cut.length);
+  assert.equal(omitted.length*7+cut.length+same.length+queue.length,life.parcels.length*7);
   assert.deepEqual(coverageQueue(life).queue,queue);
+  const {i,k}=queue.find(r=>r.k<5);
+  for(const pair of [[-1,12],[0,null],[life.parcels.length,12]]){
+    const parcels=life.parcels.with(i,life.parcels[i].with(14,life.parcels[i][14].with(k,pair)));
+    assert.throws(()=>coverageQueue({...life,parcels}));
+  }
 });
 test('a walk needs both endpoints, clean contacts and stable support',()=>{
   const t={turn:50,finish:.08,air:0,contacts:{},jump:.1,spawn:0};

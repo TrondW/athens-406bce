@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AdditiveBlending,BoxGeometry,DoubleSide,Mesh,InstancedMesh,Group,NormalBlending,PlaneGeometry,ShaderLib,SphereGeometry,Vector3} from 'three';
+import {AdditiveBlending,BoxGeometry,DoubleSide,Mesh,InstancedMesh,Group,Matrix4,NormalBlending,PlaneGeometry,ShaderLib,SphereGeometry,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshBasicNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildAcropolisBraziers} from '../src/world/athens_sculptures.js';
+import {getTempleFlameMaterial,makeTempleFlameVanes} from '../src/arch/temple-fire.js';
+import {eachFire,isFire} from '../src/materials/fire-kit.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 function compile(material){
@@ -20,46 +22,20 @@ function vanes(w,h,segments,count,x=0){
     .translate(0,h/2,0).rotateY(i*1.12).translate(x,0,0).toNonIndexed()));
 }
 
-test('summit and theatre draw one temperature volume per bowl with a common clock',()=>{
+test('summit and theatre ask the fire kit, one fire to a bowl, and share its material',()=>{
   const group=offlineMonument(buildAcropolisBraziers);
   const summit=group.getObjectByName('acropolis:brazier-flames');
   const pair=group.getObjectByName('acropolis:brazier-flames-theatre');
-  const clock={value:4},origin={value:new Vector3()};
-  assert.equal(pair.material,summit.material);
-  const gl=createGLFinishes({pbr:null,clock,origin});
-  const before=pair.geometry.index.count,number=group.children.length;
-  const high=gl.convert(summit.material,summit);
-  const fire=gl.convert(pair.material,pair);
-  assert.equal(fire,gl.convert(pair.material,pair));
-  assert.equal(fire,high);
-  assert.equal(fire.blending,NormalBlending);
-  assert.equal(fire.depthWrite,false);
-  assert.equal(fire.forceSinglePass,true);
+  assert.equal(pair.material,summit.material);assert.ok(isFire(pair)&&isFire(summit));
   assert.equal(pair.count,2);
-  assert.equal(pair.geometry.index.count,before);
-  assert.equal(group.children.length,number);
-  const seat=pair.geometry.attributes.fireSeat;
-  assert.equal(seat.count,192);
-  assert.ok(seat.getW(0)>.95&&seat.getW(0)<1.02);
-  assert.equal(seat.getW(32),0);
-  const s=compile(fire);
-  assert.match(s.vertexShader,/seat=seat\*instanceMatrix/);
-  assert.match(s.vertexShader,/\.xz-fireOrigin\.xz/);
-  assert.match(s.fragmentShader,/float spark=/);
-  assert.match(s.fragmentShader,/float core=/);
-  assert.match(s.fragmentShader,/sampler3D fireHeat/);
-  assert.equal(s.uniforms.fireTime,clock);
-  assert.equal(s.uniforms.fireOrigin,origin);
-  origin.value.set(512,0,-512);
-  clock.value+=.25;
-  assert.equal(s.uniforms.fireOrigin.value.x,512);
-  assert.equal(s.uniforms.fireTime.value,4.25);
-  const heat=s.uniforms.fireHeat.value;
-  assert.equal(heat.image.data.byteLength,896000);
-  let frees=0;
-  heat.addEventListener('dispose',()=>frees++);
-  gl.dispose();
-  assert.equal(frees,1);
+  for(const mesh of [summit,pair]){
+    const found=[],m=new Matrix4(),size=new Vector3();
+    eachFire(mesh,(kind,foot,h,bowl)=>found.push([kind,h,bowl]));
+    assert.equal(found.length,mesh.count);
+    mesh.getMatrixAt(0,m);size.setFromMatrixScale(m);
+    // The bed lies inside the rim, which is one unit across.
+    for(const [kind,,bowl] of found){assert.equal(kind,'brazier');assert.ok(bowl>.3*size.x&&bowl<.5*size.x)}
+  }
 });
 
 test('separate fuel beds retain their seats even when merged or converted in the other order',()=>{
@@ -135,18 +111,16 @@ test('OpenEmber R8 bricks animate without a wrap jump or an empty frame',()=>{
   assert.ok(Math.min(...deltas)>0&&wrap>=Math.min(...deltas)&&wrap<=Math.max(...deltas));
 });
 
-test('camp receivers do not warm the tent timbers or paint the whole stand as pottery',async()=>{
+test('camp receivers do not paint the whole stand as pottery',async()=>{
   const {buildAthensFortifications}=await import('../src/city/themistoclean_wall.js');
   const camp=offlineMonument(buildAthensFortifications).getObjectByName('long-walls-refugee-shelters');
   const gl=createGLFinishes({pbr:null});
-  const [tent,stand]=camp.children.filter(m=>m.material?.name==='themistoclean-wall-timber-pbr');
-  assert.equal(tent.material,stand.material);
-  for(const mesh of [tent,stand,camp.children.find(m=>m.material?.name==='themistoclean-wall-socle-pbr')]){
+  const [stand]=camp.children.filter(m=>m.material?.name==='themistoclean-wall-timber-pbr');
+  for(const mesh of [stand,camp.children.find(m=>m.material?.name==='themistoclean-wall-socle-pbr')]){
     const target=gl.convert(mesh.material,mesh);
     const shader={...ShaderLib.standard,uniforms:{}};
     target.onBeforeCompile(shader);
-    if(mesh===tent)assert.doesNotMatch(shader.vertexShader,/bowlLight/);
-    else assert.match(shader.fragmentShader,/outgoingLight\+=vec3\(.25/);
+    assert.match(shader.fragmentShader,/outgoingLight\+=vec3\(.25/);
     if(mesh!==stand)continue;
     assert.match(shader.vertexShader,/gl_VertexID>=108 && gl_VertexID<486/);
     assert.equal(mesh.geometry.index,null);
@@ -156,4 +130,12 @@ test('camp receivers do not warm the tent timbers or paint the whole stand as po
     }
   }
   gl.dispose();
+});
+
+test('a temple flame is a fire of the kit, whatever its name',()=>{
+  const flame=getTempleFlameMaterial(),g=mergeGeometries([-3,5].flatMap(x=>makeTempleFlameVanes(.2,.4,x,2,0))),at=[];
+  const mesh=new Mesh(g,flame);mesh.name='renamed';
+  assert.ok(isFire(mesh));
+  eachFire(mesh,(kind,foot,h)=>at.push([Math.round(foot.x),+h.toFixed(2)]));
+  assert.deepEqual(at,[[-3,.58],[5,.58]]);
 });

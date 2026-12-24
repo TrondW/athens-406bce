@@ -23,7 +23,7 @@ test('paired shutters turn about both jambs, with open serving hatches and varie
       let drawn=0;
       for(const side of [-1,1]){
         const panel=faces[leaf++];
-        const hinge=new T.Vector3(-side*panel.w/2,0,-.025).applyMatrix4(panel.matrix).sub(centre);
+        const hinge=new T.Vector3(-side*panel.w/2,0,-.016).applyMatrix4(panel.matrix).sub(centre);
         assert.ok(Math.abs(hinge.dot(normal)-.151)<.0001,'hinge depth on '+i);
         assert.ok(Math.abs(hinge.dot(right)-side*(w*.5-.004))<.0001,'hinge offset on '+i);
         const facing=new T.Vector3().setFromMatrixColumn(panel.matrix,2).dot(normal);

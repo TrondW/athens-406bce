@@ -20,6 +20,7 @@ import { fantasy } from '../data/period.js';
 // Click anywhere on the map to fast-travel straight into First-Person Street Walk mode!
 import {
   THEMISTOCLEAN_WALL_RING,
+  HISTORIC_GATES,
   LONG_WALLS,
   ANCIENT_ROADS,roadTrace,
   ANCIENT_STREAMS,
@@ -48,12 +49,12 @@ if(!fantasy&&!studyMode){
   MAP_LANDMARKS.push({id:'north-block',label:'Areopagus houses',x,z,yaw:1.39,kind:'minor'});
 }
 
-// Map bounds in metres (+X east, +Z south). Keep the walking city's historic
-// framing. Fit the separate survey at one scale in both axes, with enough
-// breathing room for the 24 px player cone beyond the outermost gates.
+// Map bounds in metres (+X east, +Z south). Fit the whole circuit at one scale
+// in both axes, with enough breathing room for the 24 px player cone beyond
+// the outermost gates.
 const MAP_WIDTH=720, MAP_HEIGHT=540;
-function studyBounds(){
-  const xs=fortificationRing.map(p=>p[0]),zs=fortificationRing.map(p=>p[1]);
+function bounds(ring){
+  const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
   const west=Math.min(...xs),east=Math.max(...xs),north=Math.min(...zs),south=Math.max(...zs);
   const margin=32;
   const metresPerPixel=Math.max((east-west)/(MAP_WIDTH-2*margin),(south-north)/(MAP_HEIGHT-2*margin));
@@ -61,7 +62,7 @@ function studyBounds(){
   const dx=MAP_WIDTH*metresPerPixel/2,dz=MAP_HEIGHT*metresPerPixel/2;
   return [x-dx,x+dx,z-dz,z+dz];
 }
-const [MIN_X,MAX_X,MIN_Z,MAX_Z]=studyMode?studyBounds():[-1080,820,-960,720];
+const [MIN_X,MAX_X,MIN_Z,MAX_Z]=bounds(studyMode?fortificationRing:THEMISTOCLEAN_WALL_RING);
 
 export class AthensMapOverlay {
   constructor({ onFastTravel = null, onClose = null } = {}) {
@@ -324,6 +325,22 @@ export class AthensMapOverlay {
     ctx.ellipse(toX(-40), toY(-18), 46, 24, -0.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // Gate names, set outside the wall.
+    if(!studyMode&&!fantasy){
+      ctx.font='500 9.5px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline='middle';
+      const cx=toX((MIN_X+MAX_X)/2),cy=toY((MIN_Z+MAX_Z)/2);
+      for(const gate of Object.values(HISTORIC_GATES)){
+        const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx],u=toX(x),v=toY(z),d=Math.hypot(u-cx,v-cy);
+        const side=(u-cx)/d;
+        ctx.fillStyle='#d8a952';
+        ctx.fillRect(u-2.5,v-2.5,5,5);
+        ctx.textAlign=side>.35?'left':side<-.35?'right':'center';
+        ctx.fillStyle='rgba(230,205,160,.8)';
+        ctx.fillText(gate.name.replace(/ *\(.*\)/,''),u+side*9,v+(v-cy)/d*13);
+      }
+    }
 
     // Landmark pins & labels (with glowing golden selection ring for Keyboard / Gamepad navigation!)
     ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';

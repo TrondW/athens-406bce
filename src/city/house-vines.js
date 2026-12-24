@@ -6,8 +6,11 @@ import {mulberry32} from '../core/rng.js';
 // tips of the same cane are thinner, smaller and a warmer yellow-green.
 const {vine}=species,mature=vine.leaf.map(n=>new Color(n));
 const newGrowth=new Color(vine.young),bark=new Color(vine.cane),greenStem=new Color(vine.shoot);
-const {outline}=vine;
+// The leaf in five points: the two halves of its base, the side lobes and the tip.
+export const outline=[vine.outline[0],[-.55,.20],[-.36,.69],vine.outline.find(p=>p[1]===1),[.40,.70],[.55,.22]];
 
+// Greatest blade, foot to tip.
+export const LEAF=.129;
 export function arborVine(w,d,x,y,z,h){
   const rand=mulberry32(Math.round(w*12517+d*9653+h*1583));
   const positions=[],colors=[],uvs=[],faces=[],shoots=[];
@@ -19,7 +22,7 @@ export function arborVine(w,d,x,y,z,h){
   }
   function leaf(node,angle,tilt,t){
     const fresh=t**3;
-    const size=(.195+.112*rand())*(1-.39*fresh),shade=.83+.36*rand();
+    const size=LEAF*(.84+.16*rand())*(1-.39*fresh),shade=.83+.36*rand();
     const c=mature[Math.floor(rand()*mature.length)].clone().lerp(newGrowth,.08*rand()+.85*fresh);
     const across=new Vector3(Math.cos(angle),0,-Math.sin(angle));
     const along=new Vector3(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt));
@@ -27,9 +30,9 @@ export function arborVine(w,d,x,y,z,h){
     const p=new Vector3(),curl=.057+.21*rand(),roll=.4*(rand()-.5);
     const point=(u,v,a,k)=>vertex(p.copy(node).addScaledVector(across,u*size)
       .addScaledVector(along,v*size).addScaledVector(normal,a*size),c,k*shade,.5+.66*u,v);
-    const start=point(0,.35,.078,1.14);
+    const start=positions.length/3;
     for(const [u,v] of outline)point(u,v,u*roll-curl*v*v-.083*Math.abs(u),.72+.34*v+.13*rand());
-    for(let j=0;j<outline.length;j++)faces.push(start,start+j+1,start+(j+1)%outline.length+1);
+    for(let j=2;j<outline.length;j++)faces.push(start,start+j-1,start+j);
   }
 
   // Join the successive rings so the twisting cane remains continuous
@@ -73,15 +76,15 @@ export function arborVine(w,d,x,y,z,h){
     }
     const edge=width-.017;
     stem.push(at(edge,top,depth));
-    cane(stem,.026,.109,false,.44);
+    cane(stem,.026,.030,false,.44);
     const rail=[stem.at(-1)];
     for(let k=1;k<=6;k++)rail.push(at(edge+.062*Math.sin(k*2),top+.07*rand(),depth*(1-k/3)));
-    cane(rail,.018,.086);
+    cane(rail,.018,.024);
     for(const k of [1,3,5]){
       const shift=(rand()-.5)*.34;
       cane([rail[k],at(width*.74,top+.08*rand(),rail[k].z-z+shift),
         at(width*.34,top+.15*rand(),rail[k].z-z-.083),
-        at(-.08,top+.07*rand(),rail[k].z-z+shift*.5)],.015,.099);
+        at(-.08,top+.07*rand(),rail[k].z-z+shift*.5)],.015,.026);
     }
     // Independent lengths and loose turns at the eaves break up the
     // silhouette from the lanes. Leave daylight between the pendants.
@@ -94,14 +97,14 @@ export function arborVine(w,d,x,y,z,h){
         points.push(at(width+.134+.053*Math.sin(8*t)+drift*t,top-.06-reach*t,
           root.z-z+.144*sign+.066*Math.sin(10*t+side)));
       }
-      cane(points,.011,.067,true);
+      cane(points,.011,.020,true);
     }
   }
 
   // Budget by arc length across the entire arbor. Larger roof frames
   // retain all the draping shoots while spacing the leaves farther apart.
   const desired=shoots.reduce((sum,s)=>sum+s.weight,0);
-  const density=Math.min(1,Math.floor((4190-faces.length/3)/outline.length)/desired);
+  const density=Math.min(1,Math.floor((5600-faces.length/3)/(outline.length-2))/desired);
   let remainder=0;
   for(const {points,lengths,length,bare,hanging,weight} of shoots){
     remainder+=weight*density;

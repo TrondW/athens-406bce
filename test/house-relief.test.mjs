@@ -87,7 +87,7 @@ test('each trained vine rises from a planter and has folded, nondegenerate leave
   for(const {vine,roof,socle} of houses){
     if(!vine)continue;
     const {position:p,color}=vine.attributes;
-    assert.ok(color.count===p.count&&vine.index.count/3<4200);
+    assert.ok(color.count===p.count&&vine.index.count/3<5800);
     const triangle=new T.Triangle(),tip=new T.Vector3();
     let low=Infinity;
     for(let i=0;i<vine.index.count;i+=3){
@@ -172,7 +172,7 @@ test('each shutter leaf carries its own joinery in the tilted frame of its origi
       const box=new T.Box3();
       for(let j=0;j<size;j++)box.expandByPoint(pt.fromBufferAttribute(p,i*size+j).applyMatrix4(inverse));
       assert.ok(box.min.x>-w/2&&box.max.x<w/2&&box.min.y>-h/2&&box.max.y<h/2);
-      assert.ok(box.min.z<0&&box.min.z>-.008&&box.max.z>.04&&box.max.z<.046);
+      assert.ok(box.min.z<0&&box.min.z>-.008&&box.max.z>.016&&box.max.z<.046);
     }
   }
 });

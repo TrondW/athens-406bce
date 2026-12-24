@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import {offeringWater,offerings} from './offerings.js';
 import {species} from '../plants/species.js';
 import {surfaceRelief} from '../materials/relief.js';
@@ -338,6 +339,7 @@ function plants(tableY,groundY,stems) {
   mat.normalNode=surfaceRelief(relief,.000091,.21);
   const mesh=new T.Mesh(geo,mat);
   mesh.name=stems?'Tripods:votive-cuttings':'Tripods:market-garden';
+  declareRole(mesh,{thin:125,look:stems?'cuttings':'garden'});
   mesh.userData.noMerge=true;
   mesh.userData.streetDetailMaxDist=65;
   mesh.castShadow=mesh.receiveShadow=true;

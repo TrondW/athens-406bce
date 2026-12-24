@@ -27,6 +27,14 @@ The [assignment code](../src/city/household-plan.js) calculates the usable doorw
 - Water draw, washing, storage and a portable pot have separate [evidence and siting rules](ATTIC_WATERS.md). Leave a clear lifting and turning space. Separate clean water and food from waste. Pot emptying, rubbish collection and disposal remain open. Do not convert a storm drain to a sewer, a well deposit to a latrine or a private basin to a public laundry without phase-specific support.
 - Keep customers at a shop threshold and avoid public shortcuts through homes. Public debate can occur in the [Painted Stoa](Reconstruction.html#monument-stoa_poikile) or near the market. Council service belongs beside the [Tholos](Reconstruction.html#monument-tholos) and council buildings. The [Pnyx](Reconstruction.html#monument-pnyx_phase_1) is a distinct assembly setting. Proximity to those places does not confer citizenship or political participation.
 
+## Who is on the street, and when
+
+`bustle` in [folk-life.js](../src/living/folk-life.js) sets how full the streets, workplaces and resting places are at each hour. Streets fill after dawn, thin in the midday heat, fill again in the afternoon and are nearly empty at night, when a few walkers and the watch remain. The curves are design parameters. No count of people in an Athenian street survives.
+
+Along a street you may meet a potter at the wheel, a mason at a block, a woman with a spindle, someone sweeping, kneading or pounding grain, children at knucklebones, an old man on a stool and pairs in conversation. Women with hydriai gather at the planned wells. These places are conjectural and give no evidence for the house behind them.
+
+Porters carry sacks and amphoras on the wharves and streets of Piraeus. Guards and hawkers keep the gates, a sacrificer pours at an altar with worshippers beside him, women bring oil and baskets to the tombs, and refugee families cook and mend among the tents by the Long Walls. Drovers bring laden donkeys and small flocks along the wider roads.
+
 ## Reading the numbers
 
 The modeled inventory contains 5,045 plots, including peripheral plots outside the urban routing mask. It assigns 4,054 ordinary households, 115 domestic ovens, 44 water courts, 53 local shrines, 33 bread sellers, 25 grain sellers, 30 produce sellers, 6 wine sellers and 8 general shops. The remaining 677 are proposed craft plots. These numbers describe one generated city. They are unsuitable for estimating the ancient population or trade mix.

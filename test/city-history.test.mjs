@@ -69,7 +69,9 @@ test('the detached kitchen sits north of the Tholos and the hall itself can be e
   // Its door opens north, in the first period of the building.
   for(const c of parts)assert.ok(c.cz<z-radius+1&&Math.abs(c.cx-x)<8);
   const y=heightAt(x,z);
-  assert.equal(world.resolveCapsule(x,z,y).hitTag,null);
+  // A small altar stands in the middle; there is room to walk round it.
+  assert.equal(world.resolveCapsule(x,z,y).hitTag,'monument:tholos-altar');
+  for(const [u,v] of [[2,0],[-2,0],[0,2],[0,-2]])assert.equal(world.resolveCapsule(x+u,z+v,y).hitTag,null);
   assert.equal(world.resolveCapsule(x+radius+1.5,z,y).hitTag,null);
 });
 

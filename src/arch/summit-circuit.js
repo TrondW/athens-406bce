@@ -7,6 +7,7 @@
 // bedding heights, tool marks and remaining colour are interpretations.
 // https://www.ysma.gr/en/monuments/circuit-walls/
 // https://parthenonalive.culture.gov.gr/exhibit/perimeter-walls
+import {declareRole} from '../core/roles.js';
 import {Color,Group,InstancedMesh,Matrix4,Mesh} from 'three';
 import {MeshBuilder,box,lathe,quadOut} from './geom.js';
 import {triglyphFace} from './entablature.js';
@@ -196,7 +197,7 @@ function drumBedding(body,r,items){
 export function summitCircuit(runs,{wall,stone,cap,marble,poros}){
   const g=new Group(),core=new MeshBuilder(),dress=new MeshBuilder(),trim=new MeshBuilder();
   const drums=[],glyphs=[];
-  g.name='AcropolisFortificationWalls';
+  g.name='AcropolisFortificationWalls';declareRole(g,{front:'own'});
   for(const r of runs){
     const end=r.length;
     for(const m of [core,dress,trim])m.push().apply(r.frame);

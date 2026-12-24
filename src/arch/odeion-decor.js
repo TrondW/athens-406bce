@@ -3,23 +3,19 @@
 // Eleusinian floor bays, carved marble benches, bronze braziers, choregic stelai
 // and Attic amphorae are conjectural Classical civic furnishings keeping both
 // south doorway thresholds completely unobstructed.
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { coarse, fitted, prizeJar, wrapPrizeJar } from '../sculpt/wares.js';
+import { prizeJarTexture } from '../sculpt/prize-painting.js';
+import { inscribedSlabs } from './poikile-decor.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
 import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
 
-function makeAmphoraGeo() {
-  const pts = [
-    new THREE.Vector2(0.004, 0.0),
-    new THREE.Vector2(0.11, 0.0),
-    new THREE.Vector2(0.07, 0.11),
-    new THREE.Vector2(0.19, 0.34),
-    new THREE.Vector2(0.23, 0.56),
-    new THREE.Vector2(0.16, 0.74),
-    new THREE.Vector2(0.075, 0.82),
-    new THREE.Vector2(0.105, 0.94),
-  ];
-  return new THREE.LatheGeometry(pts, 14);
+// The painted jar of the Panathenaic prizes: its picture goes round the body,
+// and shoulder, neck and handles are black. Turned in the grade for a street.
+function makeAmphoraGeo(h = .94) {
+  return wrapPrizeJar(coarse(() => fitted(prizeJar(h)), .6), h);
 }
 
 function makeBrazierGeo() {
@@ -37,25 +33,6 @@ function makeBrazierGeo() {
   return new THREE.LatheGeometry(pts, 14);
 }
 
-function makeAmphoraTex() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#c86a3a';
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = '#1b1410';
-  ctx.fillRect(0, 0, 128, 22);
-  ctx.fillRect(0, 96, 128, 32);
-  ctx.fillStyle = '#d9a44a';
-  ctx.fillRect(0, 24, 128, 5);
-  ctx.fillRect(0, 88, 128, 5);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export function buildOdeionPorchDecor(g, plan) {
   if (!g || !plan) return null;
   const dg = new THREE.Group();
@@ -66,12 +43,12 @@ export function buildOdeionPorchDecor(g, plan) {
   const { back, bay } = plan;
   const fy = 0.0;
 
-  const marbleMat = new THREE.MeshStandardMaterial({ name: 'Odeion:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
-  const goldMat = new THREE.MeshStandardMaterial({ name: 'Odeion:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
-  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Odeion:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
+  const marbleMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Odeion:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 }),{kind:'marble'});
+  const goldMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Odeion:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 }),{kind:'gold'});
+  const bronzeMat = declareFinish(new THREE.MeshStandardMaterial({ name: 'Odeion:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 }),{kind:'bronze'});
   const flameMat = getTempleFlameMaterial();
   const smokeMat = getTempleSmokeMaterial();
-  const amphoraMat = new THREE.MeshStandardMaterial({ name: 'Odeion:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
+  const amphoraMat = new THREE.MeshStandardMaterial({ name: 'Odeion:amphora', map: prizeJarTexture(), roughness: 0.46, metalness: 0.05 });
 
   const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], smokeGeos = [], amphoraGeos = [];
 
@@ -124,13 +101,6 @@ export function buildOdeionPorchDecor(g, plan) {
     }
     smokeGeos.push(...makeTempleSmokeVanes(0.38, 0.95, bx, fy + 1.66, bz));
 
-    const sx = s * 25.8, sz = back + 0.78;
-    marbleGeos.push(new THREE.BoxGeometry(0.76, 0.16, 0.38).translate(sx, fy + 0.08, sz));
-    marbleGeos.push(new THREE.BoxGeometry(0.56, 1.68, 0.14).translate(sx, fy + 1.00, sz));
-    marbleGeos.push(new THREE.BoxGeometry(0.66, 0.14, 0.24).translate(sx, fy + 1.91, sz));
-    giltGeos.push(new THREE.SphereGeometry(0.065, 8, 6).translate(sx, fy + 2.02, sz));
-    bronzeGeos.push(new THREE.BoxGeometry(0.42, 1.28, 0.025).translate(sx, fy + 1.02, sz + 0.08));
-
     amphoraGeos.push(ampGeo.clone().translate(s * 24.5, fy, back + 1.25));
     amphoraGeos.push(ampGeo.clone().scale(0.88, 0.88, 0.88).translate(s * 25.1, fy, back + 1.55));
   }
@@ -146,12 +116,16 @@ export function buildOdeionPorchDecor(g, plan) {
     m.userData.noMerge = true;
     dg.add(m);
   };
-  addMerged('Odeion:benches-and-stelai', marbleGeos, marbleMat);
+  addMerged('Odeion:benches', marbleGeos, marbleMat);
   addMerged('Odeion:gilt-trim', giltGeos, goldMat);
   addMerged('Odeion:braziers', bronzeGeos, bronzeMat);
   addMerged('Odeion:brazier-flames', flameGeos, flameMat);
   addMerged('Odeion:brazier-smoke', smokeGeos, smokeMat);
   addMerged('Odeion:amphorae', amphoraGeos, amphoraMat);
+
+  // Decrees of the contests, standing at either end of the porch.
+  dg.add(inscribedSlabs('Odeion:stelai', [-1, 1].map(s =>
+    ({ x: s * 25.8, y: fy, z: back + .78, w: .54, h: 1.74, t: .12, head: s < 0 ? 'ΘΕΟΙ' : 'ΕΔΟΧΣΕΝ' }))));
 
   for (const s of [-1, 1]) {
     const pt = new THREE.PointLight(0xffb45c, 10.0, 14.0, 2);

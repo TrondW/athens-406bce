@@ -8,7 +8,7 @@ const server=await startServer(0,root),port=server.port??server.address?.().port
 const browser=await puppeteer.launch({executablePath:process.env.CHROME??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--use-angle=metal','--ignore-gpu-blocklist']});
 let code=0;
 try{
-  const page=await browser.newPage();await page.setViewport({width:1680,height:1000});
+  const page=await (await browser.createBrowserContext()).newPage();await page.setViewport({width:1680,height:1000});
   page.on('pageerror',e=>console.log('page error',e.message));
   await page.goto(`http://127.0.0.1:${port}/pipeline/plant-study.html?size=${size}${ids?'&id='+ids:''}`);
   await page.waitForFunction('window.done',{timeout:120000});

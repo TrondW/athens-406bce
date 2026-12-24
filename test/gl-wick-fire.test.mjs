@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {CanvasTexture,Group,Mesh,PlaneGeometry,ShaderLib,SphereGeometry,Vector3} from 'three';
 import {MeshBasicNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {eachFire,fireMaterial} from '../src/materials/fire-kit.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 import {attachBouncedLight} from '../src/core/gl-irradiance.js';
 import {createDaylight} from '../src/core/gl-daylight.js';
@@ -66,35 +67,13 @@ test('all twelve temple tips move independently without detaching from the three
   gl.dispose();
 });
 
-test('the same lamp batch material supports individually turned spouts in the room and hanging lamps at the threshold',()=>{
-  const clock={value:3},origin={value:new Vector3()},gl=createGLFinishes({clock,origin});
-  const source=new MeshStandardNodeMaterial({color:0xd65e12,emissive:0xff620a,emissiveIntensity:1.65});
+test('turned spouts in the room and hanging lamps at the threshold keep their flames at the wick',()=>{
   const flames=hangingLamp(2.58,4.6).flames;
   flames.push(oilLamp().flame.scale(1.15,1.15,1.15).rotateY(.35).translate(.18,1.08,-2.04));
-  const mesh=new Mesh(mergeGeometries(flames.map(g=>g.toNonIndexed())),source);
-  const group=new Group();
-  group.add(mesh);
-  const ordinary=gl.convert(source,mesh);
-  group.name='enterable-shell-tripods-kapeleion';
-  const wick=gl.convert(source,mesh);
-  assert.notEqual(ordinary,wick);
-  assert.equal(ordinary.isMeshStandardMaterial,true);
-  const s=lamp(wick,clock,origin);
-  assert.match(s.vertexShader,/float\(gl_VertexID\/300\)/);
-  const {uv,position}=mesh.geometry.attributes;
-  assert.equal(position.count,3*300);
-  for(let i=0;i<position.count;i+=300){
-    assert.equal(uv.getY(i),0);
-    assert.equal(uv.getY(i+27),1);
-  }
-  group.name='streamed-interior:tripods-kapeleion';
-  assert.equal(gl.convert(source,mesh),wick);
-  assert.equal(source.emissiveIntensity,1.65);
-  assert.equal(source.depthWrite,true);
-  const other=new Mesh(new PlaneGeometry(),source);
-  group.add(other);
-  assert.equal(gl.convert(source,other),ordinary);
-  gl.dispose();
+  const mesh=new Mesh(mergeGeometries(flames),fireMaterial()),found=[];
+  eachFire(mesh,(kind,foot,h)=>found.push([kind,h]));
+  assert.equal(found.length,flames.length);
+  for(const [kind,h] of found){assert.equal(kind,'wick');assert.ok(h>.025&&h<.05)}
 });
 
 test('only the bronze suspension pair reshapes its glowing spheres, leaving the bracket untouched',()=>{
@@ -141,7 +120,7 @@ test('banked cinders and charred wood keep the original masks, GI and directiona
     assert.match(s.fragmentShader,/float vein=emissiveColor.r/);
     assert.match(s.fragmentShader,/distance\(pointLight.position,geometryPosition\)/);
     assert.match(s.fragmentShader,/agBounce\(enu,N\)/);
-    assert.match(s.fragmentShader,/directLight.color\*=acTransmission/);
+    assert.match(s.fragmentShader,/directLight\.color\*=mix\(acTransmission\(/);
     assert.doesNotMatch(shader(ordinary).fragmentShader,/wickHeat/);
   }
   gl.dispose();

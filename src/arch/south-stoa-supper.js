@@ -1,5 +1,6 @@
 // An imagined meal in South Stoa I, room V. The wash, rack and contents
 // are movable or painted details. No new room, floor or door is assumed.
+import {declareFinish} from '../materials/finish.js';
 import {BufferAttribute,Color,DataTexture,LinearFilter,LinearMipmapLinearFilter,MeshBasicMaterial,MeshStandardMaterial} from 'three/webgpu';
 import {MeshBuilder,boxC,cylinder,disk,ellipsoid,lathe,surface,tube} from './geom.js';
 import {bowl} from './greek-dining.js';
@@ -163,9 +164,9 @@ function paintedEffects(m,name){
   for(let i=0;i<aux.count;i++)colors.setXYZ(i,aux.getX(i),aux.getY(i),aux.getZ(i));
   geometry.deleteAttribute('aux');
   geometry.setAttribute('color',colors);
-  return {geometry,material:new MeshStandardMaterial({
+  return {geometry,material:declareFinish(new MeshStandardMaterial({
     name,vertexColors:true,roughness:.87,
-  })};
+  }),{kind:'cloth'})};
 }
 
 // The ordinary sky integral misses the bright doorway, the principal

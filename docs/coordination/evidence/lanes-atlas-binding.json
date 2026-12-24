@@ -1,0 +1,59 @@
+{
+  "atlas": "bce3226c7fd081fc1002db827c93859eed43a9f3b65dcae4e55ffa9f29459fe0",
+  "previous": "5d398484b46689d24d24c06c3ce6b53c52ccb493d7c1e9d2f2dd7c6fb865770d",
+  "register": "99bd8800fd1a1befc91fb2e0f2797d8142e78e0126d133218401bc324127833e",
+  "membership": "9ea1fbb8610e2cf29760f7f03aa62c5511ca96ad9e3696e2482b4cbea8ff759c",
+  "routes": "3a431cc073724707b1219e30e3a2a81af2ba05aa9b9041553af13901dff096cd",
+  "report": "d1cfa4dc79aeadd5673b1048ccb4a0f7281ce8a2c998fabf1cd1df63d94ee8bf",
+  "file": "docs/coordination/evidence/lanes-5d398484.json",
+  "served": [
+    4482,
+    4482,
+    4482,
+    4482,
+    4482,
+    4482,
+    4482
+  ],
+  "unresolved": 409,
+  "outside": 154,
+  "serviceDigest": "c7dd0b3cee36c6fcd08278847ef213d8ccd357717b0679b9440e589df3b51219",
+  "delta": {
+    "oldServiceDigest": "306bbf54bf918f0ef4c48e466e13ead240f47a6d740dde6b29dbcd94cc92932a",
+    "pairsByGroup": [
+      234,
+      234,
+      234,
+      234,
+      6,
+      234,
+      234
+    ],
+    "collinearByGroup": [
+      34,
+      32,
+      34,
+      7,
+      0,
+      10,
+      190
+    ],
+    "providers": [
+      {
+        "lot": "lot-917--5350",
+        "group": 4,
+        "from": "lot-685--6187",
+        "to": "lot-2259--5153",
+        "oldM": 126,
+        "newM": 138
+      }
+    ],
+    "changedLots": 434,
+    "tableLots": 240,
+    "collinearLots": 200,
+    "maxLengthChangeOnCollinearM": 1.1368683772161603e-13,
+    "removedWest": 290,
+    "removedEast": 17,
+    "bendChains": 1409
+  }
+}

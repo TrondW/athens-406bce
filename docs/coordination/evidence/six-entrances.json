@@ -1,0 +1,381 @@
+{
+  "previous": "1e334d73c9435e52df047861d9488e0abd5e71544c8d708c89cb63eb2cea2fcd",
+  "atlas": "594c54ade7035a0e808d2a01a27f6b6b89c01812b9a2ee64770321f71cd74d98",
+  "scene": "6a17dd9c8ed50c71b931fb835879731d3640b601af701ecb58646da4beb43770",
+  "pathTurns": "9d832c08c3983ea3b5033c5745eb126c60604b6662fc66900a594ec1e63cb079",
+  "file": "docs/coordination/evidence/lanes-1dc42c9e.json",
+  "register": "28405b47b7a4d0fb42a8f1c2916c05901ff0082fb70bba134eefe06d591e1ed6",
+  "sources": {
+    "out/reconstruction/residential-paths.json": "b901c871cd39a0efc190e919679ba76543a179a075d1ab24f871926e1d73ffe5",
+    "docs/Reconstruction.html": "594c54ade7035a0e808d2a01a27f6b6b89c01812b9a2ee64770321f71cd74d98",
+    "src/city/residential-paths.js": "1dc42c9e1be69f0ef3df26e4a6982e4d1feba49bc520f8ffbd2a19a9bec45bf9"
+  },
+  "held": {
+    "retained": 31376,
+    "research": "91dbfa4c5cf63da6d54698fff32263120b30b9842fdf272d6d67f1dbe348fc66",
+    "geometry": "150acb1116b7fc81bc8277a7b0f88f76379488db6bf3ab6240187908dc04fcad",
+    "shared": "943b7c506ee2502d9e66583cc46cff8318ae998566c5051722b9d6fda23afa07",
+    "traces": "603f85e1e52144f55fd552ff57eebbb4ec1a62069cf47a1f14bb3866d16df0fe",
+    "parcels": "75595d004557d35eb467a0210e693c55e5aae33d0c47a8da0bb6e0b702178fc4",
+    "visits": "6d127b2fdae2c9e38391b89af9852a3e291986542e01798503448f065ee4a054",
+    "missing": "7d967bb7bcfe3a8666eb9efadcbe76fdcf8ce2ee00a075aee05cd5ea83c7bfee",
+    "blocked": "b78c9dd81b8d6dd7b509fff1fb2bfd996180d9177f129a3560f9c6092c03f966"
+  },
+  "opened": [
+    {
+      "lot": "lot-1473--6301",
+      "landing": 1349,
+      "kind": "textiles",
+      "index": 736,
+      "visits": [
+        [
+          "lot-193--5565",
+          190
+        ],
+        [
+          "lot-56--5824",
+          200
+        ],
+        [
+          "lot--2591--6516",
+          564
+        ],
+        [
+          "lot-917--5350",
+          187
+        ],
+        [
+          "lot-1473--6301",
+          0
+        ],
+        [
+          "lot-917--5350",
+          187
+        ],
+        [
+          "lot--685--5999",
+          271
+        ]
+      ]
+    },
+    {
+      "lot": "lot--7449--6121",
+      "landing": 1538,
+      "kind": "pottery",
+      "index": 833,
+      "visits": [
+        [
+          "lot--4119--6095",
+          558
+        ],
+        [
+          "lot--3996--5783",
+          585
+        ],
+        [
+          "lot--4764--6065",
+          515
+        ],
+        [
+          "lot--6971--6922",
+          229
+        ],
+        [
+          "lot--7449--6121",
+          0
+        ],
+        [
+          "lot--6971--6922",
+          229
+        ],
+        [
+          "lot--4695--5932",
+          495
+        ]
+      ]
+    },
+    {
+      "lot": "lot-1375-3299",
+      "landing": 8576,
+      "kind": "leather",
+      "index": 4291,
+      "visits": [
+        [
+          "lot-877-3534",
+          137
+        ],
+        [
+          "lot-1709-3709",
+          113
+        ],
+        [
+          "lot-2610-3982",
+          170
+        ],
+        [
+          "lot-1109-3654",
+          109
+        ],
+        [
+          "lot-1375-3299",
+          0
+        ],
+        [
+          "lot-1109-3654",
+          109
+        ],
+        [
+          "lot-2002-3947",
+          112
+        ]
+      ]
+    },
+    {
+      "lot": "lot--4827-1892",
+      "landing": 7497,
+      "kind": "home",
+      "index": 3797,
+      "visits": [
+        [
+          "lot--4764-2035",
+          25
+        ],
+        [
+          "lot--4632-1830",
+          24
+        ],
+        [
+          "lot-2610-3982",
+          795
+        ],
+        [
+          "lot--4066-2525",
+          115
+        ],
+        [
+          "lot--4144-1755",
+          142
+        ],
+        [
+          "lot--2875-3057",
+          244
+        ],
+        [
+          "lot--4066-2525",
+          115
+        ]
+      ]
+    },
+    {
+      "lot": "lot--3377-5615",
+      "landing": 9747,
+      "kind": "home",
+      "index": 4926,
+      "visits": [
+        [
+          "lot-991-6004",
+          507
+        ],
+        [
+          "lot-1065-5431",
+          594
+        ],
+        [
+          "lot-2610-3982",
+          1022
+        ],
+        [
+          "lot-1109-3654",
+          871
+        ],
+        [
+          "lot--2976-5384",
+          98
+        ],
+        [
+          "lot-1109-3654",
+          871
+        ],
+        [
+          "lot--418-2074",
+          958
+        ]
+      ]
+    },
+    {
+      "lot": "lot--3957-3425",
+      "landing": 8624,
+      "kind": "home",
+      "index": 4313,
+      "visits": [
+        [
+          "lot--6257-1873",
+          654
+        ],
+        [
+          "lot--6122-1313",
+          733
+        ],
+        [
+          "lot--7215-2614",
+          772
+        ],
+        [
+          "lot--7054-2490",
+          748
+        ],
+        [
+          "lot--3989-3895",
+          53
+        ],
+        [
+          "lot--7054-2490",
+          748
+        ],
+        [
+          "lot--4934--1332",
+          987
+        ]
+      ]
+    }
+  ],
+  "work": [
+    {
+      "lot": "lot--7492--6292",
+      "to": "lot--7449--6121",
+      "kind": "pottery",
+      "front": false,
+      "m": 10
+    },
+    {
+      "lot": "lot-1494--6123",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 62
+    },
+    {
+      "lot": "lot--7613--6070",
+      "to": "lot--7449--6121",
+      "kind": "pottery",
+      "front": false,
+      "m": 19
+    },
+    {
+      "lot": "lot-957-3319",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 73
+    },
+    {
+      "lot": "lot-1586--6462",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 29
+    },
+    {
+      "lot": "lot-1363--6228",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 49
+    },
+    {
+      "lot": "lot-1361--5996",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 62
+    },
+    {
+      "lot": "lot-1622--6054",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 82
+    },
+    {
+      "lot": "lot-1086-3228",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 68
+    },
+    {
+      "lot": "lot-1146-3529",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 43
+    },
+    {
+      "lot": "lot-1301-3555",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 37
+    },
+    {
+      "lot": "lot-1495--6674",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 34
+    },
+    {
+      "lot": "lot-1451--6533",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 28
+    },
+    {
+      "lot": "lot-1479-3160",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 14
+    },
+    {
+      "lot": "lot-1373--6424",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 25
+    },
+    {
+      "lot": "lot-1607--6249",
+      "to": "lot-1473--6301",
+      "kind": "textiles",
+      "front": false,
+      "m": 31
+    },
+    {
+      "lot": "lot-1227-3274",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 62
+    },
+    {
+      "lot": "lot-1482-3446",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 18
+    },
+    {
+      "lot": "lot-1263-3392",
+      "to": "lot-1375-3299",
+      "kind": "leather",
+      "front": false,
+      "m": 28
+    }
+  ],
+  "added": 42,
+  "bridge": 1415,
+  "journeys": "641a86e2ad0e774f3ba1759333fd55099ad99a79e54b0946606885be48f97669",
+  "gaps": 400
+}

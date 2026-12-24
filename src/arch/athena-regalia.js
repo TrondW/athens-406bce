@@ -291,7 +291,7 @@ function addSculptedWing(mb, side, ox, oy, oz, scale = 1, sweepBack = 1.0) {
 }
 
 // ------------------------------------------------------------------ Helper: unified anatomical seated Sphinx
-function addSphinx(mb, ox, oy, oz, scale = 1) {
+export function addSphinx(mb, ox, oy, oz, scale = 1) {
   // 1. Seamless feline torso -> proud deep chest -> graceful upright neck
   //    (terminates smoothly inside the cranium base at y=0.315 so the dedicated
   //    forward-gazing classical female head joins invisibly with zero upward beak tilt!)
@@ -461,7 +461,7 @@ function addSphinx(mb, ox, oy, oz, scale = 1) {
 }
 
 // ------------------------------------------------------------------ Helper: unified anatomical winged Pegasos
-function addPegasos(mb, scale = 1, side = 1) {
+export function addPegasos(mb, scale = 1, side = 1) {
   // 1. Unified seamless lofted equine body -> arched Parthenon neck -> horse head -> tapered closed muzzle
   const horseSpine = [
     new Vector3(0, 0.072, -0.175), // croup

@@ -1,5 +1,7 @@
 // Interpretive updraft kilns and work yard. All dimensions are in metres.
 // Keep a single layout for the grade, rendered fixtures and collision.
+import {standable} from '../world/ground.js';
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mulberry32} from '../core/rng.js';
@@ -7,6 +9,7 @@ import {insideWorkshop,kilnBase,kilnPlots,workshopObstacles} from './kiln-plots.
 import {dryingYard,workBoards,wheelSite,seatSite} from './kerameikos-wares.js';
 import {finishTurned} from './threshold-crafts.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
+import {fires} from '../materials/fire-kit.js';
 
 export const yard={x:-642,z:-823,rotY:.34};
 const c=Math.cos(yard.rotY),s=Math.sin(yard.rotY);
@@ -411,7 +414,7 @@ export function buildPottersYard(heightAt,materials){
   yardWear(apron);
   const earth=materials.earth.clone();
   earth.vertexColors=true;
-  batch(group,'earth-apron',[apron],earth,false);
+  standable(batch(group,'earth-apron',[apron],earth,false));
   const blocks=[];
   // Lay the coping along the actual fall instead of stepping it up
   // by a full slab at each joint. Both courses have a recessed core
@@ -448,8 +451,8 @@ export function buildPottersYard(heightAt,materials){
   const pieces=batch(group,'drying-ware',[mergeGeometries(ware)],new T.MeshStandardMaterial({
     name:'Kerameikos:thrown-clay',roughness:.84,vertexColors:true}));
   pieces.userData.streetDetailMaxDist=62;
-  const clay=new T.MeshStandardMaterial({name:'Kerameikos:pottery-daub',
-    color:0xb96943,vertexColors:true,roughness:.91});
+  const clay=declareFinish(new T.MeshStandardMaterial({name:'Kerameikos:pottery-daub',
+    color:0xb96943,vertexColors:true,roughness:.91}),{kind:'pottery'});
   const embers=materials.embers.clone();
   embers.color.setHex(0x511809);
   for(const [i,{u,v,angle,scale:k}] of kilns.entries()){
@@ -460,6 +463,8 @@ export function buildPottersYard(heightAt,materials){
     const localGround=(x,z)=>(floor(u+k*(x*Math.cos(angle)+z*Math.sin(angle)),v+k*(z*Math.cos(angle)-x*Math.sin(angle)))-h)/k;
     kiln(kg,{clay,embers,stone:materials.stone,wood:materials.wood,
       endgrain:materials.endgrain,ash:materials.ash},i,localGround);
+    // A covered kiln is being fired: flames in the stoking tunnel, smoke at the vent.
+    if(!kilns[i].uncovered)kg.add(fires([['oven',{y:.14,z:2.45,bowl:.26,height:.42}],['flue',{y:3.75,bowl:.30}]],kg.name+':fire'));
   }
   return group;
 }

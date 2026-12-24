@@ -1,5 +1,6 @@
 // The plaster and masonry stay intact for the baked wall light. Relief
 // mounts on the existing faces, using their dimensions in house space.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
@@ -150,9 +151,9 @@ export function addHouseTrim(root,archetypes,placements,doors){
       }
     }
   }
-  const mat=new T.MeshStandardMaterial({name:'Household poros trim',vertexColors:true,roughness:.86});
+  const mat=declareFinish(new T.MeshStandardMaterial({name:'Household poros trim',vertexColors:true,roughness:.86}),{kind:'stone'});
   const pose=new T.Matrix4(),local=new T.Matrix4(),scale=new T.Vector3(),tone=new T.Color();
-  const oak=new T.MeshStandardMaterial({name:'Household timber joints',color:0xba8863,vertexColors:true,roughness:.82});
+  const oak=declareFinish(new T.MeshStandardMaterial({name:'Household timber joints',color:0xba8863,vertexColors:true,roughness:.82}),{kind:'wood'});
   const fitted=fantasy ? [['lintels',lintel,mouldings,mat],['pediment',pediment,villas,mat]]
     : [['lintel-pegs',postEnds,mouldings,oak],['gate-pegs',()=>postEnds(true),villas,oak]];
   for(const [label,build,list,material] of [['air-slots',airSlot,slots,mat],...fitted]){

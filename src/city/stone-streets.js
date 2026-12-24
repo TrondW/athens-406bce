@@ -4,6 +4,8 @@
 // from the mid fifth century). Side lanes keep packed gravel inside the same
 // kerbs. No street paved in large slabs is known by 406 (see decision D19).
 // Every edge is a cut stone, so no cobble ever ends in the open.
+import {declareFinish} from '../materials/finish.js';
+import {declareRole} from '../core/roles.js';
 import {BufferAttribute,BufferGeometry,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
 import {area,cityPlan,contains,corners,grain} from './city-plan.js';
@@ -34,7 +36,14 @@ export function runs(streets=cityPlan().streets){
 }
 
 // Where another street opens on this side, the kerb leaves a gap for it.
+const opens=new WeakMap();
 function mouths(run,all,side){
+  // Asked for every section of the street, over all streets.
+  let known=opens.get(run);
+  if(known?.all!==all)opens.set(run,known={all});
+  return known[side]??=openings(run,all,side);
+}
+function openings(run,all,side){
   const out=[],{origin:o,u}=run;
   for(const r of all)if(r!==run)for(const p of [r.origin,[r.origin[0]+r.u[0]*r.length,r.origin[1]+r.u[1]*r.length]]){
     const s=(p[0]-o[0])*u[0]+(p[1]-o[1])*u[1],t=(p[0]-o[0])*-u[1]+(p[1]-o[1])*u[0];
@@ -75,10 +84,11 @@ function cells(x0,x1,y0,y1,size,rng){
 
 // Shared, compact buffers. A cobble costs twelve corners and sixteen faces.
 function layer(){
-  const position=[],normal=[],color=[],index=[];
-  const vertex=([x,y,z],[a,b,c],k)=>{position.push(x,y,z);normal.push(a*127,b*127,c*127);color.push(...k.map(v=>Math.min(255,v*255)));return position.length/3-1};
+  let position=[],normal=[],color=[],uv=[];const index=[];
+  // The chart carries wear by feet and wheels, and height above the joint.
+  const vertex=([x,y,z],[a,b,c],k,wear=.35,crown=1)=>{uv.push(wear,crown);position.push(x,y,z);normal.push(a*127,b*127,c*127);color.push(...k.map(v=>Math.min(255,v*255)));return position.length/3-1};
   // One stone: a worn top with its arris rounded down into the bed.
-  function slab(poly,place,height,rng,{gap=.012,round=.034,tone=1,flat=false,sink=0,yellow=0,skirt=0}={}){
+  function slab(poly,place,height,rng,{gap=.012,round=.034,tone=1,flat=false,sink=0,yellow=0,skirt=0,wear=.35}={}){
     let cx=0,cy=0;for(const [x,y] of poly){cx+=x/poly.length;cy+=y/poly.length}
     const shrink=d=>poly.map(([x,y])=>{const l=Math.hypot(x-cx,y-cy)||1,k=Math.max(.3,1-d*1.35/l);return [cx+(x-cx)*k,cy+(y-cy)*k]});
     const tilt=()=>flat?0:rng.range(-.03,.03),rise=rng.range(-.008,.008)-sink,tx=tilt(),ty=tilt();
@@ -88,24 +98,25 @@ function layer(){
     const T=shrink(gap+round).map(p=>at(p,0)),R=shrink(gap).map(p=>at(p,flat?.03:.052)),n=poly.length,mid=at([cx,cy],0);
     const out=q=>{const x=q[0]-mid[0],z=q[2]-mid[2],l=Math.hypot(x,z)||1;return [x/l*.62,.78,z/l*.62]};
     const lean=q=>{const o=out(q),b=flat?.1:.3;return [o[0]*b,.98,o[2]*b]};
-    const t=T.map(q=>vertex(q,lean(q),k)),r=R.map(q=>vertex(q,out(q),dark));
+    const t=T.map(q=>vertex(q,lean(q),k,wear,1)),r=R.map(q=>vertex(q,out(q),dark,wear,0));
     let turn=0;for(let i=0;i<n;i++){const p=T[i],q=T[(i+1)%n];turn+=p[2]*q[0]-p[0]*q[2]}
     const face=(a,b,c)=>turn>0?index.push(a,b,c):index.push(a,c,b);
     for(let i=1;i<n-1;i++)face(t[0],t[i],t[i+1]);
     for(let i=0;i<n;i++){const j=(i+1)%n;face(t[i],r[i],r[j]);face(t[i],r[j],t[j])}
     if(skirt){
       const d=k.map(c=>c*.8),side=q=>{const o=out(q),l=Math.hypot(o[0],o[2])||1;return [o[0]/l,0,o[2]/l]};
-      const a=R.map(q=>vertex(q,side(q),d)),b=R.map(q=>vertex([q[0],q[1]-skirt,q[2]],side(q),d.map(c=>c*.8)));
+      const a=R.map(q=>vertex(q,side(q),d,wear,0)),b=R.map(q=>vertex([q[0],q[1]-skirt,q[2]],side(q),d.map(c=>c*.8),wear,0));
       for(let i=0;i<n;i++){const j=(i+1)%n;face(a[i],b[i],b[j]);face(a[i],b[j],a[j])}
     }
   }
   return {slab,vertex,index,done(){
-    const g=new BufferGeometry(),uv=new Float32Array(position.length/3*2);
-    for(let i=0;i<uv.length/2;i++){uv[i*2]=position[i*3];uv[i*2+1]=position[i*3+2]}
+    const g=new BufferGeometry();
     g.setAttribute('position',new Float32BufferAttribute(position,3));
     g.setAttribute('normal',new BufferAttribute(new Int8Array(normal),3,true));
     g.setAttribute('color',new BufferAttribute(new Uint8Array(color),3,true));
-    g.setAttribute('uv',new BufferAttribute(uv,2));g.setIndex(index);
+    g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);
+    // The function that reads the heights of streets keeps this layer alive.
+    position=normal=color=uv=null;index.length=0;
     return g;
   }};
 }
@@ -122,8 +133,17 @@ export function sections(all=runs()){
 }
 const placer=({origin:[x,z],u})=>(s,t)=>[x+u[0]*s-u[1]*t,z+u[1]*s+u[0]*t];
 
-export function cutStones({run:r,from,to,id},all,ground){
-  const out=layer(),rng=new RNG('street/'+id),place=placer(r),h=r.width/2,lay=(p,o)=>out.slab(p,place,ground,rng,o);
+export function cutStones(part,all,ground){
+  const work=part.slices?part.slices():cutting(part,all,ground);
+  for(let s;;)if((s=work.next()).done)return s.value;
+}
+// The same work in short steps, so that it can be spread over frames.
+function* cutting({run:r,from,to,id},all,ground){
+  const out=layer(),rng=new RNG('street/'+id),place=placer(r),h=r.width/2,lay=(p,o)=>{
+    // Feet keep to the middle and wheels to two lines either side of it.
+    const t=Math.abs(p.reduce((s,q)=>s+q[1],0)/p.length),track=r.carts?.8*Math.max(0,1-Math.abs(t-.88)/.3):0;
+    out.slab(p,place,ground,rng,{wear:Math.min(1,Math.max(track,.95-1.05*(t/h)**2)),...o});
+  };
   const climbs=flights(r,all,ground),low=lower(r,ground);
   const clear=(a,b,all=true)=>{let at=a;const got=[];for(const f of all||!r.carts?climbs:[]){if(f.to<=at||f.from>=b)continue;if(f.from-at>.05)got.push([at,f.from]);at=f.to}if(b-at>.05)got.push([at,b]);return got};
   const open=side=>mouths(r,all,side).map(([a,b])=>[Math.max(from,a),Math.min(to,b)]).filter(([a,b])=>b-a>.05).sort((a,b)=>a[0]-b[0]);
@@ -149,6 +169,7 @@ export function cutStones({run:r,from,to,id},all,ground){
     if(Math.abs(e-b)<.1)continue;
     for(const [p,q] of [[w0,w0+KERB],[w1-KERB,w1]])put(box(b,e,p,q),{gap:.004,round:.014,tone:1.1,flat:true,skirt:t.rise+.22});
     for(const poly of cells(Math.min(b,e),Math.max(b,e),w0+KERB,w1-KERB,COBBLE,rng))put(poly,{flat:true,round:.022,tone:1.04});
+    yield;
   }
   if(!r.paved)return out.done();
   // The gutter follows whichever side of the street lies lower.
@@ -160,15 +181,15 @@ export function cutStones({run:r,from,to,id},all,ground){
     s=e;
   }
   // Work in short lengths so that the lattice stays local.
-  const fill=(a,b,lo,hi)=>{
+  const fill=function*(a,b,lo,hi){
     const n=Math.ceil((b-a)/4),step=(b-a)/n;
-    for(let i=0;i<n;i++)for(const poly of cells(a+step*i,a+step*(i+1),lo,hi,COBBLE,rng))lay(poly);
+    for(let i=0;i<n;i++){for(const poly of cells(a+step*i,a+step*(i+1),lo,hi,COBBLE,rng))lay(poly);yield}
   };
-  for(const [a,b] of clear(from,to))fill(a,b,lo,hi);
+  for(const [a,b] of clear(from,to))yield* fill(a,b,lo,hi);
   // The cart ramp beside a flight.
   if(r.carts)for(const f of climbs){
     const a=Math.max(from,f.from),b=Math.min(to,f.to);
-    if(b-a>.05)fill(a,b,...(low>0?[.02,hi]:[lo,-.02]));
+    if(b-a>.05)yield* fill(a,b,...(low>0?[.02,hi]:[lo,-.02]));
   }
   // The cobbles carry across the opening of each side street.
   for(const side of [-1,1])for(const [a,b] of open(side))if(b-a>.4)
@@ -230,7 +251,7 @@ export function buildStoneStreets(surface){
   const frame=r=>({x:r.origin[0]+r.u[0]*r.length/2,z:r.origin[1]+r.u[1]*r.length/2,yaw:Math.atan2(-r.u[1],r.u[0]),w:r.length/2,d:r.width/2});
   const root=new Group(),all=runs(),parts=sections(all),bed=layer(),built=new Map();
   root.name='stone streets';
-  const material=new MeshStandardMaterial({name:'stone:street-limestone',vertexColors:true,roughness:.86});
+  const material=declareFinish(new MeshStandardMaterial({name:'stone:street-limestone',vertexColors:true,roughness:.86}),{kind:'stone',variant:'streetStone',tinted:true});
   for(const r of all)if(r.paved){
     const place=placer(r),n=Math.ceil(r.length/2.4),row=[];
     for(let i=0;i<=n;i++)for(const t of [-1,0,1]){
@@ -303,21 +324,22 @@ export function buildStoneStreets(surface){
     if(['orchard','garden','precinct'].includes(sq.use))continue;
     const p=sq.polygon,ccw=area(p)>0?1:-1,g=grain(p),[a,b]=g.u,at=(u,v)=>[g.centre[0]+a*u-b*v,g.centre[1]+b*u+a*v];
     cover(p,LIFT-.05);
-    parts.push({id:'square/'+sq.id,x:g.centre[0],z:g.centre[1],cut(){
-      const out=layer(),rng=new RNG('square/'+sq.id);
-      p.forEach((s,i)=>{
+    parts.push({id:'square/'+sq.id,x:g.centre[0],z:g.centre[1],*slices(){
+      const out=layer(),rng=new RNG('square/'+sq.id);let n0=0;
+      for(const [i,s] of p.entries()){
         const e=p[(i+1)%p.length],l=Math.hypot(e[0]-s[0],e[1]-s[1]),u=[(e[0]-s[0])/l,(e[1]-s[1])/l],m=[-u[1]*ccw,u[0]*ccw],n=Math.max(1,Math.round(l/1.05));
         const place=(s0,t)=>[s[0]+u[0]*s0+m[0]*t,s[1]+u[1]*s0+m[1]*t];
         for(let k=0;k<n;k++)out.slab([[l*k/n,0],[l*(k+1)/n,0],[l*(k+1)/n,KERB],[l*k/n,KERB]],place,ground,rng,{gap:.005,round:.014,tone:1.12,flat:true});
-      });
+        yield;
+      }
       // A cobbled walk round the edge, held by a second line of cut stone.
       const WALK=g.short>22?2.3:1.7,back=(i,d)=>{
         const e=j=>{const a=p[(j+p.length)%p.length],b=p[(j+1)%p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [-(b[1]-a[1])/l*ccw,(b[0]-a[0])/l*ccw]};
         const [a,b]=[e(i-1),e(i)],k=d/Math.max(.35,1+a[0]*b[0]+a[1]*b[1]);
         return [p[i][0]+(a[0]+b[0])*k,p[i][1]+(a[1]+b[1])*k];
       };
-      if(sq.use!=='stable'&&sq.use!=='palaistra')p.forEach((s,i)=>{
-        const j=(i+1)%p.length,e=p[j],l=Math.hypot(e[0]-s[0],e[1]-s[1]);if(l<1.5)return;
+      if(sq.use!=='stable'&&sq.use!=='palaistra')for(const [i,s] of p.entries()){
+        const j=(i+1)%p.length,e=p[j],l=Math.hypot(e[0]-s[0],e[1]-s[1]);if(l<1.5)continue;
         const u=[(e[0]-s[0])/l,(e[1]-s[1])/l],m=[-u[1]*ccw,u[0]*ccw],place=(s0,t)=>[s[0]+u[0]*s0+m[0]*t,s[1]+u[1]*s0+m[1]*t];
         const local=q=>[(q[0]-s[0])*u[0]+(q[1]-s[1])*u[1],(q[0]-s[0])*m[0]+(q[1]-s[1])*m[1]];
         const [a0,b0,b1,a1,a2,b2]=[back(i,KERB),back(j,KERB),back(j,WALK),back(i,WALK),back(i,WALK+.24),back(j,WALK+.24)].map(local);
@@ -328,39 +350,59 @@ export function buildStoneStreets(surface){
         const x0=Math.min(a0[0],a1[0]),x1=Math.max(b0[0],b1[0]);
         if(b1[0]-a1[0]>.6)for(let q=x0;q<x1-.05;q+=4)for(const poly of cells(q,Math.min(q+4,x1),KERB,WALK,COBBLE,rng)){
           const cut=inside(poly,a0,b0,b1,a1);if(cut.length>2&&Math.abs(area(cut))>.012)out.slab(cut,place,ground,rng);
+          if((++n0&7)===0)yield;
         }
         const n=Math.max(1,Math.round((b1[0]-a1[0])/1.05)),mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
         if(b1[0]-a1[0]>.6)for(let k=0;k<n;k++)out.slab([mix(a1,b1,k/n),mix(a1,b1,(k+1)/n),mix(a2,b2,(k+1)/n),mix(a2,b2,k/n)],place,ground,rng,{gap:.005,round:.014,tone:1.1,flat:true});
-      });
+        yield;
+      }
       if(sq.use==='well'||sq.use==='market')for(let u=-g.long/2+.6;u<g.long/2-1;u+=4)
         for(const poly of cells(u,Math.min(u+4,g.long/2-.6),-1.2,1.2,COBBLE,rng)){
           if(poly.every(q=>contains(p,at(...q))))out.slab(poly,at,ground,rng);
+          if((++n0&7)===0)yield;
         }
       // A second path crosses it, from the street on one side to the other.
       if((sq.use==='well'||sq.use==='market')&&g.short>18)for(const e of [-1,1])for(let v=1.2;v<g.short/2-WALK-.3;v+=4)
         for(const poly of cells(-.95,.95,v,Math.min(v+4,g.short/2-WALK-.3),COBBLE,rng)){
           const q=poly.map(([a,b])=>[a,b*e]);if(q.every(o=>contains(p,at(...o))))out.slab(q,at,ground,rng);
+          if((++n0&7)===0)yield;
         }
       return out.done();
     }});
   }
-  const add=(geometry,name)=>{
+  const add=(geometry,id,look)=>{
     const mesh=new Mesh(geometry,material);
-    mesh.name=name;mesh.receiveShadow=true;mesh.castShadow=false;mesh.userData.castShadow=false;
+    mesh.name='stone-street:'+id;declareRole(mesh,look?{look}:{});mesh.receiveShadow=true;mesh.castShadow=false;mesh.userData.castShadow=false;
     root.add(mesh);return mesh;
   };
-  add(bed.done(),'stone-street:bed');
-  add(floors.done(),'stone-street:squares');
+  add(bed.done(),'bed','bed');
+  add(floors.done(),'squares','squares');
   // Cut one section a frame, nearest first, and drop those left behind.
-  root.userData.update=(x,z,limit=1)=>{
+  // `ms` limits the time spent, and a section may then take several frames.
+  let partly=null;
+  // One hidden piece, so that the shader of the stones is ready before the first is laid.
+  root.userData.sample=()=>{const p=parts.find(p=>p.cut);if(!p)return null;const mesh=add(p.cut(),'sample');mesh.visible=false;return mesh};
+  root.userData.update=(x,z,limit=1,ms=Infinity)=>{
     const near=[];
     for(const p of parts){
-      const d=Math.hypot(p.x-x,p.z-z),mesh=built.get(p.id);
+      const dx=p.x-x,dz=p.z-z,d=Math.sqrt(dx*dx+dz*dz),mesh=built.get(p.id);
       if(mesh&&d>(p.run&&!p.run.carts?FAR-24:FAR)){root.remove(mesh);mesh.geometry.dispose();built.delete(p.id)}
       else if(!mesh&&d<(p.run&&!p.run.carts?NEAR-24:NEAR))near.push([d,p]);
     }
     near.sort((a,b)=>a[0]-b[0]);
-    for(const [,p] of near.slice(0,limit))built.set(p.id,add(p.cut?p.cut():cutStones(p,all,ground),'stone-street:'+p.id));
+    if(ms===Infinity){
+      partly=null;
+      for(const [,p] of near.slice(0,limit))built.set(p.id,add(p.cut?p.cut():cutStones(p,all,ground),p.id));
+      return near.length;
+    }
+    const end=performance.now()+ms;
+    if(partly&&!near.some(n=>n[1]===partly.p))partly=null;
+    if(!partly&&near.length){const p=near[0][1];partly={p,work:p.cut?null:p.slices?p.slices():cutting(p,all,ground)}}
+    while(partly){
+      const s=partly.work?partly.work.next():{done:true,value:partly.p.cut()};
+      if(s.done){built.set(partly.p.id,add(s.value,partly.p.id));partly=null}
+      if(performance.now()>=end)break;
+    }
     return near.length;
   };
   return root;

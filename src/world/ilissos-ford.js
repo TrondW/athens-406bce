@@ -1,12 +1,14 @@
+import {standable} from './ground.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {getPbrSet} from '../materials/pbr_textures.js';
 
 // A shallow, conjectural ford below Agrai. Interpolate the actual water
 // ribbon across the reach so each individual stone clears the current.
+export const FORD_X=560.12;
 function crossing(water){
   const {position:p}=water.geometry.attributes;
-  const x=560.12;
+  const x=FORD_X;
   const middle=i=>(p.getX(i)+p.getX(i+1))*.5;
   let k=0;
   while(k+3<p.count&&middle(k+2)>x)k+=2;
@@ -97,6 +99,7 @@ export function ilissosFord(water,soil){
   m.normalScale.setScalar(.44);
   const ford=new Mesh(g,m);
   ford.name='phaedrus-ilissos-stepping-stones';
+  standable(ford);
   ford.receiveShadow=true;
   return ford;
 }

@@ -3,7 +3,6 @@
 // are a reconstruction. No name is assigned to these reliefs.
 import {MeshBuilder,box,boxC,extrudeOutline} from './geom.js';
 import {palmetteOutline,rosette} from './ornament.js';
-import {graveRelief} from '../city/kerameikos-reliefs.js';
 import {mulberry32} from '../core/rng.js';
 
 export const precinctHeight=1.66;
@@ -60,11 +59,7 @@ export function precinctStele(){
   box(m,[-.77,.24,-.37],[.77,.46,.37],.007);
   box(m,[-.51,.46,-.2],[.51,2.73,-.006],.003);
   box(back,[-.51,.46,-.006],[.51,2.73,.03]);
-  // The cuffs, pleats and chair all return into the same shallow
-  // niche. The soles rest on the ledge, clear of the antae.
-  m.push().translate(0,.458,.03).scale(1.29,1.437,1.92);
-  m.merge(graveRelief(true));
-  m.pop();
+  // Its picture is a carved slab of its own, a different one in each (world/grave-reliefs.js).
   for(const s of [-1,1]){
     const x=.62*s;
     boxC(m,x,1.526,.06,.22,2.132,.52,.005);

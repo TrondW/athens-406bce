@@ -150,9 +150,9 @@ export function easternCorners(layout,slots){
   for(const side of [-1,1]){
     const end=layout.filter(p=>Math.sign(p.u)===side).sort((a,b)=>Math.abs(b.u)-Math.abs(a.u));
     const settings=side<0?[
-      ['helios',-13.33,1.07,.95],['dawn',-12.41,1.34,.86],['dawn',-11.17,1.34,1.07]
+      ['helios',-13.05,1.20,1.3],['dawn',-12.10,1.45,1.3],['dawn',-10.98,1.45,1.6]
     ]:[
-      ['dusk',13.36,1.45,.88],['dusk',12.19,1.46,1.05],['selene',10.94,1.10,1.15]
+      ['dusk',13.05,1.45,1.3],['dusk',12.02,1.46,1.6],['selene',10.94,1.10,1.5]
     ];
     for(const [i,[team,centre,width,s]] of settings.entries()){
       const f=end[i];

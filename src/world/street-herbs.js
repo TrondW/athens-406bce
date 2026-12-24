@@ -13,7 +13,8 @@ import {ANCIENT_STREAMS,distToPolylineWithTangent,isCivicOrWaterExcluded,
 const linear=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
 const pigments=new Map();
 export function vergePigment(draw,shade=false){
-  const {tint}=gardenTone(shade,draw,0);
+  // The moister half of a colony stays green; the rest has cured.
+  const {tint}=shade||draw<.5?gardenTone(shade,draw,0):gardenTone(false,draw-.5,.5);
   if(!pigments.has(tint))
     pigments.set(tint,[16,8,0].map(shift=>linear(((tint>>shift)&255)/255)));
   return pigments.get(tint);

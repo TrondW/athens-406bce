@@ -93,6 +93,11 @@ export function promachosStep(){
 // Kalis dedication is cut into the marble here instead. The wording and
 // its association with each individual figure are conjectural.
 // https://www.theacropolismuseum.gr/en/inscribed-base-dedication-6
+// Zeus in the Agora has the dative of a gift in the old letters: ΔΙΙ
+// ΕΛΕΥΘΕΡΙΟΙ, as Pausanias 1.3.2 names him. No base of his is known, so
+// the line is conjectural. The last two stand in the imagined city only.
+const words={athena:'ΑΝΕΘΕΚΕΝΑΘΕΝΑΙΑΙ',lemnia:'ΑΘΕΝΑΙΑΙ',other:'ΑΝΕΘΕΚΕΝ',
+  eleutherios:'ΔΙΙΕΛΕΥΘΕΡΙΟΙ',sophokles:'ΣΟΦΟΚΛΕΣ',lykeios:'ΑΠΟΛΛΟΝΙΛΥΚΕΙΟΙ'};
 export function statueBase({w,d,h},recipient){
   const m=new MeshBuilder(),colours=[];
   const s=h/1.6,half=w/2,face=d/2;
@@ -104,7 +109,7 @@ export function statueBase({w,d,h},recipient){
     p.pts.map(([dr,v])=>[dr*s,v*s+y]),half,face,{cap:closed}));
   course(foot,0,false);
   course(cap,h-cap.y*s,true);
-  const text=recipient==='athena'?'ΑΝΕΘΕΚΕΝΑΘΕΝΑΙΑΙ':recipient==='lemnia'?'ΑΘΕΝΑΙΑΙ':'ΑΝΕΘΕΚΕΝ';
+  const text=words[recipient]??words.other;
   const scale=Math.min(2.5,.77*w/(pitch*text.length));
   inscription(m,colours,text,{
     half,face,bevel:.0035,y0:foot.y*s,y1:h-cap.y*s,scale,top:h*.609+.5*lead*scale,
@@ -112,9 +117,85 @@ export function statueBase({w,d,h},recipient){
   return stone(m,colours,true);
 }
 
+// Letters too worn to read: a leg, a bar or half a ring is left of each, and
+// some are gone. Digits, so that they cannot be mistaken for a word.
+const worn={0:'1159',1:'5159 1949',2:'191161',3:'17143171',4:'5159',5:'115597',6:'9955',7:'79979471',' ':''};
+let rubbed=406000;
+const rub=n=>{const rnd=mulberry32(++rubbed);return Array.from({length:n},()=>rnd()<.26?' ':Math.floor(rnd()*8)).join('')};
+
+// Rows of the public stones, set out stoichedon, one letter to a square.
+// The openings are the fixed ones. Where a name or the matter of a decree
+// would be ours to invent the stone is worn instead.
+const council='ΕΔΟΧΣΕΝΤΕΙΒΟΛΕΙΚΑΙΤΟΙΔΕΜΟΙ';
+const wrap=(text,n=15)=>text.match(new RegExp('.{1,'+n+'}','g'));
+const decree=tribe=>wrap(council+tribe+'ΕΠΡΥΤΑΝΕΥΕ'+rub(9)+'ΕΓΡΑΜΜΑΤΕΥΕ'+rub(8)+'ΕΠΕΣΤΑΤΕ'+rub(7)+'ΕΙΠΕ'+rub(56));
+const victory=(tribe,chorus,flute)=>[tribe,'ΕΝΙΚΑ',chorus,rub(10),'ΕΧΟΡΕΓΕ',rub(9),'ΕΔΙΔΑΣΚΕ',rub(11),flute];
+const fallen=tribe=>[tribe,'ΗΟΙΔΕΕΝΤΟΙ','ΠΟΛΕΜΟΙ','ΑΠΕΘΑΝΟΝ',...[8,10,7,9,11,8,9].map((n,i)=>rub(n+i%2))];
+export const publicStones={
+  // Council and People, the presiding tribe, secretary, chairman, mover:
+  // the order of IG I³ 40 and its like. No particular decree is meant.
+  antiochis:decree('ΑΝΤΙΟΧΙΣ'),
+  leontis:decree('ΛΕΟΝΤΙΣ'),
+  // The decree on first fruits for Eleusis had one copy at the sanctuary
+  // and one in the Council House. IG I³ 78, lines 1-4 and 48-52.
+  // https://www.atticinscriptions.com/inscription/IGI3/78
+  firstFruits:wrap('ΤΙΜΟΤΕΛΕΣΑΧΑΡΝΕΥΣΕΓΡΑΜΜΑΤΕΥΕ'+council+'ΚΕΚΡΟΠΙΣΕΠΡΥΤΑΝΕΥΕΤΙΜΟΤΕΛΕΣΕΓΡΑΜΜΑΤΕΥΕΚΥΚΝΕΑΣΕΠΕΣΤΑΤΕΤΑΔΕΟΙΧΣΥΓΓΡΑΦΕΣΧΣΥΝΕΓΡΑΦΣΑΝ'+rub(30)),
+  // Tribe, chorus, producer, trainer, piper, as on the victors' stones.
+  // Conjectural here: no such stone is known from this court.
+  boys:victory('ΑΚΑΜΑΝΤΙΣ','ΠΑΙΔΟΝ','ΕΥΛΕ'),
+  men:victory('ΠΑΝΔΙΟΝΙΣ','ΑΝΔΡΟΝ','ΕΥΛΕ'),
+  // "Of Erechtheis: these died in the war", the heading of IG I³ 1147. The
+  // names below are worn. The stone of a second tribe is conjectural.
+  // https://www.atticinscriptions.com/inscription/IGI3/1147
+  erechtheis:fallen('ΕΡΕΧΘΕΙΔΟΣ'),
+  kekropis:fallen('ΚΕΚΡΟΠΙΔΟΣ'),
+  // First fruits for Athena, without a giver.
+  gift:['ΑΝΕΘΕΚΕΝ','ΤΕΙΑΘΕΝΑΙΑΙ','ΑΠΑΡΧΕΝ'],
+};
+
+// The face of a shaft with its rows cut in and rubbed with red. The grooves
+// are part of the stone, as on the decree by the west court.
+function writtenShaft(m,colours,rows,{half,face,y0,y1,bevel=.006,least=12}){
+  const columns=Math.max(least,...rows.map(r=>r.length)),scale=1.80*half/(columns*pitch);
+  const letters=rows.map(r=>r.padEnd(columns)).join('');
+  const edge=half-bevel,wide=.9*half,top=y1-.085,bottom=top-rows.length*lead*scale;
+  box(m,[-half,y0,-face],[half,y1,face],bevel,null,{pz:false});
+  const panel=(l,r,b,t)=>m.quadP([l,b,face],[r,b,face],[r,t,face],[l,t,face]);
+  panel(-edge,edge,y0+bevel,bottom);
+  panel(-edge,edge,top,y1-bevel);
+  panel(-edge,-wide,bottom,top);
+  panel(wide,edge,bottom,top);
+  const cut=[],first=m.count;
+  m.push().translate(0,top,face).scale(scale,scale,Math.max(1,.6*scale));
+  carveLetters(m,letters,mulberry32(406041),cut,0,0,columns,worn);
+  m.pop();
+  // Which letter a groove belongs to: worn ones have lost most of the paint.
+  const P=m.P.array;
+  for(let i=first;i<m.count;i++){
+    if(!cut[i])continue;
+    const c=Math.floor((P[i*3]+wide)/(pitch*scale)),r=Math.floor((top-P[i*3+1])/(lead*scale));
+    const old=/\d/.test(letters[r*columns+c]??' '),deep=cut[i][0];
+    colours[i]=old?[.50+.5*deep,.36+.5*deep,.29+.5*deep]:[.20+.62*deep,.045+.17*deep,.03+.11*deep];
+  }
+}
+
+/** A low square plinth under a bronze, its name on the front. */
+export function heroPlinth(name,size){
+  const m=new MeshBuilder(),colours=[];
+  inscription(m,colours,name,{half:size/2,face:size/2,bevel:.0008,y0:0,y1:.14,scale:1.18,top:.109});
+  return stone(m,colours);
+}
+
+/** A plain upright slab with a few large rows, for a boundary stone. */
+export function boundaryStone(rows,shaft){
+  const m=new MeshBuilder(),colours=[];
+  writtenShaft(m,colours,rows,{...shaft,least:Math.max(...rows.map(r=>r.length))});
+  return stone(m,colours);
+}
+
 // Plain civic stones share a socket and two sloping raking cornices.
-// Keep them unlettered where no particular text has been assigned.
-export function markerStone(cluster=false){
+// Without rows they stay unlettered and mark a boundary.
+export function markerStone(cluster=false,rows=null){
   const m=new MeshBuilder(),colours=[];
   const base=cluster?.34:.24,depth=cluster?.31:.28;
   const crown=cluster?2.04:2.12,apex=cluster?.25:.39;
@@ -126,7 +207,8 @@ export function markerStone(cluster=false){
   box(m,[-.397,base,-.181],[.397,base+.054,.181],.004);
   paint(.96);
   const start=m.count;
-  box(m,[-.356,base+.054,-.111],[.356,crown-.078,.111],.006);
+  if(rows)writtenShaft(m,colours,rows,{half:.356,face:.111,y0:base+.054,y1:crown-.078});
+  else box(m,[-.356,base+.054,-.111],[.356,crown-.078,.111],.006);
   const xyz=m.P.array;
   for(let i=start;i<m.count;i++){
     const t=(xyz[i*3+1]-base-.054)/(crown-base-.132);

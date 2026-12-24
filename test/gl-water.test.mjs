@@ -189,7 +189,7 @@ test('a short drop into a long pool keeps the nearest bank and the distant bridg
 
 test('reflection misses and the gulf horizon share the moving sky with the main view', () => {
   const weather = {rainIntensity:{value:0},mistBoost:{value:.2}};
-  const sky = createAtticSky(new THREE.Texture(),weather);
+  const sky = createAtticSky(null,weather);
   assert.ok(sky.mesh.material.fragmentShader.includes(skyRadiance));
   for (const kind of ['sea','river','drain','pool','trough','clay','basin','jet','splash']) {
     const mat = waterFinish(kind,{},sky);

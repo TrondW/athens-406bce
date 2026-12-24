@@ -459,7 +459,7 @@ export function dyedWool(){
 
 // Shared crown in the frame of the couch. The folded mantle rests on
 // this surface and the two pillows compress the wool at the head.
-function cushionHeight(x,z){
+export function cushionHeight(x,z){
   const u=(x-.04)/.85,v=z/.36;
   const load=Math.exp(-(((x+.62)/.22)**2+(z/.23)**2));
   return .852-.0182*u*u-.0234*v*v+.007*Math.sin(5.2*u+2.1*v)-.013*load;

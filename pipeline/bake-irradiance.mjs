@@ -33,14 +33,15 @@ import {buildMasons} from '../src/world/summit-masons.js';
 import {buildCivicHall,buildTwelveGodsAltar,buildIlissosTemple,buildNikeBastion,buildPorosBuilding,buildRoyalStoa,buildZeusStoa,buildPaintedStoa,buildSouthStoa,buildAsclepieion,buildUnfinishedOlympieion,buildCouncilHall,buildAgoraTholos,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
 import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
 import {barrowPose} from '../src/city/barrow.js';
-import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
+import {buildParthenon,parthenonFloor,approaches,parthenon as p,plan as parthenonPlan,chamberLamps} from '../src/arch/parthenon.js';
+import {parthenonCeiling} from '../src/arch/parthenon-ceiling.js';
 import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
 import {readCast,castPosition,templeCast} from '../src/arch/parthenon-cast.js';
 import {summitPoint} from '../src/world/parthenon-axis.js';
 import {readReeds} from '../src/living/reeds.js';
 import {buildFestival} from '../src/living/festival.js';
 import {encodeRegion} from '../src/core/irradiance-data.js';
-import {bridgeProbeGaps} from './probe-gaps.mjs';
+import {bridgeProbeGaps,closedRooms,lightClosedRooms,lightSealedGround,lightSolidProbes} from './probe-gaps.mjs';
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const draft=process.argv.includes('--draft'), spp=draft?8:768, bounces=5;
@@ -88,7 +89,7 @@ const regions=[
   ['summit',...temple.enu,108,66,216,132,73,9,45,1.55],
   // From the olive press to the south approach, at 50 cm per texel.
   ['tripods',225,27,72,138,144,276,55,8,105,1.5],
-  ['city',-70,-140,1960,1760,245,220,90,5,81,4.4],
+  ['city',-170,-148,2160,1840,270,230,98,5,84,4.4],
 ];
 const selected=process.argv.filter(arg=>arg.startsWith('--region=')).map(arg=>arg.slice(9));
 if(selected.some(n=>!regions.some(r=>r[0]===n)))throw Error('Unknown lighting region');
@@ -266,6 +267,10 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
         mesh(obj.geometry,frame.clone().multiply(m),color);
       }
     });
+    // Porch architraves, frieze course and marble ceiling, in their simpler form. Painted mouldings return less.
+    parthenonCeiling(parthenonPlan,marble,(at,...forms)=>forms.at(-1)[0]).traverse(obj=>{
+      if(obj.isMesh)mesh(obj.geometry,root,obj.name.endsWith(':stone')?marble:[.42,.34,.28]);
+    });
     const cast=templeCast(readCast(readFileSync('src/data/parthenon-cast.bin')),figures);
     const matrix=root.clone().multiply(pose(...castPosition)), ivory=[.81,.709,.535];
     const {position,finish}=cast.attributes, stone=[.135,.128,.094];
@@ -335,7 +340,8 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
   const provenance={id,spp,bounces,triangles:count,texels:w*h,probes:nx*ny*nz,input:hash(bytes),implementation};
   if(checkInputs){
     const signature={...provenance,asset:hash(readFileSync(store+'/'+id+'.bin'))};
-    if(JSON.stringify(signature)!==JSON.stringify(JSON.parse(readFileSync(receipt,'utf8'))))
+    const {gaps,...recorded}=JSON.parse(readFileSync(receipt,'utf8'));
+    if(JSON.stringify(signature)!==JSON.stringify(recorded))
       throw Error('Irradiance data or exporter changed for '+id+'. Rebuild the affected region.');
     console.log('Verified '+id+' '+signature.input);
     continue;
@@ -343,14 +349,25 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
   console.log(id,'input SHA-256',provenance.input);
   writeFileSync(input,bytes);
   console.log(id,count,'triangles',w*h,'texels',elevations.length*ny,'probes');
-  execFileSync(tracer,[input,output,String(spp),String(bounces),process.env.ATHENS_THREADS||'8'],{stdio:'inherit'});
+  execFileSync(tracer,[input,output,String(spp),String(bounces),process.env.ATHENS_THREADS||'8',...city?['--rooms','12']:summit?['--rooms','2']:[]],{stdio:'inherit'});
   const raw=readFileSync(output);
+  let gaps;
+  if(summit){
+    const solid=closedRooms(readFileSync(output+'.rooms'));
+    gaps={solidProbes:solid.reduce((n,v)=>n+v,0),
+      litSolids:lightSolidProbes(new Float32Array(raw.buffer,raw.byteOffset+96+12*w*h,12*nx*ny*nz),nx,ny,nz,solid)};
+    console.log('Probes inside columns and beams, lit from around them',gaps);
+  }
   if(city){
+    console.log('Lit ground texels sealed inside houses',lightSealedGround(new Float32Array(raw.buffer,raw.byteOffset+96,3*w*h),w,h));
     const coefficients=new Float32Array(raw.buffer,raw.byteOffset+96+12*w*h,12*nx*ny*nz);
-    console.log('Bridged isolated unlit city probes',bridgeProbeGaps(coefficients,elevations,nx,ny,nz,dy));
+    const rooms=closedRooms(readFileSync(output+'.rooms'));
+    const grid=[coefficients,elevations,nx,ny,nz,dy,rooms];
+    gaps={roomProbes:rooms.reduce((n,v)=>n+v,0),litRooms:lightClosedRooms(...grid),bridgedProbes:bridgeProbeGaps(...grid)};
+    console.log('City probes inside closed rooms, and gaps bridged',gaps);
   }
   const asset=encodeRegion(raw,texels,elevations,spp,bounces);
   const path=store+'/'+id+'.bin';writeFileSync(path+'.tmp',asset);renameSync(path+'.tmp',path);
-  writeFileSync(receipt+'.tmp',JSON.stringify({...provenance,asset:hash(asset)},null,2)+'\n');
+  writeFileSync(receipt+'.tmp',JSON.stringify({...provenance,asset:hash(asset),gaps},null,2)+'\n');
   renameSync(receipt+'.tmp',receipt);
 }

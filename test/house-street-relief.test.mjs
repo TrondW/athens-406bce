@@ -80,9 +80,9 @@ test('the slots and pegged joints seat on the plaster and timber after scaling',
   }
 });
 
-test('the five street batches are repeatable, nondegenerate and culled beyond the street',()=>{
+test('the street batches are repeatable, nondegenerate and culled beyond the street',()=>{
   const other=makeGroup(),triangle=new T.Triangle();
-  assert.equal(scene.children.length,5);
+  assert.equal(scene.children.length,7);
   const camera=new T.PerspectiveCamera(65,1.77,.12,1500);
   camera.position.set(0,400,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   for(const mesh of scene.children){
@@ -94,7 +94,8 @@ test('the five street batches are repeatable, nondegenerate and culled beyond th
     const plant=mesh.name.includes('ivy');
     if(plant)assert.equal(classifyFinish(mesh.material,mesh),'leaf');
     assert.ok(color.count===p.count&&color.array.every(Number.isFinite));
-    assert.ok(index.count/3<(plant?2000:600));
+    // Leaves of natural size close by, a light form past fifteen metres.
+    assert.ok(index.count/3<(!plant?600:mesh.userData.treeTier==='far'?2000:3800),mesh.name+" "+index.count/3);
     for(let i=0;i<index.count;i+=3){
       triangle.setFromAttributeAndIndices(p,index.getX(i),index.getX(i+1),index.getX(i+2));
       assert.ok(triangle.getArea()>1e-8,mesh.name+' triangle '+i/3);

@@ -1,5 +1,6 @@
 // Keep ground contact, broken limestone and late summer oat clumps on
 // the actual curtain alignment. The dry verge is an interpretation.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {THEMISTOCLEAN_WALL_RING as ring,HISTORIC_GATES,LONG_WALLS,gatePlan,gateClosure,wallTowers,
   ANCIENT_ROADS,ANCIENT_STREAMS,roadWidthAt,distToPolylineWithTangent} from './athens_master_plan.js';
@@ -318,7 +319,7 @@ export function marginClumps(name,{grass=[],stone,herb,mallow},reach){
     filterStaticInstances(mesh,.09,false,reach);
     group.add(mesh);
   }
-  const oats=new T.MeshLambertNodeMaterial({name:'outer-verge-foliage',vertexColors:true,side:T.DoubleSide});
+  const oats=declareFinish(new T.MeshLambertNodeMaterial({name:'outer-verge-foliage',vertexColors:true,side:T.DoubleSide}),{kind:'leaf'});
   oats.userData.groundFlora=true;
   if(mallow){
     add('wall-grass',grass,yardHerb('grass'),oats,true);
@@ -328,7 +329,7 @@ export function marginClumps(name,{grass=[],stone,herb,mallow},reach){
     if(grass.length)add('wild-oats',grass,oatTussock(true),oats,true);
     add('silver-herbs',herb,rosette(),oats,true);
   }
-  const rock=new T.MeshStandardMaterial({name:'outer-verge-pebble',color:0xb7a88c,roughness:.89,vertexColors:true});
+  const rock=declareFinish(new T.MeshStandardMaterial({name:'outer-verge-pebble',color:0xb7a88c,roughness:.89,vertexColors:true}),{kind:'stone'});
   add('limestone-chips',stone,limestone(),rock,false);
   return group;
 }

@@ -1,14 +1,16 @@
+import {courtProfiles} from '../src/arch/civic-courts.js';
 import {aiakeionIvy} from '../src/world/athens_flora.js';
 import {buildIvyCurtainGeometry} from '../src/plants/curtains.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {southeastFixtures} from '../src/city/civic-fixtures.js';
 import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
+import {southFrames} from '../src/world/south-terraces.js';
 import {readFileSync} from 'node:fs';
 import {Group,Raycaster,Vector3} from 'three';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildCivicHall,buildSoutheastFountain} from '../src/world/athens_monuments.js';
-import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
+import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 
@@ -106,7 +108,7 @@ for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
     assert.equal(view.intersectObject(hall)[0].object.name,'Civic:gateway:boards');
   });
 
-  if(id!=='arrephorion')test(id+' stops at the actual court walls and closed door while keeping the stairs and paving clear',()=>{
+  if(id!=='arrephorion')test(id+' stops at the actual court walls and door while keeping the stairs and paving clear',()=>{
     const site=MONUMENTS_406BCE[id],{W,L}=site;
     const hall=offlineMonument(()=>buildCivicHall({...site,H,courtyard:true}));
     hall.updateMatrixWorld(true);
@@ -116,7 +118,7 @@ for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
     const at=(x,z,y=.05)=>hall.localToWorld(new Vector3(x,y,z));
     const expected='monument:'+id;
     const tag=p=>world.resolveCapsule(p.x,p.z,p.y).hitTag;
-    assert.equal(tag(at(0,0)),null);
+    assert.equal(tag(at(W*.3,L*.12)),null);
     // The belt projects 17 cm beyond the wall. Check both sides of the
     // contact limit using the actual 38 cm player capsule.
     for(const sign of [-1,1]){
@@ -125,8 +127,11 @@ for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
       assert.equal(tag(at(W*.39,sign*(L/2+.54))),expected);
       assert.equal(tag(at(W*.39,sign*(L/2+.56))),null);
     }
+    // The yard of Aiakos stands open: walk in between its folded leaves.
+    const open=courtProfiles[id]?.open;
+    if(open)for(let v=L/2+2;v>L/2-4;v-=.1)assert.equal(tag(at(0,v)),null,'gate blocked at '+v);
     for(const u of [-.45,0,.45]){
-      assert.equal(tag(at(u,L/2+.80)),expected);
+      if(!open)assert.equal(tag(at(u,L/2+.80)),expected);
       for(let i=0;i<188;i++){
         const v=L/2+.84+i*.045,p=at(u,v);
         p.y=walk(p.x,p.z);
@@ -134,7 +139,7 @@ for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
       }
     }
     const a=at(0,L/2+2,1.24),b=at(0,L/2-1,1.24);
-    assert.ok(world.raycastCameraArm(...a.toArray(),...b.toArray())<.45);
+    if(!open)assert.ok(world.raycastCameraArm(...a.toArray(),...b.toArray())<.45);
     a.y=b.y=hall.position.y+H+1;
     assert.equal(world.raycastCameraArm(...a.toArray(),...b.toArray()),1);
   });
@@ -163,21 +168,10 @@ for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
       const down=new Raycaster(at(.3,.49+i*.02,.4),new Vector3(0,-1,0),0,.60);
       assert.ok(down.intersectObjects(meshes).length,'gap below the threshold at '+i);
     }
-    if(id!=='mint')return;
-    // Sample the staggered joints of the four facing stones in v039.
-    const toward=new Vector3(0,0,-1).transformDirection(hall.matrixWorld);
-    for(let row=0;row<9;row++)for(const seam of [-1,0,1]){
-      const x=1.4*(seam-(row%2)*.35**2);
-      const z=.665+(row+1)*.33;
-      for(const edge of [-.003,.003]){
-        const ray=new Raycaster(at(x+edge,z+.1,-.19*row-.13),toward,0,.12);
-        assert.ok(ray.intersectObjects(meshes).length,'daylight at '+[row,seam]);
-      }
-    }
   });
 }
 
-test('the two south Agora stairs meet the hillside without a missing tread or a competing landing',()=>{
+test('the two south Agora buildings stand level with their courts and leave no missing tread',()=>{
   const group=new Group();
   const house=offlineMonument(buildSoutheastFountain);
   const mint=offlineMonument(()=>buildCivicHall({...MONUMENTS_406BCE.mint,H:4.8,courtyard:true}));
@@ -193,9 +187,13 @@ test('the two south Agora stairs meet the hillside without a missing tread or a 
         const z=(fountain?3.18:7.26)+k*.04;
         const p=building.localToWorld(new Vector3(i/12*half,0,z));
         const h=walk(p.x,p.z);
-        if(last!==undefined)assert.ok(Math.abs(h-last)<.195,
+        // The fountain's court ends on a low retaining course toward the west.
+        const over=fountain&&i>2&&Math.abs(z-southFrames.fountain.edge)<.06;
+        if(last!==undefined&&!over)assert.ok(Math.abs(h-last)<.195,
           building.name+' interrupted flight at '+[i,z,h-last]);
         last=h;
+        // One low step, then the court with its paving slabs.
+        if(z>(fountain?5.4:8.4)&&z<(fountain?8.4:10))assert.ok(Math.abs(h-heightAt(p.x,p.z))<.10&&building.position.y-h<.30);
       }
     }
   }

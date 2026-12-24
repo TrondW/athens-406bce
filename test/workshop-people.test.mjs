@@ -1,94 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
-import {Box3,Group,MeshBasicMaterial,Texture} from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
-import {AthensInteriorStreamer,HERO_ENTERABLE_BUILDINGS} from '../src/streaming/interior_streamer.js';
-import {workshopPeople} from '../src/streaming/workshop-people.js';
-import {tavern,floorStock} from '../src/streaming/workshop-layout.js';
+import {HERO_ENTERABLE_BUILDINGS,computeBuildingElevation} from '../src/streaming/hero-buildings.js';
+import {workshopPeople,workshopPosts} from '../src/streaming/workshop-people.js';
+import {insideShop} from '../src/living/folk-city.js';
+import {tavern,wheel,worktable} from '../src/streaming/workshop-layout.js';
 
 const staffed=HERO_ENTERABLE_BUILDINGS.filter(s=>workshopPeople(s).length);
-const local=path=>new URL('..'+path,import.meta.url);
-const scans=staffed.flatMap(workshopPeople);
-const hasScans=scans.every(({url})=>existsSync(local(url)));
+const shop=type=>staffed.find(s=>s.archetype===type);
 
-test('only mounted people block the walk and the centre of the aisle remains clear',()=>{
-  assert.equal(scans.length,5);
+test('five townspeople work and drink in three shops, on the floor of the shop',()=>{
+  const posts=workshopPosts(),people=posts.flatMap(p=>p.people);
+  assert.equal(staffed.length,3);
+  assert.equal(people.length,5);
   for(const spec of staffed){
-    const entry={spec,floorY:92,doorOpenT:1};
-    const c=Math.cos(spec.rotY),s=Math.sin(spec.rotY);
-    const world=new AthensCollisionWorld();
-    world.populateEnterableBuildings([entry]);
-    const probe=(x,z)=>world.resolveCapsule(spec.x+c*x+s*z,spec.z-s*x+c*z,92);
-    const people=workshopPeople(spec);
-    for(const {x,z} of people)assert.equal(probe(x,z).hitCount,0);
-    const path=[];
-    for(let z=spec.d*.5+.3;z>=-1.42;z-=.04){
-      if(probe(0,z).hitCount)break;
-      path.push(z);
+    const {floorY}=computeBuildingElevation(spec),c=Math.cos(spec.rotY),s=Math.sin(spec.rotY);
+    const inside=people.filter(p=>{const dx=p.x-spec.x,dz=p.z-spec.z;return Math.abs(dx*c-dz*s)<spec.w/2-.6&&Math.abs(dx*s+dz*c)<spec.d/2-.6});
+    assert.equal(inside.length,workshopPeople(spec).flatMap(g=>g.people).length,spec.id);
+    for(const p of inside)assert.equal(p.y,floorY);
+  }
+  for(const p of posts)assert.ok(p.sure);
+  // Those who chat in the street are kept out of the same rooms.
+  assert.ok(people.every(insideShop)&&insideShop({x:236.4,z:22.3})&&!insideShop({x:226,z:22}));
+});
+
+test('those on their feet stand clear of the fittings and leave the aisle open',()=>{
+  for(const spec of staffed){
+    const c=Math.cos(spec.rotY),s=Math.sin(spec.rotY),world=new AthensCollisionWorld();
+    world.populateEnterableBuildings([{spec,floorY:92,doorOpenT:1}]);
+    const probe=(x,z,r)=>world.resolveCapsule(spec.x+c*x+s*z,spec.z-s*x+c*z,92,r);
+    for(const p of workshopPeople(spec).flatMap(g=>g.people)){
+      if(!p.sit)assert.equal(probe(p.x,p.z,.17).hitCount,0,p.id);
+      assert.ok(Math.abs(p.x)>.55,p.id+' stands in the aisle');
     }
-    assert.ok(path.at(-1)<0);
-    entry.activeArtisans=new Set(people.map(({id})=>id));
-    for(const {id,x,z} of people)assert.equal(probe(x,z).hitTag,'artisan:'+id);
-    for(const z of path)assert.equal(probe(0,z).hitCount,0,spec.id);
-    entry.activeArtisans=null;
-    for(const {x,z} of people)assert.equal(probe(x,z).hitCount,0);
   }
 });
 
-test('the keeper faces the customer and the elder faces his meal clear of the stool',{skip:!hasScans},async t=>{
-  // Exercise the same scan normalisation and portrait refinements as the
-  // game, without decoding bitmap textures or fetching the furniture.
-  const loader=new GLTFLoader().register(()=>({name:'untextured',loadTexture:async()=>new Texture()}));
-  t.mock.method(GLTFLoader.prototype,'load',(url,ready,progress,fail)=>{
-    if(!scans.some(actor=>actor.url===url))return fail?.();
-    const bytes=readFileSync(local(url));
-    loader.parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'',ready,fail);
-  });
-  t.mock.method(globalThis,'fetch',async path=>new Response(
-    path.startsWith('/src/data/')?readFileSync(local(path)):'{}'));
-  const mats=new Proxy({}, {get(cache,key){
-    return cache[key]??=key.startsWith('get')?
-      name=>new MeshBasicMaterial({name:String(name)}):new MeshBasicMaterial({name:key});
-  }});
-  const streamer=Object.assign(Object.create(AthensInteriorStreamer.prototype),
-    {cache:new Map(),maxCached:8,mats,people:true,root:new Group()});
-  const entries=staffed.map(spec=>({spec,floorY:92}));
-  for(const entry of entries){
-    streamer._ensureCached(entry,true);
-    assert.equal(entry.activeArtisans.size,0);
-  }
-  await streamer.waitForAssets();
-  for(const entry of entries){
-    const {spec}=entry,actors=workshopPeople(spec);
-    const {group}=streamer.cache.get(spec.id);
-    group.position.set(0,0,0);group.rotation.y=0;group.updateMatrixWorld(true);
-    const boxes=actors.map(({id})=>{
-      assert.ok(entry.activeArtisans.has(id));
-      const figure=group.getObjectByName('interior-artisan:'+id);
-      const box=new Box3().setFromObject(figure,true);
-      assert.ok(Math.abs(box.min.y)<.002);
-      return box;
-    });
-    if(spec.archetype!=='tavern')continue;
-    const [keeper,customer,elder]=boxes,[a,b,guest]=actors;
-    const left=tavern.tables[0];
-    const table=Math.atan2(left.tx-guest.x,left.tz-guest.z);
-    assert.ok(Math.cos(table-guest.ry)>.98);
-    assert.ok(guest.z<left.tz&&guest.x<left.tx);
-    assert.ok(elder.max.z<left.tz-left.td*.5-.08);
-    assert.ok(elder.max.x<tavern.hearth[0]-.55);
-    for(const {pose,w,d} of floorStock(spec)){
-      const padding=Math.hypot(guest.x-pose.x,guest.z-pose.z)-Math.hypot(w,d)/2;
-      assert.ok(padding>.42);
-    }
-    const barZ=.46-spec.d*.5+tavern.counterInset;
-    assert.ok(keeper.max.z<barZ-.52&&keeper.min.z>-.5*spec.d+.98);
-    assert.ok(customer.min.z>barZ+.52);
-    for(const [p,q] of [[a,b],[b,a]]){
-      const facing=Math.atan2(q.x-p.x,q.z-p.z);
-      assert.ok(Math.cos(facing-p.ry)>.98);
-    }
-  }
+test('the potter reaches his wheel, the baker his board, and the guests face their company',()=>{
+  const ahead=(p,d)=>[p.x+Math.sin(p.yaw)*d,p.z+Math.cos(p.yaw)*d];
+  const potter=workshopPeople(shop('pottery_workshop'))[0].people[0];
+  const [px,pz]=ahead(potter,.60); // where the hands of the movement meet
+  assert.ok(Math.hypot(px-wheel.x,pz-wheel.z)<.06);
+  const baker=workshopPeople(shop('bakery'))[0].people[0],{pose,depth}=worktable(false);
+  const [bx,bz]=ahead(baker,.40);
+  assert.ok(Math.abs(bx-pose.x)<depth/2-.10&&Math.abs(bz-pose.z)<.3);
+  const [{people:[keeper,guest]},{people:[elder]}]=workshopPeople(shop('tavern'));
+  for(const [a,b] of [[keeper,guest],[guest,keeper]])
+    assert.ok(Math.cos(Math.atan2(b.x-a.x,b.z-a.z)-a.yaw)>.999);
+  const left=tavern.tables[0];
+  assert.ok(Math.cos(Math.atan2(left.tx-elder.x,left.tz-elder.z)-elder.yaw)>.95);
 });

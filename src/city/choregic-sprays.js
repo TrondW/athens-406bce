@@ -5,6 +5,7 @@ import {CatmullRomCurve3,Color,InstancedMesh,Matrix4,TubeGeometry,Vector3} from 
 import {MeshBuilder,lathe} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
+import {declareRole} from '../core/roles.js';
 
 function relief(){
   const m=new MeshBuilder();
@@ -44,7 +45,7 @@ export function addChoregicSprays(root,sites,bronze){
   const mounted=sites.filter(({x,z,prize,shrine})=>!prize&&!shrine&&Math.sin(x*2.83+z*1.13)>-.24);
   if(!mounted.length)return;
   const mesh=new InstancedMesh(relief(),bronze,2*mounted.length);
-  mesh.name='tripods:side-wreaths';
+  mesh.name='tripods:side-wreaths';declareRole(mesh,{front:'none'});
   mesh.receiveShadow=true;
   mesh.castShadow=mesh.userData.castShadow=true;
   mesh.userData.streetDetailMaxDist=60;

@@ -314,6 +314,7 @@ export function ionicRun(B, run, o) {
 /**
  * Pediment over an owner run: tympanum (recessed), raking geison + raking sima, acroteria.
  * o: { yBase (top of horizontal geison), fA, ov, D, pitch (rad), hR, simaH, set back mR,
+ *      sunk: the raking geison starts with its upper face, not its underside, at the edge of the horizontal one,
  *      acroteria: 'palmette'|'marblePalmette'|'nike'|'none', corners: 'griffin'|'palmette'|'nike'|'none', acroScale, detail, gild, pediments[] }
  */
 export function pediment(B, run, o) {
@@ -324,13 +325,16 @@ export function pediment(B, run, o) {
   const half = L / 2 + fA + ov;
   const Hp = half * Math.tan(pitch);
   const tanp = Math.tan(pitch);
+  // base: underside of the raking geison, square to the slope, from the line through the outer edge;
+  // hang: the same plumb; foot: where that underside leaves the pediment floor, from the edge inwards.
+  const base = o.sunk ? -hR : 0, hang = -base / Math.cos(pitch), foot = hang / tanp;
   run.frame(mb); run.frame(mg); run.frame(B.mb.dome);
   // tympanum (triangle prism) — its top edges hide under the raking geison
   // o.recess: extra set-back of the tympanum behind the frieze face → deeper pediment floor so the
   // sculpture stands in depth layers (ref 5). The horizontal geison (soffit depth 0.5 D) is solid under it.
   const zT = fA - mR - Math.min(o.recess ?? 0, 0.4 * D);
-  const toe = o.returnWidth ? -fA - ov : -fA + 0.02;
-  const tri = [[toe, 0], [L - toe, 0], [L / 2, Hp + 0.02]];
+  const toe = o.sunk ? -fA - ov + foot - 0.02 / tanp : o.returnWidth ? -fA - ov : -fA + 0.02;
+  const tri = [[toe, 0], [L - toe, 0], [L / 2, Hp - hang + 0.02]];
   mb.push(); mb.translate(0, yBase, zT - 0.6 * D);
   // (r5) tympanum reads as a shadowed recess behind the sculpture (statues r3 request): grime cavity 0.3
   extrudeOutline(mb, tri, 0.6 * D, { aux: [0.3, 0, 0.45, 3.05], auxSide: [0.2, 0.2, 0.2, 0] });
@@ -339,7 +343,7 @@ export function pediment(B, run, o) {
   if (o.pediments) {
     o.pediments.push({
       origin: run.p(L / 2, yBase, zT), right: run.vec(1, 0), up: [0, 1, 0], normal: run.vec(0, 1),
-      baseWidth: 2 * (half - ov) - 0.4, height: Hp - hR * 0.2, depth: (fA - zT) + ov - 0.05, pitch,
+      baseWidth: 2 * (half - foot - (o.sunk ? 0 : ov)) - 0.4, height: Hp - hang - hR * 0.2, depth: (fA - zT) + ov - 0.05, pitch,
     });
   }
   // raking geison + sima (two slopes)
@@ -354,11 +358,12 @@ export function pediment(B, run, o) {
     if (mitre) {
       // The terminal course seats the sloping cornice on the horizontal
       // return. A shallow reveal keeps the bedding joint legible.
-      const w = o.returnWidth;
+      // Of a sunk cornice it is the lowest stone, cut to a point.
+      const w = o.sunk ? foot : o.returnWidth;
       mb.push();
       mb.translate(sx, yBase, back);
       mb.scale(-side, 1, 1);
-      extrudeOutline(mb, [[0, 0], [w, 0], [w, w * tanp]], fA + ov - back - 0.012 * D,
+      extrudeOutline(mb, [[0, 0], [w, 0], [w, w * tanp]], fA + ov - back - (o.sunk ? 0 : 0.012 * D),
         { aux: [0.05, 0.3, 0.6, 0] });
       mb.pop();
     }
@@ -368,13 +373,13 @@ export function pediment(B, run, o) {
     if (side > 0) mb.rotateX(Math.PI); // keep +Z outward and "up" above the slope
     if (mitre) mb.apply(mitre);
     const zIn = side > 0 ? -back : back, zOut = side > 0 ? -(fA + ov) : fA + ov;
-    box(mb, [0, 0, Math.min(zIn, zOut)], [mitre ? len : len + 0.02, hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
+    box(mb, [foot / Math.cos(pitch), base, Math.min(zIn, zOut)], [mitre ? len : len + 0.02, base + hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
     // raking sima: cyma recta swept along the slope
     const prof = [[0, 0, 0.2, 0, true]];
     for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push([0.05 * D * Math.sin(t * Math.PI * 0.9) + 0.06 * D * t, t * simaH * 0.85, 0.1, 0]); }
     prof.push([0.13 * D, simaH, 0.1, 0.5, true], [-0.7 * D, simaH, 0, 0]);
     mb.push();
-    mb.translate(0, hR, 0);
+    mb.translate(0, base + hR, 0);
     if (side > 0) { mb.scale(1, 1, -1); }
     // Stop at the upright return under each Nike so the sloping stone
     // cannot project through the carved face on the long side.
@@ -385,14 +390,14 @@ export function pediment(B, run, o) {
       mg.push(); mg.translate(sx, yBase, 0); mg.rotateZ(side < 0 ? pitch : Math.PI - pitch); if (side > 0) mg.rotateX(Math.PI);
       if (mitre) mg.apply(mitre);
       const zG = side > 0 ? -(fA + ov + 0.09 * D) : fA + ov + 0.09 * D;
-      box(mg, [start, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
+      box(mg, [start, base + hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, base + hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
       mg.pop();
     }
     mb.pop();
   }
   // acroteria
   const scale = o.acroScale ?? 1;
-  const apexY = yBase + Hp + hR / Math.cos(pitch) + simaH * 0.6;
+  const apexY = yBase + Hp + (base + hR) / Math.cos(pitch) + simaH * 0.6;
   if (o.acroteria && o.acroteria !== 'none') {
     const h = Math.max(1.0, 1.55 * D) * scale;
     const apex = o.acroteria === 'marblePalmette' ? mb : mg;
@@ -425,7 +430,7 @@ export function pediment(B, run, o) {
         const t = (i / (n + 1)) * slopeLen;
         const sh = t * Math.cos(pitch);
         const s = side < 0 ? -fA - ov + sh : L + fA + ov - sh;
-        const y = yBase + t * Math.sin(pitch) + (hR + simaH) / Math.cos(pitch) - 0.03;
+        const y = yBase + t * Math.sin(pitch) + (base + hR + simaH) / Math.cos(pitch) - 0.03;
         tgt.push(); tgt.translate(s, y, fA + ov + 0.02 * D);
         antefix(tgt, ah, 0.05, o.detail ?? 1);
         tgt.pop();
@@ -434,12 +439,14 @@ export function pediment(B, run, o) {
   }
   if (o.corners && o.corners !== 'none') {
     const h = Math.max(0.8, 1.1 * D) * scale;
+    // Axis of a corner figure from the edge; the bed of a Nike stays on the stone.
+    const inset = o.corners === 'nike' ? Math.max(0.55 * ov, 0.21 * h) : 0.55 * ov;
     for (const side of [-1, 1]) {
-      const sx = side < 0 ? -fA - ov * 0.45 : L + fA + ov * 0.45;
+      const sx = side < 0 ? -fA - ov + inset : L + fA + ov - inset;
       if (o.corners === 'nike') {
         // A level stone bed overlaps the sloping sima. The pose, scale and
         // slight turn out toward the long flank are a reconstruction.
-        const seat = yBase + (hR + simaH) / Math.cos(pitch) + ov * 0.55 * tanp;
+        const seat = yBase + (base + hR + simaH) / Math.cos(pitch) + inset * tanp;
         const top = seat + 0.21 * h * tanp + 0.045;
         mb.push();
         mb.translate(sx, top, fA + ov * 0.35);
@@ -450,7 +457,7 @@ export function pediment(B, run, o) {
         mb.pop();
         continue;
       }
-      mg.push(); mg.translate(sx, yBase + hR + simaH * 0.4, fA + ov * 0.35);
+      mg.push(); mg.translate(sx, yBase + base + hR + simaH * 0.4, fA + ov * 0.35);
       if (o.corners === 'griffin') { mg.rotateY(side < 0 ? -0.5 : 0.5); mg.merge(griffinGeometry(h, o.detail), null, [0.15, 0.2, 0.2, 0]); }
       else { mg.scale(0.7); palmetteAcroterion(mg, h, { detail: o.detail * 0.6 }); }
       mg.pop();
@@ -464,7 +471,8 @@ export function pediment(B, run, o) {
  * Tiled marble roof with ridge along Z.  Building-local.
  * o: { xo: half width at eaves (outer edge), z0, z1 (extent), yEaves, pitch, tileW (cover tile spacing),
  *      courseL (pan course length), antefixes: bool (flank antefixes at eaves),
- *      eaves: optional measured cover rows and marble antefix centres, ridgePalmettes, detail, gild }
+ *      eaves: optional measured cover rows and marble antefix centres, ridgePalmettes, detail, gild,
+ *      corner: [foot, top] of the corner blocks over the line of the antefixes }
  */
 export function tiledRoof(B, o) {
   const mb = B.mb.roof || B.marble, mg = B.gold, mbM = B.marble;
@@ -554,17 +562,17 @@ export function tiledRoof(B, o) {
       // continues the row on each corner base beside a decorative lion.
       for (const end of [-1, 1]) {
         const z = end < 0 ? covers[0].z : covers.at(-1).z;
-        const length = Math.abs((end < 0 ? z0 : z1) - z) + 0.14;
+        const length = Math.abs((end < 0 ? z0 : z1) - z) + 0.14, [foot, top] = o.corner ?? [-0.012, 0.498];
         mbM.push();
         mbM.translate(side * xo, yEaves - 0.01, z);
         mbM.rotateY(side * Math.PI / 2);
         mbM.scale(-side * end, 1, 1);
-        box(mbM, [-0.2, -0.012, -0.54], [length, 0.498, 0.013], 0.01, [0.1, 0.3, 0.2, 0]);
+        box(mbM, [-0.2, foot, -0.54], [length, top, 0.013], 0.01, [0.1, 0.3, 0.2, 0]);
         mbM.push();
         mbM.scale(1, 1, 0.6);
         marbleAntefix(mbM);
         mbM.pop();
-        mbM.translate(length - 0.47, 0.245, 0);
+        mbM.translate(length - 0.47, (foot + top) / 2 + 0.002, 0);
         lionHeadRelief(mbM);
         mbM.pop();
       }

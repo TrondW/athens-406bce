@@ -10,9 +10,12 @@ import {nearFieldPath} from '../city/field-paths.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
 import {clearCampPlants} from '../city/long-wall-camp.js';
 import {atticaGround} from './attica-ground.js';
+import {onTilledLand} from './tilled-land.js';
+import {onFieldWay} from './field-ways.js';
 import {registerGLSelection} from './tree-batches.js';
 
 const pitch=23,reach=88;
+const grey=new Color();
 const walls=Object.values(LONG_WALLS);
 const routes=ANCIENT_ROADS.filter(r=>r.pts.some(([x,z])=>Math.max(Math.abs(x),Math.abs(z))>960));
 
@@ -54,11 +57,12 @@ function stand(i,j,soil,clearGround){
     const px=x+c*u-s*v,pz=z+s*u+c*v;
     if(Math.max(Math.abs(px),Math.abs(pz))>3850||isCivicOrWaterExcluded(px,pz,1)||
        roads.some(r=>distToPolylineWithTangent(px,pz,r.pts).dist<2.6+.5*roadWidthAt(r,px,pz))||
-       nearFieldPath(px,pz,1.6)||barriers.some(w=>distToPolylineWithTangent(px,pz,w).dist<5))continue;
+       nearFieldPath(px,pz,1.6)||onTilledLand(px,pz,2)||onFieldWay(px,pz,.8)||barriers.some(w=>distToPolylineWithTangent(px,pz,w).dist<5))continue;
     const y=ground(px,pz);
     if(!Number.isFinite(y)||y<.65)continue;
     const size=vigor*(1-.46*(a*a+b*b))*rng.range(.72,1.27);
-    const tone=new Color(k%5?tint:species.scrub.straw).multiplyScalar(rng.range(.74,1.19));
+    const tone=new Color(k%5?tint:species.scrub.straw).multiplyScalar(.74*rng.range(.74,1.19)); // dust of late summer
+    tone.lerp(grey.setScalar((tone.r+tone.g+tone.b)/3),.30);
     rows.push({x:px,y,z:pz,size,rise:size*rng.range(.64,1.16),tone,yaw:rng.range(0,Math.PI*2)});
   }
   clearSacredWayPlants(rows);

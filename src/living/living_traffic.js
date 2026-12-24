@@ -3,6 +3,8 @@
 //      with independent wheel rotation, crossfall and braking for pedestrians.
 //   2. 48 Reactive Mediterranean Pigeons / Rock Doves pecking across Agora, Tripods & Acropolis
 //      that startle into flapping flight and scatter away when the walking player approaches!
+import {declareRole} from '../core/roles.js';
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three/webgpu';
 import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -13,6 +15,9 @@ import {
 import { doveAnimation, doveGeometry, flightFeathers, glide } from './flock.js';
 import {cartPath,advanceCart,cartPose,seatMovingCart,tireRadius} from './cart-motion.js';
 import {fitOxLegs,oxStride} from './ox-stride.js';
+import {minded} from './lens.js';
+import {shortCoat,wetEye} from './hair-coat.js';
+import {level} from './soften.js';
 import { CART_ROUTES, HALF_TRACK } from '../city/cart-routes.js';
 import { tiedSack } from '../city/flower-dressing.js';
 import { handledAmphora } from '../city/market-frames.js';
@@ -151,6 +156,20 @@ function buildCartCargoGeometry() {
   return {cloth:mergeGeometries(bundles),pottery:mergeGeometries(clay)};
 }
 
+// A board across the side rails for the driver, and one slung on thongs
+// under the shafts for his feet. The sole of a sitter's foot is .43 below his seat.
+export const driverSeat={foot:.705,seat:1.135,z:1.04};
+function buildDriverSeat(){
+  const m=new MeshBuilder(),{foot,seat}=driverSeat;
+  boxC(m,0,seat-.020,.98,1.47,.04,.30,.006,[1.06,0,0]);
+  boxC(m,0,foot-.015,1.36,1.02,.03,.24,.005,[.90,0,0]);
+  for(const x of [-.44,.44])for(const z of [1.30,1.42])boxC(m,x,foot+.043,z,.098,.150,.016,.003,[.34,0,0]);
+  const g=m.geometry().toNonIndexed(),out=normGeo(g),{aux}=g.attributes,color=new Float32Array(aux.count*3);
+  for(let i=0;i<aux.count;i++)color.fill(aux.getX(i),3*i,3*i+3);
+  out.setAttribute('color',new THREE.BufferAttribute(color,3));
+  return out;
+}
+
 /** Build compact sculpted Attic draft ox silhouette harnessed ahead of cart (warm hide PBR). */
 function buildDraftOxGeometry() {
   const parts = [];
@@ -193,6 +212,7 @@ function buildDraftOxGeometry() {
 export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   const group = new THREE.Group();
   group.name = 'athens-living-traffic-and-fauna';
+  declareRole(group,{fires:'apart'});
   const groundY=walkableHeightAt||heightAt;
 
   // -------------------------------------------------------------------------
@@ -201,14 +221,17 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   const timberMat = marbleMaterial({ variant: 'timber', tint: 0x7b5636 });
   const sackMat = new THREE.MeshStandardNodeMaterial({color:0xbda886,vertexColors:true,roughness:.94});
   sackMat.name='athens-traffic:burlap';
+  declareFinish(sackMat,{kind:'cloth'});
   const clayMat = new THREE.MeshStandardNodeMaterial({color:0xb7643d,vertexColors:true,roughness:.72});
   clayMat.name='athens-traffic:pottery';
+  declareFinish(clayMat,{kind:'pottery'});
   const oxMat = new THREE.MeshStandardNodeMaterial({ color: 0x6b472d, roughness: 0.88, metalness: 0.0 });
   oxMat.name = 'athens-traffic:draft-ox';
 
   const bodyMat = marbleMaterial({variant:'timber',tint:0x7b5636,vertexColors:true});
   const bodyGeo = buildCartBodyGeometry();
   const cargoGeo = buildCartCargoGeometry();
+  const seatGeo = buildDriverSeat();
   const oxGeo = buildDraftOxGeometry().translate(0,0,-2.72);
   const fallbackSoles=fitOxLegs(oxGeo);
   const wheelGeo = buildSpokedWheelGeometry(0.56);
@@ -261,6 +284,9 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
             if (!m) continue;
             if (m.roughness !== undefined) m.roughness = Math.max(0.72, m.roughness);
             if (m.metalness !== undefined) m.metalness = 0.0;
+            if (/lid/.test(m.name)) o.visible = false; // painted on the ball
+            else if (/eye/.test(m.name)) { level(o.geometry); wetEye(m, 'horse', '.16,.08,.045'); }
+            else shortCoat(m);
           }
         }
       });
@@ -314,12 +340,19 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
     amphorae.castShadow=amphorae.receiveShadow=true;
     cartRoot.add(amphorae);
 
+    const seat = new THREE.Mesh(seatGeo, bodyMat);
+    seat.name='athens-traffic:driver-seat';
+    seat.castShadow=seat.receiveShadow=true;
+    cartRoot.add(seat);
+
+    for (const part of cartRoot.children) declareRole(part, { moves: 'cart' });
     group.add(cartRoot);
     activeCarts.push({
       root: cartRoot,
       wheelL,
       wheelR,
       oxMesh,
+      driver:{x:0,y:0,z:0,yaw:0},
       pre,
       u: cfg.u0,
       turn:0,
@@ -399,6 +432,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
 
   const pBodyIM = new THREE.InstancedMesh(pBodyGeo, pBodyMat, pCount);
   pBodyIM.name = 'athens-fauna:reactive-pigeons-body';
+  declareRole(pBodyIM,{moves:'doves'});
   pBodyIM.userData.streetDetailMaxDist = 110;
   pBodyIM.castShadow = true;
   pBodyIM.receiveShadow = true;
@@ -406,6 +440,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
 
   const pWingIM = new THREE.InstancedMesh(pWingGeo, pWingMat, pCount);
   pWingIM.name = 'athens-fauna:reactive-pigeons-wings';
+  declareRole(pWingIM,{moves:'doves'});
   pWingIM.userData.streetDetailMaxDist = 110;
   pWingIM.castShadow = true;
   pWingIM.receiveShadow = true;
@@ -456,7 +491,9 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
           }
         }
       }
-      c.curSpeed += (targetSpeed - c.curSpeed) * Math.min(1, stepDt * 3.5);
+      // A talk has the picture to itself: halt before it.
+      const halt=minded(c,{x:wx,z:wz,tx:fwdX,tz:fwdZ});if(halt)targetSpeed=0;
+      c.curSpeed += (targetSpeed - c.curSpeed) * Math.min(1, stepDt * (halt?7:3.5));
 
       if (stepDt > 0 && c.curSpeed > 0.005) {
         advanceCart(c,c.curSpeed*stepDt);
@@ -478,6 +515,9 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
         prev.copy(rim);
       }
       c.previousForward.copy(ahead);
+      // Where the driver's feet stand; folk-city.js seats a townsman there.
+      rim.set(0,driverSeat.foot,driverSeat.z).applyQuaternion(c.root.quaternion).add(c.root.position);
+      c.driver.x=rim.x;c.driver.y=rim.y;c.driver.z=rim.z;c.driver.yaw=Math.atan2(ahead.x,ahead.z);
       if(c.stride)c.phase=c.stride(c.root,c.curSpeed);
     }
 
@@ -557,5 +597,5 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   // Run 1 initial pose placement so carts & pigeons sit cleanly grounded on frame 0
   update(0, 0, null, false);
 
-  return { group, update, getDynamicColliders, cartCount: activeCarts.length, pigeonCount: pCount };
+  return { group, update, getDynamicColliders, drivers: activeCarts.map((c) => c.driver), cartCount: activeCarts.length, pigeonCount: pCount };
 }

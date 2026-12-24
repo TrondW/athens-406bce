@@ -1,3 +1,4 @@
+import {declareFinish} from '../materials/finish.js';
 import {faceFoliage,oatRibbons} from './civic-plants.js';
 import {species} from '../plants/species.js';
 import { fantasy } from '../data/period.js';
@@ -88,6 +89,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
     side: THREE.DoubleSide,
   });
   grassMat.name = 'athens-scatter:wind-grass-tsl';
+  declareFinish(grassMat,{kind:'leaf'});
 
   const tipMask = clamp(uv().y, 0.0, 1.0);
   const wpG = positionWorld;
@@ -141,6 +143,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
     metalness: 0.0,
   });
   pebbleMat.name = 'athens-scatter:curb-pebbles';
+  declareFinish(pebbleMat,{kind:'stone'});
 
   const pebbleIM = new THREE.InstancedMesh(pebbleGeo, pebbleMat, PEBBLE_COUNT);
   pebbleIM.name = 'athens-scatter:camera-pebble-bubble';
@@ -173,6 +176,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
     polygonOffsetUnits: -2,
   });
   decalMat.name = 'athens-decals:street-weathering-tsl';
+  declareFinish(decalMat,{kind:'decal'});
   const duv = uv().sub(0.5).mul(2.0);
   const radDist = length(duv);
   const nDec = mx_noise_float(positionWorld.mul(1.8)).mul(0.5).add(0.5);

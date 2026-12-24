@@ -3,6 +3,7 @@
 // Exploits street-level occlusion, CSM cascade reach & viewpoint altitude so 100% of the GPU budget
 // concentrates on near-field realism when walking at street level (boosting Agora & street FPS cleanly
 // with ZERO visible geometry loss!), while keeping distant district & monument silhouettes crisp at high lookouts.
+import { session } from '../core/session.js';
 import * as THREE from 'three/webgpu';
 import { heightAt } from '../world/athens_heightfield.js';
 
@@ -174,6 +175,7 @@ export class AthensCityStreamer {
         minZ: Infinity,
         maxZ: -Infinity,
         cx: bounds.cx,
+        cy: bounds.cy,
         cz: bounds.cz,
         radius: bounds.radius,
       };
@@ -207,7 +209,7 @@ export class AthensCityStreamer {
 
     // Helper to index any mesh/instancedMesh safely without duplicates or conflicting visibility lists
     const indexMesh = (obj, topGroup, flags) => {
-      if ((!obj.isMesh && !obj.isInstancedMesh) || this._indexedMeshSet.has(obj)) return;
+      if ((!obj.isMesh && !obj.isInstancedMesh) || this._indexedMeshSet.has(obj) || obj.userData.selfStreamed) return;
       const bounds = this._computeWorldBounds(obj, box, center, matTmp, posTmp);
       if (!bounds) return;
 
@@ -411,7 +413,7 @@ export class AthensCityStreamer {
     }
 
     // Re-index once after async GLB scans (citizens, props, acropolis detail, flora) finish mounting!
-    if (!this._reindexedAfterReady && typeof window !== 'undefined' && window.__READY) {
+    if (!this._reindexedAfterReady && session.ready) {
       this._reindexedAfterReady = true;
       this.reIndex();
     }
@@ -422,7 +424,7 @@ export class AthensCityStreamer {
     const alt = Math.max(0, worldPos.y - heightAt(worldPos.x, worldPos.z));
     // An orbit camera at the foot of the colonnade is still at street level.
     // Reserve full distant detail for aerial shots and cliff-edge panoramas.
-    const isWalkActive = typeof window !== 'undefined' && Boolean(window.__WALKER?.active);
+    const isWalkActive = session.walking;
     const isHighLookout = !isWalkActive && (alt > 18 ||
       (worldPos.y > 142 && worldPos.y - heightAt(worldPos.x+lookDir.x*46,worldPos.z+lookDir.z*46) > 22));
     const mode = isHighLookout ? 'lookout' : 'street';
@@ -451,11 +453,17 @@ export class AthensCityStreamer {
 
     // 3a. Shared Contract: explicit `userData.streetDetailMaxDist` + conservative horizon occlusion on compact batches
     let culledDetails = 0;
+    // The film's 4K frames resolve small parts two to three times farther away.
+    // `detailScale` drops below one only on a machine that cannot keep up.
+    const near = this.engine?.farDetail ? 1 : this.detailScale ?? 1;
+    const reach = this.engine?.farDetail ? 2.5 : near;
     for (let i = 0; i < this.streetDetailMeshes.length; i++) {
       const item = this.streetDetailMeshes[i];
       const dCenter = Math.hypot(camWx - item.cx, camWz - item.cz);
       const edgeDist = dCenter - item.radius;
-      let visible = !isStreet || (edgeDist <= item.maxDist);
+      let visible = !isStreet || (edgeDist <= item.maxDist * near);
+      // Seen from the air, roof tiles smaller than a pixel are not worth drawing.
+      if (!isStreet && item.obj.userData.lodEverywhere) visible = Math.hypot(Math.max(0, edgeDist), camWy - item.cy) <= item.maxDist * reach;
       if (visible && allowHorizonOcc && item.radius < 110 && edgeDist > 160) {
         const topY = Math.max(item.cy + item.radius, heightAt(item.cx, item.cz) + 22.0);
         if (this._isTerrainOccluded(camWx, camWy, camWz, item.cx, topY, item.cz, dCenter)) {
@@ -475,7 +483,9 @@ export class AthensCityStreamer {
       const canSwap = cell.lod.length > 0;
       const dCell = Math.hypot(camWx - cell.cx, camWz - cell.cz);
       const cellEdgeDist = dCell - cell.radius;
-      const useFull = !isStreet || !canSwap || (cellEdgeDist <= 145);
+      let useFull = !isStreet || !canSwap || (cellEdgeDist <= 145 * near);
+      const own = canSwap && cell.full[0]?.userData.lodDistance;
+      if (own) useFull = Math.hypot(Math.max(0, cellEdgeDist), Math.max(0, camWy - cell.cy - 6)) <= own * reach;
       for (let i = 0; i < cell.full.length; i++) {
         cell.full[i].visible = useFull;
       }
@@ -522,7 +532,7 @@ export class AthensCityStreamer {
     this.stats.culledMonumentDetails = culledMon;
 
     // 3d. Localized livingProps clutter visibility culling (untagged props)
-    const cullDist = isStreet ? 88 : 460;
+    const cullDist = (isStreet ? 88 : 460) * near;
     let culled = 0;
     for (let i = 0; i < this.nearClutterMeshes.length; i++) {
       const item = this.nearClutterMeshes[i];
@@ -541,7 +551,7 @@ export class AthensCityStreamer {
 
     // 3e. Localized summit/precinct detail props (>190m away in street mode)
     //     + summit-top paving/balustrades hidden when walking below Acropolis cliff walls (camWy < 124m)!
-    const detDist = isStreet ? 190 : 900;
+    const detDist = (isStreet ? 190 : 900) * near;
     for (let i = 0; i < this.detailMeshes.length; i++) {
       const item = this.detailMeshes[i];
       const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;

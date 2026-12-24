@@ -6,7 +6,7 @@ const ROOT=new URL('..',import.meta.url).pathname.replace(/\/$/,''),part=+(proce
 const puppeteer=(await import(ROOT+'/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js')).default;
 const {startServer}=await import(ROOT+'/tools/serve.mjs');const server=await startServer(0,ROOT);const port=server.port??server.address?.().port??server.server?.address().port;
 const b=await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',protocolTimeout:560000,args:['--use-angle=metal','--ignore-gpu-blocklist','--disable-background-timer-throttling','--window-size=800,450']});
-let res;try{const p=await b.newPage();await p.setViewport({width:800,height:450});
+let res;try{const p=await (await b.createBrowserContext()).newPage();await p.setViewport({width:800,height:450});
 await p.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.__READY===true',{timeout:120000});
 res=await p.evaluate(async(part,parts)=>{const {cityPlan}=await import('/src/city/city-plan.js');const W=window.__WALKER;window.__setLoopPaused(true);const out=[];let n=0;
 const L=cityPlan().streets.flatMap(s=>s.pts.slice(1).map((q,i)=>({id:s.id+(s.pts.length>2?'.'+i:''),w:s.width,a:s.pts[i],b:q}))).filter((s,i)=>i%parts===part);

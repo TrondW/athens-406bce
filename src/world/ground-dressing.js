@@ -1,23 +1,35 @@
+import {declareFinish} from '../materials/finish.js';
+import {untrodden} from '../city/trodden.js';
 import {BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
   InstancedMesh, Mesh, MeshStandardMaterial, Object3D} from 'three';
 import {RNG} from '../core/rng.js';
 import {buildGroundTile, TILE} from './ground-dressing-plan.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {fieldStubble} from './field-stubble.js';
+import {insideTown} from '../geo/port-town.js';
+import {nearTilledLand,onTilledLand} from './tilled-land.js';
 import {basinFields} from './basin-fields.js';
 import {tideline} from './foreshore.js';
 import {vergeSurface} from './ground-dressing-edges.js';
+import {southTread} from './civic-ground.js';
+import {southGround} from './south-terraces.js';
 import {underRoof} from '../city/roofed-rooms.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
+import {declareRole} from '../core/roles.js';
 
 // The DEM is bilinear and finer than the visible terrain. On a slope
 // they can differ by far more than the thickness of a potsherd. The
 // terrain tiles all share the original vertex buffer and split each
 // grid square on its NE–SW diagonal. Sample that exact pair of faces.
 export function terrainSurface(points, fallback) {
+  // The south side of the Agora has soil of its own laid over this grid.
+  if(points?.southLaid){const grid=drawnGrid(points,fallback);return (x,z)=>southGround(x,z,grid(x,z))}
+  return drawnGrid(points,fallback);
+}
+function drawnGrid(points, fallback) {
   if (!points) return fallback;
   const patch=points.corePatch,n=patch?.stride??Math.sqrt(points.count);
-  const local=patch?terrainSurface(new BufferAttribute(points.array.subarray(3*patch.offset,
+  const local=patch?drawnGrid(new BufferAttribute(points.array.subarray(3*patch.offset,
     patch.count?3*(patch.offset+patch.count):points.array.length),3),fallback):null;
   const x0=points.getX(0), z0=points.getZ(0);
   const step=points.getX(1)-x0;
@@ -177,7 +189,7 @@ function springShape(){
 export function springVerge({soil,heightAt,walkableHeightAt,collisionWorld,swept},vacant){
   const shape=springShape(),pose=new Object3D(),tone=new Color();
   const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.94});
-  material.name='Athens street grass';
+  material.name='Athens street grass';declareFinish(material,{kind:'leaf'});
   material.userData.groundFlora=material.userData.meadowWind=true;
   function plant(roots,tile){
     const accepted=[];
@@ -197,7 +209,7 @@ export function springVerge({soil,heightAt,walkableHeightAt,collisionWorld,swept
     }
     if(!accepted.length)return;
     const mesh=new InstancedMesh(shape,material,accepted.length/2);
-    mesh.name='street-grass-'+tile.key;
+    mesh.name='street-grass-'+tile.key;declareRole(mesh,{mirrored:false});
     mesh.position.set(tile.x,0,tile.z);
     mesh.receiveShadow=true;
     mesh.userData.castShadow=false;
@@ -219,6 +231,9 @@ export function springVerge({soil,heightAt,walkableHeightAt,collisionWorld,swept
 }
 
 export function createGroundDressing({root,heightAt,walkableHeightAt=heightAt,collisionWorld,entries=[],seed=406,vacant,contacts}) {
+  // No crop or stubble within the streets of Piraeus.
+  const open=vacant;
+  vacant=open&&((x,z,...rest)=>!insideTown(x,z)&&untrodden(x,z)>.6&&open(x,z,...rest));
   const layer=new Group();
   layer.name='roadside-drifts';
   root.add(layer);
@@ -242,10 +257,10 @@ export function createGroundDressing({root,heightAt,walkableHeightAt=heightAt,co
   }
   // Nothing grows on the beaten floors of the excavated houses.
   const swept=samples.swept;
-  samples.swept=(x,z)=>underRoof(x,z)||!!swept?.(x,z);
-  const grass=vacant?fieldStubble(soil,(x,z,r)=>!samples.swept?.(x,z)&&vacant(x,z,r)):null;
+  samples.swept=(x,z)=>underRoof(x,z)||southTread(x,z)>.5||untrodden(x,z)<.5||!!swept?.(x,z);
+  const grass=vacant?fieldStubble(soil,(x,z,r)=>!samples.swept?.(x,z)&&!onTilledLand(x,z,1)&&vacant(x,z,r)):null;
   const spring=vacant&&(footings||verge)?springVerge(samples,vacant):null;
-  const fields=vacant?basinFields(new Group(),soil,vacant):null;
+  const fields=vacant?basinFields(new Group(),soil,(x,z,r)=>!nearTilledLand(x,z,4)&&vacant(x,z,r)):null;
   if(fields)layer.add(fields.layer);
   const houses=entries.map(({spec:{x,z,rotY,w,d,archetype}})=>({x,z,rotY,w,d,archetype}));
   const tiles=new Map();
@@ -268,7 +283,7 @@ export function createGroundDressing({root,heightAt,walkableHeightAt=heightAt,co
       }
       if(geometry) {
         const mesh=job.mesh=new Mesh(geometry,geometry.groups.length?[material,herbs]:material);
-        mesh.name='roadside-'+job.key;
+        mesh.name='roadside-'+job.key;declareRole(mesh,{mirrored:false});
         mesh.position.set(job.x,0,job.z);
         mesh.receiveShadow=true;
         layer.add(mesh);

@@ -1,3 +1,4 @@
+import {declareFinish} from './finish.js';
 import {courtBounds} from '../world/summit-contact.js';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { abs, attribute, cameraViewMatrix, clamp, float, luminance, mix, normalWorldGeometry,
@@ -48,6 +49,7 @@ export function courtStone(shelter,cut=false) {
   const wet=WEATHER_UNIFORMS.wetness;
   const material=new MeshStandardNodeMaterial();
   material.name='Acropolis • worn court paving';
+  declareFinish(material,{kind:'paving',variant:'court',wear:'court'});
   if(cut)material.vertexColors=true;
   material.colorNode=mix(face,dust,coating).mul(contact.mul(.23).add(.77))
     .mul(float(1).sub(wet.mul(.28)));

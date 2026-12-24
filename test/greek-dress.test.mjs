@@ -84,7 +84,7 @@ test('partly covered hair pixels leave the canvas opaque', () => {
 test('hair and head shaders find every hook they replace', () => {
   const head = {material: new T.MeshStandardMaterial()};
   paintHead(head, {mask: new T.Texture(), beard: 1});
-  for (const [m, words] of [[hairMaterial({map: new T.Texture()}), ['strand.a', 'float faceDirection = 1.0', 'strandAlong - geometryNormal', 'if (diffuseColor.a < alphaTest) discard;']], [head.material, ['hairAt', 'stubble', '1. - hairCover']]]) {
+  for (const [m, words] of [[hairMaterial({map: new T.Texture()}), ['strand.a', 'float faceDirection = 1.0', 'strandBulk*RECIPROCAL_PI', 'hairBell(', 'if (diffuseColor.a < alphaTest) discard;']], [head.material, ['hairAt', 'stubble', '1. - hairCover']]]) {
     const {vertexShader, fragmentShader} = T.ShaderLib.standard, shader = {uniforms: {}, vertexShader, fragmentShader};
     m.onBeforeCompile(shader);
     for (const w of words) assert.ok(shader.fragmentShader.includes(w), w);

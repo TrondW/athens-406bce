@@ -34,14 +34,15 @@ test('all meadow roots sit in the rendered hillside and clear the roads, bridges
     assert.equal(group.children[0].geometry,geometry);
     assert.equal(group.children[0].material,material);
     assert.ok(field.userData.filteredTrees&&material.userData.groundFlora&&!field.castShadow);
-    assert.ok(field.count>500&&field.count<4000);
+    // Vineyard and pasture leave the Itonian verge a strip.
+    assert.ok(field.count>(field.name==='meadow-itonian'?80:500)&&field.count<4000);
     tris+=geometry.index.count/3*field.count;
     const p=geometry.attributes.position;
     for(let i=0;i<field.count;i++){
       field.getMatrixAt(i,matrix);
       const [x,y,z]=matrix.elements.slice(12,15);
-      const surface=x<-1200?basin:soil;
-      assert.ok(Math.abs(y-surface(x,z))<.0001);
+      const surface=x<-1171.875?basin:soil;
+      assert.ok(Math.abs(y-surface(x,z))<.0001,[field.name,x,z,y-surface(x,z)].join(' '));
       if(field.name==='meadow-long-walls'){
         for(const tent of campRow)assert.ok(Math.hypot(x-tent.x,z-tent.z)>5.39*tent.scale);
       }

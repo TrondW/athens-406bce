@@ -77,7 +77,7 @@ test('primary and secondary olive wood clear the walking envelope above the actu
       const [x,,z]=matrix.elements.slice(12),key=x+','+z;
       if(mesh.name.includes('-foliage-'))crowns.set(key,{pose:matrix.clone(),points:painted(mesh)});
       else rows.push({x,z,key,used,pose:matrix.clone(),position:mesh.geometry.attributes.position,
-        primary:!mesh.userData.treeTier});
+        primary:mesh.name.includes('-hero')});
     }
   });
   assert.ok(rows.length>5000&&rows.some(r=>r.primary)&&rows.some(r=>!r.primary));

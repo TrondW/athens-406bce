@@ -6,12 +6,14 @@ import {createHash} from 'node:crypto';
 import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {supplyPlan,stagingGap,coverStudy} from '../tools/peripatos-supply.mjs';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url));
-const {setup,plan,trials}=JSON.parse(read('docs/coordination/evidence/peripatos-supply-20261218.json'));
+const supply=evidence('peripatos-supply-20261218.json');
+const {setup,plan,trials}=record(supply)??{};
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,`${a} differs from ${b}`);
 
-test('the archived approach and overhead tests match the selected shop',async()=>{
+test('the archived approach and overhead tests match the selected shop',needs(supply),async()=>{
   await cityLayout(false);
   const live=supplyPlan(prepareNeighborhoodPlan());
   assert.equal(live.board.id,'lot--88-1942');
@@ -66,7 +68,7 @@ test('the display has corners, and a second shopper blocks the direct route',()=
   assert.ok(stagingGap([0,4],.54,['first'])>0);
 });
 
-test('three rates retain the queue control, paired waits, cart exposure and clean turns',()=>{
+test('three rates retain the queue control, paired waits, cart exposure and clean turns',needs(supply),()=>{
   assert.equal(setup.people,false);
   assert.equal(setup.carts,6);
   assert.equal(plan.rig,createHash('sha256').update(read('tools/peripatos-supply.mjs')).digest('hex'));

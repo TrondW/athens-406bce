@@ -14,14 +14,17 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=o=>JSON.stringify(o);
 const names=['water','worship','grain','food','craft','bread','produce'];
 export function coverageQueue({network,parcels}){
-  const buckets=new Map(),omitted=[],same=[];
+  const buckets=new Map(),omitted=[],same=[],cut=[];
+  const none=([j,m])=>j===-1&&m===null;
   for(const [i,p] of parcels.entries()){
     const pairs=[...p[14],...network.goods.map(g=>g[i])];
     assert.equal(pairs.length,names.length);
-    if(pairs.every(([j,m])=>j===-1&&m===null)){
+    if(pairs.every(none)){
       omitted.push({id:p[0],access:p[12]??'outside'});continue;
     }
     for(const [k,[j,m]] of pairs.entries()){
+      // D34 moved the wall and its roads. A household can lose one errand and keep the rest.
+      if(none([j,m])){cut.push([i,k]);continue}
       assert.ok(j>=0&&j<parcels.length&&Number.isInteger(m)&&m>=0);
       const q=parcels[j],entry={i,j,k,m,id:p[0],district:p[1],role:p[2],access:p[12],to:q[0],publicFront:q[6]};
       if(j===i){assert.equal(m,0);same.push([i,k]);continue}
@@ -38,8 +41,8 @@ export function coverageQueue({network,parcels}){
     queue.push(round%2?b.shift():b.pop());
     if(!b.length)buckets.delete(key);
   }
-  assert.equal(omitted.length*7+same.length+queue.length,parcels.length*7);
-  return {queue,same,omitted};
+  assert.equal(omitted.length*7+cut.length+same.length+queue.length,parcels.length*7);
+  return {queue,same,omitted,cut};
 }
 export function idleRequired(events){
   const pacing=events.findLast(e=>e.id==='pacing'&&['claim','release','resume','block','submit','pass','return'].includes(e.action));
@@ -72,20 +75,20 @@ async function exercise({walker,traffic,read,signature,walkableHeightAt:floor}){
   assert.equal(inputs[paths],sources[paths]);
   assert.equal(inputs[atlas],sources[atlas]);
   const {scene:{life}}=JSON.parse(read('/'+atlas).toString().split('id="data">')[1].split('</script>')[0]);
-  const {queue,same,omitted}=coverageQueue(life);
+  const {queue,same,omitted,cut}=coverageQueue(life);
   const started=new Date().toISOString(),dir='out/reconstruction/provision-'+tag+'-'+started.replace(/[-:.]/g,'');
   mkdirSync(dir);
   const file=name=>dir+'/'+name;
   const total=Math.min(limit,queue.length);
   const env={started,until:new Date(until).toISOString(),duty,inputs,people:false,carts:traffic.cartCount,radius:walker.playerRadius,
     classes:names,available:queue.length,distinctPairs:new Set(queue.map(r=>r.i+'/'+r.j)).size,
-    scheduled:total,same,omitted,queueHash:sha(json(queue))};
+    scheduled:total,same,omitted,cut,queueHash:sha(json(queue))};
   writeFileSync(file('manifest.json'),json(env)+'\n',{flag:'wx'});
   console.log('Measurements in '+dir);
   let ticks=0,checked=0,lastCheck=0,mode='running';
   const byService={},byDistrict={},statuses={},firstFailure={},pairs=new Set();
   const summary=()=>({started,updated:new Date().toISOString(),mode,dir,scheduled:total,available:queue.length,
-    same:same.length,omitted:omitted.length,checked,distinctPairs:pairs.size,ticks,statuses,byService,byDistrict,firstFailure});
+    same:same.length,omitted:omitted.length,cut:cut.length,checked,distinctPairs:pairs.size,ticks,statuses,byService,byDistrict,firstFailure});
   function save(){
     writeFileSync(file('progress.tmp'),json(summary())+'\n');
     renameSync(file('progress.tmp'),file('progress.json'));

@@ -1,4 +1,5 @@
 // Furnishings on existing timber windows. All depths start at the recess.
+import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {RNG} from '../core/rng.js';
@@ -161,8 +162,8 @@ export function addWindowTextiles(root,archetypes,placements,empty,clear){
       }
     }
   }
-  const material=new T.MeshStandardMaterial({name:'Household woven linen',
-    vertexColors:true,side:T.DoubleSide,roughness:.94});
+  const material=declareFinish(new T.MeshStandardMaterial({name:'Household woven linen',
+    vertexColors:true,side:T.DoubleSide,roughness:.94}),{kind:'cloth'});
   const tint=new T.Color();
   for(const [name,list,build,casts] of [
     ['drying-rails',rails,dryingRail,true],['window-shades',shades,shade,true],

@@ -11,6 +11,7 @@ import {StreetWalkerController} from '../src/core/walker_controller.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {festivalPaths} from '../src/arch/dionysos-stone.js';
 import {stairStore} from '../src/arch/dionysos-court.js';
+import {statueSites} from '../src/sculpt/gallery.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 let p,temple,world,walk;
 before(async()=>{
@@ -46,19 +47,23 @@ test('the Archaic shrine has a limestone bed, poros walls and two Doric shafts b
     // cylinder can push the probe outward into a neighbouring cheek.
     assert.match(world.resolveCapsule(...p.point(u-Math.sign(u)*.6,p.end),p.floor).hitTag,/dionysus-column/);
   }
-  const shot=(u,v)=>{
+  const shot=(u,v,rise=1.4)=>{
     const [x,z]=p.point(u,v);
-    return new Raycaster(new Vector3(x,p.floor+1.4,z),new Vector3(-1,0,0),0,10);
+    return new Raycaster(new Vector3(x,p.floor+rise,z),new Vector3(-1,0,0),0,15);
   };
   for(const side of [-1,1]){
     const [hit]=shot(p.ax*side,9).intersectObject(part('poros'));
     assert.ok(hit.distance<3);
     assert.match(world.resolveCapsule(...p.point(p.ax*side,p.end),p.floor).hitTag,/dionysus-/);
   }
-  // Aim through the open bay onto a board, clear of the leaf joint.
-  const [hit]=shot(.3,9).intersectObject(temple,true);
-  assert.match(hit.object.name,/:timber/);
-  assert.ok(hit.distance>5.6&&hit.distance<6.2);
+  // The leaves stand open. A low gate closes the doorway, and above it
+  // a visitor sees the image of the god.
+  const [gate]=shot(0,9,.55).intersectObject(temple,true);
+  assert.match(gate.object.name,/cult-room/);
+  assert.ok(gate.distance>5.6&&gate.distance<6.2);
+  const image=statueSites().find(s=>s.figure==='xoanon'),base=image.parent.localToWorld(new Vector3(image.x,image.y,image.z));
+  const [back]=shot(0,9,1.7).intersectObject(temple,true),room=Math.hypot(back.point.x-base.x,back.point.z-base.z);
+  assert.ok(room>.6&&room<2.2&&Math.abs(base.y-p.floor-.79)<.01,'on its base before the back wall '+room);
 });
 
 test('both ways from the east court pass through the porch to a closed inner room',()=>{

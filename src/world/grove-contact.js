@@ -47,7 +47,11 @@ export function shelter(data,size,span,stands){
   }
 }
 
+// Every planted crown, also those outside the map. green-ground.js reads them.
+let planted=[];
+export const treeStands=()=>planted;
 export function plantGroves(stands){
+  planted=stands;
   const tex=groveTexture();
   shelter(tex.image.data,tex.image.width,groveSpan,stands);
   tex.needsUpdate=true;

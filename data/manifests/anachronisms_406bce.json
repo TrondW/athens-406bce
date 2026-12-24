@@ -4,6 +4,7 @@
   "excluded_monuments": [
     {
       "name": "Stoa of Attalos",
+      "earliest": -159,
       "actual_date": "Reign of Attalos II, 159–138 BCE",
       "what_stood_in_406bce": "The eastern edge of the Agora included buildings interpreted as lawcourts beneath the later stoa’s north end. Their remains span the fifth and fourth centuries BCE. The precise 406 layout and any rows of shops remain uncertain.",
       "sources": [
@@ -16,6 +17,7 @@
     },
     {
       "name": "Middle Stoa & South Stoa II",
+      "earliest": -180,
       "actual_date": "Middle Stoa c. 180–140 BCE and South Stoa II in the second half of the second century BCE",
       "what_stood_in_406bce": "The Middle Stoa had yet to divide the Agora square. South Stoa I already stood along the southern side. These building phases do not establish the distribution of shade trees.",
       "sources": [
@@ -28,6 +30,7 @@
     },
     {
       "name": "Odeon of Agrippa & Transplanted Temple of Ares",
+      "earliest": -30,
       "actual_date": "Odeon c. 15 BCE and temple reassembled in the Agora in the late first century BCE",
       "what_stood_in_406bce": "Both footprints lay in the central Agora. The temple reused fifth-century fabric, probably from the sanctuary of Athena Pallenis. The original dedication remains uncertain. Keep the square open here without fixing an orchestra boundary.",
       "sources": [
@@ -45,6 +48,7 @@
     },
     {
       "name": "Lycurgan Stone Theatre of Dionysus",
+      "earliest": -338,
       "actual_date": "Monumental stone rebuilding mainly c. 338–326 BCE",
       "what_stood_in_406bce": "The earlier theatre used timber seating on the slope, a beaten-earth orchestra and a wooden stage building. A rectilinear arrangement is plausible. The seating capacity, orchestra outline and stage configuration in 406 remain uncertain.",
       "sources": [
@@ -62,6 +66,7 @@
     },
     {
       "name": "Pnyx Phase II & Phase III (south-facing bowl)",
+      "earliest": -404,
       "actual_date": "Phase II around 400 BCE and Phase III from the mid-fourth century BCE, with disputed transition dates",
       "what_stood_in_406bce": "The model follows Phase I, with people seated on the natural slope facing north towards the Agora. The attribution of the reversal to a particular year and the exact position of the earlier speaker’s platform are uncertain.",
       "sources": [
@@ -79,6 +84,7 @@
     },
     {
       "name": "Completed Temple of Olympian Zeus (Olympieion)",
+      "earliest": -174,
       "actual_date": "Antiochos IV resumed work in 174 BCE. Hadrian dedicated the temple in the early 130s CE.",
       "what_stood_in_406bce": "The sanctuary held the unfinished remains of the Peisistratid temple project. The extent of visible masonry and the distribution of loose blocks or drums in 406 are uncertain.",
       "sources": [
@@ -91,6 +97,7 @@
     },
     {
       "name": "Tower of the Winds",
+      "earliest": -200,
       "actual_date": "Second or first century BCE, disputed",
       "what_stood_in_406bce": "The site lies east of the Classical Agora. The tower provides no evidence for the density or orientation of buildings on this plot in 406.",
       "sources": [
@@ -103,6 +110,7 @@
     },
     {
       "name": "Roman Agora & Gate of Athena Archegetis",
+      "earliest": -50,
       "actual_date": "Second half of the first century BCE, with the western gate dedicated in 11/10 BCE",
       "what_stood_in_406bce": "The district east of the Agora preceded the Roman market. Street lines and individual buildings within the later enclosure require independent Classical evidence.",
       "sources": [
@@ -115,6 +123,7 @@
     },
     {
       "name": "Library of Hadrian",
+      "earliest": 132,
       "actual_date": "Hadrianic, c. 132 CE",
       "what_stood_in_406bce": "The site lay north of the Acropolis. The library’s perimeter does not establish a Classical block boundary. The earlier subdivisions and uses remain uncertain.",
       "sources": [
@@ -132,6 +141,7 @@
     },
     {
       "name": "Odeon of Herodes Atticus",
+      "earliest": 160,
       "actual_date": "160s CE",
       "what_stood_in_406bce": "The southwest slope of the Acropolis preceded the auditorium. The Roman building does not establish the earlier ground profile or the positions of paths and shrines.",
       "sources": [
@@ -144,6 +154,7 @@
     },
     {
       "name": "Stoa of Eumenes",
+      "earliest": -170,
       "actual_date": "Second century BCE, c. 170–160 BCE",
       "what_stood_in_406bce": "The south slope already supported activity around the theatre and sanctuaries. Omit the stoa’s artificial terrace, massive retaining works and later links to the odeon. Earlier local cuts and fills remain possible.",
       "sources": [
@@ -161,6 +172,7 @@
     },
     {
       "name": "Hadrian's Arch & Hadrian's Aqueduct",
+      "earliest": 125,
       "actual_date": "Arch in the early 130s CE and aqueduct c. 125–140 CE",
       "what_stood_in_406bce": "The earlier Olympieion precinct lay nearby. The arch and aqueduct were separate projects. Neither fixes the course of a Classical street or a water pipe beneath the arch.",
       "sources": [
@@ -178,6 +190,7 @@
     },
     {
       "name": "Choragic Monument of Lysicrates",
+      "earliest": -335,
       "actual_date": "335/334 BCE",
       "what_stood_in_406bce": "Fifth-century victors dedicated tripods on simple rectangular bases along the route and near the theatre. Their number and exact positions, including any dedication on this plot, remain uncertain.",
       "sources": [
@@ -190,6 +203,7 @@
     },
     {
       "name": "Marble Panathenaic Stadium",
+      "earliest": -330,
       "actual_date": "Earthen stadium c. 330 BCE and marble rebuilding in 140–143 CE",
       "what_stood_in_406bce": "The hollow between Agra and Ardittos predates the stadium. Retain the landform without projecting the later track, banks or horseshoe seating back to 406. Earlier local use remains uncertain.",
       "sources": [
@@ -202,6 +216,7 @@
     },
     {
       "name": "Philopappos Monument",
+      "earliest": 114,
       "actual_date": "c. 114–116 CE",
       "what_stood_in_406bce": "The summit of Mouseion Hill predates the Roman tomb. Its earlier ground cover and the use of this exact plot remain uncertain.",
       "sources": [
@@ -214,6 +229,7 @@
     },
     {
       "name": "Southwest Fountain House (Agora)",
+      "earliest": -350,
       "actual_date": "c. 350–325 BCE",
       "what_stood_in_406bce": "The southwestern edge of the Classical Agora was already marked by boundary stones. The exact relationship between earlier traffic and the later fountain house footprint remains uncertain.",
       "sources": [
@@ -226,6 +242,7 @@
     },
     {
       "name": "4th-c. Temple of Apollo Patroos",
+      "earliest": -350,
       "actual_date": "Traditionally late fourth century BCE, revised to the very late fourth or early third century BCE",
       "what_stood_in_406bce": "The west side of the Agora already contained the Stoa of Zeus. The later shrine cannot establish the form, dedication or position of any preceding altar on its plot.",
       "sources": [
@@ -243,6 +260,7 @@
     },
     {
       "name": "Hellenistic Metroon & Relocated Eponymous Heroes (opp. Metroon)",
+      "earliest": -330,
       "actual_date": "Metroon in the mid-second century BCE and surviving Heroes enclosure from c. 330 BCE",
       "what_stood_in_406bce": "The Old Bouleuterion occupied part of the later Metroon site. Its archival arrangements in 406 are uncertain. Literary references place the Eponymous Heroes in Athens by c. 425 BCE, but their original location is debated.",
       "sources": [
@@ -255,6 +273,7 @@
     },
     {
       "name": "Pompeion (Kerameikos)",
+      "earliest": -403,
       "actual_date": "Classical building c. 400 BCE. The site guide places it between 403 and 394 BCE. Earlier work is possible.",
       "what_stood_in_406bce": "Processions already assembled in the gate district. A possible reference around 420/419 BCE could concern planning or an earlier structure. Late fifth-century foundation work is plausible. Neither the completed court nor specific timber sheds are secure for 406.",
       "sources": [
@@ -272,6 +291,7 @@
     },
     {
       "name": "Chalkotheke Northern Doric Portico",
+      "earliest": -400,
       "actual_date": "Northern portico in the early fourth century BCE. The date of the hall is disputed.",
       "what_stood_in_406bce": "The default scene follows La Follette’s argument that hall and portico belong to one fourth-century project. The alternative chronology places a plain hall here in the fifth century. Only the optional early reconstruction shows that hall. Both omit the portico.",
       "sources": [
@@ -289,6 +309,7 @@
     },
     {
       "name": "Skeuotheke (Arsenal) of Philo (Piraeus)",
+      "earliest": -347,
       "actual_date": "Fourth century BCE, specifications c. 347 BCE and construction continuing into the later fourth century",
       "what_stood_in_406bce": "Zea already served the fleet. Earlier storage and ship facilities must be assessed independently of Philo’s specification. The position and construction of a predecessor on this plot are uncertain.",
       "sources": [
@@ -306,6 +327,7 @@
     },
     {
       "name": "Beule Gate, Pedestal of Agrippa, Temple of Roma & Augustus",
+      "earliest": -323,
       "actual_date": "Hellenistic pedestal later rededicated to Agrippa, Augustan temple after 27 BCE and late third-century CE gate",
       "what_stood_in_406bce": "The Classical approach led up to the Propylaia. The precinct east of the Parthenon predates the Roman shrine. Its votive layout cannot be inferred from that later monument.",
       "sources": [
@@ -328,6 +350,7 @@
     },
     {
       "name": "New Temple of Dionysus Eleuthereus & later four-column porch",
+      "earliest": -400,
       "actual_date": "Later temple assigned to the fourth century BCE and four-column porch to a subsequent phase",
       "what_stood_in_406bce": "The sanctuary already contained the east-facing Archaic temple with two columns between the projecting side walls of the porch. The model follows the later dating for the second temple south of it. The earlier shrine’s exact state of repair in 406 is uncertain.",
       "sources": [

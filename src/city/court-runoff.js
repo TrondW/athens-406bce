@@ -1,6 +1,7 @@
 // A single inferred household, summer 406 BCE. Rolled earth is a local
 // parallel. The shape and position of the shallow collecting hollow are
 // conjectural. See docs/coordination/MASONRY-RUNOFF.md for phase limits.
+import {declareFinish} from '../materials/finish.js';
 import {MeshBuilder} from '../arch/geom.js';
 import {paint,paintedMesh} from './household-objects.js';
 
@@ -52,7 +53,7 @@ function earth(){
       return [r+d,.753+.011*d,i===9?0xa68864:0xc0a17c];
     });
   }
-  const mesh=paintedMesh(m,'neighborhoods:lower-court-earth');
+  const mesh=paintedMesh(m,'neighborhoods:lower-court-earth');declareFinish(mesh.material,{kind:'earth'});
   mesh.geometry.computeVertexNormals();
   mesh.castShadow=false;
   mesh.userData.streetDetailMaxDist=65;
@@ -65,7 +66,7 @@ function earth(){
 export function lowerCourtFinish(lots,atticaGround){
   const lot=lots.find(l=>l.id===lotId);
   if(!lot||lot.arch!==12||lot.role!=='home'||lot.water||lot.activity||
-     !lot.access?.public||lot.access.street!=='acharnian_road'||!atticaGround)return;
+     !lot.access?.public||!atticaGround)return;
   const h=lot.house;
   if(!h||h.x!==-227.255||h.z!==-754.161||h.rotY!==1.09077||
      h.scaleX!==.9339||h.scaleZ!==.9604||Math.abs(h.scaleY-.903083)>.0001)return;

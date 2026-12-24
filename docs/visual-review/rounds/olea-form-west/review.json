@@ -1,0 +1,65 @@
+{
+  "id": "olea-form-west",
+  "format": "wide",
+  "title": "The branches of Athena’s olive",
+  "summary": "From the west gate, the low branches now lift into the light at different heights. Walk closer and the front bough curves away from the one behind it. The trunk continues into a twisting central stem.",
+  "frames": {
+    "olive": [
+      "Inside the Pandroseion",
+      23.5
+    ],
+    "gateway": [
+      "Through the west gate",
+      16.1
+    ],
+    "tree": [
+      "Street of the Tripods · unchanged",
+      36.6
+    ]
+  },
+  "detail": "Earlier in-game view at 15:00. Compare the straight fork and the upright peg on the pale bough with the new view inside the Pandroseion. The camera, hour and image dimensions match.",
+  "scores": [
+    [
+      null,
+      "The morning check enabled residents. No conversation was in focus in the enclosure."
+    ],
+    [
+      3,
+      "The limbs separate smoothly in parallax. The pale branch and the small upright stayed together as the camera approached."
+    ],
+    [
+      3,
+      "The bark follows the larger bends. Abrupt texture changes remain at several smaller joins when seen from below."
+    ],
+    [
+      null,
+      "The studio frames isolate the architecture."
+    ],
+    [
+      null,
+      "The walk checked steering around the tree. It did not assess dialogue or sound."
+    ],
+    [
+      3,
+      "The sacred olive belongs to the sanctuary tradition. Its crown, age, crop and exact position in the bed are interpretive."
+    ],
+    [
+      2,
+      "First visits to the close tree and gate reached 169 and 199 ms between frames. On return the longest intervals were 83 and 51 ms."
+    ]
+  ],
+  "highlights": [
+    "Six unequal limbs leave the trunk over nearly a metre of height. The wood passes through the gateway sightline, and the court route remains open.",
+    "The number of leaves stayed at 50,968. The change in silhouette comes from the wood beneath them."
+  ],
+  "issues": [
+    "A few small branches change bark tone suddenly at the parent limb. Their heels remain buried in the supporting wood.",
+    "A first-visit stall at the gate and a 117 ms interval on the return to the street deserve a separate performance pass."
+  ],
+  "method": "Chrome studio, 1920 × 1080, 15:00, architecture only. Labels show the first visit. A second circuit on the same load reached 40.9 fps on the street, 40.1 at the gate and 38.9 at the olive. Separate keyboard walks checked the afternoon view and a 09:00 inhabited load. The earlier image comes from the preceding 15:00 court review.",
+  "next": "Follow the smaller branches into the crown at arm’s length to assess bark blending. Recheck the canopy against the next summit light bake.",
+  "odyssey": "The silhouette reads as an old olive in motion. Bark joins and aliasing on the finer twigs still show at close range. A scene-wide comparison remains open.",
+  "gta": "The walking view holds together around the fork. Frame pacing on first visits still falls short of a continuous city walk.",
+  "number": 15,
+  "published": "2026-12-18T16:26:53.512Z"
+}

@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import {vendorDisplay} from './vendor-display.js';
 // Small curbside counters on the four arterial roads, distinct from the
 // wider Agora pitches. Everything is fitted in the frame's local metres.
@@ -117,6 +118,7 @@ export function addVendorStocks(parent,tables){
     const display=mergeGeometries([vendorStock(trade),vendorDisplay(trade)]);
     const batch=new T.InstancedMesh(display,material,placements.length);
     batch.name='athens-streetfront-awning-stock-'+trade;
+    declareRole(batch,{shadow:'street',cull:'stock'});
     batch.castShadow=batch.receiveShadow=true;
     batch.userData.streetDetailMaxDist=100;
     for(const [j,matrix] of placements.entries()){

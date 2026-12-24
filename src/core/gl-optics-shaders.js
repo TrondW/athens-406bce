@@ -1,5 +1,8 @@
 // All passes before presentation operate in scene-linear light. WebGLRenderer
 // supplies GLSL ES 3, precision qualifiers and the output color transform.
+import {moversGLSL} from './gl-movers.js';
+import {lampsGLSL} from './night-lights.js';
+
 export const fullscreen = /* glsl */`
   varying vec2 vUv;
   void main() {
@@ -34,7 +37,7 @@ export const surveyDepth=geometry+/* glsl */`
 
 // One half-resolution buffer carries ambient occlusion, illuminated fog and
 // surface depth. Both effects stop at the first solid surface along each ray.
-export const atmosphere = geometry + /* glsl */`
+export const atmosphere = geometry + lampsGLSL + /* glsl */`
   uniform float aoGain, focalPixels, phase, shaftGain, contactGain;
   uniform mat4 viewToShadow;
   uniform highp sampler2DShadow tShadow;
@@ -145,13 +148,23 @@ export const atmosphere = geometry + /* glsl */`
     vec2 uv = (floor(vUv/pixel)+.5)*pixel;
     vec3 p = viewAt(uv);
     float j = noise(gl_FragCoord.xy);
-    gl_FragColor = vec4(occlusion(uv,p,j),integrateAir(p,j),encodeZ(-p.z),1.);
+    vec2 lamps = vec2(0.);
+    if(lampCount>0){
+      vec3 n=vec3(0.,0.,1.);
+      if(p.z>-120.){
+        n=cross(difference(uv,vec2(pixel.x,0.),p),difference(uv,vec2(0.,pixel.y),p));
+        n*=inversesqrt(max(dot(n,n),1e-16));
+      }
+      lamps=lampField(p,n);
+    }
+    // Shafts by day, the glow round the lamps by night, in one channel.
+    gl_FragColor = vec4(occlusion(uv,p,j),lampCount>0?lamps.y:integrateAir(p,j),encodeZ(-p.z),lamps.x);
   }
 `;
 
 // Reproject from the current view, using the previous *jittered* projection.
 // History has a single extra channel for disocclusion, not another full texture.
-export const resolve = geometry + /* glsl */`
+export const resolve = geometry + moversGLSL + /* glsl */`
   uniform sampler2D tScene, tAir, tPrevious;
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift,sourcePixel;
@@ -159,25 +172,30 @@ export const resolve = geometry + /* glsl */`
   uniform vec3 sunlight;
   uniform vec3 skyFill, viewUp, sunView;
   uniform float airGain;
+  uniform float lampMix;
+  uniform vec3 lampHue,lampShade;
   uniform float logTolerance;
   uniform float farPlane;
-  vec2 reconstructAir(float depth) {
+  vec3 reconstructAir(float depth) {
     ivec2 dims = textureSize(tAir,0);
     vec2 at = vUv*vec2(dims)-.5, f = fract(at);
-    vec2 sum = vec2(0.);
+    vec3 sum = vec3(0.);
     float norm = 0.;
     for(int y=0;y<2;y++) for(int x=0;x<2;x++) {
       ivec2 d = ivec2(x,y);
-      vec3 tap = texelFetch(tAir,clamp(ivec2(floor(at))+d,ivec2(0),dims-1),0).rgb;
+      vec4 tap = texelFetch(tAir,clamp(ivec2(floor(at))+d,ivec2(0),dims-1),0);
       vec2 k = mix(1.-f,f,vec2(d));
       float w = k.x*k.y*(1.-smoothstep(logTolerance,logTolerance+.007,abs(tap.b-depth)));
-      sum += w*tap.rg;
+      sum += w*tap.rga;
       norm += w;
     }
     return sum/max(norm,.06);
   }
   vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air) {
-    vec4 clip = oldClipFromView * vec4(p,1.);
+    // A walker's pixels come from where the walker was, not the street.
+    int body = moverAt(p);
+    vec3 was = body<0 ? p : p-moverStep[body].xyz;
+    vec4 clip = oldClipFromView * vec4(was,1.);
     if (clip.w < .01) return current;
     vec2 uv = .5 + .5*clip.xy/clip.w + sampleShift;
     float travel = length((uv-vUv)/pixel);
@@ -230,26 +248,109 @@ export const resolve = geometry + /* glsl */`
   void main() {
     vec3 p = viewAt(vUv);
     float d = encodeZ(-p.z);
-    vec2 field = reconstructAir(d);
-    vec3 ambient = vec3(1.-field.x);
-    vec3 air = sunlight*field.y;
+    vec3 field = reconstructAir(d);
+    // A statue that carries its own sun map and hollows (src/sculpt/gallery.js) marks its pixels with
+    // alpha .25: the coarse contact shade of this pass would only draw grey teeth along its folds.
+    field.x *= smoothstep(.04,.10,abs(texture(tScene,vUv).a-.25));
+    // Light bounces again inside a corner. On warm stone and earth the
+    // deepest contact turns brown and slightly lighter instead of black.
+    float open = 1.-field.x;
+    const vec3 warm = vec3(.46,.38,.29);
+    vec3 ambient = max(vec3(open),((open*(2.0404*warm-.3324)-4.7951*warm+.6417)*open+2.7552*warm+.6903)*open);
+    vec3 air = mix(sunlight*field.y,lampHue*field.y*.0042,lampMix);
     // The local shaft march ends at the shadow map. The middle distance
     // needs a softer layer of air before the terrain's long-range fog.
     // This band fades out before the mountains and excludes the backdrop.
     float rangeM=length(p);
     if(airGain>0. && rangeM>12. && rangeM<3200.){
       vec3 ray=p/rangeM;
-      float rise=max(0.,dot(ray,viewUp));
+      // Dust lies low. A ray that climbs out of it, or looks down into it
+      // from a hill or the air, crosses less than one along the street.
+      float rise=abs(dot(ray,viewUp));
       float slant=1./(1.+rise*rangeM*.0017);
       float forward=pow(max(0.,dot(ray,sunView)),6.);
-      float dust=airGain*.00055*(rangeM-12.)*slant;
+      float dust=airGain*.00036*(rangeM-12.)*slant;
       float opacity=dust/(1.+2.1*dust)*(1.-smoothstep(1100.,3200.,rangeM));
       ambient*=1.-opacity;
       air=mix(air,skyFill*vec3(.98,1.02,1.07)+sunlight*(.24*forward),opacity);
     }
-    vec3 rgb = max(vec3(0.),texture(tScene,vUv).rgb)*ambient + air;
+    vec3 seen = max(vec3(0.),texture(tScene,vUv).rgb);
+    if(field.z>.0005){
+      // The city was drawn under a known sky light. Dividing by it leaves
+      // roughly the colour of the surface, which the lamps then light.
+      vec3 body = seen/lampShade;
+      body *= min(1.,.72/max(.001,max(body.r,max(body.g,body.b))));
+      // Part of the direct contact term belongs to the moon, not the lamp.
+      ambient += lampHue*body*field.z*3.4/max(seen,vec3(.0008));
+    }
+    if(lampMix>0.&&-p.z<7000.){
+      // By starlight the eye loses colour. Pale marble turns silver, while
+      // whatever a lamp lights keeps its own hue.
+      float dim=dot(seen,vec3(.2126,.7152,.0722));
+      float rods=.62*(1.-smoothstep(.16,.42,dot(lampShade,vec3(.2126,.7152,.0722))))*(1.-smoothstep(.10,.45,dim))*(1.-smoothstep(.004,.06,field.z));
+      seen=mix(seen,dim*vec3(.82,1.,1.34),rods);
+    }
+    vec3 rgb = seen*ambient + air;
     if(reuse) rgb = resolveHistory(p,rgb,ambient,air);
     gl_FragColor = vec4(rgb,d);
+  }
+`;
+
+// Half-resolution screen velocity, in fractions of the picture. Static
+// surfaces move with the camera. Walkers and carts add their own speed.
+export const motion = geometry + moversGLSL + /* glsl */`
+  uniform mat4 oldClipFromView;
+  uniform vec2 sampleShift;
+  uniform float shutter, frameTime;
+  void main() {
+    vec3 p = viewAt(vUv);
+    int body = moverAt(p);
+    if(body>=0)p-=moverFlow[body].xyz*frameTime;
+    vec4 clip = oldClipFromView*vec4(p,1.);
+    vec2 v = clip.w>.01 ? (vUv-(.5+.5*clip.xy/clip.w+sampleShift))*shutter : vec2(0.);
+    // At most two percent of the picture width.
+    vec2 shape = vec2(1.,pixel.x/pixel.y);
+    v *= min(1.,.02/max(1e-6,length(v*shape)));
+    gl_FragColor = vec4(v,body>=0?1.:0.,1.);
+  }
+`;
+
+// Open shutter. Each pixel follows the fastest motion nearby, so a walker's
+// edge spreads over the street behind it. A still surface in front stays sharp.
+export const streak = /* glsl */`
+  varying vec2 vUv;
+  uniform sampler2D tLinear, tMotion;
+  uniform vec2 pixel;
+  void main() {
+    vec4 centre = texture(tLinear,vUv);
+    vec2 own = texture(tMotion,vUv).xy, v = own;
+    float best = dot(own/pixel,own/pixel);
+    float turn = 6.2831853*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    for(int i=0;i<5;i++){
+      float a = turn+float(i)*2.399963;
+      vec2 near = texture(tMotion,vUv+vec2(cos(a),sin(a))*(2.+2.6*float(i))*pixel).xy;
+      float speed = dot(near/pixel,near/pixel);
+      if(speed>best*1.2){best=speed;v=near;}
+    }
+    if(best<.36){gl_FragColor=centre;return;}
+    float jitter = fract(turn*1.618)-.5, reach = sqrt(best), still = length(own/pixel);
+    vec3 sum = centre.rgb;
+    float weight = 1.;
+    for(int i=0;i<8;i++){
+      float t = (float(i)+.5+jitter)/8.-.5;
+      vec2 at = vUv+v*t;
+      if(any(greaterThan(abs(at-.5),vec2(.5))))continue;
+      vec4 tap = texture(tLinear,at);
+      float moving = length(texture(tMotion,at).xy/pixel);
+      // The alpha is log depth. A tap counts if it lies in front and sweeps
+      // across this pixel, or if this pixel itself is moving over it.
+      float nearer = smoothstep(.0035,-.0035,tap.a-centre.a);
+      float across = abs(t)*reach;
+      float w = nearer*smoothstep(-1.,1.,moving-across)+(1.-nearer)*smoothstep(-1.,1.,still-across);
+      sum += tap.rgb*w;
+      weight += w;
+    }
+    gl_FragColor = vec4(sum/weight,centre.a);
   }
 `;
 
@@ -314,7 +415,7 @@ export const present = meter + /* glsl */`
   varying vec2 vUv;
   uniform sampler2D tPyramid, tLinear, tExposure;
   uniform vec2 pixel;
-  uniform float bloomGain, lens, exposure, contrastGain;
+  uniform float bloomGain, lens, exposure, contrastGain, punch, glowTexel;
   uniform float focusDistance, focusBlend, inspectionLens;
   // The history alpha stores logarithmic view depth. Map a thin lens at
   // f/1.8 on a 36 mm gate to pixel radii, at most 9 px across a 1440 image.
@@ -365,7 +466,10 @@ export const present = meter + /* glsl */`
     if (bloomGain > .0 || contrastGain > .0) {
       vec4 fine=textureLod(tPyramid,uv,.75);
       vec4 medium=textureLod(tPyramid,uv,2.2);
-      vec4 broad=textureLod(tPyramid,uv,3.95);
+      // Four half-texel taps round off the squares of the smallest mips.
+      vec2 g=vec2(1.,pixel.y/pixel.x)*pixel.x*glowTexel;
+      vec4 broad=.25*(textureLod(tPyramid,uv+g*vec2(4.,1.5),3.95)+textureLod(tPyramid,uv+g*vec2(-1.5,4.),3.95)+
+                      textureLod(tPyramid,uv+g*vec2(-4.,-1.5),3.95)+textureLod(tPyramid,uv+g*vec2(1.5,-4.),3.95));
       vec3 veil = fine.rgb*.48 + medium.rgb*.34 + broad.rgb*.18;
       // Recover the mid-scale modelling of plaster and stone compressed
       // by the film curve. The band-pass works in stops. Suppress high
@@ -386,6 +490,17 @@ export const present = meter + /* glsl */`
     // separated from the shaded side of the street without clipping black.
     c *= mix(.62,1.045,smoothstep(.005,.39,y));
     c *= 1.+.46*(y-.27)*(1.-y);
+    if(punch>0.){
+      // The film curve leaves sunlit marble near 65% of display white and
+      // drains its colour. Give highlights the full range over a soft
+      // shoulder, deepen the toe and restore the weaker colours most.
+      vec3 g=pow(max(c,vec3(0.)),vec3(1.+.24*punch))*(1.+.52*punch);
+      g=mix(g,.6+.4*(1.-exp(-(g-.6)/.4)),step(.6,g));
+      float l=luminance(g),hi=max(g.r,max(g.g,g.b)),lo=min(g.r,min(g.g,g.b));
+      // Grey stone keeps its grey. Only a colour that is there grows.
+      float hue=(hi-lo)/max(hi,.02);
+      c=max(mix(vec3(l),g,1.+punch*(.42-.34*hue)*smoothstep(.03,.24,hue)),vec3(0.));
+    }
     gl_FragColor = linearToOutputTexel(vec4(clamp(c,0.,1.),1.));
     float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     gl_FragColor.rgb += (grain-.5)/255.;

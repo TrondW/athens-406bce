@@ -1,4 +1,5 @@
 import {Matrix4,BufferGeometry,BufferAttribute} from 'three';
+import {roleOf} from './roles.js';
 import {MeshoptSimplifier} from 'three/addons/libs/meshopt_simplifier.module.js';
 
 // Keep the UV seams, vertex normals and bounds of the original scan.
@@ -6,7 +7,7 @@ import {MeshoptSimplifier} from 'three/addons/libs/meshopt_simplifier.module.js'
 // every outcrop in the non-shadowing scree batch.
 export async function distantTalus(mesh){
   if(!mesh.isInstancedMesh||mesh.castShadow||
-     mesh.name!=='acropolis:photogrammetry-coast_land_rocks_02-talus')return;
+     roleOf(mesh).distant!=='talus')return;
   const g=mesh.geometry,positions=g.attributes.position,indices=g.index;
   if(!MeshoptSimplifier.supported||!indices||indices.count<1800||
      positions.itemSize!==3||!(positions.array instanceof Float32Array)||

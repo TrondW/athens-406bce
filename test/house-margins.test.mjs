@@ -1,6 +1,6 @@
 // Stairs, terraces and add-ons of the hillside houses. The planned quarters
 // have their own checks in city-plan.test.mjs.
-import './old-plan.mjs';
+import {wallMoved} from './old-plan.mjs';
 import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -29,7 +29,9 @@ before(async()=>{
     globalThis.document={createElement:()=>({getContext:()=>null}),createElementNS:()=>({addEventListener(){}})};
     globalThis.Image=class {};
     const core=buildAtticaCoreGeometry();
-    soil=terrainSurface(core.attributes.position,heightAt);
+    const inner=terrainSurface(core.attributes.position,heightAt);
+    // The basin is drawn from its own surface outside the core grid.
+    soil=(x,z)=>Math.max(Math.abs(x),Math.abs(z))<1171?inner(x,z):atticaGround(x,z,heightAt);
     plan=prepareNeighborhoodPlan();
     assert.equal(prepareNeighborhoodPlan(),plan);
     // Excavated plots and the new through streets replace procedural lots.
@@ -72,9 +74,9 @@ test('bakery arches open onto a lined clay chamber and stay inside the fitted sl
   for(let i=0;i<color.count;i++)assert.ok(color.getX(i)>color.getY(i)&&color.getY(i)>color.getZ(i));
 });
 
-test('the 56 workshop kilns stand on buried footings with open stoking space beside houses',()=>{
+test('the 55 workshop kilns stand on buried footings with open stoking space beside houses',()=>{
   const mesh=city.getObjectByName('neighborhoods:artisan-kilns');
-  assert.equal(mesh.count,56);
+  assert.equal(mesh.count,55);
   assert.equal(mesh.count,kilnPlots.length);
   assert.ok(mesh.userData.filteredTrees&&mesh.material.vertexColors);
   const m=new Matrix4(),v=new Vector3(),p=mesh.geometry.attributes.position;
@@ -159,7 +161,7 @@ test('low house margins follow the terrain faces and leave the walked entrances 
       batch.getMatrixAt(i,m);
       const {x,y,z}=v.setFromMatrixPosition(m);
       const bury=soil(x,z)-y;
-      assert.ok(bury>0&&bury<.02,'submerged by a few millimetres');
+      assert.ok(bury>0&&bury<.02,'submerged by a few millimetres '+[kind,x,z,bury]);
       for(const root of roots){
         v.copy(root).applyMatrix4(m);
         assert.ok(v.y<soil(v.x,v.z),'outer shoot suspended above soil');
@@ -585,7 +587,7 @@ test('neighbouring roofs and house walls clear across all districts',()=>{
   }
 });
 
-test('all streets and bends clear the walls, socles, terrace foundations and stair cheeks',async()=>{
+test('all streets and bends clear the walls, socles, terrace foundations and stair cheeks',wallMoved,async()=>{
   const {roadTrace}=await import('../src/city/athens_master_plan.js');
   const parts=[];
   for(const [i,{wall,socle}] of plan.archetypes.entries()){

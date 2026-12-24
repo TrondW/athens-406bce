@@ -1,5 +1,5 @@
 // Outline the quarters that the street planner fills. A quarter is ground
-// that already carried houses, bounded by the named roads, the streams, the
+// that already carried houses, or that the surveyed wall has taken in, bounded by the named roads, the streams, the
 // city wall and the monuments. Run: node pipeline/city-quarters.mjs
 import {readFileSync,writeFileSync} from 'node:fs';
 process.env.ATHENS_PLAN='old';
@@ -7,16 +7,16 @@ const R=new URL('../',import.meta.url);
 globalThis.fetch=async u=>new Response(readFileSync(new URL(String(u).replace(/^\//,''),R)));
 const {loadAthensTerrain,heightAt}=await import('../src/world/athens_heightfield.js');await loadAthensTerrain();
 const {buildAthensNeighborhoods}=await import('../src/city/athens_neighborhoods.js');
-const {ANCIENT_ROADS,ANCIENT_STREAMS,THEMISTOCLEAN_WALL_RING}=await import('../src/city/athens_master_plan.js');
+const {ANCIENT_ROADS,ANCIENT_STREAMS,THEMISTOCLEAN_WALL_RING,HOUSING_LIMIT,isCivicOrWaterExcluded,queryNearestRoad}=await import('../src/city/athens_master_plan.js');
 const {districtStreets}=await import('../src/city/district-streets.js');
 const {MONUMENTS_406BCE}=await import('../src/data/monuments_406bce.js');
-const {contains,edgeDistance,area,inset}=await import('../src/city/city-plan.js');
+const {contains,edgeDistance,area}=await import('../src/city/city-plan.js');
 
 // Streets known from excavation, or indicated by it, are cut before any
 // invented one. The register places each by its modern address, usually the
 // street that still follows it. Roads already in the scene, sanctuary paths,
 // later phases and lines too uncertain to place are left out.
-const drawn=new Set(['f001','f002','f014','f017','f018','f024','f025','f026','f027','f038','f043','f047','f049','f062','f064','f078']);
+const drawn=new Set(['f001','f002','f005','f009','f011','f014','f017','f018','f024','f025','f026','f027','f037','f038','f043','f047','f049','f062','f064','f065','f075','f078','f080','f093']);
 const survey=JSON.parse(readFileSync(new URL('data/survey/roads.json',R))),finds=new Map(JSON.parse(readFileSync(new URL('data/archaeology/roads.json',R))).finds.map(f=>[f.id,f]));
 const {roadTrace,roadWidthAt,distToPolylineWithTangent,gateCourt,isInsideThemistocleanWall}=await import('../src/city/athens_master_plan.js');
 const existing=[...ANCIENT_ROADS,...districtStreets],monuments=Object.values(MONUMENTS_406BCE).filter(m=>m.enu);
@@ -55,7 +55,7 @@ for(const r of survey){
 attested.find(a=>a.id==='f073').pts[0]=[-234.5,-493];
 console.log('attested streets',attested.length,attested.map(a=>a.id+(a.basis==='excavated'?'*':'')).join(' '));
 
-const layout=buildAthensNeighborhoods({layoutOnly:true}),step=2,x0=-980,z0=-920,W=880,H=830;
+const layout=buildAthensNeighborhoods({layoutOnly:true}),step=2,x0=-1310,z0=-1084,W=1000,H=856;
 const grid=()=>new Uint8Array(W*H),X=i=>x0+i*step,Z=j=>z0+j*step;
 function box(g,{cx,cz,halfW,halfD,rotY},pad,v=1){
   const c=Math.cos(rotY),s=Math.sin(rotY),r=Math.hypot(halfW,halfD)+pad;
@@ -85,8 +85,22 @@ const widest=r=>Math.max(r.width,...roadTrace(r).map(p=>roadWidthAt(r,...p)));
 let g=grid();
 for(const h of layout.houseColliders)box(g,h,3);
 g=grow(grow(g,6,1),6,0);
-const inner=inset(THEMISTOCLEAN_WALL_RING,14);
-for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!contains(inner,[X(i),Z(j)]))g[j*W+i]=0;
+// New ground inside the surveyed wall. The curtain west of the Pnyx is a
+// conjecture, so houses there keep to the roads, with gardens beyond them.
+const {naturalHeightAt}=await import('../src/world/athens_heightfield.js');
+const steep=(x,z)=>Math.hypot(naturalHeightAt(x+5,z)-naturalHeightAt(x-5,z),naturalHeightAt(x,z+5)-naturalHeightAt(x,z-5))/10;
+const ways=[...ANCIENT_ROADS,...districtStreets];
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=X(i),z=Z(j),k=j*W+i;
+  if(!contains(THEMISTOCLEAN_WALL_RING,[x,z])||edgeDistance(THEMISTOCLEAN_WALL_RING,[x,z])<14){g[k]=0;continue}
+  if(g[k]||contains(HOUSING_LIMIT,[x,z])&&edgeDistance(HOUSING_LIMIT,[x,z])>24)continue;
+  if(steep(x,z)>.3||isCivicOrWaterExcluded(x,z,4))continue;
+  if(x<-968+34*Math.sin(z*.021)+17*Math.sin(z*.053+1)&&!ways.some(r=>distToPolylineWithTangent(x,z,r.pts).dist<58+16*Math.sin(x*.035+z*.02)))continue;
+  g[k]=1;
+}
+// Ground the scattered plan had kept for the Panathenaic Way, west of its excavated line.
+const wedge=[[-234,-270],[-212,-264],[-203,-245],[-194,-218],[-188,-196],[-186,-172],[-204,-150],[-222,-134],[-222,-160],[-234,-225]];
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X(i),z=Z(j);if(contains(wedge,[x,z])&&steep(x,z)<.3&&!isCivicOrWaterExcluded(x,z,2))g[j*W+i]=1}
 for(const r of [...ANCIENT_ROADS,...districtStreets])line(g,roadTrace(r),widest(r)/2+1,0);
 for(const r of attested)line(g,r.pts,r.width/2,0);
 for(const s of Object.values(ANCIENT_STREAMS))line(g,s.pts,s.width/2+4,0);
@@ -120,8 +134,23 @@ for(let n=0;n<W*H;n++)if(g[n]&&!seen[n]){
   if(Math.abs(area(polygon))>900)quarters.push({polygon,size:Math.round(Math.abs(area(polygon)))});
 }
 quarters.sort((a,b)=>b.size-a.size);
-const names=(x,z)=>x<-430&&z<-560?'inner-kerameikos':z<-520?(x<-120?'skambonidai':'north-gate'):x>350?(z<-60?'diocharous':'east'):z<-120&&x>-300?'kydathenaion':x<-430&&z>150?'koile':x<-430?'melite':z>260?'limnai':x>150?'diomeia':'kollytos';
-const count={};
+const names=(x,z)=>x<-960?'west':z<-880?'north-gate':x<-430&&z<-560?'inner-kerameikos':z<-520?(x<-120?'skambonidai':'north-gate'):x>350?(z<-60?'diocharous':'east'):z<-120&&x>-300?'kydathenaion':x<-430&&z>150?'koile':x<-430?'melite':z>260?'limnai':x>150?'diomeia':'kollytos';
+const count={},before=(await import('../src/city/quarter-outlines.js')).outlines;
+// A quarter that hardly changed keeps its id, and with it its houses.
+const claimed=new Set(),same=q=>{
+  let best=null;
+  for(const o of before){
+    if(claimed.has(o.id))continue;
+    const a=Math.abs(area(o.polygon));if(Math.abs(a/q.size-1)>.12)continue;
+    let both=0,n=0;
+    const xs=o.polygon.map(p=>p[0]),zs=o.polygon.map(p=>p[1]);
+    for(let x=Math.min(...xs)+2;x<Math.max(...xs);x+=6)for(let z=Math.min(...zs)+2;z<Math.max(...zs);z+=6)if(contains(o.polygon,[x,z])){n++;both+=contains(q.polygon,[x,z])}
+    if(both/n>.9&&(!best||both/n>best.share))best={share:both/n,o};
+  }
+  if(best)claimed.add(best.o.id);
+  // Within a trace's own noise the old outline stands.
+  return best&&{id:best.o.id,polygon:best.share>.985&&Math.abs(Math.abs(area(best.o.polygon))/q.size-1)<.01?best.o.polygon:q.polygon};
+};
 // Whatever already stands there keeps its ground: excavated plots, kilns,
 // stalls, gate yards, camps, the eight houses with interiors, and the paths
 // that reach them. Houses that carry a scene of their own stay where they are:
@@ -133,7 +162,9 @@ const kept=layout.lots.filter(l=>['lot--2152-3035','lot--2273--7542'].includes(l
   ||[[koileLoad,11],[airingSite,16],[benchSite,17],[textileLanding,12],[{x:-738.12,z:-664.18},1],[{x:-748.54,z:-673.48},1],[{x:-724.73,z:-664.81},1]].some(([p,r])=>Math.hypot(p.x-l.house.x,p.z-l.house.z)<r)
   ||distToPolylineWithTangent(l.house.x,l.house.z,marble.pts).dist<15).map(l=>l.house)
   // A street known from finds comes before a house nobody has found.
-  .filter(h=>!attested.some(r=>distToPolylineWithTangent(h.x,h.z,r.pts).dist<r.width/2+5.4));
+  .filter(h=>!attested.some(r=>distToPolylineWithTangent(h.x,h.z,r.pts).dist<r.width/2+5.4))
+  // So does a main road that has moved to its surveyed line.
+  .filter(h=>queryNearestRoad(h.x,h.z).clearance>5.4);
 const {prepareWorld}=await import('../tools/city-geometry.mjs'),{world}=await prepareWorld();
 const {quarterApproaches}=await import('../src/city/agora-layout.js'),{zApproaches}=await import('../src/city/kerameikos-z.js');
 const {industrialApproaches}=await import('../src/city/district-streets.js'),{hillPathReserves}=await import('../src/city/hill-sites.js');
@@ -164,13 +195,18 @@ for(const g of HISTORIC_GATES.filter(g=>g.major)){
 for(const o of counterBounds(meliteStreet.counters))boxes.push({cx:o.x,cz:o.z,rotY:o.rotY,halfW:o.w/2+.8,halfD:o.d/2+.8});
 for(let i=0;i<5;i++)for(let k=0;k<2;k++)for(const o of workshopStore(i,k)??[])boxes.push({cx:o.x,cz:o.z,rotY:0,halfW:1,halfD:1});
 // Two mature trees moved clear of the roofs below the Areopagus.
-boxes.push({cx:-188,cz:-170.5,rotY:0,halfW:2.4,halfD:2.4},{cx:-153.5,cz:-205,rotY:0,halfW:6.6,halfD:6.6});
+boxes.push({cx:-188,cz:-170.5,rotY:0,halfW:2.4,halfD:2.4},{cx:-126.5,cz:-207.5,rotY:0,halfW:6.6,halfD:6.6});
 const {quarterReserve}=await import('../src/city/agora-quarters.js'),{campSites,campFootprints}=await import('../src/city/long-wall-camp.js');
 boxes.push(...quarterReserve.map(b=>({...b,halfW:b.halfW+.2,halfD:b.halfD+.2})));
 for(const {x,z,scale} of campSites().tents)boxes.push({cx:x,cz:z,rotY:0,halfW:4.4*scale+.6,halfD:4.4*scale+.6});
 for(const b of campFootprints())boxes.push({...b,halfW:b.halfW+1.2,halfD:b.halfD+1.2});
 // Water jars left at the foot of a stair below the theatre.
 boxes.push({cx:15.9,cz:189.3,rotY:0,halfW:1.6,halfD:1.6});
+// The dyers' airing yard and the bread bench, with room for the people at them.
+for(const {x,z,rotY} of [airingSite,benchSite]){
+  const c=Math.cos(rotY),s=Math.sin(rotY),v=rotY===airingSite.rotY?1.2:-1;
+  boxes.push({cx:x+v*s,cz:z+v*c,rotY,halfW:3.5,halfD:3.3});
+}
 // The view of the Acropolis from the Mouseion stays open.
 strip({pts:[[-465,389],[-438,366]],width:9});
 // Carts and barrows parked along the roads.
@@ -205,11 +241,14 @@ const fixed=[...new Map(boxes.map(b=>[b.cx,b.cz,b.rotY??0,b.halfW,b.halfD].map(v
 // from level ground before any terrain is loaded.
 const relief={x0,z0,step:20,columns:Math.floor(W*step/20)+1,dm:[]};
 for(let j=0;j<=H*step/20;j++)for(let i=0;i<relief.columns;i++)relief.dm.push(Math.round(heightAt(x0+i*20,z0+j*20)*10));
-const lines=quarters.map(({polygon})=>{
+const kin=quarters.map(same),used=new Set(kin.filter(Boolean).map(k=>k.id));
+console.log('kept',used.size,'of',before.length);
+const lines=quarters.map(({polygon},n)=>{
+  if(kin[n])return '  '+JSON.stringify(kin[n])+',';
   const c=polygon.reduce((a,p)=>[a[0]+p[0]/polygon.length,a[1]+p[1]/polygon.length],[0,0]),base=names(...c);
-  count[base]=(count[base]??0)+1;
+  do count[base]=(count[base]??0)+1;while(used.has(base+'-'+count[base]));
   return '  '+JSON.stringify({id:base+'-'+count[base],polygon})+',';
 });
 writeFileSync(new URL('src/city/quarter-outlines.js',R),'// Quarters between the named roads. Generated by node pipeline/city-quarters.mjs\n'+
-  'export const outlines=[\n'+lines.join('\n')+'\n];\n// Streets from data/survey/roads.json: excavated, or indicated by finds.\nexport const attested=[\n'+attested.map(a=>'  '+JSON.stringify(a)+',').join('\n')+'\n];\n// Buildings that hold their place: [x,z,yaw,half width,half depth].\nexport const fixed=[\n'+fixed.map(f=>'  '+JSON.stringify(f)+',').join('\n')+'\n];\n// Households with scenes of their own, kept from the older layout.\nexport const keptHouses='+JSON.stringify(kept.map(h=>[h.x,h.z]))+';\n// Natural ground heights in decimetres, for choosing where squares go.\nexport const relief='+JSON.stringify(relief)+';\n');
+  'export const outlines=[\n'+lines.join('\n')+'\n];\n// Streets from data/survey/roads.json: excavated, or indicated by finds.\nexport const attested=[\n'+attested.map(a=>'  '+JSON.stringify(a)+',').join('\n')+'\n];\n// Buildings that hold their place: [x,z,yaw,half width,half depth].\nexport const fixed=[\n'+fixed.map(f=>'  '+JSON.stringify(f)+',').join('\n')+'\n];\n// Households with scenes of their own, kept from the older layout.\nexport const keptHouses='+JSON.stringify(kept.map(h=>[h.x,h.z,h.id]))+';\n// The same, by name.\nexport const kept=new Set(keptHouses.map(k=>k[2]));\n// Natural ground heights in decimetres, for choosing where squares go.\nexport const relief='+JSON.stringify(relief)+';\n');
 console.log(quarters.length,'quarters',quarters.map(q=>q.size).join(' '),'fixed',fixed.length);

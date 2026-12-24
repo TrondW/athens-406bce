@@ -6,6 +6,7 @@ import {cityLayout} from '../pipeline/residential-paths.mjs';
 import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {courtStudy} from '../tools/water-journey.mjs';
 import {servicePath} from '../tools/household-routes.mjs';
+import {evidence,needs,record} from './support/evidence.mjs';
 
 test('measure the actual vessel, suspended line, well and private washing station separately',async()=>{
   await cityLayout(false);
@@ -25,8 +26,9 @@ test('measure the actual vessel, suspended line, well and private washing statio
   assert.deepEqual(servicePath(network,i,0).at(-1),[231.75,167.75]);
 });
 
-test('the water approach archive distinguishes loaded clearance from drawing or entering a house',()=>{
-  const rows=JSON.parse(readFileSync(new URL('../docs/coordination/evidence/water-journey.json',import.meta.url)));
+const journey=evidence('water-journey.json');
+test('the water approach archive distinguishes loaded clearance from drawing or entering a house',needs(journey),()=>{
+  const rows=record(journey);
   const [world,{study,wide,customers}]=rows;
   assert.equal(world.people,false);
   assert.equal(world.carts,6);

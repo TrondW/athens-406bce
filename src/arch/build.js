@@ -1,6 +1,7 @@
 // Building: collects geometry per material (merged), instanced parts (columns, drums …), AO
 // occluders and semantic info (pediments, metopes, banner/statue slots), then finalises into a
 // THREE.Group placed in the world, with its own AO volume and materials.
+import {declareRole} from '../core/roles.js';
 import * as THREE from 'three';
 import { MeshBuilder } from './geom.js';
 import { AOVolume } from './ao.js';
@@ -14,6 +15,7 @@ export class Building {
    */
   constructor(name, o = {}) {
     this.name = name;
+    this.roles = o.roles ?? {};          // what a part is to the renderer, by its key; see core/roles.js
     this.detail = o.detail ?? 1;
     this.seed = o.seed ?? 0;
     this.variant = o.variant || 'weathered';
@@ -95,6 +97,7 @@ export class Building {
       if (mb.empty) continue;
       const mesh = new THREE.Mesh(mb.geometry(), getMat(k));
       mesh.name = `${this.name}:${k}`;
+      declareRole(mesh, this.roles[k] ?? {});
       mesh.castShadow = true; mesh.receiveShadow = true;
       group.add(mesh);
       tris += mb.triangles;
@@ -105,6 +108,7 @@ export class Building {
       im.instanceMatrix.needsUpdate = true;
       im.computeBoundingSphere();
       im.name = `${this.name}:${key}`;
+      declareRole(im, this.roles[key] ?? {});
       im.castShadow = true; im.receiveShadow = true;
       group.add(im);
       tris += (e.geometry.index ? e.geometry.index.count / 3 : e.geometry.attributes.position.count / 3) * e.matrices.length;

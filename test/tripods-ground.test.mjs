@@ -756,7 +756,7 @@ test('all street counters stand outside the traffic lanes, terraces and entrance
   for(const frame of frames)for(const b of reserved){
     const reach=b.halfSize.x+b.halfSize.z+4;
     if(frame.center.distanceToSquared(b.center)>reach*reach)continue;
-    assert.ok(!frame.intersectsOBB(b),'obstructed pitch '+frame.center.toArray());
+    assert.ok(!frame.intersectsOBB(b),'obstructed pitch '+[...frame.center.toArray(),...b.center.toArray(),b.halfSize.x,b.halfSize.z]);
   }
 });
 
@@ -853,17 +853,21 @@ import {publicWells} from '../src/city/civic-fixtures.js';
 test('the Agora wells clear the decrees and all market transport jars rest in fitted stands',()=>{
   const soil=city.getObjectByName('athens-406bce-living-props').userData.tripodsGround;
   const ground=agoraSurface(city,soil);
-  const decrees=city.getObjectByName('athens-decree-stelai');
-  const base=new T.Box3().setFromBufferAttribute(decrees.geometry.attributes.position);
+  const decrees=[];
+  city.traverse(o=>{if(o.name.startsWith('athens-decree-stelai:'))decrees.push(o)});
+  assert.equal(decrees.reduce((n,o)=>n+o.count,0),26);
   const m=new T.Matrix4();
   const wells=city.getObjectsByProperty('name','civic:draw-well');
   assert.equal(wells.length,publicWells.length);
   for(const {position:{x,y,z}} of wells){
     assert.ok(Math.abs(y-ground(x,z))<.001);
-    for(let i=0;i<decrees.count;i++){
-      decrees.getMatrixAt(i,m);
-      const b=base.clone().applyMatrix4(m.premultiply(decrees.matrixWorld));
-      assert.ok(b.distanceToPoint(new T.Vector3(x,y+.24,z))>1.26);
+    for(const stones of decrees){
+      const base=new T.Box3().setFromBufferAttribute(stones.geometry.attributes.position);
+      for(let i=0;i<stones.count;i++){
+        stones.getMatrixAt(i,m);
+        const b=base.clone().applyMatrix4(m.premultiply(stones.matrixWorld));
+        assert.ok(b.distanceToPoint(new T.Vector3(x,y+.24,z))>1.26);
+      }
     }
   }
   const pieces=['v4-agora:post-amphorae-terra','v4-agora:post-amphorae-pale',

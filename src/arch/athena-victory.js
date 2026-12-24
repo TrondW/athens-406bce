@@ -143,3 +143,23 @@ export function victorySeat(){
   g.setAttribute('finish',new Float32BufferAttribute(finish,2));
   return g;
 }
+
+// Victory looked past the visitor to the goddess's own breast. She is turned on
+// her seat toward the hall, as on the gem of Aspasios, where she faces outward
+// and offers the wreath. The angle is conjectural. Her pieces (body, wings,
+// wreath) are the ones that stand wholly above the palm.
+export function turnVictory(geometry,angle=-.72){
+  const p=geometry.attributes.position,n=geometry.attributes.normal,ix=geometry.index.array,up=new Int32Array(p.count);
+  for(let i=0;i<p.count;i++)up[i]=i;
+  const root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};
+  for(let i=0;i<ix.length;i+=3){up[root(ix[i])]=root(ix[i+1]);up[root(ix[i+1])]=root(ix[i+2])}
+  const low=new Float32Array(p.count).fill(99),east=new Float32Array(p.count).fill(-99);
+  for(const i of ix){const k=root(i);low[k]=Math.min(low[k],p.getY(i));east[k]=Math.max(east[k],p.getX(i))}
+  const c=Math.cos(angle),s=Math.sin(angle),seen=new Uint8Array(p.count);
+  for(const i of ix){
+    if(seen[i])continue;seen[i]=1;const k=root(i);if(low[k]<5.80||east[k]>-1.9)continue;
+    const x=p.getX(i)+2.80,z=p.getZ(i)-1.0;p.setXYZ(i,-2.80+c*x+s*z,p.getY(i),1.0-s*x+c*z);
+    if(n){const a=n.getX(i),b=n.getZ(i);n.setXYZ(i,c*a+s*b,n.getY(i),-s*a+c*b)}
+  }
+  return geometry;
+}

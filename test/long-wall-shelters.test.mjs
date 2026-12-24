@@ -2,7 +2,7 @@ import {basinSampler} from '../src/world/harbour-terrain.js';
 import {before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Vector3,Matrix4,Mesh,Raycaster,PerspectiveCamera,BufferAttribute} from 'three/webgpu';
+import {Vector3,Matrix4,Mesh,Raycaster,MeshStandardMaterial,DoubleSide,PerspectiveCamera,BufferAttribute} from 'three/webgpu';
 import {campRow,campPoint,campSites,cookSite,clearCampPlants} from '../src/city/long-wall-camp.js';
 import {buildAthensFortifications} from '../src/city/themistoclean_wall.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
@@ -12,6 +12,8 @@ import {buildAtticaBasinGeometry,buildAtticaCoreGeometry} from '../src/world/ath
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {SHOTS} from '../tools/city-views.mjs';
+import {campNearSites} from '../src/city/camp-dwellings.js';
+import {campDwelling,campFar,campKinds} from '../src/world/camp-kit.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 const world=new AthensCollisionWorld();
@@ -44,37 +46,42 @@ before(async()=>{
   }
 });
 
-test('the 360 households share the same layout across all materials',()=>{
-  const [linen,wood,pots]=far.children;
-  const a=new Matrix4(),b=new Matrix4();
-  assert.equal(linen.count+campRow.length,360);
-  assert.ok(linen.castShadow&&linen.userData.filteredTrees);
-  assert.ok(!wood.castShadow&&!pots.castShadow);
-  assert.equal(linen.count,wood.count);
-  assert.equal(linen.count,pots.count);
-  for(let i=0;i<linen.count;i++){
-    linen.getMatrixAt(i,a);
-    for(const mesh of [wood,pots]){
-      mesh.getMatrixAt(i,b);
-      assert.ok(a.equals(b));
-    }
-    const [x,,z]=a.elements.slice(12,15);
-    assert.ok(campRow.every(p=>Math.hypot(p.x-x,p.z-z)>7));
+test('360 households live in four kinds of dwelling, one light mesh each from afar',()=>{
+  const dwellings=far.getObjectByName('long-walls:dwellings'),{sites}=dwellings.userData;
+  assert.equal(sites.length+campRow.length,360);
+  assert.equal(new Set(sites.map(o=>o.kind)).size,4);
+  let drawn=0,triangles=0;
+  const m=new Matrix4();
+  for(const mesh of dwellings.children){
+    assert.ok(mesh.castShadow&&mesh.userData.filteredTrees);
+    drawn+=mesh.count;triangles+=mesh.count*mesh.geometry.attributes.position.count/3;
   }
+  assert.equal(drawn,sites.length);
+  assert.ok(dwellings.children.length<130&&triangles<260000,dwellings.children.length+' '+triangles);
+  for(const o of sites){
+    o.far.getMatrixAt(o.index,m);
+    assert.ok(Math.hypot(m.elements[12]-o.x,m.elements[14]-o.z)<.01);
+    assert.ok(campRow.every(p=>Math.hypot(p.x-o.x,p.z-o.z)>7));
+  }
+  // Near the walker the full household replaces the light one, and back.
+  const o=sites[0],near=campNearSites().find(s=>s.x===o.x&&s.z===o.z),shown=near.show(new MeshStandardMaterial());
+  o.far.getMatrixAt(o.index,m);assert.equal(m.elements[0],0);assert.equal(shown.mesh.children.length,2);
+  near.hide();o.far.getMatrixAt(o.index,m);assert.ok(m.elements.every((v,i)=>v===Math.fround(o.tent.matrix.elements[i])));
 });
 
 test('tent hems, posts, grain jars, hearths and cooking stands meet the soil across Attica',()=>{
   const m=new Matrix4(),v=new Vector3();
-  for(const obj of far.children.slice(0,5)){
+  for(const obj of [...far.children.slice(0,2),...far.getObjectByName('long-walls:dwellings').children]){
     const p=obj.geometry.attributes.position;
     let contacts=0;
     for(let i=0;i<obj.count;i++){
       obj.getMatrixAt(i,m);
       for(let j=0;j<p.count;j++){
-        if(p.getY(j)>.01)continue;
+        // Jars and washing beyond the plot follow its slope, not the soil.
+        if(p.getY(j)>.01||Math.abs(p.getX(j))>2.3)continue;
         const {x,y,z}=v.fromBufferAttribute(p,j).applyMatrix4(m);
         const gap=y-surface(x,z);
-        assert.ok(gap<-.005&&gap>-.30);
+        assert.ok(gap<-.005&&gap>-.30,obj.name+' '+[p.getX(j),p.getY(j),p.getZ(j),gap].map(n=>n.toFixed(3)));
         contacts++;
       }
     }
@@ -115,30 +122,25 @@ test('families leave a clear entrance and keep off the road and out of the house
   }
 });
 
-test('the repeated tents have a continuous roof seam, a clear door and real woven cloth',()=>{
-  const [linen,wood]=far.children,p=linen.geometry.attributes.position;
+test('every dwelling has a clear door, sound cloth and the shared woven map',()=>{
+  const ray=new Raycaster(new Vector3(.2,1.35,3.2),new Vector3(0,0,-1),0,1.6),solid=new MeshStandardMaterial({side:DoubleSide});
   const a=new Vector3(),b=new Vector3(),c=new Vector3();
-  const corners=new Map();
-  for(let i=0;i<p.count;i+=3){
-    a.fromBufferAttribute(p,i);
-    b.fromBufferAttribute(p,i+1);
-    c.fromBufferAttribute(p,i+2);
-    for(const v of [a,b,c]){
-      const key=v.toArray().join(',');
-      corners.set(key,(corners.get(key)??0)+1);
+  for(const kind of campKinds){
+    const {cloth,things}=campDwelling(kind),light=campFar(kind);
+    for(const g of [cloth,things,light]){
+      assert.equal(ray.intersectObject(new Mesh(g,solid)).length,0,kind+' door');
+      for(const v of Object.values(g.attributes))assert.ok(v.array.every(Number.isFinite),kind);
     }
-    assert.ok(b.sub(a).cross(c.sub(a)).length()>1e-4);
+    assert.ok(things.attributes.position.count/3+cloth.index.count/3<24000,kind);
+    assert.ok(light.attributes.position.count/3<900,kind);
+    // Cloth on the roof faces the sky.
+    const p=cloth.attributes.position,n=cloth.attributes.normal;let up=0,down=0;
+    for(let i=0;i<p.count;i++)if(p.getY(i)>1.9)n.getY(i)>0?up++:down++;
+    if(up+down>40)assert.ok(up>down,kind);
   }
-  for(const z of [-1.15,0,1.15]){
-    const y=1.85-.14*Math.sin(Math.PI*(z+2.3)/4.6);
-    const key=[-1.05,y,z].map(Math.fround).join(',');
-    assert.ok(corners.get(key)>6);
-  }
-  const ray=new Raycaster(new Vector3(0,1.5,3.1),new Vector3(0,0,-1),0,1.5);
-  for(const obj of [linen,wood])assert.equal(ray.intersectObject(new Mesh(obj.geometry,obj.material)).length,0);
-  const finishes=createGLFinishes({pbr:null});
-  const cloth=finishes.convert(linen.material,linen);
-  assert.ok(cloth.map?.isDataTexture&&cloth.map===cloth.bumpMap);
+  const mesh=far.getObjectByName('long-walls:dwellings').children[0],finishes=createGLFinishes({pbr:null});
+  const cloth=finishes.convert(mesh.material,mesh);
+  assert.ok(cloth.map?.isDataTexture&&cloth.vertexColors);
   assert.equal(cloth.map.image,camp.getObjectByName('long-walls:linen').material.map.image);
   finishes.dispose();
 });
@@ -241,7 +243,7 @@ test('the shared kitchen sits on the basin, clears the tents and blocks the trip
 
 test('camp cloth, poles, hearths and stands cast shadows and only the inner fire reflects ember light',()=>{
   const hearth=far.getObjectByName('long-walls:common-hearth');
-  for(const m of [hearth,...camp.children,far.children[3],far.children[4]])
+  for(const m of [hearth,...camp.children,far.children[0],far.children[1]])
     assert.ok(m.castShadow&&m.userData.castShadow);
   const finishes=createGLFinishes({pbr:null});
   const material=finishes.convert(hearth.material,hearth);
@@ -357,27 +359,25 @@ test('the Long Walls view is clear at the eye and frames a foreground shelter',(
   const ray=new Raycaster(camera.position,camera.getWorldDirection(new Vector3()));
   const [hit]=ray.intersectObject(camp,true);
   assert.ok(hit.distance>8&&hit.distance<42);
-  // Grazing views at the underside of the 40 mm inner overhang once
-  // saw the sky through a narrow strip above the drip course.
-  for(const [u,v] of [[607,146],[610,147],[613,148]]){
+  // Grazing views once saw the sky through the joins under the inner
+  // overhang and the stringcourse. Below the first stone a ray meets,
+  // the wall must stay closed right down to the lower courses.
+  const wallAt=(u,v)=>{
     ray.setFromCamera({x:(u+.5)/720-1,y:1-(v+.5)/405},camera);
-    const [overhang]=ray.intersectObject(south,true);
-    assert.ok(overhang&&overhang.distance<45);
+    const [face]=ray.intersectObject(south,true);
+    return face&&face.distance<45?face:null;
+  };
+  let columns=0;
+  for(let u=20;u<500;u+=52){
+    let v=0;
+    while(v<400&&!wallAt(u,v))v+=8;
+    // Leave out the last stones, where this length of wall is cut.
+    if(v>=400||!wallAt(u-14,v+90)||!wallAt(u+14,v+90))continue;
+    columns++;
+    // The openings between the battlements come first.
+    for(const end=v+130,start=v+45;v<end;v+=.75)if(v>start)assert.ok(wallAt(u,v),'sky through the wall at '+[u,v]);
   }
-  // Two other subpixel bands exposed either full sun on a very thin
-  // ledge or sky through the underside of the stringcourse. Walk each
-  // join vertically through a pixel above and below the centre.
-  for(const [u,v,underside] of [[74,416,false],[257,410,false],[69,317,true],[155,321,true]]){
-    let crossed=false;
-    for(let j=-20;j<=20;j++){
-      ray.setFromCamera({x:(u+.5)/720-1,y:1-(v+.5+j*.05)/405},camera);
-      const [face]=ray.intersectObject(south,true);
-      assert.ok(face&&face.distance<31);
-      assert.ok(face.normal.y<.25);
-      if(underside?face.normal.y<-.95:face.normal.y>.16)crossed=true;
-    }
-    assert.ok(crossed);
-  }
+  assert.ok(columns>=5,'columns on the wall '+columns);
 });
 
 test('harvest and haulage stay on their own verges and out of both carriageways',()=>{

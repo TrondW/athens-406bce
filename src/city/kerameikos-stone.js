@@ -96,7 +96,7 @@ export function stoneFaces(seed){
     }
   }
   return {
-    curtain(stations,half,{top=stoneBed,capEnds=false}={}){
+    curtain(stations,half,{top=stoneBed,capEnds=false,low=-.43}={}){
       // Follow the underlying terrain samples without restarting vertical
       // joints at every survey station. Both sides use the same centre line.
       const a=stations[0],b=stations.at(-1),length=b.d-a.d;
@@ -104,7 +104,7 @@ export function stoneFaces(seed){
       // At the Sacred Gate, carry the bedding around the same mitred
       // corner as the plaster and stone core. Other runs stay square.
       const cut=st=>st.miter?st.miter[0]*tx+st.miter[1]*tz:0;
-      for(const side of [1,-1])run(length,-.43,top,(u,v,d)=>{
+      for(const side of [1,-1])run(length,low,top,(u,v,d)=>{
         const s=side>0?u:length-u;
         const t=s*(stations.length-1)/length;
         const i=Math.min(stations.length-2,Math.floor(t));

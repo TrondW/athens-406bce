@@ -1,6 +1,9 @@
 // Runtime charts for existing emitters. No extra scene nodes, per-fire
 // materials, lights or changes to positions in the reconstruction.
 import {BufferAttribute,NormalBlending,Vector3} from 'three';
+import {declareFinish,finishOf} from './finish.js';
+import {roleOf} from '../core/roles.js';
+
 
 // Extract one foot and scale per group of intersecting vanes, even where
 // the monument builder has merged several bowls into a single draw.
@@ -33,20 +36,20 @@ function chart(g,vanes,vertices,rise,lift){
   return 'hearthFire';
 }
 
-export function brazierFinish(source,mesh){
+// A maker of crossed planes states their layout (finish.vanes), whatever it calls the material.
+export function brazierFinish(source,mesh,{variant,vanes}=finishOf(source,mesh),look=roleOf(mesh).look){
   const g=mesh.geometry;
-  switch(source.name){
-    case 'brazier-tsl-flames':
+  if(vanes)return chart(g,vanes.planes,vanes.corners,vanes.rise,vanes.lift);
+  switch(variant){
+    case 'braziers':
       return chart(g,6,g.index?32:126,1.13,-.028);
-    case 'sanctuary-brazier-flame':
-      return chart(g,2,72,1,-.052);
-    case 'refugee-campfire-flame-tsl':
+    case 'campFire':
       // The camp kettles start 62 cm above the fire ring. Leave air
       // below their floors. Gate cups use the same source but no pot.
       return mesh.isInstancedMesh?(chart(g,3,108,.455,.105)&&'potFire'):chart(g,3,108,1.1,.025);
-    case 'monument:brazier-flame-tsl':
-      if(mesh.name==='GreatAltar:flames')return chart(g,3,108,1.01,.042)&&'altarFire';
-      if(mesh.name==='Hephaisteion:altar-flame')return chart(g,3,90,1.07,.022);
+    case 'altarFire':
+      if(look==='greatFire')return chart(g,3,108,1.01,.042)&&'altarFire';
+      if(look==='altarFire')return chart(g,3,90,1.07,.022);
       return chart(g,4,108,1.13,.063);
     default:return '';
   }
@@ -186,7 +189,7 @@ export function installBrazier(material,clock,origin,field,kind){
 // The camp uses a single, otherwise unpainted cylinder under each pot.
 // Keep the heat in the cracks and leave a cool collar of ash at the rim.
 export function installCampCoals(material,clock){
-  material.name='Long Walls · cooking embers';
+  material.name='Long Walls · cooking embers';declareFinish(material,{kind:'ember'});
   material.customProgramCacheKey=()=>'athens/cooking-embers-v1';
   material.onBeforeCompile=shader=>{
     shader.uniforms.fireTime=clock;
@@ -219,12 +222,12 @@ export function installCampCoals(material,clock){
   };
 }
 
-export function fireReceiver(source,mesh,kind){
-  if(kind==='bronze'&&/^acropolis:brazier-(tripods|bowls)(-theatre)?$/.test(mesh.name))return 'bowl';
-  if(mesh.parent?.name!=='long-walls-refugee-shelters'||!mesh.isInstancedMesh)return '';
+export function fireReceiver(source,mesh,kind,variant=finishOf(source,mesh).variant,look=roleOf(mesh).look){
+  if(kind==='bronze'&&look==='bowl')return 'bowl';
+  if(look!=='camp')return '';
   const g=mesh.geometry;
-  if(!g.index&&source.name==='themistoclean-wall-timber-pbr'&&g.attributes.position?.count===558)return 'kettle';
-  if(source.name==='themistoclean-wall-socle-pbr'&&g.attributes.position?.count===360)return 'ring';
+  if(!g.index&&variant==='campTimber'&&g.attributes.position?.count===558)return 'kettle';
+  if(variant==='campStone'&&g.attributes.position?.count===360)return 'ring';
   return '';
 }
 

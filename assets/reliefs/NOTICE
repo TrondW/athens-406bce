@@ -1,0 +1,16 @@
+The files in this folder are MIT, like the project, except these. They adapt scans
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) and must keep this credit:
+
+  pf-e5.bin  pf-e5-colour.ktx2  pf-e5-normal.ktx2
+      "Large scene from Parthenon frieze" by danielpett (Daniel Pett), CC BY 4.0
+      https://sketchfab.com/3d-models/large-scene-from-parthenon-frieze-d897efe667c24a198c942f4b61fa2549
+
+  pf-w2.bin  pf-w2-colour.ktx2  pf-w2-normal.ktx2
+      "Block II, Parthenon West Frieze" by danielpett (Daniel Pett), CC BY 4.0
+      https://sketchfab.com/3d-models/block-ii-parthenon-west-frieze-0f2e44564b8a491495f4513865bbe6d8
+
+  far-parthenon-colour.ktx2  far-parthenon-normal.ktx2
+      both of the above, seen from a distance
+
+Changed: carved anew as when new, with the missing parts, faces, hair, bronze and
+colours added. What was taken from the scans is told in ATTRIBUTIONS.md.

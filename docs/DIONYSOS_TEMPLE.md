@@ -8,7 +8,7 @@ The Greek Ministry of Culture describes [the Archaic temple](https://parthenonal
 
 The [Ministry's account of the sanctuary](https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus) puts a larger temple about six metres farther south in the fourth century. Its 21.95 × 9.30 m plan and a four-column porch associated with a still later alteration cannot supply the 406 façade. The change removes the previous four-column model. The monumental replacement gateway and fourth-century altar foundations provide no template for furnishing the earlier court.
 
-The Ministry locates a wooden cult image inside the earlier temple. The model leaves the room shut. It supplies no likeness for that image. The unrelated [reclining figure near the theatre](scene-reviews/theatre.json) is an interpretive outdoor dedication using a copy of a Parthenon sculpture. Its placement, scale, inscription and association with this sanctuary remain unverified.
+The Ministry locates a wooden cult image inside the earlier temple. The leaves of the door stand open for the festival and a low slatted gate keeps visitors on the porch. The bearded wooden image, the painted walls and the gifts inside are conjectural. The unrelated [reclining figure near the theatre](scene-reviews/theatre.json) is an interpretive outdoor dedication using a copy of a Parthenon sculpture. Its placement, scale, inscription and association with this sanctuary remain unverified.
 
 ## Fit and construction
 

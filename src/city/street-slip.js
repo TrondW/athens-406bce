@@ -1,6 +1,7 @@
 // Slip and raised coiling seams for a portion of the street stock. Follow
 // the thrower's actual 20-sided sections so the slip stays flush with the
 // shaded base ware. Do not change its interior, bore, footprint or firing.
+import {declareFinish} from '../materials/finish.js';
 import {Color,InstancedMesh,Matrix4,MeshStandardMaterial,BufferAttribute} from 'three/webgpu';
 import {MeshBuilder,lathe} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
@@ -54,7 +55,7 @@ export function addStreetSlip(root,source,spots,storage){
     if(firing ? storage||firing[0]!==.91 : Math.cos(x*8.71+z*13.72)>.78)picked.push(i);
   }
   if(!picked.length)return;
-  const mat=new MeshStandardMaterial({name:'Street pottery slip',vertexColors:true,roughness:.39});
+  const mat=declareFinish(new MeshStandardMaterial({name:'Street pottery slip',vertexColors:true,roughness:.39}),{kind:'pottery'});
   const mesh=new InstancedMesh(decoration(storage),mat,picked.length);
   mesh.name=storage?'Melite:storage-slip':'Melite:amphora-slip';
   const pose=new Matrix4(),tone=new Color();

@@ -1,5 +1,6 @@
 // The interior has no sky view. Approximate the two great openings and
 // clustered oil lamps locally so no city-wide point lights are needed.
+import {declareFinish} from './finish.js';
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 import {atan,asin,attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
   normalLocal,positionLocal,pow,reflect,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl';
@@ -43,7 +44,7 @@ export function stillWater(probe){
 
 export function castMaterial(probe=null){
   const mat=new MeshStandardNodeMaterial();
-  mat.name='Pallas · gold and ivory';
+  mat.name='Pallas · gold and ivory';declareFinish(mat,{kind:'ivory'});
   const mask=attribute('finish','vec2');
   const ivory=mask.x;
   const eyeMask=float(1).sub(smoothstep(0,.055,mask.y));
@@ -78,6 +79,7 @@ export function castMaterial(probe=null){
 export function chestMaterial(){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Coffers · timber';
+  declareFinish(mat,{kind:'wood'});
   const p=positionLocal;
   const grain=texture(getNodePbrSet('rough_wood').map,vec2(p.x.add(p.z),p.y.mul(1.65).add(p.z.mul(.13)))).rgb;
   mat.colorNode=grain.mul(vec3(1.08,.59,.315));
@@ -90,6 +92,7 @@ export function floorLight(mesh,flicker){
   // contains distance-weighted occlusion, including the chests and lamp feet.
   const mat=mesh.material=new MeshStandardNodeMaterial();
   mat.name='Chambers · rubbed stone';
+  declareFinish(mat,{kind:'polished',variant:'chamber'});
   const p=positionLocal;
   const contact=mesh.geometry.hasAttribute('color')?attribute('color','vec3'):vec3(1);
   const slab=getNodePbrSet('marble_01'),uv=p.xz.mul(.31);

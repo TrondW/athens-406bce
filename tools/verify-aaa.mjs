@@ -382,7 +382,7 @@ async function main() {
   let engineInfo = {};
 
   try {
-    const page = await browser.newPage();
+    const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
 
     const VERBOSE = process.env.VERIFY_VERBOSE === '1';

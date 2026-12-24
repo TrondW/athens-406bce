@@ -4,6 +4,27 @@ Keep architecture reviews free of residents while developing the cast separately
 
 [Baseline crowd](http://localhost:8080/?people=1) · [Experimental pedestrians](http://localhost:8080/?people=1&gait=1) · [Stationary group on the summit](http://localhost:8080/?start=parthenon&people=1&gait=1)
 
+## The townspeople in the live city · December 22, 2026
+
+The default crowd now uses the film figures. `?crowd=old` shows the earlier crowd and `?crowd=film` the film path.
+
+- **Figures.** `src/living/folk.js` bakes the recorded and constructed movements to a texture. Each person is one row of data. Bodies, heads, cloth, hair and tools are drawn in instances. There are five levels of detail, chosen from size on screen.
+- **Movement.** `src/living/folk-clips.js` places hands on tools with inverse kinematics and holds the feet to the ground. `src/living/folk-feet.js` then keeps each planted sole where it landed while its owner turns, climbs or stops, and the shader bends the leg to meet it.
+- **Life.** `src/living/folk-life.js` steers walkers along the streets, around walls and one another, and around the visitor. Posts hold people who talk, work, rest or play. People appear and leave out of view, by the hour. Few are out at night.
+- **Places.** `src/living/folk-city.js` turns the audited standing places and seats into posts and adds work, talk and children's games along the streets and at the wells. `src/living/folk-stages.js` adds people at altars, tombs, gates, household courts and the harbour. The potters and mourners of `src/city/kerameikos-life.js` and the families of `src/city/camp-dwellings.js` use the same format.
+- **Animals.** `src/living/beasts.js` gives the scanned animals legs that step, necks that graze and tails that move. A standing hoof moves back exactly as fast as the animal goes forward. Drovers lead donkeys, mules, sheep and goats, and a few men ride on the wide roads.
+- **Dress.** `src/living/folk-wardrobe.js` picks tunic, exomis, himation or peplos, the dye, the woven border, hair, beard and age from a seed.
+
+The choice of who stands where is conjectural. Potters gather in the Kerameikos and marble workers south-west of the Agora ([Young, *Hesperia* 20](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf)). Libation from a phiale, veiled women, and mourners with raised arms follow vase painting (Shapiro, *AJA* 95, 1991, 629-656). The Scythian archers near the Pnyx and Agora stand for the city's public slaves; their exact posts are invented. Knucklebones, spinning, kneading and pounding in a tall mortar appear on Attic vases and in terracottas. The theatre holds men and boys, since the presence of women there is disputed. Named residents keep their colours, places and conversations.
+
+## The named people of the story · December 22, 2026
+
+`src/living/cast.js` holds who they are and how they behave; `window.__CAST` is the one instance. Their faces come from the same set as everyone's (`generated/people/kin.bin`, made by `pipeline/build_kin.py`); ages, shapes and colours of all of them are the table at the top of that file.
+
+A story calls `place(id,{x,z,yaw,clip,things,ghost})`, `look(id,'player'|otherId|point)`, `clip(id,name)`, `say(id,text)` while a line shows, `feel(id,{worry,knit,smile,lids})`, `walk`, `follow`, `head`, `prepare(ids)` before a scene. Blinks, small eye movements, breath and listening nods run by themselves. Tools appear only while a movement carries them. New movements: `write show hold point folded breath run`.
+
+Everyone here is invented. Dress and trades follow vases and inscriptions named beside each entry in `cast.js`; the faces follow no portrait.
+
 ## What is in the project
 
 - An audit of the 35 GLBs in `external_assets/scans/citizens` found **zero skeletal skins, exported animation clips or morph targets**. These files include seated models and repeated levels of detail. They do not represent 35 different people. Reading a file's materials or triangle count tells us little about how a person moves.

@@ -1,6 +1,7 @@
 // Core WebGPU Engine for Living Golden Age Athens (Summer 406 BCE)
 // Built on Three.js r185 WebGPURenderer + TSL + Tight 4-Cascade CSMShadowNode +
 // 4K Photographic Mediterranean PureSky HDRI/IBL + GTAO/Bloom/AgX Post + astronomy-engine.
+import { session } from './session.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, float, vec2, texture, reference, renderGroup,
@@ -18,6 +19,8 @@ import {
 import { createAthensPostProcessing } from './webgpu_post.js';
 import { INTERIOR_GI_UNIFORMS } from '../materials/marble.js';
 import { createMediterraneanStreamWaterMaterial } from '../world/athens_terrain_mesh.js';
+import { roleOf } from './roles.js';
+import { finishOf } from '../materials/finish.js';
 
 // Cascade zero. Two blocker probes estimate the penumbra for a five-tap
 // bilinear gather. Near the eye use a stable pair of probe directions so
@@ -129,6 +132,12 @@ export function prepareInstanceStorage(mesh,limit){
   if(!mesh.isInstancedMesh||a.isStorageInstancedBufferAttribute||a.array.byteLength<=limit)return;
   mesh.instanceMatrix=new THREE.StorageInstancedBufferAttribute(a.array,16).setUsage(a.usage);
 }
+
+// Masonry whose colours come with each copy or vertex: see marble.js.
+const isStonework = mesh => {
+  const f = mesh.material && !Array.isArray(mesh.material) && finishOf(mesh.material, mesh);
+  return Boolean(f && f.tinted && !f.sculpted && !['pigment', 'bronze', 'gold'].includes(f.kind));
+};
 
 export class AthensWebGPUEngine {
   constructor({ canvas = null, width = window.innerWidth, height = window.innerHeight } = {}) {
@@ -407,7 +416,7 @@ export class AthensWebGPUEngine {
       this.worldRoot.traverseVisible(mesh => {
         if (!mesh.isMesh || !mesh.frustumCulled) return;
         if (mesh.userData.isNeighborhoodFull || mesh.userData.isNeighborhoodLod ||
-            mesh.material?.name?.startsWith('stone:')) architecture.push(mesh);
+            isStonework(mesh)) architecture.push(mesh);
       });
       for (let q = 0; q < 4; q++) {
         rotQ.setFromAxisAngle(upAxis, (Math.PI * 0.5) * q);
@@ -583,14 +592,11 @@ export class AthensWebGPUEngine {
       if (o.isMesh || o.isInstancedMesh || o.isBatchedMesh) {
         // Upgrade legacy flat-teal stream ribbons & sanctuary basins — NEVER overwrite bespoke `athens-river-water-*` TSL materials!
         if (
-          (o.name.startsWith('stream-eridanos') || o.name.startsWith('stream-ilissos') || o.name === 'agora-great-drain')
-          && !String(o.material?.name || '').startsWith('athens-river-water-')
+          (roleOf(o).water === 'river' || roleOf(o).water === 'drain') && !(o.material && finishOf(o.material, o).water)
         ) {
           o.material = createMediterraneanStreamWaterMaterial({ isBasin: false });
-        } else if (o.material?.name === 'monument:stone-cistern-water') {
-          o.material = createMediterraneanStreamWaterMaterial({ isBasin: true });
         }
-        const isTerrain = o.name === 'terrain-core-2400m' || o.name === 'terrain-macro-30km';
+        const { ground } = roleOf(o), isTerrain = ground === 'core' || ground === 'macro';
         if (isTerrain) {
           o.castShadow = false;
           o.userData.castShadow = false;
@@ -776,7 +782,7 @@ export class AthensWebGPUEngine {
   _updateInteriorAmbientMood() {
     // True directional L2 SH LightProbe + room-bounded spatial radiosity GI inside interiors (`03`-`06`),
     // automatically zeroed outdoors (`01`, `02`, `07`-`12`) so outdoor clarity & lighting stay 100% untouched!
-    const ints = typeof window !== 'undefined' ? window.__INTERIORS : null;
+    const ints = session.interiors;
     const ox = this.worldRoot.position.x;
     const oy = this.worldRoot.position.y;
     const oz = this.worldRoot.position.z;

@@ -10,6 +10,7 @@
 //   - Mesh-aligned coastline bathymetry + crystal golden-sand shallow coves + strictly
 //     submerged Posidonia seagrass + crisp multi-band lacy surf foam + visible non-periodic Etesian ocean
 //     swells + deep Mediterranean sapphire + seamless outward alpha dissolve into live 4K PureSky HDRI!
+import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three/webgpu';
 import {
   color, vec2, vec3, float, texture, uv, reflector,
@@ -535,6 +536,7 @@ export function createRiverWaterMaterial({ usePlanarReflector = false, mode = 'r
     polygonOffsetUnits: -2,
   });
   mat.name = `athens-river-water-${mode}${usePlanarReflector ? '-planar' : ''}-tsl`;
+  declareFinish(mat, { kind: 'plain', water: mode === 'drain' ? 'drain' : 'river' });
 
   const wp = positionWorld;
   const lp = positionLocal;
@@ -797,6 +799,7 @@ export function createBasinWaterMaterial({
     side: THREE.DoubleSide,
   });
   mat.name = `athens-basin-water-${mode}${usePlanarReflector ? '-planar' : ''}-tsl`;
+  declareFinish(mat, { kind: 'plain', water: 'pool' });
 
   const wp = positionWorld;
   const lp = positionLocal;
@@ -1027,6 +1030,7 @@ export function createFountainJetMaterial({ shaded = false } = {}) {
     side: THREE.DoubleSide,
   });
   mat.name = shaded ? 'athens-fountain-jet-shaded-tsl' : 'athens-fountain-jet-optical-tsl';
+  declareFinish(mat, { kind: 'plain', water: 'jet' });
 
   const u = uv().x;
   const v = uv().y;
@@ -1089,6 +1093,7 @@ export function createFountainSplashDiscMaterial({ shaded = false } = {}) {
     polygonOffsetFactor: -2,
   });
   mat.name = `athens-fountain-splash-plunge-${key}-tsl`;
+  declareFinish(mat, { kind: 'plain', water: 'splash' });
 
   const du = uv().x.sub(0.5).mul(2.0);
   const dv = uv().y.sub(0.5).mul(2.0);
@@ -1149,6 +1154,7 @@ export function createCalmTroughWaterMaterial({
     depthWrite: turbidity >= 0.5,
   });
   mat.name = `athens-calm-trough-${key}`;
+  declareFinish(mat, { kind: 'plain', water: key.includes('78634a_') ? 'clay' : 'trough' });
 
   const wp = positionWorld;
   const viewDir = normalize(cameraPosition.sub(wp));
@@ -1203,6 +1209,7 @@ export function createAegeanSeaOpticalMaterial(seaBathymetryTex, { halfExtent = 
     fog: false,
   });
   mat.name = 'athens-aegean-sea-optical-tsl';
+  declareFinish(mat,{kind:'plain',water:'sea'});
 
   const wp = positionLocal;
   const toCam = cameraPosition.sub(positionWorld);

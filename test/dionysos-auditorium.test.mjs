@@ -6,6 +6,7 @@ import {buildPericleanTheatreOfDionysus,getTheatreTierLayout} from '../src/world
 import {buildDionysosAuditorium} from '../src/arch/dionysos-auditorium.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+import {standable} from '../src/world/ground.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {StreetWalkerController} from '../src/core/walker_controller.js';
@@ -308,7 +309,7 @@ test('the three lower faces of the stage terrace block access through the masonr
 });
 
 test('the walker includes the beaten-earth festival court on the sanctuary approach',()=>{
-  const court=new Mesh(new PlaneGeometry(2,2).rotateX(-Math.PI/2));
+  const court=standable(new Mesh(new PlaneGeometry(2,2).rotateX(-Math.PI/2)));
   court.name='v6-sanctuary-dionysus-beaten-earth-court';
   court.position.set(99,heightAt(99,136)+.09,136);
   const {walkableHeightAt}=buildAthensCrowds(null,{livingProps:court},{people:false});

@@ -7,6 +7,7 @@ import {approaches,buildParthenon,parthenonFloor,plan,parthenon} from '../src/ar
 import {applyParthenonLight,readVisibility} from '../src/arch/parthenon-light.js';
 import {ensureStoneUV} from '../src/arch/temple-distance.js';
 import {distantDoric} from '../src/core/gl-distant-columns.js';
+import {declareRole} from '../src/core/roles.js';
 import {Group,Mesh,MeshStandardMaterial,Vector3} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {summitPoint,summitLocal,westBay} from '../src/world/parthenon-axis.js';
@@ -80,6 +81,7 @@ test('the distant peristyle preserves the surface-weighted colour of the baked c
   applyParthenonLight(group,readFileSync(new URL('../src/data/parthenon-light.bin',import.meta.url)),stone);
   const mesh=group.getObjectByName('Parthenon:columns');
   ensureStoneUV(mesh.geometry);
+  declareRole(mesh,{distant:'parthenon'});
   const near=mesh.geometry,far=distantDoric(mesh).geometry;
   assert.deepEqual(Object.keys(far.attributes),Object.keys(near.attributes));
   assert.equal(far.index.count/3,252);
@@ -507,17 +509,36 @@ test('a visitor can circle the full pedestal in either direction without touchin
 
 test('Nike, the stone inlays, locks and recessed figures survive the single-draw cast',async()=>{
   const {shoulderLocks}=await import('../src/arch/athena-hair.js');
+  const {athenaSpear,athenaSleeveCuffs,athenaHelmetCrests,athenaEyes}=await import('../src/arch/athena-regalia.js');
+  const {athenaRoundel}=await import('../src/arch/athena-roundel.js');
+  const {pandoraRelief}=await import('../src/arch/pandora.js');
   const {castPosition,readCast,templeCast}=await import('../src/arch/parthenon-cast.js');
   const {reliefFigures}=await import('../pipeline/parthenon-bands.mjs');
   const base=readCast(readFileSync(new URL('../src/data/parthenon-cast.bin',import.meta.url)));
-  const sculpture=templeCast(base,reliefFigures());
+  const figures=reliefFigures(),sculpture=templeCast(base,figures);
   const {position,finish}=sculpture.attributes;
   assert.equal(position.count,finish.count);
   assert.ok(sculpture.index.count>base.index.count && sculpture.index.array.every(i=>i<position.count));
-  const locks=shoulderLocks(),hairStart=position.count-locks.attributes.position.count;
-  let inlays=0,feathers=0,field=0,roundel=0,foot=Infinity;
+  // After the scan and the closed cuts of its left arm the parts follow in this order.
+  const pandora=pandoraRelief(figures),locks=shoulderLocks();
+  const parts=[['shield',athenaRoundel(base,figures)],['field',pandora.gold],['field',pandora.ivory],
+    ['spear',athenaSpear()],['sleeves',athenaSleeveCuffs()],['locks',locks],['crests',athenaHelmetCrests()],['eyes',athenaEyes()]];
+  const part=new Array(position.count).fill('scan');
+  let start=position.count-parts.reduce((n,[,g])=>n+g.attributes.position.count,0);
+  part.fill('cuts',base.attributes.position.count,start);
+  for(const [name,g] of parts){
+    const n=g.attributes.position.count;
+    part.fill(name,start,start+n);
+    // The base relief is moved to its place and shaded there. All else arrives as it was carved.
+    if(name!=='field')for(const [key,size] of [['position',3],['finish',2]])
+      assert.deepEqual(sculpture.attributes[key].array.slice(size*start,size*(start+n)),g.attributes[key].array,name+' '+key);
+    start+=n;
+  }
+  let inlays=0,feathers=0,field=0,roundel=0,foot=Infinity,butt=Infinity;
   let recesses=0,highlights=0;
-  assert.ok(sculpture.index.count<3*155000);
+  // 154,976 triangles at first. Spear, sleeves, crests, eyes and the inner face of
+  // the shield (9d84d0d, 0ebc81f, bad3283) made them 274,574; a tenth is to spare.
+  assert.ok(sculpture.index.count<3*302000);
   // The assembled ornament omits only exact coincidences at turned poles.
   const ix=sculpture.index.array;
   const same=(a,b)=>position.getX(a)===position.getX(b)&&position.getY(a)===position.getY(b)
@@ -528,18 +549,16 @@ test('Nike, the stone inlays, locks and recessed figures survive the single-draw
   }
   for(let i=0;i<position.count;i++){
     const x=position.getX(i)+castPosition[0],y=position.getY(i)+castPosition[1],z=position.getZ(i)+castPosition[2];
+    assert.ok(y>sanctuary.pavement&&y<sanctuary.ceiling);
     if(finish.getY(i)===0){
       assert.ok(y>10.26 && y<10.49 && x>0 && x<.56 && finish.getX(i)===1);
       inlays++;
     }
     if(x< -3.33 && y>8.65)feathers++;
-    if(i>=hairStart){
-      const k=i-hairStart;
-      for(const axis of ['getX','getY','getZ'])assert.equal(position[axis](i),locks.attributes.position[axis](k));
+    if(part[i]==='locks'){
       assert.ok(Math.abs(x)<.8&&y>plinthTop+6.6&&y<plinthTop+8.1);
       assert.equal(finish.getX(i),0);
-      assert.equal(finish.getY(i),locks.attributes.finish.getY(k));
-    }else if(i>=base.attributes.position.count&&y>=plinthTop-.002){
+    }else if(part[i]==='shield'){
       assert.ok(x>.8&&x<sanctuary.halfWidth);
       assert.ok(y<plinthTop+4.5&&Math.abs(z-sanctuary.centre)<sanctuary.halfDepth);
       assert.equal(finish.getX(i),0);
@@ -548,25 +567,50 @@ test('Nike, the stone inlays, locks and recessed figures survive the single-draw
       if(finish.getY(i)>.90)highlights++;
       foot=Math.min(foot,y);
       roundel++;
-    }else if(i>=base.attributes.position.count){
+    }else if(part[i]==='field'){
       assert.ok(y>sanctuary.pavement+.42 && y<plinthTop-.231 && z>2.35 && z<2.5);
       field++;
-    }
+    }else if(part[i]==='spear'){
+      assert.ok(x>1.6&&x<2.13&&finish.getX(i)===0);
+      butt=Math.min(butt,y);
+    }else if(part[i]==='eyes')assert.ok(y>10.26&&y<10.49&&x>0&&x<.56);
   }
   assert.ok(inlays>100 && feathers>70 && field>5000);
-  assert.ok(roundel>17000&&Math.abs(foot-plinthTop)<.001);
+  assert.ok(roundel>17000&&Math.abs(foot-plinthTop)<.001&&Math.abs(butt-plinthTop)<.001);
   // Both the chased field and the high points of the relief have to
   // survive merging. A bright backing makes the small figures disappear.
   assert.ok(recesses>roundel*.2&&highlights>roundel*.2);
   assert.equal(base.attributes.position.getY(0),position.getY(0));
-  base.dispose();sculpture.dispose();locks.dispose();
+  base.dispose();sculpture.dispose();for(const [,g] of parts)g.dispose();
+});
+
+test('the goddess a visitor sees, with her own head, helmet and aegis, is one draw within its budget',async()=>{
+  const {headReady,readHead}=await import('../src/arch/athena-head.js');
+  const {castPosition,readCast,templeCast}=await import('../src/arch/parthenon-cast.js');
+  const {reliefFigures}=await import('../pipeline/parthenon-bands.mjs');
+  const base=readCast(readFileSync(new URL('../src/data/parthenon-cast.bin',import.meta.url)));
+  assert.equal(headReady(),false);
+  const face=readHead(readFileSync(new URL('../assets/sculpture/parthenos-head-face.bin',import.meta.url)));
+  const shown=templeCast(base,reliefFigures()),{position,normal,finish}=shown.attributes,ix=shown.index.array;
+  assert.ok(headReady()&&face.index.count>3*40000);
+  assert.ok(ix.every(i=>i<position.count)&&[position,normal,finish].every(a=>a.array.every(Number.isFinite)));
+  // Her crests stay clear of the ceiling, and nothing of the scan's older head stays beside the new one.
+  for(let i=1;i<position.array.length;i+=3)assert.ok(position.array[i]+castPosition[1]<sanctuary.ceiling);
+  const scan=base.attributes.position.count;
+  for(let i=0;i<ix.length;i+=3)if(ix[i]<scan&&ix[i+1]<scan&&ix[i+2]<scan){
+    const at=k=>(position.array[3*ix[i]+k]+position.array[3*ix[i+1]+k]+position.array[3*ix[i+2]+k])/3;
+    assert.ok(at(0)<-1||at(1)<7.99,'older head left at '+[at(0),at(1),at(2)]);
+  }
+  // The new head, helmet, aegis and Medusa (c51a2f3, 1579445) bring her to 474,323 triangles.
+  assert.ok(shown.index.count<3*521000);
+  base.dispose();shown.dispose();
 });
 
 test('all outside and porch drums bear on one flush stone, even at the contracted corners',async()=>{
   const {Mesh,Raycaster,Vector3}=await import('three');
   const dressed=new Mesh(temple.mb.dressed.geometry());
   const probe=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.04);
-  for(const [name,d,y,n] of [['columns',plan.D,0,46],['porchColumns',plan.pD,plan.floorY,12]]){
+  for(const [name,d,y,n,head] of [['columns',plan.D,0,46,plan.colH],['porchColumns',plan.pD,plan.floorY,12,plan.porchTop]]){
     const {geometry,matrices}=temple.inst.get(name);
     assert.equal(matrices.length,n);
     geometry.computeBoundingBox();
@@ -585,7 +629,7 @@ test('all outside and porch drums bear on one flush stone, even at the contracte
         assert.ok(Math.abs(parthenonFloor(profile,...summitPoint(foot.x,foot.z))-profile.base-y)<1e-5);
       }
       const top=new Vector3(0,geometry.boundingBox.max.y,0).applyMatrix4(m);
-      assert.ok(Math.abs(top.y-parthenon.colH)<1e-5);
+      assert.ok(Math.abs(top.y-head)<1e-5);
     }
   }
   dressed.geometry.dispose();

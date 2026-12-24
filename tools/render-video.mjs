@@ -96,7 +96,7 @@ async function renderAttempt(server, setBrowser) {
     defaultViewport: { width: 1280, height: 720 },
   });
   setBrowser(browser);
-  const page = await browser.newPage();
+  const page = await (await browser.createBrowserContext()).newPage();
   page.on('console', (m) => { const t = m.text(); if (m.type() === 'error' && !t.includes('Failed to load resource')) console.log('[page:error]', t); });
   page.on('pageerror', (e) => console.log('[page:error]', e.message));
   const qs = new URLSearchParams({ quality: QUALITY, w: String(W), h: String(H), mode: 'still', shot: '1' });

@@ -15,6 +15,7 @@ import {buildAcropolisPavingTerraces} from '../src/world/athens_acropolis_detail
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {smallerDedications,exedraArc,exedraSegments,exedrae} from '../src/world/summit-votives.js';
 import {theatreExedra} from '../src/arch/sanctuary-seats.js';
+import {readCast,statueSites} from '../src/sculpt/gallery.js';
 import {markerStone,promachosStep,statueBase} from '../src/arch/summit-dedications.js';
 
 const {fetch}=globalThis;
@@ -105,7 +106,7 @@ test('all ten shallow bowls rest on annular feet with hollow bosses and raised r
     ['stepped-bases','stepped-base-offerings',[[.32,.04,.185]]],
   ]){
     const stone=part(support),bronze=part(vessel);
-    assert.equal(bronze.count,bowls.length===2?4:2);
+    assert.equal(bronze.count,bowls.length===2?4:1);
     assert.equal(classifyFinish(bronze.material,bronze),'bronze');
     for(let i=0;i<bronze.count;i++){
       const pose=matrix(bronze,i);
@@ -406,45 +407,20 @@ test('theatre braziers stand on paving pads and both courts retain the charcoal 
   }
 });
 
-test('the reclining cast bears on the altar between both rolls and clears the festival paths',async t=>{
-  const bytes=readFileSync(new URL('../external_assets/scans/dionysus_reclining.glb',import.meta.url));
-  const scan=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,
-    bytes.byteOffset+bytes.byteLength),'');
-  let done;
-  t.mock.method(GLTFLoader.prototype,'load',(url,ready)=>{
-    assert.equal(url,'/external_assets/scans/dionysus_reclining.glb');
-    done=ready;
-  });
+test('the reclining cast bears on the altar between both rolls and clears the festival paths',()=>{
   const site=offlineMonument(buildSanctuaryRecliningDionysus);
   site.updateMatrixWorld(true);
-  const at=name=>site.getObjectByName('sanctuary:'+name);
-  const statue=at('reclining-figure'),support=at('inscribed-pedestal');
-  const fallback=statue.geometry.attributes.position;
-  const contact=new Set();
-  for(let i=0;i<fallback.count;i++){
-    if(fallback.getY(i)<0)contact.add(Math.sign(fallback.getX(i)));
-  }
-  assert.equal(contact.size,2);
-  done(scan);
-  await waitForMuseumScans();
-  const fig=statue.geometry,{min,max}=fig.boundingBox;
-  assert.notEqual(fig.attributes.position,fallback);
-  near(min.y,-.008);
-  near(max.x-min.x,2.70);
-  assert.ok(max.y>1.89&&max.y<1.94);
-  assert.ok(min.z>-.76&&max.z<.76);
+  const at=name=>site.getObjectByName('sanctuary:'+name),support=at('inscribed-pedestal');
+  const place=statueSites().filter(s=>s.figure==='reclining').at(-1),bytes=readFileSync(new URL('../assets/sculpture/reclining.bin',import.meta.url));
+  const [{geometry}]=readCast(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length)),{min,max}=geometry.boundingBox,f=place.scale;
+  const seat=site.worldToLocal(new Vector3(place.x,place.y,place.z));
+  near(seat.x,0);near(seat.z,0);
+  const bed=hit(support,undefined,new Vector3(place.x,place.y+.1,place.z));
+  // The cloak hangs a little past the rock, into the pedestal.
+  assert.ok(place.y<bed+.001&&bed-place.y<.05&&min.y*f>-.40,'the rock sits in its bed '+(bed-place.y));
+  assert.ok((max.x-min.x)*f<3.1&&max.y*f>1.7&&min.z*f>-.85&&max.z*f<.85,JSON.stringify([min,max]));
   const rolls=at('stone-bolsters').geometry.attributes.position;
-  for(let i=0;i<rolls.count;i++)assert.ok(Math.abs(rolls.getX(i))>max.x+.08);
-  // The broad flattened rock is down, head to the spectator's right.
-  const p=fig.attributes.position;
-  for(let j=0;j<p.count;j++)if(p.getY(j)>max.y-.15)assert.ok(p.getX(j)>.38);
-  for(let i=-4;i<=9;i++)for(let j=-3;j<=1;j++){
-    const v=site.localToWorld(new Vector3(i*.1,statue.position.y,j*.1));
-    const cast=hit(statue,undefined,v.clone().add(new Vector3(0,-.1,0)),1);
-    const bed=hit(support,undefined,v.clone().add(new Vector3(0,.1,0)));
-    near(bed,v.y);
-    assert.ok(cast<bed-.002&&cast>bed-.0081);
-  }
+  for(let i=0;i<rolls.count;i++)assert.ok(rolls.getX(i)<min.x*f||rolls.getX(i)>max.x*f);
   for(const x of [-2.4,2.4])for(const z of [-1.4,1.4]){
     const v=site.localToWorld(new Vector3(x,0,z));
     for(const path of festivalPaths)
@@ -452,5 +428,5 @@ test('the reclining cast bears on the altar between both rolls and clears the fe
     const grade=heightAt(v.x,v.z)+.09;
     assert.ok(v.y-.87<grade&&v.y+.286>grade);
   }
-  assert.equal(site.children.length,5);
+  assert.equal(site.children.length,4);
 });

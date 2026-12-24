@@ -6,6 +6,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {offlineMonument,visitMonument} from '../pipeline/monument-models.mjs';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAcropolisStatuaryAndHonorifics,waitForMuseumScans} from '../src/world/athens_sculptures.js';
+import {statueSites} from '../src/sculpt/gallery.js';
+import {footing} from './statue-feet.mjs';
 import {baseSpecs,exedraWalls,honorifics,inscribedBase,smallerDedications,steleCluster,
   steleSpecs,summitFixtures,summitFootprints,votives} from '../src/world/summit-votives.js';
 import {distanceToWay,distanceToWorks,spine} from '../src/world/summit-paving.js';
@@ -42,25 +44,32 @@ test('both column orders and loaded casts meet the moulded stones, including the
   });
   assert.ok(!casts.some(url=>url.includes('sophocles')));
   const basins=pieces.filter(p=>p.label.startsWith('acropolis:votive-basin'));
-  assert.equal(basins.length,4);
+  // Two bowls left the entrance court, which takes no free-standing gifts (D24).
+  assert.equal(basins.length,2);
   assert.ok(basins.every(p=>p.material.startsWith('smk-votive-')));
   for(const {pos:[x,z],order} of [...honorifics,...votives]){
     // Three stores per-instance coordinates in a Float32Array.
     const layers=pieces.filter(p=>p.x===Math.fround(x)&&p.z===Math.fround(z)).sort((a,b)=>a.bottom-b.bottom);
-    assert.equal(layers.length,order?3:2);
+    const cast=statueSites().find(s=>Math.fround(s.x)===Math.fround(x)&&Math.fround(s.z)===Math.fround(z));
+    assert.equal(layers.length,(order?2:1)+!cast);
     if(order)assert.equal(layers[1].label,'acropolis:honorific-'+order+'-cols');
     for(let i=1;i<layers.length;i++){
       const gap=layers[i].bottom-layers[i-1].top;
       assert.ok(Math.abs(gap)<.0002,layers[i].label+' at '+[x,z]+' has a gap of '+gap);
     }
+    if(cast){
+      const {gap,held}=footing(cast,court);
+      assert.ok(Math.abs(cast.y-layers.at(-1).top)<.0002&&held===1&&gap<.001,cast.figure+' overhangs '+[x,z]);
+      continue;
+    }
     // Equal elevations hid up to 15 cm of overhang on the Ionic
     // capitals. Enclose the entire low scan in its support frame,
     // then check all four extremes with a small dressing margin.
-    const base=layers.at(-2),cast=layers.at(-1);
-    const toBase=base.matrix.clone().invert().multiply(cast.matrix);
-    const bounds=new Box3(),p=cast.geo.attributes.position;
+    const base=layers.at(-2),crown=layers.at(-1);
+    const toBase=base.matrix.clone().invert().multiply(crown.matrix);
+    const bounds=new Box3(),p=crown.geo.attributes.position;
     for(let k=0;k<p.count;k++){
-      if(p.getY(k)>cast.geo.boundingBox.min.y+.035)continue;
+      if(p.getY(k)>crown.geo.boundingBox.min.y+.035)continue;
       bounds.expandByPoint(new Vector3().fromBufferAttribute(p,k).applyMatrix4(toBase));
     }
     const stone=new Mesh(base.geo);
@@ -70,16 +79,16 @@ test('both column orders and loaded casts meet the moulded stones, including the
       for(const b of [bounds.min.z-.006,bounds.max.z+.006]){
         ray.ray.origin.set(a,bounds.min.y+.05,b);
         const [bearing]=ray.intersectObject(stone);
-        assert.ok(bearing&&Math.abs(bearing.distance-.05)<.0002,cast.label+' overhangs '+[x,z]);
+        assert.ok(bearing&&Math.abs(bearing.distance-.05)<.0002,crown.label+' overhangs '+[x,z]);
       }
     }
   }
 });
 
-test('the four Ionic seats bear on their abaci and the foundations stay in the pedestal batch',()=>{
+test('the Ionic seats bear on their abaci and the foundations stay in the pedestal batch',()=>{
   const columns=court.getObjectByName('acropolis:honorific-ionic-cols');
   const m=new Mesh(columns.geometry);
-  assert.equal(columns.count,4);
+  assert.equal(columns.count,3);
   const seats=court.getObjectByName('acropolis:honorific-pedestals');
   assert.equal(seats.count,honorifics.length);
   assert.ok(seats.geometry.boundingBox.min.y<-1.3);
@@ -97,7 +106,7 @@ test('summit plinths have distinct footprints and collision, and both routes to 
   const stones=[...summitFootprints()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(stones.length,32);
+  assert.equal(stones.length,28);
   assert.equal(steleCluster.length,11);
   const markers=court.getObjectByName('acropolis:votive-cluster-stelai');
   assert.equal(markers.count,steleCluster.length);
@@ -266,7 +275,7 @@ test('the smaller offerings and curved benches leave the processional path and s
   const fixtures=[...summitFootprints(),...summitFixtures()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(other.length,31);
+  assert.equal(other.length,30);
   assert.equal(arches.length,0);
   assert.equal(summitSeats.filter(s=>s.seated).length,5);
   for(const p of [...other,...arches]){

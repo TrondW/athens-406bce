@@ -6,7 +6,7 @@ Operational guide for running heavy offline bakes and look-dev jobs on Google Co
 
 ## 1. Account & Measured Runtime Profile
 
-Measured on **2026-12-19** (`trondw@gmail.com`, Google AI Ultra / `Colab Pro+` UI):
+Measured on **2026-12-19** (the owner's account, Google AI Ultra / `Colab Pro+` UI):
 
 - **Starting CCU balance:** `4,476.59` compute units (`4,476.13` after full setup + `3,072 spp` bake + download = **`0.46 CCU` total**).
 - **Available accelerators:** `CPU`, `H100 GPU`, `G4 GPU`, `A100 GPU`, `L4 GPU`, `T4 GPU`, `v6e-1 TPU`, `v5e-1 TPU` (High-RAM enabled).

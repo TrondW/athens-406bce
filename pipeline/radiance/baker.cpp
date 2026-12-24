@@ -341,6 +341,25 @@ struct Lighting {
         return {v,v,v};
     }
 
+    // How closed is the room around this point? Of 32 level rays, the number
+    // that meet a wall within `reach` metres. Zero without a roof overhead,
+    // straight up and 30 degrees off to all sides, so that a lane, which keeps
+    // its strip of sky, never counts. The exporter decides what is a room.
+    char enclosure(V p,float reach) const {
+        const auto hits=[&](V d,float reach){ return tree.intersect<true>(Ray(p,d),reach)!=nullptr; };
+        if(!hits({0,1,0},farT)) return 0;
+        for(int i=0;i<8;i++){
+            const float a=2*pi*(i+.25f)/8;
+            if(!hits({.5f*std::cos(a),.8660254f,.5f*std::sin(a)},farT)) return 0;
+        }
+        int walls=0;
+        for(int i=0;i<32;i++){
+            const float a=2*pi*(i+.5f)/32;
+            walls+=hits({std::cos(a),0,std::sin(a)},reach);
+        }
+        return char(walls);
+    }
+
     template<bool volume>
     Probe integrate(U index,V p,V normal) const {
         float shift[2+4*maxDepth];
@@ -376,8 +395,12 @@ U number(const char* s,U min,U max){
 
 int bake(int argc,char** argv){
     const bool contact=argc==7 && std::string(argv[6])=="--contact";
-    if(argc<3 || (argc>6&&!contact)){
-        std::cerr<<"Usage: baker scene.bin light.bin [samples=768] [bounces=5] [threads] [--contact]\n";
+    // Also write one byte per probe to light.bin.rooms, see Lighting::enclosure.
+    const bool rooms=argc==8 && std::string(argv[6])=="--rooms";
+    const float reach=rooms?std::strtof(argv[7],nullptr):0;
+    require(!rooms||(reach>0&&reach<1000),"rooms need a reach in metres");
+    if(argc<3 || (argc>6&&!contact&&!rooms)){
+        std::cerr<<"Usage: baker scene.bin light.bin [samples=768] [bounces=5] [threads] [--contact|--rooms METRES]\n";
         return 2;
     }
     auto start=Clock::now();
@@ -426,6 +449,7 @@ int bake(int argc,char** argv){
     U total=U(active.size())+volume;
     std::vector<V> atlas(pixels);
     std::vector<Probe> probes(volume);
+    std::vector<char> inside(rooms?volume:0);
     Samples table(spp,depth);
     Lighting light(tree,table,h);
     workers=std::min(workers,std::max(1u,total));
@@ -449,6 +473,7 @@ int bake(int argc,char** argv){
                     V p=h.origin+h.step*V{float(x),float(y),float(z)};
                     if(elevationCount) p.y+=elevation[z*h.nx+x];
                     probes[i]=light.integrate<true>(i,p,{0,1,0});
+                    if(rooms) inside[i]=light.enclosure(p,reach);
                 }
             }
             U prev=done.fetch_add(b-a,std::memory_order_relaxed);
@@ -474,6 +499,12 @@ int bake(int argc,char** argv){
     if(volume) out.write(reinterpret_cast<const char*>(probes.data()),volume*sizeof(Probe));
     out.close();
     require(bool(out),"failed to write lighting");
+    if(rooms){
+        std::ofstream map(dest+".rooms",std::ios::binary);
+        map.write(inside.data(),std::streamsize(inside.size()));
+        map.close();
+        require(bool(map),"failed to write rooms");
+    }
     std::cerr<<"Wrote "<<dest<<" in "<<elapsed()<<" s\n";
     return 0;
 }

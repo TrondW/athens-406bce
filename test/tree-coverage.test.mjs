@@ -30,6 +30,7 @@ import {prepareNeighborhoodPlan} from '../src/city/athens_neighborhoods.js';
 import {slopeReserve} from '../src/city/peripatos-route.js';
 import {selectForGL} from '../src/world/tree-batches.js';
 import {residentialTreeReserve} from '../src/world/house-clearance.js';
+import {courtTrees} from '../src/city/court-green.js';
 import {SHOTS} from '../tools/city-views.mjs';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 
@@ -156,7 +157,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         if(Math.abs(dx*s-dz*c)>width+1.5)continue;
         const sightline=eye+grade*d;
         assert.ok(crowns[k+1]+crowns[k+4]<sightline||treeColliders[k/7].y>sightline,
-          'canopy cuts across view '+id);
+          'canopy cuts across view '+[id,crowns[k],crowns[k+2]]);
       }
     }
   });
@@ -252,11 +253,13 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         assert.ok(Math.hypot(b.x-a.x,b.z-a.z)>=3.4);
       }
     }
-    const roots=trees.slice();
+    // A fig in a court stands inside its house on purpose; court-green.test.mjs
+    // holds those to the part that is open to the sky.
+    const inCourt=new Set(courtTrees().map(t=>t.x+','+t.z)),roots=trees.filter(t=>!inCourt.has(t.x+','+t.z));
     flora.traverse(m=>{
       if(!m.isInstancedMesh||!/^meadow-|^attica-(grass-cards|hero-3d-grass|fern-|wildflower-stems|shrub-.*-bark|lavender-.*-bark)|^street-edge-(grass|stone|limestone|sand)|^ground-life:|^r47-citywide/.test(m.name))return;
       const a=m.instanceMatrix.array;
-      for(let i=0;i<m.count;i++)roots.push({x:a[i*16+12],z:a[i*16+14],r:.03});
+      for(let i=0;i<m.count;i++)roots.push({x:a[i*16+12],z:a[i*16+14],r:.03,name:m.name});
     });
     assert.ok(roots.length>27000);
     // Check the actual visible instances and trunk colliders. Both the
@@ -272,7 +275,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         const x=t.x-p.x,z=t.z-p.z,k=Math.max(0,Math.min(1,(x*p.dx+z*p.dz)*p.inv));
         const dist=Math.hypot(x-k*p.dx,z-k*p.dz);
         assert.ok(dist>=t.r+.5*roadWidthAt(p.road,t.x,t.z),
-          'planting in '+p.road.id+' at '+[t.x,t.z]);
+          'planting in '+p.road.id+' at '+[t.x,t.z,t.name]);
       }
       // The apron ends are squared off where they approach the river.
       // Trees already shading open earth stay, including in the Agora.
@@ -387,7 +390,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
           q.applyMatrix4(transform);
           const root=soil(p.x,p.z),head=soil(q.x,q.z);
           if(!Number.isFinite(root)||!Number.isFinite(head))continue;
-          assert.ok(p.y<root&&q.y>head);
+          assert.ok(p.y<root&&q.y>head,[p.x,p.z,p.y-root,q.y-head].join());
           checked++;
         }
       }
@@ -457,14 +460,16 @@ test('secondary trees and shrubs have both levels of detail, including the far s
       assert.deepEqual([woody,leaves,sprays],distance>140?[0,0,0]:distance>50?[0,0,1]:[1,1,0]);
     }
   });
-  const tiers=[],roots=new Map(),crowns=new Set(),species=new Map();
+  // Trees from plants/trees.js carry their own distant shape. The atlas
+  // checks below are for the scans and the olive stands.
+  const tiers=[],roots=new Map(),crowns=new Set(),species=new Map(),grown=new Map();
   flora.traverse(m=>{
     if(!m.userData.treeTier)return;
     tiers.push(m);
-    if(m.userData.treeTier==='near'&&m.name.includes('-foliage-'))crowns.add(m.geometry);
-    const name=m.parent.name;
-    if(!species.has(name))species.set(name,{stem:{}});
-    const pair=species.get(name);
+    const name=m.parent.name,list=/olives|cypresses/.test(name)?species:grown;
+    if(list===species&&m.userData.treeTier==='near'&&m.name.includes('-foliage-'))crowns.add(m.geometry);
+    if(!list.has(name))list.set(name,{stem:{}});
+    const pair=list.get(name);
     const parts=m.name.includes('-foliage-')?pair:pair.stem;
     parts[m.userData.treeTier]=m.geometry;
     const mask=(m.name.includes('-foliage-')?1:2)*(m.userData.treeTier==='near'?1:4);
@@ -477,8 +482,19 @@ test('secondary trees and shrubs have both levels of detail, including the far s
     }
   });
   assert.ok(roots.size>5000);
-  assert.equal(crowns.size,6);
-  assert.equal(species.size,6);
+  assert.equal(crowns.size,3);
+  assert.equal(species.size,3);
+  assert.ok(grown.size>=12);
+  for(const [name,{near,far,stem}] of grown){
+    assert.ok(far.index.count/3<=220&&near.index.count/3<=5200,name+' foliage budget');
+    assert.ok(stem.far.index.count/3<=260&&stem.near.index.count/3<=4600,name+' wood budget');
+    const a=near.boundingBox.getSize(new Vector3()),b=far.boundingBox.getSize(new Vector3());
+    for(const k of ['x','y','z'])assert.ok(b[k]/a[k]>.72&&b[k]/a[k]<1.32,name+' crown changes size with distance');
+    for(const g of [near,far,stem.near,stem.far])for(const v of g.attributes.position.array)assert.ok(Number.isFinite(v));
+    // The trunk stands on its root and reaches into the leaves.
+    assert.ok(stem.near.boundingBox.min.y<-.8&&stem.far.boundingBox.min.y<-.8,name);
+    assert.ok(stem.near.boundingBox.max.y>near.boundingBox.min.y+.4*a.y,name);
+  }
   await t.test('the exposed trunk keeps its bend and girth at the detail change',()=>{
     function section({attributes:{position:p},index},height){
       const a=new Vector3(),b=new Vector3(),box=new Box3();
@@ -573,7 +589,8 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         p.fromBufferAttribute(position,toe).applyMatrix4(pose);
         assert.ok(p.y<soil(p.x,p.z)-.05);
         p.fromBufferAttribute(position,tip).applyMatrix4(pose);
-        assert.ok(p.y>soil(p.x,p.z)+.5);
+        // Scrub hides its stems at a distance.
+        if(position.getY(tip)>2.2)assert.ok(p.y>soil(p.x,p.z)+.5);
         checked++;
       }
     }
@@ -599,7 +616,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         visible++;
       }
     }
-    assert.ok(visible>=5,'close canopy missing at v0'+id);
+    assert.ok(visible>=5,'close canopy missing at v0'+[id,visible]);
   }
   // Do this after all placement checks. Selection compacts the visible
   // prefix and changes mesh.count until the next camera update.

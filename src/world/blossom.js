@@ -1,7 +1,6 @@
 // Flowering climbers and shrubs for walls, doors and squares. Bougainvillea
 // comes from South America and reached Europe in the eighteenth century, so
-// the colour here is from plants of the Aegean: everlasting pea, rose,
-// bindweed, oleander, pomegranate, vine, ivy and caper. That gardens held
+// the colour here is from plants of the Aegean: dog rose, bindweed, oleander, pomegranate, vine, ivy and caper. That gardens held
 // them is likely; how many, and where, is the owner's choice (D20).
 // Metres. Climbers hang on a wall in the plane z = 0 and face +z.
 import {RNG} from '../core/rng.js';
@@ -50,22 +49,22 @@ function foliage(m,r,p,size,look,a,far,[rise,droop]){
   if(far&&kind==='pea'){
     // Keep the span of each spray. One folded proxy follows the
     // midrib from below, at the same pitch as the four pairs.
-    shrubLeaf(m,p,b,size*1.405,size*.364,.95-.73*hang,.39,c,gain,true);
+    shrubLeaf(m,p,b,size*1.405,size*.352,.95-.73*hang,.39,c,gain,true);
     return;
   }
   if(kind==='vine'||far){
-    const scale=!far?1:kind==='rose'?.946:.94;
+    const scale=!far?1:kind==='rose'?.911:.915;
     sprayLeaf(m,p,b,size*scale,kind,c,gain,hang,shoot,detail,far);
     return;
   }
   const rose=kind==='rose',count=rose?3:4;
-  const step=size*(rose?.253:.229),leaf=rose?Math.min(.082,.045+size*.214):Math.min(.091,.079+size*.07);
+  const step=size*(rose?.253:.229),leaf=rose?Math.min(.058,.045+size*.214):Math.min(.078,.070+size*.07);
   const lift=.98-hang*.74;
   for(let i=0;i<count;i++){
     const t=i/(count-1),a=b+.35*Math.sin(b+4*t);
     const q=offset(p,a,step,step*(lift-t*.85));
     trainedStem(m,p,q,rose?.0041:.0055,shoot,true);
-    const l=leaf*(.94+.06*Math.sin(t*Math.PI)),w=rose?.418*l:.018;
+    const l=leaf*(.94+.06*Math.sin(t*Math.PI)),w=rose?.69*l:.018;
     const yaw=rose?1.43-.51*t:1.25-.51*t+.21*Math.sin(3.2*i+b);
     for(const side of [-1,1]){
       roofLeaflet(m,q,a+side*yaw,l,w,lift+.27*side-.42*t,c,gain*(.86+.21*t),rose);
@@ -287,7 +286,7 @@ function wallRose(m,p,a,r,c,double){
 
 // Lobes turn towards the light along several separate folds. A
 // thin raised rib follows the two centre points on ivy and grape.
-function wallBlade(m,p,a,size,outline,hang,c,gain,far){
+function wallBlade(m,p,a,size,outline,hang,c,gain,far,plain=false){
   const u=Math.cos(a),v=Math.sin(a),h=Math.cos(hang),d=-Math.sin(hang);
   const roll=.24*Math.sin(a*2.54+p[1]*5),arrow=outline===species.bindweed.arrow;
   const point=(x,t,y,k)=>{
@@ -301,6 +300,11 @@ function wallBlade(m,p,a,size,outline,hang,c,gain,far){
     m.index.push(k,k+1,k+2,k,k+2,k+3);
     return;
   }
+  if(plain){
+    const k=outline.map(([x,t])=>point(x,t,-.13*t*t-.14*Math.abs(x),.87+.24*t-.19*Math.abs(x)));
+    for(let j=2;j<k.length;j++)m.index.push(k[0],k[j-1],k[j]);
+    return;
+  }
   const hub=point(0,.33,.08,1.15);
   for(const [x,t] of outline)point(x,t,-.13*t*t-.14*Math.abs(x),.87+.24*t-.19*Math.abs(x));
   for(let j=0;j<outline.length;j++)m.index.push(hub,hub+1+j,hub+1+(j+1)%outline.length);
@@ -310,12 +314,37 @@ function wallBlade(m,p,a,size,outline,hang,c,gain,far){
   }
 }
 
+// No blade grows larger than its species allows (plants/leaf-size.js). Where a
+// cane asks for more, its place is filled by a tuft of leaves of natural size,
+// the first at the node and the others on short stalks of their own, so the
+// outline of the plant and every random draw stay as they were.
+export const most={ivy:.083,vine:.1235,bindweed:.078,rose:.060,pea:.077};
+function sprayLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far){
+  const limit=most[kind];
+  if(far||size<=limit){tuftLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far);return}
+  const n=Math.min(kind==='pea'?2:kind==='rose'?4:5,Math.ceil((size/limit)**2*.9)),k=.90+.10*Math.sin(9*a+31*p[1]);
+  tuftLeaf(m,p,a,limit*k,kind,c,gain,hang,shoot,detail,far);
+  for(let i=1;i<n;i++){
+    const b=a+(i%2?1:-1)*(.50+.17*i)+.2*Math.sin(5*a+i),d=(size-limit*.45)*(.42+.58*i/(n-1));
+    const q=offset(p,b,d*Math.cos(hang),-d*Math.sin(hang)*.8+.012*i);
+    wallTwig(m,p,q,.0032,shoot,.95);
+    const turn=b+.5*Math.sin(7*b+i);
+    if(kind==='rose'||kind==='pea'){
+      const l=limit*(.92-.06*i),lift=1.1-hang*.56,dip=.45+hang*.31;
+      for(const s of kind==='rose'?[-1.05,0,1.05]:[-.56,.56])jarBlade(m,q,turn+s,l*(s?.84:.95),l*.30,lift,dip,c,gain*(.9+.07*i),true,true);
+    }
+    else wallBlade(m,q,turn,limit*(.98-.06*i),smallLeaf[kind],hang+.2*Math.sin(11*b),c,gain*(.88+.07*i),false,true);
+  }
+}
+// The same outlines in five points for the leaves behind the first.
+export const smallLeaf={ivy:[0,2,4,8,12,14].map(i=>species.ivy.outline[i]),vine:[[0,0],[-.55,.20],[-.36,.69],[0,1],[.40,.70],[.55,.22]],
+  bindweed:[[0,0],[-.42,-.12],[0,1],[.42,-.12]]};
 // Leaflets sit on paired petiolules, with a terminal leaflet in the
 // rose and a tendril in the pea. Far foliage shares the same nodes.
-function sprayLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far){
+function tuftLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far){
   const rose=kind==='rose';
   if(kind==='ivy'||kind==='vine'||kind==='bindweed'){
-    const f=species[kind],outline=f.outline??f.arrow;
+    const f=species[kind],outline=f.wallOutline??f.outline??f.arrow;
     if(kind==='ivy'&&detail&&p[1]>2.15){
       // An occasional unlobed shoot above the parapet. The berries
       // belong to a later season.
@@ -632,7 +661,11 @@ function shrubCrown(kind,seed,keep){
           if(!far||n%3===1||n===nodes-1)
             // Broad low pairs are mostly in shade. A second fold is
             // reserved for the exposed tips and the top of the shrub.
-            shrubLeaf(m,place,dir,len,len*(tall?.124:.233)*(far?1.64:1),rise,sag,pigment,value,far||n===0||j<3);
+            for(const twin of far?[0]:[0,1]){
+              // Two leaves of natural length stand where one long one did.
+              const l=far?len:len*(tall?.70:.62)*(twin?.93:1),turn=twin?dir+.5*TAU/perNode+.2*Math.sin(9*dir):dir;
+              shrubLeaf(m,place,turn,l,l*(tall?.135:.26)*(far?1.64:1),rise,sag,pigment,value,far||twin||n===0||j<3);
+            }
         }
       }
       const flowering=tall?(last||j===sprays-3&&s%2===0):last&&s%4===0;

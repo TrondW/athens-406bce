@@ -264,9 +264,12 @@ test('streaming the two unfurnished shells selects distinct wall and cloth batch
   // Millimetres of cloth at the contact points. The narrow raised
   // pleats elsewhere must stay within two centimetres of the cushion.
   assert.ok(min>=0&&min<.004&&max>.012&&max<.020,JSON.stringify({min,max}));
-  assert.ok(red.includes('andron_courtyard')&&red.includes('tapestryCloth')&&red.includes('halfWovenCloth'));
-  assert.ok(blue.includes('choragos')&&blue.includes('tapestryBlueCloth'));
-  assert.ok(!blue.includes('tapestryCloth')&&!blue.includes('halfWovenCloth'));
+  assert.ok(red.includes('household weave')&&red.includes('halfWovenCloth'));
+  assert.ok(blue.includes('household weave'));
+  // One painted coat for both, each with a scheme of its own (city/wall-schemes.js).
+  const scheme=spec=>group(spec).getObjectByName(`streamed-interior:${spec.id}:fittings:paint`).geometry.attributes.wall.getW(0);
+  assert.notEqual(scheme(nikias),scheme(sponsor));
+  assert.ok(!red.includes('tapestryCloth')&&!blue.includes('halfWovenCloth'));
 });
 
 

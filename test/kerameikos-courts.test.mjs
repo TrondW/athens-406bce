@@ -217,7 +217,7 @@ test('the returns are solid and clear the street, riverbanks and seeded house fo
     const nearby=houses.filter(h=>Math.hypot(h.cx-x,h.cz-z)<220);
     // Detect changes to the seeded plots around these courts independently
     // of construction elsewhere on the circuit.
-    assert.equal(nearby.filter(h=>Math.hypot(h.cx-x,h.cz-z)<50).length,gate.id==='dipylon'?7:2);
+    assert.equal(nearby.filter(h=>Math.hypot(h.cx-x,h.cz-z)<50).length,gate.id==='dipylon'?6:2);
     if(gate.id==='sacred')for(let i=1;i<SACRED_REACH.length;i++){
       segments.push({a:SACRED_REACH[i-1],b:SACRED_REACH[i],width:bank*2,river:true});
     }
@@ -246,7 +246,7 @@ test('the Peiraic road stays outside and Koile carries walkers between the Long 
   const koile=road('koile_road'),inner=road('piraeus_highway'),outer=road('peiraic_road');
   const gate=id=>THEMISTOCLEAN_WALL_RING[HISTORIC_GATES.find(g=>g.id===id).idx];
   assert.deepEqual(outer.pts[0],gate('piraeus'));
-  assert.deepEqual(koile.pts.at(-2),gate('koile'));
+  assert.deepEqual(koile.pts.at(-3),gate('koile'));
   assert.ok(distToPolylineWithTangent(...inner.pts[0],koile.pts).dist<.01);
   assert.ok(distToPolylineWithTangent(...koile.pts.at(-1),inner.pts).dist<.01);
   for(const way of [koile,inner,outer]){

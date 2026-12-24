@@ -217,8 +217,8 @@ export function caperBush(){
         const angle=a+t*bend+(j%2?1:-1)*rng.range(.94,1.58);
         const dir=ray(angle,rng.range(-.22,.66));
         const n=up.clone().projectOnPlane(dir).normalize().applyAxisAngle(dir,rng.range(-.46,.46));
-        const l=rng.range(.068,.083)*(j===7?.86:1);
-        blade(base,dir,n,l,l*rng.range(.42,.49),rng.pick([0x446e3c,0x547644,0x60864b,0x688445]));
+        const l=rng.range(.048,.059)*(j===7?.86:1);
+        blade(base,dir,n,l,l*rng.range(.56,.66),rng.pick([0x446e3c,0x547644,0x60864b,0x688445]));
         if(j===5&&(i===0||i%2))axil(base,angle,true);
         if(j===6&&i%2===0)axil(base,angle,false);
       }

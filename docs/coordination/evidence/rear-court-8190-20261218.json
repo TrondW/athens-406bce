@@ -1,0 +1,262 @@
+{
+  "digests": {
+    "src/city/athens_neighborhoods.js": "700d3fad355509f9224d8a6b3322416a2db458fef7193971ea1a07ee7654286a",
+    "src/city/terrace-masonry.js": "580075e99eb4f36ec4c9aad419dc6d96d7bcf24a5632a6dba9b32776bb3459b6",
+    "src/city/residential-paths.js": "3a431cc073724707b1219e30e3a2a81af2ba05aa9b9041553af13901dff096cd",
+    "src/world/attica-ground.js": "24b9fa363d675602dbdc4c8353d0d4cbccf17e181f943b6359993adef24e78ad"
+  },
+  "id": "lot--2152-3035",
+  "arch": 3,
+  "house": {
+    "x": -215.176,
+    "y": 90.44299,
+    "z": 303.508,
+    "rotY": 1.31075,
+    "scaleX": 0.9032,
+    "scaleY": 1.1270867,
+    "scaleZ": 1.1205,
+    "wallHex": 13608327,
+    "roofHex": 11160620,
+    "woodHex": 8999744,
+    "clothHex": 12339260
+  },
+  "land": {
+    "plotX": -215.176,
+    "plotZ": 303.508,
+    "x": -226.4105639,
+    "z": 303.8086827,
+    "rotY": 4.4523427,
+    "width": 1.66,
+    "front": false
+  },
+  "access": {
+    "center": [
+      -215.176,
+      303.508
+    ],
+    "type": "rear",
+    "reason": "A rear landing reaches the network where no front approach is clear."
+  },
+  "externalPath": [
+    [
+      -227,
+      303.75
+    ],
+    [
+      -233.25,
+      303.75
+    ]
+  ],
+  "terrace": {
+    "x": -215.176,
+    "y": 91.2544924,
+    "z": 303.508,
+    "rotY": 1.31075,
+    "scaleX": 16.2512,
+    "scaleY": 1,
+    "scaleZ": 20.8485
+  },
+  "colliders": [
+    {
+      "cx": -215.176,
+      "cz": 303.508,
+      "halfW": 7.2256,
+      "halfD": 9.52425,
+      "rotY": 1.31075,
+      "minY": 89.7667379,
+      "maxY": 99.4596832
+    }
+  ],
+  "goods": [
+    {
+      "kind": "hydria",
+      "localXZ": [
+        4.5473553,
+        8.9346274
+      ],
+      "radius": 0.245
+    },
+    {
+      "kind": "pitcher",
+      "localXZ": [
+        5.0326234,
+        8.8874512
+      ],
+      "radius": 0.15
+    }
+  ],
+  "neighbors": [
+    {
+      "id": "lot--2043-2901",
+      "role": "home",
+      "arch": 12,
+      "localXZ": [
+        17.4314152,
+        6.2639806
+      ],
+      "centerDistanceM": 17.2377104
+    },
+    {
+      "id": "lot--1972-3116",
+      "role": "well",
+      "arch": 11,
+      "localXZ": [
+        -3.4853781,
+        17.367904
+      ],
+      "centerDistanceM": 19.713704
+    },
+    {
+      "id": "lot--1912-2999",
+      "role": "home",
+      "arch": 13,
+      "localXZ": [
+        10.6815187,
+        19.8299254
+      ],
+      "centerDistanceM": 24.2235074
+    },
+    {
+      "id": "lot--2194-2793",
+      "role": "home",
+      "arch": 6,
+      "localXZ": [
+        24.7461042,
+        -9.183304
+      ],
+      "centerDistanceM": 24.6055854
+    },
+    {
+      "id": "lot--2098-3325",
+      "role": "home",
+      "arch": 3,
+      "localXZ": [
+        -29.4795003,
+        11.2503598
+      ],
+      "centerDistanceM": 29.4592885
+    }
+  ],
+  "rear": {
+    "x": -3.52,
+    "z": -8.5,
+    "jambs": [
+      -4.1849999,
+      -2.855
+    ],
+    "sill": 0.725,
+    "lintel": 2.9300001,
+    "frameWidthM": 1.2012559,
+    "frameHeightM": 2.4852261,
+    "firstFaceZ": {
+      "wood": -8.6149998,
+      "recess": -8.5249996,
+      "wall": -8.5
+    }
+  },
+  "court": {
+    "x": 0,
+    "z": -4.15,
+    "jambs": [
+      -0.74,
+      0.74
+    ],
+    "sill": 0.725,
+    "lintel": 3.04,
+    "frameWidthM": 1.336736,
+    "frameHeightM": 2.6092055,
+    "firstFaceZ": {
+      "wood": -4.0349998,
+      "recess": -4.125,
+      "wall": -4.1500001
+    }
+  },
+  "depthM": 4.874175,
+  "offsetM": 3.179264,
+  "profile": [
+    {
+      "localXZ": [
+        -3.52,
+        -9.6202793
+      ],
+      "worldXZ": [
+        -226.4105639,
+        303.8086827
+      ],
+      "ground": 91.1995671,
+      "deck": 91.2041919
+    },
+    {
+      "localXZ": [
+        -3.52,
+        -8.5
+      ],
+      "worldXZ": [
+        -225.1974956,
+        304.1314452
+      ],
+      "ground": 91.0766536,
+      "deck": 91.2344924
+    },
+    {
+      "localXZ": [
+        -3.52,
+        -6.35
+      ],
+      "worldXZ": [
+        -222.8694183,
+        304.7508793
+      ],
+      "ground": 90.8498314,
+      "deck": 91.2344924
+    },
+    {
+      "localXZ": [
+        0,
+        -6.35
+      ],
+      "worldXZ": [
+        -222.0519491,
+        301.6785083
+      ],
+      "ground": 90.841199,
+      "deck": 91.2344924
+    },
+    {
+      "localXZ": [
+        0,
+        -4.15
+      ],
+      "worldXZ": [
+        -219.6697305,
+        302.312348
+      ],
+      "ground": 90.6108878,
+      "deck": 91.2344924
+    },
+    {
+      "localXZ": [
+        0,
+        -2
+      ],
+      "worldXZ": [
+        -217.3416532,
+        302.9317822
+      ],
+      "ground": 90.3926037,
+      "deck": 91.2344924
+    },
+    {
+      "localXZ": [
+        0,
+        0
+      ],
+      "worldXZ": [
+        -215.176,
+        303.508
+      ],
+      "ground": 90.1845113,
+      "deck": 91.2344924
+    }
+  ]
+}

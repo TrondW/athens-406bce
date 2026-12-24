@@ -1,5 +1,6 @@
 // Shared cooking place on the trampled strip between the shelters.
 // One local mesh keeps the small details together when the road streams.
+import {declareFinish} from '../materials/finish.js';
 import {paint,paintedMesh,vessel} from './household-objects.js';
 import {DataTexture,Float32BufferAttribute,LinearFilter} from 'three/webgpu';
 import {MeshBuilder,tube} from '../arch/geom.js';
@@ -8,6 +9,7 @@ import {atticaGround} from '../world/attica-ground.js';
 import {campPoint,cookSite} from './long-wall-camp.js';
 import {campContact} from './camp-contacts.js';
 import {rod} from './long-wall-shelters.js';
+import {fires} from '../materials/fire-kit.js';
 
 const tau=Math.PI*2;
 
@@ -199,8 +201,9 @@ export function campKitchen(){
   stand(m,ground);
   provisions(m,ground);
   const firstCoal=m.count,lastCoal=cooking(m,ground);
-  const mesh=paintedMesh(m,'long-walls:common-hearth');
+  const mesh=paintedMesh(m,'long-walls:common-hearth');declareFinish(mesh.material,{kind:'earth'});
   emberLight(mesh,firstCoal,lastCoal);
+  mesh.add(fires([['hearth',{y:.17,bowl:.20,height:.30,smoke:.4}]],'long-walls:hearth-fire'));
   mesh.position.set(x,y,z);
   mesh.rotation.y=rotY;
   mesh.userData.streetDetailMaxDist=110;

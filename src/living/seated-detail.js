@@ -5,6 +5,7 @@ import {BufferGeometry, BufferAttribute, InstancedMesh} from 'three/webgpu';
 import {crc32} from './portrait.js';
 import {distantDrape} from './standing-drape.js';
 import {reducedSheet,streetSheet} from './surface-tier.js';
+import {carryRole} from '../core/roles.js';
 
 export const readSeats=bytes=>readFigures(bytes,false);
 export const readStanding=bytes=>readFigures(bytes,true);
@@ -216,7 +217,7 @@ function splitSkin(master,mesh,full,reduced,order,bodyHeight,enter,leave,audienc
   const near=buffers(full),back=buffers(reduced);
   const other=new InstancedMesh(back.geometry,mesh.material,capacity);
   other.instanceMatrix=back.streams[0];
-  other.name=master.name+':distant:mat_skin';
+  other.name=master.name+':distant:mat_skin';carryRole(master,other);
   other.count=0;
   other.receiveShadow=mesh.receiveShadow;
   other.visible=mesh.visible;

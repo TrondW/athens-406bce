@@ -3,12 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
-import {archive,world,first,second,start,end,proposal,roundTrip,installed} from '../tools/rear-court-survey.mjs';
+import {evidence,needs,optional} from './support/evidence.mjs';
 
-const {house:h,colliders,rear,court,profile}=archive;
+// The survey tool takes the measured house from its record as it loads.
+const survey=evidence('rear-court-8190-20261218.json');
+const {archive,world,first,second,start,end,proposal,roundTrip,installed}=await optional('tools/rear-court-survey.mjs',survey);
+const {house:h,colliders,rear,court,profile}=archive??{};
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} differs from ${b}`);
 
-test('the archived court and both closed doors lie inside the original house blocker',()=>{
+test('the archived court and both closed doors lie inside the original house blocker',needs(survey),()=>{
   const original=new AthensCollisionWorld();
   original.populateNeighborhoodHouses(colliders);
   for(const [i,p] of profile.entries()){
@@ -27,14 +30,14 @@ test('the archived court and both closed doors lie inside the original house blo
   }
 });
 
-test('opposing returns screen the widest straight sightline through both open frames',()=>{
+test('opposing returns screen the widest straight sightline through both open frames',needs(survey),()=>{
   const maxSlope=(court.jambs[1]-rear.jambs[0])/(court.z-rear.z);
   assert.ok((end-start)*maxSlope<second-first);
   near((rear.frameWidthM-1.08)/2,.060628);
   near((court.frameWidthM-1.08)/2,.128368);
 });
 
-test('offset and over-width controls foul the rear frame of the proposal',()=>{
+test('offset and over-width controls foul the rear frame of the proposal',needs(survey),()=>{
   const trial=proposal();
   function blocked(offset,r){
     return trial.resolveCapsule(...world(rear.x+offset/h.scaleX,rear.z),profile[1].deck,r,1.72).hitCount>0;
@@ -46,7 +49,7 @@ test('offset and over-width controls foul the rear frame of the proposal',()=>{
   assert.equal(blocked(0,.61),true);
 });
 
-test('isolated screened proposal allows a slow centred round trip from the court',()=>{
+test('isolated screened proposal allows a slow centred round trip from the court',needs(survey),()=>{
   for(const hz of [30,60,90])for(const radius of [.42,.54]){
     const {spawn,turn,finish,contacts,air,ticks,moved}=roundTrip(radius,hz,true);
     near(spawn,0);
@@ -57,7 +60,7 @@ test('isolated screened proposal allows a slow centred round trip from the court
   }
 });
 
-test('the fitted house retains a screened, supported slow return from the quern',async()=>{
+test('the fitted house retains a screened, supported slow return from the quern',needs(survey),async()=>{
   const {doors,runs,levels}=await installed();
   near(doors[0].firstZ,end);
   near(doors[1].firstZ,start);

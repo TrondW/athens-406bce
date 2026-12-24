@@ -1,4 +1,5 @@
 import {BufferAttribute,DataTexture,RedFormat,LinearFilter,LinearMipmapLinearFilter} from 'three';
+import {roleOf} from './roles.js';
 
 // A centimetre-scale shadow below a pot or bench must stay put when the
 // camera turns, the origin shifts or the room streams back into view.
@@ -46,11 +47,7 @@ export async function loadRoomContacts(){
 // Only the ground should inherit this layer of indirect shading.
 export function marketContact(maps,mesh){
   const entry=maps?.get('agora');
-  if(!entry||mesh.isInstancedMesh||!(
-    mesh.parent?.name==='agora-perimeter-paving'||
-    mesh.name==='agora-limestone-paths-and-runnels'||
-    mesh.name==='road-panathenaic_way'||mesh.parent?.name==='road-panathenaic_way'||
-    mesh.parent?.name==='athens-road-moss-verges'))return;
+  if(!entry||mesh.isInstancedMesh||roleOf(mesh).contact!=='agora')return;
   const g=mesh.geometry;
   if(!g.boundingBox)g.computeBoundingBox();
   const {min,max}=g.boundingBox;

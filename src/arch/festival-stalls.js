@@ -71,7 +71,7 @@ export function festivalStand(ground,site,index){
   counter(m,leg,2.4,.82,.86,-.184);
   const frame=m.geometry();
   ensureStoneUV(frame);
-  const cloth=linenRoof(index,bearings,.075).translate(0,.002,0);
+  const cloth=linenRoof(index,bearings,.075,true).translate(0,.002,0);
   return {frame,cloth,locate,y};
 }
 

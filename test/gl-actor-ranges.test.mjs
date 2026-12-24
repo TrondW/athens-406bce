@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {BoxGeometry,DirectionalLight,InstancedBufferAttribute,InstancedMesh,Matrix4,
   MeshStandardMaterial,PerspectiveCamera,Scene,Sphere,Vector3} from 'three';
 import {createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
+import {declareRole} from '../src/core/roles.js';
 import {profileFrame} from '../tools/city-profile.js';
 
 function setup(){
@@ -18,7 +19,7 @@ function setup(){
     const mesh=new InstancedMesh(new BoxGeometry(.6,1.8,.4).translate(0,.9,0),new MeshStandardMaterial(),3);
     mesh.geometry.setAttribute('aCitMotion',new InstancedBufferAttribute(new Float32Array(12).fill(.41),4));
     mesh.boundingSphere=new Sphere(new Vector3(0,.94,-12),24);
-    mesh.count=0;mesh.name=name;mesh.castShadow=index<2;
+    mesh.count=0;mesh.name=name;declareRole(mesh,{moves:'portrait',...(name.includes('elder_staff')?{staff:true}:{})});mesh.castShadow=index<2;
     prepareGLBatch(mesh);
     assert.equal(mesh.userData.actorEnvelope,true);
     assert.ok(!mesh.userData.filteredTrees);
@@ -115,7 +116,7 @@ test('standing neighbours and seated spectators behind the courtyard wall skip s
   const {parts,batchPass,draw}=setup();
   const names=['citizens:tripods_theatre-woman_peplos','citizens:tripods_theatre-woman_peplos:mat_skin',
     'citizens:seated_man'];
-  parts.forEach((m,i)=>{m.name=names[i];prepareGLBatch(m)});
+  parts.forEach((m,i)=>{m.name=names[i];declareRole(m,{moves:i<2?'walker':'sitter'});prepareGLBatch(m)});
   let calls=0;
   batchPass.terrain={begin:()=>true,occluded:s=>{calls++;return s.center.z<0}};
   assert.deepEqual(draw(),[0,0,0]);

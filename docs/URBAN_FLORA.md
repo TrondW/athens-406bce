@@ -2,6 +2,8 @@
 
 The scene uses the late summer sun in `src/geo/ephemeris.js`. There is no surviving inventory of weeds, garden trees or watered plots for that month. The distribution below is a reconstruction. Plant density, flower numbers and the coordinates of individual roots are artistic decisions. The most defensible places for strong greens are stream margins, beneath trees and in sheltered pockets against walls. Exposed stubble and worn routes remain dry.
 
+**Changed on 23 December 2026.** Turf and grass now follow one chart of shade, water, precincts and untrodden plots, [green-ground.js](../src/world/green-ground.js). Where this document says that exposed grass stays dry, the chart overrules it. Evidence and limits: [GARDEN_DRYNESS.md](GARDEN_DRYNESS.md).
+
 ## Evidence and decisions
 
 | Setting | Evidence | What appears in the scene |

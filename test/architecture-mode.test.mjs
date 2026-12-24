@@ -118,24 +118,26 @@ test('quiet streets keep pottery, pasture, the jar visit and solid carts without
   }
 });
 
-test('quiet audio builds weather and water layers and skips voices and cicadas',()=>{
+test('a city without people or animals has no voices, barks or cicadas',()=>{
+  // The full engine on a stand-in for the browser's audio.
   const {window}=globalThis;
   try{
-    globalThis.window={};
-    const param=()=>({setTargetAtTime(){}});
-    const node=()=>({gain:param(),frequency:param(),Q:param(),playbackRate:param(),connect(){},start(){}});
-    const context={sampleRate:1000,state:'running',currentTime:0,createGain:node,createBiquadFilter:node,
-      createBufferSource:node,createOscillator:node,createBuffer:(_,n)=>({getChannelData:()=>new Float32Array(n)})};
+    globalThis.window={};const asked=new Set();
+    const param=()=>({value:0,setTargetAtTime(){},cancelScheduledValues(){}});
+    const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),playbackRate:param(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),positionX:param(),positionY:param(),positionZ:param(),connect(){},disconnect(){},start(){},stop(){}});
     for(const mode of ['','animals=1','people=1','people=1&animals=0']){
-      const options=cityPopulation(new URLSearchParams(mode));
+      const options=cityPopulation(new URLSearchParams(mode));asked.clear();
+      const context={sampleRate:1000,state:'running',currentTime:0,createBuffer:(_,n)=>({duration:n/1000,getChannelData:()=>new Float32Array(n)})};
+      for(const k of ['Gain','BiquadFilter','BufferSource','Convolver','Panner','StereoPanner','DynamicsCompressor'])context['create'+k]=node;
       const audio=new AthensAudioEngine(options);
-      audio.supported=true;
-      audio._initGraph({context});
-      assert.ok(audio.initialized&&audio._breezeGain&&audio._waterGain&&audio._rainGain);
-      assert.equal(Boolean(audio._agoraGain),options.people);
-      assert.equal(Boolean(audio._cicadaGain),options.animals);
-      audio._lastUpdateMs=-Infinity;
-      audio.update({x:-340,y:80,z:-440},{x:0,z:-1});
+      audio.supported=true;audio.offline=true;audio.ground=()=>0;audio.sync=(id,_i,room)=>{if(id)asked.add(id);return {sr:1000,chans:[new Float32Array(3000)],loud:-23}};
+      audio._initGraph({context});assert.ok(audio.initialized);
+      for(let i=0;i<120;i++){context.currentTime+=.1;audio.update({x:-340,y:1.7,z:-440},{x:0,z:-1},{solarHour:10})}
+      const has=(...ids)=>ids.some(id=>asked.has(id));
+      assert.ok(asked.has('wind'));
+      assert.equal(has('market','talk-man','bronze','hawker','chisel'),Boolean(options.people),mode);
+      assert.equal(has('cicadas','sparrows','bell','swallows'),Boolean(options.animals),mode);
+      audio._scape.close();audio.music.close();
     }
   }finally{
     if(window===undefined)delete globalThis.window;

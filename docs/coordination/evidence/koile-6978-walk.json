@@ -1,0 +1,573 @@
+{
+  "env": {
+    "utc": "2026-12-18T20:53:23.134Z",
+    "routeHash": "e6c39a7bf1519b9cb0d220e34575af7f1648de425f54cb743843e9f2277f54c5",
+    "atlasHash": "1e334d73c9435e52df047861d9488e0abd5e71544c8d708c89cb63eb2cea2fcd",
+    "doorHash": "6b46bf30b7c7c957e4766df83ba21bea4cf2ac4c8730e37f66a74b1e0fceb866",
+    "people": false,
+    "animals": true,
+    "neighborhoods": "athens-406bce-neighborhoods",
+    "trunks": 8931,
+    "carts": 6,
+    "playerBraking": true,
+    "roadside": false,
+    "careful": false,
+    "radius": 0.42
+  },
+  "hash": {
+    "/src/living/cart-motion.js": "509609331950c0eb6e12fa1a440c24e369532149078562b3b80f65138f4312cf",
+    "/tools/service-walk.mjs": "e7768af45d9b1dbe1b3e129492a7ec8f570a4ccb9710488071e79d9020e07c61",
+    "/tools/pedestrian-line.mjs": "4db025d7960b20cb589604275e924dfc7b039fa5ffbf466af26dce4a32e9b932",
+    "/tools/west-gates-route.js": "56eab4bbc18cb7894e133e65339715539a17ad592fca62d4c513daea0dc86073",
+    "/src/city/athens_neighborhoods.js": "8c8451f0b4258d133bfea1e952455ce57383c364cbf60d4a7991629eaea1430c",
+    "/src/core/walker_controller.js": "0acd3ae9ed21c9ab74f20df562a3c24cdec86857f7026403e6355bfacfaf27bf"
+  },
+  "bark": [
+    {
+      "x": -724.2363194,
+      "z": 34.6759705,
+      "r": 0.48,
+      "gap": 0.2087008
+    },
+    {
+      "x": -729.6524855,
+      "z": 34.0244229,
+      "r": 0.48,
+      "gap": 0.5760698
+    },
+    {
+      "x": -699.9134954,
+      "z": 21.7893375,
+      "r": 0.38,
+      "gap": 13.2792049
+    },
+    {
+      "x": -708.94038,
+      "z": 14.4836119,
+      "r": 0.36,
+      "gap": 16.1903435
+    },
+    {
+      "x": -691.7751953,
+      "z": 32.3685643,
+      "r": 0.36,
+      "gap": 17.9161176
+    }
+  ],
+  "bypassBark": [
+    {
+      "x": -729.6524855,
+      "z": 34.0244229,
+      "r": 0.48,
+      "gap": 1.2455771
+    },
+    {
+      "x": -724.2363194,
+      "z": 34.6759705,
+      "r": 0.48,
+      "gap": 1.2714864
+    },
+    {
+      "x": -699.9134954,
+      "z": 21.7893375,
+      "r": 0.38,
+      "gap": 13.2792049
+    },
+    {
+      "x": -708.94038,
+      "z": 14.4836119,
+      "r": 0.36,
+      "gap": 16.1903435
+    },
+    {
+      "x": -691.7751953,
+      "z": 32.3685643,
+      "r": 0.36,
+      "gap": 17.9161176
+    }
+  ],
+  "roots": [
+    {
+      "name": "meadow-grove--4-0",
+      "x": -727.4291382,
+      "z": 34.5563126,
+      "gap": 0.4941862
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -728.6071777,
+      "z": 35.5933571,
+      "gap": 0.1566429
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -727.7580566,
+      "z": 35.5020981,
+      "gap": 0.0192548
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -727.5394287,
+      "z": 35.4817505,
+      "gap": 0.1134781
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -727.3491821,
+      "z": 35.0420494,
+      "gap": 0.082095
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -727.6226807,
+      "z": 34.8320351,
+      "gap": 0.4217177
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -726.163208,
+      "z": 33.9943504,
+      "gap": 0.0530188
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -724.5534668,
+      "z": 32.1939697,
+      "gap": 0.2924351
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -725.4603882,
+      "z": 33.5064049,
+      "gap": 0.0622028
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -725.6186523,
+      "z": 33.6969643,
+      "gap": 0.0957315
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -724.6293335,
+      "z": 33.4170761,
+      "gap": 0.5579179
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -726.0333252,
+      "z": 33.0602798,
+      "gap": 0.6538077
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -724.9337769,
+      "z": 33.4488258,
+      "gap": 0.3756024
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -724.7471924,
+      "z": 32.0388718,
+      "gap": 0.5376713
+    },
+    {
+      "name": "meadow-grove--4-0",
+      "x": -725.3267212,
+      "z": 33.1982269,
+      "gap": 0.0746498
+    },
+    {
+      "name": "attica-maquis-cards:t0_1",
+      "x": -727.8255005,
+      "z": 34.6675262,
+      "gap": 0.6800364
+    },
+    {
+      "name": "attica-maquis-cards:t0_1",
+      "x": -724.5577393,
+      "z": 32.8033562,
+      "gap": 0.1538897
+    },
+    {
+      "name": "attica-maquis-cards:t0_1",
+      "x": -723.7444458,
+      "z": 32.244648,
+      "gap": 0.291598
+    }
+  ],
+  "trials": [
+    {
+      "name": "real",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 83010,
+      "spawn": 0,
+      "finish": 0.0741558,
+      "air": 0,
+      "step": 0.0650565,
+      "contacts": {},
+      "moved": 1825.6162719,
+      "turn": 41503,
+      "clean": true
+    },
+    {
+      "name": "real",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 83009,
+      "spawn": 0,
+      "finish": 0.060433,
+      "air": 0,
+      "step": 0.0650565,
+      "contacts": {},
+      "moved": 1825.5939194,
+      "turn": 41503,
+      "clean": true
+    },
+    {
+      "name": "direct",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 66298,
+      "spawn": 0,
+      "finish": 0.0737911,
+      "air": 0,
+      "step": 0.0578286,
+      "contacts": {
+        "tree": {
+          "x": -724.9304672,
+          "z": 34.103119,
+          "hits": 64
+        }
+      },
+      "moved": 1457.7064748,
+      "turn": 33147,
+      "clean": false
+    },
+    {
+      "name": "direct",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 66304,
+      "spawn": 0,
+      "finish": 0.0604471,
+      "air": 0,
+      "step": 0.0578286,
+      "contacts": {
+        "tree": {
+          "x": -723.7136164,
+          "z": 33.8470063,
+          "hits": 95
+        }
+      },
+      "moved": 1457.7470189,
+      "turn": 33151,
+      "clean": false
+    },
+    {
+      "name": "bypass",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 66439,
+      "spawn": 0,
+      "finish": 0.0737911,
+      "air": 0,
+      "step": 0.0578286,
+      "contacts": {},
+      "moved": 1460.9093739,
+      "turn": 33218,
+      "clean": true
+    },
+    {
+      "name": "bypass",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 66438,
+      "spawn": 0,
+      "finish": 0.0604684,
+      "air": 0,
+      "step": 0.0578286,
+      "contacts": {},
+      "moved": 1460.8870272,
+      "turn": 33217,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 30,
+      "offset": 0,
+      "ticks": 1976,
+      "spawn": 0,
+      "finish": 0.0561447,
+      "air": 0,
+      "step": 0.0141246,
+      "contacts": {},
+      "moved": 86.7692291,
+      "turn": 987,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 30,
+      "offset": -0.12,
+      "ticks": 1970,
+      "spawn": 0,
+      "finish": 0.0411528,
+      "air": 0,
+      "step": 0.0145826,
+      "contacts": {},
+      "moved": 86.5056319,
+      "turn": 984,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 30,
+      "offset": 0.12,
+      "ticks": 1982,
+      "spawn": 0,
+      "finish": 0.0723741,
+      "air": 0,
+      "step": 0.0139697,
+      "contacts": {},
+      "moved": 87.0328262,
+      "turn": 990,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 3950,
+      "spawn": 0,
+      "finish": 0.0595714,
+      "air": 0,
+      "step": 0.0088398,
+      "contacts": {},
+      "moved": 86.7286288,
+      "turn": 1973,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": -0.12,
+      "ticks": 3938,
+      "spawn": 0,
+      "finish": 0.0581671,
+      "air": 0,
+      "step": 0.0071298,
+      "contacts": {},
+      "moved": 86.4650193,
+      "turn": 1967,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 60,
+      "offset": 0.12,
+      "ticks": 3961,
+      "spawn": 0,
+      "finish": 0.0779001,
+      "air": 0,
+      "step": 0.0079874,
+      "contacts": {},
+      "moved": 86.9702004,
+      "turn": 1979,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 90,
+      "offset": 0,
+      "ticks": 5921,
+      "spawn": 0,
+      "finish": 0.0712842,
+      "air": 0,
+      "step": 0.0063506,
+      "contacts": {},
+      "moved": 86.670995,
+      "turn": 2958,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 90,
+      "offset": -0.12,
+      "ticks": 5905,
+      "spawn": 0,
+      "finish": 0.069621,
+      "air": 0,
+      "step": 0.0055931,
+      "contacts": {},
+      "moved": 86.4367101,
+      "turn": 2950,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.42,
+      "hz": 90,
+      "offset": 0.12,
+      "ticks": 5939,
+      "spawn": 0,
+      "finish": 0.0740936,
+      "air": 0,
+      "step": 0.0053468,
+      "contacts": {},
+      "moved": 86.9346094,
+      "turn": 2967,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 30,
+      "offset": 0,
+      "ticks": 1976,
+      "spawn": 0,
+      "finish": 0.0539386,
+      "air": 0,
+      "step": 0.0166693,
+      "contacts": {},
+      "moved": 86.7692199,
+      "turn": 987,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 30,
+      "offset": -0.12,
+      "ticks": 1970,
+      "spawn": 0,
+      "finish": 0.0728446,
+      "air": 0,
+      "step": 0.01398,
+      "contacts": {},
+      "moved": 86.5057285,
+      "turn": 984,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 30,
+      "offset": 0.12,
+      "ticks": 1982,
+      "spawn": 0,
+      "finish": 0.0755907,
+      "air": 0,
+      "step": 0.0140412,
+      "contacts": {},
+      "moved": 87.0328537,
+      "turn": 990,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": 0,
+      "ticks": 3950,
+      "spawn": 0,
+      "finish": 0.0590631,
+      "air": 0,
+      "step": 0.0088414,
+      "contacts": {},
+      "moved": 86.7286118,
+      "turn": 1973,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": -0.12,
+      "ticks": 3938,
+      "spawn": 0,
+      "finish": 0.0582252,
+      "air": 0,
+      "step": 0.0083321,
+      "contacts": {},
+      "moved": 86.4650042,
+      "turn": 1967,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 60,
+      "offset": 0.12,
+      "ticks": 3960,
+      "spawn": 0,
+      "finish": 0.0607934,
+      "air": 0,
+      "step": 0.0079874,
+      "contacts": {},
+      "moved": 86.9482158,
+      "turn": 1978,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 90,
+      "offset": 0,
+      "ticks": 5921,
+      "spawn": 0,
+      "finish": 0.0783442,
+      "air": 0,
+      "step": 0.0063953,
+      "contacts": {},
+      "moved": 86.6710142,
+      "turn": 2958,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 90,
+      "offset": -0.12,
+      "ticks": 5905,
+      "spawn": 0,
+      "finish": 0.0712234,
+      "air": 0,
+      "step": 0.0055784,
+      "contacts": {},
+      "moved": 86.4367126,
+      "turn": 2950,
+      "clean": true
+    },
+    {
+      "name": "bend",
+      "radius": 0.5,
+      "hz": 90,
+      "offset": 0.12,
+      "ticks": 5939,
+      "spawn": 0,
+      "finish": 0.0736779,
+      "air": 0,
+      "step": 0.005374,
+      "contacts": {},
+      "moved": 86.9346102,
+      "turn": 2967,
+      "clean": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {prepareWorld} from '../tools/city-geometry.mjs';
 import {quarterApproaches,quarterPlans,quarterPoint} from '../src/city/agora-layout.js';
-import {drawApproaches,originX,originZ,planSpan} from '../src/city/house-approaches.js';
+import {drawApproaches,originX,originZ,planSpan,planSide} from '../src/city/house-approaches.js';
 import {districtStreets,stoaFrame} from '../src/city/district-streets.js';
 import {distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {openDrain} from '../src/world/agora-drain.js';
@@ -26,7 +26,8 @@ test('Piraeus access stays clear of the Great Drain and the South Road retains t
   assert.ok(distance(door.pts.at(-1),quarterPoint(mikion,...mikion.front))<1);
   assert.deepEqual(south.pts[0],[-388,-284]);
   for(const [i,u] of [-45,-22.5,2.5,38].entries())assert.deepEqual(south.pts[i+2],stoaFrame(u,13));
-  assert.ok(south.pts.every((p,i)=>distance(p,control.geometry[i])<.01));
+  // The last stretch runs on to the Way, which has moved east.
+  assert.ok(control.geometry.every((p,i)=>distance(p,south.pts[i])<.01));
   assert.ok(Math.min(...street.pts.map(drain))>4.25);
   assert.ok(Math.min(...door.pts.map(drain))>12.63);
   assert.ok(drain(south.pts[0])>9.7);
@@ -35,7 +36,7 @@ test('Piraeus access stays clear of the Great Drain and the South Road retains t
 });
 
 test('production wear brush leaves both former crossings and the coping clean',()=>{
-  const size=3072,scale=size/planSpan;
+  const size=planSide,scale=size/planSpan;
   const buffer=new Uint8Array(size*size*2);
   drawApproaches(buffer,size,planSpan,originX,originZ,[],[],[],[...districtStreets,...quarterApproaches]);
   function wear(x,z){

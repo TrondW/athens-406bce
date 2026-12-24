@@ -4,16 +4,28 @@
 // Forms follow Attic vase paintings and the Attic Stelai lists (furniture
 // sold in 414): couch, three-legged table, stool, chest, upright loom.
 // Local frame of one piece: +y up, its back toward -z.
-import {Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
+import {pictureFloors,pictureGoods,pictureLevel,pictureLevels,pictureRooms} from './picture-rooms.js';
+import {banquetKit,banquetSize} from './banquet.js';
+import {WovenGoods,covers,pillows,hangings,cloaks} from '../arch/woven-goods.js';
+import {Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,CustomBlending,AddEquation,OneFactor,ZeroFactor,SrcAlphaFactor,BufferGeometry,Float32BufferAttribute,Vector3} from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
-import {paint,paintedMesh,vessel} from './household-objects.js';
-import {vaseGroup,vaseMaterial} from '../world/museum-vases.js';
+import {paint,paintedMesh,paintedGeometry,vessel} from './household-objects.js';
+import {cellOf,twoLevels} from './room-detail.js';
+import {vaseGroup,householdVaseMaterial} from '../world/museum-vases.js';
+import {coarse,cutLeg,pawLeg,turnedLeg} from '../sculpt/wares.js';
+import {goodsKit,goodsSize} from './kitchen-goods.js';
+import {dishOf} from '../plants/table-fruit.js';
+import {garland} from '../plants/garlands.js';
+import {Thing} from '../sculpt/household.js';
+import {wareMaterial} from '../materials/household-ware.js';
 import {mulberry32} from '../core/rng.js';
+import {setHome} from '../world/small-places.js';
+import {fires,firelight,lampNight} from '../materials/fire-kit.js';
 
 const wood=0x8d5a33,dark=0x4f2f1d,pale=0xbd8a55,clay=0xb86e48,slip=0x2f221d,buff=0xd2b07c,
   iron=0x34302c,bronze=0x8a6a3a,linen=0xe3d6b8,red=0x8f3527,ochre=0xc08a36,blue=0x3d5670,
   leather=0x7a4a2a,marble=0xe9e4d8,stone=0x9d9484,ash=0x77716a,charcoal=0x231e1a,straw=0xbfa05c,
-  bone=0xd8ccae,wool=0xd9cbb0,green=0x5d6b3a;
+  bone=0xd8ccae,wool=0xd9cbb0;
 const tau=Math.PI*2;
 // boxC marks chamfers in the second aux channel, which here is the green of
 // the tint, so goods are cut without them.
@@ -21,114 +33,53 @@ const box=(m,x,y,z,w,h,d,k=wood)=>boxC(m,x,y,z,w,h,d,0,paint(k));
 // Turned work. profile: [radius,height,colour].
 function turned(m,x,y,z,profile,n=12){
   m.push().translate(x,y,z);
+  // The light form for a few steps off: six sides, every other ring.
+  if(m.light){n=Math.min(n,6);if(profile.length>5)profile=profile.filter((q,i)=>!(i%2)||i===profile.length-1)}
   vessel(m,profile,n);
   m.pop();
 }
 const post=(m,x,y,z,h,r,k)=>turned(m,x,y,z,[[r*.8,0,k],[r,h*.08,k],[r*.55,h*.16,k],
   [r*1.15,h*.3,k],[r*.7,h*.42,k],[r*.82,h*.8,k],[r*1.05,h*.9,k],[r*.9,h,k]],10);
+// The same outline in a handful of faces, for pieces seen from some steps off.
+const farForm={
+  cut:(m,k)=>{box(m,0,.075,0,.075,.15,.05,k);box(m,0,.21,0,.045,.12,.045,k);box(m,0,.345,0,.125,.15,.05,k)},
+  turned:(m,k)=>turned(m,0,0,0,[[.030,0,k],[.018,.10,k],[.050,.26,k],[.034,.42,k]],5),
+  pawlow:(m,k)=>{box(m,0,.19,.0,.032,.37,.040,k);box(m,0,.022,.02,.05,.044,.08,k)},
+};
+// A finer model from sculpt/wares.js, made once and tinted.
+const models=new Map();
+function piece(m,key,make,k,x=0,y=0,z=0,turn=0,s=1,fine=.6){
+  if(m.light){
+    const plain=farForm[key];
+    if(plain){m.push().translate(x,y,z).rotateY(turn);if(s!==1)m.scale(s,s,s);plain(m,k);m.pop();return}
+    key+=':light';fine=.12;
+  }
+  if(!models.has(key))models.set(key,coarse(make,fine));
+  m.push().translate(x,y,z).rotateY(turn);if(s!==1)m.scale(s,s,s);m.merge(models.get(key),null,[...paint(k),0]);m.pop();
+}
 const disc=(m,x,y,z,r,h,k,n=14)=>turned(m,x,y,z,[[r,0,k],[r,h,k],[.002,h,k]],n);
 
-// A woven cloth with coloured bands and a row of woven squares near each end,
-// lying a little creased on a support of w by d, its front edge falling in
-// folds. INTERPRETATION: banded textiles as vase painters draw them.
-function cloth(m,w,d,y,colours,drop=0,z=0){
-  const n=colours.length*3,step=w/n,front=z+d/2;
-  const top=(x,v)=>y+.004*Math.sin(x*23+v*17)+.003*Math.sin(v*41-x*9);
-  const fold=x=>.017*Math.sin(x*29)+.008*Math.sin(x*71);
-  for(let i=0;i<n;i++){
-    const a=-w/2+i*step,b=a+step,k=paint(colours[Math.floor(i/3)]);
-    for(let j=0;j<4;j++){
-      const p=z-d/2+j*d/4,q=p+d/4;
-      m.quadP([a,top(a,p),p],[a,top(a,q),q],[b,top(b,q),q],[b,top(b,p),p],k);
-    }
-    if(drop)m.quadP([a,top(a,front),front],[a,y-drop+fold(a),front+.02+fold(a)],
-      [b,y-drop+fold(b),front+.02+fold(b)],[b,top(b,front),front],k);
-  }
-  for(const s of [.12,.88])for(let i=0;i<Math.floor(d/.09);i++){
-    const v=z-d/2+.02+i*.09,u=-w/2+w*s;
-    box(m,u+(i%2?.02:-.02),top(u,v)+.005,v,.045,.006,.045,i%2?linen:slip);
-  }
-}
-// A stuffed cushion or mattress: pinched seams, a full belly that sags where
-// it is used, and woven bands across it.
-function cushion(m,x,y,z,w,h,d,bands){
-  const nx=Math.max(12,bands.length),nz=10;
-  const at=(i,j,side)=>{
-    const u=i/nx*2-1,v=j/nz*2-1,full=Math.pow((1-u**4)*(1-v**4),.4);
-    const lift=side>0?.01+(h-.01)*full*(1-.18*Math.exp(-3*(u*u+v*v))):.01-.01*full;
-    return [x+u*w/2*(.93+.07*v*v),y+lift,z+v*d/2*(.93+.07*u*u)];
-  };
-  for(let i=0;i<nx;i++){
-    const k=paint(bands[Math.floor(i*bands.length/nx)]);
-    for(let j=0;j<nz;j++)for(const side of [1,-1]){
-      const q=[at(i,j,side),at(i,j+1,side),at(i+1,j+1,side),at(i+1,j,side)];
-      if(side<0)q.reverse();
-      m.quadP(...q,k);
-    }
-  }
-}
-// Folded garments: each a soft layer with a rounded front fold, drooping
-// corners and a coloured border.
-function folded(m,x,y,z,w,d,colours,r){
-  const profile=[[-.5,.1],[-.3,.95],[.05,.8],[.36,1],[.48,.82],[.52,.5],[.49,.16],[.4,0],[-.46,0]];
-  colours.forEach((colour,layer)=>{
-    const h=.036,wide=w*(1-.08*layer),deep=d*(1-.1*layer),x0=x+(r()-.5)*.035,z0=z+(r()-.5)*.025;
-    const at=(i,p)=>{
-      const s=i/10-.5,[v,t]=profile[p%profile.length],end=1-.6*(2*s)**6;
-      return [x0+s*wide,y+layer*h*.86+h*t*end*(1+.16*Math.sin(s*11+layer*2)*(t>.5)),
-        z0+v*deep*(.95+.05*end)+.006*Math.sin(s*17+layer)];
-    };
-    const border=colour===linen?red:linen;
-    for(let i=0;i<10;i++){
-      const k=paint(i===1||i===8?border:colour);
-      for(let p=0;p<profile.length;p++)m.quadP(at(i,p),at(i,p+1),at(i+1,p+1),at(i+1,p),k);
-    }
-    for(const i of [0,10])for(let p=1;p<profile.length-1;p++)m.triP(at(i,0),at(i,p),at(i,p+1),paint(colour));
-  });
-}
+// The next cloth of its kind for this house, so that no two neighbours match.
+// Houses with a picture floor own the figured covers.
+const next=(m,list)=>list[(m.goods.first+m.goods.n++)%list.length];
 const kit={
   // Wooden couch: turned legs, leather lacing, mattress, woven cover, pillow.
   kline(m,r){
-    for(const x of [-.89,.89])for(const z of [-.37,.37])post(m,x,-.08,z,x<0?.68:.52,.055,dark);
     for(const z of [-.37,.37])box(m,0,.37,z,1.86,.09,.06,wood);
     for(const x of [-.89,.89])box(m,x,.37,0,.06,.09,.74,wood);
     for(let i=0;i<9;i++)box(m,-.72+i*.18,.405,0,.04,.012,.72,leather,0);
-    cushion(m,0,.405,0,1.78,.12,.74,[linen]);
+    const w=m.goods,seed=w.first+7*w.n+1;
+    w.stuffed('ticking',{y:.388,w:1.80,h:.124,d:.76,full:9,dent:.10,seed,nu:16,nv:12});
     const main=[red,ochre,blue,linen][Math.floor(r()*4)];
-    cloth(m,1.28,.76,.517,[main,main,linen,slip,main,main,main,slip,linen,main,main],.17,0);
-    cushion(m,-.71,.515,0,.34,.14,.64,[red,linen,red,red,slip,red,red,slip,red,red,linen,red]);
-    cushion(m,-.73,.625,.01,.27,.11,.5,[ochre,slip,ochre,ochre,linen,ochre,ochre,linen,ochre,ochre,slip,ochre]);
-  },
-  // Small three-legged table with what is left of a meal.
-  table(m,r){
-    for(let i=0;i<3;i++){
-      const a=i*tau/3+.5;
-      post(m,Math.cos(a)*.2,-.03,Math.sin(a)*.15,.5,.032,dark);
+    // One couch in four has the flat legs of the better sort.
+    for(const x of [-.89,.89])for(const z of [-.37,.37]){
+      if(main===red)piece(m,'cut',()=>cutLeg(.42,.13,.055),dark,x,0,z,Math.PI/2);else piece(m,'turned',()=>turnedLeg(.42,.056),dark,x,0,z);
+      if(x<0)turned(m,x,.40,z,[[.034,0,dark],[.026,.05,dark],[.026,.13,dark],[.044,.17,dark],[.044,.19,dark],[.002,.20,dark]],14);
     }
-    box(m,0,.49,0,.66,.045,.45,wood,.012);
-    turned(m,-.17,.514,.03,[[.04,0,slip],[.012,.015,slip],[.014,.05,slip],[.085,.075,slip],[.092,.095,clay],[.075,.092,slip],[.002,.06,slip]],14);
-    turned(m,.12,.514,-.05,[[.1,0,clay],[.13,.035,buff],[.115,.03,clay],[.002,.015,clay]],14);
-    for(let i=0;i<5;i++)turned(m,.12+(r()-.5)*.11,.53,-.05+(r()-.5)*.11,
-      [[.008,0,0x3b2a35],[.022,.02,i%2?0x4a2c44:green],[.002,.042,green]],7);
-    disc(m,.21,.514,.13,.055,.022,0xc69a55,9);
-  },
-  stool(m){
-    for(const x of [-.19,.19])for(const z of [-.17,.17])post(m,x,-.04,z,.44,.03,dark);
-    for(const z of [-.17,.17])box(m,0,.37,z,.42,.05,.035,wood);
-    for(const x of [-.19,.19])box(m,x,.37,0,.035,.05,.36,wood);
-    box(m,0,.415,0,.4,.04,.34,leather,.012);
-  },
-  // Panelled chest on short feet, with bronze studs and a folded garment.
-  chest(m,r){
-    for(const x of [-.46,.46])for(const z of [-.23,.23])box(m,x,.04,z,.08,.14,.08,dark);
-    box(m,0,.3,0,1,.4,.52,wood,.012);
-    for(const x of [-.24,.24]){
-      box(m,x,.3,.266,.38,.27,.014,pale);
-      box(m,x,.3,.276,.3,.19,.012,wood);
-      for(const u of [-.13,.13])for(const v of [-.07,.07])disc(m,x+u,.3+v,.281,.012,.01,bronze,8);
-    }
-    box(m,0,.525,0,1.06,.055,.57,dark,.012);
-    folded(m,-.19,.552,0,.48,.38,[linen,red,ochre],r);
+    w.coverlet(next(m,w.rich?covers.fine:covers.plain),{seed});
+    const k=seed%pillows.length;
+    w.stuffed(pillows[k],{x:-.66,y:.522,w:.46,h:.21,d:.62,tilt:.06,seed});
+    if(seed%5)w.stuffed(pillows[(k+1)%pillows.length],{x:-.735,y:.675,z:.01,w:.38,h:.18,d:.54,tilt:-.24,turn:.07,seed:seed+9});
   },
   // Upright warp-weighted loom: cloth woven from the top, warp held taut by
   // two rows of clay weights (the common find of Greek houses).
@@ -153,96 +104,20 @@ const kit={
       }
     }
   },
-  // Twenty loomweights and a spindle whorl lying on the floor, as found.
-  weights(m,r){
-    for(let i=0;i<20;i++){
-      const x=(i%5-2)*.13+(r()-.5)*.07,z=(Math.floor(i/5)-1.5)*.12+(r()-.5)*.07;
-      turned(m,x,0,z,[[.035,0,clay],[.037,.014,clay],[.016,.075,buff],[.002,.082,clay]],5);
-    }
-    disc(m,.38,0,.1,.028,.018,slip,10);
-  },
-  basket(m,r){
-    turned(m,0,0,0,[[.13,0,0x8c6b36],[.17,.06,straw],[.19,.16,0x9b7a40],[.24,.3,straw],[.25,.33,0x8c6b36],[.22,.32,0x6e5329],[.002,.2,0x6e5329]],16);
-    for(let i=0;i<7;i++){
-      const a=i*2.4,d=i?.11:0,k=[wool,red,wool,ochre,wool,blue,wool][i];
-      turned(m,Math.cos(a)*d,.27+(i?0:.04),Math.sin(a)*d,[[.002,0,k],[.055,.03,k],[.06,.06,k],[.035,.1,k],[.002,.11,k]],9);
-    }
-  },
-  // Portable clay brazier with a lidded cooking pot, embers and a ladle.
-  brazier(m,r){
-    turned(m,0,0,0,[[.17,0,clay],[.13,.08,clay],[.2,.2,0x9c5a3c],[.22,.23,slip],[.17,.22,charcoal],[.002,.17,charcoal]],16);
-    for(let i=0;i<9;i++)box(m,(r()-.5)*.2,.19,(r()-.5)*.2,.045,.03,.035,i%3?charcoal:0xd1571f,.008);
-    turned(m,0,.22,0,[[.07,0,charcoal],[.14,.05,0x57372a],[.15,.12,clay],[.09,.18,clay],[.11,.2,clay],[.085,.22,clay],[.02,.25,slip],[.002,.26,slip]],16);
-    box(m,.34,.02,.14,.34,.018,.025,bronze);
-    for(let i=0;i<5;i++)box(m,-.36+i*.02,.035+(i%2)*.03,.02+i*.035,.34,.04,.045,i%2?dark:wood,.014);
-  },
-  // Saddle quern with its rubber, a heap of barley and a flour dish.
-  quern(m,r){
-    box(m,0,.16,0,.58,.32,.42,stone,.05);
-    box(m,0,.34,0,.46,.055,.3,0x77726a,.026);
-    box(m,.03,.39,0,.12,.055,.28,0x6d685f,.026);
-    turned(m,.45,0,0,[[.12,0,clay],[.17,.07,clay],[.19,.09,buff],[.15,.07,0xe8dcc0],[.002,.1,0xece2c8]],14);
-    turned(m,-.48,0,.06,[[.15,0,straw],[.19,.2,0x9b7a40],[.2,.22,straw],[.17,.21,0xc9a95a],[.002,.27,0xd2b266]],14);
-  },
-  // Two-handled storage amphora and a water jar standing on the floor.
-  jars(m,r){
-    for(const [x,z,s] of [[-.27,0,1],[.2,-.04,.82],[.04,.27,.55]]){
-      const k=r()<.5?clay:buff;
-      disc(m,x,-.01,z,.14*s,.018,0x6b5844,12);
-      turned(m,x,0,z,[[.07*s,0,k],[.19*s,.1*s,k],[.25*s,.38*s,k],[.24*s,.5*s,0x8c4a31],[.19*s,.62*s,k],
-        [.085*s,.72*s,k],[.075*s,.84*s,k],[.115*s,.87*s,k],[.085*s,.87*s,k],[.06*s,.8*s,slip],[.002,.76*s,slip]],18);
-      for(const h of [-1,1]){
-        box(m,x+h*.125*s,.775*s,z,.11*s,.035*s,.05*s,k,.012);
-        box(m,x+h*.175*s,.69*s,z,.04*s,.19*s,.05*s,k,.012);
-      }
-    }
-  },
   pithos(m){
     disc(m,0,-.01,0,.33,.022,0x6b5844,16);
     turned(m,0,-.12,0,[[.2,0,clay],[.36,.25,0x9e5736],[.45,.66,clay],[.42,.9,0x9e5736],[.27,1.04,clay],[.31,1.09,buff],[.31,1.12,clay]],20);
     disc(m,0,1.0,0,.33,.035,wood,18);
     disc(m,0,1.035,0,.06,.05,dark,10);
   },
-  // Wall shelf on brackets, with cups, small jugs, a lamp and a flask.
-  shelf(m,r){
-    for(const x of [-.55,.55])box(m,x,1.2,-.02,.05,.2,.18,dark);
-    box(m,0,1.32,0,1.34,.04,.24,wood);
-    for(let i=0;i<6;i++){
-      const x=-.54+i*.215,k=r()<.6?slip:clay;
-      if(i%3===0)turned(m,x,1.34,0,[[.035,0,k],[.06,.05,k],[.04,.11,k],[.05,.14,k],[.002,.11,slip]],11);
-      else if(i%3===1)turned(m,x,1.34,0,[[.035,0,k],[.012,.02,k],[.075,.06,k],[.08,.075,clay],[.002,.05,slip]],12);
-      else turned(m,x,1.34,0,[[.05,0,k],[.06,.02,k],[.05,.035,clay],[.012,.04,slip],[.002,.045,charcoal]],10);
-    }
-    // Strap bag and a string of garlic on pegs below.
-    box(m,-.32,.99,-.07,.22,.24,.07,leather,.05);
-    box(m,-.32,1.19,-.07,.025,.2,.02,dark);
-    for(let i=0;i<8;i++)turned(m,.3+(i%2)*.035,1.16-i*.045,-.055,[[.01,0,linen],[.03,.025,bone],[.002,.055,straw]],7);
-  },
   // A woven hanging on a rod: red ground, a key-pattern border above and
   // below and a fringe. Attested in vase painting, its design invented here.
   hanging(m,r){
-    const ground=[red,blue,ochre][Math.floor(r()*3)];
-    box(m,0,2.02,.02,1.42,.035,.04,dark);
-    box(m,0,1.5,0,1.3,.98,.014,ground);
-    for(const y of [1.91,1.09]){
-      box(m,0,y,.012,1.3,.13,.008,linen);
-      for(let i=0;i<11;i++){
-        const x=-.55+i*.11;
-        box(m,x,y+.035,.019,.075,.016,.004,slip);box(m,x+.03,y,.019,.016,.07,.004,slip);
-        box(m,x-.01,y-.035,.019,.065,.016,.004,slip);box(m,x-.035,y-.012,.019,.016,.046,.004,slip);
-      }
-    }
-    for(let i=0;i<5;i++)for(let j=0;j<2;j++){
-      const x=-.48+i*.24,y=1.35+j*.3;
-      for(const [dx,dy] of [[0,0],[.022,.022],[-.022,.022],[.022,-.022],[-.022,-.022]])box(m,x+dx,y+dy,.01,.022,.022,.006,linen);
-    }
-    for(let i=0;i<30;i++)box(m,-.63+i*.0435,.96,.004,.012,.11,.006,ground);
+    r();box(m,0,2.02,.034,1.44,.03,.03,dark);for(const x of [-.69,.69])box(m,x,2.02,.012,.03,.045,.045,dark);
+    m.goods.hanging(next(m,hangings),{y:1.985,z:.012,seed:m.goods.first+m.goods.n});
   },
-  mat(m,r){
-    const k=r()<.5?[straw,0xa88a48]:[0x9b5a3c,straw];
-    for(let i=0;i<15;i++)box(m,-.7+i*.1,.012,0,.097,.014,.95,k[i%3===0?1:0],0);
-    for(const z of [-.44,.44])box(m,0,.021,z,1.48,.006,.05,dark,0);
-  },
+  // A rush mat or, in every second house, a woollen rug.
+  mat(m,r){const wool=r()<.5;m.goods.rug(wool?'rug-lozenges':'mat-rush',{fringe:wool,seed:m.goods.first+m.goods.n++})},
   // Terracotta basin on a fluted stand, for washing.
   louterion(m){
     turned(m,0,0,0,[[.21,0,buff],[.13,.08,buff],[.09,.3,clay],[.1,.58,buff],[.14,.64,clay],[.36,.71,buff],[.4,.76,buff],[.36,.765,clay],[.32,.72,0x6c8a86],[.002,.7,0x57736f]],22);
@@ -260,7 +135,7 @@ const kit={
       for(const z of [-.218,.218])box(m,x,.82,z,.055,.055,.006,red);
     }
     for(let i=0;i<16;i++)box(m,(r()-.5)*.24,.782+r()*.02,(r()-.5)*.34,.03+r()*.04,.015,.03+r()*.04,i%4?ash:charcoal);
-    for(let i=0;i<9;i++){const x=-.14+i*.035;turned(m,x,.46-.055*Math.sin(i/8*Math.PI),.19,[[.002,0,green],[.028,.022,green],[.002,.05,0x6f7b42]],6);}
+    garland(m,[-.155,.60,.172],[.155,.60,.172],{sag:.10,leaves:26,flowers:4,size:.8,seed:m.goods.first});
     turned(m,.33,0,.12,[[.04,0,slip],[.075,.07,clay],[.045,.17,clay],[.02,.2,slip],[.033,.23,slip],[.002,.22,slip]],10);
   },
   // Marble worker: a bench with mallets, point, claw chisel, drill and a
@@ -302,12 +177,10 @@ const kit={
     turned(m,0,.14,0,[[.17,0,0xd9d3c4],[.16,.14,marble],[.38,.28,marble],[.4,.36,marble],[.31,.365,0xd2ccbd],[.24,.3,0xc4beb0],[.002,.29,0xbdb7a9]],11);
     box(m,.12,.53,.05,.022,.022,.3,iron,.004);
   },
-  // Unfinished statuette: the drapery only blocked out, puntello left.
+  // The block and base for an unfinished statuette; she herself is a carved piece (small-places.js).
   statuette(m){
     box(m,0,.3,0,.4,.6,.4,wood,.016);
     box(m,0,.65,0,.24,.09,.2,marble,.012);
-    turned(m,0,.69,0,[[.105,0,marble],[.085,.22,0xe1dccf],[.095,.36,marble],[.055,.45,0xe1dccf],[.033,.48,marble],[.065,.54,0xe1dccf],[.05,.6,marble],[.002,.615,marble]],9);
-    box(m,.09,.99,.02,.05,.22,.06,marble,.016);
   },
   // Marble chips and dust, the floor of a mason's yard.
   chips(m,r){
@@ -363,56 +236,6 @@ const kit={
     }
     for(let i=0;i<4;i++)box(m,.02*(r()-.5),.03+i*.028,.02,.62-i*.05,.026,.46-i*.03,i%2?leather:0x8f6038,.008);
   },
-  // Shop counter of planks with a balance and bronze weights.
-  counter(m,r){
-    for(const x of [-.7,.7])box(m,x,.4,0,.1,.88,.5,dark,.014);
-    box(m,0,.87,.02,1.66,.075,.64,wood,.016);
-    box(m,0,.42,-.18,1.4,.035,.24,pale);
-    box(m,.42,1.09,0,.022,.37,.022,bronze);
-    box(m,.42,1.27,0,.42,.018,.018,bronze);
-    for(const s of [-1,1]){
-      for(const d of [-.045,.045])box(m,.42+s*.2+d,1.16,0,.004,.22,.004,iron,0);
-      disc(m,.42+s*.2,1.04,0,.08,.014,bronze,14);
-    }
-    for(let i=0;i<4;i++)disc(m,.04+i*.075,.91,.18,.03-i*.004,.028,bronze,9);
-    turned(m,-.45,.91,0,[[.09,0,clay],[.15,.09,buff],[.13,.085,clay],[.002,.05,clay]],14);
-    for(let i=0;i<10;i++)turned(m,-.45+(r()-.5)*.16,.955,(r()-.5)*.16,[[.008,0,0x3b2a35],[.026,.025,i%2?0x6a3b2c:ochre],[.002,.048,ochre]],7);
-    turned(m,-.1,.91,-.14,[[.05,0,slip],[.085,.09,clay],[.04,.2,slip],[.055,.23,slip],[.002,.2,slip]],12);
-  },
-  // Plain storage amphorae stood on their toes against a wall.
-  amphorae(m,r){
-    for(const [x,s] of [[-.34,.95],[.02,1.05],[.37,.9]]){
-      const k=r()<.5?0xb9825a:0xc79a6a;
-      m.push().translate(x,0,.1).rotateX(-.2);
-      turned(m,0,0,0,[[.012,0,k],[.045*s,.04,k],[.12*s,.22*s,k],[.17*s,.44*s,k],[.16*s,.53*s,k],
-        [.09*s,.62*s,k],[.042*s,.67*s,k],[.042*s,.76*s,k],[.066*s,.79*s,k],[.05*s,.8*s,k],[.03,.75*s,slip],[.002,.73*s,slip]],14);
-      for(const h of [-1,1]){
-        box(m,h*.07*s,.745*s,0,.09*s,.025,.03,k);
-        box(m,h*.11*s,.66*s,0,.025,.18*s,.03,k);
-      }
-      m.pop();
-    }
-  },
-  // Stone mortar with its wooden pestle.
-  mortar(m){
-    turned(m,0,0,0,[[.16,0,stone],[.12,.05,stone],[.11,.26,stone],[.2,.38,stone],[.215,.46,0xaaa191],
-      [.17,.465,stone],[.12,.38,0x7c7568],[.002,.36,0x7c7568]],16);
-    m.push().translate(.02,.37,0).rotateZ(-.3);
-    turned(m,0,0,0,[[.045,0,wood],[.05,.05,wood],[.022,.14,pale],[.022,.36,pale],[.038,.43,wood],[.002,.45,wood]],10);
-    m.pop();
-  },
-  // A clay lamp on a tall stand with three feet.
-  lampstand(m){
-    for(let i=0;i<3;i++){
-      m.push().rotateY(i*tau/3);
-      box(m,.09,.015,0,.18,.03,.028,bronze);
-      m.pop();
-    }
-    turned(m,0,0,0,[[.035,0,bronze],[.015,.06,bronze],[.012,.92,bronze],[.028,.95,bronze],[.085,.975,bronze],[.085,.985,bronze],[.002,.985,bronze]],10);
-    turned(m,0,.985,0,[[.04,0,slip],[.062,.018,slip],[.055,.038,slip],[.02,.04,clay],[.002,.035,charcoal]],12);
-    box(m,.075,1.01,0,.06,.022,.032,slip);
-    box(m,.105,1.028,0,.012,.02,.012,0xd9842b);
-  },
   // Wooden trough and paddles for the plastered work court.
   paddles(m){
     for(const x of [-.14,.14]){
@@ -433,38 +256,139 @@ const kit={
     box(m,0,1.62,.02,.34,.028,.028,dark,.008);
     for(let i=0;i<7;i++)box(m,-.06+i*.02,1.41,.045,.0035,.42,.0035,bone,0);
   },
+  // Clay lamp on a bracket, burning in the dim back of a room. furnish()
+  // adds its light on the plaster.
+  walllamp(m){
+    box(m,0,1.5,.05,.05,.12,.1,dark);box(m,0,1.565,.09,.16,.022,.17,wood);
+    turned(m,0,1.577,.1,[[.03,0,slip],[.05,.012,slip],[.047,.03,slip],[.02,.034,clay],[.002,.03,charcoal]],12);
+    box(m,0,1.597,.158,.022,.018,.05,slip);
+  },
+  // Floor cushions round a low board with cups and a bowl of figs.
+  cushions(m,r){
+    for(const x of [-.17,.17])box(m,x,.1,0,.05,.2,.3,dark);box(m,0,.21,0,.62,.035,.4,pale);
+    for(const [x,z,k] of [[-.18,.06,slip],[.2,-.08,slip]])turned(m,x,.228,z,[[.028,0,k],[.012,.012,k],[.06,.045,k],[.063,.055,clay],[.002,.025,slip]],12);
+    turned(m,.03,.228,.02,[[.05,0,clay],[.1,.035,buff],[.09,.034,clay],[.002,.014,clay]],14);
+    dishOf(m,'fig',.03,.242,.02,7,{R:.050,rise:.22});
+    const w=m.goods;for(const [x,z,W,D,turn] of [[-.72,.05,.52,.50,.1],[.7,-.05,.50,.52,-.2],[.05,.62,.50,.48,.35]])
+      w.stuffed(next(m,pillows),{x,z,y:.004,w:W,h:.17,d:D,turn,dent:.32,seed:w.first+w.n});
+  },
+  // Cloak, broad hat, staff and strap purse on pegs by the door.
+  cloak(m,r){
+    box(m,0,1.72,.012,.74,.06,.025,wood);for(const x of [-.26,.02,.28])box(m,x,1.71,.05,.022,.022,.09,dark);
+    r();m.goods.cloak(next(m,cloaks),{x:-.26,y:1.735,z:.04,seed:m.goods.first+m.goods.n});
+    m.push().translate(.02,1.62,.06).rotateX(Math.PI/2-.12);turned(m,0,0,0,[[.21,0,straw],[.2,.012,straw],[.09,.02,0x9b7a40],[.08,.08,straw],[.002,.1,straw]],18);m.pop();
+    box(m,.28,1.52,.07,.16,.18,.05,leather,.03);box(m,.28,1.66,.06,.02,.12,.012,dark,0);
+    m.push().translate(.42,.8,.08).rotateX(-.06);box(m,0,0,0,.026,1.6,.026,pale,.008);m.pop();
+  },
+  // Hides over a rail and a tub of oak bark: a shoemaker's stock.
+  hides(m,r){
+    for(const x of [-.62,.62])box(m,x,.72,0,.05,1.5,.05,dark);box(m,0,1.46,0,1.36,.045,.045,wood);
+    for(const [x,w,h,k] of [[-.36,.42,.92,leather],[.06,.38,.78,0x8f6038],[.42,.3,.98,0x5d361f]])for(let i=0;i<5;i++)box(m,x+(i-2)*w/5,1.46-h/2+.03*Math.abs(i-2),.03+.012*(i%2),w/5+.004,h-.06*Math.abs(i-2),.012,k,.003);
+    turned(m,.05,0,.38,[[.2,0,dark],[.24,.3,wood],[.22,.3,wood],[.002,.24,0x4a2a18]],14);
+  },
+  // Kitchen, table, store and workroom: kitchen-goods.js, one mesh a corner.
+  ...goodsKit,
+  chest(m,r){
+    goodsKit.chest(m);r();r();r();r();r();r();
+    m.goods.folded([next(m,cloaks),next(m,cloaks),next(m,pillows)],{x:-.19,y:.553,seed:m.goods.first+m.goods.n});
+  },
 };
+Object.assign(kit,banquetKit({box,turned,disc,piece,next,covers,pillows,cutLeg,turnedLeg,pawLeg}));
+// What burns in them: kind of fire, place in the piece, radius of its bed.
+const burning={walllamp:[['wick',0,1.608,.181,0]],lampstand:[['wick',.0766,1.040,0,0]],brazier:[['coals',0,.250,0,.13]],hearth:[['coals',0,.070,0,.19]],
+  cook:[['coals',-.10,.070,.07,.19]],bake:[['coals',-.42,.250,.05,.13]]};
 // Half sizes of the pieces a walker cannot pass through.
-export const fittingSize={kline:[.95,.43],chest:[.53,.29],loom:[.72,.14],pithos:[.4,.4],
-  toolbench:[.76,.32],amphorae:[.52,.2],mortar:[.22,.22],block:[.45,.3],roughbasin:[.4,.4],counter:[.83,.33],louterion:[.3,.3],altar:[.25,.25]};
+export const fittingSize={...banquetSize,kline:[.95,.43],chest:[.53,.29],loom:[.72,.14],pithos:[.4,.4],
+  toolbench:[.76,.32],amphorae:[.52,.2],mortar:[.22,.22],block:[.45,.3],roughbasin:[.4,.4],counter:[.83,.33],louterion:[.3,.3],altar:[.25,.25],hearth:[.4,.4],firewood:[.48,.22],cushions:[.3,.2],hides:[.64,.1],...goodsSize};
+
+// Light of the wall lamps on the plaster behind them, one mesh for a whole
+// house. It fades by day, when the window outshines a lamp.
+let shine;
+function lampLight(lights,name){
+  // Light on a wall takes the colour of the wall: a dark blue field near a lamp is
+  // still blue. So the glow multiplies what is there (alpha, 1 or more) and adds
+  // only a breath of its own (rgb), which carries it when the room is dark.
+  const at=[],rgb=[],q=new Vector3(),up=new Vector3(0,1,0);
+  const put=(l,x,y,z,k,lift)=>{q.set(x,y,z).applyAxisAngle(up,l[3]);at.push(l[0]+q.x,l[1]+q.y,l[2]+q.z);rgb.push(k,k*.47,k*.15,1+lift)};
+  for(const l of lights){
+    if(!l[4]){const rings=[[0,1],[.10,.80],[.22,.55],[.36,.34],[.52,.19],[.72,.09],[.98,.03],[1.3,0]],N=20;
+    for(let i=1;i<rings.length;i++)for(let j=0;j<N;j++){
+      const p=(r,a)=>[Math.cos(a*tau/N)*rings[r][0],Math.sin(a*tau/N)*rings[r][0],.012,.055*rings[r][1],1.5*rings[r][1]];
+      for(const [r,a] of [[i-1,j],[i,j],[i,j+1],[i-1,j],[i,j+1],[i-1,j+1]])put(l,...p(r,a));
+    }}
+  }
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(at,3));g.setAttribute('color',new Float32BufferAttribute(rgb,4));
+  g.setAttribute('normal',new Float32BufferAttribute(new Float32Array(at.length).fill(1),3));
+  g.setAttribute('uv',new Float32BufferAttribute(new Float32Array(at.length/3*2),2));
+  if(!shine){
+    shine=new MeshBasicMaterial({name:'home-lamp-light',vertexColors:true,transparent:true,depthWrite:false,side:2,
+      blending:CustomBlending,blendEquation:AddEquation,blendSrc:OneFactor,blendDst:SrcAlphaFactor,blendSrcAlpha:ZeroFactor,blendDstAlpha:OneFactor});
+    shine.userData.keepShader=true;firelight(shine);
+  }
+  const mesh=new Mesh(g,shine);mesh.name=name+':lamps';
+  // By night the eye opens, and the same breath of light would be a white disc.
+  mesh.onBeforeRender=()=>shine.color.setScalar(1-.93*lampNight.value);mesh.castShadow=mesh.receiveShadow=mesh.userData.castShadow=false;
+  return mesh;
+}
 
 let matte;
-const paintMaterial=()=>matte??=new MeshStandardMaterial({name:'home-fittings',side:2,vertexColors:true,roughness:.82});
+const paintMaterial=()=>matte??=Object.assign(new MeshStandardMaterial({name:'home-fittings',side:2,vertexColors:true,roughness:.82}),{userData:{indoor:.8}});
 
 // list: [kind,u,v,turn,opts]. floor(u,v) gives the floor level in the frame
 // of the caller. `pots` lists museum vases as [id,u,lift,v,turn,scale].
-export function furnish(name,list,floor,seed,pots=[]){
-  const group=new Group(),m=new MeshBuilder(),random=mulberry32(seed);
+// Rooms with a picture floor (picture-rooms.js) are found by the name.
+export function furnish(...a){const g=furnishing(...a);let r;do r=g.next();while(!r.done);return r.value}
+// The same a piece at a time, for a room that is furnished while he walks up.
+export function* furnishing(name,list,clay,seed,pots=[]){
+  const levels=pictureLevels(name,clay),floor=(u,v)=>pictureLevel(name,levels,u,v)??clay(u,v);
+  const group=new Group(),all=[...list,...pictureGoods(name)],rich=!!pictureRooms[name];
   group.name=name+':fittings';
   group.userData.interpretation='Furniture, soft goods, their forms and places are conjectural. Finds are named in the source comments.';
-  for(const [kind,u,v,turn=0,{lift=0,scale=1}={}] of list){
-    if(!kit[kind])throw new Error('unknown fitting '+kind);
-    m.push().translate(u,floor(u,v)+lift,v).rotateY(turn);
-    if(scale!==1)m.scale(scale,scale,scale);
-    kit[kind](m,random);
-    m.pop();
+  const lights=[],lit=[],wares=[];
+  // What stands together is one mesh in two levels (room-detail.js). Both are
+  // made by the same steps from the same numbers, so that nothing shifts.
+  const corners=new Map();
+  for(const light of [false,true]){
+    const random=mulberry32(seed);let n=0;
+    for(const [kind,u,v,turn=0,opts={}] of all){
+      const {lift=0,scale=1}=opts,key=cellOf(u,v),tail=light?'light':'full';
+      if(!kit[kind])throw new Error('unknown fitting '+kind);
+      if(!corners.has(key))corners.set(key,{});
+      const c=corners.get(key);
+      if(!c[tail]){const m=c[tail]=new MeshBuilder();m.light=light;m.things=new Thing();m.goods=new WovenGoods();Object.assign(m.goods,{light,rich,first:seed%997})}
+      const m=c[tail];m.goods.n=n;
+      // Pots that belong to a piece, given in its own frame, go to the others of the house.
+      m.vase=(id,x,y,z,a=0,k=1)=>{if(light)return;const q=Math.cos(turn),w=Math.sin(turn);wares.push([id,u+x*q+z*w,lift+y,v-x*w+z*q,a+turn,k])};
+      if(kind==='walllamp'&&!light)lights.push([u,floor(u,v)+lift+1.62,v,turn]);
+      if(kind==='lampstand'&&!light)lights.push([u,floor(u,v)+lift+1.043*scale,v,turn+Math.PI/2,.075*scale]);
+      if(!light)for(const [what,x,y,z,bowl] of burning[kind]??[])lit.push([what,{x:u+scale*(x*Math.cos(turn)+z*Math.sin(turn)),y:floor(u,v)+lift+scale*y,z:v+scale*(z*Math.cos(turn)-x*Math.sin(turn)),bowl:bowl*scale,smoke:0}]);
+      m.push().translate(u,floor(u,v)+lift,v).rotateY(turn);
+      if(scale!==1)m.scale(scale,scale,scale);
+      m.goods.m.copy(m.m);m.things.push(u,floor(u,v)+lift,v,turn,0,0,scale);kit[kind](m,random,opts);
+      m.things.pop();m.pop();n=m.goods.n;yield;
+    }
   }
-  if(!m.empty){
-    const mesh=paintedMesh(m,group.name+':goods',paintMaterial());
-    group.add(mesh);
+  pots=[...pots,...wares];
+  let part=0;
+  for(const {full,light} of corners.values()){
+    const tail=part++?':'+part:'';
+    if(!full.empty)group.add(twoLevels(paintedMesh(full,group.name+':goods'+tail,paintMaterial()),paintedGeometry(full),paintedGeometry(light)));
+    if(full.things.i.length){const mesh=twoLevels(new Mesh(undefined,wareMaterial()),full.things.geometry(),light.things.geometry());mesh.name=group.name+':wares'+tail;mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)}
+    if(!full.goods.empty)group.add(twoLevels(full.goods.mesh(group.name+':cloth'+tail),full.goods.geometry(),light.goods.geometry()));
+    yield;
   }
+  if(pictureRooms[name])for(const o of pictureFloors(name,levels)){group.add(o);yield}
+  if(lights.length)group.add(lampLight(lights,group.name));
+  // The street does not see these through the walls.
+  if(lit.length){const f=fires(lit,group.name+':fires');f.userData.indoors=f.userData.fireStill=true;group.add(f)}
   if(pots.length){
-    const geometry=vaseGroup(pots.map(([id,u,lift,v,turn=0,scale=1])=>[id,u,floor(u,v)+lift,v,turn,scale]));
-    const mesh=new Mesh(geometry,vaseMaterial());
+    const places=pots.map(([id,u,lift,v,turn=0,scale=1])=>[id,u,floor(u,v)+lift,v,turn,scale]);
+    const mesh=twoLevels(new Mesh(undefined,householdVaseMaterial()),vaseGroup(places),vaseGroup(places,true));
     mesh.name=group.name+':vases';
     mesh.castShadow=mesh.receiveShadow=true;
     group.add(mesh);
   }
-  group.traverse(o=>{if(o.isMesh)o.userData.streetDetailMaxDist=48});
+  group.traverse(o=>{if(o.isMesh)o.userData.streetDetailMaxDist=/:wares/.test(o.name)?25:48});
+  setHome(group,name,list,floor);
   return group;
 }

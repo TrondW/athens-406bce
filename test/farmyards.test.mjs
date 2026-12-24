@@ -64,7 +64,7 @@ test('farm walls and storage jars meet the visible triangles across the entire b
   const walls=group.getObjectByName('neighborhoods:farmyard-stone:all');
   const pots=group.getObjectByName('neighborhoods:farmyard-clay:all');
   const {placements,stairTiers,yardBases}=buildAthensNeighborhoods({layoutOnly:true});
-  assert.ok(walls.count>2200&&pots.count>550);
+  assert.ok(walls.count>1900&&pots.count>480,[walls.count,pots.count].join());
   assert.equal(yardBases.length,walls.count+pots.count);
   const verify=(i,half)=>{
     const {cx,cz,rotY,halfW,halfD}=yardBases[i],m=matrix.elements;

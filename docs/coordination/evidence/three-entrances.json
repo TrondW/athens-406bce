@@ -1,0 +1,133 @@
+{
+  "previous": "f5279fab24c703822933ea03b77996bbf582e4ad3a44cc6eabeb1aca989f3d66",
+  "atlas": "1e334d73c9435e52df047861d9488e0abd5e71544c8d708c89cb63eb2cea2fcd",
+  "scene": "443403c6afab8e7e04aa8993688db9f5fb39981c158fa2d8d6aa0257c07c515f",
+  "pathTurns": "9d832c08c3983ea3b5033c5745eb126c60604b6662fc66900a594ec1e63cb079",
+  "file": "docs/coordination/evidence/lanes-e6c39a7b.json",
+  "register": "dada28abd7428912f9281bdb65ef9db7b782193da8e11ead02d8f35611007409",
+  "sources": {
+    "out/reconstruction/residential-paths.json": "f20d7ab107633bf7046f0d37480e60c7dd00f57e8edda12c827b1092a00b927f",
+    "docs/Reconstruction.html": "1e334d73c9435e52df047861d9488e0abd5e71544c8d708c89cb63eb2cea2fcd",
+    "src/city/residential-paths.js": "e6c39a7bf1519b9cb0d220e34575af7f1648de425f54cb743843e9f2277f54c5"
+  },
+  "held": {
+    "research": "91dbfa4c5cf63da6d54698fff32263120b30b9842fdf272d6d67f1dbe348fc66",
+    "geometry": "a54664b278f5d6e555363c83232e31a30eb494c54ce9a79669b4b0fbfa951819",
+    "shared": "943b7c506ee2502d9e66583cc46cff8318ae998566c5051722b9d6fda23afa07",
+    "retained": 31374,
+    "visits": "8b20c4d871e8645e160caba7474ab4b3f88485d7bdea6f32ef56e196f9de56ca",
+    "parcels": "fc70208dbe60698bc58994dc3f2ec4047fc23130999705872acd985825bf06dc",
+    "traces": "21f07c1ce1ffc9a7931440ae82a30d1ff2dd8f0da72713557237203e5995ecc8"
+  },
+  "opened": [
+    {
+      "lot": "lot--6482--6049",
+      "landing": 1458,
+      "index": 785,
+      "frontage": 43.69,
+      "visits": [
+        [
+          "lot--4119--6095",
+          295
+        ],
+        [
+          "lot--3996--5783",
+          321
+        ],
+        [
+          "lot--4764--6065",
+          252
+        ],
+        [
+          "lot--6971--6922",
+          140
+        ],
+        [
+          "lot--6523--6308",
+          31
+        ],
+        [
+          "lot--6971--6922",
+          140
+        ],
+        [
+          "lot--4695--5932",
+          231
+        ]
+      ]
+    },
+    {
+      "lot": "lot--6642-1413",
+      "landing": 6978,
+      "index": 3527,
+      "frontage": 407.56,
+      "visits": [
+        [
+          "lot--7304-2325",
+          473
+        ],
+        [
+          "lot--7940-3004",
+          460
+        ],
+        [
+          "lot--7215-2614",
+          442
+        ],
+        [
+          "lot--7054-2490",
+          475
+        ],
+        [
+          "lot--6802-1395",
+          19
+        ],
+        [
+          "lot--7054-2490",
+          475
+        ],
+        [
+          "lot--4934--1332",
+          909
+        ]
+      ]
+    },
+    {
+      "lot": "lot-1154-2780",
+      "landing": 8122,
+      "index": 4078,
+      "frontage": 104.67,
+      "visits": [
+        [
+          "lot-421-1768",
+          176
+        ],
+        [
+          "lot-2436-634",
+          397
+        ],
+        [
+          "lot--88-1942",
+          224
+        ],
+        [
+          "lot-1483-1890",
+          175
+        ],
+        [
+          "lot-661-2037",
+          143
+        ],
+        [
+          "lot-1109-3654",
+          597
+        ],
+        [
+          "lot-1483-1890",
+          175
+        ]
+      ]
+    }
+  ],
+  "gaps": 406
+}

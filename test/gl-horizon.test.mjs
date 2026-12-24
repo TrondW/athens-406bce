@@ -123,3 +123,27 @@ test('a broad low wall disappears only behind an unbroken ridge, including after
     }
   }
 });
+
+test('what a hill hides stays hidden for every eye within the slack',()=>{
+  let q=11;const rnd=()=>(q=q*16807%2147483647)/2147483647,N=65,step=4,points=[],tops=[];
+  const height=(i,j)=>9+7*Math.sin(i*.31+j*.17)+6*Math.sin(j*.43-i*.11);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){points.push((i-32)*step,height(i,j),(j-32)*step);tops.push(height(i,j))}
+  const root=new Object3D(),eye=new PerspectiveCamera(70,1,.1,900),terrain=terrainHorizon(new Float32BufferAttribute(points,3),root);
+  // The drawn ground, by its own corners.
+  const ground=(x,z)=>{const u=x/step+32,v=z/step+32,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;if(i<0||j<0||i>N-2||j>N-2)return -1e9;
+    const k=i+j*N;return (tops[k]*(1-a)+tops[k+1]*a)*(1-b)+(tops[k+N]*(1-a)+tops[k+N+1]*a)*b};
+  let hidden=0;const from=new Vector3(),to=new Vector3(),p=new Vector3();
+  for(let k=0;k<4000;k++){
+    eye.position.set(rnd()*160-80,0,rnd()*160-80);eye.position.y=height(eye.position.x/step+32,eye.position.z/step+32)+1.7;eye.updateMatrixWorld();
+    if(!terrain.begin(eye))continue;
+    const ball=new Sphere(new Vector3(rnd()*240-120,rnd()*26,rnd()*240-120),.3+rnd()*3);
+    if(!terrain.occluded(ball,unit))continue;
+    hidden++;
+    for(let s=0;s<6;s++){
+      from.randomDirection().multiplyScalar(.4*rnd()).add(eye.position);to.randomDirection().multiplyScalar(ball.radius).add(ball.center);
+      let blocked=false;for(let t=.01;t<1&&!blocked;t+=.002){p.lerpVectors(from,to,t);blocked=p.y<ground(p.x,p.z)}
+      assert.ok(blocked,'a moved eye sees past the hill');
+    }
+  }
+  assert.ok(hidden>150,hidden+' hidden');
+});

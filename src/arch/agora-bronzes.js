@@ -1,6 +1,8 @@
 // The paired figures along the processional route retain their existing
-// commemorative names. The wording is a modern label in capitals and
-// the surround is conjectural. No ancient epigram is reconstructed.
+// commemorative names. The base of 477/6 carried an epigram, of which one
+// piece survives (IG I³ 502). The two names here are a text of ours, in the
+// letters of those years: aspirate Η, Ο for the long vowel, a sigma of three
+// strokes. The surround is conjectural.
 import {MeshBuilder,boxC} from './geom.js';
 import {stoneGeometry} from './civic-stone.js';
 import {inscription} from './summit-dedications.js';
@@ -19,9 +21,9 @@ export function pairedBronzePedestal(){
   course(.26,.24,3.10,1.75,4);
   boxC(b,0,.528,0,2.86,.056,1.53,.008);
   boxC(b,0,.577,0,2.80,.042,1.47,.011);
-  inscription(b,colors,'ΑΡΜΟΔΙΟΣΚΑΙΑΡΙΣΤΟΓΕΙΤΩΝ',{
+  inscription(b,colors,'ΗΑΡΜΟΔΙΟΣΚΑΙΑΡΙΣΤΟΓΕΙΤΟΝ',{
     half:1.375,face:.71,bevel:.009,y0:.598,y1:1.79,scale:1.78,top:1.418,
-    forms:{Ω:'11311317396987837191'},
+    forms:{Σ:'89268421'},
   });
   boxC(b,0,1.809,0,2.79,.038,1.46,.006);
   boxC(b,0,1.854,0,2.87,.052,1.54,.011);

@@ -5,33 +5,37 @@
 // Side streets, block sizes and lots are reconstruction, fitted to published
 // ranges in docs/coordination/CITYPLAN79-evidence.md. No plan of these
 // particular streets survives. Pure geometry: no terrain and no rendering.
+import {grandBoxes} from './grand-plots.js';
 import {RNG} from '../core/rng.js';
+import {baked} from '../core/baked.js';
 import {quarterPlans,quarterPoint} from './agora-layout.js';
 import {attested,fixed,keptHouses,outlines,relief} from './quarter-outlines.js';
 import {lostSites} from './lost-sites.js';
 import {ANCIENT_ROADS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING} from './athens_master_plan.js';
+import {gateCarts} from './gate-parking.js';
 
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 export function area(p){
   let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}
   return s/2;
 }
-export function contains(p,[x,z]){
-  let odd=false;
+export function contains(p,at){
+  const x=at[0],z=at[1];let odd=false;
   for(let i=0,j=p.length-1;i<p.length;j=i++){
-    const [a,b]=p[i],[c,d]=p[j];
-    if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)odd=!odd;
+    const b=p[i][1],d=p[j][1];
+    if((b>z)!==(d>z)){const a=p[i][0];if(x<(p[j][0]-a)*(z-b)/(d-b)+a)odd=!odd}
   }
   return odd;
 }
-export function edgeDistance(p,[x,z]){
-  let best=Infinity;
+export function edgeDistance(p,at){
+  const x=at[0],z=at[1];let best=Infinity,p0=Infinity,q0=0;
   for(let i=0;i<p.length;i++){
-    const [a,b]=p[i],[c,d]=p[(i+1)%p.length],u=c-a,v=d-b;
-    const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));
-    best=Math.min(best,Math.hypot(x-a-t*u,z-b-t*v));
+    const s=p[i],e=p[i+1===p.length?0:i+1];
+    const a=s[0],b=s[1],u=e[0]-a,v=e[1]-b;
+    const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),m=x-a-t*u,n=z-b-t*v,d=m*m+n*n;
+    if(d<best){best=d;p0=m;q0=n}
   }
-  return best;
+  return Math.hypot(p0,q0);
 }
 
 // Split any simple polygon by the line through o along d. Returns the pieces
@@ -111,6 +115,9 @@ export const carriageway=({pts:[[a,b],[c,d]],width},trim=0)=>
 // Older houses that keep their place. No new street may run into one.
 const standing=fixed.filter(([x,z,,w,d])=>w>3&&d>3&&keptHouses.some(k=>Math.hypot(k[0]-x,k[1]-z)<3.5))
   .map(([x,z,yaw,w,d])=>({x,z,yaw,w,d})).concat(quarterPlans.map(planBox));
+// A street may in the end graze an older house. It never crosses a sanctuary.
+const grounds=lostSites.filter(s=>s.at).map(s=>({x:s.at[0],z:s.at[1],yaw:s.at[2],w:s.w+(s.level?4.5:.6),d:s.d+(s.level?4.5:.6)}));
+const crosses=(pts,width)=>grounds.some(g=>overlap(carriageway({pts,width}),g));
 const clear=(pts,width)=>!standing.some(h=>overlap(carriageway({pts,width}),h));
 
 // Natural height, and the steepness of a block from corner to corner.
@@ -158,7 +165,7 @@ function subdivide(quarter,rng){
       const d=[base[0]*c-base[1]*s,base[0]*s+base[1]*c];
       cut=split(poly,[g.centre[0]+n[0]*off,g.centre[1]+n[1]*off],d);
       if(cut?.pieces.some(p=>Math.abs(area(p))<(t<9||t>20&&t<30?260:90)))cut=null;
-      if(cut&&t<34&&!cut.chords.every(pts=>clear(pts,width)))cut=null;
+      if(cut&&cut.chords.some(pts=>crosses(pts,width)||t<34&&!clear(pts,width)))cut=null;
     }
     if(!cut){blocks.push(poly);continue}
     for(const pts of cut.chords)streets.push({pts,width,level});
@@ -170,11 +177,12 @@ function subdivide(quarter,rng){
 // Two rectangles {x,z,yaw,w,d} (half sizes) overlap by more than `slack`.
 export function overlap(a,b,slack=.03){
   const dx=b.x-a.x,dz=b.z-a.z;
-  if(dx*dx+dz*dz>(Math.hypot(a.w,a.d)+Math.hypot(b.w,b.d))**2)return false;
-  for(const r of [a,b])for(const q of [0,Math.PI/2]){
-    const u=Math.cos(r.yaw+q),v=-Math.sin(r.yaw+q);
-    const reach=o=>o.w*Math.abs(u*Math.cos(o.yaw)-v*Math.sin(o.yaw))+o.d*Math.abs(u*Math.sin(o.yaw)+v*Math.cos(o.yaw));
-    if(Math.abs(dx*u+dz*v)>reach(a)+reach(b)-slack)return false;
+  // Asked half a million times while the plan is laid out, so without objects.
+  if(dx*dx+dz*dz>(Math.sqrt(a.w*a.w+a.d*a.d)+Math.sqrt(b.w*b.w+b.d*b.d))**2)return false;
+  const ca=Math.cos(a.yaw),sa=Math.sin(a.yaw),cb=Math.cos(b.yaw),sb=Math.sin(b.yaw);
+  for(let k=0;k<4;k++){
+    const yaw=(k<2?a:b).yaw+(k&1?Math.PI/2:0),u=Math.cos(yaw),v=-Math.sin(yaw);
+    if(Math.abs(dx*u+dz*v)>a.w*Math.abs(u*ca-v*sa)+a.d*Math.abs(u*sa+v*ca)+(b.w*Math.abs(u*cb-v*sb)+b.d*Math.abs(u*sb+v*cb))-slack)return false;
   }
   return true;
 }
@@ -258,6 +266,25 @@ function frontage(poly,lots){
 }
 
 // Stop a yard wall wherever something older stands or a path comes through.
+// A yard wall never runs across the front of a larger house: it ends beside it
+// and turns in to its corner.
+function besideGrand(walls,grand){
+  for(const g of grand){
+    const s=Math.sin(g.yaw),c=Math.cos(g.yaw),local=([x,z])=>[(x-g.x)*c-(z-g.z)*s,(x-g.x)*s+(z-g.z)*c],world=(u,v)=>[g.x+u*c+v*s,g.z-u*s+v*c];
+    walls=walls.flatMap(w=>{
+      const [a,b]=w.map(local),k=g.w+.1;
+      if(Math.min(a[1],b[1])<g.d-1||Math.min(a[0],b[0])>k||Math.max(a[0],b[0])< -k||Math.abs(b[0]-a[0])<.01)return [w];
+      const out=[],at=u=>a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);
+      for(const e of [-1,1]){
+        const far=e*a[0]>e*b[0]?a:b;if(e*far[0]<=k+.3)continue;
+        const v=at(e*k);out.push([world(...far),world(e*k,v)]);
+        if(v>g.d+.3)out.push([world(e*k,v),world(e*k,g.d-.3)]);
+      }
+      return out;
+    });
+  }
+  return walls;
+}
 function open([a,b],near){
   if(!near.length)return [[a,b]];
   const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/.5)),at=i=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n],out=[];
@@ -367,7 +394,13 @@ export const oldPlan=typeof location!=='undefined'?new URLSearchParams(location.
   :typeof process!=='undefined'&&process.env.ATHENS_PLAN==='old';
 export const quarters=oldPlan?[]:all;
 
-let cached;
+/** The plan as read back from its baked form. */
+export const revivePlan=plan=>({...plan,squares:plan.blocks.filter(b=>b.open),quarters});
+// What tools/bake-city.mjs worked out from the same sources: this plan, and the
+// ground levelled for it (world/city-grading.js).
+export const ready=await baked('city');
+if(ready)ready.ground.words=ready.words;
+let cached=ready&&revivePlan(ready.plan);
 export function cityPlan(){
   if(cached)return cached;
   const streets=[],blocks=[],lots=[],squares=[];
@@ -463,18 +496,42 @@ export function cityPlan(){
   // the next street. The street comes first.
   const ways=streets.map(s=>carriageway(s,.3));
   for(let i=lots.length-1;i>=0;i--)if(ways.some(w=>Math.hypot(w.x-lots[i].x,w.z-lots[i].z)<w.w+14&&overlap(w,lots[i],.12)))lots.splice(i,1);
+  // No house stands alone on the far edge of a quarter, out of reach of a street.
+  const lines=streets.concat(ANCIENT_ROADS).flatMap(s=>s.pts.slice(1).map((b,i)=>[s.pts[i],b,s.width/2]));
+  const reach=(p)=>{
+    let least=Infinity;
+    for(const [a,b,half] of lines){
+      const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*u+(p[1]-a[1])*v)/(u*u+v*v)));
+      const m=p[0]-a[0]-t*u,n=p[1]-a[1]-t*v,d=Math.sqrt(m*m+n*n)-half;
+      if(d<least)least=d;
+    }
+    return least;
+  };
+  for(let i=lots.length-1;i>=0;i--){const l=lots[i];if(l.street!=='square'&&reach([l.x+Math.sin(l.yaw)*l.d,l.z+Math.cos(l.yaw)*l.d])>34)lots.splice(i,1)}
   const sites=quarters.length?placeSites(lots,blocks):[];
   serve(lots,11,8.4,8.6,135,[3.9,4]);
   serve(lots,10,9.6,10.4,185,[4.4,4.8]);
+  // The larger houses take the ground of the small ones that stood there. They
+  // go last of all, so that every other house keeps its name and its place.
+  const grand=[];
+  for(const g of grandBoxes){
+    const gone=lots.filter(l=>overlap(l,g,.3));if(!gone.length)continue;
+    for(const l of gone)lots.splice(lots.indexOf(l),1);
+    grand.push({...g,block:gone[0].block});
+  }
   const housed=new Map();
-  for(const l of lots.concat(sites.filter(s=>s.block))){if(!housed.has(l.block))housed.set(l.block,[]);housed.get(l.block).push(l)}
+  for(const l of lots.concat(sites.filter(s=>s.block),grand)){if(!housed.has(l.block))housed.set(l.block,[]);housed.get(l.block).push(l)}
+  // Wagons wait for the gate against the first houses, not in their yard walls.
+  const waiting=HISTORIC_GATES.filter(g=>g.major).flatMap(g=>gateCarts(g.id,...THEMISTOCLEAN_WALL_RING[g.idx]))
+    .map(({x,z,rotY})=>({x:x+Math.sin(rotY),z:z+Math.cos(rotY),yaw:rotY,w:1.8,d:3.1}));
+  const lanes=streets.map(s=>[carriageway(s),s]);
   const nearWays=([p,q])=>{
     const x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,r=Math.hypot(q[0]-p[0],q[1]-p[1])/2+3;
     // `open` keeps .3 m clear, so begin well inside the kerb the wall follows.
-    return streets.filter(s=>{const w=carriageway(s);return Math.hypot(w.x-x,w.z-z)<w.w+r}).map(s=>carriageway(s,.75));
+    return lanes.filter(([w])=>Math.hypot(w.x-x,w.z-z)<w.w+r).map(([,s])=>carriageway(s,.75));
   };
   for(const {near,...b} of blocks.splice(0)){
-    if(!b.open)b.walls=frontage(b.polygon,housed.get(b.id)??[]).flatMap(w=>open(w,[...near,...nearWays(w)]));
+    if(!b.open)b.walls=besideGrand(frontage(b.polygon,housed.get(b.id)??[]),grand.filter(g=>g.block===b.id)).flatMap(w=>open(w,[...near,...nearWays(w),...waiting]));
     else if(['orchard','garden','precinct','palaistra'].includes(b.use)){
       // A garden wall with one gate, in the middle of the longest side.
       const walls=frontage(b.polygon,[]),size=([p,q])=>Math.hypot(q[0]-p[0],q[1]-p[1]),long=walls.reduce((p,q)=>size(q)>size(p)?q:p);

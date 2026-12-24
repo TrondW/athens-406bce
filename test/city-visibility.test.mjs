@@ -8,7 +8,7 @@ import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 test('each root keeps exactly one trunk and one crown across tier changes and rebasing',()=>{
   const eye=new PerspectiveCamera(70,1.77,.05,2000);
-  const roots=[26,110,120,127,131,135,200,610];
+  const roots=[26,78,88,91,94,99,200,610];
   function batch(tier,canopy){
     const shape=new BoxGeometry(2,3,2).translate(0,canopy?6:1.5,0);
     const mesh=new InstancedMesh(shape,new MeshStandardMaterial(),roots.length);
@@ -40,7 +40,7 @@ test('each root keeps exactly one trunk and one crown across tier changes and re
       assert.deepEqual(rows,crown.map(m=>select(m,shift)));
       assert.deepEqual(rows.flat().sort((a,b)=>a-b),roots);
       if(last)assert.deepEqual(rows,last);
-      if(z===0){assert.ok(rows[0].includes(110));assert.ok(rows[1].includes(135))}
+      if(z===0){assert.ok(rows[0].includes(78));assert.ok(rows[1].includes(99))}
       if(z===600)assert.equal(rows[0].length,0);
       last=rows;
     }
@@ -54,9 +54,9 @@ test('young olives change detail before the mature grove and after the shadow li
     m.userData.treeTier=treeTier;
     m.setMatrixAt(0,new Matrix4().makeTranslation(-2,0,-100));
     m.setMatrixAt(1,new Matrix4().makeTranslation(2,0,-100));
-    return treeBatches(m,1,[{detailReach:78},{}])[0];
+    return treeBatches(m,1,[{detailReach:60},{}])[0];
   });
-  for(const [distance,near] of [[72,2],[100,1],[135,0],[45,2]]){
+  for(const [distance,near] of [[58,2],[78,1],[100,0],[45,2]]){
     eye.position.z=distance-100;
     eye.updateMatrixWorld();
     for(const m of tiers)selectForGL(m,eye,null);
@@ -78,7 +78,7 @@ test('steep slopes share rebased limestone colour and cavity maps with the relie
   assert.match(s.fragmentShader,/rockRelief/);
   assert.match(s.fragmentShader,/arRoot-vViewPosition/);
   assert.match(s.fragmentShader,/rangeM\*column/);
-  assert.match(s.fragmentShader,/exp\(-airDepth\)/);
+  assert.match(s.fragmentShader,/exp\(-airDepth\*mix/);
 });
 
 test('Dionysus gets worn stone underfoot with the path to the cistern',()=>{
@@ -111,7 +111,13 @@ test('Vessels, steps, columns, towers and shelter batches select placements for 
     };
     assert.deepEqual(list(eye,null),[-295,-15]);
     assert.deepEqual(list(sun,null),[18,85]);
-    assert.deepEqual(list(eye,sun),m.castShadow?depths:[-295,-15]);
+    // What the sun sees lies first, so that its map draws those copies alone.
+    assert.deepEqual(list(eye,sun),m.castShadow?[18,85,-295,-15]:[-295,-15]);
+    if(m.castShadow){
+      const drawn=(when,camera)=>{m[when]({isWebGLRenderer:true},m,eye,camera);return m.count};
+      assert.equal(drawn('onBeforeShadow',sun),2);assert.equal(drawn('onAfterShadow',sun),4);
+      assert.equal(drawn('onBeforeShadow',eye),4,'another light draws every copy');
+    }
     assert.deepEqual(list(eye,null),[-295,-15]);
   }
 });

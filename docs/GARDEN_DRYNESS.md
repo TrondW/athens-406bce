@@ -2,6 +2,19 @@
 
 17 December 2026 · Summer 406 BCE city model · Response to the [habitat](coordination/PLANTING-EDGE-REVIEW.md) and [carrying route](coordination/GARDEN-CARRY-REVIEW.md) reviews
 
+## Changed on 23 December 2026: green ground is the rule again
+
+The older rule below kept exposed grass straw unless a fountain stood within 36 m. It left 12 of 6,735 open patches green, and the city read as brown. That was stricter than the evidence, and the owner overruled it. One chart, [green-ground.js](../src/world/green-ground.js), now says where turf lives. The soil, the earth roads and the grass blades read it.
+
+- **Attested:** grass to lie on by the Ilissos in summer (Plato, *Phaedrus* 229-230); shaded glades and unfailing springs at Kolonos (Sophocles, *OC* 668-719); Kimon's planes in the Agora and his watered grove at the Academy (Plutarch, *Kimon* 13); an unmown meadow as the ideal of holy ground (Euripides, *Hippolytos* 73-81, set in Troizen).
+- **Plausible, not attested:** low natural turf of dog's-tooth grass (*Cynodon dactylon*) in the town. It grows in summer, keeps green with some moisture or shade, and animals crop it.
+- **Not shown:** clipped, even lawns. They are not attested in antiquity.
+- **Design choices:** every amount, the drifts, and the reach of 28 m along a bank.
+
+Trodden, ploughed and rocky ground stays bare. `setSeason(1.5)` gives the green after the first autumn rain. The separately planted garden tufts read the same chart; the drier half of each patch keeps the older straw palette below.
+
+## The older rule, 17 December
+
 The [garden pass](../src/world/city-gardens.js) keeps the same stems and roots. Tall grass can stand dry. The old 64% choice still preserves height and caper placement. A separate [seasonal palette](../src/world/garden-season.js) now leaves most exposed grass between straw and olive, keeps muted green mixed with dry heads beneath trees, and restricts the brighter exposed patches to places where hand watering seems plausible. Sun-exposed maquis is less saturated. The model still carries leafy shrubs, olives and summer capers on dry sites.
 
 ![A blocked landing at 9603 and a straight approach at 10550](coordination/visuals/flora-carry-lines-ee7d6d60.png)

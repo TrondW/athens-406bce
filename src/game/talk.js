@@ -1,0 +1,298 @@
+// A conversation as a short film: the picture narrows, the camera takes the
+// two people, then one, then the other, and the words come line by line.
+// The script (talk-script.js) says what; this file only shows it.
+import {spots} from './story-acts.js';
+import * as THREE from 'three/webgpu';
+import {h} from '../ui/experience.js';
+import {Script} from './talk-script.js';
+import {emit} from './bus.js';
+import {drawings,marks} from './story-drawings.js';
+// How a face may feel while a line is said: worry, knit, smile, lids.
+const moods={sad:{worry:.95,knit:.10,smile:0,lids:.16},warm:{worry:.25,knit:0,smile:.62,lids:.05},stern:{worry:.05,knit:.75,smile:0,lids:.04},afraid:{worry:1,knit:.35,smile:0,lids:0},tired:{worry:.55,knit:.10,smile:0,lids:.34},wry:{worry:.15,knit:-.1,smile:.38,lids:.14}};
+const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+
+export class Talk{
+  constructor(game){
+    this.game=game;this.scene=null;
+    this.whoEl=h('p.talk-who');this.lineEl=h('p.talk-line',{'aria-live':'polite'});
+    this.options=h('div.talk-options',{role:'group','aria-label':'What to say'});
+    this.thing=h('figure.talk-thing',{hidden:true});
+    this.foot=h('p.talk-foot');
+    this.box=h('div.talk-words',null,this.whoEl,this.lineEl,this.options);
+    this.el=h('section.talk',{hidden:true,role:'dialog','aria-label':'Conversation',onclick:e=>{if(!e.target.closest('button'))this.next()}},h('i.talk-bar'),h('i.talk-bar.low'),this.thing,this.box,this.foot);
+    game.xp.root.append(this.el);
+    this.eye=new THREE.Vector3();this.aim=new THREE.Vector3();
+  }
+  get open(){return this.scene!==null}
+
+  play(id,scene,done){
+    const g=this.game,xp=g.xp,w=xp.walker,{names}=g;g.assembly?.enter?.(scene.place);
+    this.id=id;this.scene=scene;this.people=scene.who;this.done=done;this.script=new Script(scene,g.state.flags);this.first=true;this.thing.hidden=true;
+    this.eyeWas=null;this.side=0;this.lean=0;this.turns=0;this.clips={};this.t=0;this.sinceCut=0;
+    xp.closeLabel();xp.arrival.hidden=true;g.busy('talk');
+    this.partner=scene.partner!==undefined?scene.partner:scene.who.find(n=>n!=='lykos')??null;
+    // Where the hero stands: at a talking distance, on the side he came from.
+    const me=w.worldPos,ground=(x,z)=>w._groundYAt(x,z);let x=me.x,z=me.z,yaw=w.yaw+Math.PI;
+    this.light(true);
+    for(const n of scene.who)g.cast.stay?.(n);if(scene.bench)g.cast.stay?.('mikon');
+    if(scene.who[0]==='lykos'&&this.partner&&!scene.altar){
+      // His own moment, with somebody beside him.
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      g.cast.place(this.partner,{x:x+c*1.05-s*.2,z:z-s*1.05-c*.2,yaw:yaw-.35,clip:'idle',who:names[this.partner].who,ghost:true});g.cast.look(this.partner,'lykos');
+    }else if(this.partner&&!scene.place&&!scene.altar){
+      const o=g.cast.head(this.partner);let dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d<.05){dx=Math.sin(o.yaw);dz=Math.cos(o.yaw);d=1}
+      // He stops in front of people, not behind their goods.
+      const place=g.at?.get(this.partner);this.lean=place?.side??0;
+      if(place){const f=place.yaw,a=Math.atan2(dx,dz),off=Math.atan2(Math.sin(a-f),Math.cos(a-f));if(Math.abs(off)>.8){const t=f+Math.sign(off)*.8;d=1.35;dx=Math.sin(t)*d;dz=Math.cos(t)*d}}
+      const want=Math.max(1.15,Math.min(1.5,d));x=o.x+dx/d*want;z=o.z+dz/d*want;
+      yaw=Math.atan2(o.x-x,o.z-z);g.cast.turn(this.partner,x,z,0);g.cast.look(this.partner,'lykos');
+      g.hero?.faceTo?.(o.x,o.z);
+    }
+    // Somebody who does not talk, but is talked to.
+    this.target=null;
+    if(scene.target==='horse'){const own=g.hero?.horse,[hx,hz,a]=own?.out&&own.body&&Math.hypot(own.x-spots.korax[0],own.z-spots.korax[1])<8?[own.x,own.z,own.yaw]:[...spots.korax.slice(0,2),2.6];this.target={x:hx+Math.sin(a)*1.05,z:hz+Math.cos(a)*1.05,y:ground(hx,hz)+1.62,yaw:a};
+      x=this.target.x+Math.sin(a+.35)*1.25;z=this.target.z+Math.cos(a+.35)*1.25;yaw=Math.atan2(this.target.x-x,this.target.z-z)}
+    // Two chairs side by side, each turned a little toward the other.
+    this.seated=new Map((scene.seated??[]).map(n=>[n,'sit']));
+    if(scene.seated){[x,z]=spots.chair2;yaw=-2.1;
+      // Until he is asked to, he stands in front of it.
+      x+=Math.sin(yaw)*.62;z+=Math.cos(yaw)*.62;const p=g.cast.people?.get(this.partner);if(p)p.turnTo=-.8}
+    // A bench out of doors: he sits down beside somebody.
+    if(scene.bench){const b=spots.benches[scene.bench];[x,z,yaw]=b.lykos;if(b.boy&&!scene.who.includes('mikon')&&g.cast.has('mikon'))g.cast.place('mikon',{x:b.boy[0],z:b.boy[1],yaw:b.boy[2],clip:'squat',who:names.mikon.who,ghost:true});this.seated.set(this.partner,'sit').set('lykos','sit')}
+    // The hill: everybody is where the Assembly has put him.
+    if(g.assembly?.sitting)for(const [n,c] of g.assembly.sitting)this.seated.set(n,c);
+    if(scene.place&&g.assembly){[x,z,yaw]=g.assembly.spot(scene.place);if(scene.place==='seat')this.seated.set('lykos','ground')}
+    if(scene.altar){[x,z,yaw]=spots.pourer;const [ax,az,ay]=spots.passer;g.cast.place('passer',{x:ax,z:az,yaw:ay,clip:'idle',who:names.passer.who,ghost:true})}
+    // Scenes that have their own marks on the ground: [x, z, yaw].
+    if(scene.marks)for(const [n,m] of Object.entries(scene.marks)){
+      if(n==='lykos')[x,z,yaw]=m;else if(g.cast.has(n))g.cast.place(n,{x:m[0],z:m[1],yaw:m[2],clip:'idle',who:names[n].who});
+    }
+    // The boy, when he is the third, stands between them on the far side.
+    if(this.partner&&this.partner!=='mikon'&&scene.who.includes('mikon')&&g.cast.has('mikon')&&!scene.place){
+      const o=g.cast.head(this.partner),y=ground(x,z)+1.6,A={x,y,z,yaw},B={x:o.x,y,z:o.z,yaw:yaw+Math.PI},s=this.side=this.lean||this._openSide(A,B),l=Math.hypot(o.x-x,o.z-z)||1,px=-(o.z-z)/l*s,pz=(o.x-x)/l*s,mx=(x+o.x)/2-px*.8,mz=(z+o.z)/2-pz*.8;
+      g.cast.place('mikon',{x:mx,z:mz,yaw:Math.atan2(px,pz),clip:'idle',who:names.mikon.who,ghost:true});g.cast.look('mikon',this.partner);
+    }
+    // Where the scene wants him is where he stands, body and all.
+    if(!scene.place&&!scene.bench&&!scene.altar&&!scene.seated)this._stand(x,z,yaw);
+    if(this.target)g.hero?.faceTo?.(this.target.x,this.target.z);
+    this.spot={x,z};this.sure=this.met=false;
+    // Until a body for the hero exists, one of the townspeople plays him.
+    const moved=!!(scene.place||scene.bench||scene.altar||scene.seated),bare=!g.hero?.visible;if(moved&&g.hero)g.hero.away=true;
+    if(bare||moved)g.cast.place('lykos',{x,z,y:g.assembly?.height?.(scene.place)??ground(x,z),yaw,clip:this.seated.get('lykos')??'idle',who:names.lykos.who,ghost:true});
+    g.cast.look('lykos',this.partner??this.target);
+    this.el.hidden=false;this.el.classList.remove('closing');document.body.classList.add('talking');
+    emit('talk',{who:this.partner??'lykos',id,on:true});
+    this._foot();this._beat(this.script.next());
+  }
+  _foot(){
+    const xp=this.game.xp,pad=xp.walker.activeInputDevice==='gamepad',touch=xp.touch.on,k=t=>h('kbd',null,t);
+    this.foot.replaceChildren(...(touch?[h('button',{onclick:()=>this.skip()},'Skip')]:[k(pad?'A':'E'),'Go on',h('span'),k(pad?'B':'Esc'),'Skip']));
+  }
+
+  // ---- one beat ----
+  _beat(b){
+    if(!b)return this.close();
+    const g=this.game,names=g.names;this.beat=b;this.t=0;
+    this.options.replaceChildren();this.options.hidden=true;
+    if(b.sit){this.seated.set(b.sit,'sit');if(b.sit==='lykos'&&this.scene.seated){const [x,z]=spots.chair2;g.cast.place('lykos',{x,z,yaw:-2.1,clip:'sit',who:names.lykos.who,ghost:true});this.spot={x,z}}}
+    if(b.stage)g.assembly?.stage?.(b.stage);if(b.kind==='line')g.assembly?.speaks?.(b.who);
+    for(const [id,point] of Object.entries(b.look??{}))g.cast.look(id,point);
+    for(const [id,clip] of Object.entries(b.clip&&typeof b.clip==='object'?b.clip:{}))this._clip(id,clip);
+    if(b.thing!==undefined||b.kind==='line'){
+      const t=b.thing&&g.things[b.thing];this.thing.hidden=!t;
+      if(t){this.thing.innerHTML=drawings[b.thing]??'';this.thing.append(h('figcaption',null,t.name))}
+    }
+    // Moods last until the scene ends or another takes their place.
+    const feel=typeof b.feel==='string'?{[b.who??'lykos']:b.feel}:b.feel;
+    for(const [id,m] of Object.entries(feel??{})){(this.felt??=new Set()).add(id);g.cast.feel?.(id,m?moods[m]:null)}
+    if(b.kind==='line'){
+      const who=names[b.who];
+      this.whoEl.textContent=this.scene.names?.[b.who]??who?.name??'';this.lineEl.textContent=b.text;this.lineEl.classList.remove('stage');
+      this._again(this.box);
+      if(this.saying)g.cast.hush?.(this.saying);g.cast.say?.(this.saying=b.who,b.text);
+      this._clip(b.who,'talk');
+      for(const o of this.scene.who)if(o!==b.who){this._clip(o,'listen');if(o!=='lykos'||b.who!==this.partner)g.cast.look(o,b.who)}
+      g.met(b.who);
+      this.wait=Infinity;this.shoot(b.shot??(this.first?'two':this.shot==='over'&&b.who!=='lykos'?'over':b.who!=='lykos'&&b.who===this.partner&&this.turns++%2?'over':b.who));
+    }else if(b.kind==='pause'){
+      this.whoEl.textContent='';this.lineEl.textContent=b.say??'';this.lineEl.classList.toggle('stage',!!b.say);if(b.say)this._again(this.box);
+      for(const o of this.scene.who)if(!b.clip?.[o])this._clip(o,'idle');
+      this.wait=b.pause+(b.say?b.say.length*.035:0);this.shoot(b.shot??this.shot??'two');
+    }else{
+      this.whoEl.textContent=names.lykos.name;this.lineEl.textContent='';this.wait=Infinity;
+      for(const o of this.scene.who)this._clip(o,'idle');
+      const rows=!!b.rows;this.options.classList.toggle('rows',rows);this.box.classList.toggle('wide',rows);
+      const make=(o,i)=>{const e=h('button'+(['silent','end'].includes(o.value)?'.silent':''),{onclick:e=>{e.stopPropagation();this.pick(i)}},!g.xp.touch.on&&h('kbd',null,String(i+1)),h('span',null,o.say));if(o.draw)e.insertAdjacentHTML('beforeend',marks(o.draw));e.style.order=i;return e};
+      this.options.replaceChildren(...(rows?[['saw','Saw'],['told','Was told'],[undefined,'']].map(([row,title])=>h('div'+(row?'':'.last'),null,title&&h('small',null,title),...b.options.map((o,i)=>o.row===row&&make(o,i)).filter(Boolean))):b.options.map(make)));
+      this.buttons=[...this.options.querySelectorAll('button')];
+      this.options.hidden=false;this.buttons[0].focus({preventScroll:true});this._again(this.box);
+      this.shoot(b.shot??'lykos');
+    }
+    this.first=false;
+    this.foot.classList.toggle('off',b.kind==='choice');
+  }
+  _again(el){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
+  _clip(id,name){
+    // On the hill the far people keep their own attitudes.
+    if(this.scene.place&&id!=='lykos'&&!this.seated.has(id)&&name!=='talk')name='idle';
+    if(this.seated?.has(id)&&!/^ground/.test(name))name=this.seated.get(id);this.game.cast.clip(id,name);if(id==='lykos')this.game.hero?.play?.(name)}
+  next(){
+    if(!this.open||this.beat?.kind==='choice'||this.t<Math.max(.22,this.beat?.hold??0))return;
+    this.game.sound('next');this._beat(this.script.next());
+  }
+  pick(i){if(this.beat?.kind!=='choice'||!this.beat.options[i])return;this.game.sound('choose');this._beat(this.script.choose(i))}
+  skip(){if(this.open)this._beat(this.script.skip())}
+  close(){
+    const g=this.game,xp=g.xp,w=xp.walker,done=this.done,id=this.id;
+    this.light(false);this.left=this.scene;this.scene=null;this.beat=null;this.el.hidden=true;document.body.classList.remove('talking');
+    for(const n of this.felt??[])g.cast.feel?.(n,null);this.felt=null;if(this.saying)g.cast.hush?.(this.saying);
+    this._apart();g.cast.showAll();g.cast.remove('lykos');if(g.hero)g.hero.away=false;if(this.left?.altar){const [x,z]=spots.passer;g.cast.clip('passer','idle');g.cast.walk('passer',[[x+3,z+6],[x+14,z+15]],{pace:1.1,then:()=>g.cast.remove('passer')})}
+    for(const n of this.people??[])if(n!=='lykos'){g.cast.look(n,null);g.restore(n)}
+    const u=xp.engine.post?.uniforms;if(u?.focusBlend){u.focusBlend.value=0;if(u.inspectionLens)u.inspectionLens.value=0}
+    // Back into the hero's eyes, still facing the other person.
+    const c=xp.engine.camera;c.fov=w._currentFov=w.baseFov;c.updateProjectionMatrix();
+    g.free('talk');emit('talk',{who:this.partner??'lykos',id,on:false});done?.();
+  }
+
+  // ---- the camera ----
+  shoot(kind){
+    const g=this.game,all=this.scene.who,own=g.view(kind,this);
+    if(own){this.shot=kind;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;this.fixed=true;if(this.upright)own.fov=Math.min(62,own.fov*1.5);this.frame=own;this._apart(kind==='wide'?null:own.eye,own.focus);g.cast.clearView(own.eye,own.focus,all,[]);g.assembly?.clear?.(own.eye,own.focus);return}
+    this.fixed=false;
+    if(!['two','over','wide','rock','herm'].includes(kind)&&!all.includes(kind))kind='two';
+    if(!this.partner&&!(this.target&&['over','two'].includes(kind))&&!['wide','rock','herm'].includes(kind))kind='lykos';
+    // After a look at something else they turn to each other.
+    if(this.scene.marks&&kind!=='rock'&&!this.met&&this.partner){this.met=true;const a=g.cast.head('lykos'),b=g.cast.head(this.partner);if(a.x!=null){g.cast.turn('lykos',b.x,b.z,0);g.cast.turn(this.partner,a.x,a.z,0)}}
+    this.shot=kind;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;
+    // Two people do not fit side by side on an upright phone.
+    if(kind==='two'&&this.upright&&this.partner)kind='over';
+    const S=this._eyes('lykos'),A=S.x==null||Number.isNaN(S.y)?{...g.xp.walker.worldPos}:S,other=kind!=='lykos'&&all.includes(kind)&&g.cast.has(kind)?kind:this.partner,B=other?this._eyes(other):this.target??{x:A.x+Math.sin(A.yaw),y:A.y,z:A.z+Math.cos(A.yaw),yaw:A.yaw+Math.PI};
+    if(kind==='rock')return this.frame=this._rock(A);
+    if(kind==='herm'){ // the ribbon, close, with the face above it
+      const [x,z]=spots.herm,y=g.xp.walker._groundYAt(x,z);g.cast.clearView({x:x+.8,y:y+1.4,z:z+2.4},{x,y:y+1.3,z},[]);
+      return this.frame={eye:{x:x+.95,y:y+1.5,z:z+2.8},aim:{x:x+.14,y:y+1.3,z},focus:{x,y:y+1.3,z:z+.15},fov:39};
+    }
+    if(!this.side)this.side=this.lean||this._openSide(A,B);
+    // Try the wanted frame, then plainer ones, until the lens stands in the clear.
+    for(const [k,side] of [[kind,this.side],[kind,-this.side],[kind==='wide'?'two':kind,this.side]]){
+      const f=this._frame(k,side,A,B),open=this._reach(f.aim,f.eye);
+      this.frame=f;if(open>.72)break;
+    }
+    const open=this._reach(this.frame.aim,this.frame.eye);
+    if(open<1){const f=this.frame,k=Math.max(.3,open*.94);for(const a of ['x','y','z'])f.eye[a]=f.aim[a]+(f.eye[a]-f.aim[a])*k;f.fov=Math.min(62,f.fov/Math.sqrt(k))}
+    const low=g.xp.walker._groundYAt(this.frame.eye.x,this.frame.eye.z)+.35;if(this.frame.eye.y<low&&low-this.frame.eye.y<2)this.frame.eye.y=low;
+    this._apart(kind==='wide'&&!this.scene.seated?null:this.frame.eye,this.frame.focus);g.cast.clearView(this.frame.eye,this.frame.focus,all,[A,B]);if(this.scene.seated)g.clearNear(this.frame.eye,this.frame.focus,all);g.assembly?.clear?.(this.frame.eye,this.frame.focus);
+  }
+  // Two steps to the place he speaks from, while the picture changes. If
+  // something solid is there, he stays where he is.
+  _stand(x,z,yaw){
+    const g=this.game,w=g.xp.walker,p=w.worldPos,o=g.hero;if(!o?.visible||Math.hypot(x-p.x,z-p.z)<.3)return;
+    const y=w._groundYAt(x,z);if(Math.abs(y-w._feetY)>.7||w.collisionWorld?.resolveCapsule(x,z,y,w.playerRadius,w.playerHeight,null).hitCount)return;
+    p.x=x;p.z=z;w._feetY=y;p.y=y+w.eyeHeight;w.velocity?.set(0,0,0);
+    o.motion?.place?.(x,y,z,yaw,(a,b)=>w._groundYAt(a,b));o.heading=o.face=yaw;o._x=x;o._z=z;o.body?.reset?.(); // no jump to be recovered from
+  }
+  // Companions who are not part of a talk stay out of the lens.
+  _apart(a,b){
+    for(const p of this.gone??[])p.shown=true;this.gone=[];if(!a)return;
+    const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,far=Math.sqrt(l);
+    for(const p of this.game.cast.extras??[]){const id=p.id.slice(6);if(this.people.includes(id)||this.game.assembly?.sitting?.has(id))continue;
+      const mx=p.x-a.x,mz=p.z-a.z,r=Math.hypot(mx,mz),t=Math.max(0,Math.min(1,(mx*dx+mz*dz)/l));
+      if(r<1.2||r<far+.6&&(mx*dx+mz*dz)/(r*far||1)>.72||Math.hypot(a.x+dx*t-p.x,a.z+dz*t-p.z)<.5){p.shown=false;this.gone.push(p)}}
+  }
+  // Where the eyes really are: the recorded pose, sitting or standing,
+  // leaning or straight, so that no head is ever cut by the frame.
+  _eyes(id){
+    const g=this.game,h=g.cast.head(id),p=g.cast.people?.get(id)?.p,S=p&&g.cast.folk?.sexes[p.look.sex],d=S?.texture?.image?.data;
+    if(!d||!S.defines?.EYE_Y)return h;
+    const k=S.clips[p.act]??S.clips.idle,row=k.row+Math.floor(k.frames*.5),at=4*(row*S.texture.image.width+3*S.rig.index.Head),ey=+S.defines.EYE_Y,ez=+S.defines.EYE_Z;
+    const q=[0,1,2].map(r=>(d[at+4*r+1]*ey+d[at+4*r+2]*ez+d[at+4*r+3])*p.look.tall),s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+    return {x:p.x+c*q[0]+s*q[2],y:p.y+q[1],z:p.z-s*q[0]+c*q[2],yaw:p.yaw};
+  }
+  // From behind him, to the Acropolis. He stands in the right of the frame.
+  _rock(A){
+    const to={x:-30,y:172,z:-20},d=Math.hypot(to.x-A.x,to.z-A.z),ux=(to.x-A.x)/d,uz=(to.z-A.z)/d;
+    const c=this.spot,n=this.upright?.35:1.15,y=A.y-.12;
+    return {eye:{x:c.x-ux*3.4+uz*n,y,z:c.z-uz*3.4-ux*n},aim:{x:c.x+ux*400,y:y+400*(to.y-y)/d-9,z:c.z+uz*400},focus:to,fov:this.upright?44:31};
+  }
+  // A white sheet held up, as it were: more of the sky's light in the shadows.
+  light(on){
+    if(on){this.lamp=0;this.lampOn=true;import('../living/folk.js').then(m=>{this.fill=m.talkFill})}
+    else{this.lampOn=false;this.fill?.value.set(0,0,0,1)}
+  }
+  _lamp(dt){
+    if(!this.lampOn||!this.fill)return;
+    this.lamp=Math.min(1,this.lamp+dt*1.6);
+    // A stop and a half under the sun, warm; never quite out, even at night.
+    const sun=this.game.xp.engine.sunLight,h=this.game.xp.getHour(),k=this.lamp*Math.max(h>5.6&&h<18.6?.36:.9,(sun?.intensity??3)*.29)*(this.game.names[this.partner]?.who.sex==='women'?.6:1);
+    // By a real lamp he needs less of it, and that little is the lamp's colour.
+    const lit=this.game.lamps?.size&&(h<6.2||h>17.4);
+    if(lit)this.fill.value.set(k*.30,k*.17,k*.075,-(this.lampSide??1));else this.fill.value.set(k*1.08,k*.93,k*.76,-(this.lampSide??1));
+  }
+  _reach(a,b){return this.game.xp.collision.raycastCameraArm(a.x,a.y,a.z,b.x,b.y,b.z,.16)}
+  _openSide(A,B){
+    const try2=s=>{const f=this._frame('two',s,A,B),c=this._frame('lykos',s,A,B);return this._reach(f.aim,f.eye)*2+this._reach(c.aim,c.eye)};
+    const l=try2(1),r=try2(-1);
+    // With both sides open, keep the light on the faces.
+    if(Math.abs(l-r)<.3){const a=(this.game.xp.getHour()-6)/12*Math.PI,s=-(B.z-A.z)*Math.cos(a)+(B.x-A.x)*Math.sin(a);if(Math.abs(s)>.15)return s>0?1:-1}
+    return l>=r?1:-1;
+  }
+  _frame(kind,side,A,B){
+    const dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,px=-uz*side,pz=ux*side,narrow=innerWidth/innerHeight<.9;
+    const v=(x,y,z)=>({x,y,z});
+    if(kind==='two'||kind==='wide'){
+      // A tall man and a child, or one sitting: step back, and keep a hand's
+      // breadth of air over the higher head.
+      const high=Math.max(A.y,B.y),gap=Math.abs(A.y-B.y),r=(kind==='wide'?5.4:1.5+d*.75+gap*1.1)*(narrow?1.7:1);
+      const m=v((A.x+B.x)/2,Math.max((A.y+B.y)/2-.16,high+.27-r*.27),(A.z+B.z)/2);
+      return {eye:v(m.x+px*r-ux*r*.22,m.y+(kind==='wide'?.55:.04),m.z+pz*r-uz*r*.22),aim:v(m.x,m.y-(kind==='wide'?.42:.02),m.z),focus:m,fov:kind==='wide'?38:33};
+    }
+    const mine=kind==='lykos',S=mine?A:B,sx=mine?ux:-ux,sz=mine?uz:-uz;
+    if(kind==='over'){
+      const f=v(B.x,B.y-.05,B.z);
+      return {eye:v(A.x-ux*.72+px*.46,Math.max(A.y,B.y)+.03,A.z-uz*.72+pz*.46),aim:v(f.x-px*.1,f.y-.07,f.z-pz*.1),focus:f,fov:37};
+    }
+    const alone=!this.partner,r=alone?1.7:1.32,a=alone?.7:.42,c=Math.cos(a),s=Math.sin(a),f=v(S.x,S.y-.075,S.z);
+    // A little off centre, looking into the empty half of the frame.
+    const ex=S.x+(sx*c+px*s)*r,ez=S.z+(sz*c+pz*s)*r,shift=narrow?0:.13;
+    return {eye:v(ex,S.y+.02,ez),aim:v(f.x+sx*shift*.9,f.y-(narrow?.09:.055),f.z+sz*shift*.9),focus:f,fov:narrow?42:34};
+  }
+  update(dt){
+    if(!this.open)return;
+    this.t+=dt;this.sinceCut+=dt;
+    if(this.t>this.wait)return this._beat(this.script.next());
+    if(this.upright!==(innerWidth/innerHeight<.9))this.shoot(this.shot);
+    // Bodies appear a frame after they are placed. Then the frame is taken again.
+    if(!this.sure&&this.people.every(n=>!this.game.cast.has(n)||!this.game.cast.people||this.game.cast.people.get(n)?.p)){this.sure=true;this.side=0;this.shoot(this.shot)}
+    const f=this.frame,xp=this.game.xp;if(!f)return;
+    this._lamp(dt);
+    // The frame breathes: a slow push that nobody should notice.
+    const k=xp.settings.motion==='off'?0:.035*ease(Math.min(1,this.sinceCut/9));
+    const e=this.eye.set(mix(f.eye.x,f.aim.x,k),mix(f.eye.y,f.aim.y,k),mix(f.eye.z,f.aim.z,k));
+    xp._place([e.x,e.y,e.z],[f.aim.x,f.aim.y,f.aim.z],f.fov);
+    const u=xp.engine.post?.uniforms;
+    if(u?.focusBlend){u.focusDistance.value=Math.max(.3,Math.hypot(e.x-f.focus.x,e.y-f.focus.y,e.z-f.focus.z));const soft=this.fixed?!!f.soft:!['wide','rock','herm'].includes(this.shot);u.focusBlend.value=soft?1:0;if(u.inspectionLens)u.inspectionLens.value=soft?.05:0}
+  }
+
+  // ---- input ----
+  key(e){
+    const c=e.code;if(e.repeat)return;
+    if(this.beat?.kind==='choice'){
+      const n=/^(?:Digit|Numpad)([1-9])$/.exec(c)?.[1];
+      if(n)this.pick(n-1);
+      else if(['ArrowDown','ArrowRight','KeyS','KeyD','Tab'].includes(c)&&!(c==='Tab'&&e.shiftKey))this.move(1);
+      else if(['ArrowUp','ArrowLeft','KeyW','KeyA','Tab'].includes(c))this.move(-1);
+      else if(['Enter','Space','KeyE'].includes(c))this.confirm();
+      else return;
+    }else if(['KeyE','Space','Enter','ArrowRight','KeyF'].includes(c))this.next();
+    else if(c==='Escape')this.skip();
+    else return;
+    e.preventDefault();
+  }
+  move(n){const b=this.buttons;b[(b.indexOf(document.activeElement)+n+b.length)%b.length]?.focus()}
+  confirm(){const b=this.buttons,i=b.indexOf(document.activeElement);this.pick(Math.max(0,i))}
+  pad(act){
+    if(this.beat?.kind==='choice'){if(act==='map_next')this.move(1);else if(act==='map_prev')this.move(-1);else if(act==='map_confirm')this.confirm()}
+    else if(act==='map_confirm'||act==='map_next')this.next();
+    else if(act==='close_modal')this.skip();
+  }
+}

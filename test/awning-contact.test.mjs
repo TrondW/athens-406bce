@@ -26,13 +26,20 @@ function faces({attributes,index}){
   return result;
 }
 
-function check(label,parts,cloth,moving=true){
+// The movement is that of potterShade in gl-finish-shader.js, with some to spare
+// in the belly. The hem swings on its own chart and stays put at the corners.
+function check(label,parts,cloth){
+  assert.ok(cloth.attributes.selvage,label+' carries threads and wind');
   const wood=parts.flatMap(faces);
-  for(const gust of moving?[-.068,0,.068]:[0]){
-    const shade=cloth.clone(),{position:p,uv}=shade.attributes;
+  for(const gust of [-.068,0,.068]){
+    const shade=cloth.clone(),{position:p,uv,selvage}=shade.attributes,breeze=Math.sign(gust);
     for(let j=0;j<p.count;j++){
       const span=Math.sin(Math.PI*uv.getX(j))*Math.sin(Math.PI*uv.getY(j));
-      p.setY(j,p.getY(j)+gust*MathUtils.smoothstep(span,.16,1));
+      const fall=selvage.getX(j),pull=(Math.max(0,fall-.3)*1.43)**2*Math.sin(Math.PI*selvage.getY(j));
+      const end=Math.abs(uv.getX(j)-selvage.getY(j))<.0001,out=pull*.024*(1+breeze);
+      p.setXYZ(j,p.getX(j)+(end?0:out*Math.sign(uv.getX(j)-.5)),
+        p.getY(j)+(fall?-pull*.014*(1+breeze):gust*MathUtils.smoothstep(span,.16,1)),
+        p.getZ(j)+(end?out*Math.sign(uv.getY(j)-.5):0));
     }
     const linen=faces(shade);
     shade.computeBoundingBox();
@@ -63,6 +70,6 @@ test('the narrow district canopy and the striped shop awnings clear their crossb
   check('district',[frame],canopy);
   for(const [i,stall] of stripedStalls.entries()){
     const {frame,canopy}=stripedStand(stall);
-    check('striped '+i,[frame],canopy,false);
+    check('striped '+i,[frame],canopy);
   }
 });

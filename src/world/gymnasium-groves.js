@@ -1,19 +1,24 @@
 // The two routes predate the schools of Plato and Aristotle. Trees are
 // grouped for shade, not a proposal for the limits of either gymnasium.
+import {declareRole} from '../core/roles.js';
 import {DoubleSide,Group,InstancedMesh,MeshStandardMaterial,Object3D} from 'three/webgpu';
-import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
+import {ANCIENT_ROADS,queryNearestRoad} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {basinGroves} from './basin-groves.js';
+import {atticaGround} from './attica-ground.js';
+import {academyRunnel,academyTrees,tombPlanes} from './academy-grove.js';
+import {siteTrees} from '../city/lost-sites.js';
+import {townTrees} from '../geo/port-town.js';
 import {RNG} from '../core/rng.js';
 import {oatTussock} from './street-flora.js';
 import {filterStaticInstances} from './tree-batches.js';
 
-// Distance along the first outward reach from the gate, then offset
+// Distance along one straight reach outside the gate, then offset
 // perpendicular to it. Retain gaps at the towers and all tomb precincts.
 const grounds=[
-  {route:'lyceum_road',segment:2,start:18,end:260,
-    thickets:[[23,-15],[32,11],[48,-8.7],[61,18],[78,8.8],[89,-12],[103,19],
-      [116,-8.2],[132,10],[143,-18],[166,12],[198,-10],[223,14],[248,-10]]},
+  {route:'lyceum_road',segment:10,start:8,end:186,
+    thickets:[[13,-15],[22,12],[37,-11],[50,18],[63,11],[75,-13],[87,19],
+      [99,-11],[112,12],[123,-18],[138,12],[153,-12],[166,14],[179,-12]]},
   {route:'demosion_sema',segment:0,start:59,end:208,
     // Leave the two rows of memorials and their entrances clear.
     thickets:[[119,-46],[133,44],[155,-40],[161,49],[178,-44],[197,41]]},
@@ -55,9 +60,26 @@ export function gymnasiumPlanting(surface){
       }
     }
   }
-  const outer=basinGroves(surface);
+  // Shade trees of the sanctuaries and exercise grounds, set out one by one.
+  for(const {x,z,kind,site} of [...siteTrees(),...townTrees()]){
+    const rnd=new RNG('sanctuary-tree/'+trees.length),sc=rnd.range(.86,1.16)*(kind==='plane'?1:.82),tint=rnd.range(.86,1.04);
+    trees.push({route:site,kind,shade:false,x,y:surface(x,z)-.3,z,yaw:rnd.range(0,2*Math.PI),tiltX:rnd.range(-.03,.03),tiltZ:rnd.range(-.03,.03),
+      sx:sc*rnd.range(.88,1.08),sy:sc,sz:sc*rnd.range(.94,1.1),cr:tint,cg:tint*1.03,cb:tint*.96});
+  }
+  const outer=basinGroves(surface),grove=academyTrees([...trees,...outer.trees]);
+  const tombs=tombPlanes(trees);
+  [...grove,...tombs].forEach(({x,z,kind,scale},i)=>{
+    const rnd=new RNG('academy-tree/'+i),tint=rnd.range(.86,1.04),sc=scale*(kind==='plane'?1:.92);
+    trees.push({route:i<grove.length?'academy':'tomb road',kind,shade:false,x,y:surface(x,z)-.3,z,yaw:rnd.range(0,2*Math.PI),tiltX:rnd.range(-.03,.03),tiltZ:rnd.range(-.03,.03),
+      sx:sc*rnd.range(.9,1.1),sy:sc,sz:sc*rnd.range(.94,1.1),cr:tint,cg:tint*1.03,cb:tint*.96});
+    // Laurel and myrtle at some feet.
+    if(i<grove.length&&rnd.chance(.45)){const a=rnd.range(0,6.283),u=x+2.1*Math.cos(a),v=z+2.1*Math.sin(a),s=rnd.range(.6,1.1);
+      shrubs.push({route:'academy',x:u,y:surface(u,v)-.065,z:v,yaw:a,tiltX:0,tiltZ:0,sx:s,sy:s*rnd.range(.65,.95),sz:s*.94,cr:tint,cg:tint*1.04,cb:tint*.9})}
+  });
   trees.push(...outer.trees);
   shrubs.push(...outer.shrubs);
+  // Neither planting nor its seedlings stand in a road.
+  for(let i=shrubs.length-1;i>=0;i--)if(queryNearestRoad(shrubs[i].x,shrubs[i].z).clearance<2.2)shrubs.splice(i,1);
   return {trees,shrubs};
 }
 
@@ -92,6 +114,7 @@ export function suburbanVerge(surface){
     }
     const mesh=new InstancedMesh(geo,mat,poses.length);
     mesh.name=route+'-verge-oats';
+    declareRole(mesh,{front:'none',...(route==='demosion_sema'?{mirrored:false}:{})});
     mesh.receiveShadow=true;
     mesh.userData.castShadow=false;
     mesh.userData.streetDetailMaxDist=125;
@@ -100,5 +123,7 @@ export function suburbanVerge(surface){
     filterStaticInstances(mesh,.15,false,58);
     group.add(mesh);
   }
+  // The drawn country ground is coarser than the survey. Lay the kerbs in it.
+  group.add(academyRunnel((x,z)=>atticaGround(x,z,surface)));
   return group;
 }

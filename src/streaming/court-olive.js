@@ -35,7 +35,7 @@ export function courtOlive(x,z,seed,rod){
     tube(wood,[stem[1],reach(.045,.597),reach(.084,.572),reach(.099,.55)],
       [.018,.015,.008,.002],6);
   }
-  const shoots={wood,leaves,rng,level:2,detail:.6,density:.428,leafScale:1.28,droop:.55};
+  const shoots={wood,leaves,rng,level:2,detail:.6,density:.428,leafScale:1.13,droop:.55};
   for(let i=0;i<7;i++){
     const a=i*2.39996+rng.range(-.25,.25),spread=i===6?.12:rng.range(.45,1.24);
     const start=stem[i<3?4:5];

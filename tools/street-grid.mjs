@@ -15,7 +15,7 @@ const localGroup=(group,paths)=>paths.map((path,i)=>({
   ...path,id:'approach-'+group+'-'+String(i+1).padStart(2,'0'),
   alignment:'inferred',poseSpacing:8,
 }));
-const fieldTails=['sacred_way','acharnian_road','demosion_sema','lyceum_road'].map(id=>{
+const fieldTails=['sacred_way','acharnian_road','eriai_road','northeast_road'].map(id=>{
   const road=ANCIENT_ROADS.find(r=>r.id===id),pts=[],halfWidths=fieldWidths(pts,road);
   return {id:'field-'+id,pts:[road.pts.at(-1),...pts],width:road.width,
     widths:[road.width,...halfWidths.map(w=>w*2)],alignment:'inferred',poseSpacing:24};

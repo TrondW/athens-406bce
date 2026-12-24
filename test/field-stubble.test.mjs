@@ -55,7 +55,7 @@ test('seeded verge roots have exactly one tile and are buried in the rendered hi
   const grass=fieldStubble(surface,vacant),point=new Vector3(),pose=new Matrix4();
   assert.equal(planStubble(tile(11,1)).length,0);
   const roots=new Set();
-  for(const [i,j] of [[40,-8],[-48,-5],[7,33],[30,21],[39,21],[-36,-42]]){
+  for(const [i,j] of [[40,-8],[-50,-30],[7,33],[30,21],[39,21],[-36,-42]]){
     let count=0;
     for(const ii of [i,i+1])for(const jj of [j,j+1]){
       const site=tile(ii,jj),plan=planStubble(site);
@@ -153,7 +153,7 @@ test('stubble shares one shape, releases instance buffers on travel, and retains
   assert.match(shader.fragmentShader,/normal\*=faceDirection/);
   const src=shader.fragmentShader;
   const sun=src.indexOf('getDirectionalLightInfo(');
-  const cloud=src.indexOf('directLight.color*=acTransmission');
+  const cloud=src.indexOf('directLight.color*=mix(acTransmission(');
   const shadow=src.indexOf('getShadow( directionalShadowMap');
   const thin=src.indexOf('float afToward=');
   assert.ok(sun>0&&sun<cloud&&cloud<shadow&&shadow<thin&&thin<src.indexOf('RE_Direct(',sun));
@@ -165,15 +165,17 @@ test('stubble shares one shape, releases instance buffers on travel, and retains
   assert.equal(shapes,1);
 });
 
-test('the landscape uses both maps from the same photographic soil in a rebased tangent frame',()=>{
-  const soil={map:new Texture(),normalMap:new Texture()};
-  const ground=landscape({stone:new Texture(),earth:new Texture()},{value:new Vector3()},
-    {map:new Texture(),armMap:new Texture()},new Texture(),soil);
+test('the landscape layers six scans from one colour and one relief array in a rebased tangent frame',()=>{
+  const ground=new Texture(),relief=new Texture();
+  const land=landscape({stone:new Texture(),earth:new Texture(),ground,relief},{value:new Vector3()},
+    {map:new Texture(),armMap:new Texture()},new Texture());
   const shader={...ShaderLib.standard,uniforms:{}};
-  ground.onBeforeCompile(shader);
-  assert.equal(shader.uniforms.arLoam.value,soil.map);
-  assert.equal(shader.uniforms.arLoamNormal.value,soil.normalMap);
-  assert.match(shader.fragmentShader,/textureGrad\(arLoam,fineUV,du,dv\)/);
-  assert.match(shader.fragmentShader,/textureGrad\(arLoamNormal,fineUV,du,dv\)/);
+  land.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.arGround.value,ground);
+  assert.equal(shader.uniforms.arRelief.value,relief);
+  assert.match(shader.fragmentShader,/uniform mediump sampler2DArray arGround,arRelief/);
+  // Worn earth is looked up a little aside, by the height of its stones.
+  for(const name of ['vec2 gdAt=p;','gdTop=gdSoil(gdAt,','gdBreak(p,'])assert.ok(shader.fragmentShader.includes(name),name);
+  for(let layer=0;layer<6;layer++)assert.ok(shader.fragmentShader.includes('gdTake('+layer+'.,'),'scan '+layer);
   assert.match(shader.fragmentShader,/detail-normal\*dot\(normal,detail\)/);
 });

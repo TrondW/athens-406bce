@@ -9,7 +9,7 @@ import {clearChannelRoots} from '../src/world/athens_flora.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
-import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,queryRoadReserve} from '../src/city/athens_master_plan.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,queryRoadReserve,queryNearestRoad} from '../src/city/athens_master_plan.js';
 import {touchesBurialPlot} from '../src/city/kerameikos-plots.js';
 import {prepareWorld,sightline} from '../tools/city-geometry.mjs';
 import {selectLocation} from '../tools/city-scenes.mjs';
@@ -51,7 +51,7 @@ test('the two planted approaches are reproducible and avoid the road and grave p
   }
   for(const {x,y,z} of shrubs){
     assert.ok(y<surface(x,z)&&y>surface(x,z)-.1);
-    assert.ok(queryRoadReserve(x,z).clearance>2);
+    assert.ok(queryNearestRoad(x,z).clearance>2);
   }
 });
 
@@ -81,7 +81,7 @@ test('every oat cluster crosses the visible terrain without touching the kerbs',
 });
 
 test('the Dromos view faces out of Athens and the Lyceum view includes the gate within the study',()=>{
-  for(const [location,id,path,gate] of [['academy','v052','demosion_sema',0],['lyceum','v090','lyceum_road',2]]){
+  for(const [location,id,path,gate] of [['academy','v052','demosion_sema',0],['lyceum','v090','lyceum_road',9]]){
     const view=selectLocation(location).views.find(v=>v.id===id);
     const r=road(path),[x,z]=view.posXZ,[u,v]=view.targetXZ,[a,b]=r.pts[gate];
     assert.ok(distToPolylineWithTangent(x,z,r.pts).dist<r.width/2);

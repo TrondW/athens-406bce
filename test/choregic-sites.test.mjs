@@ -14,6 +14,8 @@ import {buildStreetOfTheTripodsChoregicMonuments,buildTallVotiveColumns} from '.
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+import {statueSites} from '../src/sculpt/gallery.js';
+import {footing} from './statue-feet.mjs';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 
 const {world}=await prepareWorld();
@@ -32,6 +34,7 @@ function placements(group){
       bySite.get(key).push({box:box.clone().applyMatrix4(pose),m,pose,x,z});
     }
   }
+  bySite.group=group;
   return bySite;
 }
 
@@ -51,11 +54,15 @@ test('all 14 votive crowns rest on a capital above a buried, rotated footing',()
   assert.equal(columns.size,votiveColumns.length);
   for(const site of votiveColumns){
     const pieces=columns.get([Math.fround(site.x),Math.fround(site.z)].join());
-    assert.equal(pieces.length,2);
     const [shaft,crown]=pieces;
     verifyFoot(shaft,1.10);
-    assert.ok(crown.m.name.endsWith(site.crown+'s'));
-    assert.ok(Math.abs(shaft.box.max.y-crown.box.min.y)<.00005);
+    if(site.crown==='tripod'){
+      assert.equal(pieces.length,2);assert.ok(crown.m.name.endsWith('tripods'));
+      assert.ok(Math.abs(shaft.box.max.y-crown.box.min.y)<.00005);continue;
+    }
+    assert.equal(pieces.length,1);
+    const cast=statueSites().find(s=>s.x===site.x&&s.z===site.z),{gap,held}=footing(cast,columns.group);
+    assert.ok(Math.abs(cast.y-shaft.box.max.y)<.00005&&gap<.001&&held===1,cast.figure);
   }
 });
 

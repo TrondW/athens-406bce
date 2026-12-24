@@ -442,6 +442,8 @@ export function makeFigure(spec = {}) {
   if (spec.headBoundsExtra) for (let i = 0; i < 3; i++) { headBounds.min[i] -= spec.headBoundsExtra; headBounds.max[i] += spec.headBoundsExtra; }
 
   return {
+    // Masks for painting: the cloth alone, and the head with its hair.
+    clothSdf: (x, y, z) => G.sdf(x, y, z, trunk.eval(x, y, z)), hairSdf: (x, y, z) => { const q = headLocal(x, y, z); return head.hairSdf(q[0] / HS, q[1] / HS, q[2] / HS) * HS; },
     sdf, bodySdf, headSdf, bodySkin, gold,
     bounds: { min: mn, max: mx }, headBounds,
     joints: { P, C, headC, neckBase, Rh, Rc, shR, shL, aR, aL, lR, lL, handR: armRg.M, handL: armLg.M },

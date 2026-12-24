@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import * as T from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {festivalWind} from './festival-wind.js';
@@ -58,10 +59,12 @@ function drape(curve,[center,width,height,dye],phase,n=22){
 function hang(group,name,geometry,material){
   const mesh=new T.Mesh(geometry,material);
   mesh.name=name;
+  if(group.name==='tripods-overhead')declareRole(mesh,{shadow:'always'});
   mesh.castShadow=mesh.receiveShadow=true;
   mesh.userData.noMerge=true;
   mesh.userData.streetDetailMaxDist=100;
   group.add(mesh);
+  return mesh;
 }
 
 function lineMaterial(){
@@ -106,8 +109,8 @@ export function streetPennants(bronze){
       sheets.push(drape(curve,[t,.90+.13*cos(phase),.72+.16*sin(phase),color],phase,12));
     }
   }
-  hang(group,'tripods-overhead-garland-ropes',mergeGeometries(lines),lineMaterial());
-  hang(group,'tripods-overhead-garland-rings',mergeGeometries(anchors),bronze);
+  for(const mesh of [hang(group,'tripods-overhead-garland-ropes',mergeGeometries(lines),lineMaterial()),
+    hang(group,'tripods-overhead-garland-rings',mergeGeometries(anchors),bronze)])declareRole(mesh,{front:'none'});
   hang(group,'tripods-overhead-banners-linen',mergeGeometries(sheets),clothMaterial());
   return group;
 }

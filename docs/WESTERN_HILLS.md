@@ -21,7 +21,7 @@ Two narrower approaches serve the eastern Pnyx and the Nymphs saddle. The former
 
 ![Two staggered doors with separate stone climbs off Koile road](visual-review/hills/koile.jpg)
 
-The Muses side of the road has two trial rooms at different levels. Each combines uphill rock, masonry at the sides and front, a stone sill, timber leaves, rendered earthen walling and separate courses of pan and cover tiles. The bays measure 5.84 × 5.80 and 6 × 6.60 m in the model. Those dimensions, the exposed plinth heights, door hands and roof finishes are choices for testing the construction against the slope. The steps take up independently computed falls. Terrain continues behind the closed fronts. The game does not excavate walkable cave interiors.
+The Muses side of the road has two trial rooms at different levels. Each combines uphill rock, masonry at the sides and front, a stone sill, timber leaves, rendered earthen walling and separate courses of pan and cover tiles. The bays measure 5.84 × 5.80 and 6 × 6.60 m in the model. Those dimensions, the exposed plinth heights, door hands and roof finishes are choices for testing the construction against the slope. The steps take up independently computed falls. The eight rooms here and on the western Pnyx stand open and can be entered. Their earth floors lie about 0.15 m over the sill, and a rock ledge hides the rising ground at the rear of the two Koile rooms. Furniture, painted walls and hearths are interpretation. No deeper cave is cut.
 
 ![Two groups of three separate roofed bays on the western Pnyx](visual-review/hills/west-pnyx.jpg)
 

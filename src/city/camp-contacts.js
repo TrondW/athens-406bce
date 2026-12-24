@@ -5,7 +5,7 @@ import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RGFormat,Vector4} from
 import {campPoint,campRow,cookSite} from './long-wall-camp.js';
 import {LONG_WALLS,wallTowers} from './athens_master_plan.js';
 
-const x0=-1408,z0=188,spanX=224,spanZ=104;
+const x0=-1384,z0=520,spanX=224,spanZ=104;
 // Resolve a 25 cm jar base with two samples in either direction. Tight
 // contact can then sit inside the broad shelter occlusion instead of
 // smearing across half a metre when the field is bilinearly sampled.

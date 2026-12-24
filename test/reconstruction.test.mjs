@@ -9,6 +9,16 @@ import {buildNorthBlock,northBases,northHouses,housePoint} from '../src/city/are
 import {districtStreets,industrialApproaches,stoaFrame} from '../src/city/district-streets.js';
 import {zPoint} from '../src/city/kerameikos-z.js';
 import {densifyPolyline} from '../src/city/road-sections.js';
+import {ShaderLib} from 'three';
+
+// What a surface reads from each vertex for its colour: `color` where the
+// material mixes it in, and whatever its own shader declares.
+function toneOf(material){
+  const shader={uniforms:{},vertexShader:ShaderLib.physical.vertexShader,fragmentShader:ShaderLib.physical.fragmentShader};
+  material.onBeforeCompile(shader);
+  const declared=[...shader.vertexShader.matchAll(/attribute\s+\w+\s+([^;]+);/g)].flatMap(m=>m[1].split(',').map(k=>k.trim()));
+  return [...(material.vertexColors?['color']:[]),...declared];
+}
 
 test('period decisions govern the queue, and every citation and signed-off file resolves',()=>{
   const {finds,sources,tasks}=current();
@@ -68,10 +78,23 @@ test('north block retains four distinct courts, both lane widths and finished ge
   const block=buildNorthBlock(()=>70);
   assert.ok(block.getObjectByName('areopagus-pottery'));
   // Household goods sit in their own group, checked in excavated-homes.test.mjs.
-  for(const {geometry:g,name} of block.children.filter(o=>o.isMesh)){
-    assert.equal(g.attributes.position.count,g.attributes.color.count,name);
-    for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite),name);
+  const own={color:0,wall:0,pbAt:0};
+  for(const {geometry:g,material,name} of block.children.filter(o=>o.isMesh)){
+    const n=g.attributes.position.count,tone=toneOf(material);
+    // Stone, clay and timber are tinted at each vertex. Painted walls (9169a68) and
+    // pebble courts (0411877) take their colours from the place on the wall or in
+    // the design. No surface of the block may be left without either.
+    assert.ok(tone.length,name+' has no colour of its own');
+    for(const key of tone){
+      // A floor that does not say what it is made of is beaten clay (materials/mortar.js).
+      if(key==='coat'&&!g.attributes.coat)continue;
+      assert.equal(g.attributes[key]?.count,n,name+' '+key);
+      if(key in own)own[key]++;
+    }
+    for(const attr of Object.values(g.attributes))assert.ok(attr.count===n&&attr.array.every(Number.isFinite),name);
   }
+  // Every house has painted walls and a paved court.
+  assert.ok(own.color>8&&own.wall===4&&own.pbAt===4,JSON.stringify(own));
 });
 
 test('new road centres, industrial threshold approaches and fast-travel pins clear live collision',async()=>{

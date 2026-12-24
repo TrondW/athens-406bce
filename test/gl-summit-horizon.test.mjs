@@ -11,6 +11,7 @@ import {nikePlan} from '../src/arch/nike-plan.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {terrainHorizon} from '../src/core/gl-horizon.js';
 import {createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
+import {declareRole} from '../src/core/roles.js';
 import {mirrorWaterCamera} from '../src/core/gl-water.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
@@ -50,6 +51,7 @@ function fixture(){
     const row=new InstancedMesh(geometry,material,matrices.length);
     matrices.forEach((m,i)=>row.setMatrixAt(i,m));
     row.name=label+':'+key;
+    declareRole(row,building.roles[key]??{});
     row.position.set(spec.enu[0],y,spec.enu[1]);
     row.rotation.y=bearingToRotY(spec.bearingDeg);
     prepareGLBatch(row);
@@ -65,7 +67,7 @@ function fixture(){
   }
   for(const key of ['columns','porchColumns'])add(temple,MONUMENTS_406BCE.parthenon,base,'Parthenon',key);
   const s=MONUMENTS_406BCE.athena_nike;
-  add(nike,s,heightAt(...s.enu)+4.2,'TempleOfAthenaNike','columns');
+  for(const key of ['columns','cornerColumns'])add(nike,s,heightAt(...s.enu)+4.2,'TempleOfAthenaNike',key);
   function view(id,offset=0){
     world.position.set(offset,-offset/4,-offset);
     world.updateMatrixWorld(true);
@@ -96,22 +98,21 @@ test('the summit behind the south cliff disappears only in the eye draw',()=>{
   const mirror=new PerspectiveCamera();
   for(const shift of [0,512]){
     view(5,shift);
-    assert.deepEqual(visible(eye),[46,12,8]);
+    assert.deepEqual(visible(eye),[46,12,4,4]);
     const result=submit();
     // The surveyed rim lets the upper columns show above the cliff from here.
     // Those standing wholly behind it are still left out.
     assert.ok(result[0]<46&&result[1]<12,'drawn '+result);
     assert.ok(mirrorWaterCamera(eye,mirror,eye.position.y-1.5));
-    assert.deepEqual(visible(mirror),[46,12,8]);
+    assert.deepEqual(visible(mirror),[46,12,4,4]);
     assert.deepEqual(submit(mirror),visible(mirror));
     assert.deepEqual(submit(),result);
     // From beside each temple the real silhouette must remain intact.
     for(const id of [10,11,12,13,14,18]){
       view(id,shift);
-      const i=id===18?2:0;
-      const want=visible(eye)[i];
-      assert.ok(want>0);
-      assert.equal(submit()[i],want,'view '+id);
+      const want=visible(eye),drawn=submit(),rows=id===18?[2,3]:[0];
+      assert.ok(rows.some(i=>want[i]>0));
+      for(const i of rows)assert.equal(drawn[i],want[i],'view '+id);
     }
   }
 });

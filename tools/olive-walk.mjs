@@ -92,7 +92,7 @@ async function capture(){
       '--disable-background-timer-throttling','--disable-renderer-backgrounding'
     ]});
     report.browser=await browser.version();
-    const page=await browser.newPage();
+    const page=await (await browser.createBrowserContext()).newPage();
     await page.setViewport({width:1440,height:810,deviceScaleFactor:1});
     page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,500))}});
     page.on('pageerror',e=>{errors.push(String(e));console.error(e)});

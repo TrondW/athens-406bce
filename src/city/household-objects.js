@@ -33,11 +33,16 @@ export function vessel(m,profile,count=20){
 
 // Small painted props use linear RGB in the builder's first three
 // auxiliary channels. Keep material instances shared where provided.
-export function paintedMesh(m,name,material){
+const tintedGeometry=m=>{
   const g=m.geometry(),{aux}=g.attributes,rgb=[];
   for(let i=0;i<aux.count;i++)rgb.push(aux.getX(i),aux.getY(i),aux.getZ(i));
   g.deleteAttribute('aux');
   g.setAttribute('color',new Float32BufferAttribute(rgb,3));
+  return g;
+};
+export const paintedGeometry=m=>{const g=tintedGeometry(m);ensureStoneUV(g);return g};
+export function paintedMesh(m,name,material){
+  const g=tintedGeometry(m);
   const mat=material??new MeshStandardMaterial({name,side:DoubleSide,vertexColors:true,roughness:.86});
   if(material)ensureStoneUV(g);
   const mesh=new Mesh(g,mat);

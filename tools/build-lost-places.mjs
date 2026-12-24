@@ -1,16 +1,25 @@
 /**
  * Generates docs/LostPlaces.html from data/manifests/lost_places_406bce.json.
- * Zero external dependencies, 100% MIT-safe.
+ * No outside packages. Positions come from the city plan.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cityPlan } from '../src/city/city-plan.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = path.join(ROOT, 'data/manifests/lost_places_406bce.json');
 const OUT = path.join(ROOT, 'docs/LostPlaces.html');
 
 const data = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+// Where a place stands is decided in src/city/lost-sites.js. Copy it here.
+const stands = new Map(cityPlan().sites.map(s => [s.id, s]));
+for (const item of data.items) {
+  const s = stands.get(item.id);
+  if (s && item.suggestedCoords) Object.assign(item.suggestedCoords, { x: +s.x.toFixed(1), z: +s.z.toFixed(1) });
+}
+const text = JSON.stringify(data, null, 2) + '\n';
+if (text !== fs.readFileSync(MANIFEST, 'utf8')) fs.writeFileSync(MANIFEST, text);
 const payload = JSON.stringify(data).replace(/</g, '\\u003c');
 
 const html = `<!doctype html>

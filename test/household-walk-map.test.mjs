@@ -5,17 +5,24 @@ import {execFileSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {boxSize,insideBox,route} from '../docs/coordination/evidence/provision-atlas-view.mjs';
 import {servicePath} from '../tools/household-routes.mjs';
+import {evidence,needs,optional,record,snapshot} from './support/evidence.mjs';
+const page='docs/coordination/WalkAtlas-20261219.html',view=evidence('provision-atlas-view.mjs');
+const binding=evidence('service-atlas-binding.mjs'),measured=evidence('provision-barriers-2000-20261219.json'),plot=evidence('provision-atlas-plot.mjs');
+const {serviceAtlasMatches,verified}=await optional(binding),{boxSize,insideBox,route}=await optional(view,binding);
 const root=new URL('../docs/coordination/',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const raw=read('../Reconstruction.html'),{scene,finds}=JSON.parse(raw.split('id="data">')[1].split('</script>')[0]);
-const html=read('WalkAtlas-20261219.html'),moduleSource=read('evidence/provision-atlas-view.mjs');
 const {houses,life:{network,parcels}}=scene;
-const report=JSON.parse(read('evidence/provision-barriers-2000-20261219.json'));
+const report=record(measured);
+// The page lays the walks of 19 December over one export of the atlas and
+// refuses any other. With a later atlas its drawing cannot be checked.
+const files=[page,view,binding,measured];
+const dated=(...more)=>snapshot({made:'19 December',tool:'tools/household-barriers.mjs',sources:()=>({'docs/Reconstruction.html':verified})},...files,...more);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,[a,b].join(' '));
 const noop=()=>{};
 async function mount(bad=false){
+ const html=read('WalkAtlas-20261219.html'),moduleSource=read('evidence/provision-atlas-view.mjs');
  const rects=[],all=new Map(),events={};
  let draw,offset,r;
  const recorder=new Proxy({translate(...args){offset=args},rotate(angle){r=angle},fillRect(...box){if(this.fillStyle==='#ded4bf')rects.push({offset,r,box})}},{get:(o,k)=>o[k]??noop});
@@ -36,12 +43,12 @@ async function mount(bad=false){
  for(const [,view] of html.matchAll(/data-view="([^"]+)"/g)){const b=new Node('button');b.dataset.view=view;get('views').append(b)}
  get('group').value='all';
  const location={hash:'',pathname:'/',search:''};
- const context={crypto,TextDecoder,location,document:{getElementById:get,createElement:t=>new Node(t),createDocumentFragment:()=>new Node('fragment')},
+ const context={serviceAtlasMatches,crypto,TextDecoder,location,document:{getElementById:get,createElement:t=>new Node(t),createDocumentFragment:()=>new Node('fragment')},
   fetch:async path=>new Response(path==='../Reconstruction.html'?raw+(bad?' ':''):JSON.stringify(report)),
   history:{pushState(a,b,h){location.hash=h},replaceState(){location.hash=''}},
   requestAnimationFrame(f){draw=f;return 1},ResizeObserver:class{observe(){}},
   window:{addEventListener(k,fn){events[k]=fn}}};
- await runInNewContext(moduleSource.replaceAll('export function ','function '),context);
+ await runInNewContext(moduleSource.replace("import {serviceAtlasMatches} from './service-atlas-binding.mjs';",'').replaceAll('export function ','function '),context);
  const open=key=>{location.hash='#'+key;events.popstate()};
  const find=(id,part)=>get(id).children.find(n=>n.textContent.startsWith(part));
  return {get,open,find,rects,location,draw:()=>draw()};
@@ -56,7 +63,7 @@ function verifyCorners(box,angle,target,scale){
   close(X*Math.sin(r)+Z*Math.cos(r),side*b);
  }
 }
-test('actual All view frames every shoreline and record vertex and draws each full rotated collision box',async()=>{
+test('actual All view frames every shoreline and record vertex and draws each full rotated collision box',dated(),async()=>{
  const {get,draw,rects}=await mount();
  get('views').children.at(-1).onclick();draw();
  assert.equal(rects.length,5045);
@@ -74,7 +81,7 @@ test('actual All view frames every shoreline and record vertex and draws each fu
  assert.deepEqual(original,[-4.7,-5.32,9.4,10.64]);
  assert.throws(()=>verifyCorners(original.map(n=>n/2),-houses[2190][4],houses[2190],1));
 });
-test('the published drawing uses the same axes and dimensions as the model at 6.5 pixels per metre',()=>{
+test('the published drawing uses the same axes and dimensions as the model at 6.5 pixels per metre',dated(plot),()=>{
  const svg=execFileSync(process.execPath,['docs/coordination/evidence/provision-atlas-plot.mjs'],{encoding:'utf8',maxBuffer:16000000});
  const result=[...svg.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" fill="#dcd1ba" transform="rotate\(([^ ]+) ([^ ]+) ([^)]+)\)"/g)];
  let n=0;
@@ -86,14 +93,26 @@ test('the published drawing uses the same axes and dimensions as the model at 6.
  }
  assert.ok(n>10);assert.equal(result.length,n);
 });
-test('model plots open by ID, exclude false street links and support oriented hit testing on all four edges',async()=>{
- const {open,get,find,location,draw}=await mount();
- let self=0,missing=0,trips=0;
+test('boxes, hit testing on all four edges and walks follow every plot of the present atlas',needs(view,binding),()=>{
+ let trips=0;
  for(const [i,h] of houses.entries()){
   const [x,z,a,b,r]=h;
+  verifyCorners(boxSize(h,1),-r,h,1);
   for(const [u,v] of [[a,0],[0,b],[-a,0],[0,-b]])for(const t of [.999,1.001]){
    assert.equal(insideBox(h,[x+t*(u*Math.cos(r)+v*Math.sin(r)),z+t*(v*Math.cos(r)-u*Math.sin(r))]),t<1);
   }
+  for(const [k,[j]] of [...parcels[i][14],...network.goods.map(g=>g[i])].entries()){
+   const path=route(network,i,k);
+   assert.equal(path.length>0,j>=0);assert.deepEqual(path,servicePath(network,i,k));
+   if(path.length)trips++;
+  }
+ }
+ assert.ok(trips>0);
+});
+test('model plots open by ID and exclude false street links',dated(),async()=>{
+ const {open,get,find,location,draw}=await mount();
+ let self=0,missing=0,trips=0;
+ for(const i of houses.keys()){
   open('plot-'+i);
   const panel=get('detail').children;
   assert.equal(find('detail','Open plot').href,'../Reconstruction.html#'+parcels[i][0]);
@@ -102,8 +121,7 @@ test('model plots open by ID, exclude false street links and support oriented hi
    if(j<0||m==null){missing++;continue}
    if(j===i){self++;continue}
    enabled++;trips++;
-   const path=route(network,i,k);assert.ok(path.length);
-   assert.deepEqual(path,servicePath(network,i,k));
+   assert.ok(route(network,i,k).length);
   }
   assert.equal(panel.filter(b=>b['aria-pressed']!=null).length,enabled);
  }
@@ -115,7 +133,7 @@ test('model plots open by ID, exclude false street links and support oriented hi
  find('detail','Food · 101').onclick();assert.equal(location.hash,'#plot-2190-food');
  find('detail','Visit Plot 2673').onclick();assert.equal(location.hash,'#plot-2673');
 });
-test('all unplaced records link to reviews, clear departures link back, invalid overlays fail closed',async()=>{
+test('all unplaced records link to reviews, clear departures link back',dated(),async()=>{
  const {get,open,find,location}=await mount();
  let missing=0,context=0;
  for(const f of finds){
@@ -135,6 +153,8 @@ test('all unplaced records link to reviews, clear departures link back, invalid 
   get('search').value=q;get('search').oninput();
   assert.ok(get('results').children.some(b=>b.dataset.id),q);
  }
+});
+test('invalid overlays fail closed',needs(...files),async()=>{
  const stale=await mount(true);
  assert.match(stale.get('loading').textContent,/atlas has changed/);
 });

@@ -5,8 +5,9 @@
 import {bearingToRotY} from '../geo/enu.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 
-// Protect the rotated stoa and its stepped approach. The downhill
-// stair reaches local z=22.46 m on the current terrain. Include a metre
+// Protect the rotated stoa and the level court before it. The bank under
+// the court dies out at local z=23.4 m. The old limit of 22.46 m is kept, so
+// no seeded house moves. Include a metre
 // around the house walls for projecting eaves and terrace shoulders.
 const site=MONUMENTS_406BCE.south_stoa_i;
 const yaw=bearingToRotY(site.bearingDeg),cos=Math.cos(yaw),sin=Math.sin(yaw);
@@ -19,9 +20,11 @@ export function overlapsSouthStoa(x,z,rotation,halfW,halfD){
   return Math.abs(u)<site.W/2+1.36+a && v>-site.D/2-1.36-b && v<22.46+b;
 }
 
-// Match the site's nine terrain samples including its footing and margin.
-// The terrace height is also needed before the visible model is loaded.
-export function southStoaBase({enu:[x,z],bearingDeg,W,D},heightAt){
+// The terrace height, needed before the visible model is loaded. The southern
+// buildings record it (src/world/south-terraces.js). Without a record, take
+// the site's nine terrain samples including its footing and margin.
+export function southStoaBase({enu:[x,z],bearingDeg,W,D,level},heightAt){
+  if(level!==undefined)return level;
   const angle=bearingToRotY(bearingDeg);
   const c=Math.cos(angle),s=Math.sin(angle);
   let y=heightAt(x,z)+.50;

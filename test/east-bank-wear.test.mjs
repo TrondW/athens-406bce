@@ -39,7 +39,7 @@ test('the eastern bridge diverts only the final bank leg and keeps the solver re
 function entries(){
   const [x,z]=original.pts[0],blank={x:2000,z:2000,rotY:0,width:1.4};
   const doors=Array(landing+1).fill(blank);
-  doors[landing]={x,z,rotY:0,width:1.4,front:true};
+  doors[landing]={door:original.door,x,z,rotY:0,width:1.4,front:true};
   return doors;
 }
 function wear({data,width},[x,z]){

@@ -12,12 +12,13 @@ import {actorSelector} from './gl-actors.js';
 import {sparseRuns} from './gl-sparse-runs.js';
 import {frontageRuns,pavingRuns,sectionBounds,streetRuns,terrainRuns} from './gl-sections.js';
 import {reducedSheet} from '../living/surface-tier.js';
+import {roleOf} from './roles.js';
 
 // A renderer-only alternative for an immutable batch. Use the full
 // geometry for visibility bounds, collisions, exports and reflections.
 const alternatives=new WeakMap(),solidBounds=new WeakMap(),flowers=new WeakMap();
 const facades=new WeakMap();
-export function registerDistantGeometry(mesh,geometry,{height,enterPixels,leavePixels}){
+export function registerDistantGeometry(mesh,geometry,{height,enterPixels,leavePixels,middle=false}){
   if(!mesh.isInstancedMesh||!geometry||geometry===mesh.geometry||
      !(height>0&&enterPixels>0&&enterPixels<leavePixels))return false;
   if(!mesh.boundingSphere)mesh.computeBoundingSphere();
@@ -29,46 +30,31 @@ export function registerDistantGeometry(mesh,geometry,{height,enterPixels,leaveP
     alternatives.delete(mesh);
     geometry.dispose();
   }
-  alternatives.set(mesh,{mesh,source:mesh.geometry,geometry,height,enterPixels,leavePixels,far:false,dispose});
+  alternatives.set(mesh,{mesh,source:mesh.geometry,geometry,height,enterPixels,leavePixels,middle,far:false,dispose});
   mesh.addEventListener('dispose',dispose);
   return true;
 }
 
-// Both the hand-built furniture and the asynchronously loaded scans can
-// be split into grid cells (e.g. ':c0_1'). Only solid, stationary props
-// qualify. Keep the light frustum even for a stool just behind the eye.
-export function castsStreetShadow(name){
-  if(/^(?:athens-streetfront-awning|athens-wooden-handbarrows|athens-handbarrows-iron-strapping|athens-supply-cart-|agora-cart-timber-rests)/.test(name))return true;
-  return /^(?:athens-wicker-baskets-|polyhaven-(?:wooden-(?:tables|crates|stools|buckets)|diphros-stools|attic-(?:clay-pots|(?:red|black)-figure-vases)|terracotta-cooking-pots)|agora:(?:storage-pithoi-|timber-drying-racks)|r46:district-(?:stall-frames|stone-troughs|produce-baskets|roadside-herms)|r38:(?:market-produce-baskets|tripods-burlap-sacks|dyed-cloth-bolts-))/.test(name);
-}
-
-const fixedMonuments=new Set([
-  'propylaea:outer-order','erechtheion:west-ionic-columns','Asclepieion:ionic',
-  'acropolis:honorific-ionic-cols','acropolis-ded:bronze-delphic-tripods',
-  'ApolloDelphinios:columns','ApolloDelphinios:porchColumns',
-]);
+// How a batch of fixed copies is thinned out for the eye. Only batches worth
+// the test qualify: at least `min` copies and `indices` corners in all.
+// `eye` also orders the copies for the eye pass while a shadow map is drawn.
+const BATCH_RULES={
+  standing:{},shaft:{eye:true},chamber:{margin:.08,eye:true},paving:{margin:.08},
+  furniture:{indices:3600,margin:.08},
+  // A single market cell often contains two or three counters separated
+  // by hundreds of metres. Even a pair of full baskets can cost more than
+  // a large grove. Cull those expensive cells per placement as well.
+  counter:{min:1,indices:3600,margin:.08},stock:{min:1,indices:3600,margin:.08,reach:100},
+  roadside:{min:1,indices:3600,margin:.08,eye:true},brazier:{min:1,indices:3600,margin:.08,eye:true},
+};
 
 // Animals are regrounded after loading. The summit casts also replace their
 // geometry and move the bases when the scans arrive. Keep their slot numbers
 // and arrays intact, even on frames when the entire batch is behind a wall.
-const placementGroups=new Set([
-  'Street:corner-herms',
-  'propylaea:wing-porticoes','acropolis:honorific-doric-cols','acropolis:honorific-pedestals',
-  'acropolis:gilt-urns','acropolis:marble-kraters','acropolis:urn-pedestals',
-  'acropolis:votive-round-drums','acropolis:votive-basin-bronze','acropolis:votive-basin-patina',
-  'acropolis-ded:offering-table-vessels','acropolis-ded:decree-stelae','acropolis-ded:stepped-base-offerings',
-]);
-const animalPoses=new Set([
-  'dog_standing','dog_resting','cat_resting','chicken_stand','chicken_peck','pigeon_pecking','pigeon_perched',
-  'donkey_standing','donkey_laden','horse_standing','goat_standing','goat_grazing','sheep_grazing','sheep_alert','ox_draft',
-]);
-function checkPlacements(mesh){
+function checkPlacements(mesh,role){
   const g=mesh.geometry;
-  if(mesh.morphTexture||mesh.morphTargetInfluences||mesh.count>mesh.instanceMatrix.count||
-    (g.index?.count??g.attributes.position?.count??0)*mesh.count<9000)return false;
-  const animal=/^animals:(\w+)(?::part\d+)?(?::c\d+_\d+)?$/.exec(mesh.name);
-  if(animal)return animalPoses.has(animal[1]);
-  return placementGroups.has(mesh.name)||/^acropolis:statue-\w+\|\w+$/.test(mesh.name);
+  return role.cull==='placed'&&!mesh.morphTexture&&!mesh.morphTargetInfluences&&mesh.count<=mesh.instanceMatrix.count&&
+    (g.index?.count??g.attributes.position?.count??0)*mesh.count>=9000;
 }
 
 function hasInstanceAttributes(g){
@@ -80,6 +66,7 @@ function hasInstanceAttributes(g){
 }
 
 export function prepareGLBatch(mesh){
+  const role=roleOf(mesh);
   if(!mesh.isInstancedMesh){
     const branches=mesh.userData.branchEnds && mesh.geometry.index;
     const walls=mesh.userData.facadeSections && !mesh.geometry.index;
@@ -98,13 +85,12 @@ export function prepareGLBatch(mesh){
         sections:crown?.sections??street??mesh.userData.facadeSections});
       source.addEventListener('dispose',()=>{facades.delete(mesh);geometry.dispose()});
     }
-    if(!flowers.has(mesh)&&/^(?:Agora:garland-stall|Tripods:market-garden|Tripods:votive-cuttings|Tripods:reeds)$/.test(mesh.name)){
+    if(!flowers.has(mesh)&&role.thin){
       const source=mesh.geometry;
       if(!source.boundingSphere)source.computeBoundingSphere();
       const geometry=reducedSheet(source);
       if(geometry){
-        const limit=mesh.name==='Tripods:reeds'?250:125;
-        flowers.set(mesh,{mesh,source,geometry,limit,far:false});
+        flowers.set(mesh,{mesh,source,geometry,limit:role.thin,far:false});
         source.addEventListener('dispose',()=>{flowers.delete(mesh);geometry.dispose()});
       }
     }
@@ -121,7 +107,7 @@ export function prepareGLBatch(mesh){
     // The two meshes of a stair differ only at the worn edge. Sills
     // and jambs lose a little more stone, plaster corners more again.
     const stair=mesh.geometry.hasAttribute('cheekChart');
-    const stone=mesh.name.includes('-socle:');
+    const stone=role.part==='socle';
     alternatives.set(mesh,{mesh,source:mesh.geometry,geometry:far,house:true,
       approach:stair?.014:stone?.024:.038,retreat:stair?.021:stone?.034:.052,
       far:false,dispose(){}});
@@ -130,62 +116,55 @@ export function prepareGLBatch(mesh){
   // The promotion pools can start empty, then acquire their real material
   // slots asynchronously. Their instance attributes belong to the actors.
   if(mesh.geometry.attributes.aCitMotion&&!mesh.morphTexture){
-    const portrait=/^citizens:(?:(?:dyn-hero-|hero-[a-z_]+-)hero_|mid-mid_)/.test(mesh.name);
-    const sitting=/^citizens:(?:theatre-(?:front-mid_)?)?seated_/.test(mesh.name);
-    const walking=/^citizens:(?:agora|acropolis|tripods_theatre|dipylon_pnyx|melite_kydathenaion|road_(?:panathenaic|tripods|dipylon|west|east))-(?!hoplite)/.test(mesh.name);
-    if(portrait||walking||sitting){
+    const sitting=role.moves==='sitter',walking=role.moves==='walker';
+    if(sitting||walking||role.moves==='portrait'){
       mesh.userData.actorEnvelope=true;
       mesh.userData.actorCentre=sitting ? .68 : walking ? .96 : .94;
       mesh.userData.actorRadius=walking?1.72:1.34;
-      mesh.userData.actorStanding=!!mesh.material.userData?.citizen?.rig&&!sitting&&!mesh.name.includes('elder_staff');
+      mesh.userData.actorStanding=!!mesh.material.userData?.citizen?.rig&&!sitting&&!role.staff;
       return;
     }
   }
-  if(checkPlacements(mesh)){
+  if(checkPlacements(mesh,role)){
     mesh.userData.occludePlacements=true;
+    if(role.moves==='animal')mesh.userData.keepSlots=true;
     return;
   }
-  // A single market cell often contains two or three counters separated
-  // by hundreds of metres. Even a pair of full baskets can cost more than
-  // a large grove. Cull those expensive cells per placement as well.
-  const counter=/^athens-streetfront-awning(?:-stock-(?:potter|produce|baker)|-frames|s)(?::c\d+_\d+)?$/.test(mesh.name);
-  const roadside=/^(?:athens-roadside-shop-baskets(?::c\d+_\d+)?|street-edge-(?:stone-01|limestone-boulder|sand-rocks-01|coast-rocks-01):t\d+_\d+)$/.test(mesh.name);
-  const brazier=/^acropolis:brazier-(?:pads|piers|tripods|bowls|coals)(?:-theatre)?$/.test(mesh.name);
-  if(mesh.count<(counter||roadside||brazier?1:4))return;
-  if(mesh.name.startsWith('athens-fauna:reactive-pigeons-'))return prepareDoveBatch(mesh);
+  const rule=BATCH_RULES[role.cull],{min=4,indices=24000,margin=2,reach,eye=false}=rule??{};
+  if(mesh.count<min)return;
+  if(role.moves==='doves')return prepareDoveBatch(mesh);
   // Only immutable placements with per-instance matrices and optional colours.
   // Flocks, traffic, individual actors and particle systems own their buffers.
-  const chamber=/^Parthenon:(?:eastLower|eastUpper|westIonic)$/.test(mesh.name);
-  const furniture=roadside||brazier||castsStreetShadow(mesh.name)||/^polyhaven-(?:bronze-oinochoai|brass-vases-)/.test(mesh.name);
-  // A cemetery tile can extend past the far gate, and a single flight
-  // type occurs on several streets. Keep the streamed distance intact.
-  const paving=/^acropolis:(?:panathenaic-flagstones|flagstones-(?:left|right))$/.test(mesh.name);
-  const masonry=paving||/^neighborhoods:(?:kerameikos-[^:]+|entry-stairs-(?:contour|\d+step)):/.test(mesh.name);
-  const colonnade=/^(?:(?:Hephaisteion|TempleOfAthenaNike|IlissosTemple):columns|propylaea:ionic-aisles|[^:]+:(?:exterior|interior)-columns)$/.test(mesh.name);
-  const dedications=/^(?:votive-columns:gilded-tripods|tripodes:choregic-bronze-tripods|agora-black-glazed-skyphoi|acropolis:photogrammetry-)/.test(mesh.name);
   const fixed=mesh.userData.staticPlacements===true;
-  const monument=fixedMonuments.has(mesh.name)||/^civic:washing-basins(?::c\d+_\d+)?$/.test(mesh.name);
-  if(!fixed&&!dedications&&!monument&&!furniture&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  if(!fixed&&!rule)return;
   const g=mesh.geometry;
   // Campfire rings and tripods reserve more slots than are built. The
   // authored count is final only for an explicitly immutable pool.
   if(mesh.morphTexture||mesh.count>mesh.instanceMatrix.count||(!fixed&&mesh.instanceMatrix.count!==mesh.count)||
     hasInstanceAttributes(g))return;
-  if((g.index?.count??g.attributes.position.count)*mesh.count<(furniture?3600:24000))return;
+  if((g.index?.count??g.attributes.position.count)*mesh.count<indices)return;
   // No wind deformation or LOD swaps in the inner colonnades. Keeping the
   // true shaft envelope makes the test at the narrow door much tighter.
-  const distance=counter&&mesh.name.includes('-stock-')?mesh.userData.streetDetailMaxDist??100:Infinity;
-  const portico=chamber||/^Parthenon:(columns|porchColumns)$/.test(mesh.name);
-  filterStaticInstances(mesh,(chamber||furniture||paving) ? .08 : 2,true,distance,
-    portico||brazier||roadside?'eye':false);
-  if(colonnade||mesh.name==='Parthenon:columns'){
+  const distance=reach?mesh.userData.streetDetailMaxDist??reach:Infinity;
+  filterStaticInstances(mesh,margin,true,distance,eye?'eye':!['onBeforeShadow','onAfterShadow'].some(key=>Object.hasOwn(mesh,key)));
+  if(role.distant){
     const tier=distantDoric(mesh);
-    if(tier)registerDistantGeometry(mesh,tier.geometry,tier);
+    if(tier)registerDistantGeometry(mesh,tier.geometry,{...tier,middle:role.distant==='parthenon'});
   }
 }
 
+// Three keeps the geometry of the eye's list before it draws the sun's map, so
+// a caster can wear a lighter form for just that draw.
+export function lightenShadows(renderer,pass,eye){
+  const map=renderer.shadowMap,draw=map.render;
+  map.render=(lights,scene,camera)=>{
+    const back=camera===eye&&lights.length&&(map.needsUpdate||map.autoUpdate)?pass.farForms?.shade():null;
+    try{draw.call(map,lights,scene,camera)}finally{back?.()}
+  };
+}
+
 export function createBatchPass(sun,eye) {
-  const batches=[],solids=[],hidden=[],clip=new Matrix4();
+  const batches=[],solids=[],others=[],hidden=[],clip=new Matrix4();
   const eyeView=new Frustum(),reflectionView=new Frustum();
   const switched=[],bound=new Sphere();
   const tileClip=new Matrix4(),tileView=new Frustum(),tileRoom=new Box3();
@@ -220,7 +199,7 @@ export function createBatchPass(sun,eye) {
     const source=m.instanceMatrix;
     let draw;
     if(m.count>1&&!m.instanceColor&&source.meshPerAttribute===1&&
-       !m.name.startsWith('animals:')&&!m.material.transparent&&!Array.isArray(m.material)&&
+       !m.userData.keepSlots&&!m.material.transparent&&!Array.isArray(m.material)&&
        !hasInstanceAttributes(m.geometry)){
       draw=drawings.get(m);
       if(draw?.previousMatrix!==source){
@@ -264,7 +243,7 @@ export function createBatchPass(sun,eye) {
   const stats={hidden:0,emptyBatches:0,triangles:0,instances:0,actorTrianglesSkipped:0};
   let pending=false,hasEye=false;
   const pass={
-    batches,solids,exterior,stats,terrain:null,projection:eye.projectionMatrix.clone(),
+    batches,solids,others,exterior,stats,terrain:null,projection:eye.projectionMatrix.clone(),
     // The survey runs after temporal jitter and solid visibility have been
     // restored. Only it pays for a set of the last primary pass's meshes.
     profileEye(camera){
@@ -281,7 +260,9 @@ export function createBatchPass(sun,eye) {
       for(const m of hidden)m.visible=true;
       for(const [mesh,count] of beforeCount)mesh.count=count;
       beforeCount.clear();
-      for(const t of switched){
+      // Backwards, since one mesh can have been changed twice.
+      for(let i=switched.length-1;i>=0;i--){
+        const t=switched[i];
         t.mesh.geometry=t.previous??t.source;
         if(t.previousMatrix)t.mesh.instanceMatrix=t.previousMatrix;
       }
@@ -316,6 +297,8 @@ export function createBatchPass(sun,eye) {
         hidden.push(root);
         root.visible=false;
       }
+      if(primary&&pass.sight&&camera.isPerspectiveCamera&&!sealed)pass.sight.choose(renderer,[batches,solids,others],
+        sun.castShadow&&renderer.shadowMap.enabled?sun.shadow.getFrustum():null,hidden);
       const focal=primary&&camera.isPerspectiveCamera
         ? .5*camera.projectionMatrix.elements[5]*(renderer.getRenderTarget?.()?.height??renderer.domElement?.height??0)
         : 0;
@@ -346,7 +329,7 @@ export function createBatchPass(sun,eye) {
         if(!t)continue;
         // The shared temple controller can already have selected its
         // middle range. Restore exactly that range after the eye draw.
-        if(m.geometry!==t.source&&(m.name!=='Parthenon:columns'||
+        if(m.geometry!==t.source&&(!t.middle||
            shaftSource(m.geometry)!==shaftSource(t.source)))continue;
         if(t.house){
           // Tile bounds can span dozens of streets. Test the compacted
@@ -482,6 +465,7 @@ export function createBatchPass(sun,eye) {
         hidden.push(m);m.visible=false;
         stats.triangles+=(g.index?.count??g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1);
       }
+      if(pass.farForms&&masonryFocal>0)pass.farForms.choose([batches,solids,others],camera,masonryFocal,renderer.shadowMap.enabled?sun:null,switched,hidden);
       // Keep empty submissions separate from rejected solid geometry.
       // Their instance count was already zero before material selection.
       stats.emptyBatches=emptyBatches;

@@ -1,12 +1,14 @@
 // Timber borne by two low abutments and a trestle. The railing and
 // structure are kept outside the walking mesh, so a foot probe cannot
 // climb onto the handrail or a submerged support.
+import {openBelow} from '../world/ground.js';
 import {Group,Mesh,MeshStandardMaterial,Float32BufferAttribute,Vector3} from 'three/webgpu';
 import {agraiCrossing} from './agrai.js';
 import {MeshBuilder,boxC,tube} from '../arch/geom.js';
 import {getPbrSet} from '../materials/pbr_textures.js';
 import {marbleMaterial} from '../materials/marble.js';
 import {mulberry32} from '../core/rng.js';
+import {declareRole} from '../core/roles.js';
 
 // The timber photograph runs lengthwise in V. Give each piece a fresh
 // cut from it, following the plank or brace through its local transform.
@@ -119,8 +121,9 @@ export function buildAgraiBridge(height){
     }
     geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
     const mesh=new Mesh(geo,material);
-    mesh.name='agrai:'+name;
+    mesh.name='agrai:'+name;if(material===timber)declareRole(mesh,{front:'opening'});
     if(group===walk)mesh.userData.walkable=true;
+    if(name==='deck')openBelow(mesh).userData.tread='wood';
     mesh.castShadow=mesh.receiveShadow=true;
     group.add(mesh);
   }

@@ -2,19 +2,22 @@ import {Matrix4} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {getCoreGrid} from '../world/athens_heightfield.js';
-import {THEMISTOCLEAN_WALL_RING as ring,LONG_WALLS,ANCIENT_ROADS,distToPolylineWithTangent,
+import {residentialPaths} from './residential-paths.js';
+import {stands} from './standing-houses.js';
+import {gateCarts} from './gate-parking.js';
+import {THEMISTOCLEAN_WALL_RING as ring,LONG_WALLS,ANCIENT_ROADS,HISTORIC_GATES,distToPolylineWithTangent,
   queryNearestRoad,isCivicOrWaterExcluded,wallTowers} from './athens_master_plan.js';
 
 // The pitched roofs and individual households are interpretive. Leave
 // an open strip beside the Piraeus road and passages to the wall.
 export const campRow=[
-  [-1217.4,236.9,.94,2.73],[-1225.54,234.46,1.06,2.92],
-  [-1234.4,231.3,.84,2.63],[-1243.6,229.28,1.14,3.04],
-  [-1257.88,219.22,1.05,2.97],[-1270.45,219.9,.88,3.08],
-  [-1279.65,211.12,1.08,2.69],[-1289.3,218,1.07,2.91],
-  [-1335.4,226.4,.92,-2.52],[-1344.8,233.7,1.14,-2.47],
-  [-1354.88,240.15,.92,-2.44],[-1365.16,246.05,.95,-2.28],
-  [-1381.47,263.38,1.08,-2.30],
+  [-1268.4,570.6,.94,-2.93],[-1281.2,574.1,1.06,-2.74],
+  [-1201.9,549.28,.84,-3.03],[-1210.56,552.98,1.14,-2.62],
+  [-1228.03,553.09,1.05,-2.69],[-1237.87,560.94,.88,-2.58],
+  [-1250.46,559.14,1.08,-2.97],[-1254.31,570.35,1.07,-2.75],
+  [-1295.79,579.41,.92,-2.94],[-1307.36,582.21,1.14,-2.89],
+  [-1319.2,583.95,.92,-2.86],[-1330.99,585.11,.95,-2.7],
+  [-1352.98,594.22,1.08,-2.72],
 ].map(([x,z,scale,rotY],i)=>({
   x,z,rotY,scale,half:scale*(1.75+.13*(i%4)),depth:scale*(1.92+.12*(i%5)),
   eave:scale*(.89+.085*(i%3)),peak:scale*(2.33+.11*(i%4)),
@@ -32,20 +35,32 @@ export function campPoint({x,z,rotY},u,v){
 const [fireX,fireZ]=campPoint(campRow[4],-3.4,9.3);
 export const cookSite={x:fireX,z:fireZ,rotY:campRow[4].rotY};
 
-// These temporary shelters are conjectural. The pairs of distances
-// along each segment of the city wall mark open ground between tower
-// returns and lanes leading to the houses. Use the same strips during
-// the layout pass and in the finished scene.
-const intervals=[
-  [0,69,81,147,160],[1,64,74,125,144],[2,73,83,123,130,150,156],
-  [3,52,62,86,89,181,199],[4,20,27,70,75],[5,65,68],
-  [6,26,27,182,195,213,217],[7,19,27,45,68,107,138,161,177],
-  [8,29,32,63,69,108,128,164,167,192,195,241,257,276,313,332,369],
-  [10,86,88,115,144,184,195],[11,45,72,101,139,165,167,191,195,213,223],
-  [12,19,31,59,81,110,116,164,183,220,242],[13,19,27,45,81,106,127,157,195,213,227],
-  [14,21,27,69,76,101,136,161,195,235,247],[15,19,27,45,83,101,139,166,171,250,262],
-  [16,19,30,55,66,163,185],[17,101,110],[18,26,27,157,159],[19,30,34,76,90,109,115,141,146,165,202],
-];
+// These temporary shelters are conjectural. They fill the open strip behind
+// the city wall, between the towers, the gates and the roads. Thucydides
+// (2.17) has the country people settle along the walls and in the towers.
+// Trodden ways to the houses behind the wall stay open.
+const trails=residentialPaths.filter(({door,pts})=>stands(door)&&pts.some(([x,z])=>distToPolylineWithTangent(x,z,ring,true).dist<20)).map(p=>p.pts);
+// Wagons wait inside the main gates.
+const wagons=HISTORIC_GATES.filter(g=>g.major).flatMap(g=>gateCarts(g.id,...ring[g.idx]));
+const trodden=(x,z)=>wagons.some(w=>Math.hypot(w.x-x,w.z-z)<8.5)||
+  trails.some(pts=>distToPolylineWithTangent(x,z,pts).dist<7);
+function* openStrip(){
+  const gates=new Map(HISTORIC_GATES.map(g=>[g.idx,g]));
+  for(let i=0;i<ring.length;i++){
+    const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],l=Math.hypot(u-x,v-z),tx=(u-x)/l,tz=(v-z)/l;
+    // The wagons and barrows of a main gate stand up to 40 m along the wall.
+    const next=(i+1)%ring.length,yard=k=>!gates.has(k)?8:gates.get(k).major?42:30;
+    const from=yard(i),to=l-yard(next),towers=wallTowers(ring,i,0,0);
+    let run=null;
+    for(let at=from;at<=to;at+=3){
+      const a=x+at*tx-9*tz,b=z+at*tz+9*tx;
+      const free=!towers.some(t=>Math.abs(t.at-at)<t.half+5)&&queryNearestRoad(a,b).clearance>8&&!isCivicOrWaterExcluded(a,b,2)&&!trodden(a,b);
+      if(free)run??=at;
+      if((!free||at+3>to)&&run!==null){const end=free?at:at-3;if(end-run>5)yield [i,run,end];run=null}
+    }
+  }
+}
+const intervals=[...openStrip()];
 // Leave the farm courtyards along the first two approaches open.
 const farmyards=[[-1078,269],[-995,-207],[-1217,-66],[-1161,-143],[-1211,203]];
 const road=ANCIENT_ROADS.find(r=>r.id==='piraeus_highway');
@@ -94,7 +109,7 @@ function layOut(){
   for(let k=0;k<257;k++){
     const points=k%2?LONG_WALLS.south:LONG_WALLS.north;
     const side=k%2?1:-1;
-    for(let j=0;j<100;j++){
+    for(let j=0;j<4000;j++){
       const i=Math.floor(rnd()*3);
       const [x0,z0]=points[i],[x1,z1]=points[i+1];
       const length=Math.hypot(x1-x0,z1-z0);
@@ -102,7 +117,7 @@ function layOut(){
       const offset=9+rnd()*13;
       const t=siteAt(points,i,at,offset*side,.78+rnd()*.44,(rnd()-.5)*.38);
       const {x,z,scale}=t;
-      if(x<-1195&&x>-1400&&z>170&&z<298)continue;
+      if(x<-1160&&x>-1375&&z>520&&z<620)continue;
       if(farmyards.some(([u,v])=>Math.hypot(x-u,z-v)<24))continue;
       if(!clear(x,z,scale*4.4+.6)||distance(x,z,road.pts)<15)continue;
       if(distance(x,z,ring)<17||distance(x,z,LONG_WALLS.phaleric)<10)continue;
@@ -175,7 +190,10 @@ export function clearCampPlants(spots,pad){
   let cells=planting.get(plan);
   if(!cells){
     cells=new Map();
-    for(const p of campFootprints()){
+    // The household lives before its door as well: its washing, jars and
+    // cooking stand there, and nothing grows on that ground.
+    const yards=campSites().tents.map(t=>{const [cx,cz]=campPoint(t,.5*t.scale,.6*t.scale);return {cx,cz,halfW:3.7*t.scale,halfD:3.3*t.scale,rotY:t.rotY}});
+    for(const p of [...campFootprints(),...yards]){
       // Every padded footprint fits in an eight metre radius.
       for(const dx of [-8,8])for(const dz of [-8,8]){
         const key=cell(p.cx+dx,p.cz+dz);

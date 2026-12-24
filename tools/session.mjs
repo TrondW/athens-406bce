@@ -57,7 +57,7 @@ const browser = await puppeteer.launch({
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--js-flags=--max-old-space-size=16384', '--no-sandbox'],
   defaultViewport: { width: Math.min(W, 1920), height: Math.min(H, 1080) },
 });
-const page = await browser.newPage();
+const page = await (await browser.createBrowserContext()).newPage();
 const logs = [];
 page.on('console', (m) => { const t = `[page:${m.type()}] ${m.text()}`; logs.push(t); if (logs.length > 400) logs.shift(); if ((m.type() === 'error' || m.type() === 'warning') && !t.includes('Failed to load resource')) console.log(t); });
 page.on('pageerror', (e) => { const t = '[page:error] ' + e.message; logs.push(t); console.log(t); });

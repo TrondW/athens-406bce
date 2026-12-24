@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import {surfaceRelief} from '../materials/relief.js';
 // Market scenes. Units are metres. The displayed vessel is patterned after
 // Met 17.230.15, a hydria attributed to the Orpheus Painter (see ATTRIBUTIONS).
@@ -287,6 +288,7 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
       shell.position.set(x,y,z);
       shell.rotation.y=floral?0:1.43;
       shell.name='Tripods:reeds';
+      declareRole(shell,{thin:250});
       shell.userData.noMerge=true;
       shell.userData.streetDetailMaxDist=19;
       shell.castShadow=shell.receiveShadow=true;
@@ -317,7 +319,7 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
   group.add(tree);
   fence(tree.position.x,tree.position.z,.55,3.1);
   oliveBed(street,tree,tripodsGround);
-  group.add(street.mesh('Tripods:fruit-vendor'),agora.mesh('Agora:garland-stall'));
+  group.add(street.mesh('Tripods:fruit-vendor',{runs:'fittings'}),agora.mesh('Agora:garland-stall',{thin:125,front:'none'}));
   const ready=[];
   if(typeof window!=='undefined' && typeof window.Image==='function') {
     ready.push(new T.TextureLoader().loadAsync('/external_assets/market/hydria-250552.jpg').then(map=>{
@@ -335,6 +337,7 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
       mat.normalNode=surfaceRelief(ring.mul(.26).add(clay),.000068,.115);
       const jar=new T.Mesh(hydriaGeometry(),mat);
       jar.name='Orpheus Painter:hydria';
+      declareRole(jar,{look:'hydria'});
       jar.position.set(221.995,stand,59.99);
       jar.rotation.y=-1.01;
       jar.castShadow=jar.receiveShadow=true;

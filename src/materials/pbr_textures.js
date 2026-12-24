@@ -140,6 +140,15 @@ async function decodeMap(url, kind) {
   if (activeMaps < maxActiveMaps) activeMaps++;
   else await new Promise(resolve => mapQueue.push(resolve));
   try {
+    // Copies already at the sampled size. A blob decodes off the main thread
+    // and the upload copies it. An image element was decoded a second time by
+    // its first upload, up to a quarter of a second each.
+    if (url.startsWith(WEB_BASE) && typeof createImageBitmap === 'function') {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const source = await createImageBitmap(await res.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      return { source, flipY: false };
+    }
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';

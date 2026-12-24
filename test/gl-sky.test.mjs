@@ -2,44 +2,59 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {alignShadow,createDaylight} from '../src/core/gl-daylight.js';
-import {createAtticSky,skyPlacement,panoramaBearing} from '../src/core/gl-sky.js';
-import {computeAthensSkyState,azAltToThreeDir} from '../src/geo/ephemeris.js';
+import {createAtticSky,moonStrength} from '../src/core/gl-sky.js';
+import {domeUV,domeRay} from '../src/core/gl-clouds.js';
+import {airState} from '../src/core/attic-air.js';
+import {starFrame} from '../src/core/night-sky.js';
+import {computeAthensSkyState,DEFAULT_DATE_406BCE} from '../src/geo/ephemeris.js';
 import {updateSkyFromSolarAltitude} from '../src/core/webgpu_sky.js';
 
 const weather={rainIntensity:{value:0},mistBoost:{value:0}};
 const solar=hour=>computeAthensSkyState({localSolarHour:hour});
 
-test('the solar image and key share the same bearing and the horizon stays horizontal',()=>{
-  const plate=new T.Texture(), sky=createAtticSky(plate,weather),u=sky.uniforms;
-  const sea=new T.Vector3(0,0,-1);
+test('the drawn sun, moon and far air follow the ephemeris at every hour',()=>{
+  const sky=createAtticSky(null,weather),u=sky.uniforms;
   assert.equal(sky.mesh.frustumCulled,false);
   assert.equal(sky.mesh.material.depthWrite,false);
-  assert.equal(plate.wrapS,T.RepeatWrapping);
   assert.equal(u.rain,weather.rainIntensity);
   assert.equal(u.mist,weather.mistBoost);
-  let matches=0;
+  assert.equal(u.hasPlate.value,false);
   for(let hour=0;hour<24;hour+=.25){
     const state=solar(hour),{dir,altitudeDeg}=state.sun;
-    const yaw=sky.setSun(state,updateSkyFromSolarAltitude(dir,altitudeDeg));
-    assert.equal(yaw,skyPlacement(state.sun).yaw);
-    assert.ok(Math.abs(sea.clone().applyMatrix3(u.plateRotation.value).y)<1e-9);
+    const moon=sky.setSun(state,updateSkyFromSolarAltitude(dir,altitudeDeg));
+    assert.equal(moon,moonStrength(state));
+    assert.ok(moon>=0&&moon<=1);
+    if(altitudeDeg>0||state.moon.altitudeDeg<-1)assert.equal(moon,0);
+    assert.deepEqual(u.sunRay.value.toArray(),dir);
     assert.deepEqual(u.moonRay.value.toArray(),state.moon.dir);
-    assert.ok(u.lift.value>0 && u.lift.value<2.1);
-    assert.ok(u.sunPower.value>=0 && u.sunPower.value<=1);
+    assert.ok(u.sunPower.value>=0&&u.sunPower.value<=1);
     if(altitudeDeg<-1)assert.equal(u.sunPower.value,0);
-    if(altitudeDeg<29 || altitudeDeg>62)continue;
-    const centre=u.sunRay.value.clone();
-    centre.y*=u.lift.value;
-    centre.normalize().applyMatrix3(u.plateRotation.value);
-    assert.ok(centre.distanceTo(new T.Vector3(...azAltToThreeDir(panoramaBearing,48)))<1e-6);
-    matches++;
+    if(altitudeDeg>-5)assert.equal(u.starlight.value,0);
+    for(const k of ['airToward','airSide','airAway'])
+      for(const c of u[k].value.toArray())assert.ok(Number.isFinite(c)&&c>.005&&c<4);
   }
-  assert.ok(matches>10);
   sky.dispose();
-  plate.dispose();
-  const clear=createAtticSky(null,weather);
-  assert.equal(clear.uniforms.hasPlate.value,false);
-  clear.dispose();
+});
+
+test('the cloud picture maps every ray to one place and back',()=>{
+  for(let el=1;el<90;el+=4)for(let az=0;az<360;az+=15){
+    const e=el*Math.PI/180,a=az*Math.PI/180,ray=[Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a)];
+    const uv=domeUV(ray),back=domeRay(uv);
+    assert.ok(uv.every(v=>v>0&&v<1));
+    assert.ok(Math.hypot(...back.map((v,i)=>v-ray[i]))<1e-6);
+  }
+});
+
+test('the day brightens with the sun and the star frame only turns',()=>{
+  let last=-1;
+  for(let h=-18;h<=60;h+=1){const g=airState(h).side.reduce((a,b)=>a+b);assert.ok(g>=last*.97-1e-9,"side "+h);last=g}
+  const spec={...DEFAULT_DATE_406BCE,localSolarHour:22};
+  for(const m of Object.values(starFrame(spec))){
+    if(!m?.isMatrix3)continue;
+    assert.ok(Math.abs(m.determinant()-1)<1e-6);
+    const i=m.clone().multiply(m.clone().transpose()).elements;
+    [1,0,0,0,1,0,0,0,1].forEach((v,k)=>assert.ok(Math.abs(i[k]-v)<1e-6));
+  }
 });
 
 test('street and overview shadow texels stay locked across tracking steps and origin shifts',()=>{
@@ -87,12 +102,16 @@ test('cloud attenuation follows absolute ground and preserves custom light hooks
     const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
     material.onBeforeCompile(shader);
     const source=shader.fragmentShader;
-    const hook=source.indexOf('directLight.color*=acTransmission');
+    // The whole shade falls within a kilometre of the eye, at fixed places on the
+    // ground. Farther off it fades in part, to the mean of a broken sky.
+    const [shade,mean,share,from,to]=source.match(/directLight\.color\*=mix\(acTransmission\(cameraPosition-acOrigin-vViewPosition\*mat3\(viewMatrix\)\),([\d.]+),([\d.]+)\*smoothstep\(([\d.]+),([\d.]+),length\(vViewPosition\)\)\);/)??[];
+    assert.ok(shade);assert.ok(+mean>.5&&+mean<1&&+share<1&&+from>=1000&&+to>+from,shade);
+    const hook=source.indexOf(shade);
     assert.ok(hook>source.indexOf('getDirectionalLightInfo('));
     assert.ok(hook<source.indexOf('RE_Direct(',hook));
     assert.equal(source.includes('// petals'),expanded);
     assert.equal(shader.uniforms.acOrigin,field.uniforms.acOrigin);
-    assert.equal(source.match(/directLight.color\*=acTransmission/g).length,1);
+    assert.equal(source.match(/directLight\.color\*=[^;]*acTransmission/g).length,1);
     material.dispose();
   }
   field.update(dir,1,4);assert.equal(field.uniforms.acStrength.value,0);

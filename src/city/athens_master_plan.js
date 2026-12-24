@@ -1,56 +1,53 @@
 import {corridors} from '../geo/port-roads.js';
+import {fortificationControls,fortificationGates} from '../geo/fortification-survey.js';
 import {sacredReach} from './sacred-reach.js';
 // Master Urban Plan for Golden Age Athens (Summer 406 BCE)
-// Single source of truth for an approximate Themistoclean City Wall circuit, 9 modelled gates,
+// Single source of truth for an approximate Themistoclean City Wall circuit, 13 modelled gates,
 // Long Walls corridor to Piraeus, archaeological road network, deme zoning, and protected civic zones.
 // All coordinates in Local Acropolis ENU meters (+X East, -Z North; origin = Parthenon).
 
+// The scattered-house generator is sequentially seeded, so it keeps the
+// outline of the former, smaller circuit. Nothing is built on this line.
+export const HOUSING_LIMIT=[
+  [-678,-781],[-510,-845],[-330,-875],[-155,-865],[90,-825],[335,-735],[540,-565],[670,-355],
+  [700,-145],[685,95],[545,295],[345,485],[125,615],[-145,665],[-425,650],[-665,535],
+  [-835,310],[-895,75],[-935,-175],[-945,-355],[-855,-575],[-725,-732],
+];
+
 /**
- * Themistoclean Wall (scene polygon ~5.15 km enclosing ~202 ha, see docs/ROAD_EVIDENCE.md) in clockwise ENU order.
- * Anchored to verified OSM Dipylon Gate [-678, -781], Pnyx/Mouseion western ridge,
- * Itonian Gate (S), Olympieion/Diomeian flank (SE), Diochares Gate (E), Acharnian Gate (N).
+ * City wall of summer 406 BCE, clockwise from the Dipylon: 6.1 km around
+ * 232 ha. Theocharaki, Hesperia 80 (2011), fig. 1 and table 1, fitted to the
+ * gazetteer position of each gate. See docs/FORTIFICATION_SURVEY.md for the
+ * plot references and the error of every point, and D34 for the decision.
+ * The north, east and south sides follow excavated plots. West of the Muses
+ * the course is a conjecture between Pnyx and the Long Walls.
+ *
+ * The two Kerameikos gates keep the fitted courts already built there. The
+ * points beside them move by up to 13 m, inside their error, so that the
+ * curtain meets each court at the angle it was built for.
+ *
+ * The other gates on a bend stand in 24 m of straight wall square to the road.
  */
-export const THEMISTOCLEAN_WALL_RING = [
-  [-678, -781], // 0: Dipylon (Thriasian) Gate (verified OSM node/6222942407)
-  [-510, -845], // 1: Eriai Gate (NW)
-  [-330, -875], // 2: North curve
-  [-155, -865], // 3: Acharnian Gate (N)
-  [90, -825],   // 4: NE curve toward Lycabettus foothills
-  [335, -735],  // 5: NE wall
-  [540, -565],  // 6: E-NE curve
-  [670, -355],  // 7: East wall
-  [700, -145],  // 8: Diochares Gate (E — road to Lyceum)
-  [673.25, 283], // 9: approximate bend east and south of the Olympieion, clear of the precinct
-  [545, 295],   // 10: Diomeian / Olympieion Gate (SE)
-  [345, 485],   // 11: South wall overlooking Ilissos
-  [125, 615],   // 12: Itonian Gate (S — road to Phaleron & Cynosarges)
-  [-145, 665],  // 13: SW curve
-  [-425, 650],  // 14: South flank of Mouseion Hill
-  [-665, 535],  // 15: Mouseion Hill crest fortification
-  [-835, 310],  // 16: Koile / Melite Gate (SW)
-  [-895, 75],   // 17: West flank of Pnyx Hill
-  [-935, -175], // 18: West wall (Hill of the Nymphs)
-  [-945, -355], // 19: Peiraic Gate (road north of the Long Walls)
-  [-855, -575], // 20: NW Kerameikos wall
-  [-725, -732], // 21: Sacred Gate (NW — Eridanos exit & Sacred Way to Eleusis)
-];
+const fittedBends={dipylon:[-678,-781],th03:[-584,-816.8],'kerameikos-west':[-770.7,-676.6],sacred:[-725,-732]};
+const bends=fortificationControls.map(({id,point})=>fittedBends[id]??point.map(v=>Math.round(v*10)/10));
+export const THEMISTOCLEAN_WALL_RING=bends.flatMap((p,i)=>{
+  const gate=fortificationGates.find(g=>g.idx===i);
+  if(!gate||fittedBends[gate.id])return [p];
+  const [[a,b],[c,d]]=[bends.at(i-1),bends[(i+1)%bends.length]],q=Math.hypot(p[0]-a,p[1]-b),r=Math.hypot(c-p[0],d-p[1]);
+  const u=(p[0]-a)/q+(c-p[0])/r,v=(p[1]-b)/q+(d-p[1])/r,l=Math.hypot(u,v);
+  if(l>1.99)return [p];
+  return [-12,0,12].map(s=>s?[p[0]+s*u/l,p[1]+s*v/l]:p);
+});
 
-// Leave the open ground beside the sanctuary free of dense houses. The
-// parcel generator is sequentially seeded, so extending its limit with
-// the wall would also move unrelated houses further south.
-export const HOUSING_LIMIT = THEMISTOCLEAN_WALL_RING.map((point,i)=>i===9?[685,95]:point);
-
-export const HISTORIC_GATES = [
-  { id: 'dipylon', name: 'Dipylon (Thriasian) Gate', idx: 0, width: 12.0, major: true },
-  { id: 'eriai', name: 'Eriai Gate', idx: 1, width: 6.5, major: false },
-  { id: 'acharnian', name: 'Acharnian Gate', idx: 3, width: 8.5, major: true },
-  { id: 'diochares', name: 'Diochares Gate (to Lyceum)', idx: 8, width: 8.0, major: true },
-  { id: 'diomeian', name: 'Diomeian Gate (Olympieion)', idx: 10, width: 7.5, major: false },
-  { id: 'itonian', name: 'Itonian Gate (to Phaleron)', idx: 12, width: 8.0, major: true },
-  { id: 'koile', name: 'Koile / Melite Gate', idx: 16, width: 7.0, major: false },
-  { id: 'piraeus', name: 'Peiraic Gate', idx: 19, width: 10.0, major: true },
-  { id: 'sacred', name: 'Sacred Gate (Eridanos & Eleusis)', idx: 21, width: 9.0, major: true },
-];
+const gateNames={
+  dipylon:'Dipylon (Thriasian Gate)',eriai:'Eriai Gate',acharnian:'Acharnian Gate',
+  northeast:'North-east Gate',diochares:'Gate of Diochares (to the Lyceum)',olympieion:'Olympieion Gate',
+  itonian:'Itonian Gate',phaleric:'Phaleron Gate (Halade)',south:'South Gate (Erechtheiou)',
+  melitides:'Melitides Gate',koile:'Koile Gate (between the Long Walls)',piraeus:'Peiraic Gate',
+  sacred:'Sacred Gate (Eridanos & Eleusis)',
+};
+export const HISTORIC_GATES=fortificationGates.map(({id,width,major,confidence,uncertainty,idx})=>
+  ({id,name:gateNames[id],idx:THEMISTOCLEAN_WALL_RING.indexOf(bends[idx]),width,major,confidence,uncertainty}));
 
 // Local dimensions shared by the rendered gateways and player collisions.
 export function gatePlan(gate) {
@@ -138,9 +135,14 @@ const northwestEntrance=[
 // Turn north of the Mint's projecting stair and take its east flank.
 // This local bend is inferred from the occupied footprints. Preserve the
 // original frontage stations so it does not move the surrounding markets.
+// Above the Mint the street follows its excavated line past the Eleusinion
+// (openstreetmap.org/way/219524824), at the west edge of the modern paving
+// so that the sanctuary keeps its frontage. From there it bends back to the
+// ramp by the easier slope.
 const southeastExit=[
-  [-248,-307],[-242,-299],[-234,-294.6],[-226.5,-289.8],[-222,-281.5],
-  [-221.3,-273],[-221.5,-264],[-221.8,-258],[-220,-252],[-216,-245],[-214,-236],
+  [-248,-307],[-242,-300],[-234.2,-294.1],[-225.1,-288.1],[-215,-278.7],[-205.5,-265],
+  [-198,-252],[-192,-238.5],[-187.5,-225.7],[-183,-210.7],[-180,-197.5],
+  [-178,-181],[-180.5,-168],[-186.5,-156.5],[-195,-147],[-203,-138],[-209.5,-129.5],
 ];
 
 // Retain the original seed stations for lots and stalls. The travelled
@@ -167,6 +169,28 @@ const agraiBend=[
   [819,465.4],[827,469.45],
 ];
 
+// The roads through the gates, as they ran before the gates were moved to
+// their surveyed places. Only the seeded house generator still reads these.
+export const formerLines={
+  acharnian_road:[[-345,-530],[-265,-665],[-155,-865],[-75,-1180]],
+  lyceum_road:[[245,-85],[445,-125],[700,-145],[1120,-175]],
+  olympieion_road:sanctuaryLots,
+  phaleron_road:[[-75,165],[25,365],[125,615],[220,960]],
+  north_ring_street:[[-610,-540],[-360,-610],[-60,-580],[240,-520],[490,-340],[540,-135]],
+  koile_road:[[-495,-170],[-525,-35],[-565,120],[-695,230],[-835,310],[-1050,410]],
+  piraeus_highway:[[-945,-355],[-1380,160],[-2030,680],[-2830,1350],[-3730,2110],[-4580,2850],[-5380,3550]],
+  street_of_marble_workers:marbleLots,
+  west_melite_street:[[-760,-455],[-660,-295],[-555,-105],[-365,-220],[-210,-220]],
+  peripatos:[...northRim,...eastRim,...southRim,...westRim],
+};
+const gatePoint=id=>THEMISTOCLEAN_WALL_RING[HISTORIC_GATES.find(g=>g.id===id).idx];
+// Straight between the gate towers, however the road comes to them. A line
+// that cuts the passage at an angle runs through a tower. `d` metres outwards.
+function throat(id,d){
+  const {idx}=HISTORIC_GATES.find(g=>g.id===id),[x,z]=THEMISTOCLEAN_WALL_RING[idx],[a,b]=THEMISTOCLEAN_WALL_RING[(idx+1)%THEMISTOCLEAN_WALL_RING.length],l=Math.hypot(a-x,b-z);
+  return [x+(b-z)/l*d,z-(a-x)/l*d];
+}
+
 /** Base network with inferred secondary streets. See district-streets.js for the excavation-based additions. */
 export const ANCIENT_ROADS = [
   {
@@ -176,7 +200,7 @@ export const ANCIENT_ROADS = [
     style: 'ceremonial',
     frontages:panathenaicFrontages,
     pts:[...panathenaicFrontages.slice(0,3),...northwestEntrance,
-      ...panathenaicFrontages.slice(4,6),...southeastExit,...panathenaicFrontages.slice(6,-1),[-225.8,-24]],
+      ...panathenaicFrontages.slice(4,6),...southeastExit,...panathenaicFrontages.slice(7,-1),[-225.8,-24]],
   },
   {
     id: 'demosion_sema',
@@ -216,15 +240,17 @@ export const ANCIENT_ROADS = [
     // on the westward run. The steps reach up to 3.3 m beyond the facade.
     pts:[...marbleApproach,[-495,-170],[-555,-105],[-579,-97.25],[-585,-96.5],
       [-597,-93.32],[-600,-93.32],[-603.7,-96.25],[-609,-94.2],[-620,-89],[-627,-87.9],[-630,-85],
-      [-645,-84],[-669,-98],[-765,-170],[-945,-355]],
+      [-645,-84],[-669,-98],[-765,-170],[-905,-313.89],[-934,-392],[-935.5,-436],[-930,-458],[-928.3,-467.5],throat('piraeus',-9),gatePoint('piraeus')],
   },
   {
     id: 'koile_road',
     name: 'Koile Valley Road (Melite to Koile Gate)',
     width: 4.6,
     style: 'arterial',
-    pts: [[-495, -170], [-525, -35], [-565, 120], [-695, 230],
-      [-815, 298.57], [-829, 308.47], [-835, 310], [-857, 315.62]],
+    // Below Pnyx the road keeps to the floor of the Koile valley (register
+    // f038, error 95 m) and leaves between the two Long Walls.
+    pts: [[-495,-170],[-525,-35],[-565,120],[-600,172],[-685.4,188.7],[-801.1,185.2],[-864.2,197.4],
+      [-927,203.4],[-987.5,225.1],[-1048.4,253],[-1110,310],[-1170,391],gatePoint('koile'),[-1192.1,420.7],[-1200.87,430.94]],
   },
   {
     id: 'piraeus_highway',
@@ -232,7 +258,7 @@ export const ANCIENT_ROADS = [
     width: 9.0, northNeck: {width:4.6, length:45},
     style: 'arterial', interurban: true,
     pts: [
-      [-845, 312.55], [-872, 319.45], [-976, 280], [-1100, 224], [-1200, 187], [-1300, 167],
+      [-1192.1,420.7],[-1196.7,427.2],[-1250,475],
       ...corridors.protected,
     ],
   },
@@ -248,30 +274,106 @@ export const ANCIENT_ROADS = [
     name: 'Acharnian Road',
     width: 6.0,
     style: 'arterial',
-    pts: [[-345, -530], [-265, -665], [-155, -865], [-75, -1180]],
+    // Kotzia Square and Aiolou Street (registers f093 to f095). The inner
+    // stretch between the Agora and Aiolou is inferred.
+    // Its mouth lies east of the Painted Stoa, not under the end wall.
+    pts: [[-335,-528],[-332.5,-547.5],[-265,-665],[-120,-742],[40,-808],[98,-844],[113,-899],[130,-965],[163,-1036],
+      gatePoint('acharnian'),throat('acharnian',7),[174.5,-1075],[166,-1090],[158,-1138],[117,-1194],[83,-1246]],
   },
   {
     id: 'lyceum_road',
     name: 'Road to the Lyceum',
     width: 6.0,
     style: 'arterial',
-    pts: [[245, -85], [445, -125], [700, -145], [1120, -175]],
+    // Registers f078 and f080: from the Agora, past Mitropoleos Street, to
+    // the gate and on to the Lyceum.
+    pts: [[-332,-485],[-300,-495],[-247,-493],[-207,-490],[-75,-475],[117,-449],[258,-409],[398,-386],[470,-373.4],
+      gatePoint('diochares'),[565,-373],[754,-417],[990,-399],[1130,-352]],
   },
   {
     id: 'olympieion_road',
     name: 'Southern Sanctuary Road (Olympieion & Ilissos)',
     width: 6.0,
     style: 'arterial',
+    // Register f005: from the Street of the Tripods to the gate beside the
+    // Olympieion, then round the outside of the wall to the bridge at Agrai.
+    pts:[[225,55],[285,47],[376,93],[468,147],[532,168],[574,177],[579.5,180.6],throat('olympieion',-5.5),gatePoint('olympieion'),throat('olympieion',5.5),[640,161],[676,178],[694,214],
+      [698,270],[694,330],[693,360],[701,381],...sanctuaryLots.slice(3,-1),...agraiBend,sanctuaryLots.at(-1)],
+  },
+  {
+    id: 'delphinion_road',
+    name: 'Street to the Delphinion',
+    width: 6.0,
+    style: 'arterial',
     // Branch below the bend. The old first segment passed through the
     // two side walls of the south stair before reaching the open lane.
-    pts:[odeionBypass[10], [226,179.17],...sanctuaryLots.slice(1,-1),...agraiBend,sanctuaryLots.at(-1)],
+    pts:[odeionBypass[10],[226,179.17],[355,215],[545,295]],
+  },
+  {
+    id: 'phaleron_road',
+    name: 'Road to Phaleron',
+    width: 6.0,
+    style: 'arterial',
+    // Register f011: the street under Falirou. South of the wall it joins
+    // the older line at the Ilissos crossing.
+    pts: [[226,179.17],[239,232],[244,286],[238,365],[221,445],[196.8,517.5],[191.5,526.8],throat('phaleric',-7),gatePoint('phaleric'),
+      throat('phaleric',8),[180,562],[160,585],[130,633.2],[220,960]],
+  },
+  {
+    id: 'south_gate_road',
+    name: 'Road to the South Gate',
+    width: 4.6,
+    style: 'arterial',
+    // Register f037, under Erechtheiou.
+    pts: [[-175,105],[-187,205],[-181,301],[-155,365],[-137,426],gatePoint('south'),[-124,500],[-128,540],[-182,726]],
   },
   {
     id: 'itonian_road',
-    name: 'Road to Itonian Gate & Phaleron',
-    width: 6.0,
+    name: 'Road to the Itonian Gate',
+    width: 4.1,
+    style: 'lane',
+    // Register f009, under Iosif ton Rogon. It ends at the river.
+    pts: [[244,286],[307,367],[376,404],gatePoint('itonian'),[445,474]],
+  },
+  {
+    id: 'eriai_road',
+    name: 'Road to the Eriai Gate',
+    width: 4.1,
+    style: 'lane',
+    // Register f065, toward Kolonos Hippios.
+    pts: [[-400,-598.8],[-419,-653],[-476,-761],gatePoint('eriai'),[-560,-915],[-598,-980],[-740,-1200]],
+  },
+  {
+    id: 'northeast_road',
+    name: 'Road to the North-east Gate',
+    width: 3.6,
+    style: 'lane',
+    // Register f075, under Dragatsaniou. Whether a gate stood here is open.
+    pts: [[-120,-742],[36,-722],[176,-779],[297,-834],gatePoint('northeast'),[440,-970],[512,-1033]],
+  },
+  {
+    id: 'melitides_road',
+    name: 'Road over the south-west pass',
+    width: 4.6,
     style: 'arterial',
-    pts: [[-75, 165], [25, 365], [125, 615], [220, 960]],
+    // Register hills-koile-high, held to the terrace of the houses above it for
+    // the first 200 m, within 16 m. The gate itself is a conjecture.
+    pts: [[-600,172],[-695,230],[-815,298.57],[-868.7,337.7],[-945.6,374.1],[-955,470],gatePoint('melitides'),[-967,617],[-961,829]],
+  },
+  {
+    id: 'academy_road',
+    name: 'Road to the Academy',
+    width: 8,
+    style: 'suburban',
+    // Straight on from the public cemetery to the grove of Hekademos.
+    pts: [[-1280,-1380],[-1400,-1610],[-1520,-1905],[-1642,-2172]],
+  },
+  {
+    id: 'lyceum_ground_road',
+    name: 'Road to the Lyceum',
+    width: 5,
+    style: 'lane',
+    pts: [[1130,-352],[1250,-322],[1360,-286],[1432,-271]],
   },
   // Secondary urban collector streets giving realistic neighborhood blocks
   {
@@ -279,7 +381,7 @@ export const ANCIENT_ROADS = [
     name: 'Skambonidai Collector Street',
     width: 3.8,
     style: 'lane',
-    pts: [[-610, -540], [-360, -610], [-60, -580], [240, -520], [490, -340], [540, -135]],
+    pts: [[-610, -540], [-360, -610], [-60, -580], [240, -520], [398, -386]],
   },
   {
     id: 'east_kydathenaion_street',
@@ -300,7 +402,7 @@ export const ANCIENT_ROADS = [
     name: 'Melite Terrace Street',
     width: 3.6,
     style: 'lane',
-    pts: [[-760, -455], [-660, -295], [-555, -105], [-365, -220], [-210, -220]],
+    pts: [[-760, -455], [-660, -295], [-555, -105], [-365, -220], [-186, -221]],
   },
   {
     // Young, https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=15
@@ -309,7 +411,7 @@ export const ANCIENT_ROADS = [
     name: 'Peiraic Road (outside the Long Walls)',
     width: 7, style: 'arterial', interurban: true,
     pts: [
-      [-945, -355], [-972, -366], [-1046, -341], ...corridors.external,
+      gatePoint('piraeus'), [-954,-480.3], [-1010,-479], [-1100,-462], [-1350,-194], ...corridors.external,
     ],
   },
 ];
@@ -428,7 +530,10 @@ function riverCrossing(road,x,gradient,ramps){
   const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
   return {road,x,z,yaw,point,skew,half:width*.5*Math.hypot(1,skew),ramps};
 }
-export const RING_CROSSING=riverCrossing('north_ring_street',-486,1.07625,[6,6]);
+// Its south landing lies in the carriageway of the Panathenaic Way. The bridge
+// is therefore low and level, and there the paving is brought up to it from
+// all sides, so that people and carts on the Way pass over a gentle rise.
+export const RING_CROSSING={...riverCrossing('north_ring_street',-486,1.07625,[6,6]),low:true,open:[-1]};
 const sacredBend=[
   [-470,-557.5],[-472,-557.3],[-476,-559.5],RING_CROSSING.point(9,0),RING_CROSSING.point(-11,0),
   [-504,-589],[-538,-603],[-580,-624],[-628,-664.2],
@@ -493,6 +598,17 @@ export const CIVIC_EXCLUSIONS = [
 
 export const isInsideThemistocleanWall = (x,z)=>insideRing(x,z,THEMISTOCLEAN_WALL_RING);
 export const isInsideHousingLimit = (x,z)=>insideRing(x,z,HOUSING_LIMIT);
+/** Unit vector out through a gate, square to the wall on both sides of it. */
+export function gateOutward(id){
+  const ring=THEMISTOCLEAN_WALL_RING,{idx}=HISTORIC_GATES.find(g=>g.id===id),[x,z]=ring[idx];
+  const [a,b]=ring.at(idx-1),[c,d]=ring[(idx+1)%ring.length],p=Math.hypot(x-a,z-b),q=Math.hypot(c-x,d-z);
+  const u=(x-a)/p+(c-x)/q,v=(z-b)/p+(d-z)/q,l=Math.hypot(u,v);
+  return [v/l,-u/l];
+}
+
+/** Inside the present wall, with a strip left free behind it. */
+export const clearsCityWall=(x,z,strip)=>isInsideThemistocleanWall(x,z)&&
+  distToPolylineWithTangent(x,z,THEMISTOCLEAN_WALL_RING,true).dist>strip;
 
 function insideRing(x, z, poly) {
   let inside = false;
@@ -507,26 +623,28 @@ function insideRing(x, z, poly) {
 
 /** Distance from (x, z) to a polyline plus unit tangent vector of the closest segment. */
 export function distToPolylineWithTangent(x, z, pts, closed = false) {
-  let bestD = Infinity;
+  // Asked millions of times while the city is laid out. Compare squares and
+  // take one root at the end.
+  let bestD = Infinity, ox = Infinity, oz = 0;
   let tx = 1, tz = 0;
   const n = closed ? pts.length : pts.length - 1;
   for (let i = 0; i < n; i++) {
-    const [x0, z0] = pts[i];
-    const [x1, z1] = pts[(i + 1) % pts.length];
+    const p = pts[i], q = pts[i + 1 === pts.length ? 0 : i + 1];
+    const x0 = p[0], z0 = p[1], x1 = q[0], z1 = q[1];
     const dx = x1 - x0, dz = z1 - z0;
     const len2 = dx * dx + dz * dz;
     if (len2 < 1e-6) continue;
     const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / len2));
-    const px = x0 + t * dx, pz = z0 + t * dz;
-    const d = Math.hypot(x - px, z - pz);
+    const ex = x - (x0 + t * dx), ez = z - (z0 + t * dz);
+    const d = ex * ex + ez * ez;
     if (d < bestD) {
-      bestD = d;
+      bestD = d; ox = ex; oz = ez;
       const inv = 1 / Math.sqrt(len2);
       tx = dx * inv;
       tz = dz * inv;
     }
   }
-  return { dist: bestD, tx, tz };
+  return { dist: Math.hypot(ox, oz), tx, tz };
 }
 
 // The Tripods approach starts beyond the theatre. Its longer parcel
@@ -565,15 +683,9 @@ export function roadWidthAt(road,x,z) {
 // and shoulders. Changing wear or carriageway width must not reseed Athens.
 // The lot generator is sequential. Keep its original western parcel
 // boundaries independent of the alignment of the two extramural roads.
-const parcelRoads=ANCIENT_ROADS.filter(r=>r.id!=='peiraic_road').map(r=>{
-  if(r.id==='peripatos')return {...r,pts:[...northRim,...eastRim,...southRim,...westRim]};
-  if(r.id==='olympieion_road')return {...r,pts:sanctuaryLots};
-  if(r.id==='street_of_marble_workers')return {...r,pts:marbleLots};
-  if(r.id==='panathenaic_way')return {...r,pts:r.frontages};
-  if(r.id==='koile_road')return {...r,pts:[...r.pts.slice(0,4),r.pts.at(-2),[-1050,410]]};
-  if(r.id==='piraeus_highway')return {...r,pts:[[-945,-355],[-1380,160],[-2030,680],[-2830,1350],[-3730,2110],[-4580,2850],[-5380,3550]]};
-  return r;
-});
+const parcelRoads=ANCIENT_ROADS.filter(r=>!['peiraic_road','delphinion_road','south_gate_road','itonian_road','eriai_road',
+  'northeast_road','melitides_road','academy_road','lyceum_ground_road'].includes(r.id))
+  .map(r=>({...r,pts:formerLines[r.id]??r.frontages??r.pts}));
 export function queryRoadReserve(x,z){return queryNearestRoad(x,z,true)}
 
 export function queryNearestRoad(x, z, reserve=false) {
@@ -602,8 +714,8 @@ export function isCivicOrWaterExcluded(x, z, pad = 0, river=ANCIENT_STREAMS.erid
 }
 
 /** Classify an ENU coordinate into its authentic 406 BCE Athenian Deme / Urban Zone. */
-export function classifyDeme(x, z) {
-  if (!isInsideThemistocleanWall(x, z)) {
+export function classifyDeme(x, z, inside=isInsideThemistocleanWall(x,z)) {
+  if (!inside) {
     if (x < -580 && z < -620) return 'outer_kerameikos'; // Demosion Sema & Street of the Tombs
     if (x > 650 && z > -350 && z < 150) return 'lyceum_suburb';
     return 'attica_suburb';

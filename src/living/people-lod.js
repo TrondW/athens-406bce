@@ -16,12 +16,14 @@ function shorter(geometry, share, position) {
   const uv = geometry.attributes.uv, paint = new Float32Array(2 * count);
   if (uv) for (let i = 0; i < count; i++) paint.set([uv.getX(i), uv.getY(i)], 2 * i);
   const index = geometry.index.array instanceof Uint32Array ? geometry.index.array : Uint32Array.from(geometry.index.array);
+  // Points a face moves by, as lids and lips, may be kept: userData.keep holds 1 for each of them.
+  const keep = geometry.userData?.keep ?? null;
   const groups = geometry.groups.length ? geometry.groups : [{start: 0, count: index.length, materialIndex: 0}];
   const parts = [], out = new T.BufferGeometry();
   let start = 0;
   for (const g of groups) {
     const piece = index.slice(g.start, g.start + g.count), target = Math.max(12, Math.round(piece.length * share / 3) * 3);
-    const [short] = piece.length > target ? MeshoptSimplifier.simplifyWithAttributes(piece, points, 3, paint, 2, [.6, .6], null, target, .06, ['LockBorder']) : [piece];
+    const [short] = piece.length > target ? MeshoptSimplifier.simplifyWithAttributes(piece, points, 3, paint, 2, [.6, .6], keep, target, .06, ['LockBorder']) : [piece];
     parts.push(short);
     if (geometry.groups.length) out.addGroup(start, short.length, g.materialIndex);
     start += short.length;

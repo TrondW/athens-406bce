@@ -5,6 +5,7 @@ import {MeshBuilder,boxC,disk,lathe,tube} from '../arch/geom.js';
 import {lionHeadRelief} from '../arch/ornament.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {publicWells} from './civic-fixtures.js';
+import {wellRing} from '../world/base-reliefs.js';
 
 const {sin,cos,PI}=Math;
 
@@ -163,7 +164,7 @@ export function addPublicWells(root,ground,{marble,timber,bronze}){
     const well=new Group(),y=ground(x,z);
     well.name='civic:draw-well';
     well.position.set(x,y,z);
-    well.rotation.y=rotY;
+    well.rotation.y=rotY;wellRing(well);
     const g=base.clone(),p=g.attributes.position;
     // Only the buried toe follows the grade. The top of the step,
     // the coping and both post bearings remain level.

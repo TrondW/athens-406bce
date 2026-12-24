@@ -1,14 +1,15 @@
 // Secondary service entrances for otherwise isolated, closed infill
 // shells. These are generated hypotheses. None alters an excavated plan.
+import {declareWare} from '../materials/finish.js';
 import {Group,Mesh,MeshStandardNodeMaterial} from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import * as routes from './residential-paths.js';
-import {inQuarter} from './city-plan.js';
+import {stands} from './standing-houses.js';
 
-// The doors belong to scattered plots. A laid-out quarter has its own.
+// A side entry goes when its house goes.
 const routing={baseLandings:routes.baseLandings,
-  accessDoors:routes.accessDoors?.filter(d=>!inQuarter(d.plotX,d.plotZ,1))};
+  accessDoors:routes.accessDoors?.filter(d=>stands(d.door))};
 
 export function joinAccessDoors(landings,entries=routing.accessDoors??[],n=routing.baseLandings){
   return [...landings.slice(0,n),...entries,...landings.slice(n)];
@@ -66,7 +67,7 @@ export function buildAccessDoors(entries=routing.accessDoors??[]){
     const geometry=builder.geometry();
     if(!geometry.attributes.position.count)return;
     ensureStoneUV(geometry);
-    const material=new MeshStandardNodeMaterial({name:'service-'+name,color,roughness:.88});
+    const material=declareWare(new MeshStandardNodeMaterial({name:'service-'+name,color,roughness:.88}),name);
     const mesh=new Mesh(geometry,material);
     mesh.name=root.name+':'+name;
     // Use the rendered stone tops and the 18 mm arrises at their lips.

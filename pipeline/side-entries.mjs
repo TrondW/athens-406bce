@@ -120,7 +120,7 @@ export function proposeEntries(layout,grid,ground,missing){
         if(!clear||grid.obstructs(a,b,sx,sz,run,finish))continue;
         best=score;
         target=finish;
-        door={plotX:p.x,plotZ:p.z,x:a,z:b,rotY,width:2*half,front:false,
+        door={door:p.id+'/side',plotX:p.x,plotZ:p.z,x:a,z:b,rotY,width:2*half,front:false,
           faceX:x,faceZ:z,floor,edge,existing,n,rise};
       }
     }

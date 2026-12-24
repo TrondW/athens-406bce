@@ -10,7 +10,9 @@ const digest=made=>{
   const h=createHash('sha1'),walk=v=>{
     if(Array.isArray(v))return v.forEach(walk);
     if(v?.isBufferGeometry){if(v.attributes.color)h.update(new Uint8Array(v.attributes.color.array.slice().buffer))}
-    else if(v)h.update(JSON.stringify({color:v.color}));
+    else if(v)h.update(JSON.stringify({color:v.color,
+      // Without a canvas a painted spray is one pixel of its middle leaf.
+      spray:v.map?.image?.data?.length===4?[...v.map.image.data]:undefined}));
   };
   walk(made);return h.digest('hex');
 };

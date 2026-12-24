@@ -1,4 +1,5 @@
-import {BufferAttribute,IcosahedronGeometry,InstancedMesh,Matrix4,MeshStandardNodeMaterial,PlaneGeometry} from 'three/webgpu';
+import {declareFinish} from '../materials/finish.js';
+import {BufferAttribute,IcosahedronGeometry,InstancedMesh,Matrix4,MeshStandardNodeMaterial} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MeshBuilder,boxC,quadOut} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
@@ -7,6 +8,7 @@ import {RNG} from '../core/rng.js';
 import {wateringTrough} from './gate-shelter.js';
 import {ovenSites,troughSites} from './street-supplies.js';
 import {addOvenBench} from './oven-bench.js';
+import {fire,fireMaterial} from '../materials/fire-kit.js';
 
 // The top of the hearth is a level working surface. Bury the bottom
 // course below the steepest downhill corner of the Tripods oven.
@@ -143,12 +145,7 @@ function hearthCoals(){
   return {geometry:mergeGeometries([geometry,flecks]),material};
 }
 
-function smoke(){
-  return mergeGeometries([.25,.25+Math.PI/2].map(angle=>
-    new PlaneGeometry(.85,3.2,2,10).rotateY(angle).translate(0,3.854,-.08)));
-}
-
-export function addStreetHearths(group,ground,{stone,water,smokeMaterial,timber=stone}){
+export function addStreetHearths(group,ground,{stone,water,timber=stone}){
   function poses(sites){
     return sites.map(({x,z,rotY})=>new Matrix4().makeRotationY(rotY).setPosition(x,ground(x,z),z));
   }
@@ -164,12 +161,13 @@ export function addStreetHearths(group,ground,{stone,water,smokeMaterial,timber=
     mesh.instanceMatrix.needsUpdate=true;
     group.add(mesh);
   }
-  const daub=new MeshStandardNodeMaterial({name:'pottery:oven-dome',color:0xfffdf8,roughness:.87,vertexColors:true});
+  const daub=declareFinish(new MeshStandardNodeMaterial({name:'pottery:oven-dome',color:0xfffdf8,roughness:.87,vertexColors:true}),{kind:'pottery'});
   const bed=hearthCoals();
   batch('street-oven-stone',hearth().geometry(),stone,ovens,true);
   batch('street-oven-dome',bakingChamber(),daub,ovens,true);
   batch('street-oven-coals',bed.geometry,bed.material,ovens);
-  batch('street-oven-smoke',smoke(),smokeMaterial,ovens);
+  // The fire is raked to the back of the chamber; its smoke leaves by the vent.
+  batch('street-oven-fire',mergeGeometries([fire('oven',{y:1.0,z:.18,bowl:.20}),fire('flue',{y:2.27,z:-.08,bowl:.16})]),fireMaterial(),ovens);
   addOvenBench(group,ground,timber,daub);
   const basin=new MeshBuilder(),surface=new MeshBuilder();
   wateringTrough(basin,surface);

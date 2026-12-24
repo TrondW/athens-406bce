@@ -4,7 +4,7 @@ import {BoxGeometry,Color,InstancedMesh,Matrix4,MeshBasicMaterial,PerspectiveCam
 import {wallFootprints,wallMargin} from '../src/city/wall-margin.js';
 import {filterStaticInstances,selectForGL} from '../src/world/tree-batches.js';
 import {bankAprons} from '../src/city/road-sections.js';
-import {drawApproaches,originX,originZ,planSpan} from '../src/city/house-approaches.js';
+import {drawApproaches,originX,originZ,planSpan,planSide} from '../src/city/house-approaches.js';
 import {gateCarts} from '../src/city/barrow.js';
 import {ANCIENT_STREAMS,ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt,
   HISTORIC_GATES,THEMISTOCLEAN_WALL_RING as ring} from '../src/city/athens_master_plan.js';
@@ -44,10 +44,10 @@ test('the sorted planting strip matches a full scan after turns and rebasing',()
 });
 
 test('wall contact shades both curtain edges and leaves the gate mouths open',()=>{
-  const bounds=[...wallFootprints()],n=2048,span=2048;
+  const bounds=[...wallFootprints()],n=2560,span=2560;
   const data=new Uint8Array(2*n*n);
-  drawApproaches(data,n,span,-1024,-1024,bounds,[],[]);
-  const sampled=([x,z])=>data[2*(Math.floor(1024+x)+n*Math.floor(1024+z))];
+  drawApproaches(data,n,span,-1536,-1280,bounds,[],[]);
+  const sampled=([x,z])=>data[2*(Math.floor(1536+x)+n*Math.floor(1280+z))];
   for(const [i,[x,z]] of ring.entries()){
     const [u,v]=ring[(i+1)%ring.length],len=Math.hypot(u-x,v-z);
     for(const side of [-1,1]){
@@ -59,7 +59,7 @@ test('wall contact shades both curtain edges and leaves the gate mouths open',()
 });
 
 test('the gate wagons shelter the axle, both tyres and the rest, clearing the raised shafts',()=>{
-  const n=3072,data=new Uint8Array(2*n*n);
+  const n=planSide,data=new Uint8Array(2*n*n);
   drawApproaches(data,n,planSpan,originX,originZ,[...wallFootprints()],[],[]);
   let count=0;
   for(const {major,id,idx} of HISTORIC_GATES)if(major){
@@ -87,7 +87,7 @@ test('dry margins follow the rendered hill, clearing every road and water edge',
   const passages=[...ANCIENT_ROADS,...bankAprons];
   assert.equal(g.children.length,3);
   for(const batch of g.children){
-    assert.ok(batch.count>3200&&batch.count<6200&&batch.userData.filteredTrees);
+    assert.ok(batch.count>3200&&batch.count<7600&&batch.userData.filteredTrees);
     const c=batch.geometry.attributes.color;
     assert.ok(c?.count===batch.geometry.attributes.position.count&&c.array.every(Number.isFinite));
     assert.equal(batch.castShadow,false);

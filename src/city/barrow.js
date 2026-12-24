@@ -14,25 +14,7 @@ export function parkingSurface(roads,marketGround){
 // on the open shoulder uphill, parallel to the processional route.
 export const processionCart={x:-441.35,z:-561.87,rotY:.863};
 
-// Distances inwards and across the gate approach, followed by the turn
-// of the shafts. Follow the remaining open spaces between the houses,
-// leaving the road, the drain and the Eridanos bank clear.
-const gateParking={
-  dipylon:   [[37,7,0],[26,22,.24],[29,25,.42]],
-  acharnian: [[34,13,0],[37.4,16,.42],[35,21,.86]],
-  diochares: [[24,12,.86],[19,16,.86],[26,29,.86]],
-  itonian:   [[30,4,0],[24,22,.42],[28,31,.86]],
-  piraeus:   [[29,9,.86],[26,19,.86],[29,21,.86]],
-  sacred:    [[28,5,0],[36,14,.42],[20,7,.86]],
-};
-export function gateCarts(id,gx,gz){
-  const n=Math.hypot(gx,gz),s=gx/n,c=gz/n;
-  return gateParking[id].map(([inward,across,turn])=>({
-    x:gx-inward*s+across*c,
-    z:gz-inward*c-across*s,
-    rotY:Math.atan2(-gx,-gz)+turn,
-  }));
-}
+export {gateCarts} from './gate-parking.js';
 
 // Lowest vertex on the 18-segment iron tyre, relative to the axle-frame
 // origin. The wooden leg ends are level with that origin.
@@ -108,4 +90,18 @@ export function barrowHandle(side,iron=false){
   g.setIndex(faces);
   g.computeVertexNormals();
   return g;
+}
+
+// Where forged fittings are bright: the road scours the tread of each tyre,
+// hands the ferrules of the shafts. Rust keeps to the sides of the band and
+// round the hub. Written as (hollow, rub, 0, 0) for the metal finish.
+export function rubbedIron(geometry,{axle,tread,far,grip=Infinity}){
+  const p=geometry.attributes.position,aux=new Float32Array(p.count*4);
+  for(let i=0;i<p.count;i++){
+    const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i),r=Math.hypot(y-axle,z);
+    const tyre=x>far-.10&&Math.abs(r-tread)<.03;
+    aux[4*i]=tyre?(r<tread-.004?.42:0):x>far-.12&&r<.14?.30:0;
+    aux[4*i+1]=tyre?Math.max(0,Math.min(1,.5+(r-tread)/.03)):z>grip?.78:0;
+  }
+  return geometry.setAttribute('aux',new Float32BufferAttribute(aux,4));
 }

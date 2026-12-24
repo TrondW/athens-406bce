@@ -98,12 +98,11 @@ test('the olive binding lies on stone and both fillet ends clear the marble shou
   assert.ok(supported.has(-1)&&supported.has(1)&&tails.has(-1)&&tails.has(1));
 });
 
-test('the stele has a seated and standing relief in a closed recess with fitted gable',()=>{
+test('the stele has a closed recess for its carved slab and a fitted gable',()=>{
   const frame=local('naiskos'),back=local('recess');
   const face=(m,x,y)=>probe(m,new Vector3(x,y,.52),new Vector3(0,0,-1),.58).z;
   for(const x of [-.41,-.23,0,.23,.41])for(const y of [.472,1.21,2.30])
     near(face(back,x,y),.03);
-  assert.ok(face(frame,0,1.45)>.19);
   for(const side of [-1,1]){
     assert.ok(face(frame,side*.36,2.86)>.403);
     for(let i=0;i<35;i++){

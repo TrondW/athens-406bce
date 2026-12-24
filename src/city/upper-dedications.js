@@ -1,3 +1,4 @@
+import {declareRole} from '../core/roles.js';
 import {Float32BufferAttribute,Group,InstancedMesh,Matrix4} from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {columnGeometry} from '../arch/orders.js';
@@ -12,7 +13,7 @@ import {plinthGrade,upperDedications} from './choregic-sites.js';
 // The existing short dedication, cut into stone rather than printed on
 // a separate panel in front of it. The letter forms are interpretive.
 function tablet(){
-  const m=new MeshBuilder(),colors=[],letters='ΧΟΡΗΓΟΣΕΝΙΚΑ';
+  const m=new MeshBuilder(),colors=[],letters='ΧΟΡΕΓΟΣΕΝΙΚΑ';
   const w=.65,h=.148,depth=.042,margin=.008;
   boxC(m,0,0,0,2*w,2*h,depth*2,margin,null,{pz:false});
   const sx=1.02/(pitch*letters.length),sy=2.04,a=.51,b=lead*sy/2;
@@ -82,6 +83,7 @@ export function hillsidePrizes(ground,bronze,tripod){
     ensureStoneUV(geometry);
     const m=new InstancedMesh(geometry,material,placements.length);
     m.name='tripodes:choregic-'+name;
+    declareRole(m,name==='bronze-tripods'?{cull:'standing'}:{});
     m.castShadow=m.receiveShadow=m.userData.castShadow=true;
     placements.forEach((pose,i)=>m.setMatrixAt(i,pose));
     m.instanceMatrix.needsUpdate=true;

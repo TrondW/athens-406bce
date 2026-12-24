@@ -298,6 +298,15 @@ test('north terraces support all shafts and meet the hillside without missing or
   for(const x of [1.59,6.90])for(let z=4.28;z<10;z+=.1)assert.equal(hit(x,z),null);
 });
 
+// How far the surface beside an arris still faces outwards: the radial part of its
+// normal. These flutes are arcs a quarter as deep as they are wide (a fifth before
+// e370f55), which gives .574 with 16 flutes and .581 with 24. The profile without
+// circularFlutes ends almost along the radius, at .05, far steeper than its facets.
+function arris(flutes,depth=.25){
+  const a=Math.PI/flutes,half=Math.sin(a),sag=2*half*depth-1+Math.cos(a);
+  return Math.cos(Math.asin(2*half*sag/(half*half+sag*sag))+a);
+}
+
 test('the fluted fronts retain their bearing radii with finite slopes on both sides of each arris',async()=>{
   const halls=await withTerrain(()=>[buildRoyalStoa(),buildZeusStoa(),buildPaintedStoa()]);
   for(const [i,hall] of halls.entries()){
@@ -312,7 +321,7 @@ test('the fluted fronts retain their bearing radii with finite slopes on both si
         foot.add(Math.round(Math.atan2(x,z)*1000));
       if(y<.3||y>2.5)continue;
       const radial=(n.getX(j)*x+n.getZ(j)*z)/r;
-      assert.ok(radial>.60,'grazing normal at '+[ids[i],j]);
+      assert.ok(radial>arris(plan.exterior.flutes)-.002,'grazing normal at '+[ids[i],j,radial]);
       edges++;
     }
     // A signed zero in atan2 may count the back edge twice.
@@ -360,7 +369,7 @@ test('both tiers inside the Royal Stoa keep a finite slope at each edge of the f
     for(let j=0;j<p.count;j++){
       if(p.getY(j)<lo||p.getY(j)>hi)continue;
       const x=p.getX(j),z=p.getZ(j);
-      assert.ok((x*n.getX(j)+z*n.getZ(j))/Math.hypot(x,z)>.60);
+      assert.ok((x*n.getX(j)+z*n.getZ(j))/Math.hypot(x,z)>arris(16)-.002);
       count++;
     }
     assert.ok(count>300);

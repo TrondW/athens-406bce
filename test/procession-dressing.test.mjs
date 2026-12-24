@@ -185,7 +185,7 @@ test('dyers spread cloth directly on usable ground without bridging the street o
   const sizes=[[2.7,1.36]];
   const floor=(x,z)=>55+.02*(z+450)+.003*Math.sin(x*2);
   const one=dyersRugs([clear],sizes,floor,roads);
-  const group=dyersRugs([clear,{x:-331,z:-444,rotY:.2},{x:-374.5,z:-458,rotY:2.28}],sizes,floor,roads);
+  const group=dyersRugs([clear,{x:-331,z:-444,rotY:.2}],sizes,floor,roads);
   assert.ok(one.index.count>1000);
   assert.deepEqual(one.attributes.position.array,group.attributes.position.array);
   validate(one);
@@ -266,7 +266,7 @@ test('seven clear walking lines pass north of the royal porch and east of the al
     const p=obj.geometry.attributes.position,v=new T.Vector3();
     for(let i=0;i<p.count;i++){
       v.fromBufferAttribute(p,i).applyMatrix4(obj.matrixWorld);
-      assert.ok(gap(v.x,v.z)>.82,'clear the Mint stairs and kerb on the outside of the bend');
+      assert.ok(gap(v.x,v.z)>.82,'clear the Mint stairs and kerb on the outside of the bend '+[v.x,v.z,gap(v.x,v.z)]);
     }
   });
   const {walkableHeightAt:walk,group}=buildAthensCrowds(null,{roads,monuments:mint},{people:false});
@@ -357,7 +357,7 @@ test('the market pedestal and the two spring houses have independent street foot
   assert.equal(collision.resolveCapsule(148,92,heightAt(148,92)).hitTag,null);
 });
 
-import {climbStones} from '../src/city/way-ascent.js';
+import {climbStones,climbLegs} from '../src/city/way-ascent.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {CART_ROUTES,HALF_TRACK} from '../src/city/cart-routes.js';
 
@@ -368,7 +368,7 @@ test('the western climb follows the contours and leaves both wheel paths on grav
   const audit={steps:0,flights:0,minTread:Infinity,minRiser:Infinity,maxTread:0,maxRiser:0};
   const stone=climbStones(road,audit);
   assert.equal(audit.flights,3);
-  assert.ok(audit.steps>=170&&audit.minTread>.33);
+  assert.ok(audit.steps>=158&&audit.minTread>.33);
   assert.ok(audit.minRiser>=.17&&audit.maxRiser<=.20);
   const {position:p,normal}=stone.attributes;
   const pt=i=>new T.Vector3().fromBufferAttribute(p,i);
@@ -387,14 +387,12 @@ test('the western climb follows the contours and leaves both wheel paths on grav
     slabs++;
   }
   assert.equal(slabs,3*audit.steps);
-  const {lane}=CART_ROUTES.find(r=>r.roadId===road.id),line=road.pts.slice(-4);
+  const {lane}=CART_ROUTES.find(r=>r.roadId===road.id),legs=climbLegs(road);
   for(const offset of [-4.75,-3,-2,-1.6,0,lane-HALF_TRACK,lane,lane+HALF_TRACK,4.75]){
-    for(let i=1;i<line.length;i++){
-      const [x,z]=line[i-1],[u,v]=line[i];
-      const len=Math.hypot(u-x,v-z),tx=(u-x)/len,tz=(v-z)/len;
+    for(const [i,{full,at}] of legs.entries()){
       let prev;
-      for(let s=i===1?24:4.5;s<len-(i===3?1:4.5);s+=.055){
-        const a=x+s*tx-tz*offset,b=z+s*tz+tx*offset,h=walk(a,b);
+      for(let s=i?4.5:1;s<full-(i===2?1:4.5);s+=.055){
+        const [a,b]=at(s,offset),h=walk(a,b);
         if(prev!==undefined)assert.ok(Math.abs(h-prev)<(offset>=0?.06:.205),'rise at '+[a,b]);
         prev=h;
       }

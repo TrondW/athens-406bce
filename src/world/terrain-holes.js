@@ -48,6 +48,9 @@ export function cutTerrain(geo,pieces){
     const six=source.slice(i,i+6);let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
     for(const k of six){const x=pos.getX(k),z=pos.getZ(k);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
     if(x1<lo[0]||x0>hi[0]||z1<lo[1]||z0>hi[1]){for(const k of six)index.push(k);continue}
+    // Whole pairs beyond one side of every piece keep their shared vertices.
+    if(wind.every(piece=>piece.some((a,k)=>{const c=piece[(k+1)%piece.length];
+      return Array.prototype.every.call(six,v=>(c[0]-a[0])*(pos.getZ(v)-a[1])-(c[1]-a[1])*(pos.getX(v)-a[0])<=0)}))){for(const k of six)index.push(k);continue}
     touched++;
     for(const tri of [six.slice(0,3),six.slice(3)]){
       let polys=[Array.from(tri,read)];

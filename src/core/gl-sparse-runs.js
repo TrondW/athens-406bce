@@ -1,5 +1,6 @@
 import {BufferAttribute,BufferGeometry,DynamicDrawUsage} from 'three';
 import {fixedFittings} from './gl-sections.js';
+import {roleOf} from './roles.js';
 
 // Some summit materials include details on both pediments, or a sliver
 // of the next court at the beginning and end of one large strip. Cutting
@@ -8,8 +9,7 @@ import {fixedFittings} from './gl-sections.js';
 export function sparseRuns(mesh,parts){
   const source=mesh.geometry;
   if(!parts?.length||!parts[0].box||!parts[0].bound||parts.length<48||
-     (!parts.eyeIndex&&!fixedFittings(mesh)&&mesh.parent?.name!=='athens-road-moss-verges'&&
-      !/^(?:Parthenon:(?:dressed|gold|roof)|monuments-zone:acropolis-[\w-]+:(?:slab-)?m\d+)$/.test(mesh.name)))return;
+     (!parts.eyeIndex&&!fixedFittings(mesh)&&!roleOf(mesh).sparse))return;
   const index=(parts.eyeIndex??source.index)?.array,capacity=index?.length??source.attributes.position.count;
   const slots=new Uint32Array(parts.length);
   const chunks=index&&parts.map(p=>index.subarray(p.start,p.end));

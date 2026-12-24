@@ -5,7 +5,8 @@ import {MeshBuilder,boxC,ellipsoid,surface,tube,lathe} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {bowl,couchFrame,diningTable,pebbleFloor,pebbleGeometry,pitcher} from './greek-dining.js';
 import {diningContacts,pillowContacts,serviceContacts} from './dining-contacts.js';
-import {makeMosaicInlayMesh} from './pebble-mosaic.js';
+import {layPebbles} from './pebble-floor.js';
+import {WovenGoods} from './woven-goods.js';
 import {westernPebbles,bedDyes,roomWash,roomEffects} from './asclepieion-rooms.js';
 export {pebbleFloor};
 
@@ -146,12 +147,14 @@ export function drawWater(spring){
 export function precinctFittings(g,p,materials){
   const mb=Object.fromEntries(Object.keys(materials).map(key=>[key,new MeshBuilder()]));
   const {bronze,pavement,damp}=mb;
+  const goods=new WovenGoods();Object.defineProperty(mb,'goods',{value:goods});
   const beds=p.couches.map((f,i)=>{
     const first=mb.linen.count;
     const pillow=couchFrame(mb,f,i),after=mb.linen.count;
     if(pillow)pillow.after=after;
     return {first,after,pillow};
   });
+  g.add(goods.mesh('Asclepieion:shrine:covers'));
   const tables=p.tables.map((t,i)=>diningTable(mb,t,i%2===0));
   const {soles,support}=roomEffects(mb,p,tables);
   const plaster=g.getObjectByName('Asclepieion:plaster');
@@ -230,18 +233,10 @@ export function precinctFittings(g,p,materials){
   mesh.receiveShadow=true;
   mesh.userData.walkable=mesh.userData.noMerge=true;
   g.add(mesh);
-  // Classical pebble mosaic medallions centered inside each dining room
-  // (conjectural Olynthos-style ornament inside the attested couch layout).
-  if (typeof document !== 'undefined') {
-    const mSize = Math.max(1.8, p.span - 1.65);
-    p.rooms.forEach((r, idx) => {
-      g.add(makeMosaicInlayMesh({
-        name: `Asclepieion:room${idx + 1}-pebble-mosaic`,
-        width: mSize, depth: mSize,
-        x: r.x, y: 0.006, z: r.z,
-        style: idx % 2 === 0 ? 'rosette' : 'wheel',
-        seed: 10 + idx,
-      }));
-    });
-  }
+  // A picture floor in the middle of each room, between the couches: the
+  // god's snake, his hounds, the cock he is owed, a star. OUR CONJECTURE in
+  // the manner of Corinth; only the plain pebble bed below is attested.
+  // The bed itself comes in single stones too as soon as one is near.
+  p.rooms.forEach((r,i)=>g.add(layPebbles({indoor:1,file:'court',tile:true,width:p.span-.02,depth:p.span-.02,name:`Asclepieion:room${i+1}-pebble-bed`,x:r.x,y:.003,z:r.z,under:mesh}),layPebbles({indoor:1,file:['asklepios-snake','asklepios-hounds','asklepios-cock','asklepios-star'][i%4],
+    name:`Asclepieion:room${i+1}-pebble-mosaic`,x:r.x,y:.006,z:r.z+.12,under:mesh})));
 }

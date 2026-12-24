@@ -34,20 +34,21 @@ const pitches=new Map([
   ['-546,-631',[-534.49,-642.53,Math.PI]],
   ['-513,-622',[-515.32,-624.23]],
   ['-505,-592',[-509.97,-598.38,0,0.9]],
+  ['-816,-229',null], // The yard walls leave no room.
   ['-481,-190',[-480,-192.67]],
   ['-445,-296',meliteCounter],
   ['-274,-335',[-273.03,-332.96]],
   ['-242,-311',[-237.85,-308.63,Math.PI/2,0.91]],
   // Face the foot pass from the outer slope, clear of the Way.
-  ['-237,-70',[-239.80,-71.72]],
-  ['-222,-133',[-223.57,-134.92,0,0.82]],
+  ['-237,-70',[-241.14,-82.52]],
+  ['-222,-133',[-211.12,-141.04,0,0.82,0.918]],
   ['-220,42',[-221.06,45.73,0.16,0.91]],
-  ['-219,-196',[-220.2,-202.28,0,0.91]],
+  ['-219,-196',[-189.34,-201.16,0,0.91,1.794]],
   ['-218,-27',null],
   ['-216,16',[-213.04,14.61]],
-  ['-213,-246',[-208.12,-248.67,-.25]],
+  ['-213,-246',[-203.36,-243.63,0,1,1.989]],
   ['-205,-39',null], // The bank of the ramp forecourt.
-  ['-204,-174',[-204.92,-167.47,0.32,0.91]],
+  ['-204,-174',[-187.88,-173.57,0,0.91,1.381]],
   ['-199,58',null],
   ['-189,92',[-192.3,94.2]],
   ['-183,-58',null], // The way in to the Klepsydra and its court.
@@ -78,6 +79,7 @@ export function fitStreetCounter(a,index,random){
   const scaleX=.9+random()*.25,scaleZ=.9+random()*.20;
   const pitch=pitches.get(Math.round(a.x)+','+Math.round(a.z));
   if(pitch===null)return null;
-  const [x,z,turn=0,scale=1]=pitch??[a.x,a.z];
-  return {x,z,ry:a.ry+turn,scaleX:scaleX*scale,scaleZ:scaleZ*scale,workshop:a.workshop,index};
+  const [x,z,turn=0,scale=1,face]=pitch??[a.x,a.z];
+  // `face` turns a stall towards the Way where that has left the old frontage.
+  return {x,z,ry:face??a.ry+turn,scaleX:scaleX*scale,scaleZ:scaleZ*scale,workshop:a.workshop,index};
 }
