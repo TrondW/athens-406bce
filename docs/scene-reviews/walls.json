@@ -1,0 +1,29 @@
+{
+  "location": "walls",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v041",
+        "subject": "Fifth-century masonry below the mudbrick",
+        "status": "corrected",
+        "evidence": "Theocharaki describes polygonal limestone with trimmed corners and small wedges in the later fifth-century phase. West of the Sacred Gate the combined base survives to 1.70 m. The full elevation is uncertain. Earlier poros blocks show signs of reuse on Dipylou Street.",
+        "model": "The city wall now carries mudbrick over a 1.92 m stone base. Three Kerameikos stretches and the footings of the Sacred Gate and Dipylon feature fitted limestone, thin wedges and occasional warmer poros blocks in the lower course. The height, joint pattern and extension of this treatment to the towers and adjacent stretches are interpretive. The strongest evidence for this phase comes from west of the Sacred Gate.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=45",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=44"
+        ]
+      },
+      {
+        "view": "v042",
+        "subject": "Extent of the reconstructed circuit",
+        "status": "interpretation",
+        "evidence": "Only fragments of the early circuit survive. The archaeological catalogue explicitly leaves the original counts of gates and towers undetermined.",
+        "model": "Nine gates and repeated towers complete the circuit. The square upper chambers have openings on all four sides. On the stretch east of the Dipylon, individual timbers span the gallery joists and raised rolls cover the joints between terracotta caps. The gallery, timber joints, cap profiles, windows and tower spacing are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "location": "kydathenaion",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v067",
+        "subject": "Courtyard houses east of the Acropolis",
+        "status": "interpretation",
+        "evidence": "House Θ, excavated at the Acropolis Museum, was founded in the last two decades of the fifth century BCE. Rooms surround a small inner court. The excavators distinguish several later phases of the building.",
+        "model": "The inward-facing houses are a local analogy. Street width, tiled roof heights and facade openings belong to the reconstructed neighbourhood. No excavated address is assigned to this lane.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/buildings/house-th"
+        ]
+      },
+      {
+        "view": "v067",
+        "subject": "Household wool work",
+        "status": "interpretation",
+        "evidence": "An Attic pyxis dated to about 460 BCE depicts wool spinning over a basket indoors. A sixth- to fifth-century Attic spindle whorl in the same collection preserves a piece of the equipment.",
+        "model": "A wool basket rests beside an entrance with two textiles hung on a short rail. Their placement outside, the drying rail, colours and borders are conjectural.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/247535",
+          "https://www.metmuseum.org/art/collection/search/252889"
+        ]
+      },
+      {
+        "view": "v069",
+        "subject": "Limits of Skambonidai",
+        "status": "interpretation",
+        "evidence": "The ordinances of Skambonidai date to about 475–450 BCE. The stone was reused near the Hephaisteion. Its editors favour a northwestern location for the deme but acknowledge the sparse evidence.",
+        "model": "The camera looks along a reconstructed street in the northwestern sector. The 3.8 m through route and the extension of the district label across the northern grid are placement aids. Ancient boundaries remain uncertain.",
+        "sources": [
+          "https://www.atticinscriptions.com/inscription/AIUK41/3",
+          "https://orca.cardiff.ac.uk/id/eprint/126181/1/aiuk-41.pdf#page=31"
+        ]
+      }
+    ]
+  }
+}

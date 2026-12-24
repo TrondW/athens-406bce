@@ -4,12 +4,50 @@
     "yearBCE": 406,
     "findings": [
       {
-        "view": "v033",
-        "subject": "Tholos entrance",
+        "view": "v032",
+        "subject": "Old council house and state archives",
         "status": "corrected",
-        "evidence": "The eastern propylon belongs to the Augustan phase. The Classical building had a door to the east and a kitchen to the north.",
-        "model": "Removed the porch and turned the entrance toward the square. The service wing is schematic. The round hall remains closed.",
+        "evidence": "The earlier hall measured about 23.30 m east to west and 23.80 m north to south at the foundations. Excavators proposed a southern lobby with two entrances and two steps. A partly colonnaded entrance is another reconstruction. The building may have held records and the cult of the Mother of the Gods by 406 BCE.",
+        "model": "The lobby opens south through paired timber doors. The inner archive doors remain closed. The four high grilles on the east wall, two end benches, framing, paint, roof height and extra treads on the sloping edge are conjectural.",
         "sources": [
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=7&view=ktirio",
+          "https://perseus-aa.github.io/items/aa_59.html",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=128"
+        ]
+      },
+      {
+        "view": "v032",
+        "subject": "Great Drain beside the archives",
+        "status": "corrected",
+        "evidence": "The Great Drain dates to the early fifth century. It began east of the Tholos as an open mouth that narrowed from about 2.75 m to 1.00 m over some 30 m, then ran north under slabs flush with the square. Its floor and walls were hard grey breccia, the walls in polygonal work, and its first cover slabs yellow poros.",
+        "model": "Mouth, taper, covered line, polygonal walls and slab colour follow the reports. The line is traced from the published plans to within about 2 m. The depth of the open mouth, the sizes of stones and the summer trickle are conjectural. The two footbridges, kerb and south-west branch shown earlier are removed.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS4.pdf",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XIV.pdf"
+        ]
+      },
+      {
+        "view": "v032",
+        "subject": "New council house",
+        "status": "corrected",
+        "evidence": "The new hall stood west of the old one and slightly higher. Its 22.5 by 17.5 m foundations run north to south. Its lower walls were hard grey poros in courses of 0.565 m, with rough raised centres inside dressed margins 0.06 m wide. Thompson proposed entries at the ends of an eastern passage. The porch and propylon came later.",
+        "model": "Both halls are placed from the excavators' plan, about 1.2 m apart. Three courses of the rough-centred stone are shown. How high it ran is not known. The windows, plaster, doors and roof are conjectural. The hall is closed, so its four columns and wooden benches are not shown.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS4.pdf",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XIV.pdf",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=9&view=ktirio",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=156"
+        ]
+      },
+      {
+        "view": "v033",
+        "subject": "Tholos",
+        "status": "corrected",
+        "evidence": "Thompson reports a round hall 18.32 m across, a door to the east, no outer step, six unfluted poros columns, a clay floor and stucco with a red band at the foot. The steep clay roof had diamond-shaped tiles and painted eaves. A kitchen with a lower floor stood to the north within a walled yard. The eastern porch is later.",
+        "model": "The hall can be entered. Its plan, columns, floor, band, tiles, eaves, kitchen and yard follow the report. The wall height, windows, roof timbers, benches, tables, column capitals and yard wall height are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS4.pdf",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XIV.pdf",
           "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=14&view=ktirio",
           "https://perseus-aa.github.io/items/aa_85.html"
         ]
@@ -17,12 +55,50 @@
       {
         "view": "v038",
         "subject": "South Stoa I",
-        "status": "open",
-        "evidence": "Excavation reports distinguish dining rooms and a possible anteroom along the rear.",
-        "model": "The second colonnade and dining rooms are still absent. Check the plan before building them.",
+        "status": "corrected",
+        "evidence": "Thompson (Hesperia 37, 1968, pp. 44–52, figs. 2–5 and pl. 17) reports five column beddings at 3.49 m intervals. The proposed restoration has 45 outer and 22 inner columns, 15 rooms and a narrow anteroom serving Room VIII. The interrupted raised border in Room V fits seven couches.",
+        "model": "The hall follows that restoration. Smooth Doric columns face the square. The inner Ionic order, open doors, textiles and couch designs are conjectural. Only Room V shows the raised border and couches. The eastern return anchors the building to the mapped remains so it clears the fountain. The full-width approaches and landings accommodate an eight-metre difference in the terrain model. Their form and the lost western end and roof are estimates. The later internal staircase and uncertain upper storey are omitted.",
         "sources": [
-          "https://www.ascsa.edu.gr/archives/uploads/ASCSA_AR_86_1966-67.pdf#page=23",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=9",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=16",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=50",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=16&view=ktirio",
           "https://perseus-aa.github.io/items/aa_71.html"
+        ]
+      },
+      {
+        "view": "v038",
+        "subject": "Sills, hearths and service equipment",
+        "status": "interpretation",
+        "evidence": "Thompson reports 15–36 cm openings under timber thresholds, a small ash-filled hearth made from an inverted jar in Room X and a possible depression in Room I. The report describes brown clay floors and traces of other furnishings. The hearths cannot be assigned securely to 406 BCE.",
+        "model": "The reconstructed front sills bridge openings 24 cm wide. A broken jar partly sunk into the clay holds cold ash in Room X. Room I has a shallow hollow. The six service stands and pottery illustrate food service. Their positions, colours and use in this building are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=17",
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece"
+        ]
+      },
+      {
+        "view": "v039",
+        "subject": "Workshop beside the Southeast Fountain House",
+        "status": "interpretation",
+        "evidence": "The excavators found industrial debris and bronze coin blanks in the building conventionally called the Mint. The published plan dates the reconstruction to about 400 BCE and shows a building over 25 m on one side. The finds do not establish production of silver coinage here.",
+        "model": "We show the workshop standing in 406 BCE. The mapped footprint used here is smaller at 16.6 by 13.6 m. Completion by that date, the open court, entrance steps, retaining courses and exact clearance beside the fountain are conjectural.",
+        "sources": [
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=24",
+          "https://warwick.ac.uk/fac/arts/classics/intranets/staffrefresh/rowan/bsanumismatics/the_athenian_citizen_picture_gudie_book.pdf#page=29"
+        ]
+      },
+      {
+        "view": "v040",
+        "subject": "Dining room V",
+        "status": "interpretation",
+        "evidence": "The raised strip around Room V had a pebble-studded cement surface and an opening toward the threshold. Its centre was plain cement. The Metropolitan Museum describes low tables, cushions and drinking equipment in Classical Greek dining rooms.",
+        "model": "Seven couches stand on the 5 cm raised strip. Four low tables with cups and jugs stand on the plain central surface. The specific textiles, table settings and number of tables are illustrative.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=16",
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece"
         ]
       }
     ]

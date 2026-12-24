@@ -4,13 +4,56 @@
     "yearBCE": 406,
     "findings": [
       {
-        "view": "v034",
-        "subject": "Temple of Hephaistos",
-        "status": "open",
-        "evidence": "The perimeter has six columns by thirteen. The internal arrangement is less certain.",
-        "model": "The perimeter agrees with the plan. Verify the two porches, the inner supports and the dating of the planting.",
+        "view": "v035",
+        "subject": "Placement of the eighteen carved metopes",
+        "status": "corrected",
+        "evidence": "Morgan describes ten Parian reliefs depicting nine labours of Herakles across the east front. The eight metopes of Theseus form two groups of four at the east ends of the flanks.",
+        "model": "The historical view shows reliefs on those eighteen fields only. The remaining metopes are plain. The poses, panel proportions and colour are illustrative. The generic row of gilt architrave emblems remains only in the fantasy comparison.",
         "sources": [
-          "https://perseus-aa.github.io/items/aa_82.html"
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147274.pdf#page=3"
+        ]
+      },
+      {
+        "view": "v034",
+        "subject": "Outer colonnade and the two porches",
+        "status": "corrected",
+        "evidence": "The outer colonnade has six columns across each end and thirteen down each flank. Both porches have two columns between the projecting wall ends. Thompson describes the eastern frieze extending across the side aisles to the third pair of outer columns. The western frieze spans only the porch.",
+        "model": "All 34 outer shafts remain. Each porch now has two free shafts between capped wall ends, with a longer beam on the east. The western porch backs onto a closed wall. The exact western setback, door width and wall mouldings are approximations. The frieze bands lack the original carved narratives. The temple stands on a level bank of earth with one worn path up from the square. The level bank, the central steps between the tall courses, and the altar and basin positions are interpretive.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_82.html",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147354.pdf#page=9"
+        ]
+      },
+      {
+        "view": "hephaisteion",
+        "subject": "Chamber dimensions and disputed inner supports",
+        "status": "interpretation",
+        "evidence": "Dinsmoor gives internal dimensions of 12.145 × 6.230 m and compares proposed column layouts. In 2024 Miles and Lynch reexamined the excavation records and pottery. They proposed an open hall with wall paintings.",
+        "model": "The chamber uses those dimensions and defaults to an open floor. The optional ?hephaisteion=stevens reconstruction has two tiers, seven shafts on each side and four across the west including the shared corners. The ceiling is conjectural. The wall paintings have no reconstructed scene.",
+        "sources": [
+          "https://www.ascsa.edu.gr/publications/hesperia/article/93/2/191-250",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147688.pdf#page=7"
+        ]
+      },
+      {
+        "view": "hephaisteion",
+        "subject": "Joint base of Hephaistos and Athena",
+        "status": "interpretation",
+        "evidence": "The bronze pair was installed by 416/5 BCE. Stevens discusses a restoration of the main block of the pedestal measuring 3.086 × 1.303 m.",
+        "model": "Two bronze figures stand on a shared stepped base towards the west of the hall. The pedestal height and trim are estimates. The existing warrior and Athena models stand in for the lost bronzes.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146773.pdf#page=10",
+          "https://www.ascsa.edu.gr/publications/hesperia/article/93/2/191-250"
+        ]
+      },
+      {
+        "view": "v036",
+        "subject": "Formal planting around the temple",
+        "status": "corrected",
+        "evidence": "Pounder discusses the earliest pottery from the planting pits around 225 BCE. The formal rows belong to a later stage of the sanctuary.",
+        "model": "The 406 BCE hill retains ordinary vegetation. The garden rows and invented east terrace planters appear only in fantasy mode.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148003.pdf#page=10"
         ]
       }
     ]

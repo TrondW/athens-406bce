@@ -1,0 +1,28 @@
+{
+  "location": "copyist",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "damon",
+        "subject": "Roll of verse",
+        "status": "interpretation",
+        "evidence": "The school scene on the Douris cup in Berlin (F 2285) shows a seated teacher holding an open roll with a verse in Greek.",
+        "model": "When residents are enabled, Damon holds a closed roll about 25.5 cm high on a turned wooden spindle. The spindle, the paid commission and the dispute over who composed the song belong to the story.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/41012854.pdf#page=4"
+        ]
+      },
+      {
+        "view": "myrto",
+        "subject": "Water carrier and fountain",
+        "status": "interpretation",
+        "evidence": "An Attic neck-amphora of about 500 BCE at The Met depicts women at a fountain house. It illustrates fetching water and says little about selling it.",
+        "model": "Myrto carries a small metal jug when residents are enabled. Her trade and route are imagined. The street view faces the choral dedication and cart, so it provides no basis for locating a fountain at this corner.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/254383"
+        ]
+      }
+    ]
+  }
+}

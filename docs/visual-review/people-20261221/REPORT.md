@@ -65,7 +65,7 @@ The owner rejected the first version. Its locks were single broad strips with on
 
 ## Not finished
 
-- **Cost.** Hair is 21,600 to 25,500 triangles a head and a beard 15,500 to 19,500, about twice the first version or more. This is the close-up version only. Distant versions are required before the Agora. No frame rate was measured.
+- **Cost.** Hair is 21,600 to 25,500 triangles a head and a beard 15,500 to 19,500, about twice the first version or more. This is the close-up version. Round three adds the lighter ones.
 - **Files.** Hair and beards take about 15 MB uncompressed.
 - Hair does not move with walking or wind.
 - The elders have young faces. There are no children and one female face.
@@ -76,3 +76,33 @@ The owner rejected the first version. Its locks were single broad strips with on
 Critic haircritic77 (a separate Sonnet agent) looked at the hair and beards only. It asked for changes twice, then accepted them for a visitor 1 to 2 m away. It judged still frames, not movement. Faults it left open: a pale patch on the youth's cheek below the ear, small flaps where the grafted face meets the ear, a faint flat patch at one elder's temple, a dark beard that looks heavy in profile, no distinct ringlets at the nape, and a hair bag that still sits like a separate cap.
 
 `hair-near.jpg` is the accepted sheet. `kit-near.jpg` is the same picture and replaced the rejected first version.
+
+# Round three: lighter versions for distance
+
+21 December 2026, auditor. Still a plain test scene, not the Agora.
+
+`src/living/people-lod.js` gives each person three versions and picks one by size on screen. The medium version takes over below 230 pixels per metre of person and the far one below 72. A margin of 6% each way stops flicker. In a view 810 pixels high with a 50 degree lens that is about 3.8 m and 12 m.
+
+- **Bodies and clothes** keep their points and get shorter triangle lists, made in the browser when the page loads. Texture position counts in the simplification and open edges stay fixed.
+- **Hair and beards** have two lighter files each, with fewer and wider cards. The close version is unchanged.
+
+`distance.jpg` compares versions at the size where they swap: rows 1 and 2 are close and medium, rows 3 and 4 are medium and far. Rows 3 and 4 are enlarged.
+
+## Frame time
+
+Headless Chrome, Apple M4 Max, 1440 by 810 at normal pixel density. People stand 2.5 to 30 m away with animation and shadows. 150 frames each, and a pixel is read back so that the GPU finishes each frame.
+
+| People | Versions | Triangles with shadows | Middle frame | Slowest 5% start at |
+| --- | --- | --- | --- | --- |
+| 12 | close only | 1,615,110 | 2.8 ms | 4.1 ms |
+| 12 | by distance | 473,526 | 2.5 ms | 3.5 ms |
+| 24 | by distance | 994,030 | 3.5 ms | 5.1 ms |
+| 40 | by distance | 1,605,074 | 5.4 ms | 6.7 ms |
+
+At 60 frames a second a frame lasts 16.7 ms. These are the cost of people alone on a fast computer. The Agora, phones and ordinary laptops are not measured. Runs vary by a few tenths of a millisecond, so the saving for 12 people on this machine is small. Triangles fall by 71%.
+
+Each person takes 12 to 16 draw calls, counting shadows. That number does not fall with distance.
+
+## Independent review
+
+Critic haircritic77 (Sonnet) accepted both swaps from still frames and could not judge them in motion. Faults the swap adds: the far woman's face washes out, the far youth's hair looks speckled, and hair outlines get more ragged. A fault in every version: folds sparkle with dark specks at a distance, worst on the woman's dress.

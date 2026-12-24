@@ -325,7 +325,7 @@ test('the riverbeds are open in the built curtains at all seven crossing sites',
 test('the hypothetical coastal walk branches on land beyond the existing Ilissos crossing',t=>{
   const q=ATTIC_PORTS.phaleron.viewpoint;
   const branch=meshes(city,/^road-phaleron-approach$/)[0];
-  const parent=meshes(city,/^road-itonian_road$/);
+  const parent=meshes(city,/^road-phaleron_road$/);
   const study=meshes(survey,/^survey:hypothesis-phaleron_road$/);
   const join=phaleronApproach.pts[0];
   diagnostic(t,'Phaleron arrival to old city road, footpath and dashed study',gap(parent,q),gap([branch],q),gap(study,q));

@@ -225,7 +225,8 @@ for name,loc,focus,power,rgb,w,h in [
     chambers.objects.link(panel)
 for entry in data['meshes']:
     name=entry['label']
-    mat=materials[entry['material']]
+    # Unnamed stone on the pediment figures is previewed as the plain marble.
+    mat=materials[entry['material'] or next(m['material'] for m in data['meshes'] if m['label']=='dressed')]
     verts=arr(entry['verts'])
     faces=arr(entry['tris'],'<i4')
     normals=arr(entry['normals'])

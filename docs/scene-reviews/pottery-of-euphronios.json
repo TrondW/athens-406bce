@@ -1,0 +1,39 @@
+{
+  "location": "pottery-of-euphronios",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "threshold",
+        "subject": "Name of the workshop",
+        "status": "interpretation",
+        "evidence": "A cup attributed to Euphronios in The Met dates to about 520 BCE, over a century before this reconstruction.",
+        "model": "The street-facing name is Red-Figure Pottery Workshop. The older internal identifier preserves the painter’s name for navigation. The imagined workshop has no documented connection to him.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/255969"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Potter’s wheel",
+        "status": "corrected",
+        "evidence": "Eleni Hasaki describes low hand-turned wheels in Greek pottery scenes. The seated potter works near knee height and an assistant sometimes turns the rim. The complete apparatus does not survive.",
+        "model": "A single wooden disc on a spindle replaces the paired wheels and kickboard. The disc is 81.8 cm across and 50 cm above the floor. The separate stool, dimensions and material are reconstructions.",
+        "sources": [
+          "https://camws.org/meeting/2010/program/abstracts/04B1.Hasaki.pdf",
+          "https://berlinarchaeology.files.wordpress.com/2013/01/hasaki-2012.pdf#page=4"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Firing and drying",
+        "status": "interpretation",
+        "evidence": "Excavated Greek kilns preserve parts of the firing system. Painted plaques give rarer evidence for the dome, vent and inspection hole (Hasaki, pp. 260–261).",
+        "model": "The kiln, drying shelves, wheel and finished red-figure vessels show successive stages of work together. The exact dome profile and placement beneath a roof are conjectural.",
+        "sources": [
+          "https://berlinarchaeology.files.wordpress.com/2013/01/hasaki-2012.pdf#page=6"
+        ]
+      }
+    ]
+  }
+}

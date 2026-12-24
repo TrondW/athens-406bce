@@ -7,10 +7,12 @@
         "view": "v081",
         "subject": "Olympieion",
         "status": "corrected",
-        "evidence": "The Peisistratid project was abandoned. Work resumed under Antiochus IV.",
-        "model": "The default city now shows an idle site without cranes, suspended drums or staging yards. The courses and rough drum placements are estimates.",
+        "evidence": "The Peisistratid project was abandoned. Work resumed under Antiochus IV. The catalogue of Doric temples records foundations, the two lowest steps and several dozen limestone drums. Travlos proposed a smaller foundation than Dinsmoor. Some poros drums were reused in the city wall.",
+        "model": "The idle site follows Dinsmoor’s larger estimate of about 41 × 108 m. Two low steps replace the four tall tiers. The number and locations of drums left here in 406 BCE are unknown. Nine are shown with conjectural dressing marks. The unfinished wall courses, earth fill, plant growth, eastern approach and step heights are interpretive.",
         "sources": [
-          "https://academic.oup.com/edited-volume/61673/chapter-abstract/549687547"
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/549687547",
+          "https://etheses.whiterose.ac.uk/id/eprint/4185/1/PhD_Thesis_-_Post_Viva.pdf#page=382",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147229.pdf#page=1"
         ]
       },
       {

@@ -1,3 +1,4 @@
+import {serviceAtlasMatches} from '../docs/coordination/evidence/service-atlas-binding.mjs';
 // Door-to-door additions to the grain withdrawal study. No teleports
 // between a landing, the route, the next flight and the return trip.
 import assert from 'node:assert/strict';
@@ -33,7 +34,7 @@ export function currentGrainRegister({read,signature}){
   const evidence=kind=>JSON.parse(read('/docs/coordination/evidence/'+kind+'-'+tag+'.json'));
   const {sources}=evidence('lanes');
   assert.equal(sources[paths],revision,'Street network differs from the lane register');
-  assert.equal(sources[atlas],signature('/'+atlas),'Atlas differs from the lane register');
+  assert.ok(serviceAtlasMatches(sources[atlas],signature('/'+atlas)),'Atlas differs from the lane register');
   const register=evidence('grain-alternatives');
   return register;
 }

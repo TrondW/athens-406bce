@@ -1,0 +1,41 @@
+{
+  "location": "kollytos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v066",
+        "subject": "Transport jars beside Koile road",
+        "status": "interpretation",
+        "evidence": "The Western Hills survey describes a busy commercial route to Piraeus. Lawall’s study of transport amphoras in the Agora documents retail reuse and tallies from about 430 to 400 BCE, including a set of five strokes on one shoulder.",
+        "model": "Four pointed jars rest between two rails beside the stair. Five short marks on one shoulder recall the Agora evidence. The location, wooden support, basket, rope and fragments of broken pottery beside the steps are conjectural. No specific contents or reading of the marks is implied.",
+        "sources": [
+          "https://athenswesternhills.org/en/ancient-remains/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf"
+        ]
+      },
+      {
+        "view": "v063",
+        "subject": "Kollytos and Koile as separate neighbourhoods",
+        "status": "interpretation",
+        "evidence": "The published commentary on the Skambonidai ordinances distinguishes Koile and Kollytos among the smaller urban demes. Excavated residential terraces on the Western Hills give local comparisons for hillside building.",
+        "model": "The route groups both districts for a walk. The 3.6 m residential lane in Kollytos and the Koile valley road are separate alignments. Their courses and the placement of individual houses remain conjectural.",
+        "sources": [
+          "https://orca.cardiff.ac.uk/id/eprint/126181/1/aiuk-41.pdf#page=31",
+          "https://athenswesternhills.org/en/2018/12/05/5th-4th-c-bc/"
+        ]
+      },
+      {
+        "view": "v066",
+        "subject": "Wheel wear on the road to Koile Gate",
+        "status": "corrected",
+        "evidence": "The Western Hills survey identifies deep wheel ruts on the rock-cut road through Koile. Theocharaki reports a 1.44 m spacing elsewhere in Athens at sites Th4 and Th27 on the external ring road.",
+        "model": "Paired grooves now cut into the road surface on the approach to Koile Gate. Their 1.44 m spacing is comparative. The depth of up to 55 mm, varying rock exposure and extent of wear by 406 BCE are estimates.",
+        "sources": [
+          "https://athenswesternhills.org/en/ancient-remains/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=79"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "location": "house-of-nikias",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "threshold",
+        "subject": "Identity of Nikias",
+        "status": "interpretation",
+        "evidence": "Plutarch describes the death of the Athenian general Nikias at the end of the Sicilian expedition in 413 BCE.",
+        "model": "Nikias is a fictional household name here. This reconstruction neither locates the general’s property nor depicts him alive in 406 BCE.",
+        "sources": [
+          "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Nicias*.html#28",
+          "https://penelope.uchicago.edu/~grout/Encyclopaedia_romana/gladiators/syracuse.html"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Dining and textile work",
+        "status": "interpretation",
+        "evidence": "Attic images show reclining diners, wine mixed in a krater and cups for serving. A separate tradition of household scenes shows upright looms, wool baskets and spinning.",
+        "model": "The model combines three couches, a low table with drinking vessels and a small loom on one raised platform. The open arrangement and red hanging are imagined. The room does not reproduce a measured enclosed dining suite.",
+        "sources": [
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece",
+          "https://www.metmuseum.org/art/collection/search/253348"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Water jar beside the loom",
+        "status": "corrected",
+        "evidence": "The Greek hydria normally combines two horizontal lifting grips with a vertical pouring handle.",
+        "model": "A three-handled water jar replaces the portrait bust on the rear left support. This smaller jar shares the handle correction with the one in the sponsor’s house.",
+        "sources": [
+          "https://www.metmuseum.org/essays/greek-hydriai-water-jars-and-their-artistic-decoration"
+        ]
+      }
+    ]
+  }
+}

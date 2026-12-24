@@ -495,3 +495,277 @@ Inspecting `docs/coordination/visuals/helium-westgates-stall-relocated-20261218.
 1. **Targeted `west-gates` / Eridanos pre-upload (no all-city `initTexture`):** Identify & pre-upload/amortize only the `+222/+271` geometries and `+13` textures entering the reflection frustum near `(-216.6, -184)` / `(-208.1, -239.6)` so `p50` stays `~17 ms` while `maxMs` drops `≤ 100 ms`.
 2. **Smooth `AF_KERB` `wallSide` dark blotches** (`gl-finish-shader.js:907,915-922`) on oblique curved retaining faces; consider adding subtle rock-edge overlap or coping breaks on `peripatos-analemmata-walls`.
 3. **Owner handoffs unchanged:** `H07` §4 JSON sync (`parthenon.json` → `athens.json`) + live `athena` motion proof; full JPEG archives into `out/city-review/` + two consecutive `≥ 9/10` cinema reviews for `scene-parthenon` & `scene-market`; `upperEridanos` uphill slope, `keram (-692, -772)`, and boat-level `seawallLow` shot.
+
+---
+
+## Round 9 Addendum — `AF_KERB` Blotch Smoothing, Theatre GI Bounce, & Eridanos Reflection Cull (2026-12-20)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 9 edits or captures)
+- **Round 9 overall verdict:** **PASS** on **`src/materials/gl-finish-shader.js`** (`9325564a03a8...`) and **`src/core/gl-irradiance.js` + `src/data/irradiance/theatre.bin`** (`1f6390c4e691...` / `d66ff14717b1...`). **Visual PASS / `D03` perf OPEN (`+6.2 ms`)** on **`src/core/gl-water.js`** (`2417e50a5e45...`) — `max` dropped **`3.94×`** (`418.5 → 106.2 ms`), but strictly exceeds the `D03` / `CRITICS.md#performance` `≤ 100.0 ms` peak cap without rounding down.
+
+### Verified full SHA-256 fingerprints
+
+| File | SHA-256 (verified on disk) | Matches brief |
+| --- | --- | --- |
+| `src/materials/gl-finish-shader.js` | `9325564a03a8cbf1fae1876726b6b5ff10a3917892b19c547455117b31db5505` | Yes |
+| `src/core/gl-water.js` | `2417e50a5e45eee8debac96df402bb8603b102a1fe7502f85b7297ba219bbe1a` | Yes |
+| `src/core/gl-irradiance.js` | `1f6390c4e691582afdec97e595983006b3d6f244212c54b033e5e27edf58586a` | Yes |
+| `src/data/irradiance/theatre.bin` | `d66ff14717b1f03583afd4da7923a207b4bd154607bc161eb57285f4809b2827` (`859,720` B) | Yes |
+
+### Independent unit tests (executed directly on Round 9 hashes)
+
+- **`54/54` PASS (`0` fail):** `test/gl-street.test.mjs` (`16/16`), `test/irradiance.test.mjs` (`9/9`), `test/*water*.test.mjs` (`29/29`).
+
+### Per-item verdicts & direct 1:1 inspection
+
+1. **`AF_KERB` `wallSide` dark-blotch smoothing — `src/materials/gl-finish-shader.js` (`9325564a03a8...`): PASS**
+   - **Code verified (`L907-925`):** `courseLossy = 1.-smoothstep(.025,.20,courseW)`, `blockVar = mix(vec3(.32,.41,.53)*lossy, vec3(.08,.08,.07)*wallDetail, wallSide)`, dampened `cliffTint` (`wash`/`pores` weighted by `wallDetail`), softened `joint` (`mix(.58,.36,wallSide)`) and `courseJ` (`.30`). Horizontal road/canal curbs remain untouched; `customProgramCacheKey` parity preserved.
+   - **1:1 Theatre check (`cmp_r9_theatre_smooth.png`, `polish` left vs `smooth` right):** Chunky dark charcoal blotches along the curved upper `peripatos-analemmata-walls` arch and right retaining face are visibly lightened and smoothed, matching the warm ochre Acropolis limestone above far more naturally. Faint rectangular dark patches remain at oblique distance (greatly toned down from Round 8; non-blocking). Curved ribbon macro silhouette remains a pre-existing geometry limit.
+   - **Horizontal curb safety (`helium-r9-westgates-after-20261220.png`):** Eridanos stone coping/curbs remain completely spotless (zero ashlar bleed).
+2. **Theatre 4th nested irradiance volume — `src/core/gl-irradiance.js` (`1f6390c4e691...`) + `src/data/irradiance/theatre.bin` (`d66ff14717b1...`, `859,720` B): PASS**
+   - **1:1 GI check (`helium-theatre-gi-compare-20261219.png`, `giCount: 3` vs `4`):** Clean, natural indirect bounce lift across shadowed central wooden *ikria* bench tiers, recessed risers, dark *parodos*/stairways, and the upper retaining wall behind the top rail — lifts crushed darks into readable weathered wood grain while keeping sunlit right-side contrast, *orchestra* ground, garland posts, shield, and amphorae balanced. Zero banding or probe seam artifacts visible.
+3. **Planar reflection ground-cover cull — `src/core/gl-water.js` (`2417e50a5e45...`): Visual PASS / `D03` perf OPEN (`106.2 ms`, `+6.2 ms`)**
+   - **Code verified (`L316`):** `if (obj.name && /^(?:roadside|street-grass|field-stubble)--/.test(obj.name))` hides matching leaf meshes during `capture()` and restores them via `hidden`.
+   - **1:1 visual check (`helium-r9-westgates-after-20261220.png`):** Rich, crisp canal reflections of sky, clouds, cypress/olive trees, and marble funerary monuments with **zero perceptible reflection loss**. Both routes clean (`Z2 court`: `55.1 m, 0 airborne, None, Complete`; `Channel probe`: `40.1 m, 0 airborne, None, Complete`; `errors: 0, http404s: []`).
+   - **Telemetry comparison (`helium-r9-westgates-culprits-20261220.json` → `helium-r9-westgates-after-20261220.json`):**
+     - `max`: **`418.5 → 106.2 ms`** (**`3.94×` reduction**); `p50`: `16.9 → 16.6 ms`; `p95`: `25.7 → 24.8 ms`; `avgMs`: **`17.32 ms`** (`1,646` frames).
+     - `f=477` (`-216.6, -184`): `water` `400.9 → 88.0 ms`, `dt` `418.5 → 106.2 ms`.
+     - `f=962/967` (`-208.1, -239.6`): `draw` `287.2 → 52.9 ms`, `dt` `301.7 → 66.1 ms` (now cleanly `< 100 ms`).
+     - `f=1`: `draw` `170.6 → 70.6 ms`, `dt` `188.4 → 87.8 ms` (now cleanly `< 100 ms`).
+   - **Critic catch — does `f=477` need one final targeted pass? YES.** Under `D03` / `CRITICS.md#performance` (*"peaks at most 100 ms without rounding down"*), **`106.2 ms` cannot be waived or rounded down**. Moreover, notice **`dTex: 13` and `dGeo: 222` are identical to the exact integer** before and after the cull (`tex: 391`, `geo: 2106 → 2110`)! That strongly suggests the remaining `+13` texture / `+222` geometry upload inside `f=477`'s `capture()` pass comes either from **child meshes under a named `Group`** (`gl-water.js:313` skips `obj.children.length > 0`, so line 316 only checks leaf `obj.name` rather than ancestor names) or a non-matching mesh/material set entering the reflection frustum. Logging the exact `obj.name`, `parent.name`, and `material.name` of the objects still triggering uploads during `f=477` — without re-introducing eager all-city `initTexture` — should easily shave `15–25+ ms` and put `maxMs` cleanly around `80–90 ms` with headroom.
+
+### Broader open items carried forward
+- **`west-gates` final `D03` pass:** Resolve the remaining `+13` tex / `+222` geo upload at `f=477` (`-216.6, -184`) for clean `≤ 100 ms` peak headroom.
+- **Pre-existing geometry/contact/view gaps:** `upperEridanos` uphill slope, `keram (-692, -772)` wall contact, `seawallLow` boat-level fender/wet-face shot, `peripatos-analemmata-walls` curved macro silhouette (optional coping/rock overlap), optional `grainSack` pleat softening, `grapevine.js` cleat lower corbel/peg, `09:00` Parthenon upper colonnade frieze shadow band.
+- **Formal board closures:** `H07` §4 JSON sync (`parthenon.json` → `athens.json`, keeping `"status": "open"`) + live `athena` motion proof; full JPEG archive imports into `out/city-review/` + two consecutive `≥ 9/10` cinema reviews for `scene-parthenon` & `scene-market`.
+
+---
+
+## Round 9c Addendum — `gl-water.js` Extended Ground-Cover Cull Clears `D03` `≤ 100.0 ms` (2026-12-20)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 9c edits or captures)
+- **Round 9c verdict:** **PASS** on **`src/core/gl-water.js`** (`eac2c57fb34662439d26f3974f974cd9840abda351d76e8623d1b31f41dfecb1`) — **`D03` `≤ 100.0 ms` CLEARED** (`93.3 ms` peak, `-325.2 ms` / `4.49×` from `418.5 ms`) with **clean reflection parity** and **`0` errors / `0` HTTP 404s**.
+
+### Direct verification
+- **SHA-256 verified on disk:** `src/core/gl-water.js` = `eac2c57fb34662439d26f3974f974cd9840abda351d76e8623d1b31f41dfecb1` (matches brief).
+- **Code check (`L312-321`):** Ground-cover/pebble regex runs **before** the leaf-mesh guard (`if (!obj.isMesh || obj.children.length) return;`), so matching parent `Group` nodes are hidden before `traverseVisible` descends into children and cleanly restored in `finally` (`L345`).
+- **Unit tests (executed directly):** `test/*water*.test.mjs` **`29/29` PASS** (`924.5 ms`).
+- **1:1 reflection parity (`helium-r9c-westgates-after-20261220.png` vs `helium-r8-westgates-after-20261219.png`):** Crisp sky, cloud, cypress/olive tree, red-roofed house, marble funerary *naiskoi*/*loutrophoroi*, coping/curb, and underwater slab bed reflections — zero perceptible visual regression from culling `terrace-margins`, `attica-(hero-3d-grass|wildflower|lavender|fern|grass-cards|maquis-cards)`, `r47-citywide-dry-straw`, `demosion_sema-verge-oats`, and `athens-loose-pebbles`. Both routes complete cleanly (`Z2 court`: `55.2 m, 0 airborne, 15.37 m, None, Complete`; `Channel probe`: `40.1 m, 0 airborne, -3.40 m, None, Complete`).
+
+### Live Chrome progression (`west-gates?inhabited&last=2`, `1440×810` WebGL 2)
+
+| Run | Frames | `avgMs` | `p50` | `p95` | `max` | Peak `water` | Peak `draw` | `D03` (`≤ 100 ms`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| R9 culprits (before) | `1,604` | — | `16.9` | `25.7` | **`418.5 ms`** | `400.9 ms` | `287.2 ms` (`f=962`) | FAIL |
+| R9a | `1,646` | `17.32` | `16.6` | `24.8` | `106.2 ms` | `88.0 ms` | `52.9 ms` (`f=967`) | FAIL (`+6.2 ms`) |
+| R9b | `1,659` | `17.18` | `16.6` | `24.2` | `104.1 ms` | `84.7 ms` | `56.0 ms` (`f=971`) | FAIL (`+4.1 ms`) |
+| **R9c (after)** | **`1,658`** | **`17.22`** | **`16.6`** | **`24.0`** | **`93.3 ms`** | **`74.7 ms`** | **`52.0 ms` (`f=972`)** | **PASS (`-6.7 ms`)** |
+
+- **Honest headroom caveat (non-blocking):** `f=481` (`-216.6, -184`) clears `100.0 ms` by **`6.7 ms`** (`93.3 ms`) while still logging `dTex: 13, dGeo: 221` (down 1 geo from `222`) — meaning those remaining uploads still occur on that frame (likely main-pass/non-culled tiles sampled in the same frame delta). On this host/build `D03` is a genuine **PASS** (`0` errors, `0` 404s, `p50 = 16.6 ms`, `p95 = 24.0 ms`), though slower GPUs or heavy host load could erode the `6.7 ms` margin.
+
+---
+
+## Round 10 Addendum — `seawallLow` Boat-Level Piraeus Emporion Proof (`water-port`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 10 capture; no source files modified — Round 9 fixes committed at `872c9b7`)
+- **Evidence inspected 1:1:** `docs/coordination/visuals/helium-r10-piraeus-seawall-seaward-20261221.png` (`1,232,353` B, `1440×810` WebGL 2, `hour=16.0`, `people=1&animals=0`, `v=26, u=16, y=1.65 m` looking toward `v=11.9, y=0.90 m`).
+- **Proof-gap verdict:** **PASS — `seawallLow` offshore boat-level gap CLOSED.**
+- **Look-dev verdict:** **PASS WITH 2 CONCRETE SEAWALL POLISH ITEMS** (non-blocking for proof closure; high value for final Piraeus polish).
+
+### Direct 1:1 observations
+1. **`hangingFender` lanyards & seating — PASS:** All 4 visible pale-flax fenders hang flush and proud against the seaward poros wall, suspended cleanly by dark vertical hemp lanyards curving smoothly over the top coping arris. Zero floating or wall clipping; lowest tips straddle the upper dry/wet boundary cleanly in the strike zone for a moored merchantman hull.
+2. **Wet algae waterline band — PASS w/ disclosed polish #1:** Rich dark-olive tone reads convincingly against the sunlit buff poros above, but the boundary is a **razor-straight horizontal cut** across the entire quay. Future polish: add irregular wave/splash-height variation and damp seepage feathering above the tide line.
+3. **Seawall masonry coursing — NEW concrete polish #2:** Vertical block seams run unbroken in lockstep straight across both the upper dry course and lower wet algae course with zero horizontal running-bond stagger, reading slightly like tall precast concrete panels from boat level. Future polish: add staggered ashlar courses (2–3 horizontal courses + running-bond vertical offsets).
+4. **Quay cargo, timber shelters, stoa & hawser — PASS:** Framed timber shelters (plinths, posts, bolster caps, knee braces, king-posts, rafters, sagging cream linen canopies), 14-sided terracotta amphorae seated inside their rack, strapped flax trade bundles, casks, timber & octagonal stone bollards, cart wheel on far right, taut diagonal mooring hawser running off-frame left, and long Emporion stoa behind all ground cleanly with zero floating props.
+5. **Saronic Gulf water reflections — PASS:** Rippling sky, cloud, ochre poros, dark olive tide-course, and shelter reflections read naturally with crisp bright specular streaks and zero seams/clipping.
+6. **Minor disclosures:** No human figures are visible along this quay stretch despite `people=1` (off-camera or unpopulated edge); far-left headland ridge is slightly smooth.
+
+---
+
+## Round 11 Addendum — Piraeus 3-Course Running-Bond Ashlar Seawall (`water-port`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 11 edits or captures)
+- **Round 11 verdict:** **PASS** on **`src/world/port-model.js`** (`1de62a687c75cec3ab7b8ffaa5707de1721835cd959860c4a18a4371c75abe7c`) — eliminates both Round 10 boat-level defects (unbroken vertical panel seams and razor-straight horizontal tide line) with clean `hangingFender` clearance and zero regression in gulf reflections or cargo.
+
+### Direct verification
+- **SHA-256 verified on disk:** `src/world/port-model.js` = `1de62a687c75cec3ab7b8ffaa5707de1721835cd959860c4a18a4371c75abe7c` (matches brief).
+- **Unit tests (executed directly):** `test/port-approach.test.mjs` **`5/5` PASS** (`3.13 s`).
+- **Code check (`L516-538`):**
+  - Lower wet course (`z=5.04, d=0.49` → front face `5.285 m`), middle running-bond dry course (`[0.5, 0.98], [2.0, 1.98], [4.0, 1.98], [5.5, 0.98]`, `z=5.035, d=0.48` → front face `5.275 m`), proud coping course (`z=5.048, d=0.495` → front face `5.2955 m`, casting a crisp `2.05 cm` raking drip-lip shadow).
+  - Rectangular splash-patch boxes from R11 first pass cleanly stripped.
+- **1:1 matched pair (`helium-r10-piraeus-seawall-seaward-20261221.png` → `helium-r11b-piraeus-seawall-after-20261221.png` + `cmp_r11b_seawall.png`):**
+  - Precast tilt-up panel look completely eliminated — authentic 3-course Classical running-bond *isodomic* poros ashlar with crisp raking coping shadow, block-to-block tonal variation, and organic wave-modulated tide line.
+  - All 4 `hangingFender` bodies and hemp lanyards remain flush and cleanly seated across the proud coping lip (`0` clipping, `0` floating, `0` z-fighting).
+  - **Minor mathematical note (non-blocking):** `yTide` (`L522`) and `blockTide` (`L530`) use independent `rng.range` draws; where `yTide < blockTide` a `1–5 cm` horizontal shadow undercut appears (reads convincingly as worn sea-level stone undercut, though matching `blockTide` to the underlying `yTide` would guarantee zero theoretical gaps).
+- **`+684` tri budget (`180,684` vs `180,000` LOOKDEV_BIBLE target, `+0.38%`, `34/36` meshes):** **ACCEPTABLE** — zero extra draw calls and a transformative boat-level realism gain. Not worth downgrading; if strict `≤ 180,000` is desired later, trimming unused interior/end faces recovers `> 1,000` tris effortlessly.
+
+---
+
+## Round 12 Addendum — Seawall `yTides` Seam Match & Nikias `porchVine` Corbel/Peg (2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 12 edits or captures)
+- **Round 12 verdict:** **PASS** on **`src/streaming/grapevine.js`** + **`test/rafter-stock.test.mjs`** (exact SHA-256 match, museum-grade gallows bracket). **PASS (with SHA-256 drift disclosure)** on **`src/world/port-model.js`** (`yTides` seam math verified, zero undercut slits visually).
+
+### Verified full SHA-256 fingerprints
+
+| File | Brief SHA-256 | Verified on disk | Status |
+| --- | --- | --- | --- |
+| `src/streaming/grapevine.js` | `b52e3dea8333ac4292fa68bb422b7920605c596bf5c61a73e0338aefc716191f` | `b52e3dea8333ac4292fa68bb422b7920605c596bf5c61a73e0338aefc716191f` | Exact match |
+| `test/rafter-stock.test.mjs` | `655037a4dd49e144759adf530bef221a406900bb2f8d7b2a88e73ccab615e884` | `655037a4dd49e144759adf530bef221a406900bb2f8d7b2a88e73ccab615e884` | Exact match |
+| `src/world/port-model.js` | `5fd0eecbf3b80fe7cbfa4c72e0e4f4ff4709c9c5be268139b394be0275a0da55` | `52f5d64360671568444eb938d9fb6b9fde902621eb143d9654bf07fe475afc0c` | **DRIFT (`cappedLathe` convex rim-fan edit present in working tree!)** |
+
+### Independent unit tests (executed directly on disk state)
+- **`11/11` PASS (`3.26 s`):** `test/rafter-stock.test.mjs` + `test/port-approach.test.mjs`.
+
+### Per-item verdicts & direct 1:1 inspection
+1. **Piraeus seawall `yTides` seam match — `src/world/port-model.js` (`L538-548`): PASS (with SHA drift disclosure)**
+   - **Code verified:** `yTides` records exact tops of the 3 lower wet blocks (`x..x+2`, `x+2..x+4`, `x+4..x+6`); `midBlocks` seats `[0.5, 0.98]` on `yTides[0]`, `[2.0, 1.98]` on `Math.min(yTides[0], yTides[1])`, `[4.0, 1.98]` on `Math.min(yTides[1], yTides[2])`, and `[5.5, 0.98]` on `yTides[2]`. Mathematically guarantees zero vertical gaps; any overlap sits hidden behind the `1 cm` prouder wet face (`5.285 m` vs `5.275 m`).
+   - **1:1 matched check (`helium-r11b-piraeus-seawall-after-20261221.png` → `helium-r12-piraeus-seawall-after-20261221.png`):** Clean running-bond contact across every bay, crisp coping drip-lip shadow, `hangingFender` bodies/lanyards flush, zero reflection/cargo regression.
+   - **SHA-256 drift disclosure:** Working tree `port-model.js` (`52f5d6436067...`) also contains an unmentioned `cappedLathe` convex rim-fan helper (`L32-49`, applied to bollards, bundles, casks, baskets). Confirm owner provenance and verify cargo cap normals/shading if that edit landed after the R12 screenshot.
+2. **House of Nikias `porchVine` gallows bracket — `src/streaming/grapevine.js` (`b52e3dea8333...`) & `test/rafter-stock.test.mjs` (`655037a4dd49...`): PASS**
+   - **Code verified:** Stepped lower timber corbel block (`0.12 × 0.09 × 0.12 m` at `y-.885, z=.06`) and oak dowel peg (`0.032³ m` at `y-.71, z=.086`) appended cleanly after the arm/cleat pairs; `test/rafter-stock.test.mjs:20` checks `2 + 4 * braces.length` while preserving `braces.length === 4` and arm/cleat intersection assertions.
+   - **1:1 check (`helium-r12-nikias-front-porch-20261221.png`):** Crisp, museum-grade joinery — vertical wall cleat sits flush against the sunlit limewash plaster facade, diagonal brace lands squarely with the square oak dowel peg pinning the joint, stepped corbel cleanly grounds the cleat foot, and far-left bracket sits cleanly above the door lintel. Zero floating, clipping, or z-fighting; shutter, oil lamp, wreath, vines, grape bunches, and interior glimpse all read cleanly.
+
+---
+
+## Round 13 Addendum — `port-model.js` `cappedLathe` Closure (`water-port`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 13 edit or capture)
+- **Round 13 verdict:** **PASS — ready to commit `src/world/port-model.js`** (`52f5d64360671568444eb938d9fb6b9fde902621eb143d9654bf07fe475afc0c`). Round 12 SHA-256 drift is cleanly resolved with live cargo close-up proof, outward CCW cap winding verified, and tri count **back under `180,000`**.
+
+### Direct verification
+- **SHA-256 verified on disk:** `src/world/port-model.js` = `52f5d64360671568444eb938d9fb6b9fde902621eb143d9654bf07fe475afc0c` (exact match with Round 12 disk hash).
+- **Exact budget (computed directly via `buildPortModel(() => 0)`):** **`meshes: 34, tris: 179,476`** (`-1,208` tris vs R11b `180,684`; **`524` tris under `180,000`**).
+- **Unit tests (executed directly):** `test/port-approach.test.mjs` **`5/5` PASS** (`4.86 s`).
+- **Winding math & call sites (`L34-49`):** Vertices `(r sin a, y, r cos a)` wind CCW around `+Y`; `(start, start+i, start+i+1)` yields outward `+Y` normal for `capTop`, flipped `(start, start+i+1, start+i)` yields `-Y` for `capBottom`. All 7 call sites verified: `L72` bollards, `L196` trade bundles, `L310` wine casks, `L345` weighing-table baskets, `L355` stone anchor blocks, `L364` handcart wheels, `L394` hanging fenders.
+- **1:1 cargo close-up (`helium-r13-piraeus-cappedlathe-20261221.png`, `1440×810` WebGL 2, `hour=16.0`):** Foreground handcart wheel disc/hub, burlap trade bundle end caps, weighing-table reed basket tops, wine cask heads, stone anchor block top, and grain sacks all render solid with crisp outward shading, zero inverted faces, and zero z-fighting. (Minor non-blocking pre-existing note: right handcart pulling shaft sits close to the stacked crate corner in perspective — unrelated to `cappedLathe`.)
+
+---
+
+## Round 14 Addendum — Brazier Volumetric Flame & Emporion Handcart Clearance (2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 14 edits or captures)
+- **Round 14 verdict:** **PASS** on both **`src/materials/gl-brazier.js`** (`ab16206e7529...`) and **`src/world/port-model.js`** (`8542fb19c1f6...`).
+
+### Verified full SHA-256 fingerprints & tests
+- `src/materials/gl-brazier.js`: `ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0` (exact match)
+- `src/world/port-model.js`: `8542fb19c1f69d9f2cacf0889a10a4f35a9ed510d24bc7de63b0f9fed353661c` (exact match)
+- **Unit tests (executed directly):** `test/gl-finish.test.mjs` + `test/port-approach.test.mjs` **`20/20` PASS** (`3.40 s`).
+
+### Per-item verdicts & direct 1:1 inspection
+1. **Parthenon west forecourt brazier flame — `src/materials/gl-brazier.js` (`L129-135`): PASS**
+   - Code verified: `fine.w` `.34`, `skin = smoothstep(-.010,.026,flame)`, `core = smoothstep(.150,.56,flame)`, extinction `4.6/7.4`, amber-orange/hot-core `heat` ramp (`vec3(1.12,.065,.003)` → `vec3(2.68,.35,.010)` → `vec3(5.20,2.24,.26)`).
+   - 1:1 check (`helium-r14-brazier-flame-after-20261221.png`, `1440×810` WebGL 2, `hour=16.0`): Layered volumetric flame reads crisply against sunlit Pentelic ashlar — luminous yellow-white inner core, saturated amber-orange mid-body, and curling crimson-tipped wisps with zero flat cone silhouette, zero cardboard alpha edge, zero blow-out, and clean lip seating inside the fluted bronze bowl.
+2. **Piraeus Emporion handcart clearance — `src/world/port-model.js` (`L582`): PASS**
+   - Code verified: `dockHandCart(B,x+1.70,-2.65,1.6,...)` on `i%8===0` bays (`0.35 m` diagonal nudge forward/left, still well behind cart lane `v ∈ [-1.8, +2.0]`).
+   - 1:1 matched pair (`helium-r13-piraeus-cappedlathe-20261221.png` → `helium-r14-piraeus-cart-after-20261221.png`): Crisp daylight gap now separates the right pulling shaft tip from the stacked crate corner; no new proximity to the weighing table, shelter plinth, or mid-ground bay props; all `cappedLathe` solid outward caps remain spotless.
+
+---
+
+## Round 15 Addendum — Acropolis Votive/Honorific Plinth Olive-Moss Fix (2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 15 edits or captures)
+- **Round 15 verdict:** **PASS** on **`src/materials/marble.js`** (`2264838d97e7...`) and **`src/world/athens_sculptures.js`** (`39088c9b0c04...`) — surgical minimal diff, zero cache churn for existing materials, dramatic dry-plateau realism gain across all sunlit Acropolis votive/honorific pedestals.
+
+### Verified full SHA-256 fingerprints, diff & tests
+- `HEAD`: `3b7344d`
+- `src/materials/marble.js`: `2264838d97e7c8e3cd323a853c1e2bb79d49addfc1f8a99f21d72b2090232d93` (exact match; `groundLichen` defaults to `1.0`, appends `:l${groundLichen}` to `cacheKey` only when `!== 1.0`, multiplies `baseLichenAmt` cleanly while preserving `baseDustAmt` & contact AO)
+- `src/world/athens_sculptures.js`: `39088c9b0c04bd055687e1a5f371eb624fd824210dfb92cefb09f74ec368abb1` (exact match; `lichen: 0` + warmed tints `0xb8a586`, `0xa89b88`, `0xc7b698` on `porosBaseMat`, `limestoneBaseMat`, `agedMarbleBaseMat`)
+- **Unit tests (executed directly):** `test/summit-votives.test.mjs`, `test/summit-dedications.test.mjs`, `test/south-forecourt.test.mjs` — **`27/27` PASS** (`2.07 s`).
+
+### Direct 1:1 matched inspection (`1440×810` WebGL 2, `hour=16.5`, `0` errors / `0` HTTP 404s)
+- **Wide pair (`helium-r15-parthenon-plinth-before-20261221.png` → `helium-r15-parthenon-plinth-after-20261221.png`):** Heavy swampy olive-green cast on the foreground Ionic votive column plinth and fluted shaft is completely eliminated; honey/ochre Attic poros now integrates naturally with the Parthenon stylobate, exedra, and paving. Ochre base dust & contact AO remain intact.
+- **Closeup pair (`helium-r15-plinth-closeup-before-20261221.png` → `helium-r15-plinth-closeup-after-20261221.png`):** All 4 visible pedestals (foreground Ionic plinth, left seated-bronze stepped pedestal, Erechtheion-side bronze column base, mid-right hoplite Athena pedestal) cleanly convert from olive moss to cohesive sunlit dry limestone/poros.
+
+### Concrete next-worst defects spotted in `closeup-after` (for Round 16)
+1. **Bright flat white lap card on the seated bronze figure** (mid-left, in front of Erechtheion): jarring flat white rectangle against dark bronze patina — inspect material/albedo/emissive on that tablet/scroll/drapery.
+2. **Diagonal sloped cut line under the foreground square plinth base:** front-left base molding juts while the right base edge cuts obliquely into the sloped paving (`euthynteria` leveling sub-plinth or deeper buried plinth skirt would seat it solidly).
+3. **Small glaring white patch on the ground right of the hoplite Athena pedestal** against the distant retaining wall — verify whether untextured marble scatter or specular blow-out.
+*(Minor note: seated bronze figure silhouette reads slightly smooth/mannequin-like compared to surrounding statues.)*
+
+---
+
+## Round 16 Addendum — Acropolis Honorific Plinth *Euthynteria* Leveling (2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 16 edit or captures)
+- **Round 16 verdict:** **PASS** on **`src/world/athens_sculptures.js`** (`756600f8341f64caed09e998b600efb603c500f40fd608359618fb93509bf3a7`) — cleanly eliminates Round 15 defect #2 (sloped diagonal paving cut across the double-torus base moulding).
+
+### Verified `HEAD`, SHA-256, diff & tests
+- `HEAD`: `514f706` (working tree `src/world/athens_sculptures.js` modified; `src/city/athens_neighborhoods.js` confirmed cleanly reverted).
+- `src/world/athens_sculptures.js`: `756600f8341f64caed09e998b600efb603c500f40fd608359618fb93509bf3a7` (exact match; `+8/-1` lines sampling center + 4 `±0.72 m` corners, `+0.02 m` margin above highest corner).
+- **Unit tests (executed directly):** `test/summit-votives.test.mjs`, `test/summit-dedications.test.mjs`, `test/south-forecourt.test.mjs`, `test/side-doors.test.mjs` — **`29/29` PASS** (`2.04 s`).
+
+### Direct 1:1 matched inspection (`1440×810` WebGL 2, `hour=16.5`, `0` errors / `0` HTTP 404s)
+- **Closeup pair (`helium-r15-plinth-closeup-after-20261221.png` → `helium-r15-plinth-closeup-r16-20261221.png`):** Dramatic improvement — the entire double-torus base moulding is now 100% level, continuous, and un-sliced on all visible sides, while the `2.0 × 2.0 m` buried *euthynteria* leveling slab emerges gracefully at the downhill front-left edge and tapers flush into the higher paving on the right-rear. Zero floating, clipping, or z-fighting.
+- **Wide pair (`helium-r15-parthenon-plinth-after-20261221.png` → `helium-r15-parthenon-plinth-r16-20261221.png`):** Cohesive, grounded, stately silhouette harmonizing with the Parthenon stylobate and flanking dedications.
+
+### Concrete next-worst defects carried forward (Round 17)
+1. **Bright flat white lap patch on `seatedHestia` bronze** (`src/world/athens_sculptures.js:1002`, `/external_assets/scans/citizens/citizen_seated_hestia.glb`, mid-left in front of Erechtheion) — inspect submesh/material override so the lap reads as patinated bronze (not flat white).
+2. **Glaring white ground patch right of the hoplite Athena pedestal** against the distant retaining wall (`closeup-r16`).
+3. **Wave 2b note acknowledged:** keep `src/city/athens_neighborhoods.js` reverted until `src/city/residential-paths.js` (`accessDoors`) is regenerated in lockstep.
+
+---
+
+## Round 17 Addendum — Stepped Flat Parthenon West Terraces (`cutSteppedTerraces()`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 17 edit or captures)
+- **Round 17 verdict:** **PASS** on **`src/world/athens_heightfield.js`** (`62344b0265e7...`) — museum-grade Periclean flat stepped terrace grading that seats `honorifics[3]` flush with zero protruding *euthynteria* skirt, while keeping mesh, `heightAt()`, paving, pedestals, and walkers synchronized from `_core`.
+
+### Verified `HEAD`, SHA-256, diff & tests
+- `HEAD`: `af35017`
+- `src/world/athens_heightfield.js`: `62344b0265e77351b74c865dca3db58fcf42d5629ae715e9ad8587bd847140f5` (exact match; clean `+42` lines adding reusable `cutSteppedTerraces()` + `PARTHENON_WEST_TERRACES`).
+- **Fade-overlap check:** Lower terrace `xMax = -56.5` (`148.55`, `fade = 2.5`) and upper terrace `xMin = -51.0` (`149.75`, `fade = 2.5`) leave a `0.5 m` non-overlapping transition between `2.5 m` smoothstep ramps, and `zMin = -22.5` stays `> 6 m` clear of the Panathenaic Way gutter (`z ≈ -29..-34`).
+- **Unit tests (executed directly):** `test/summit-paving.test.mjs`, `test/summit-court.test.mjs`, `test/summit-votives.test.mjs`, `test/summit-dedications.test.mjs`, `test/south-forecourt.test.mjs` — **`38/38` PASS** (`2.36 s`).
+
+### Direct 1:1 matched inspection (`1440×810` WebGL 2, `hour=16.5`, `0` errors / `0` HTTP 404s)
+- **Closeup pair (`helium-r15-plinth-closeup-r16-20261221.png` → `helium-r15-plinth-closeup-r17b-20261221.png`):** Protruding `2.0 × 2.0 m` *euthynteria* skirt tile from R16 vanishes completely into dead-flat horizontal terrace flagstones. The intact double-torus base moulding sits crisply level and grounded on every side. Existing steps behind the right edge of the plinth catch crisp shadow cleanly.
+- **Wide pair (`helium-r15-parthenon-plinth-r16-20261221.png` → `helium-r15-parthenon-plinth-r17b-20261221.png`):** Ionic column plinth, curved exedra, foreground stele, bronze bowl pedestal, and Parthenon stylobate all seat solidly; Panathenaic Way curb line to the left remains continuous and undisturbed.
+
+### Concrete next-worst defects carried forward (Round 18)
+1. **Bright flat white lap patch on `seatedHestia` bronze** (`src/world/athens_sculptures.js:1002`, `/external_assets/scans/citizens/citizen_seated_hestia.glb`, mid-left in `closeup-r17b`).
+2. **Glaring white ground patch right of the hoplite Athena pedestal** against the distant retaining wall (`closeup-r17b`).
+3. **Walk check note:** confirm smooth foot traversal across the `x = -56.5..-51.0` terrace ramp (`148.55 → 149.75`, `1.2 m` rise over `5.5 m`) on the next inhabited Parthenon walk pass.
+
+---
+
+## Round 18 Addendum — Single Broad Flat West Court & Flush Plinth Seating (`b8b1299`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 18 edits or captures)
+- **Round 18 verdict:** **PASS WITH OPEN ROUND 19 SEAM** — strictly improves over `r17b` inside the `17 × 17 m` court (eliminating sawtooth micro-shingles and seating the plinth flush), while honestly leaving a **prominent bare-earth blend crescent** around the court perimeter / Parthenon podium rise (`wide-r18`).
+
+### Verified `HEAD`, SHA-256, diff & tests
+- `HEAD`: `b8b1299` (`+5/-7` lines across 2 files)
+- `src/world/athens_heightfield.js`: `d6192e197fb14142af86fa990ace4032318ec1fbfd7ffac7b16ea3f406b491aa` (exact match; single `17 × 17 m` flat terrace `x: -66..-49, z: -22..-5`, `level: 148.60`, `fade: 5.0`)
+- `src/world/athens_sculptures.js`: `56b5def59617b9e4fc080450724fae39e3e3284f68c11b7ceaff6edf536ac752` (exact match; `y = hMax` directly, removing `+0.02`)
+- **Unit tests (executed directly):** `test/summit-paving.test.mjs`, `test/summit-court.test.mjs`, `test/summit-votives.test.mjs`, `test/summit-dedications.test.mjs`, `test/south-forecourt.test.mjs` — **`38/38` PASS** (`1.92 s`).
+
+### Direct 1:1 matched inspection (`1440×810` WebGL 2, `hour=16.5`, `0` errors / `0` HTTP 404s)
+- **Closeup pair (`r17b` → `r18`):** Calm, coplanar paving across the broad flat court with sawtooth micro-shingles completely gone; foreground double-torus plinth flange now embeds firmly into the horizontal flagstones (`+0.02` removed, zero perceived float). Note a small warm bare-earth patch visible in the background right of the plinth where the eastward `5.0 m` fade rises.
+- **Wide pair (`r17b` → `r18`):** Exedra, Ionic plinth, and foreground stele read much calmer and more cohesive, **but** the `5.0 m` eastward/perimeter blend drops `n.y < 0.988`, causing `summitCourses` to leave bare sandy-earth ribbons behind the exedra, along the rising Parthenon podium base (`148.60 → 150.96 m`), under the right bronze bowl pedestal, and in a small arc behind the left votives.
+
+### Concrete Round 19 priorities
+1. **Replace the bare-earth rise crescent (`wide-r18`)** with a clean wide ashlar step run (plus coordinated paving apron along the podium base and perimeter fade curves) so the sanctuary floor transitions architecturally rather than through bare sloped earth.
+2. **Bright flat white lap patch on `seatedHestia` bronze** (`src/world/athens_sculptures.js:1002`, mid-left in `closeup-r18`).
+3. **Glaring white ground patch right of the hoplite Athena pedestal** (`closeup-r18`).
+
+---
+
+## Round 20 Addendum — `seatedHestia` Multi-Primitive GLB Merge (`afc50f0`, 2026-12-21)
+
+- **Reviewer:** `helium-visual-critic` (independent; zero authorship of Round 20 edit or captures)
+- **Round 20 verdict:** **PASS on `loadMuseumScanGeometry()` merge code** (`src/world/athens_sculptures.js` `c2a165e4530d...`) / **RETURN on `seatedHestia` hero visual** (huge leap over `before`, but **2 glaring defects** remain directly visible in `after`, plus **1 failing test** in `test/summit-dedications.test.mjs` and **1 undisclosed line** at `L2969`).
+
+### Verified `HEAD`, SHA-256, diff & tests
+- `HEAD`: `afc50f0` (`feat(acropolis): flatten entire Parthenon plateau to 150.80 m & re-bake PAR2 visibility (Round 19)`).
+- `src/world/athens_sculptures.js`: `c2a165e4530dcfd55deaefc6a16474e373045e22bc674d41d200c75c12635361` (exact match).
+- **Undisclosed working-tree diff (`L2969`):** `if (fantasy) root.add(buildAcropolisPlanterUrns());` is also present in the working tree (matching `L2976`/`L2979` `D02` gating, safe at runtime, but omitted from the Round 20 brief — split or disclose explicitly in the commit message).
+- **Unit tests (executed directly):**
+  - `test/summit-votives.test.mjs`: **`11/11` PASS** (`1.95 s`).
+  - `test/summit-dedications.test.mjs`: **`12/13` PASS, `1` FAIL** — `the seven level offering tables expose the dressed course above each graded court` (`L92`: `assert.ok(heightAt(cx,cz)+obstacle.h>=upper)` — investigate against Round 19 `afc50f0` plateau leveling!).
+
+### Direct 1:1 matched inspection (`helium-r23-hestia-before-20261221.png` → `helium-r23-hestia-after-20261221.png`)
+- **Fixed:** Root cause nailed — merging all 7 primitives restores torso, waist, draped *chiton*, hair bun, and leather sandals (`1,921 → 20,874` verts), completely eliminating the ghostly hollow figure and the Round 15–18 "white lap patch" (which was bright paving seen straight through her missing torso!). Also note the Round 19 flat `150.80 m` marble plateau behind her looks dramatically cleaner with zero bare-earth crescent.
+- **Concrete remaining defects (RETURN on hero visual):**
+  1. **Severed/missing RIGHT forearm & hand:** Her right upper arm still ends in a jagged open stump at the elbow — inspect `citizen_seated_hestia.glb` to determine whether the right forearm/hand is missing from the source scan, clipped by a garment pose mask, or backface-culled.
+  2. **Floating seated posture with NO seat/stool/throne:** Now that her draped *chiton* is visible, she clearly sits in thin air above a completely bare flat stone pedestal with only her sandaled feet near the front stone edge. Add a low bronze or marble *diphros* stool / throne seat directly underneath her (or swap to a seated sculpture with its chair).
+  3. **Minor crease:** Crisp dark seam ring at her left shoulder where the arm meets the *chiton* strap.

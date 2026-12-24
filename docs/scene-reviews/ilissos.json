@@ -1,0 +1,90 @@
+{
+  "location": "ilissos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v083",
+        "subject": "Summer vegetation along the Ilissos",
+        "status": "interpretation",
+        "evidence": "In Phaedrus 230b–c, Plato describes a shaded place beside the Ilissos with grass, a plane tree and flowering chaste tree. This is a literary account of one setting. It cannot establish the planting or water level at this particular bend in 406 BCE.",
+        "model": "Small groups of Vitex agnus-castus with narrow leaflets and violet flowers rise above the sedges. Their distribution and the gravel bars, stranded twigs and water level are estimates. The bank follows the simulated channel.",
+        "sources": [
+          "https://www.gutenberg.org/files/1636/1636-h/1636-h.htm",
+          "https://plants.ces.ncsu.edu/plants/vitex-agnus-castus/"
+        ]
+      },
+      {
+        "view": "v084",
+        "subject": "Crossing to Agrai",
+        "status": "interpretation",
+        "evidence": "Plato’s Phaedrus describes a crossing of the Ilissos. In a much later account, Pausanias crosses into Agrai. Evidence for a bridge by the stadium does not establish the existence of a timber bridge at this bend in 406 BCE.",
+        "model": "A timber deck rests on a central trestle and stone abutments. Downstream, a separate line of stones suggests a shallow ford. Both crossing locations, the deck width, stairs, handrails and spacing of the stones are conjectural.",
+        "sources": [
+          "https://www.gutenberg.org/files/1636/1636-h/1636-h.htm",
+          "https://distantreader.org/stacks/journals-ojs/grbs/grbs-12081.pdf#page=18",
+          "https://ora.ox.ac.uk/objects/uuid%3Aedb6cac4-ff85-4635-9e66-f92524b7226c/files/ma3ab6bbb9a170885bbe1273044f6ae27#page=39"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Top step and Ionic colonnades",
+        "status": "corrected",
+        "evidence": "Dinsmoor lists the top step at 19 ft 6 in by 41 ft 7 in. Shear reports a narrower 18 ft 8 in front from Ross and gives column heights of 4.478 m with a lower diameter of 0.543 m. The recorded middle bay is slightly narrower than its neighbours.",
+        "model": "The former 7.4 × 14.2 m template gives way to Dinsmoor’s 5.944 × 12.675 m plan. Four Ionic columns at each end have centre spacings of 1.730, 1.679 and 1.730 m. The unequal spacing may reflect later movement.",
+        "sources": [
+          "https://brittlebooks.library.illinois.edu/brittlebooks_closed/Books2011-12/adrewi0001arcanc/adrewi0001arcanc.pdf#page=282",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=15",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=17",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=18"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Chamber and entrance vestibule",
+        "status": "corrected",
+        "evidence": "Stuart and Revett’s measurements, reported by Shear, give a nearly square chamber measuring 4.678 × 4.681 m inside and a 2.977 m deep vestibule at the front. Reconstructions differ over supports between its projecting side walls.",
+        "model": "The deep vestibule is now confined to the entrance end. The opposite end has a solid wall behind the colonnade. The 0.461 m wall thickness, equal clearances at the two outer colonnades and absence of inner supports are interpretations.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=16",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=17"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Identity of the temple at Agrai",
+        "status": "interpretation",
+        "evidence": "Pausanias 1.19.6 records a sanctuary of Artemis Agrotera across the Ilissos. Shear discusses other identifications for the measured Ionic building, including Demeter.",
+        "model": "The site label identifies the Ilissos temple and qualifies the traditional link to Artemis. Neither the dedication nor an attribution to Kallikrates is presented as certain. The road bends south to clear the plinth and steps. This bend is a circulation choice for the model. Its course is conjectural.",
+        "sources": [
+          "https://chs.harvard.edu/description-of-greece-a-pausanias-reader/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=15"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Moulding above the Ionic frieze",
+        "status": "corrected",
+        "evidence": "Miles reproduces Stuart’s section of the cornice in figure 2, profiles K and M. The table on page 322 gives a depth to height ratio of 1 to 1.28 for the cyma reversa beneath the projecting cornice.",
+        "model": "A continuous curved marble moulding replaces the row of dentils and egg-and-dart above the frieze. Its profile approximates K. The 103 mm height is a reconstruction within the existing entablature. The four corners join on a diagonal.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=13",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=14"
+        ]
+      },
+      {
+        "view": "v087",
+        "subject": "Sculpted Ionic frieze",
+        "status": "interpretation",
+        "evidence": "Parts of six slabs survive. The Perseus catalogue records a height of 0.47 m, relief up to 45 mm, slab B at 0.90 m and joined slab C at 0.96 m. Berlin 1483 preserves B and C2. Vienna I 1094 preserves C1. B and C show seated and standing men. Their adjacency is possible. Their location, the full sequence and the meaning of the scene are unknown.",
+        "model": "The middle 1.86 m of the 5.855 m entrance frieze shows a single interpretation of B followed by C. The seats, bundles, hanging mantle and leaning figure with a staff follow the surviving groups. The contours, heads, folds and placement above the porch are speculative. The rest of the field stays plain to leave missing scenes and unplaced fragments unresolved.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_2006.html",
+          "https://lupa.at/31178",
+          "https://www.journals.uchicago.edu/doi/10.2307/503796",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=4"
+        ]
+      }
+    ]
+  }
+}

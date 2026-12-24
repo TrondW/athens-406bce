@@ -11,6 +11,9 @@ export function cityShadow(size=2048){
   const scene=new T.Scene();
   const depth=new T.DepthTexture(size,size,T.UnsignedIntType);
   depth.compareFunction=T.LessEqualCompare;
+  // A dusk boot can sample this binding before its first cascade render.
+  // Request allocation on first use, even with the cascade weight at zero.
+  depth.needsUpdate=true;
   depth.minFilter=depth.magFilter=T.LinearFilter;
   const map=new T.WebGLRenderTarget(size,size,{format:T.RedFormat,depthTexture:depth});
   map.texture.name='Attica · distant sunlight';

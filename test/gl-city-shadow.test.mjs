@@ -165,3 +165,11 @@ test('distant trunks bridge the low-sun gap from the planted soil to the crown i
   c.dispose();previous.dispose();
   assert.equal(disposed,2);
 });
+
+test('the distant comparison texture requests allocation even before the first lit frame',()=>{
+  const c=cityShadow(256);
+  const depth=c.uniforms.acDistant.value;
+  assert.equal(depth.compareFunction,T.LessEqualCompare);
+  assert.ok(depth.version>0);
+  c.dispose();
+});

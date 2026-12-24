@@ -1,0 +1,77 @@
+{
+  "location": "garlands",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "flowers",
+        "subject": "Garland makers in the Agora",
+        "status": "interpretation",
+        "evidence": "In Thesmophoriazusae 446–458, a woman describes supporting her children by weaving wreaths in the myrtle market. The comedy attests the trade but leaves the location of individual stalls uncertain.",
+        "model": "Thaleia, the colours of her flowers and the position of her table are fictional. A half-tied wreath rests beside a wound spool. Three finished wreaths hang above the table. The construction and dyed bands represent a possible workshop arrangement.",
+        "sources": [
+          "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2698/Aristophanes_1493-02_Bk.pdf#page=93",
+          "https://agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+8&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+8.pdf#page=37"
+        ]
+      },
+      {
+        "view": "thaleia",
+        "subject": "Myrtle cuttings and wreaths",
+        "status": "interpretation",
+        "evidence": "The Metropolitan Museum records a gold myrtle spray from a fifth-century tomb near Athens. Common myrtle carries opposite, pointed leaves and small white flowers with five petals. The gold example attests the motif but does not establish the arrangement at an outdoor stall.",
+        "model": "Paired leaves and small white blooms grow on cut branches in the jug. The overhead loops and the work in progress include contrasting flowers. The choice of additional plants, winding pattern and bindings are conjectural. The two freestanding altars on the market side of the Twelve Gods enclosure are also conjectural, including their placement, stone bolsters, bronze olive sprays and nearby incense stands.",
+        "sources": [
+          "https://resources.metmuseum.org/resources/metpublications/pdf/The_Metropolitan_Museum_of_Art_Bulletin_v_24_no_9_May_1966.pdf#page=13",
+          "https://landscapeplants.oregonstate.edu/plants/myrtus-communis",
+          "https://www.uv.es/filmed/spp/myrtusengl.htm"
+        ]
+      },
+      {
+        "view": "v030",
+        "subject": "Cobbler’s premises at the southwest boundary",
+        "status": "interpretation",
+        "evidence": "The excavators found bone eyelets, iron hobnails and a cup base inscribed with Simon’s name near the Agora boundary stone. Connecting this individual to the cobbler known to Socrates remains a hypothesis.",
+        "model": "The workshop scene borrows that identification. Its reconstructed courtyard, vine shade, stools and workbench do not survive in that arrangement.",
+        "sources": [
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=19",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXI.pdf#page=43"
+        ]
+      },
+      {
+        "view": "v030",
+        "subject": "Storage beside the workbench",
+        "status": "corrected",
+        "evidence": "Fifth-century transport amphoras in the Agora bear commercial marks. The Attic Stelai also record large storage jars known as pithoi. Acropolis Museum AP 1127, a late sixth-century example, has a ring foot and a wide rim.",
+        "model": "Clay storage jars replace the iron-hooped oak casks visible beside the workbench in the earlier view. Their profiles draw on AP 1127. The larger sizes, lids, lugs and positions are interpretations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/node/23425",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=1",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147278.pdf#page=6"
+        ]
+      },
+      {
+        "view": "v029",
+        "subject": "Attic black-glazed drinking cups",
+        "status": "interpretation",
+        "evidence": "The Metropolitan Museum of Art dates Attic skyphos 74.51.5875 to about 450–400 BCE. It records black glaze, a reserved foot and a band at the rim. Its dimensions are 7.6 by 14 cm.",
+        "model": "Small twin-handled cups stand on the potter’s table and upper shelf. The proportions of the larger jars and covered cooking pots follow modern reference vessels. The painted bands, waves and rays are conjectural, as are the timber counter, cloth cover, pitches and arrangement of stock.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/244747"
+        ]
+      },
+      {
+        "view": "trader",
+        "subject": "Approach to the Altar of the Twelve Gods",
+        "status": "interpretation",
+        "evidence": "Laura M. Gadbery records a sill 9.35 m east–west by 9.85 m north–south, a central west opening and a possible east opening. Sockets and dowel holes indicate uprights with intervening slabs. The surviving sill is 0.45–0.465 m wide at the top. Her revised chronology places interior paving and reuse of the earlier sill in the late fifth century. The date of the replacement parapet is disputed.",
+        "model": "The market approach now reaches a low western threshold from street level. The post-and-slab parapet follows the earlier sill, with the longer side facing west. The altar and pavement sit in the open air. A water basin outside the southwest corner is conjectural. The curb across the enclosure, tiled wall caps, stair and central metal brazier have been removed.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=13",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=5",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=114"
+        ]
+      }
+    ]
+  }
+}

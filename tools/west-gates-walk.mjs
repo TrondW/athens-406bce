@@ -16,11 +16,22 @@ import {buildAthensCrowds} from '../src/living/crowds.js';
 import {buildAthensLivingTraffic} from '../src/living/living_traffic.js';
 import {StreetWalkerController} from '../src/core/walker_controller.js';
 import {followGateRoute,gateRoutes} from './west-gates-route.js';
+import {loadDoorwayHerm} from '../src/streaming/doorway-herm.js';
 
 class Walker extends StreetWalkerController {
   _bindEvents(){} // No DOM keyboard. The route holds W and changes yaw.
 }
 const read=url=>readFileSync(new URL('..'+url,import.meta.url));
+// Node has no document base for the carving's root-relative URL. Cache
+// the real mesh before mounting street props, as in service-walk.mjs.
+const fetchOriginal=globalThis.fetch;
+try{
+  globalThis.fetch=async url=>{
+    if(url!=='/src/data/doorway-herm.bin')throw Error('Unexpected herm request '+url);
+    return new Response(read(url));
+  };
+  await loadDoorwayHerm();
+}finally{globalThis.fetch=fetchOriginal}
 const loader=new GLTFLoader().register(()=>({name:'textureHandles',loadTexture:async()=>new Texture()}));
 TextureLoader.prototype.load=()=>new Texture();
 GLTFLoader.prototype.loadAsync=async url=>{

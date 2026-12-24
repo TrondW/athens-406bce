@@ -122,6 +122,25 @@ function stations(reach,ground){
   return rows;
 }
 
+// At Eleonas two outer reaches share a control but have separate widths
+// and bearings. Bisect the turn at that dry seam only. Do not join nearby
+// branches, extend a pool or change the terrain or walking surface.
+function gravelJoins(ground){
+  const joins=new Map();
+  for(const a of reaches)for(const b of reaches){
+    const point=a.pts.at(-1);
+    if(a===b||a.river!==b.river||point!==b.pts[0])continue;
+    const prev=segments.findLast(s=>s.reach===a),next=segments.find(s=>s.reach===b);
+    const dx=prev.dx/prev.length+next.dx/next.length;
+    const dz=prev.dz/prev.length+next.dz/next.length;
+    const len=Math.hypot(dx,dz);
+    if(!len)continue;
+    const edge=d=>[point[0]-d*dz/len,point[1]+d*dx/len];
+    joins.set(point,{edge,bed:d=>ground(...edge(d)),half:(a.width+b.width)/4,u:0});
+  }
+  return joins;
+}
+
 function geometry(){
   const xyz=[],uv=[],colour=[],indices=[];
   function add(x,y,z,u,v,tint){
@@ -149,6 +168,7 @@ function geometry(){
 
 export function buildAtticRivers(geo,water){
   const ground=samples.get(geo)??heightAt;
+  const joins=gravelJoins(ground);
   const root=new Group();
   root.name='attic-seasonal-rivers';
   const alluvium=new MeshStandardMaterial({name:'Attic gravel bars',roughness:.96,vertexColors:true});
@@ -169,11 +189,13 @@ export function buildAtticRivers(geo,water){
       if(r.dry){lastWet=lastBank=false;continue;}
       // Variegated channel of sun-bleached alluvium, darker near the
       // thread of water. Feather both edges into the unaltered terrain.
+      const seam=i===0?joins.get(reach.pts[0]):i===rows.length-1?joins.get(reach.pts.at(-1)):null;
+      const bank=seam??r;
       const spans=[-1,-.77,-.36,0,.36,.77,1];
       for(const v of spans){
-        const d=r.half*v,[x,z]=r.edge(d),y=r.bed(d);
+        const d=bank.half*v,[x,z]=bank.edge(d),y=bank.bed(d);
         const rim=Math.abs(v),speckle=Math.sin(x*3.1+z*8.47)*.033;
-        const tone=(.64+.24*rim+.11*Math.sin(.15*r.u+v*7)+speckle)*(r.visible&&rim<.6?.69:1);
+        const tone=(.64+.24*rim+.11*Math.sin(.15*bank.u+v*7)+speckle)*(r.visible&&rim<.6?.69:1);
         const lift=rim===1?-.093:.024+.054*rim*rim;
         gravel.add(x,y+lift,z,(v+1)*.5,r.u,[.48*tone,.414*tone,.305*tone]);
       }

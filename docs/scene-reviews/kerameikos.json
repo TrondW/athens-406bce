@@ -4,6 +4,40 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v058",
+        "subject": "Potters’ firing yard",
+        "status": "interpretation",
+        "evidence": "Greek updraft kilns used a stoking channel, lower chamber, perforated floor and vented cover. Stissi reports two kilns over two metres across at one Athenian workshop. Smaller kilns were common.",
+        "model": "Two covered kilns have internal diameters of about 2.2 and 2.5 m. A smaller one between firings exposes its perforated floor. The grouped workshop, siting, masonry, vaulted throats, temporary covers, drying bays and tank are conjectural.",
+        "sources": [
+          "https://www.colorado.edu/classics/2018/06/14/ancient-greek-ceramic-kilns",
+          "https://pure.uva.nl/ws/files/86389821/639_30_91460_1_10_20201124.pdf#page=4",
+          "https://eprints.gla.ac.uk/267801/1/267801.pdf#page=47"
+        ]
+      },
+      {
+        "view": "v049",
+        "subject": "Farewell reliefs and monumental vessels",
+        "status": "interpretation",
+        "evidence": "British Museum 1816,0610.275 preserves a 43.18 cm diameter body with two standing women clasping hands and two attendants. Attic Inscriptions Online places the fragment around 420–380 BCE and describes marble vessels in family enclosures.",
+        "model": "The six new bodies use that diameter. Their profiles, height and placement are inferred. The relief shows a seated and standing pair, a separate interpretation that also appears on the larger markers. Their associated ribbons, offerings, pediments and masonry are conjectural.",
+        "sources": [
+          "https://www.britishmuseum.org/collection/object/G_1816-0610-275",
+          "https://www.atticinscriptions.com/inscription/ConzeGrabreliefs/ii-905?text_type=greek"
+        ]
+      },
+      {
+        "view": "v049",
+        "subject": "Three grave guardians and ritual ribbons",
+        "status": "interpretation",
+        "evidence": "The Attic capital and sphinx Met 11.185d, x stand 142.6 cm high and preserve traces of red, black and blue. The example dates to about 530 BCE. A white-ground lekythos at the Getty depicts a visitor tying ribbons around a grave marker.",
+        "model": "The three guardian figures share a capital with paired scrolls and a turned head. The reconstructed colours, pose, shaft, fillets and placement are conjectural. The much earlier parallel does not establish that these monuments stood in this part of the cemetery in 406 BCE.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/248501",
+          "https://www.getty.edu/art/collection/object/103W60"
+        ]
+      },
+      {
         "view": "v049",
         "subject": "Family tombs",
         "status": "corrected",
@@ -12,6 +46,17 @@
         "sources": [
           "https://pergamos.lib.uoa.gr/uoa/dl/object/2320619/file.pdf#page=63",
           "https://wilcoxcollection.ku.edu/s/wilcox/item/11607"
+        ]
+      },
+      {
+        "view": "v049",
+        "subject": "Stone precincts beside the road to the Academy",
+        "status": "corrected",
+        "evidence": "Humphreys documents stone enclosures in late fifth-century Attica, including one dated around 420 BCE on the Sacred Way. This is a regional parallel for the cemetery walls.",
+        "model": "Removed two overlapping enclosures and shifted grave platforms, stelai and altars clear of the road. The remaining precincts have stepped stone courses and earth beds fitted to the slope. Their positions, entrances and masonry details are conjectural.",
+        "sources": [
+          "https://www.cambridge.org/core/journals/journal-of-hellenic-studies/article/abs/family-tombs-and-tomb-cult-in-ancient-athens-tradition-or-traditionalism/CBEB3BC9D9132B20AFE9106F35FB4D66",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
         ]
       }
     ]

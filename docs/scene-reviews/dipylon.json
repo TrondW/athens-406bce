@@ -1,0 +1,46 @@
+{
+  "location": "dipylon",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v046",
+        "subject": "Interior court at the Thriasian Gates",
+        "status": "corrected",
+        "evidence": "Theocharaki identifies an early interior courtyard. Osborne describes a court open to the countryside with four corner towers and two double doors on the city side. The structure was rebuilt after the fifth century.",
+        "model": "Removed the gallery and doors across the outer approach. The two new doorways and single dividing pier face the city. The court is compressed to fit the street and adjacent houses. The dimensions, timber construction, roof covering and tower elevations are interpretations.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2",
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/548725279",
+          "https://publications.dainst.org/books/dai/catalog/book/83"
+        ]
+      },
+      {
+        "view": "v047",
+        "subject": "Sacred Way and Eridanos passage",
+        "status": "corrected",
+        "evidence": "Kuhn places the early Sacred Gate doors on the city side of a courtyard opening towards the countryside. The Sacred Way and the Eridanos passed through the boundary together. Fine plaster covered mudbrick walls above a stone base.",
+        "model": "Moved the doors from the outer towers to an inner pair of jambs between the court returns. The water passes through its own open channel. One double door, its timber lintels, tiled cover, the court dimensions and the bend of the river are interpretations.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2",
+          "https://publications.dainst.org/books/dai/catalog/book/73"
+        ]
+      },
+      {
+        "view": "outlet",
+        "subject": "Early running water east of the city-side passage",
+        "status": "corrected",
+        "evidence": "Gruben and Müller distinguish an older inlet and outflow between the doorways and eastern stair. They associate these with the Themistoclean gate and infer a running fountain from the inlet height of at most 0.56 m above grade. Held reviews the two phases on pp. 431–432. The marble pavement, drawing basin and three-column porch belong to the late Classical rebuilding. The original use of the reused column bases remains disputed.",
+        "model": "A low spout discharges into a shallow sloping drain at the east tower on the city side. The fitted stone facing, clay nozzle, flow, drain profile and precise placement in the compressed courtyard are interpretive. No drawing reservoir, colonnade or roof is reconstructed here for 406 BCE.",
+        "sources": [
+          "https://publications.dainst.org/books/dai/catalog/book/83",
+          "https://publications.dainst.org/books/dai/catalog/view/83/143/787#page=15",
+          "https://journals.ub.uni-heidelberg.de/index.php/bjb/article/download/95975/90833#page=2",
+          "https://journals.ub.uni-heidelberg.de/index.php/bjb/article/download/95975/90833#page=3"
+        ]
+      }
+    ]
+  }
+}

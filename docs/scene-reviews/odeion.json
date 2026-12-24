@@ -1,17 +1,46 @@
 {
   "location": "odeion",
+  "observations": [
+    "The Marjoram porch view v003 keeps the door leaves, paving and full rafter line visible at 45.5 fps. A pale floor and shaded posts are distinct under the roof. The exterior view v002 peaked at 166.6 ms. Movement through the hall and its interior lighting remain open.",
+    "In Ochre v003 the full line of porch doors, rafters and columns remains visible from under the roof. The three exterior views ran at 47.6 to 51.0 fps with measured peaks below 68 ms. They do not show movement into the hall."
+  ],
   "history": {
     "yearBCE": 406,
     "findings": [
       {
-        "view": "v002",
+        "view": "v001",
         "subject": "Odeion roof",
-        "status": "open",
-        "evidence": "Excavation exposed a portion of the hall. Its large roof required many internal supports.",
-        "model": "Check the four-sided external portico, upper lantern and pitch against the proposed reconstructions before accepting this roof.",
+        "status": "interpretation",
+        "evidence": "Plutarch, Pericles 13.9, describes a roof descending on every side from one summit. The Acropolis Restoration Service illustrates a pyramidal roof. The excavation summary published by ODAP suggests a central skylight as a possibility. The surviving foundations do not establish a pitch or the form of an opening.",
+        "model": "Four tiled slopes rise continuously to a single summit. The 14.5 m rise above the eaves gives slopes of 22.3° on the north and south and 24.2° on the east and west. Both the rise and tile covering are estimates. The mid-roof collar, raised lantern and gilded finial remain in the fantasy comparison only.",
         "sources": [
-          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXVIII.pdf#page=117",
-          "https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7"
+          "https://doi.org/10.1017/S0075426926100561",
+          "https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7",
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=256"
+        ]
+      },
+      {
+        "view": "v002",
+        "subject": "South porch and side walls",
+        "status": "interpretation",
+        "evidence": "Excavators traced the north wall, sections of the east and west walls and eight column foundations on the south. The wider pattern supports a 62.4 × 68.6 m hypostyle hall with a proposed nine by ten internal grid. Reconstructions differ over the enclosure. An open south porch is one published proposal.",
+        "model": "A single shaded porch replaces the exterior colonnade on all four sides. Nine Doric columns stand between the projecting side walls. Their spacing of 6.15 m borrows the proposed internal module. The order, porch depth and number of exterior columns are choices for this reconstruction. The model represents the exterior only.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=256",
+          "https://doi.org/10.1017/S0075426926100561",
+          "https://www.academia.edu/26192525/_2016_The_Restoration_of_Perikles_Odeion_at_Athens_in_the_First_Century_BC_New_and_Ancient_Barbarians"
+        ]
+      },
+      {
+        "view": "v003",
+        "subject": "Access and daylight",
+        "status": "interpretation",
+        "evidence": "The Acropolis Restoration Service guide proposes access from the south, east and west. The ODAP account treats the entrance position as uncertain. For a local comparison, The Setting of the Periclean Parthenon records paired pivot sockets at the Parthenon and infers timber doors with metal fittings. The Odeion doors do not survive.",
+        "model": "Two south doors face the bays beside the middle column. Smaller doors face the side terraces. The paired leaves, bronze straps and ring pulls, high openings with grilles and pattern of paving are conjectural. The south and west stairs fit the terrain in the simulation. Their lengths and four low steps up to the colonnade are choices for this walkable exterior.",
+        "sources": [
+          "https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7",
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=256",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS3.pdf#page=77"
         ]
       }
     ]

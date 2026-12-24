@@ -1,8 +1,78 @@
 {
   "location": "propylaea",
+  "observations": [
+    "In Marjoram v017 the upper stair edges read separately and the figures remain outlined against the sky. The six views ranged from 41.5 to 58.0 fps. In the distant view from the Council district, the number of isolated bright pixels on the wall to the right of the gate in v039 fell from 52 in Laurel to 17 in Marjoram. The remaining bright points need a check during movement.",
+    "Compared with Cypress, Ochre v017 separates the bronze figures from the pale background. The left figure’s ankles meet a continuous shaded edge. Both figures still have smooth outlines and little surface detail. V017 reached 55.5 fps, but v018 and v019 fell to 15.5 and 9.1 fps with peaks of 633.8 and 650.0 ms."
+  ],
   "history": {
     "yearBCE": 406,
     "findings": [
+      {
+        "status": "interpretation",
+        "subject": "Inscription on the large bronze Athena pedestal",
+        "view": "v019",
+        "evidence": "Two inscribed blocks, Acropolis 13204–5, have been associated with the Promachos. Raubitschek and Stevens proposed a 5.26 m course with lettering over 10 cm high. Both the attribution and the reading remain conjectural.",
+        "model": "The proposed 5.254 m course stands 16 cm inside the edge of the poros. The front carries the restored ΑΝΕΘΕΣΑΝ, retaining the three surviving letters ΕΘΕ on one stone. The upright cross of theta and short bars of epsilon follow the publication. The other five letters, joint arrangement, pedestal profile and bronze ornaments remain interpretive. The top plate fits the modern scan.",
+        "sources": [
+          "https://atticinscriptions.com/inscription/IGI3/505",
+          "https://atticinscriptions.com/inscription/IGI3/505?text_type=greek",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146884.pdf"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Dedication formulas on the smaller marble and poros bases",
+        "view": "v019",
+        "evidence": "The Acropolis Museum records the name of Athena and the verb of dedication in the Old Attic inscription set up by Kalis.",
+        "model": "Extracts from this formula are cut into the smaller bases. No donor is assigned. The reuse of this wording, the lettering and the association with individual statues are conjectural.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/inscribed-base-dedication-6"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Decrees along the summit route",
+        "view": "v019",
+        "evidence": "The Acropolis Museum describes grid lettering in the fifth-century decrees for Athena Nike. The Old Attic Council and People formula occurs in IG I³ 40, line 1.",
+        "model": "Nine tapered stones carry the introductory formula as carved letters, including restorations. The remaining text is omitted. Their location, number, gables and palmettes are scenic choices.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/stele-decrees-temple-athena-nike",
+          "https://www.atticinscriptions.com/inscription/IGI3/40?text_type=greek"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Bronze stands beside the summit path",
+        "view": "v019",
+        "evidence": "The Greek rod tripod Met 1997.145.1 dates to the early sixth century BCE. It has feline feet and would have supported a bronze vessel.",
+        "model": "The curled toes follow that earlier type. The number, upright rods, ties, bowls, seats, moulded pedestals, dates and locations of these offerings are conjectural.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/256861"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Bronze bowls on the offering tables",
+        "view": "v019",
+        "evidence": "Acropolis Museum EAM X 7034 and 7035 are bronze omphalos bowls dated 500–480 BCE, measuring 15.6 and 18.5 cm across. Both carry inscriptions associated with Athena.",
+        "model": "The open bowls follow these earlier diameters and the raised central boss. Their wall profiles, placement, associated jugs, rings and table designs are conjectural. The original inscriptions and chased ornament are omitted.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/node/22562",
+          "https://www.theacropolismuseum.gr/en/phiale-0"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Heads and offerings on the summit herms",
+        "view": "v019",
+        "evidence": "The Agora herm S 2452 preserves part of a socket for its right arm. The head study used here derives from SMK KAS633, a cast of a Roman copy of the Sophocles type dating to about 330 BCE. This type postdates the scene.",
+        "model": "The bearded head substitutes for Hermes on the square shaft. The hooked olive branches, wool fillets, likeness, proportions and placement are conjectural. There is no claim for portraits of Sophocles here.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf#page=45",
+          "https://open.smk.dk/artwork/image/KAS633",
+          "https://gipsen.dk/wp-content/uploads/2020/01/kas_katalog.pdf#page=136"
+        ]
+      },
       {
         "status": "corrected",
         "subject": "Brauroneion",
@@ -14,14 +84,76 @@
         "view": "brauron"
       },
       {
-        "status": "open",
-        "subject": "Gateway and Nike bastion",
-        "evidence": "The sanctuary and gateway occupy different building phases.",
-        "model": "Check the main gateway, the incomplete wings and the Nike parapet against the fifth-century phase.",
+        "status": "interpretation",
+        "subject": "Nike bastion and relief sequence",
+        "evidence": "Around 410 BCE the three exposed sides were enclosed with Pentelic marble slabs about a metre high. North IV and south V show winged Nikai leading bulls. At the southwest corner a seated Athena faces south and traces of a Nike survive on the west face.",
+        "model": "Twenty-eight fields follow the modelled rail posts. The reliefs adapt other draped and seated statues in the project with new wings, folds and cattle. No casts of the Nike parapet were used. The poses, joints, sequence and fit to the gateway are conjectural. Painted ropes, metal brooches and other subjects are omitted.",
         "sources": [
-          "https://www.ysma.gr/en/monuments/propylaia/"
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike",
+          "https://www.theacropolismuseum.gr/en/node/22157",
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-slab-v-nikai"
         ],
-        "view": "v017"
+        "view": "v018"
+      },
+      {
+        "status": "corrected",
+        "subject": "Athena Nike cella",
+        "view": "v018",
+        "evidence": "YSMA shows four Ionic columns at each end and a solid west wall behind the rear porch. Shear discusses two piers at the east end in place of a continuous wall.",
+        "model": "Removed the western doorway. The front has paired piers, side grilles and closed leaves. The dimensions of the piers, metalwork, closure and porch depths are interpretive. Both porches remain accessible.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/temple-of-athena-nike/",
+          "https://acropolisrestoration.ysma.gr/wp-content/uploads/2025/05/09_NIKH_%E2%95%AC%CE%A7%E2%95%AC%CE%B6.pdf#page=2",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=27"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "Five openings across the Propylaia",
+        "view": "v017",
+        "evidence": "Three Ionic pairs occupied the deeper west hall. Five openings led to the raised east hall. The inclined central road was flanked by five steps leading up to the smaller doors.",
+        "model": "The central ramp, paired stair flights, seats of the Ionic columns and landings now share one plan. The central opening is 4.65 m across. The rise of 1.435 m, the lateral widths, stair profiles and descent back to the terrain are fitted. Open leaves are omitted.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/propylaia/",
+          "https://www.theacropolismuseum.gr/en/node/16471",
+          "https://perseus-aa.github.io/items/aa_65.html",
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=4"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "Rail above the Nike parapet",
+        "view": "v018",
+        "evidence": "The surviving sockets in the top of the marble slabs indicate a metal railing.",
+        "model": "Replaced the heavy stone coping with a low rail over three sides. Its height, profile, metal finish and post spacing are estimates.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "Marble ceilings and stepped roofs",
+        "view": "v017",
+        "evidence": "Tanoulas reconstructs three sets of seven marble beams over the western aisles and ten over the east hall. The Acropolis Museum records a painted blue ground and gold stars in the coffer lids. The gateway lacked sculptural decoration.",
+        "model": "The Ionic capitals now carry the architraves clear of the coffers. Separate east and west roofs stand over recessed panels, smooth metopes and plain pediments. The seat heights, number of coffers, star design, trim and colors are visual interpretations.",
+        "sources": [
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=4",
+          "https://www.theacropolismuseum.gr/en/node/22196",
+          "https://parthenonalive.culture.gov.gr/exhibit/propylaea"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "North chamber and open southwest passage",
+        "view": "v017",
+        "evidence": "The north porch opened through an offset door flanked by windows into a column-free chamber. Tanoulas describes nine timber beams in that room and eighteen over the porch. The shorter south wing left an opening towards Nike.",
+        "model": "The two wings flank the western approach. The north chamber measures 10.73 by 9.40 m inside. The window and door positions, open shutters, timber panels, roof details and steps towards Nike are estimates. No paintings or banquet furnishings are assumed for 406 BCE.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/propylaia/",
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=8",
+          "https://www.gutenberg.org/files/37197/37197-h/37197-h.htm",
+          "https://perseus-aa.github.io/items/aa_65.html"
+        ]
       }
     ]
   }

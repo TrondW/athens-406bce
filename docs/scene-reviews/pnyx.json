@@ -7,12 +7,58 @@
         "view": "v071",
         "subject": "Assembly terrace",
         "status": "corrected",
-        "evidence": "The first assembly met on the natural slope and faced north.",
-        "model": "Replaced the marble pulpit, tripods and stone benches with a low speaking terrace. Its dimensions and details are estimates.",
+        "evidence": "The first assembly faced north, with citizens sitting directly on the hillside. Excavators report the roughly 56 m central retaining wall, 11 m returns at either end and coarse local limestone. They reconstruct a terrace about 7 m deep at the centre.",
+        "model": "A battered limestone retaining wall with angled returns carries a terrace of packed earth and scattered rock. The upper assembly area remains open. Its profile adapts the excavators’ proposed section to the terrain. The wall height and extent of intact fill in 406 BCE remain uncertain.",
         "sources": [
           "https://ime.gr/projects/bouleuterion/en/katopsis/athens_pnyx.html",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf"
         ]
+      },
+      {
+        "view": "pnyx",
+        "subject": "Speaker and officials",
+        "status": "interpretation",
+        "evidence": "Kourouniotes and Thompson suggest that the speaker stood in the middle of the terrace, with officials seated to one side or behind. They found no surviving speaker’s platform from this phase.",
+        "model": "The low timber dais, two portable benches, writing tablets and water jug represent one possible assembly in preparation. Their forms and placement are conjectural. The comparison skyline still has the old stone pulpit and rows of seats.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=14"
+        ]
+      },
+      {
+        "view": "pnyx",
+        "subject": "Sewn cushion",
+        "status": "interpretation",
+        "evidence": "In Aristophanes’ Knights of 424 BCE, the sausage seller offers Demos a cushion he has sewn to ease the discomfort of sitting on the stones of the Pnyx.",
+        "model": "One small seat pad beside the water jug recalls that comic scene. Its colours, stripes and placement on an official’s bench are conjectural.",
+        "sources": [
+          "https://classics.mit.edu/Aristophanes/knights.html"
+        ]
+      },
+      {
+        "status": "interpretation",
+        "subject": "Reused stone in the north wall of the Acropolis",
+        "evidence": "The Acropolis Restoration Service and Ministry list 26 unfinished, unfluted marble drums from the Pre-Parthenon. Kousser gives 29 on page 271. Martin-McAuliffe and Papadopoulos place the Old Temple of Athena Polias entablature west of the Erechtheion and the drums farther east.",
+        "model": "The model follows the official count. A separate stretch of wall carries the poros architrave, metopes, 25 triglyphs and cornice. The intervals, colours, drum sizes, surface wear, wall profiles, supports and outlets remain conjectural. The surviving blocks do not establish the precise appearance of the circuit in 406 BCE. The Areopagus view shows the northwestern wall in the distance. The reused blocks require close inspection from the north.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/circuit-walls/",
+          "https://parthenonalive.culture.gov.gr/exhibit/perimeter-walls",
+          "https://www.gc.cuny.edu/sites/default/files/2021-12/Kousser_Art-Bulletin2009.pdf#page=10",
+          "https://doi.org/10.1525/jsah.2012.71.3.332"
+        ],
+        "view": "v073"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Northwest caves of Apollo, Zeus and Pan",
+        "evidence": "The Acropolis Museum identifies cave sanctuaries of Apollo Hypoakraios, Zeus Olympios and Pan on the northwest slope. The Ministry describes niches for offerings in the caves of Apollo and Pan, including a larger central recess for Apollo. The inscribed wreath plaques from Apollo’s sanctuary date to the Roman period.",
+        "model": "The three hollows follow the modelled slope. Seven cuts mark Apollo’s cave and four mark Pan’s. The outlines, sites, counts and sizes are scenic choices. It is uncertain which niches existed in 406 BCE. The later plaques are omitted. The Areopagus view locates the slope. The cuts require close inspection from the Peripatos.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/sanctuaries/small-sanctuaries-acropolis-slopes",
+          "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-apollo-hypakraios",
+          "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-pan",
+          "https://www.theacropolismuseum.gr/en/relief-wreaths-and-inscriptions"
+        ],
+        "view": "v073"
       }
     ]
   }

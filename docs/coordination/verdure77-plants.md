@@ -17,7 +17,7 @@ Research note for `slice-ground` (auditor). 21 December 2026. It records evidenc
 ## What limits this research
 
 - The summit was cleared to rock in 1885–90, so ancient soil, gravel and plants are mostly gone ([Brown University, 2021](https://www.brown.edu/news/2021-09-03/acropolis); general accounts).
-- Stevens, "The Periclean Entrance Court of the Acropolis of Athens", *Hesperia* 5 (1936), is the key study for the ground inside the Propylaia. It was [too large to read](https://www.ascsa.edu.gr/uploads/media/hesperia/146607.pdf). **Read it before changing the court paving.**
+- Stevens, "The Periclean Entrance Court of the Acropolis of Athens", *Hesperia* 5 (1936), is the key study for the ground inside the Propylaia. It was read in full on 21 December 2026: see [ACROPOLIS-STEVENS.md](ACROPOLIS-STEVENS.md).
 - There is no plant inventory for 406. The 1999 Acropolis flora (Zervou and Yannitsaros, *Proc. 7th Panhellenic Sci. Conf.*, pp. 342–347, in Greek) was not found online.
 - Plant heights, spreads and August states below are typical values from general botanical knowledge. They were **not checked against a fetched flora**. A botanical critic should check them (D06).
 
@@ -36,7 +36,7 @@ Research note for `slice-ground` (auditor). 21 December 2026. It records evidenc
 | 1.9 | Inside the Propylaia the route is traced on **bedrock** with cut grooves for grip, with niches for statues at the sides. The date of the grooves is not established. | EX (popular guides only) | [Rough Guides](https://www.roughguides.com/greece/athens-and-around/the-acropolis/) and similar; confirm in Stevens 1936 |
 | 1.10 | The "old temple" of Athena burned in 406/5 (Xenophon, *Hellenica* 1.6.1). The Erechtheion works were only just ending. Scorch and rubble near the old temple platform, and stone chips near the Erechtheion, are reasonable, depending on the exact week chosen. | A5 text cited from memory, not checked; clutter is CJ | check before use |
 
-**No source I read supports broad flagstone paving across the open summit.** The current scene's flush Panathenaic flagstones, curbs and drainage channels (`src/world/athens_acropolis_detail.js`, `src/world/summit-paving.js`) look like invention. Treat that as a strong inference, not a proof: Stevens 1936 is unread.
+**No source I read supports broad flagstone paving across the open summit.** The current scene's flush Panathenaic flagstones, curbs and drainage channels (`src/world/athens_acropolis_detail.js`, `src/world/summit-paving.js`) look like invention. Treat that as a strong inference, not a proof: Stevens 1936 is unread. *(Removed 21 December 2026.)*
 
 ### Recommended zones (CJ built on the rows above)
 

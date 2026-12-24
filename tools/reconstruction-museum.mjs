@@ -42,32 +42,26 @@ const theta=frame(348,'House Theta, room relationships and surviving limestone f
   ${note(15,332,'0.70 m long × 0.33 m maximum surviving width',quiet,11.5)}
 `);
 
-// Eleftheratou (ed.) 2006, pp. 54–55, nos. 119 and 123. One viewBox
-// unit per millimetre on the profiles. Body contours are illustrative.
-const kappa=frame(336,'House Kappa, west of Road II, and two measured vessels from foundation deposit NMA 17',`
-  ${note(15,20,'WEST OF ROAD II',quiet,11)}${note(304,20,'Unscaled',quiet,11,'end')}
-  <path d="M194 31H235L226 111H185Z" fill="#34433c"/>
-  ${mid(210,76,'II')}${note(241,74,'≈ 4 m',quiet)}
-  ${path('M26 64V38 M21 45L26 37L31 45',quiet,1.3)}${note(22,81,'N',quiet)}
-  ${note(49,49,'Κ   Wall fragments',mint,13)}${note(49,67,'Deposit NMA 17',quiet,11)}
-  ${note(49,101,'Μ   House to south',quiet)}
-  ${path('M15 119H305','#43544b',1)}
-  ${note(15,139,'FOUNDATION OFFERING',quiet,11)}${note(304,139,'c. 425 BCE',mint,11,'end')}
-  ${path('M21 254H300','#43544b',1)}
-  ${path('M71.5 167L75 173L80 176V194Q80 199 68 204C52 211 55 238 71 248L67 254H103L99 248C115 238 118 211 102 204Q90 199 90 194V176L95 173L98.5 167 M90 178C114 170 108 204 100 203',gold,1.6,'3 2')}
-  ${path('M71.5 167H98.5 M67 254H103',mint,3)}
-  ${mid(85,159,'Ø 27 mm',mint,11)}
-  ${path('M51 167H41V254H51 M41 167H46',mint,1.2)}
-  <g transform="translate(32 211) rotate(-90)">${mid(0,0,'87 mm',mint)}</g>
-  ${path('M193 191L198 198C161 220 192 254 205 254H231C244 254 275 220 238 198L243 191',gold,1.6,'3 2')}
-  ${path('M193 191H243 M260 191H270V254H260',mint,2)}
-  ${mid(218,182,'Ø 50 mm',mint,11)}
-  <g transform="translate(287 222) rotate(-90)">${mid(0,0,'63 mm',mint)}</g>
-  ${mid(85,274,'Oil flask')}${mid(218,274,'Miniature pot')}
-  ${mid(85,290,'NMA 1715',quiet,11)}${mid(218,290,'NMA 409 / 401',quiet,11)}
-  ${path('M15 301H305','#43544b',1)}
-  ${path('M17 319H38',mint,3)}${note(44,323,'Measured',mint)}
-  ${path('M152 319H173',gold,1.6,'3 2')}${note(179,323,'Inferred profile',gold)}
+// Eleftheratou 2006 nos. 119–120, Museum NMA 1715. Dimension lines
+// share one unit per mm. No body restoration or house footprint implied.
+function oilMeasures(x,h,r,b){
+  const y=235-h;
+  return path('M'+x+' '+y+'v'+h+'m-4 0h8M'+(x-4)+' '+y+'h8',mint,1.5)+
+    path('M'+(x+49-r/2)+' '+y+'h'+r+'M'+(x+49-b/2)+' 235h'+b,gold,3)+
+    mid(x+49,y-11,'Rim '+r,gold,11)+mid(x+49,253,'Base '+b,gold,11)+
+    mid(x+49,201,'H '+h,mint,12);
+}
+const kappa=frame(350,'House Kappa fragments and unplaced NMA 17 oil flasks',`
+  ${note(15,22,'Κ   Classical wall fragments',mint,14)}
+  ${note(15,43,'West of II, north of Μ. Entry unknown.',quiet,12)}
+  ${path('M15 58H305','#43544b',1)}
+  ${note(15,80,'NMA 17   ·   c. 425 BCE   ·   Road VI',white,13)}
+  ${note(15,99,'Relationship to house walls uncertain.',quiet,12)}
+  ${oilMeasures(34,88,28,35)}${oilMeasures(183,82,25,39)}
+  ${mid(83,277,'NMA 1715')}${mid(232,277,'NMA 1716')}
+  ${mid(83,296,'Museum',quiet,11)}${mid(232,296,'2006, no. 120',quiet,11)}
+  ${path('M15 314H305','#43544b',1)}
+  ${note(15,336,'Height and diameters in millimetres',mint,12)}
 `);
 
 export const eastDetails={
@@ -77,8 +71,8 @@ export const eastDetails={
     caption:'Wall 1082 bounds room 10 on the north, 1136 on the west. The excavator projected wall 985 east of it. The south edge lies beyond the trench. The burial may predate the house. Room numbers follow the early Hellenistic restoration in Eleftheratou, AD 60 B1 (2005), pp. 41–42, figs. 1–3. Both street widths span multiple phases (AGO 8637, fig. 20). Occupation in 406 BCE remains uncertain.',
   },
   'east-kappa':{
-    title:'House Κ · The foundation offering',
+    title:'House Κ · Walls and a separate pit record',
     svg:kappa,
-    caption:'Only fragments of the walls survive. The street width is a multi-period observation (AGO 8637, fig. 20). The two vessel types share a scale. The museum catalogue assigns both miniature cooking pots the same height and rim diameter. The offering dates activity here, leaving the room plan open. See Eleftheratou (ed.), 2006, fig. 4, pp. 54–55, nos. 119 and 123.',
+    caption:'AGO 2116 reports only fragments. Eleftheratou 2006, fig. 4, pp. 52–55 associates NMA 17 with Κ. The Museum places the pit on NMA VI. NMA 1715 body diameter 44 mm. Its 2006 no. 119 dimensions were 87 mm high, 27 mm rim, 36 mm base. NMA 1716 uses no. 120. Keep the offering unplaced and buried. The later Λ assemblage belongs to another deposit.',
   },
 };

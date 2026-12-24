@@ -445,3 +445,18 @@ test('shader preflight reserves moving targets only at reachable scales',()=>{
   assert.equal(warmed.length,2);
   optic.dispose();
 });
+
+test('twilight preserves a comparison texture while disabling direct sunlight',()=>{
+  const {sun,frame,optic}=ride();
+  const depth=sun.shadow.map.depthTexture;
+  const daytime=sun.intensity;
+  assert.ok(frame().atmosphere.params.shaftGain>0);
+  sun.intensity=0;
+  const dark=frame().atmosphere.params;
+  assert.equal(dark.tShadow,depth);
+  assert.equal(dark.shaftGain,0);
+  assert.equal(dark.contactGain,0);
+  sun.intensity=daytime;
+  assert.ok(frame().atmosphere.params.shaftGain>0);
+  optic.dispose();
+});

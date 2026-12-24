@@ -181,5 +181,96 @@
         }
       ]
     }
-  ]
+  ],
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "opening",
+        "subject": "Choral victory dedication",
+        "status": "verified",
+        "evidence": "Schmalz records modest choregic monuments near the square by the fifth century BCE. The inscribed circular monument of Lysikrates belongs to 335/334 BCE.",
+        "model": "The 406 BCE setting omits the later circular shrine. The bronze tripod stands on an imagined stepped base. The lyre, wreath and precise position are artistic choices.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=30",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/3182028.pdf#page=25"
+        ]
+      },
+      {
+        "view": "opening",
+        "subject": "Street surface beside the stall",
+        "status": "interpretation",
+        "evidence": "The upper road at Lysikrates Square has a sequence of resurfacing layers dating from the fourth century BCE to the first century CE. These later surfaces leave the paving pattern in 406 BCE uncertain.",
+        "model": "The broad cobbled surface and its joints are conjectural. The reconstructed forecourt should be read separately from the evidence for the earlier road.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=31"
+        ]
+      },
+      {
+        "view": "opening",
+        "subject": "Raised house front behind the stall",
+        "status": "interpretation",
+        "evidence": "Rodney Young dates House B near the Agora to about 470–460 BCE. Its stone base carried mudbrick roughly 1.20 m above the street and 0.30 m above the interior floor. He inferred entrance steps from that level change (pp. 197–198).",
+        "model": "The Tripods house uses the same principle of raised masonry beneath the upper wall. The stone cap at 0.84 m above the house floor, dressed steps and bronze door pivots are choices for this particular frontage.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=63"
+        ]
+      },
+      {
+        "view": "opening",
+        "subject": "Herm at the house entrance",
+        "status": "corrected",
+        "evidence": "Thucydides 6.27 describes square stone figures of Hermes at private entrances in 415 BCE. The Met identifies a probable late fifth-century head as the top of a rectangular shaft by the flat back of its neck and the grooves in its hair.",
+        "model": "The portrait bust and its round foot have been removed. The new head faces forward. Its neck fits 11 mm into the top of the stone pillar, directly above the projecting shoulder blocks.",
+        "sources": [
+          "https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0003.tlg001.1st1K-eng1/chapter:6.27/",
+          "https://www.metmuseum.org/art/collection/search/255016",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf#page=45"
+        ]
+      },
+      {
+        "view": "opening",
+        "subject": "Face of the doorway herm",
+        "status": "interpretation",
+        "evidence": "The Royal Cast Collection catalogues SMK KAS633 as Sophocles. The cast reproduces a Roman copy of a portrait from about 330 BCE, roughly 76 years later than this scene.",
+        "model": "The bearded face derives from a crop of KAS633. It stands in for Hermes. The likeness, fillets and offering are conjectural, and the scene makes no claim for a statue of Sophocles here.",
+        "sources": [
+          "https://open.smk.dk/artwork/image/KAS633",
+          "https://gipsen.dk/wp-content/uploads/2020/01/kas_katalog.pdf#page=136"
+        ]
+      },
+      {
+        "view": "jar",
+        "subject": "Garlands and pomegranates",
+        "status": "interpretation",
+        "evidence": "In Aristophanes’ Thesmophoriazusae 446–458, a woman describes supporting her family by weaving wreaths in the myrtle market. Jane Millar lists myrtle, roses, violets and pomegranates among the garden products sold in the Athenian Agora (Kepeia, table 1).",
+        "model": "The wicker baskets and three tiers of pomegranates place both trades at one stall on the Street of the Tripods. The address, arrangement, patterned awning, choice of flowers and display of a bridal jar are imagined.",
+        "sources": [
+          "https://classicalstudies.org/annual-meeting/156/abstract/changeable-chaplets-tragic-tresses-ungodly-garlands-euripidean-drama",
+          "https://agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+8&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+8.pdf#page=37",
+          "https://ecommons.cornell.edu/bitstream/handle/1813/110436/Millar_cornell_0058O_11309.pdf?sequence=1"
+        ]
+      },
+      {
+        "view": "hydria",
+        "subject": "Attic hydria proportions",
+        "status": "corrected",
+        "evidence": "The Met dates Attic red-figure water jar 17.230.15 to about 430 BCE and gives a height of 42.49 cm and a diameter of 31 cm.",
+        "model": "The model retains the 42.49 cm rim height. The body now measures 31 cm across the belly in both horizontal directions, down from 32.62 cm. That measurement excludes the handles.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/250552"
+        ]
+      },
+      {
+        "view": "study",
+        "subject": "The bridal scene on the water jar",
+        "status": "interpretation",
+        "evidence": "The Met attributes the jar to the Orpheus Painter. Eros presents shoes to the bride. The wedding party continues around the whole vessel.",
+        "model": "The model projects a single museum photograph onto the front and continues the black slip around the back. The inspection text explains why the other figures are missing. The jar would already be about 24 years old in 406 BCE.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/250552"
+        ]
+      }
+    ]
+  }
 }

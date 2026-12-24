@@ -16,11 +16,70 @@
       {
         "view": "v022",
         "subject": "Eponymous Heroes",
-        "status": "open",
-        "evidence": "The excavated stone enclosure occupies a later location.",
-        "model": "Review the earlier position and form of the notice monument.",
+        "status": "interpretation",
+        "evidence": "Aristophanes attests the Eponymous Heroes and public notices by the late fifth century. The surviving enclosure is fourth-century. Shear proposed a 9.70 × 2.35 m north–south foundation under the west end of the later Middle Stoa as the earlier site. Its identification is uncertain and no superstructure has been identified.",
+        "model": "One unfenced pedestal replaces the two western enclosures. We place the foundation 8 m from the Aiakeion’s northwest corner, slightly east of due north to clear the road edge. Ten bronze figures share a level cap above wooden notices. The headings borrow tribal names from IG I³ 1162. The whitewashed boards draw on accounts of the later monument. The headings, arrangement, bearing, elevation, materials and poses are conjectural.",
         "sources": [
-          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60"
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=61",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=63",
+          "https://epigraphy.packhum.org/text/1321",
+          "https://www.ime.gr/projects/bouleuterion/en/katopsis/athens_eponymon.html"
+        ]
+      },
+      {
+        "view": "agora",
+        "subject": "Gravel shoulders on the Panathenaic Way",
+        "status": "corrected",
+        "evidence": "Excavation through the Agora found successive packed gravel road surfaces. The excavators date the open stone gutters along the south of the Way to the Hellenistic and Roman periods.",
+        "model": "The gravel shoulders through the square are clear of continuous stone gutters and raised kerbs. The exact transitions at the edges of the square are reconstructed.",
+        "sources": [
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=8"
+        ]
+      },
+      {
+        "view": "agora",
+        "subject": "Olive branches and market cloth",
+        "status": "interpretation",
+        "evidence": "Accounts of the procession describe branch bearers. Kew records opposite silvery olive leaves 3–9 cm long. Neither establishes a line of suspended decorations across the Agora.",
+        "model": "We imagine olive sprays bound to cords over the road and fringed samples at the wool dyers’ thresholds. Their arrangement, colours and supports are conjectural. The uprights and textiles leave the road clear.",
+        "sources": [
+          "https://dspace.library.uu.nl/bitstream/handle/1874/40231/wijma.pdf#page=51",
+          "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A610675-1/general-information"
+        ]
+      },
+      {
+        "view": "v021",
+        "subject": "Northwest Agora entrance and the Altar of the Twelve Gods",
+        "status": "corrected",
+        "evidence": "The 1970 excavation locates the Royal Stoa at the junction of the Way with the street along the west side of the square. The excavation account of the altar places the processional street on its north and east sides. The narrow alley between the Royal Stoa and Zeus could not have carried this avenue.",
+        "model": "The street now approaches north of the two western stoas, then turns southeast past the east side of the altar. The Eridanos crossing remains in place. Two generated house sites at the northwest junction are left clear. Bend radii, lane width, trees and stall sites are inferred.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=3",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=112",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=3&view=ktirio"
+        ]
+      },
+      {
+        "view": "v023",
+        "subject": "Southeast exit and ascent of the Panathenaic Way",
+        "status": "interpretation",
+        "evidence": "The excavation plan for about 400 BCE places the road east of the building identified as the Mint. The Southeast Fountain House stands west of the workshop. The plan establishes their relationship but leaves uncertainty about the street in 406 BCE.",
+        "model": "The road bends past the northern steps and follows the east side of the workshop. We infer the bends, 11 m width, junction marker, adjoining house plots and market pitches. Farther uphill, four stretches of limestone steps beside a gravel lane fit the modelled slope. Their positions and dimensions are conjectural.",
+        "sources": [
+          "https://warwick.ac.uk/fac/arts/classics/intranets/staffrefresh/rowan/bsanumismatics/the_athenian_citizen_picture_gudie_book.pdf#page=29",
+          "https://agorakerameikos.gr/en/archeological-sites/southeast-fountain-house/"
+        ]
+      },
+      {
+        "view": "v021",
+        "subject": "Lighting on the Panathenaic Way",
+        "status": "interpretation",
+        "evidence": "In Clouds, Aristophanes jokes that moonlight saves an Athenian the cost of buying torches for a night out. The Met records small fifth-century Attic terracotta oil lamps with projecting nozzles. Neither establishes fixed roadside lighting here.",
+        "model": "The roadside stands carry small unlit clay lamps based on the 2.3 × 9 × 11 cm example at the Met. Their display for sale is conjectural. Two fixed bronze lamp posts along the Way are omitted from the 406 BCE reconstruction.",
+        "sources": [
+          "https://classics.mit.edu/Aristophanes/clouds.html",
+          "https://www.metmuseum.org/art/collection/search/244722"
         ]
       }
     ]

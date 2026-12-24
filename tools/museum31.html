@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Makrygianni · Junction study</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16262c;color:#f5eedc;font:15px/1.45 system-ui;display:grid;grid-template-rows:auto minmax(290px,1fr) auto;height:100svh}header,footer{padding:14px 4vw;display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font:normal 28px Georgia;margin:0 auto 0 0}a{color:#afe4de}button,select{background:#253d46;color:inherit;border:1px solid #869a9d;border-radius:4px;padding:8px}section{position:relative}canvas{display:block;width:100%;height:100%}output{position:absolute;left:4vw;bottom:4%;background:#16262ce8;padding:6px}footer{border-top:1px solid #3c535a}p{margin:0;max-width:76ch}strong{color:#f1c38b}b{color:#95dace}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<header><h1>Makrygianni · Θ junction</h1><label>Road I <select id="width"><option>3.5</option><option selected>4</option><option>4.5</option></select> m</label><label>Ramp grade on II <select id="grade"><option>0</option><option>4</option><option>8</option></select> %</label><button id="plan">Plan</button><button id="tour">Inspect six views</button></header>
+<section><canvas></canvas><output>Loading study…</output></section>
+<footer><p><strong>I · transverse</strong> &nbsp; <b>II · ascent, about 4 m</b> &nbsp; Grid spacing 5 m. The plan combines phases. Widths, grade and edges here are trials. The date of this crossing in 406 BCE remains uncertain.</p><a href="../docs/coordination/MUSEUM31.md">Evidence and limits</a></footer>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {junction,corner} from './museum31.js';
+const el=s=>document.querySelector(s), canvas=el('canvas'), out=el('output');
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x16262c);
+const scene=new T.Scene(), camera=new T.OrthographicCamera(-40,40,40,-40,.1,300);
+const controls=new OrbitControls(camera,canvas);
+controls.target.set(18,0,-17);
+controls.maxPolarAngle=Math.PI/2-.02;
+const grid=new T.GridHelper(80,16,0x53777b,0x29414a);
+grid.position.set(20,-.2,-20);
+scene.add(grid);
+const materials=[0xeabb81,0x81cebf].map(color=>new T.MeshStandardMaterial({color,roughness:1}));
+const strip=new T.Mesh(new T.BufferGeometry(),materials);
+const sun=new T.DirectionalLight(0xfffff2,1.7);
+sun.position.set(-4,9,5);
+scene.add(strip,sun,new T.HemisphereLight(0xffffff,0xa2bdc6,1.5));
+const pins=new T.InstancedMesh(new T.SphereGeometry(.36,16,10),new T.MeshBasicMaterial({color:0xfff7d5}),8);
+scene.add(pins);
+function draw(){renderer.render(scene,camera)}
+function fit(){
+ const {clientWidth:w,clientHeight:h}=canvas, half=36*Math.max(1,h/w);
+ renderer.setSize(w,h,false);
+ Object.assign(camera,{left:-half*w/h,right:half*w/h,top:half,bottom:-half});
+ camera.updateProjectionMatrix(); draw();
+}
+function view(angle,top=false){
+ camera.position.set(80*Math.sin(angle),top?100:74,top?.001:80*Math.cos(angle)).add(controls.target);
+ camera.zoom=1;controls.update();draw();
+}
+function build(){
+ const grade=Number(el('#grade').value)/100;
+ const {positions,indices,stations}=junction(Number(el('#width').value),grade);
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ g.setIndex(indices); g.computeVertexNormals();
+ g.addGroup(0,6*corner,0); g.addGroup(6*corner,indices.length-6*corner,1);
+ strip.geometry.dispose();strip.geometry=g;
+ stations.filter(s=>s.reading).forEach(({x,z,climb},i)=>pins.setMatrixAt(i,new T.Matrix4().makeTranslation(x,grade*climb,z)));
+ pins.instanceMatrix.needsUpdate=true;pins.computeBoundingSphere();
+ out.textContent='8 plan readings · 28 faces · level turns · rise '+(grade*stations.at(-1).climb).toFixed(2)+' m';
+ draw();
+}
+controls.addEventListener('change',draw);
+el('#plan').onclick=()=>view(0,true);
+el('#width').onchange=el('#grade').onchange=build;
+el('#tour').onclick=()=>{
+ let start,peak=0,n=0;
+ controls.enabled=false;
+ const inputs=document.querySelectorAll('button,select');
+ inputs.forEach(b=>b.disabled=true);
+ function step(t){
+  if(start!==undefined)peak=Math.max(peak,t-start);
+  start=t;view(n*Math.PI/60);
+  if(n++<120)requestAnimationFrame(step);
+  else{
+   controls.enabled=true;inputs.forEach(b=>b.disabled=false);
+   out.textContent='6 views · 120 intervals · peak '+peak.toFixed(1)+' ms · GL error '+renderer.getContext().getError();
+  }
+ }
+ requestAnimationFrame(step);
+};
+fit();build();view(-.42);new ResizeObserver(fit).observe(canvas);
+</script></html>

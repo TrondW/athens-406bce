@@ -1,0 +1,29 @@
+{
+  "location": "tripods-kapeleion",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "inside",
+        "subject": "Wine service",
+        "status": "interpretation",
+        "evidence": "Late fifth-century texts mention public drinking houses. In the Agora, a well deposit containing cups, mixing bowls and transport amphoras has been interpreted as material from a tavern.",
+        "model": "The racks of amphoras, cups, mixing vessels and cooking hearth suggest a wine shop serving customers on site. The long stone counter with three storage openings and this address are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/HS46_Sample.pdf#page=62"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Marks on the wall behind the counter",
+        "status": "corrected",
+        "evidence": "Mark Lawall discusses commercial graffiti on Athenian Agora amphoras. The interpretation of some marks as quantities or prices is uncertain.",
+        "model": "The modern typeset wall menu and invented obol prices have been removed. A painted jug and five irregular groups of marks suggest accounts. Using plaster for the marks is an artistic choice.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=7",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=19"
+        ]
+      }
+    ]
+  }
+}

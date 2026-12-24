@@ -1,0 +1,52 @@
+{
+  "location": "academy",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v052",
+        "subject": "Academy road before Plato",
+        "status": "interpretation",
+        "evidence": "Aristophanes describes exercise and shaded walks at the Academy in the fifth century. The peristyle building in the Ministry guide dates to the second half of the fourth century. The Dromos passed through the public cemetery outside the Dipylon. Evidence near the gate suggests a corridor about 40 m across.",
+        "model": "This view follows the road northwest past the cemetery. The travelled strip is 16 m across, narrower than the documented corridor. The grove planting, exact memorial positions and road edges are interpretive. The view stops short of the Academy itself and omits the later peristyle.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/41012853.pdf#page=25",
+          "https://www.culture.gov.gr/DocLib/filladio_akplaton.pdf#page=24",
+          "https://iep.utm.edu/plato-academy/"
+        ]
+      },
+      {
+        "view": "v054",
+        "subject": "River valley and route to the Academy",
+        "status": "interpretation",
+        "evidence": "The site guide distinguishes the Dromos towards the Academy from the Sacred Way beside the Eridanos. The cemetery occupied the valley outside the gates.",
+        "model": "The bank views follow the Eridanos to its own passage beside the Sacred Gate. The 5 m width, open channel, joints in the coping and herbs at the foot of the banks are reconstructed. The summer waterline follows a graded bed. The gravel bars at the limits of the visible river hide the ends of the simulation.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+        ]
+      },
+      {
+        "view": "crossing",
+        "subject": "Covered reaches of the Eridanos near the Agora",
+        "status": "interpretation",
+        "evidence": "Shear describes the canal running parallel to the Painted Stoa, about 4 m from it. He dates the widening of the canal and the insertion of a dividing wall to support cover slabs to the late fifth century. The early appearance of the surface above the slabs remains uncertain.",
+        "model": "The model conceals two reaches upstream of this timber crossing. One passes beneath the Panathenaic Way. The other hides the overlap between the modelled river, the Painted Stoa and the Acharnian road. The two openings at each end suggest the divided channel. The portal positions, parapets, lengths of cover and river alignment within the compressed plan are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148466.pdf#page=24"
+        ]
+      },
+      {
+        "view": "v094",
+        "subject": "Open river and timber crossings upstream of the Sacred Gate",
+        "status": "interpretation",
+        "evidence": "Young records an early fourth-century corbelled opening at the Sacred Gate. Firm Greek evidence for vaults of wedge-shaped blocks is later still. Amphipolis provides a fifth-century parallel for timber bridge construction elsewhere in Greece.",
+        "model": "The open channel follows the Sacred Way towards the gate. Upstream, a footbridge near the Panathenaic Way and two road decks on stone seats keep the channel open. The course between occupied plots, the crossing locations, the timber construction and the graded approaches are conjectural. Amphipolis offers a material parallel only.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=19",
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/548698431",
+          "https://amphipolisbridge.gr/en/1/the-ancient-bridge"
+        ]
+      }
+    ]
+  }
+}
