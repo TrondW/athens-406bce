@@ -19,6 +19,7 @@ export class AthensCityStreamer {
 
     this.chunkSize = 64; // 64m x 64m spatial visibility grid
     this.streetDetailMeshes = [];
+    this._swapping = new Map(); // cell -> { shown, left } while both forms stand
     this.neighborhoodCells = new Map(); // cellKey -> { full: [], lod: [], minX, maxX, minZ, maxZ, cx, cz, radius }
     this.enterableShells = [];
     this.monumentDetailMeshes = [];
@@ -405,7 +406,20 @@ export class AthensCityStreamer {
     this.stats.totalPropBatches = this.nearClutterMeshes.length;
   }
 
+  /**
+   * A form of a house seen for the first time waits unseen for its shader (src/core/late-shaders.js
+   * takes its layers away). Until then the other form stays, or doors and eaves would hang in the sky (B276).
+   */
+  settleSwaps() {
+    for (const [cell, { shown, left }] of this._swapping) {
+      if (shown.some(m => m.layers.mask === 0)) continue;
+      for (const m of left) m.visible = false;
+      this._swapping.delete(cell);
+    }
+  }
+
   update(worldPos, velocity, lookDir, timeSec, dt) {
+    this.settleSwaps();
     // 1. Update predictive interior streamer every frame (smooth door swings + hearth flicker + velocity prefetch)
     if (this.interiorStreamer) {
       this.interiorStreamer.update(worldPos, velocity, lookDir, timeSec, dt);
@@ -485,12 +499,12 @@ export class AthensCityStreamer {
       let useFull = !isStreet || !canSwap || (cellEdgeDist <= 145 * near);
       const own = canSwap && cell.full[0]?.userData.lodDistance;
       if (own) useFull = Math.hypot(Math.max(0, cellEdgeDist), Math.max(0, camWy - cell.cy - 6)) <= own * reach;
-      for (let i = 0; i < cell.full.length; i++) {
-        cell.full[i].visible = useFull;
-      }
-      for (let i = 0; i < cell.lod.length; i++) {
-        cell.lod[i].visible = !useFull;
-      }
+      const [shown, left] = useFull ? [cell.full, cell.lod] : [cell.lod, cell.full];
+      const swap = left.some(m => m.visible) && shown.some(m => !m.visible);
+      for (const m of shown) m.visible = true;
+      // The form that leaves stands until the other one is drawn, see settleSwaps.
+      if (swap) this._swapping.set(cell, { shown, left });
+      else { this._swapping.delete(cell); for (const m of left) m.visible = false; }
       if (!useFull) swappedCells++;
     }
     this.stats.lodSwappedCells = swappedCells;
