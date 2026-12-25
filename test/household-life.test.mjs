@@ -45,7 +45,7 @@ test('each arrangement rests on a floor and avoids internal stairs and structura
     const p=b.getCenter(new Vector3()),key=[arch,activity,Math.round(p.x*2),Math.round(p.z*2)].join('/');
     if(cache.has(key))continue;
     cache.add(key);
-    const g=arch===17?shapes[arch].recess:shapes[arch].socle;
+    const g=shapes[arch].socle;
     ray.ray.origin.set(p.x,b.min.y+.6,p.z);
     const hit=ray.intersectObject(new Mesh(g,material))[0];
     assert.ok(hit&&Math.abs(hit.point.y-b.min.y)<.003,key);
