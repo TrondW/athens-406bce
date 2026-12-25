@@ -119,7 +119,9 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     // So do those of the other roads, whose tufts stand on it, but never on a gutter.
     if(shoulder&&!(floor-ground<.098))return;
     if((shoulder||onWay&&lawn>.2&&road<4)&&Number.isFinite(floor)&&Math.abs(floor-ground)<.15)out[0]=Math.max(y,floor);
-    else if(Number.isFinite(floor)&&Math.abs(floor-(rural?y:ground))>(rural?.12:.05))return;
+    // Bare is where something lies on the soil. Where the drawn soil itself leaves the survey (wide triangles
+    // over a rise) nothing lies there: asking for the survey alone cut felt-smooth holes into the meadow.
+    else if(Number.isFinite(floor)&&Math.abs(floor-y)>(rural?.12:.05)&&(rural||Math.abs(floor-ground)>.05))return;
     for(const w of here.walls){const d=distToPolylineWithTangent(x,z,w).dist;if(d<3.2)return;if(d<9)tall*=.6}
     let bank=Infinity;
     for(const s of here.streams){
