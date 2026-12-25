@@ -1675,9 +1675,11 @@ export function buildCliffBlocks(cliff, seed) {
     taken.push([x, z, s]);
     const shape = shapes[Math.floor(hash3(k, seed, 23) * 4)], b = shape.attributes.position, first = pos.length / 3;
     const l = Math.hypot(n.getX(k), n.getZ(k)) || 1, ox = n.getX(k) / l, oz = n.getZ(k) / l, turn = .7 * (hash3(k, seed, 29) - .5), c = Math.cos(turn), e = Math.sin(turn), dip = .16 * (hash3(k, seed, 37) - .5);
-    const wide = s * (1.15 + .6 * hash3(k, seed, 41)), tall = s * (.62 + .3 * hash3(k, seed, 43)), deep = s * .85, back = .32 * deep;
+    const wide = s * (1.15 + .6 * hash3(k, seed, 41)), tall = s * (.62 + .3 * hash3(k, seed, 43)), deep = s * .85, back = .32 * deep,
+      // The front lies back with the hill. Upright, one looks from the foot under every block, and its shaded belly reads as a hole.
+      lie = .85 * Math.min(1.7, up / Math.sqrt(1 - up * up));
     for (let i = 0; i < b.count; i++) {
-      const u = b.getX(i) * wide, h = b.getY(i) * tall + dip * u, o = b.getZ(i) * deep, U = c * u - e * o, O = e * u + c * o - back;
+      const u = b.getX(i) * wide, h = b.getY(i) * tall + dip * u, o = b.getZ(i) * deep, U = c * u - e * o, O = e * u + c * o - back - lie * h;
       pos.push(x + oz * U + ox * O, y - .10 * tall + h, z - ox * U + oz * O);
     }
     for (const i of shape.index.array) index.push(first + i);
