@@ -6,6 +6,7 @@ import {riparianSites,addRiparianGrowth} from '../src/world/riparian-growth.js';
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {atticaGround} from '../src/world/attica-ground.js';
 import {ANCIENT_STREAMS,distToPolylineWithTangent,queryNearestRoad} from '../src/city/athens_master_plan.js';
+import {brookDistance} from '../src/world/eridanos-bed.js';
 import {agraiAbutment} from '../src/city/agrai.js';
 import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
 import {classifyFinish} from '../src/materials/gl-finish.js';
@@ -27,7 +28,9 @@ test('river stands avoid an occupied lot, a worn path and steep terrain',()=>{
   const spared=riparianSites([blocked],painted,surface);
   assert.ok(!spared.some(inside)&&!spared.some(worn));
   assert.deepEqual(spared.slice(0,15),open.slice(0,15));
-  assert.equal(riparianSites([],chart,x=>x*.46).length,0);
+  // On the earth banks of the brook a rush also holds on a slope, but not on a steep one.
+  assert.ok(riparianSites([],chart,x=>x*.46).every(p=>brookDistance(p.x,p.z)>1));
+  assert.equal(riparianSites([],chart,x=>x*.75).length,0);
 });
 
 test('two river species leave dry roots, open water, clear streets and a gap across the ford',async()=>{
@@ -63,7 +66,8 @@ test('two river species leave dry roots, open water, clear streets and a gap acr
       const [x,,z]=pose.elements.slice(12,15);
       const r=radius*Math.hypot(pose.elements[0],pose.elements[2]);
       const dist=distToPolylineWithTangent(x,z,stream.pts).dist;
-      assert.ok(dist-r>stream.width*.5+(name==='ilissos'?.1:.94));
+      const brook=name==='eridanos'?brookDistance(x,z):undefined;
+      assert.ok(brook===undefined?dist-r>stream.width*.5+(name==='ilissos'?.1:.94):brook>1);
       assert.ok(queryNearestRoad(x,z).clearance>r+.3);
       if(name==='ilissos')assert.ok(!agraiAbutment(x,z,r)&&Math.abs(x-560.12)>4.8+r);
       else assert.ok(x<=-471||x>=-317);

@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='06158e61f5ca0ed7';
+window.__SHADERS_VERSION='f2d18e0d31a56c21';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
@@ -373,6 +373,7 @@ const city=["/src/athens_main.js",
 "/src/world/sanctuary-statues.js",
 "/src/arch/entrance-court.js",
 "/src/city/civic-fixtures.js",
+"/src/city/street-footbridges.js",
 "/src/city/palaistra-floors.js",
 "/src/city/lost-sites.js",
 "/src/city/agora-quarters.js",
@@ -585,7 +586,6 @@ const city=["/src/athens_main.js",
 "/src/city/gate-flights.js",
 "/src/city/agrai-ascent.js",
 "/src/city/agrai-bridge.js",
-"/src/city/street-footbridges.js",
 "/src/city/way-ascent.js",
 "/src/city/koile.js",
 "/src/city/marble-workers.js",

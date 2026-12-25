@@ -16,16 +16,22 @@ export function openChannel(runs){
   return exposedRuns(exposedRuns(runs,stoa),road);
 }
 
-// Dressed walls hold the stream from a little outside the city wall. Above that it is
-// a brook between banks of earth (eridanos-brook.js).
-export const walledFrom=546;
+// Dressed walls hold the stream from a little outside the city wall to a little beyond
+// the Sacred Gate. Above and below that it is a brook between banks of earth
+// (eridanos-brook.js).
+export const walledFrom=546,walledTo=-800;
+export const atBrook=x=>x>walledFrom||x<walledTo;
+/** West of here the last of the summer water has sunk into the gravel. */
+export const drySince=-1146;
 export function walledChannel(runs){
-  return openChannel(runs).map(run=>{
-    const k=run.findIndex(p=>p[0]<=walledFrom);
+  const after=(run,at)=>{
+    const k=run.findIndex(p=>p[0]<=at);
     if(k<=0)return k?[]:run;
-    const [a,b]=run[k-1],[c,d]=run[k],t=(a-walledFrom)/(a-c);
-    return t>.999?run.slice(k):[[walledFrom,b+(d-b)*t],...run.slice(k)];
-  }).filter(run=>run.length>1);
+    const [a,b]=run[k-1],[c,d]=run[k],t=(a-at)/(a-c);
+    return t>.999?run.slice(k):[[at,b+(d-b)*t],...run.slice(k)];
+  };
+  const mirror=run=>run.map(([x,z])=>[-x,z]).reverse();
+  return openChannel(runs).map(run=>mirror(after(mirror(after(run,walledFrom)),-walledTo))).filter(run=>run.length>1);
 }
 
 function exposedRuns(runs,[inlet,outlet]){
@@ -54,13 +60,25 @@ function exposedRuns(runs,[inlet,outlet]){
 
 const {pts,width}=ANCIENT_STREAMS.eridanos;
 const east=pts[0][0],west=pts.at(-1)[0],fall=.0009;
+/** How far the water lies under the meadow above the city. */
+const deep=x=>.16+.46*Math.min(1,Math.max(0,(x-walledFrom-10)/30))*(1-Math.min(1,Math.max(0,(x-1075)/30)));
 const profiles=new WeakMap();
 /** The brook's own line: it swings gently from side to side within the old bed. */
 export function brookLine(x){
   let k=1;while(k<pts.length-1&&x<pts[k][0])k++;
   const [u,v]=pts[k-1],[a,b]=pts[k],l=Math.hypot(a-u,b-v),nx=-(b-v)/l,nz=(a-u)/l;
-  const free=Math.min(1,Math.max(0,(x-walledFrom)/12)),off=free*(.85*Math.sin(x*.105+1.3*Math.sin(x*.031))+.35*Math.sin(x*.27));
-  return {x:x+nx*off,z:v+(x-u)*(b-v)/(a-u)+nz*off,nx,nz};
+  const free=Math.min(1,Math.max(0,(x-walledFrom)/12,Math.min(walledTo-x,x-west)/12));
+  // Long, uneven bends: a swing of forty to ninety metres with a lesser one laid over it.
+  const swing=.80*Math.sin(x*.083+1.7*Math.sin(x*.021)),off=free*(1.25*swing+.35*Math.sin(x*.19+2*Math.sin(x*.043)));
+  return {x:x+nx*off,z:v+(x-u)*(b-v)/(a-u)+nz*off,nx,nz,bend:free*swing};
+}
+
+/** Metres from the middle of the brook, or undefined beside the walled reach. */
+export function brookDistance(x,z){
+  if(x<west||x>east)return undefined;
+  let at=x,p=brookLine(at);
+  for(let i=0;i<2;i++){at=Math.min(east,Math.max(west,at+((x-p.x)*p.nz-(z-p.z)*p.nx)*p.nz));p=brookLine(at)}
+  return atBrook(at)?Math.abs((x-p.x)*p.nx+(z-p.z)*p.nz):undefined;
 }
 
 // Every reach runs westward. Build a waterline at one metre intervals
@@ -112,10 +130,22 @@ function channel(){
   let run=Infinity;
   for(let j=0;j<g.length&&g[j].x>walledFrom;j++){
     const {x}=g[j],p=brookLine(x),rim=Math.abs(x)>1112;
-    const bed=rim?g[j].bed+.5:Math.max(...[-1,0,1].map(q=>heightAt(p.x+p.nx*.7*q,p.z+p.nz*.7*q)))-.16;
+    const bed=rim?g[j].bed+.5:Math.max(...[-1,0,1].map(q=>heightAt(p.x+p.nx*.7*q,p.z+p.nz*.7*q)))-deep(x);
     run=Math.min(run-.004,bed,x<walledFrom+16?mouth(x)+.03+.104*(x-walledFrom):Infinity);
     h[j]=run;
   }
+  // The city's water stands at its own level; the brook must not come in below it.
+  for(let j=Math.round(east-walledFrom)-1;j>=0;j--)h[j]=Math.max(h[j],h[j+1]+.004);
+  // Below the walls it falls to its place a good pace under the meadow. Where the ground
+  // drops away it has worn back the step, so it never runs faster than one in twenty-five.
+  const lower=g.findIndex(s=>s.x<walledTo),low=[];
+  for(let j=lower;j<g.length;j++){
+    const p=brookLine(g[j].x),d=g[j].x>-1105?1.05:Math.max(.10,1.05-(-1105-g[j].x)*.0115);
+    low[j]=Math.min(...[-3,0,3].map(q=>heightAt(p.x+p.nx*q,p.z+p.nz*q)))-d;
+  }
+  for(let j=g.length-2;j>=lower;j--)low[j]=Math.min(low[j],low[j+1]+.04);
+  run=h[lower-1];
+  for(let j=lower;j<g.length;j++)h[j]=run=Math.min(run-.004,low[j]);
   function stage(x){
     const f=Math.min(h.length-1,Math.max(0,east-x)),i=Math.min(h.length-2,Math.floor(f));
     return h[i]+(h[i+1]-h[i])*(f-i);
@@ -126,25 +156,32 @@ function channel(){
   // used to generate property lots and monument bases stays stable.
   const pitch=2400/512,key=(x,z)=>x+z*1024;
   const changed=new Set();
+  const lower4=(dx,dz,y)=>{const id=key(dx,dz);for(const k of [id,id-1,id-1024,id-1025])changed.add(k);cut.set(id,Math.min(cut.get(id)??Infinity,y))};
+  // The earth banks: undercut and steep outside a bend, a long flat slope within it.
+  for(const {x} of g){
+    if(!atBrook(x)||x>1122||x<-1168)continue;
+    const p=brookLine(x),level=stage(x);
+    for(let i=Math.floor((p.x-11)/pitch);i<=(p.x+11)/pitch;i++)for(let j=Math.floor((p.z-11)/pitch);j<=(p.z+11)/pitch;j++){
+      const u=i*pitch-p.x,v=j*pitch-p.z,q=u*p.nx+v*p.nz;
+      if(Math.abs(u*p.nz-v*p.nx)>.8||Math.abs(q)>10)continue;
+      const outer=q*p.bend>0?1:-1,slope=.56+.26*outer*Math.min(1,Math.abs(p.bend)*1.5)+.05*Math.sin(x*.13+q),y=heightAt(i*pitch,j*pitch);
+      const bank=level-.12+Math.max(0,Math.abs(q)-1.3)*slope;
+      if(y>bank)lower4(i,j,bank);
+    }
+  }
   for(const {x,z,nx,nz,bed} of g){
-    if(beneathStoa(x)||Math.abs(x)>1122)continue;
-    const brook=x>walledFrom,mid=brook?brookLine(x):{x,z},target=stage(x)-(brook?.10:.143);
+    if(beneathStoa(x)||x>1122||x<-1160)continue;
+    const brook=atBrook(x),mid=brook?brookLine(x):{x,z},target=stage(x)-(brook?.10:.143);
     if(target>bed+.08)continue;
     for(let side=-8;side<=8;side++){
       const wide=brook?.13:.32,a=(mid.x+nx*wide*side)/pitch,b=(mid.z+nz*wide*side)/pitch;
       const i=Math.floor(a),j=Math.floor(b),t=a-i,u=b-j;
       const local=t+u<=1?[[i,j,1-t-u],[i+1,j,t],[i,j+1,u]]:[[i+1,j+1,t+u-1],[i+1,j,1-u],[i,j+1,1-t]];
       let y=0;
-      for(const [dx,dz,w] of local)y+=w*heightAt(dx*pitch,dz*pitch);
+      const lies=(dx,dz)=>brook&&cut.get(key(dx,dz))||heightAt(dx*pitch,dz*pitch);
+      for(const [dx,dz,w] of local)y+=w*lies(dx,dz);
       if(y<=target)continue;
-      for(const [dx,dz] of local){
-        const id=key(dx,dz);
-        changed.add(id);
-        changed.add(id-1);
-        changed.add(id-1024);
-        changed.add(id-1025);
-        cut.set(id,Math.min(cut.get(id)??Infinity,heightAt(dx*pitch,dz*pitch)-(y-target)));
-      }
+      for(const [dx,dz] of local)lower4(dx,dz,lies(dx,dz)-(y-target));
     }
   }
   return {

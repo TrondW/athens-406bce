@@ -1,43 +1,47 @@
-// The Eridanos before it reaches the city wall: a brook a stride wide that comes
-// down the valley from pool to pool over small stone sills, between banks of earth.
+// The Eridanos outside the city: a brook a stride wide that comes down the valley from
+// pool to pool over small stone sills, between banks of earth. Beyond the cemetery the
+// last of the summer water sinks into its gravel.
 //
-// The dressed channel belongs to the city (Knigge, Der Kerameikos, 56-67) and begins
-// a little outside the wall. How the brook looked above it is not recorded: pools,
-// sills and banks are conjectural, drawn from Attic streams in late summer.
+// The dressed channel belongs to the city (Knigge, Der Kerameikos, 56-67); it begins a
+// little outside the east wall and ends below the Sacred Gate. How the brook looked
+// above and below it is not recorded: pools, sills and banks are conjectural, drawn
+// from Attic streams in late summer.
 import {BufferAttribute,BufferGeometry} from 'three';
 import {mulberry32} from '../core/rng.js';
 import {atticaGround} from './attica-ground.js';
-import {brookLine,eridanosBed,walledFrom} from './eridanos-bed.js';
+import {brookLine,drySince,eridanosBed,walledFrom,walledTo} from './eridanos-bed.js';
 import {kit} from './sanctuary-surface.js';
 import {rolledStone} from './eridanos-low-water.js';
 
-const dry=[.300,.245,.170],mid=[.200,.160,.110],wet=[.085,.072,.050],stone=[[.36,.33,.28],[.29,.26,.22],[.38,.32,.24],[.21,.195,.175]];
-const EAST=1176;
+const dry=[.300,.245,.170],litter=[.235,.215,.125],turf=[.150,.165,.070],mid=[.200,.160,.110],wet=[.085,.072,.050],stone=[[.36,.33,.28],[.29,.26,.22],[.38,.32,.24],[.21,.195,.175]];
+const EAST=1176,WEST=-1177;
 const half=d=>.52+.17*Math.sin(d*.37+1)+.13*Math.sin(d*.91);
 
 /** Stations down the brook: where it runs, how wide it is, and the level of its pool. */
-let line=null;
-export function brookStations(){
-  if(line)return line;
-  const stage=eridanosBed().stage,random=mulberry32(40610),out=[];
+const line={};
+export function brookStations(reach='upper'){
+  if(line[reach])return line[reach];
+  const upper=reach==='upper',stage=eridanosBed().stage,random=mulberry32(upper?40610:40612),out=[];
   let d=0,last=null,pool=Infinity,since=0,drop=.12;
-  for(let x=EAST;x>=walledFrom-.6;x-=.5){
+  for(let x=upper?EAST:walledTo+.6;x>=(upper?walledFrom-.6:WEST);x-=.5){
     const p=brookLine(x);if(last)d+=Math.hypot(p.x-last.x,p.z-last.z);
     const low=stage(x);let sill=false;
     if(pool===Infinity)pool=low;
     // A pool holds its level until the valley has fallen away under it.
     else if(pool-low>drop&&d-since>.9||d-since>13&&pool-low>.02){pool=low;since=d;drop=.09+.11*random();sill=true}
-    out.push(last={...p,d,half:half(d),level:pool,sill});
+    out.push(last={...p,d,half:half(d),level:pool,sill,dry:x<drySince});
   }
-  return line=out;
+  return line[reach]=out;
 }
 
 /** The sheet of water, to be drawn with the rest of the river. */
-export function brookWater(){
-  const rows=[];
-  for(const [i,s] of brookStations().entries()){
+export function brookWater(reach='upper'){
+  const rows=[],all=brookStations(reach).filter(s=>!s.dry);
+  for(const [i,s0] of all.entries()){
+    // Before the gravel it narrows to a thread.
+    const s=reach==='upper'?s0:{...s0,half:s0.half*Math.min(1,.12+(all.length-1-i)*.05)};
     // The water slips over a sill on a short steep tongue.
-    if(s.sill){const p=brookStations()[i-1];rows.push([{...s,x:p.x+(s.x-p.x)*.45,z:p.z+(s.z-p.z)*.45,half:s.half*.72},p.level])}
+    if(s.sill){const p=all[i-1];rows.push([{...s,x:p.x+(s.x-p.x)*.45,z:p.z+(s.z-p.z)*.45,half:s.half*.72},p.level])}
     rows.push([s,s.level]);
   }
   const pos=[],uv=[];
@@ -58,12 +62,12 @@ export function brookWater(){
 
 /** Earth banks, gravel and sills, one piece for each stretch of about ninety metres. */
 let made=null;
-export const eridanosBrook=()=>made??=lay();
-function lay(){
-  const random=mulberry32(40611),all=brookStations(),chunks=[];
+export const eridanosBrook=()=>made??=[...lay('upper'),...lay('lower')];
+function lay(reach){
+  const random=mulberry32(reach==='upper'?40611:40613),all=brookStations(reach),chunks=[];
   for(let from=0;from<all.length-1;from+=180){
     const part=all.slice(from,from+181);if(part.length<2)continue;
-    const k=kit('eridanos/brook/'+from),middle=part[part.length>>1],base=middle.level,loose=[],round=[],hues=[];
+    const k=kit('eridanos/brook/'+(reach==='upper'?'':reach+'/')+from),middle=part[part.length>>1],base=middle.level,loose=[],round=[],hues=[];
     const pebble=(x,y,z,r,turn,c)=>{
       const {at,n}=rolledStone(r),u=Math.cos(turn)*r,v=Math.sin(turn)*r;
       for(let i=0;i<at.length;i+=3){
@@ -73,15 +77,17 @@ function lay(){
     };
     for(const side of [-1,1]){
       const rows=part.map(s=>{
-        const rough=.05*Math.sin(s.d*2.1+side)+.04*Math.sin(s.d*5.3),n=[s.nx*side,s.nz*side];
+        const rough=.05*Math.sin(s.d*.83+side)+.03*Math.sin(s.d*2.3),n=[s.nx*side,s.nz*side];
         const soil=off=>atticaGround(s.x+n[0]*off,s.z+n[1]*off);
-        const w=s.half,brow=w+.85+.25*Math.sin(s.d*.29+side*2)+rough;
+        // Outside a bend the bank stands close and steep over the water; inside it a low
+        // bar of silt and pebbles runs far out before the ground rises.
+        const w=s.half,inner=Math.max(0,-side*s.bend),outer=Math.max(0,side*s.bend),brow=w+.75+1.35*inner-.35*outer+.22*Math.sin(s.d*.113+side*2)*Math.sin(s.d*.041)+rough;
         // The last row goes under the meadow, so no edge of the bank shows.
-        return [[w-.16,s.level-.05,wet],[w+.18,s.level+.05+rough*.4,mid],[brow,Math.max(soil(brow)+.05,s.level+.13+rough),dry],
-          [brow+.85,soil(brow+.85)+.03,dry],[brow+1.7,soil(brow+1.7)-.07,dry]].map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:y-s.level}));
+        return [[0,s.level-(s.dry?.02:.09),s.dry?mid:wet],[w-.16,s.level-(s.dry?.01:.05),s.dry?mid:wet],[w+.18,s.level+.05+rough*.4,mid],[brow,Math.max(soil(brow)+.05,s.level+.13+.10*outer+rough),dry],
+          [brow+.8+.3*rough,soil(brow+.8+.3*rough)+.03,litter],[brow+1.5,soil(brow+1.5)-.07,turf]].map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:y-s.level}));
       });
       const pos=[],col=[],above=[];
-      for(let i=1;i<rows.length;i++)for(let j=1;j<5;j++){
+      for(let i=1;i<rows.length;i++)for(let j=1;j<6;j++){
         const A=rows[i-1][j-1],B=rows[i-1][j],C=rows[i][j-1],D=rows[i][j];
         for(const q of side>0?[A,B,C,B,D,C]:[A,C,B,B,C,D]){pos.push(...q.p);col.push(...q.c);above.push(q.up)}
       }
@@ -100,6 +106,11 @@ function lay(){
         for(let j=0;j<2;j++)if(random()<.62){
           const off=s.half+(random()-.3)*.45,r=.025+.07*random()*random();
           pebble(s.x+s.nx*side*off,s.level+Math.max(-.03,(off-s.half)*.25),s.z+s.nz*side*off,r,random()*6,tone());
+        }
+        // Cobbles strew the bar inside a bend and, where the water has gone, the whole bed.
+        for(let j=0;j<3;j++)if(random()<(s.dry?.8:.55*-side*s.bend)){
+          const off=s.dry?random()*(s.half+.3):s.half+.2+1.5*random(),x=s.x+s.nx*side*off,z=s.z+s.nz*side*off;
+          pebble(x,Math.max(atticaGround(x,z)+.04,s.level+(s.dry?0:.04+.05*(off-s.half))),z,.03+.09*random()*random(),random()*6,tone());
         }
         if(random()<.05){const off=s.half+.1+.5*random(),r=.13+.16*random();pebble(s.x+s.nx*side*off,s.level+.05,s.z+s.nz*side*off,r,random()*6,tone())}
       }

@@ -37,7 +37,7 @@ test('channel sections preserve all the stone and can cull distant banks from th
   // Seven strips per bank including the two capillary courses. Each
   // open run has four end caps with four triangles per cap. The masonry
   // begins at the city wall: outside it the Eridanos has banks of earth.
-  const sides=895*2*7*2,ends=4*4*3;
+  const sides=683*2*7*2,ends=4*4*3;
   assert.equal(total,sides+ends+eridanos*80+ilissos*180);
   assert.ok(drawn<total/2,drawn+' triangles');
 });

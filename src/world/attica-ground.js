@@ -29,7 +29,7 @@ const onBank=(x,z)=>x>-45&&x<76&&z>33&&z<44;
 export function atticaGround(x,z,core=coreFace){
   const r=Math.max(Math.abs(x),Math.abs(z));
   if(r<=rimStart){
-    if(core===heightAt&&z<-495&&z>-956&&eridanosBed().changed(x,z))return coreFace(x,z);
+    if(core===heightAt&&z<-495&&z>-990&&eridanosBed().changed(x,z))return coreFace(x,z);
     if(core===heightAt&&onBank(x,z)&&getCoreGrid().data)return (bank??=slopeSurface())(x,z);
     return core(x,z);
   }

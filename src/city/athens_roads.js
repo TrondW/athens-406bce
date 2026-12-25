@@ -4260,8 +4260,9 @@ export function* roadSteps(frontLight=null, {tripodsSurfaceOnly=false}={}) {
       if (midX < -540) westGeos.push(geo);
       else eastGeos.push(geo);
     }
-    // Above the wall the same river is a brook, in the same draw.
+    // Above and below the walls the same river is a brook, in the same draw.
     eastGeos.push(brookWater());
+    westGeos.unshift(brookWater('lower'));
     if (eastGeos.length) {
       const meshE = new THREE.Mesh(eastGeos.length === 1 ? eastGeos[0] : mergeGeometries(eastGeos, false), eriEastMat);
       meshE.name = 'stream-eridanos-east';
