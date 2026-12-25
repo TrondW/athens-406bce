@@ -1,7 +1,8 @@
 """Paints the bark of the oriental plane and the white poplar as tiles that repeat.
 
 Plane: thin plates come off in a jigsaw; the fresh bark beneath is cream, then
-olive green, then grey, and the oldest scales are brown. Smooth between.
+olive green, then grey, and the oldest scales are brown. The patches melt into
+each other without outlines.
 Poplar: pale grey with dark diamond pores in rows. Drawn from general knowledge
 of the living trees; no photograph is used.
 
@@ -59,23 +60,24 @@ def plane(out):
     old = (rng.random(90)[k] * .6 + broad * .75 > 1.04)
     age = np.where(old, 4, age)
     # Plates have round outlines: smooth every kind and let the strongest win.
-    age = np.argmax([blur((age == q).astype(float), N * .0062, mode='wrap') for q in range(5)], 0).astype(float)
+    share = np.stack([blur((age == q).astype(float), N * .0085, mode='wrap') for q in range(5)], -1)
+    age = np.argmax(share, -1).astype(float)
+    # Fresh and older bark melt into each other over a finger's breadth, without an outline.
+    share = share ** 2.4; share /= share.sum(-1, keepdims=True)
     tones = np.array([[.745, .705, .585], [.64, .615, .485], [.535, .53, .435], [.565, .54, .48], [.455, .405, .345]])
     level = age.astype(int)
-    rgb = tones[level]
+    rgb = share @ tones
     fine, mid = noise(48, 30, 4)[..., None], noise(9, 6, 4)[..., None]
     rgb = rgb * (.90 + .20 * fine) * (.88 + .24 * mid)
     rgb = rgb * (1 + .05 * (noise(4, 5, 3)[..., None] - .5) * np.array([.8, 0, -.9]))
-    # Each plate has a thin raised lip: light on the plate, dark beside it.
-    h = blur(age.astype(float), .9, mode='wrap')
-    low = blur(age.astype(float), N * .005, mode='wrap') - age
-    rgb = rgb * (1 - .30 * np.clip(low, 0, .55)[..., None]) * (1 + .10 * np.clip(-low, 0, .6)[..., None])
+    # A plate is thinner than a coin: only its oldest edge is felt, and no line is drawn round it.
+    h = .30 * blur(age.astype(float), N * .004, mode='wrap')
     # Fine pores, and cracks in the oldest scales only.
     pore = noise(150, 120, 2); rgb = rgb * (1 - .16 * (pore > .74))[..., None]
     crack = np.abs(noise(26, 14, 4) - .5) < .022
     rgb = np.where((crack & (level == 4))[..., None], rgb * .62, rgb)
     h = h * .9 + .25 * noise(20, 14, 5) + .5 * noise(4, 3, 2) - .5 * blur((crack & (level == 4)).astype(float), 1, mode='wrap')
-    save(out, 'plane', rgb, h, 2.6)
+    save(out, 'plane', rgb, h, 2.2)
 
 def poplar(out):
     base = np.array([.69, .70, .63])
