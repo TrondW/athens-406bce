@@ -60,7 +60,7 @@ def plane(out):
     old = (rng.random(90)[k] * .6 + broad * .75 > 1.04)
     age = np.where(old, 4, age)
     # Plates have round outlines: smooth every kind and let the strongest win.
-    share = np.stack([blur((age == q).astype(float), N * .0085, mode='wrap') for q in range(5)], -1)
+    share = np.stack([blur((age == q).astype(float), N * (.0085 if q < 4 else .017), mode='wrap') * (1 if q < 4 else 1.25) for q in range(5)], -1)
     age = np.argmax(share, -1).astype(float)
     # Fresh and older bark melt into each other over a finger's breadth, without an outline.
     share = share ** 2.4; share /= share.sum(-1, keepdims=True)
