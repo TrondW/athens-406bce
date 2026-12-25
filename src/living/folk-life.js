@@ -87,6 +87,11 @@ export function streetNet(list){
 
 /** How people stand about, by what they wear or hold. */
 export const ways={robe:['clasp','stand','folded','standR','behind','chin'],tunic:['hip','stand','standR','folded','behind','clasp'],women:['folded','clasp','standR','stand','chin','hip'],laden:['stand','standR','hip']};
+/** The ground under the lower foot of somebody who squats or sits on a slope: his legs are not planted one by one (folk-feet.js). */
+export const lowest=(p,ground)=>{
+  const k=p.look.tall,s=Math.sin(p.yaw),c=Math.cos(p.yaw),front=/^squat/.test(p.act)?.13:.60;
+  return Math.min(ground(p.x,p.z),...[[.19,front],[-.19,front],[.15,-.03],[-.15,-.03]].map(([u,v])=>ground(p.x+k*(c*u+s*v),p.z+k*(c*v-s*u))));
+};
 export function createTownLife(folk,{net,posts,residents=[],collision,ground,hour,player,camera,herds=null,seed=406,throng=1,bump=null}){
   let dice=random(seed),rolls=0;const roll=()=>dice(++rolls%99991+.37);
   const people=[],walkers=new Set(),cells=new Map(),q={},r={};
@@ -583,6 +588,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       if(m.front&&Math.abs(ground(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front)-y)>.10){g.dead=true;return}
       const probe={x:m.x,z:m.z};if(!m.sit&&crowded(probe,m.trusted?.45:.62)||people.some(o=>o.post?.story&&!o.gone&&Math.hypot(o.x-m.x,o.z-m.z)<1.05))continue; // somebody of the story has the place
       const p=person(lookBeside(outdoors.cold&&!g.show&&!g.story?wrapUp({seed:g.i*31.7+n*7.9+3,...m.who},random(g.i*31.7+n*7.9+3),{seated:!!m.sit||/sit|squat|ground|sleep/.test(m.act),busy:g.when==='work'||!!m.front,load:(m.things?.length??0)>0}):{seed:g.i*31.7+n*7.9+3,...m.who},live.map(o=>o.look)),{x:m.x,y,z:m.z,yaw:m.yaw+(m.open?away(m,y):0),post:g,member:n,act:m.act,was:m.act,base:m.act,sit:m.sit?1:0,seat:!!m.sit});
+      if(/^(squat|ground|sleep)/.test(m.act)&&!m.sit&&m.y===undefined)p.y=lowest(p,ground);
       p.y+=m.lift??0;p.grasp=graspOf(m.things);p.act=p.was=p.base=seemly(p.look,m.act,p.id*.37,m.things?.[0]);p.things=[...p.look.things,...(m.things??[]).map(t=>folk.thing(t,p.look.sex)).filter(Boolean)];
       if(m.act==='sit'&&g.when!=='work'){const u=random(g.i*2.3+n*1.7);if(p.look.sex==='men'&&u(4)<.09)p.things=[...p.things,folk.thing('bread','men')].filter(Boolean);const a=attitude(p,u(5));if(clips(p)[a])p.act=p.was=a}
       if(m.act==='idle'){const a=stance(p,random(g.i*3.3+n*1.9)(6));if(clips(p)[a])p.act=p.was=a}

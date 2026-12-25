@@ -56,7 +56,7 @@ export function watchRounds(){
 }
 export function marketWatch(){
   return watchRounds().map(({at:[x,z],round},i)=>{
-    const who={sex:'men',age:i%2?'elder':'adult',dress:'tunic',wears:['pilos'],seed:4060+i*7},stops=round.map(([a,b],k)=>{const [p,q]=round[(k+1)%round.length];return {x:a,z:b,yaw:Math.atan2(x-a,z-b),act:k%2?'standR':'peer',who,things:['hand-lantern'],take:['hand-lantern'],wait:[5+4*(k%2),14+6*(k%2)],to:Math.hypot(p-a,q-b)}});
+    const who={sex:'men',age:i%2?'elder':'adult',dress:'tunic',wears:['pilos'],seed:4060+i*7},stops=round.map(([a,b],k)=>{const [p,q]=round[(k+1)%round.length];return {x:a,z:b,yaw:Math.atan2(x-a,z-b),act:'standR',who,things:['hand-lantern'],take:['hand-lantern'],wait:[5+4*(k%2),14+6*(k%2)],to:Math.hypot(p-a,q-b)}});
     return {x,z,when:'nightwatch',talk:false,watch:true,people:[{...stops[0],round:stops,pace:.72}]};
   });
 }
