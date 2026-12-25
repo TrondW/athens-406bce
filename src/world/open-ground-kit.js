@@ -14,7 +14,7 @@
 import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,RingGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kit} from './sanctuary-surface.js';
-import {hungCloth,jar,stool} from './trade-parts.js';
+import {hungCloth,jar,stackWood,stool} from './trade-parts.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],poros=[.50,.42,.30],lime=[.72,.70,.65],
   willow=[.27,.175,.078],rush=[.20,.175,.075],linen=[.56,.50,.38],hemp=[.41,.31,.17],straw=[.52,.39,.17],ash=[.30,.285,.265],water=[.05,.075,.07],earth=[.105,.066,.040],mud=[.30,.225,.145],brick=[.40,.31,.20];
@@ -97,11 +97,7 @@ function bricks(k,x,z,nx,nz,rows,turn=0){
   k.as('earth',()=>{for(let y=0;y<rows;y++)for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(y===rows-1&&(i*3+j)%4===0)continue;
     const u=(i-(nx-1)/2)*.47,v=(j-(nz-1)/2)*.49,q=k.rng.range(.86,1.14);slab(k,.42,.10,.44,brick.map(e=>e*q),[x+c*u+s*v,.05+.108*y,z-s*u+c*v],[0,turn+k.rng.range(-.05,.05),0])}});
 }
-function logs(k,x,z,n,rows,l,turn=0){
-  const c=Math.cos(turn),s=Math.sin(turn);
-  k.as('wood',()=>{for(let y=0;y<rows;y++)for(let i=0;i<n-(y%2);i++){const r=k.rng.range(.055,.085),u=(i-(n-1)/2+(y%2)*.5)*.165,e=k.rng.range(-.07,.07),Y=.075+.135*y;
-    k.rod([x+c*u+s*(e-l/2),Y,z-s*u+c*(e-l/2)],[x+c*u+s*(e+l/2),Y,z-s*u+c*(e+l/2)],r,i%3?bark:wood,7)}});
-}
+const logs=(k,x,z,wide,high,long,turn=0)=>k.as('wood',()=>stackWood(k,[x,0,z],{wide,high,long,turn,r:[.042,.078],plain:far,tones:{bark,wood,pale}}));
 const bucket=(k,x,y,z)=>k.as('wood',()=>{k.turn([[0,0],[.10,0],[.135,.25],[.12,.25],[.09,.03]],pale,[x,y,z],[],10);k.cord([[x-.13,y+.24,z],[x,y+.40,z],[x+.13,y+.24,z]],.007,hemp,6,4)});
 // Well with a sweep: a beam on a forked post, a stone at its short end.
 function sweep(k,x,z,turn){
@@ -203,7 +199,7 @@ const make={
     stool(k,.4,1.15);jar(k,.95,.55,.48,buff);
   },
   wood(k,v){
-    logs(k,-.7,-.45,11,5-v%2,1.0);k.as('wood',()=>{for(const x of [-1.72,.32])k.rod([x,-.2,-.45],[x,.95,-.45],.035,bark,6);
+    logs(k,-.7,-.45,1.86,.74-.12*(v%2),1.0);k.as('wood',()=>{for(const x of [-1.72,.32])k.rod([x,-.2,-.45],[x,.95,-.45],.035,bark,6);
       for(const s of [-1,1]){k.rod([1.35-.3*s,0,.2-.28],[1.35+.3*s,.78,.2-.28],.03,wood,6);k.rod([1.35-.3*s,0,.2+.28],[1.35+.3*s,.78,.2+.28],.03,wood,6)}k.rod([1.35,.56,-.5],[1.35,.60,.95],.075,bark,8);
       for(let i=0;i<30;i++)k.box(k.rng.range(.03,.10),.008,k.rng.range(.02,.05),pale,[1.2+k.rng.range(-.6,.6),.01,.4+k.rng.range(-.6,.6)],[0,i,0])});
     for(let j=0;j<2;j++)k.as('wood',()=>{for(let i=0;i<15;i++){const a=i*2.4,q=.12*Math.sqrt(i/15);k.rod([-1.2+j*.42,.15+Math.sin(a)*q,.45+Math.cos(a)*q*.4],[-1.15+j*.42+k.rng.range(-.05,.05),.15+Math.sin(a)*q*1.2,1.2],.011,i%3?bark:pale,4)}});
