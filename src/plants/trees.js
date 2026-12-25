@@ -205,7 +205,7 @@ export function treeShape(kind){
   if(grown.has(kind))return grown.get(kind);
   const form=treeForms[kind],rng=new RNG('grown-tree/'+kind),frame=skeleton(form,rng),list=shoots(frame,form,rng);
   // Few large sprays stand in for many small ones, taken evenly through the crown.
-  const want=form.height<3?20:form.height<6?54:96,skip=Math.max(1,list.length/want);
+  const want=form.spray?.form==='needle'?170:form.height<3?20:form.height<6?54:96,skip=Math.max(1,list.length/want);
   const few=[];for(let i=0;i<want&&i*skip<list.length;i++)few.push(list[Math.floor(i*skip)]);
   const shape={leaves:leaves(list,form),farLeaves:leaves(few,form,Math.min(form.height<3?2.2:2.5,Math.sqrt(skip)*.66),1),
     wood:wood(frame,form,false),farWood:wood(frame,form,true),sprays:list.length};
@@ -218,7 +218,7 @@ export function treeShape(kind){
 export function growTree(kind,bark){
   const s=treeShape(kind),map=leafAtlas(kind);
   const crown=new T.Mesh(s.leaves,grows(new T.MeshStandardMaterial({map,side:T.DoubleSide}),kind));
-  crown.name=crown.material.name='leaf spray '+kind;crown.far=s.farLeaves;crown.farMap={map,userData:{species:kind}};
+  crown.name=crown.material.name='leaf spray '+kind;crown.far=s.farLeaves;crown.farMap={map:treeForms[kind].spray?.form==='needle'?leafAtlas(kind,1024,true):map,userData:{species:kind}};
   const stem=new T.Mesh(s.wood,new T.MeshStandardMaterial({...bark}));
   stem.name=stem.material.name='wood '+kind;stem.far=s.farWood;
   return [crown,stem];
