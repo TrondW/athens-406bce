@@ -194,10 +194,11 @@ export function wearMaterial(fade=0){
         float t=.5-.5*e.y,run=hff(vec2(q.x*13.,q.y*.55)),a=smoothstep(.36,.62,run)*(1.-abs(e.x))*smoothstep(0.,.05,t)*(1.-smoothstep(.35,1.,t+.35*(n-.5)));
         diffuseColor=vec4(vec3(.24,.195,.14),.24*a);
       }else if(vHk<2.5){
-        float t=.5+.5*e.y,edge=t+.62*(n-.5)+.12*(fine-.5),a=1.-smoothstep(.22,.74,edge);a*=smoothstep(1.,.55,abs(e.x));
+        // Rising damp keeps nearly one height along a wall; its salt is a faint, broken rim, no cloud on the paint.
+        float t=.5+.5*e.y,edge=t+.17*(n-.5)+.10*(fine-.5),a=1.-smoothstep(.16,.78,edge);a*=smoothstep(1.,.55,abs(e.x));
         float tide=smoothstep(.44,.53,edge)*(1.-smoothstep(.55,.66,edge));
         float fleck=smoothstep(.70,.74,hff(q*17.))*(1.-smoothstep(.35,.95,t));
-        diffuseColor=vec4(mix(vec3(.235,.170,.105),vec3(.63,.58,.48),tide),clamp(.30*a+.07*tide+.16*fleck,0.,.42)*smoothstep(1.,.55,abs(e.x)));
+        diffuseColor=vec4(mix(vec3(.235,.170,.105),vec3(.63,.58,.48),.40*tide*fine),clamp(.30*a+.03*tide*fine+.16*fleck,0.,.42)*smoothstep(1.,.55,abs(e.x)));
       }else if(vHk<3.5){
         float d=max(abs(e.x),abs(e.y))+.16*(fine-.5);float a=1.-smoothstep(.74,.80,d);
         diffuseColor=vec4(mix(vec3(.030,.022,.016),vec3(.36,.28,.19),smoothstep(-.1,-.62,e.y)),max(a,.5*(1.-smoothstep(.80,.98,d))));
