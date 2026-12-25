@@ -46,13 +46,13 @@ export function runs(streets=cityPlan().streets){
       return t;
     };
     const ends=[[a,-1],[b,1]].map(([p,e])=>trim(p)||-toRoad(p,[u[0]*e,u[1]*e],s.width/2));
-    const [start,end]=ends,p=[a[0]+u[0]*start,a[1]+u[1]*start];
-    const run={...s,origin:p,u,free:[start<=0,end<=0],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
+    const [start,end]=ends,ragged=[[a,0],[b,1]].map(([q,k])=>!trim(q)&&(ends[k]>0||queryNearestRoad(...q).clearance>GAP)),p=[a[0]+u[0]*start,a[1]+u[1]*start];
+    const run={...s,origin:p,u,free:[start<=0,end<=0],ragged,length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
     // The stones stop at the ramps of a bridge and go on behind it.
     const gaps=spanned(s.id);if(!gaps.length)return run;
     const out=[];let from=0;
     for(const [g,h] of [...gaps,[l-end,l-end]]){
-      if(g-start-from>1)out.push({...run,id:s.id+(from?'~'+out.length:''),origin:[p[0]+u[0]*from,p[1]+u[1]*from],length:g-start-from,free:[!from&&run.free[0],g===l-end&&run.free[1]]});
+      if(g-start-from>1)out.push({...run,id:s.id+(from?'~'+out.length:''),origin:[p[0]+u[0]*from,p[1]+u[1]*from],length:g-start-from,free:[!from&&run.free[0],g===l-end&&run.free[1]],ragged:[!from&&run.ragged[0],g===l-end&&run.ragged[1]]});
       from=h-start;
     }
     return out;
@@ -187,16 +187,26 @@ export function sections(all=runs()){
 }
 const placer=({origin:[x,z],u})=>(s,t)=>[x+u[0]*s-u[1]*t,z+u[1]*s+u[0]*t];
 
+// Where the paving of a street meets bare earth it runs out: the stones sink into the soil over three
+// metres, more and more of them missing. How deep they lie there, `s` metres along the street.
+const RUNOUT=3;
+export const sunken=(r,s)=>{
+  let d=Infinity;if(r.ragged?.[0])d=s;if(r.ragged?.[1])d=Math.min(d,r.length-s);
+  return d<RUNOUT?.1*(1-Math.max(0,d/RUNOUT)**3):0;
+};
 export function cutStones(part,all,ground){
   const work=part.slices?part.slices():cutting(part,all,ground);
   for(let s;;)if((s=work.next()).done)return s.value;
 }
 // The same work in short steps, so that it can be spread over frames.
 function* cutting({run:r,from,to,id},all,ground){
-  const out=layer(),rng=new RNG('street/'+id),place=placer(r),h=r.width/2,lay=(p,o)=>{
+  const out=layer(),rng=new RNG('street/'+id),place=placer(r),h=r.width/2,lost=new RNG('street/out/'+id),lay=(p,o)=>{
+    const deep=sunken(r,p.reduce((s,q)=>s+q[0],0)/p.length);
+    // Kerb and gutter break off first, a stone sooner or later.
+    if(deep&&lost.range(o?.flat?.03:.045,o?.flat?.075:.12)<deep)return;
     // Feet keep to the middle and wheels to two lines either side of it.
     const t=Math.abs(p.reduce((s,q)=>s+q[1],0)/p.length),track=r.carts?.8*Math.max(0,1-Math.abs(t-.88)/.3):0;
-    out.slab(p,place,ground,rng,{wear:Math.min(1,Math.max(track,.95-1.05*(t/h)**2)),...o});
+    out.slab(p,place,ground,rng,{wear:Math.min(1,Math.max(track,.95-1.05*(t/h)**2)),...o,sink:(o?.sink??0)+deep});
   };
   const climbs=flights(r,all,ground),low=lower(r,ground);
   const clear=(a,b,all=true)=>{let at=a;const got=[];for(const f of all||!r.carts?climbs:[]){if(f.to<=at||f.from>=b)continue;if(f.from-at>.05)got.push([at,f.from]);at=f.to}if(b-at>.05)got.push([at,b]);return got};
@@ -345,8 +355,8 @@ export function buildStoneStreets(surface){
   for(const r of all)if(r.paved){
     const place=placer(r),n=Math.ceil(r.length/2.4),row=[];
     for(let i=0;i<=n;i++)for(const t of [-1,0,1]){
-      const [x,z]=place(r.length*i/n,t*(r.width/2-.04));
-      row.push(bed.vertex([x,ground(x,z)+LIFT-.075,z],[0,1,0],STONE.map(c=>c*.84)));
+      const [x,z]=place(r.length*i/n,t*(r.width/2-.04)),out=!i&&r.ragged?.[0]||i===n&&r.ragged?.[1];
+      row.push(bed.vertex([x,ground(x,z)+(out?-.35:LIFT-.075),z],[0,1,0],STONE.map(c=>c*.84)));
     }
     for(let i=0;i<n;i++)for(const j of [0,1]){const a=row[i*3+j],b=row[i*3+j+1],c=row[i*3+j+3],d=row[i*3+j+4];bed.index.push(a,b,c,c,b,d)}
   }
@@ -380,16 +390,41 @@ export function buildStoneStreets(surface){
     const place=placer(r),h=r.width/2-.05;
     cover([place(0,-h),place(r.length,-h),place(r.length,h),place(0,h)],.05);
   }
-  const under=placeAt(all.map(r=>({...frame(r),w:r.length/2+(r.free.some(Boolean)?4.5:0),r}))),squares=placeAt(cityPlan().squares.filter(s=>!['orchard','garden','precinct'].includes(s.use)).map(s=>{
+  // Where a flight stands above the ground beside it, earth is packed against its flank.
+  const flank=(r,s,side)=>{ // height of the stone's edge above the ground there, for any place along the street
+    const f=flights(r,all,ground).find(f=>s>=f.from-.01&&s<=f.to+.01);if(!f)return 0;
+    const [a,b]=stepped(r,lower2(r)),edge=side<0?a:b;if(Math.abs(edge)<r.width/2-.01)return 0;
+    const q=f.treads.find(q=>s>=q.from-.01&&s<=q.to+.01);if(!q)return 0;
+    const k=(s-q.from)/(q.to-q.from),y=q.y+LIFT-.02-.4*q.rise*(q.up>0?1-k:k);
+    return Math.max(0,y-ground(...placer(r)(s,edge)));
+  };
+  const spread=h=>.25+1.5*h,batter=(r,s,t)=>{
+    const h=flank(r,s,Math.sign(t)),out=Math.abs(t)-r.width/2;
+    return h>.04&&out<spread(h)?h*(1-out/spread(h)):0;
+  };
+  for(const r of all)for(const f of flights(r,all,ground))for(const side of [-1,1]){
+    const place=placer(r),n=Math.max(2,Math.ceil((f.to-f.from)/.3));let last=null;
+    for(let i=0;i<=n;i++){
+      const s=f.from+(f.to-f.from)*i/n,h=flank(r,s,side),edge=side*(r.width/2-.02);
+      const row=h>.04?[0,.35,1].map((k,j)=>{
+        const [x,z]=place(s,edge+side*k*spread(h)*(1+(j?.12*Math.sin(s*2.7+j):0)));
+        return floors.vertex([x,ground(x,z)+[h,h*.55,-.05][j],z],[0,1,0],[.335,.285,.215]);
+      }):null;
+      if(row&&last)for(let j=0;j<2;j++){const [a,b,c,d]=[last[j],last[j+1],row[j],row[j+1]];floors.index.push(...(side>0?[a,b,c,b,d,c]:[a,c,b,b,c,d]))}
+      last=row;
+    }
+  }
+  const under=placeAt(all.map(r=>({...frame(r),w:r.length/2+(r.free.some(Boolean)?4.5:0),d:r.width/2+1,r}))),squares=placeAt(cityPlan().squares.filter(s=>!['orchard','garden','precinct'].includes(s.use)).map(s=>{
     const g=grain(s.polygon);return {x:g.centre[0],z:g.centre[1],yaw:Math.atan2(-g.u[1],g.u[0]),w:g.long/2,d:g.short/2,s};
   }));
   standing=(x,z)=>{
     let best;
     for(const {r} of under(x,z)){
       const dx=x-r.origin[0],dz=z-r.origin[1],s=dx*r.u[0]+dz*r.u[1],t=dz*r.u[0]-dx*r.u[1],[a,b]=stepped(r,lower2(r));
+      if(Math.abs(t)>r.width/2){const h=batter(r,s,t);if(h&&!(best>=ground(x,z)+h))best=ground(x,z)+h;continue}
       const f=t>=a&&t<=b&&flights(r,all,ground).find(f=>s>=f.from&&s<=f.to),step=f&&f.treads.find(q=>s>=q.from&&s<=q.to);
       const outside=s<0||s>r.length,low=!f&&t>=a&&t<=b&&flights(r,all,ground).flatMap(f=>f.apron).find(q=>s>=q.from&&s<=q.to);
-      const y=step?step.y+LIFT-.006:Math.max(low?low.y+LIFT-.006:-Infinity,ground(x,z)+(r.paved?LIFT-.012:.05));
+      const y=step?step.y+LIFT-.006:Math.max(low?low.y+LIFT-.006:-Infinity,ground(x,z)+(r.paved?LIFT-.012-sunken(r,s):.05));
       if(!(best>=y)&&(low||!outside))best=y;
     }
     if(best===undefined&&squares(x,z).some(({s})=>contains(s.polygon,[x,z])))best=ground(x,z)+LIFT-.05;
