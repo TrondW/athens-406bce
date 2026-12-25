@@ -1,6 +1,9 @@
 // One inferred household, not a numbered excavation. See
 // docs/coordination/KOLLYTOS-COURT.md and docs/DOMESTIC_MATERIALS.md.
+import {Float32BufferAttribute} from 'three/webgpu';
 import {MeshBuilder} from '../arch/geom.js';
+import {RNG} from '../core/rng.js';
+import {clayFloorMaterial} from '../materials/mortar.js';
 import {paint,paintedMesh} from './household-objects.js';
 import {householdLifeModel} from './household-life.js';
 
@@ -77,32 +80,93 @@ export function openLeaves(wood,box,x,z,s,w,h){
   }
 }
 
+const spot=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};
+const noise2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return (spot(i,j)*(1-a)+spot(i+1,j)*a)*(1-b)+(spot(i,j+1)*(1-a)+spot(i+1,j+1)*a)*b};
+
+// What the broom left: sherds and chips of stone along the walls, dry vine
+// leaves curled under the arbour, straw by the quern. Few on the paths.
+function courtLitter(ways,near){
+  const m=new MeshBuilder(),rng=new RNG('kollytos/litter');
+  const clear=(x,z)=>Math.min(...ways.map(w=>near(x,z,w)))>.42;
+  for(let i=0;i<190;i++){
+    const wall=i<95,side=rng.int(0,3),s=rng.range(-1,1),off=.06+.34*rng.random()**2;
+    let x=rng.range(-4.9,4.9),z=rng.range(-3.9,5.0);
+    if(wall)[x,z]=side===0?[-5.33+off,.55+4.6*s]:side===1?[5.33-off,.55+4.6*s]:side===2?[5.2*s,5.24-off]:[5.2*s,-4.13+off];
+    if(!clear(x,z))continue;
+    const yaw=rng.range(0,6.28),c=Math.cos(yaw),q=Math.sin(yaw),y=courtFloor+.003,kind=i%5;
+    const at=(u,h,v)=>[x+c*u+q*v,y+h,z-q*u+c*v];
+    const fan=(points,rgb)=>{
+      const [a,b,d]=points,e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+      let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=(n[1]<0?-1:1)*Math.hypot(...n);n=n.map(v=>v/l);
+      const ids=points.map(p=>m.v(...p,...n,[...rgb,0]));
+      for(let k=2;k<ids.length;k++)n[1]*l>0&&e[2]*f[0]-e[0]*f[2]>0?m.t(ids[0],ids[k-1],ids[k]):m.t(ids[0],ids[k],ids[k-1]);
+    };
+    if(kind<2){
+      // A leaf in five lobes, its edges lifted as it dried.
+      const r=rng.range(.030,.055),curl=rng.range(.008,.020),rgb=paint(rng.pick([0x8a6a35,0x74512a,0x9a7f42,0x6e6a35]),rng.range(.8,1.15));
+      const ring=Array.from({length:10},(_,k)=>{const a=k/10*Math.PI*2,w=r*(k%2?.62:1);return at(Math.cos(a)*w,.003+curl*(k%2?.35:1)*rng.range(.5,1.2),Math.sin(a)*w)});
+      for(let k=0;k<10;k++)fan([at(0,.002,0),ring[k],ring[(k+1)%10]],rgb.map(v=>v*(k%2?1:.9)));
+    }else if(kind===2){
+      const l=rng.range(.05,.14),w=.0018,rgb=paint(0xb99a58,rng.range(.8,1.1));
+      fan([at(-l,.002,-w),at(l,.005,-w),at(l,.005,w),at(-l,.002,w)],rgb);
+    }else{
+      // Chips and sherds with a broken edge that stands up.
+      const r=rng.range(.010,.030),h=r*rng.range(.22,.5),sides=rng.int(4,6),rgb=paint(rng.pick(kind===3?[0xa8603c,0x8f4d30,0x30261f]:[0xb9ab90,0x9c9080,0xc8bda6]),rng.range(.8,1.1));
+      const low=Array.from({length:sides},(_,k)=>{const a=(k+rng.range(-.3,.3))/sides*Math.PI*2,w=r*rng.range(.7,1.25);return [Math.cos(a)*w,Math.sin(a)*w*.75]});
+      fan(low.map(([u,v])=>at(u*.82,h*(1+u/r*.25),v*.82)),rgb);
+      for(let k=0;k<sides;k++){const [a,b]=[low[k],low[(k+1)%sides]];fan([at(a[0],-.004,a[1]),at(b[0],-.004,b[1]),at(b[0]*.82,h*(1+b[0]/r*.25),b[1]*.82),at(a[0]*.82,h*(1+a[0]/r*.25),a[1]*.82)],rgb.map(v=>v*.72))}
+    }
+  }
+  return paintedMesh(m,'neighborhoods:kollytos-litter');
+}
+
 export function dressCourt(root,p){
-  // A continuous rolled-earth finish with a slightly lighter tread.
-  // Clip at the threshold. The raised stone itself supplies the last step.
-  const m=new MeshBuilder();
-  function panel(x0,x1,z0,z1){
-    const n=Math.ceil((x1-x0)*3),k=Math.ceil((z1-z0)*3),rows=[];
+  // Rolled earth, trodden pale from door to door, dark where water is spilled
+  // and along the foot of the walls, where the drip falls and the broom leaves
+  // its dust. The stains are ours; the floor is that of the plain Attic court
+  // (Agora XIV, 180). Clip at the threshold: the raised stone is the last step.
+  const m=new MeshBuilder(),coat=[],near=(x,z,line)=>{
+    let d=Infinity;
+    for(let t=1;t<line.length;t++){
+      const [a,b]=line[t-1],[c,e]=line[t],q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));
+      d=Math.min(d,Math.hypot(x-a-q*(c-a),z-b-q*(e-b)));
+    }
+    return d;
+  };
+  // Beside the way through the house: to the quern, the altar and the tank.
+  const ways=[courtRoute,[[0,-1.42],[0,5.2]],[[0,-2.6],[-1.7,-3.0],quern],[[0,-2.6],[2.2,-2.9],[3.7,-2.9]],[[0,1.2],[4.9,2.2]]];
+  const wet=[[3.75,-3.45,1.15],[-1.75,-3.5,.62]],drain=[[3.6,-3.1],[2.9,-.6],[3.3,2.4],[2.4,5.1]];
+  const tone=(k,c,a)=>k.map((v,i)=>v+(c[i]-v)*Math.max(0,Math.min(1,a))),ease=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
+  function panel(x0,x1,z0,z1,passage){
+    const n=Math.ceil((x1-x0)/.24),k=Math.ceil((z1-z0)/.24),rows=[];
     for(let j=0;j<=k;j++){
       const row=[];
       for(let i=0;i<=n;i++){
-        const x=x0+i*(x1-x0)/n,z=z0+j*(z1-z0)/k;
-        let d=Infinity;
-        for(let t=1;t<courtRoute.length;t++){
-          const [a,b]=courtRoute[t-1],[c,e]=courtRoute[t];
-          const q=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));
-          d=Math.min(d,Math.hypot(x-a-q*(c-a),z-b-q*(e-b)));
-        }
-        const gain=.94+.12*Math.exp(-2*d*d)+.035*Math.sin(x*3+z*5)+.032*Math.sin(34*x-z*23);
-        row.push(m.v(x,courtFloor,z,0,1,0,paint(0xb59470,gain)));
+        const x=x0+i*(x1-x0)/n,z=z0+j*(z1-z0)/k,cloud=noise2(x*.8+31,z*.8+7)*.65+noise2(x*2.7,z*2.7)*.35;
+        const path=1-ease(.16,.85,Math.min(...ways.map(w=>near(x,z,w)))+.5*(cloud-.5));
+        const wall=passage?Math.min(x-x0,x1-x,z-z0):Math.min(x-x0,x1-x,z1-z,Math.abs(x)<.8&&z<-3?9:z-z0);
+        let c=tone([.330,.236,.150],[.405,.302,.200],ease(.3,.72,cloud));
+        c=tone(c,[.520,.420,.300],.70*path);
+        // Swept dust a hand from the wall, a dark line at its very foot.
+        c=tone(c,[.475,.372,.250],.45*(1-ease(.12,.42,Math.abs(wall-.42)+.25*(cloud-.5))));
+        c=tone(c,[.150,.108,.070],.72*(1-ease(.02,.34,wall+.32*(cloud-.5))));
+        let damp=.75*(1-ease(.05,.30,near(x,z,drain)+.4*(cloud-.5)));
+        for(const [u,v,r] of wet)damp=Math.max(damp,1-ease(.55*r,1.25*r,Math.hypot(x-u,z-v)+.8*(cloud-.5)));
+        c=tone(c,[.128,.094,.066],.66*damp);
+        coat.push(0,.85*path+.4*damp*(1-path));
+        row.push(m.v(x,courtFloor,z,0,1,0,[...c,0]));
         if(i&&j)m.q(rows[j-1][i-1],row[i-1],row[i],rows[j-1][i]);
       }
       rows.push(row);
     }
   }
   panel(-5.35,5.35,-4.15,5.26);
-  panel(-4.34,.82,-8.5,-4.15);
-  const finish=paintedMesh(m,'neighborhoods:kollytos-clay');
+  panel(-4.34,.82,-8.5,-4.15,true);
+  const finish=paintedMesh(m,'neighborhoods:kollytos-clay',clayFloorMaterial());
+  finish.geometry.setAttribute('coat',new Float32BufferAttribute(coat,2));
+  const litter=courtLitter(ways,near);
+  litter.position.set(p.x,p.y,p.z);litter.rotation.y=p.rotY;litter.scale.set(p.scaleX,p.scaleY,p.scaleZ);
+  litter.castShadow=false;litter.userData.streetDetailMaxDist=30;
   finish.position.set(p.x,p.y,p.z);
   finish.rotation.y=p.rotY;
   finish.scale.set(p.scaleX,p.scaleY,p.scaleZ);
@@ -117,4 +181,5 @@ export function dressCourt(root,p){
   tools.rotation.y=p.rotY+Math.PI/2;
   tools.userData.streetDetailMaxDist=35;
   root.add(tools);
+  root.add(litter);
 }
