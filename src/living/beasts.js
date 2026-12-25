@@ -238,6 +238,14 @@ function mend(id,g){
     if(y>.66&&z<.36&&out>0&&(y>.775||Math.abs(x)>.125||z<.20&&y>.69)){const s=Math.sign(x);return [s*.040+(x-s*.040)*.52,.765+(y-.765)*.62,.265+(z-.265)*.58]}
   });
 }
+/** The model's baskets lean out from the saddle, their feet 20 cm clear of the barrel. They hang upright against it, jars and all. */
+export function hangPack(g){
+  const p=g.attributes.position,n=g.attributes.normal,turn=.40,c=Math.cos(turn),s=Math.sin(turn);
+  for(let i=0;i<p.count;i++){
+    const side=Math.sign(p.getX(i))||1,x=Math.abs(p.getX(i))-.293,y=p.getY(i)-.895;p.setXY(i,side*(.318+x*c+y*s),.895-x*s+y*c);
+    if(n){const u=n.getX(i)*side,v=n.getY(i);n.setXY(i,side*(u*c+v*s),-u*s+v*c)}
+  }
+}
 function rigged(id,k,g,part){
   const p=g.attributes.position,n=p.count,rig=new Float32Array(4*n),mark=new Float32Array(2*n);
   for(let i=0;i<n;i++){
@@ -315,7 +323,7 @@ export async function loadBeasts(){
       }
       if(/beard/.test(name))continue; // ragged cards; the scan has a beard of its own
       const part=/mane|beard/.test(name)?'mane':/eye/.test(name)?'eye':/attic/.test(name)?'pack':i===0?'body':'other';
-      if(i===0)mend(id,g);
+      if(i===0)mend(id,g);if(id==='donkey_laden'&&/pannier|amphora/.test(name))hangPack(g);
       rigged(id,k,g,part);
       const from=o.material,coat=part==='body'||part==='mane';
       const m=new T.MeshStandardMaterial({map:from.map,normalMap:part==='body'&&!/^sheep/.test(id)?from.normalMap:null,color:from.map?0xffffff:from.color,
