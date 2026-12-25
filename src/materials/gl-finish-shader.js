@@ -404,6 +404,12 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float edge=1.-rind-.30*coat+.35*reachIn;
       bare=body*reachIn*smoothstep(.245,.268,edge);
       plasterLoss=body*reachIn*smoothstep(.15,.24,edge);
+      // Higher up the coat has come away in single flakes a metre or two wide,
+      // more of them where water runs. The courses of brick stand open there.
+      float flake=afPores(course*vec2(.21,.27)+vec2(5.3,1.9))+.45*afPores(course*vec2(.83,.91)+vec2(1.1,6.2))
+        +.16*coat+.22*runoff+.10*pores;
+      float fallen=body*smoothstep(.395,.412,flake)*smoothstep(.10,.5,drop);
+      bare=max(bare,fallen);plasterLoss=max(plasterLoss,body*smoothstep(.335,.40,flake)*smoothstep(.10,.5,drop));
       float lip=plasterLoss*(1.-bare);
       colorScale*=mix(vec3(1.),vec3(.66,.50,.36)*(1.+.35*grain),bare);
       colorScale*=1.+.05*lip;relief-=.012*bare;
@@ -411,13 +417,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       // stretch dried to a tone of its own, and some were mended with plain
       // clay in the last years of the war. Conjecture, after mud walls today.
       vec2 px2=max(fwidth(vec2(station,rise)),vec2(.001));
-      float liftAt=rise+.10*coat+.022*wash,lift=floor(liftAt/1.55);
-      float dayAt=station+3.1*fract(lift*.618)+.16*coat+.05*wash,day=floor(dayAt/5.6);
+      float liftAt=rise+.62*coat+.30*bay+.06*wash+.03*pores,lift=floor(liftAt/1.55);
+      float dayAt=station+3.1*fract(lift*.618)+1.5*coat+.9*bay+.12*wash+.05*pores,day=floor(dayAt/5.6);
       float stint=fract(sin(dot(vec2(day,lift),vec2(12.99,78.23)))*437.585);
       float mended=smoothstep(.80,.82,stint);
-      colorScale*=vec3(1.)+body*((stint-.5)*vec3(.085,.11,.145)-mended*vec3(.05,.10,.17));
-      float meet=max(afJoint(liftAt,1.55,.011,px2.y),.75*afJoint(dayAt,5.6,.010,px2.x));
-      colorScale*=1.-.20*meet*body*smoothstep(-.30,.15,coat+.5*wash);
+      colorScale*=vec3(1.)+body*((stint-.5)*vec3(.13,.155,.19)-mended*vec3(.10,.17,.26));
+      float meet=max(afJoint(liftAt,1.55,.016,px2.y),.6*afJoint(dayAt,5.6,.016,px2.x));
+      colorScale*=1.-.09*meet*body*smoothstep(-.30,.15,coat+.5*wash);
       // Holes of the scaffold poles over each lift: some open, most filled.
       vec2 hole=vec2((fract(station/2.6+.5*mod(lift,2.))-.5)*2.6,liftAt-1.55*lift-1.22);
       float cell=fract(sin(dot(vec2(floor(station/2.6+.5*mod(lift,2.)),lift),vec2(39.35,11.14)))*437.585);
@@ -428,9 +434,9 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       colorScale*=1.+poles*(1.-open)*(.07-.16*cell)*(1.-smoothstep(.08,.15,square+.05*wash+.05*pores));
       runoff=max(runoff,.8*poles*open*(1.-smoothstep(.02,.06,abs(hole.x+.02*wash)))*step(hole.y,-.05)*smoothstep(-.9,-.05,hole.y));
       // Where the coat has worn thin the courses of brick show through it.
-      bare=max(bare,body*(.05+.26*smoothstep(.0,.30,-coat)));
+      bare=max(bare,body*(.06+.42*smoothstep(-.02,.24,-coat)));
     }
-    float visible=clay?.62*bare:1.;
+    float visible=clay?.9*bare:1.;
     float seam=max(bed,head)*body*visible*detail;
     // Keep footprint filtering out of the differentiated height. A second
     // derivative of fwidth is undefined on the target WebGL drivers.
@@ -466,7 +472,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float dirt=clay?.12*foot+.10*hood+.05*drip+.03*corner:.17*foot+.10*hood+.07*drip+.04*corner+.05*splash;
     colorScale*=vec3(1.)-vec3(.88,1.,1.14)*dirt;
     colorScale*=vec3(1.)+vec3(.050,.058,.070)*lime
-      -vec3(.066,.084,.102)*(clay?2.:1.)*runoff-vec3(.04,.055,.07)*plasterLoss*(1.-bare);
+      -vec3(.066,.084,.102)*(clay?3.6:1.)*runoff-vec3(.04,.055,.07)*plasterLoss*(1.-bare);
     colorScale*=1.+face*body*visible*.153-(clay?.34:.47)*seam;
     roughnessFactor+=.065*seam+.051*drip+.08*plasterLoss;
     water=clamp(water+afWet*(.43*foot+.34*drip+.31*runoff-.17*hood),0.,1.);
