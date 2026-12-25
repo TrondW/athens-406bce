@@ -7,7 +7,7 @@ import {kit} from './sanctuary-surface.js';
 import {coarse,aspis,lamp} from '../sculpt/wares.js';
 import {owlSeal} from './owl-mark.js';
 import {sanctuaryTrades,sized,sizedModel} from './sanctuary-kit.js';
-import {gymnasiumTrades} from './gymnasium-kit.js';
+import {gymnasiumTrades,shadedWalk} from './gymnasium-kit.js';
 import {workshopTrades} from './workshop-kit.js';
 import {brushed,jar,stool} from './trade-parts.js';
 
@@ -141,16 +141,7 @@ export const trades={
     }
     k.box(.9,.16,.3,bark,[.2,.08,-.85]);k.box(.8,.02,.22,water,[.2,.155,-.85]);
   },
-  shadedWalk(k){
-    // Posts and a lean-to roof along the court, with a bench behind.
-    for(let i=0;i<7;i++){const x=-6+2*i;k.rod([x,-.4,1.6],[x,2.75,1.6],.115,lime,12,.095);k.box(.34,.12,.34,lime,[x,2.8,1.6]);k.rod([x,3.55,-1.7],[x,2.82,1.95],.05,wood,6)}
-    k.box(12.5,.18,.2,wood,[0,2.92,1.6]);k.box(12.5,3.7,.35,[.56,.47,.36],[0,1.6,-1.7]);
-    for(let j=0;j<8;j++)k.box(12.7,.05,.53,clay,[0,3.62-.2*(j*.5),-1.55+.5*j],[.2,0,0],1,.08);
-    for(let i=0;i<36;i++)k.rod([-6.2+.355*i,3.68,-1.75],[-6.2+.355*i,2.92,2.1],.04,clay,5);
-    k.box(11.6,.1,.42,lime,[0,.42,-1.25]);for(let i=0;i<7;i++)k.box(.2,.4,.36,lime,[-5.4+1.8*i,.2,-1.25]);
-    for(let i=0;i<5;i++){const x=-4.5+2.1*i;k.box(.42,.5,.012,[linen,red,lime,blue,linen][i],[x,1.6,-1.5],[.06,0,0]);k.rod([x+.4,1.75,-1.5],[x+.4,1.55,-1.48],.012,bronze,5)}
-    for(let i=0;i<5;i++)jar(k,-3.8+1.7*i,-1.25,.2,soot,.47);
-  },
+  shadedWalk,
   wrestling(k){
     // The dug and raked sand, inside a low curb.
     k.box(6.8,.1,4.8,[.40,.31,.20],[0,-.01,0],[],1,.04);

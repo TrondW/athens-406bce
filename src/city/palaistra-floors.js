@@ -6,7 +6,7 @@ import {BufferGeometry,Color,Float32BufferAttribute,Mesh} from 'three';
 import {layPebbles} from '../arch/pebble-floor.js';
 import {mortarFloorMaterial} from '../materials/mortar.js';
 
-const W=6.22,BACK=-1.60,FRONT=1.80,LIP=.16,R=.03,lime=new Color(0xb9a585),red=new Color(0x98402e);
+const W=6.22,BACK=-1.60,FRONT=1.80,LIP=.16,R=.03,lime=new Color(0xb9a585),edge=new Color(0xa8977c),red=new Color(0x8a4433);
 // The platform in the frame of the walk: x along it, z to the front, y=0 its top.
 export function walkPlatform(deep){
   const at=[],norm=[],rgb=[],coat=[];
@@ -21,7 +21,7 @@ export function walkPlatform(deep){
   const run=[[-W,b,-1,0],[-W,FRONT,-1,1],[W,FRONT,1,1],[W,b,1,0]],out=[[-1,0],[0,1],[1,0]];
   for(let k=0;k<3;k++)for(let q=0;q+1<prof.length;q++){
     const v=(p,g)=>[p[0]+p[2]*g[0],g[1],p[1]+p[3]*g[0]],n=g=>[out[k][0]*g[2],g[3],out[k][1]*g[2]],[A,B]=[run[k],run[k+1]],[g,h]=[prof[q],prof[q+1]];
-    quad([v(A,g),v(B,g),v(B,h),v(A,h)],[n(g),n(g),n(h),n(h)],red,2,.14);
+    quad([v(A,g),v(B,g),v(B,h),v(A,h)],[n(g),n(g),n(h),n(h)],edge,1,.5);
   }
   const g=new BufferGeometry();
   for(const [k,a,n] of [['position',at,3],['normal',norm,3],['color',rgb,3],['coat',coat,2]])g.setAttribute(k,new Float32BufferAttribute(a,n));

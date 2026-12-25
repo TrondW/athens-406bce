@@ -99,6 +99,34 @@ function stoa(k,{door=0,end=false,row=0}={}){
   if(end)k.box(t,.72,D-.8,plaster,[W/2-t/2,H+.36,-.1]);
   roof(k,W+(end?.5:.02),D+.7,H+.74,.27);
 }
+/** The walk along a practice court in the town: a lean-to on six plain Doric posts, a plastered wall with a painted foot, a seat and the gear on its pegs. */
+export function shadedWalk(k){
+  const W=12.5,back=-1.7,t=.35,face=back+t/2;
+  k.box(W+.04,.92,t+.05,poros,[0,.02,back]);k.box(W,2.95,t,plaster,[0,1.95,back]);
+  // Ochre to the height of a seated man's head, a dark red line and a white one over it.
+  k.box(W+.008,.80,t+.010,[.42,.265,.085],[0,.88,back]);k.box(W+.012,.055,t+.016,red,[0,1.305,back]);k.box(W+.010,.022,t+.013,white,[0,1.365,back]);
+  for(let i=0;i<7;i++)doric(k,-6+2*i,1.6,2.78,.135,marble,.0);
+  k.box(W+.1,.20,.24,wood,[0,2.88,1.6]);k.box(W+.12,.035,.27,red,[0,2.995,1.6]);
+  // Rafters, boards on them, tiles over the boards.
+  const pitch=.2,slope=u=>3.545-(u+1.55)*Math.tan(pitch);
+  for(let i=0;i<13;i++)k.rod([-6+i,slope(-1.8)-.045,-1.8],[-6+i,slope(2.12)-.045,2.12],.045,wood,7);
+  for(let i=0;i<11;i++){const z=-1.68+.36*i;k.box(W+.12,.026,.352,i%3?pale:wood.map(v=>v*1.6),[0,slope(z)+.015,z],[pitch,0,0],1,.10)}
+  for(let j=0;j<8;j++)for(let i=0;i<18;i++){const z=-1.60+.52*j;k.box(W/18-.006,.030,.56,clay,[-W/2+W/18*(i+.5),slope(z)+.060+.004*(j%2),z],[pitch+.03,0,0],1,.09)}
+  for(let i=0;i<=18;i++)k.rod([-W/2+W/18*i,slope(-1.86)+.085,-1.86],[-W/2+W/18*i,slope(2.22)+.085,2.22],.042,clay,6);
+  bench(k,W-1.2,0,face+.24);
+  // The rail with its pegs: cloaks of those who wrestle, scrapers with their
+  // flasks, a wreath; between them the board with the names, a painted athlete's
+  // gift and Hermes of the wrestling grounds.
+  k.box(W-.9,.085,.03,wood,[0,1.98,face+.016]);
+  for(const [i,x] of [-5.4,-4.75,-4.1,-2.2,-1.75,1.55,2.1,4.35,4.95,5.45].entries())if(i%3===1)strigil(k,x,1.94,face+.045);else cloak(k,x,1.97,face+.02,cloths[(i*5+1)%7],.62+.05*(i%3),.36);
+  const board=k.box(.72,.96,.028,white,[-3.15,1.95,face+.045]);for(const s of [-1,1])k.box(.035,1.02,.036,wood,[-3.15+s*.375,1.95,face+.045]);
+  write(k,'ΠΑΙΔΕΣ',[-3.15,2.35,face+.060],{size:.055,gap:1.5});lines(k,.62,.62,[-3.15,2.22,face+.060],.042,2,{host:board});
+  k.box(1.22,1.10,.03,wood,[0,2.04,face+.035]);k.box(1.12,1.0,.02,white,[0,2.04,face+.046]);hermes(k,-.05,1.63,face+.060);
+  plaque(k,3.15,1.95,face+.05,.62,.48,2);wreath(k,3.72,1.86,face+.05,.13);wreath(k,.95,1.86,face+.05,.13);
+  for(const [x,h] of [[-5.75,.74],[5.75,.66]])oilJar(k,x,face+.33,h,.05);
+  for(let i=0;i<4;i++){const x=-3.6+2.3*i;k.as('clay',()=>k.turn([[0,0],[.024,.004],[.042,.035],[.040,.09],[.014,.125],[.013,.15],[.030,.17],[0,.17]],soot,[x,.475,face+.2],[],14))}
+  k.as('cloth',()=>{for(let i=0;i<3;i++)k.box(.32,.045,.28,cloths[(i*2+3)%7],[1.3,.50+.046*i,face+.24],[0,.07*i,0])});
+}
 // Hermes of the wrestling grounds, in outline and wash: hat, cloak, staff.
 function hermes(k,x,y,z){
   const flat=(w,h,c,u,v,r=0,d=0)=>k.box(w,h,.004,c,[x+u,y+v,z+d],[0,0,r]);
