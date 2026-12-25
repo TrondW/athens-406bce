@@ -7,7 +7,8 @@
 import {ANCIENT_ROADS,ANCIENT_STREAMS,DIPYLON,LONG_WALLS,RING_CROSSING,THEMISTOCLEAN_WALL_RING,dipylonLane,roadTrace,roadWidthAt} from './athens_master_plan.js';
 import {agraiCrossing,eastRingCrossing,ilissosCrossings,timberFootbridge} from './agrai.js';
 import {ATTIC_WATER_REACHES} from '../geo/attic-waters.js';
-import {streetFootbridges} from './street-footbridges.js';
+import {streetFootbridges,streetSpans} from './street-footbridges.js';
+import {cityPlan} from './city-plan.js';
 import {PORT_FEATURES,PORT_STREETS} from '../geo/port-layout.js';
 import {PORT_CIRCUIT,HILL_ROAD} from '../geo/port-town.js';
 import {FORD_X} from '../world/ilissos-ford.js';
@@ -16,6 +17,7 @@ import {coveredChannel} from '../world/eridanos-bed.js';
 const ring=[...THEMISTOCLEAN_WALL_RING,THEMISTOCLEAN_WALL_RING[0]];
 const ways=()=>[
   ...ANCIENT_ROADS.map(r=>({id:r.id,pts:roadTrace(r),cart:!r.stepped&&r.id!=='peripatos',width:(x,z)=>roadWidthAt(r,x,z)})),
+  ...streetSpans().map(o=>cityPlan().streets.find(s=>s.id===o.street)).map(s=>({id:'street-'+s.id,pts:s.pts,cart:true,width:()=>s.width})),
   ...PORT_STREETS.map(f=>({id:'port-'+f.id,pts:f.pts,cart:true,width:()=>f.width})),
   {id:'port-hill-road',pts:HILL_ROAD.pts,cart:true,width:()=>HILL_ROAD.width},
 ];
@@ -64,7 +66,7 @@ const DIPYLON_AT=THEMISTOCLEAN_WALL_RING.reduce((b,p,i,all)=>Math.hypot(p[0]-DIP
 // doors, and outside them clear of the foot of the eastern tower, which stands
 // askew in the way. side: 1 for the eastern doors, -1 for the western.
 const throughDipylon=side=>[-26,-12,-10,-8,-6,-4,0,4,6,8,10,12,20].map(v=>DIPYLON.point(dipylonLane(DIPYLON.distance+v,side*1.54),v));
-const spans=()=>[RING_CROSSING,eastRingCrossing,...ilissosCrossings];
+const spans=()=>[RING_CROSSING,eastRingCrossing,...ilissosCrossings,...streetSpans()];
 /**
  * All crossings: {id, kind, way, over, x, z, cart, half, line}. `line` is the
  * way itself over the crossing with an approach on both sides, `half` is how

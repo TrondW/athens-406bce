@@ -10,6 +10,10 @@ import {eastRingCrossing} from '../src/city/agrai.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,RING_CROSSING,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
+import {walledFrom} from '../src/world/eridanos-bed.js';
+import {streetSpans} from '../src/city/street-footbridges.js';
+import {cityPlan} from '../src/city/city-plan.js';
+import {runs} from '../src/city/stone-streets.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 let bridges,deck,channel,street,walk,point,west,banks;
@@ -146,6 +150,23 @@ test('both collector crossings carry traffic over open water',()=>{
   }
 });
 
+test('a planned street that goes on behind the stream has a bridge of its own width',()=>{
+  assert.deepEqual(streetSpans().map(o=>o.street),['f076.2']);
+  for(const {street,x,z,point,skew,half,ramps} of streetSpans()){
+    const {width}=cityPlan().streets.find(s=>s.id===street);assert.ok(half*2>=width);
+    for(const offset of [-.7,0,.7]){
+      let last;
+      for(let v=-(ramps[0]+4);v<=ramps[1]+4;v+=.1){
+        const p=point(half*offset+skew*v,v),feet=walk(...p);
+        if(last!==undefined)assert.ok(Math.abs(feet-last)<.215,'step on '+[street,offset,v]);last=feet;
+        if(Math.abs(v)<2.3)assert.ok(down(p,channel)[0]&&feet-down(p,channel)[0].point.y>.5,'open water at '+p);
+      }
+    }
+    // Its paving does not run on through the bed of the stream.
+    for(const r of runs())for(let s=0;s<r.length;s+=.5)assert.ok(r.id.split('~')[0]!==street||Math.hypot(r.origin[0]+r.u[0]*s-x,r.origin[1]+r.u[1]*s-z)>4);
+  }
+});
+
 test('joists keep their width between oblique banks and grain follows each timber',()=>{
   const {position:p,normal:n,uv}=bridges.getObjectByName('eridanos-road-decks').geometry.attributes;
   for(const {x,z,yaw,skew,half} of [RING_CROSSING,eastRingCrossing]){
@@ -213,7 +234,10 @@ test('the open Eridanos descends through both reaches without exposing the bed o
     for(let i=0;i<p.count;i+=6){
       const h=p.getY(i);
       assert.equal(h,p.getY(i+1));
-      assert.ok(h<=above&&h>p.getY(i+2));
+      // The brook outside the wall is laid after the walled reach, so the count starts again there.
+      if(i&&p.getX(i)-p.getX(i-6)>100)above=Infinity;
+      // The brook outside the wall stands in level pools between its sills.
+      assert.ok(h<=above&&(p.getX(i)>walledFrom-1?h>=p.getY(i+2):h>p.getY(i+2)));
       above=p.getY(i+2);
       // The middle of a wide, level section may be dry even with
       // submerged edges. Check both triangles and their diagonal.
@@ -222,7 +246,7 @@ test('the open Eridanos descends through both reaches without exposing the bed o
         const sample=f=>t+u<=1?f(i)*(1-t-u)+f(i+1)*u+f(i+2)*t:
           f(i+1)*(1-t)+f(i+2)*(1-u)+f(i+4)*(t+u-1);
         const x=sample(q=>p.getX(q)),z=sample(q=>p.getZ(q));
-        assert.ok(sample(q=>p.getY(q))>soil(x,z)+.05);
+        assert.ok(sample(q=>p.getY(q))>soil(x,z)+(x>walledFrom-1?.03:.05));   // the brook runs thin over its sills
       }
       sections++;
     }
@@ -305,6 +329,7 @@ test('both sides of the channel meet darkened masonry just above the waterline',
     const point=i=>new T.Vector3().fromBufferAttribute(p,i);
     for(let i=0;i<p.count;i+=48){
       const a=point(i).lerp(point(i+2),.5),b=point(i+1).lerp(point(i+4),.5);
+      if(Math.max(a.x,b.x)>walledFrom-1)continue; // no masonry along the brook
       for(const sign of [-1,1]){
         ray.ray.origin.lerpVectors(a,b,.5);
         ray.ray.origin.y+=.024;
@@ -320,5 +345,5 @@ test('both sides of the channel meet darkened masonry just above the waterline',
     }
     if(g!==water.geometry)g.dispose();
   }
-  assert.ok(checked>300,'only '+checked);
+  assert.ok(checked>200,'only '+checked);
 });

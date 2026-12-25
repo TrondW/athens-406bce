@@ -30,7 +30,7 @@ import {fullWidthSteps,cartwaySteps} from './gate-flights.js';
 import {sanctuaryStairs} from './agrai-ascent.js';
 import {buildAgraiBridge} from './agrai-bridge.js';
 import {agraiAbutment,ilissosCrossings,eastRingCrossing,timberFootbridge} from './agrai.js';
-import {streetFootbridges} from './street-footbridges.js';
+import {streetFootbridges,streetSpans} from './street-footbridges.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import {westernClimb,climbStones,westernMargins} from './way-ascent.js';
 import {retainNorthRim,addNorthBank} from './peripatos-north.js';
@@ -3515,7 +3515,7 @@ function buildStreamBridges(street,vergeMat) {
       more.receiveShadow=true;g.add(more);
     }
     const feet=[];
-    for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing]],['ilissos',ilissosCrossings]]){
+    for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing,...streetSpans()]],['ilissos',ilissosCrossings]]){
       const decks=[],ramps=[];
       for(const axis of axes)fitRoadSpan(axis,decks,stoneParts,ramps,capParts,feet);
       for(const [name,parts,mat] of [['decks',decks,timberMat],['ramps',ramps,street]]){

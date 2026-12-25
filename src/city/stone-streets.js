@@ -11,11 +11,12 @@ import {RNG} from '../core/rng.js';
 import {area,cityPlan,contains,grain} from './city-plan.js';
 import {heightAt} from '../world/athens_heightfield.js';
 import {placeAt} from './place-index.js';
+import {spanned} from './street-footbridges.js';
 
 const KERB=.26,GUTTER=.34,LIFT=.105,COBBLE=.36,STONE=[.41,.352,.272];
 // Trim each street where it enters the one it joins.
 export function runs(streets=cityPlan().streets){
-  return streets.map(s=>{
+  return streets.flatMap(s=>{
     const [a,b]=s.pts,l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];
     const trim=p=>{
       let t=0;
@@ -30,7 +31,15 @@ export function runs(streets=cityPlan().streets){
       return t;
     };
     const start=trim(a),end=trim(b),p=[a[0]+u[0]*start,a[1]+u[1]*start];
-    return {...s,origin:p,u,free:[!start,!end],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
+    const run={...s,origin:p,u,free:[!start,!end],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
+    // The stones stop at the ramps of a bridge and go on behind it.
+    const gaps=spanned(s.id);if(!gaps.length)return run;
+    const out=[];let from=0;
+    for(const [g,h] of [...gaps,[l-end,l-end]]){
+      if(g-start-from>1)out.push({...run,id:s.id+(from?'~'+out.length:''),origin:[p[0]+u[0]*from,p[1]+u[1]*from],length:g-start-from,free:[!from&&run.free[0],g===l-end&&run.free[1]]});
+      from=h-start;
+    }
+    return out;
   }).filter(r=>r.length>1);
 }
 
