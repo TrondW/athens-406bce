@@ -52,6 +52,11 @@ export function* streetRhythm({f,cols,step,rng,ray,hit,home,dug,floor,taken,used
       const reach=q.top?[f.y1-mid.y-.14]:q.high?[]:[q.wall*.72,q.wall-.12];
       for(const h of reach)for(const e of [0,.5,1])if(ok&&!(hit(cols[i+Math.round(e*(need-1))].x,mid.y+h,cols[i+Math.round(e*(need-1))].z)>0))ok=false;
       if(q.high){for(const h of [q.high[0]+.35,(q.high[0]+q.high[1])/2,q.high[1]-.1])for(const e of [.08,.5,.92]){const p=cols[i+Math.min(need-1,Math.round(e*(need-1)))];if(hit(p.x,mid.y+h,p.z)!==1||ray(p.x+f.nx*.12,mid.y+h,p.z+f.nz*.12,f.nx,f.nz,3).t<2.1)ok=false}}
+      // A little shrine wants plain plaster: half a metre away from every window, shutter, door and post.
+      if(ok&&name==='shrine'){
+        for(const h of [.95,1.2,1.45,1.7])for(let e=-5;e<=5&&ok;e++){const u=e*.18;if(hit(mid.x-f.nz*u,mid.y+h,mid.z+f.nx*u)!==1)ok=false}
+        if(used.some(u=>fronts[u[2]]&&Math.hypot(u[0]-mid.x,u[1]-mid.z)<q.half+fronts[u[2]].half+.4))ok=false;
+      }
       if(ok&&free(mid.x+f.nx*.4,mid.z+f.nz*.4,q.half*.8))fit.push([name,q,need,q.often*(q.half>.7?2.6:1)]);
     }
     if(!fit.length){i+=4;continue}
