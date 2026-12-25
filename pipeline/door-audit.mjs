@@ -62,7 +62,7 @@ export function narrowLanes(layout,solids){
 export async function doorAudit(){
   await cityLayout(false);
   const layout=prepareNeighborhoodPlan(),{placements,archetypes,specs,houseColliders,siteBases,basementSpots}=layout;
-  const solids=boxIndex([...houseColliders,...siteBases.filter(b=>b.halfW)]),caps=boxIndex(basementSpots,b=>({cx:b.x,cz:b.z,rotY:b.rotY,halfW:b.scaleX*.518,halfD:b.scaleZ*.518})),step=treads(layout);
+  const solids=boxIndex([...houseColliders,...siteBases.filter(b=>b.halfW)]),caps=boxIndex(basementSpots.filter(b=>!b.sunk),b=>({cx:b.x,cz:b.z,rotY:b.rotY,halfW:b.scaleX*.518,halfD:b.scaleZ*.518})),step=treads(layout);
   const drawn=(x,z)=>atticaGround(x,z);
   // The highest thing a foot can stand on here, no higher than the sill.
   const stand=(x,z,sill)=>{
@@ -82,7 +82,7 @@ export async function doorAudit(){
     }
     // Walk out: straight, or turned along the wall, to the ground.
     d.up=Infinity;
-    for(const path of [[[0,1]],...[.72,.45,.3].flatMap(v=>[1,-1].map(s=>[[0,v],[s,0]]))]){
+    for(const path of [[[0,1]],...(d.planned?[.72,.45,.3]:[.72,.45,.3,1.2,1.5,1.8,2.1]).flatMap(v=>[1,-1].map(s=>[[0,v],[s,0]]))]){
       let y=sill,p=[0,0],most=0,landed=false;
       const go=(u,v)=>{
         const X=x+dx*v+dz*u,Z=z+dz*v-dx*u,h=stand(X,Z,sill+.02);
@@ -97,7 +97,7 @@ export async function doorAudit(){
     const over=d.over[0],high=Math.max(...REACH.map(t=>drawn(...at(t))-sill));
     // Galleries with a stair and boarded leaves are counted on their own lines.
     const same=q=>Math.hypot(q.x-d.x,q.z-d.z)<.02;
-    d.way=layout.doorGalleries?.some(same)?'gallery':layout.doorBoards?.some(same)?'window':'';
+    d.way=layout.doorGalleries?.some(q=>same(q.leaf??q))?'gallery':layout.doorBoards?.some(same)?'window':'';
     d.fault=d.way?'':d.free<FREE?(d.kind==='front'?'blocked':'gap'):over< -.05?'buried':over>STEP&&d.up>STEP+.03?'nosteps':'';
     if(!d.fault&&high>.12&&d.kind==='front')d.fault='bank';
     doors.push(d);
@@ -111,10 +111,10 @@ export async function doorAudit(){
       const half=spec.L*h.scaleZ/2+.06;
       spec.frontDoors.forEach((d,k)=>put('front',k,d.x*h.scaleX,half+(d.zOff||0)*h.scaleZ,d.y,d.w));
       spec.rearDoors.forEach((d,k)=>put('rear',k,d.x*h.scaleX,-half-(d.zOff||0)*h.scaleZ,d.y,d.w));
-      if(h.planned)spec.sideDoors?.forEach((d,k)=>put('side',k,d.x*h.scaleX,d.z*h.scaleZ,d.y,d.w));
+      spec.sideDoors?.forEach((d,k)=>put('side',k,d.x*h.scaleX,d.z*h.scaleZ,d.y,d.w));
       // The four walls: how far the ground stands over the floor line, and
       // whether anything solid still reaches down to it.
-      const {min,max}=archetypes[arch].wall.boundingBox,floor=h.y+spec.doorLocalY*h.scaleY,cap=basementSpots.some(b=>b.x===h.x&&b.z===h.z);
+      const {min,max}=archetypes[arch].wall.boundingBox,floor=h.y+spec.doorLocalY*h.scaleY,cap=basementSpots.some(b=>!b.sunk&&b.x===h.x&&b.z===h.z);
       const foot=cap?floor-7.6:h.y+(archetypes[arch].socle.boundingBox??(archetypes[arch].socle.computeBoundingBox(),archetypes[arch].socle.boundingBox)).min.y*h.scaleY;
       let buried=0,floats=0,where;
       for(const [a,b] of [[0,1],[1,1],[2,1],[3,1]])for(let t=0;t<=1;t+=.125){

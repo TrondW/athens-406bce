@@ -26,6 +26,11 @@ test('street doors stand within a step of the ground or have a flight to it',()=
   // Whatever else is wrong with a flight, a door more than a step up has one, or is closed below.
   few(planned.filter(d=>!d.way&&d.free>=.9&&d.over[0]>.4&&d.up>d.over[0]-.05),0,'doors in the air');
 });
+test('the court gate of a farm or a house on its own plot has steps too (B268)',()=>{
+  const gates=audit.doors.filter(d=>d.kind==='side'&&!d.planned);
+  assert.ok(gates.length>100);
+  few(gates.filter(d=>d.fault==='nosteps'),0,'gates without steps');
+});
 test('new flights leave walls and the doors of other houses clear',()=>{
   const {plannedDoors,doorPads,houseColliders}=audit.layout,walls=boxIndex(houseColliders);
   for(const p of doorPads)assert.ok(p.h>.3&&p.w>.2&&walls.at(p.x,p.z).length<=1,'landing in a wall at '+p.x+','+p.z);

@@ -4922,6 +4922,8 @@ function* neighborhoods(){
         }
       }
 
+      if(!reserved&&!fantasy)sideGates(placements[archIdx].at(-1),spec,terrain,spec.W*scaleX,hasSteppedTerrace&&yDoorWorld);
+
       // Step 5: CITYWIDE 7+ Tier Ergonomic Dressed-Stone Entry Stairs (ZERO nearCityDistrict 0.92m exemption!)
       // Iteratively samples terrain at the ACTUAL STAIR FOOT for EVERY front & rear doorway!
       const terraceHalfZ = hasSteppedTerrace ? (halfL + 0.90 + 0.018 * (spec.L * scaleZ + 1.8) - 0.02) : (halfL + 0.06);
@@ -5085,6 +5087,7 @@ function* neighborhoods(){
 
   // The street decides the floor. One low step at the door, a foundation
   // where the street falls away, and no terrace cut across the slope.
+  function socleFoot(arch){const {socle}=archetypes[arch];if(!socle.boundingBox)socle.computeBoundingBox();return socle.boundingBox.min.y}
   function placePlanned(lot){
     const draw=mulberry32(Math.round(lot.x*131+lot.z*977)>>>0),pick=list=>list[Math.floor(draw()*list.length)];
     const {arch,x,z,yaw:rotY}=lot,spec=ARCH_SPECS[arch],{wall}=archetypes[arch];
@@ -5099,7 +5102,10 @@ function* neighborhoods(){
     const door=terrain.hDoorGround,floor=Math.max(door+.27,Math.min(terrain.hMax+.08,door+1.05),...outside),y=floor-spec.doorLocalY*sy;
     placements[arch].push({id:plannedHouse(lot),x,y,z,rotY,scaleX:sx,scaleY:sy,scaleZ:sz,planned:true,busy:!!lot.busy,
       wallHex:pick(streetWalls),roofHex:pick(roofPalette),woodHex:pick(streetWood),clothHex:pick(clothPalette)});
-    if(floor-terrain.hMin>.62)basementSpots.push({x,y:floor-.02,z,rotY,scaleX:2*w+.08,scaleY:1,scaleZ:2*d+.08,planned:true});
+    if(floor-terrain.hMin>.62)basementSpots.push({x,y:floor-.02,z,rotY,scaleX:2*w+.08,scaleY:1,scaleZ:2*d+.08,planned:true,
+    // Where the stone foot of the house itself goes down into the ground, no second wall is drawn before it: the two
+    // faces are a hand apart, one battered, and came out through each other (B253).
+    sunk:y+socleFoot(arch)*sy<terrain.hMin-.25});
     for(const front of spec.frontDoors){
       const flight=placeErgonomicDoorStair({house:plannedHouse(lot),terrain,rotY,doorLocalX:front.x*sx,faceSign:1,room:Math.max(.7,(laneWidth.get(lot.street)??9)/2-.55),
         edgeZ:d+(front.zOff||0)*sz+.06,yDoor:y+front.y*sy,
@@ -5117,6 +5123,17 @@ function* neighborhoods(){
     for(const side of spec.sideDoors??[]){
       const [X,Z]=terrain.toW(side.x*sx,side.z*sz);
       plannedDoors.push({rear:true,side:true,road:(a,b)=>queryRoadReserve(a,b).clearance<.55,house:placements[arch].at(-1),x:X,z:Z,yaw:rotY+Math.PI/2,sill:y+side.y*sy,width:side.w*Math.min(1.08,sz)});
+    }
+  }
+
+  // The gate in the court wall of a house on its own plot. Where a terrace carries the house, the
+  // steps begin at its edge. settleDoors fits them with those of the streets.
+  function sideGates(house,spec,terrain,width,terrace){
+    const {rotY,scaleX:sx,scaleY:sy,scaleZ:sz,y}=house;
+    for(const side of spec.sideDoors??[]){
+      const wall=side.x*sx,[X,Z]=terrain.toW(terrace?Math.max(wall,.518*(width+1.8)):wall,side.z*sz),[u,v]=terrain.toW(wall,side.z*sz);
+      plannedDoors.push({rear:true,side:true,detached:true,leaf:{x:u,z:v},road:(a,b)=>queryRoadReserve(a,b).clearance<.55,house,
+        x:X,z:Z,yaw:rotY+Math.PI/2,sill:terrace?terrace-.02:y+side.y*sy,width:side.w*Math.min(1.08,sz)});
     }
   }
 
@@ -5160,6 +5177,7 @@ function* neighborhoods(){
         }
       }
     }
+    sideGates(placements[index].at(-1),spec,terrain,width,raised&&yDoorWorld);
     if(farm)farmyardSpots.push({x,z,rotY,scaleX:sx,scaleZ:sz,doorX:spec.doorX});
   }
 
@@ -5214,7 +5232,7 @@ function* neighborhoods(){
       const free=freeBefore(d,solids);
       // Between two back walls nobody passes, and some doors have no room for
       // steps. The lower half of such a leaf is boarded up: a shuttered window.
-      const board=()=>{d.boarded=true;doorBoards.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:d.side?1.17*d.house.scaleZ:1.28*Math.min(1.08,d.house.scaleX)})};
+      const board=()=>{d.boarded=true;doorBoards.push({...(d.leaf??{x:d.x,z:d.z}),y:d.sill,yaw:d.yaw,width:d.side?1.17*d.house.scaleZ:1.28*Math.min(1.08,d.house.scaleX)})};
       // A gate against the neighbour's wall is seen by nobody.
       if(d.side&&free<.5&&solids.hit(d.x+.45*Math.sin(d.yaw),d.z+.45*Math.cos(d.yaw),d.own,d.sill+.25,d.sill+1.6)?.maxY>d.sill+1.5)continue;
       if(d.rear&&free<.9){board();continue}
@@ -5229,7 +5247,7 @@ function* neighborhoods(){
       }
       discard(d);
       const [plotX,plotZ]=[d.house.x,d.house.z];let end={x:d.x,z:d.z,rotY:d.yaw,width:d.width};
-      if(flight?.gallery){doorGalleries.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:d.width,drop:flight.drop,side:flight.side,run:flight.run,fall:flight.fall});d.gallery=flight}
+      if(flight?.gallery){doorGalleries.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:d.width,drop:flight.drop,side:flight.side,run:flight.run,fall:flight.fall,leaf:d.leaf});d.gallery=flight}
       else if(flight){build(flight,d);end=flight.end}
       if(d.landing)Object.assign(d.landing,end);
       else if(d.rear&&!d.side&&!flight?.gallery&&showApproaches)landings.push({plotX,plotZ,...end,front:false});
@@ -5678,8 +5696,8 @@ function* neighborhoods(){
 
   // Architectural Stepped Hillside Stone Terrace Platforms (`analemmata`, walkable = true!) on sloped buildings (2x2 tiles)
   if (basementSpots.length > 0) {
-    const straight=basementSpots.filter(b=>!b.splay);
-    const corners=basementSpots.filter(b=>b.splay);
+    const straight=basementSpots.filter(b=>!b.splay&&!b.sunk);
+    const corners=basementSpots.filter(b=>b.splay&&!b.sunk);
     const tiles=partitionSpatialTiles(straight,b=>b.x,b=>b.z,false,2);
     if(corners.length)tiles.push(...singleTileEntries(corners));
     for(const {tag,entries,tileIdx} of tiles){
