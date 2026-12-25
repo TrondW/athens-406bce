@@ -544,7 +544,8 @@ test('gravel and bank plants meet the earth outside the Eridanos masonry and lea
       let low=Infinity,high=-Infinity,radius=0;
       for(let j=0;j<p.count;j++){
         v.fromBufferAttribute(p,j).applyMatrix4(m);
-        const gap=v.y-soil(v.x,v.z);
+        // Outside the walls the brook has earth banks of their own above the core soil (B221, B266): the plants stand on those.
+        const gap=v.y-Math.max(soil(v.x,v.z),atticaGround(v.x,v.z));
         low=Math.min(low,gap);
         high=Math.max(high,gap);
         radius=Math.max(radius,Math.hypot(v.x-x,v.z-z));
