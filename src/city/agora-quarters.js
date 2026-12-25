@@ -18,7 +18,7 @@ export {quarterPoint,quarterPlans,quarterApproaches};
 // city planner through buildCourt keep their closed doors.
 const fitted=new Set(fittedPlots);
 
-export const tints={fieldstone:0xa69c8a,'ashlar-poros':0xc7a777,'mudbrick-plaster':0xe5d4b5,
+export const tints={fieldstone:0xa69c8a,'ashlar-poros':0xc9b48f,'mudbrick-plaster':0xe5d4b5,
   timber:0x865937,terracotta:0xb27c5e,'beaten-earth':0xb98c67,'clay-floor':0xb98c67,'forged-iron':0x534736,pottery:0xc37856};
 const tone=value=>[value,0,0,0];
 // Washes for plaster, as linear factors on the plain clay colour. The first
@@ -196,25 +196,40 @@ export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
   const plaster=parts['mudbrick-plaster'],wood=parts.timber,stone=parts.fieldstone;
   const dressed=parts['ashlar-poros'],metal=parts['forged-iron'];
   const T=options.thickness??.45,colour=.919+.11*random();
+  // Dressed blocks lie in level courses. On a slope a long run of them keeps
+  // its height until the ground has fallen by a hand's breadth or two, then
+  // the whole course goes down a step. Rubble follows the ground more closely.
+  const runs=[];
+  if(options.poros)for(let s=0,from=0,lo=Infinity,hi=-Infinity;s<=L+.24;s+=.24){
+    const y=elevation(Math.min(s,L));
+    if(Math.max(hi,y)-Math.min(lo,y)>.26){runs.push([from,s-.24,hi]);from=s-.24;lo=Infinity;hi=-Infinity}
+    lo=Math.min(lo,y);hi=Math.max(hi,y);
+    if(s>=L)runs.push([from,L+1,hi]);
+  }
+  const seatOf=(a,b)=>(options.poros?Math.max(...runs.filter(([p,q])=>q>a+.02&&p<b-.02).map(r=>r[2]),elevation(a),elevation(b)):Math.max(elevation(a),elevation(b)))+(options.socle??.35);
+  // The painter's line over the band at the foot runs straight from corner to
+  // corner. It rises with the street and clears the stone everywhere.
+  const slope=(elevation(L)-elevation(0))/L,ends=Array.from({length:Math.ceil(L/.5)+1},(_,i)=>i/Math.ceil(L/.5)*L);
+  const band=Math.max(...ends.map(s=>elevation(s)-elevation(0)-slope*s))+elevation(0)+(options.socle??.35)+(options.poros?.72:.56);
   for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(angle);
   function solid(start,end){
     // Short panels on a slope, so that the foot steps by a course at a time.
     const drop=Math.abs(elevation(end)-elevation(start));
-    const count=Math.max(1,Math.ceil((end-start)/(options.poros?.96:2.18)),Math.min(Math.floor((end-start)/.7),Math.ceil(drop/.13)));
+    const count=Math.max(1,Math.ceil((end-start)/(options.poros?.96:2.18)),options.poros?1:Math.min(Math.floor((end-start)/.7),Math.ceil(drop/.13)));
     for(let j=0;j<count;j++){
       const a=start+j*(end-start)/count,b=start+(j+1)*(end-start)/count;
       if(b<=a+.018)continue;
       const first=elevation(a),last=elevation(b);
       const toe=Math.min(first,last)-.29;
-      const seat=Math.max(first,last)+(options.socle??.35);
+      const seat=seatOf(a,b);
       const mid=(a+b)/2;
       if(options.bearing)
         boxC(stone,mid,toe+.053,0,b-a,.201,options.bearing,.012,tone(.87));
       if(options.poros){
         // Individually jointed yellow poros uprights on a lower bearing.
         const joint=seat-options.socle;
-        boxC(dressed,mid,(toe+joint)/2,0,b-a-.004,joint-toe,T+.052,.007,tone(.81));
-        boxC(dressed,mid,(joint+seat)/2,0,b-a-.005,seat-joint,T,.009,tone(.88+.15*random()));
+        boxC(dressed,mid,(toe+joint)/2,0,b-a-.004,joint-toe,T+.052,.007,tone(.92+.10*random()));
+        boxC(dressed,mid,(joint+seat)/2,0,b-a-.005,seat-joint,T,.009,tone(.96+.24*random()));
       }else if(options.corner&&b>=L-1.6){
         // Two courses at the northeast jamb of A, with substantially
         // larger blocks than the adjacent rubble. The old corner was
@@ -226,10 +241,18 @@ export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
           (p,q,r,k,edge)=>stone.triP(p.toArray(),q.toArray(),r.toArray(),tone(.83+.25*k-.13*edge)));
       }
       // Each panel's coat starts at its own seat, so no stone stands through
-      // it. On finished walls the panels are cut square and meet in one face.
-      boxC(plaster,mid,(high+seat)/2,0,b-a,high-seat,T-.022,options.smooth?0:.009,[colour,(options.wash??0)+1,0,0]);
+      // it. The panels are cut square and meet in one face: with a bevel each
+      // the wall stood there like a row of cast concrete slabs.
+      boxC(plaster,mid,(high+seat)/2,0,b-a,high-seat,T-.022,0,[colour,(options.wash??0)+1,0,0]);
       // A painted band along the foot of the wall, where carts splash it.
-      if(options.dado)boxC(plaster,mid,seat+.31,0,b-a,.62,T-.008,.004,[colour,options.dado+1,0,0]);
+      if(options.dado){
+        const h=T/2-.004,p=(s,y,o)=>[s,y,o],up=s=>band+slope*s,paint=[colour,options.dado+1,0,0];
+        for(const o of [h,-h]){
+          const q=[p(a,seat,o),p(b,seat,o),p(b,up(b),o),p(a,up(a),o)],lip=[p(a,up(a),o),p(b,up(b),o),p(b,up(b),o*.97),p(a,up(a),o*.97)];
+          if(o<0){q.reverse();lip.reverse()}
+          plaster.quadP(...q,paint);plaster.quadP(...lip,paint);
+        }
+      }
     }
   }
   let start=-.04;
@@ -391,7 +414,7 @@ export function buildCourt(p,ground,random){
       });
     };
     const draw=(item,high)=>wall(parts,grade,random,item.seg,item.openings.map(o=>sill(item.seg,o)),high,
-      {...item.options,windows:windows(item,high),...(open?{smooth:true,swing:item.swing}:{})});
+      {...item.options,windows:windows(item,high),...(open?{swing:item.swing}:{})});
     for(const [i,wing] of p.wings.entries()){
       const [l,t,r,b]=wing.rect;
       const high=Math.max(...corners(wing.rect).map(q=>grade(...q)))+2.62+.18*random();

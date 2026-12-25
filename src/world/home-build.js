@@ -201,11 +201,11 @@ export function* raise({stage=0,choice='workshop',placed=[],ground=()=>0,buildin
     const {at,gate,doors=[],yard,high=YARD,dado=0,upper,part}=w,open=gate??doors;
     if(upper){
       const below=()=>HIGH-.04;
-      const wide=[];wall(parts,below,random,at,wide,high,{socle:.05,wash:white,smooth:true});
+      const wide=[];wall(parts,below,random,at,wide,high,{socle:.05,wash:white});
       continue;
     }
     wall(parts,flat,random,at,open.map(([s,wide])=>[s,wide,true,gate?.06:.05,-.2]),high,
-      {socle:part?.10:.42,wash:white,dado:yard?(dado||(at[1]===F?blue:0)):dado,smooth:true,thickness:part?.38:.45});
+      {socle:part?.10:.42,wash:white,dado:yard?(dado||(at[1]===F?blue:0)):dado,thickness:part?.38:.45});
     if(yard)coping(parts,random,at,high+.11,[]);
     for(const [s,wide,wash=blue] of open)plankLeaf(parts,w,s,wide,gate?'blue':wash===red?'red':'blue');
     if(!yard)painted.push(w);
