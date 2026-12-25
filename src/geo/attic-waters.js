@@ -170,6 +170,17 @@ export function waterSegments(reaches=ATTIC_WATER_REACHES){
 }
 
 const segments=waterSegments();
+/** Metres from the water's edge of the nearest river; below 0 in its bed. */
+export function fromBank(x,z){
+  let best=Infinity;
+  for(const s of segments){
+    const half=s.reach.width/2,r=best+half;
+    if(x<Math.min(s.x,s.u)-r||x>Math.max(s.x,s.u)+r||z<Math.min(s.z,s.v)-r||z>Math.max(s.z,s.v)+r)continue;
+    const t=Math.max(0,Math.min(1,((x-s.x)*s.dx+(z-s.z)*s.dz)/(s.length*s.length)));
+    best=Math.min(best,Math.hypot(x-s.x-t*s.dx,z-s.z-t*s.dz)-half);
+  }
+  return best;
+}
 export function waterDistance(x,z,riverId){
   let best=Infinity;
   for(const s of segments){

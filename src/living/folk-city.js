@@ -11,6 +11,7 @@ import {fallingGrain} from './falling-grain.js';
 import {loadTownsfolk} from './folk.js';
 import {random} from './folk-wardrobe.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
+import {fromBank} from '../geo/attic-waters.js';
 import {cityPlan} from '../city/city-plan.js';
 import {southPosts} from './south-posts.js';
 import {shipPosts} from './ship-posts.js';
@@ -132,7 +133,9 @@ export function streetPosts(net,level=()=>true){
       const h=random(s.i*17.3+d),wide=s.width>5.5;
       if(h(1)>(wide?.46:.44)*Math.min(1.5,s.weight))continue;
       // Nobody sets his stool down on a flight of steps: he goes on to the landing.
-      const spot=d+4*h(2),shift=[0,2.5,-2.5,5,-5,7].find(k=>{if(spot+k<3||spot+k>s.total-3)return false;const q=net.at(s,spot+k);return level(q.x,q.z)});
+      // Nor beside a bridge, where the edge of the road lies in the river: he goes on to the bank.
+      const edge=(h(3)<.5?-1:1)*(s.width/2-.62),dry=q=>fromBank(q.x-q.tz*edge,q.z+q.tx*edge)>1.6;
+      const spot=d+4*h(2),shift=[0,2.5,-2.5,5,-5,7].find(k=>{if(spot+k<3||spot+k>s.total-3)return false;const q=net.at(s,spot+k);return dry(q)&&level(q.x,q.z)});
       if(shift===undefined)continue;
       const p=net.at(s,spot+shift),side=h(3)<.5?-1:1,nx=-p.tz*side,nz=p.tx*side,off=s.width/2-.62;
       // Potters worked by the Dipylon and Eridanos, sculptors south-west of the
