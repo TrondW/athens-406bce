@@ -506,6 +506,8 @@ async function boot() {
         const {growFruitGarden}=await import('./world/fruit-garden.js'),{growWayside}=await import('./world/wayside-land.js');
         await afterwards(function*(){climb(window.__FRUIT=yield* growFruitGarden({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))});
         await afterwards(function*(){window.__WAYSIDE=yield* growWayside({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
+        const {growFarmsteads}=await import('./world/farmsteads.js');
+        await afterwards(function*(){window.__FARMS=yield* growFarmsteads({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
         const {growLyceum,treadLyceum}=await import('./world/lyceum-land.js');treadLyceum();
         await afterwards(function*(){window.__LYCEUM=yield* growLyceum({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:1473,z:-258,r:200});
         window.__SWARD=growSward({engine,soil,heightAt,walkableHeightAt,collisionWorld,vacant:plantingClearance()});

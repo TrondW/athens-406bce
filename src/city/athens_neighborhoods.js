@@ -5148,7 +5148,7 @@ function* neighborhoods(){
         }
       }
     }
-    if(farm)farmyardSpots.push({x,z,rotY,scaleX:sx,scaleZ:sz,doorX:spec.doorX});
+    if(farm)farmyardSpots.push({id:house,x,z,rotY,scaleX:sx,scaleZ:sz,doorX:spec.doorX});
   }
 
   // Every door of a planned house, once all the houses and walls stand. The
@@ -5295,7 +5295,7 @@ function* neighborhoods(){
   // The offline renderer stops here before material or GPU allocation.
   yield {
     archetypes,placements,doorsteps,terraceItems,houseColliders,basementSpots,stairBases,hillsideBases,
-    yardBases,stairTiers,landings,siteBases,lots,specs:ARCH_SPECS,doorPads,doorGalleries,doorBoards,plannedDoors,
+    yardBases,farms:farmyardSpots,stairTiers,landings,siteBases,lots,specs:ARCH_SPECS,doorPads,doorGalleries,doorBoards,plannedDoors,
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
   if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(atticaGround,{stream:typeof window!=='undefined'}),buildGrandHouses(heightAt,{stream:typeof window!=='undefined'}));

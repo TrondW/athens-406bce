@@ -1,0 +1,48 @@
+// Every farmhouse outside the wall has land of its own: a trodden yard, a way to
+// a road, and room for what stands there (B228: they stood on bare meadow).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {whole} from '../src/core/in-steps.js';
+import {buildCity} from './support/city-rig.mjs';
+const {world,soil}=await buildCity({trees:true});
+const {buildAthensNeighborhoods}=await import('../src/city/athens_neighborhoods.js'),{ANCIENT_STREAMS,isInsideThemistocleanWall,queryNearestRoad,distToPolylineWithTangent}=await import('../src/city/athens_master_plan.js');
+const {farms,farmTracks,farmPoint,farmSward,farmTrees,HOUSE,isTree,onFarmTrack}=await import('../src/world/farmstead-plan.js');
+const {farmPosts,farmBeasts}=await import('../src/living/farm-folk.js'),{work}=await import('../src/living/folk-clips.js'),{props}=await import('../src/living/folk-props.js');
+const {growFarmsteads}=await import('../src/world/farmsteads.js'),{atticaGround}=await import('../src/world/attica-ground.js'),ground=(x,z)=>atticaGround(x,z,soil);
+
+test('the baked farms are those that the city builds',()=>{
+  const now=buildAthensNeighborhoods({layoutOnly:true}).farms;assert.equal(now.length,farms.length,'run node tools/farmsteads.mjs');
+  now.forEach((f,i)=>{assert.equal(f.id,farms[i].id);assert.ok(Math.hypot(f.x-farms[i].x,f.z-farms[i].z)<.05,f.id+' has moved: run node tools/farmsteads.mjs')});
+});
+test('from every gate outside the wall one comes to a road',()=>{
+  const reached=new Set();let more=true;
+  const end=t=>queryNearestRoad(...t.pts.at(-1)).clearance<1.5;
+  farmTracks.forEach((t,i)=>end(t)&&reached.add(i));
+  while(more){more=false;farmTracks.forEach((t,i)=>{if(reached.has(i))return;const [x,z]=t.pts.at(-1);
+    if([...reached].some(j=>distToPolylineWithTangent(x,z,farmTracks[j].pts).dist<.5)){reached.add(i);more=true}})}
+  assert.equal(reached.size,farmTracks.length,'a track ends in the fields');
+  const without=farms.filter(f=>{const [x,z]=farmPoint(f,HOUSE.doorX*f.sx,HOUSE.front*f.sz+.8);return !onFarmTrack(x,z,1)&&!isInsideThemistocleanWall(f.x,f.z)});
+  assert.ok(without.length<=2,without.map(f=>f.id).join(' '));
+});
+test('no track runs through a house, a wall or a river',()=>{
+  const bad=[];
+  for(const t of farmTracks)for(let i=1;i<t.pts.length;i++){const [a,b]=t.pts[i-1],[c,d]=t.pts[i],n=Math.ceil(Math.hypot(c-a,d-b));
+    for(let k=0;k<n;k++){const x=a+(c-a)*k/n,z=b+(d-b)*k/n,r=world.resolveCapsule(x,z,ground(x,z)+.05,.35,1.6);if(r.hitCount&&!/gate|farmyard/.test(r.hitTag??''))bad.push(`${r.hitTag} ${x.toFixed(0)},${z.toFixed(0)}`);
+      for(const [name,s] of Object.entries(ANCIENT_STREAMS))if(distToPolylineWithTangent(x,z,s.pts).dist<s.width/2+1)bad.push(name+' '+x.toFixed(0)+','+z.toFixed(0))}}
+  assert.deepEqual([...new Set(bad)].slice(0,12),[]);
+});
+test('lived-in farms are worked and the yard is bare; deserted ones are not',()=>{
+  const lived=farms.filter(f=>!f.waste&&!isInsideThemistocleanWall(f.x,f.z)),have=use=>lived.filter(f=>f.parts.some(p=>p.use===use)).length/lived.length;
+  for(const use of ['garden','pen','wood','dump','olive'])assert.ok(have(use)>.75,use+' '+have(use));
+  for(const f of lived){const [x,z]=farmPoint(f,3*f.sx,8.5*f.sz);assert.ok(farmSward(x,z)<.1,f.id)}
+  assert.ok(farms.some(f=>f.waste));for(const f of farms.filter(f=>f.waste))assert.ok(!f.parts.some(p=>['garden','pen','vines','floor'].includes(p.use)));
+  assert.ok(farmTrees().every(t=>['olive','fig','pear','almond'].includes(t.kind)));
+  for(const f of farms)for(const p of f.parts)assert.equal(isTree(p)&&onFarmTrack(p.x,p.z,.6),false,'a tree on a track');
+});
+test('the parts stand, and people and beasts have room among them',()=>{
+  whole(()=>growFarmsteads({engine:{addWorld(){}},ground,collisionWorld:world}));
+  const bad=[];
+  for(const m of farmPosts().flatMap(g=>g.people)){assert.ok(work[m.act],m.act);for(const t of m.things)assert.ok(props[t],t);const r=world.resolveCapsule(m.x,m.z,ground(m.x,m.z),.24,1.6);if(r.hitCount)bad.push(m.act+' '+r.hitTag+' '+m.x.toFixed(1)+','+m.z.toFixed(1))}
+  for(const [id,x,z] of farmBeasts()){const r=world.resolveCapsule(x,z,ground(x,z),.25,.6);if(r.hitCount)bad.push(id+' '+r.hitTag+' '+x.toFixed(1)+','+z.toFixed(1))}
+  assert.deepEqual(bad.slice(0,20),[]);
+});

@@ -21,6 +21,7 @@ import {gardenAt} from '../world/garden-plan.js';
 import {inPasture} from '../world/pasture-plan.js';
 import {inFruitGarden} from '../world/fruit-plan.js';
 import {onFieldWork} from '../world/wayside-plan.js';
+import {onFarmstead} from '../world/farmstead-plan.js';
 import {onGrandGround} from '../city/grand-garden-plan.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../streaming/hero-buildings.js';
 import {onReliefStand,standRadius,standsNear} from './relief-places.js';
@@ -72,6 +73,7 @@ const fields=[
   {id:'grand-houses',on:onGrandGround,keep:{plants:0,trees:0,wild:0},why:'slaves sweep the street before a large house, and the land beside it is dug; its own plants are in city/grand-garden-plan.js'},
   {id:'fruit-orchard',on:inFruitGarden,keep:{plants:0,trees:0}},
   {id:'wayside-fields',on:(x,z,pad)=>Boolean(onFieldWork(x,z,pad)),keep:{plants:0,trees:0},why:'walls, heaps and paths; the fields between them stay open'},
+  {id:'farmsteads',on:onFarmstead,keep:{plants:0,trees:0},why:'yards, tracks, floors and small fields of the farmhouses outside the wall'},
 ];
 // A herm of the ways, and the ground in front of it where he who comes to it stands.
 const beforeHerms=herms.filter(h=>h.stands==='here').map(h=>[h,[0,.5,1,1.5].map(d=>[h.x+Math.sin(h.yaw)*d,h.z+Math.cos(h.yaw)*d])]);

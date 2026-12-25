@@ -19,6 +19,7 @@ import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {publicWells,fountainHouses} from '../city/civic-fixtures.js';
 import {gardens} from './garden-plan.js';
 import {fields as wayside} from './wayside-plan.js';
+import {farms} from './farmstead-plan.js';
 import {orchard as fruit} from './fruit-plan.js';
 import {orchard,vineyard,pointOf} from '../data/farm-plots.js';
 import {tilledSward} from './tilled-land.js';
@@ -169,7 +170,7 @@ function lay(){
 }
 // Rough boxes round the farms; tilledSward says what lies in them.
 const worked=[[...pointOf(orchard,105,50),165,165],[...pointOf(vineyard,100,72),165,165],[680,-100,190,190],
-  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58])];
+  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58]),...farms.map(f=>[f.x,f.z,46,46])];
 
 function chart(){return field??=lay()}
 const at=(x,z,c)=>{

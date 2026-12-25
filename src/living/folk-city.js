@@ -24,6 +24,7 @@ import {openGroundBeasts,openGroundPosts} from '../city/open-ground.js';
 import {fieldPosts,fieldBeasts,hillBeasts} from './field-work.js';
 import {lyceumPosts,lyceumBeasts} from './lyceum-folk.js';
 import {landPosts,flockBeasts} from './land-folk.js';
+import {farmBeasts,farmPosts} from './farm-folk.js';
 import {assemblyCrowd,assemblyPosts,assemblyRope,lateWays,ropeEnds,toHill,onHill} from './assembly.js';
 import {squarePeople,rampPeople,squareBeasts,squareCord,stubborn} from './square-life.js';
 import {summitPeople} from './summit-folk.js';
@@ -226,13 +227,13 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net,(x,z)=>{const y=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([a,b])=>ground(x+a,z+b));return Math.max(...y)-Math.min(...y)<.26}).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
     ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
     ...squarePeople(),...openGroundPosts(),...rampPeople(),...summitPeople(ground),...assemblyPosts(),
-    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...lyceumPosts()];
+    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...farmPosts(),...lyceumPosts()];
   // The hill outside the hours of the Assembly keeps a few of its old idlers.
   for(const [i,g] of posts.entries())if(g.when!=='assembly'&&onHill(g.x,g.z)){g.when='quiet';if(i%3)g.people.length=0}
   const root=engine.worldRoot,eye=new Vector3(),way=new Vector3();
   const place={x:0,y:0,z:0};let life=null;
   const herds=beasts?createBeasts(beasts,{placed,ground,hit:(x,z,y,r,h)=>collision.resolveCapsule(x,z,y,r,h),avoid:(x,z)=>life?.inFrame(x,z,.5)}):null;
-  for(const b of herds?[...fieldBeasts(),...squareBeasts(),...lyceumBeasts(),...openGroundBeasts()]:[])herds.add(...b);
+  for(const b of herds?[...fieldBeasts(),...squareBeasts(),...lyceumBeasts(),...openGroundBeasts(),...farmBeasts()]:[])herds.add(...b);
   // No donkey or dog of the port stands in the same spot as somebody with a place there.
   const apart=([id,x,z])=>{const r=/^donkey/.test(id)?1.2:/^pigeon/.test(id)?.35:.7;return !posts.some(g=>Math.abs(g.x-x)<20&&g.people.some(m=>Math.hypot(m.x-x,m.z-z)<r))};
   for(const b of herds?[...hillBeasts(),...flockBeasts(),...portBeasts().filter(apart),...beachBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
