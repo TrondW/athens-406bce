@@ -11,7 +11,7 @@
 // dropped within ten stades of the wall (Ath. Pol. 50.2), so the heaps here
 // wait for the cart. Conjecture: every spot, and how each place is laid out.
 // Metres, ground at y = 0, front towards +z. Linear colours.
-import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,RingGeometry} from 'three';
+import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,LatheGeometry,RingGeometry,Vector2} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kit} from './sanctuary-surface.js';
 import {hungCloth,jar,stool} from './trade-parts.js';
@@ -112,8 +112,52 @@ function wateringRing(k,x,z){
   }
   k.as('earth',()=>{for(let i=0;i<11;i++){const a=i*2.4+x,r=.74+.24*k.rng.random();k.ball(k.rng.range(.018,.042),[.26,.20,.125],[x+Math.cos(a)*r,bank(a,r)+.012,z+Math.sin(a)*r],[1.2,.7,1],[a,a*2,0],0)}});
 }
-// How high such a mound stands at a point: things thrown on it lie on this.
-const onMound=(X,Z,x,z,r,h)=>{const a=Math.atan2(Z-z,X-x),t=Math.hypot(X-x,Z-z)/(r*(1+.13*Math.sin(3*a+x)+.08*Math.sin(5*a+2*z)));return h*Math.min(1,(1-t)/.84)-.05};
+// A refuse heap grew basket by basket: several low tips beside and over each
+// other, with a rim that runs out into the ground at a different width all round.
+const lump=(x,z)=>{const s=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return (s(i,j)*(1-a)+s(i+1,j)*a)*(1-b)+(s(i,j+1)*(1-a)+s(i+1,j+1)*a)*b};
+const tips=[[-.45,-.42,.95,.34],[.30,-.55,.80,.27],[-.05,.12,.85,.25],[.80,.10,.60,.22],[-1.45,.45,.66,.15]];
+function tipHeight(x,z,v){
+  let h=0;const X=x+.16*(lump(x*2.3+v*7,z*2.3)-.5),Z=z+.16*(lump(x*2.3,z*2.3+9+v*7)-.5);
+  // The larger one counts, softly, so that the hollows between them stay.
+  for(const [a,b,r,e] of tips){const q=Math.hypot(X-a,Z-b)/r;h=Math.hypot(h,e*Math.max(0,1-q*q)**1.35)}
+  return h*.92+.075*(lump(x*3.1+20,z*3.1+v)-.5)+.035*(lump(x*8.3,z*8.3+4)-.5)-.045;
+}
+function refuse(k,v){
+  const rings=far?5:17,sides=far?14:44,p=[],kinds=[[],[],[],[]],at=(a,q)=>[-.15+Math.cos(a)*2.15*q,-.10+Math.sin(a)*1.55*q];
+  for(let j=0;j<=rings;j++)for(let i=0;i<sides;i++){const [x,z]=at((i+.5*(j%2))/sides*TAU,Math.max(.004,j/rings));p.push(x,tipHeight(x,z,v)-(j===rings?.12:0),z)}
+  const face=(a,b,c)=>{
+    const x=(p[3*a]+p[3*b]+p[3*c])/3,z=(p[3*a+2]+p[3*b+2]+p[3*c+2])/3;
+    if(Math.max(p[3*a+1],p[3*b+1],p[3*c+1])<-.03)return;
+    // Ash where the hearths were emptied, straw and dung, earth that dried pale.
+    const n=lump(x*4.1+3,z*4.1+v)*.6+lump(x*11,z*11)*.4,q=Math.hypot(x-.80,z-.10)/.62+.9*(n-.5);
+    kinds[q<.80?1:q<1.02&&n>.5?1:lump(x*1.7+40,z*1.7)+.5*(n-.5)>.60?2:n>.66?3:0].push(a,b,c);
+  };
+  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const n=(i+1)%sides,a=j*sides+i,b=j*sides+n,c=a+sides,d=b+sides;if(j%2){face(a,b,d);face(a,d,c)}else{face(a,b,c);face(b,d,c)}}
+  const whole=new BufferGeometry();whole.setAttribute('position',new Float32BufferAttribute(p,3));whole.setIndex(kinds.flat());whole.computeVertexNormals();
+  kinds.forEach((index,i)=>{if(!index.length)return;const g=whole.clone();g.setIndex(index);k.as(i===1?'ash':'earth',()=>k.add(g,[[.165,.118,.076],ash,[.225,.172,.112],[.120,.086,.056]][i],[0,0,0],[],1,.03,.05))});
+}
+// A withered strip of leaf or peel: thin at both ends, arched and curled.
+function peel(k,[x,y,z],l,w,c){
+  const n=5,a=k.rng.range(0,TAU),curl=k.rng.range(.3,1.5)*(k.rng.random()<.5?-1:1),rise=l*k.rng.range(.10,.42),roll=k.rng.range(-.5,.5),rows=[],p=[];
+  for(let i=0;i<=n;i++){const t=i/n*2-1,e=a+curl*t,s=l*t,b=w*Math.sqrt(Math.max(0,1-t*t*.96));
+    const m=[x+Math.cos(e)*s,y+rise*(1-t*t)*.6+rise*.5*Math.max(0,t)**3,z+Math.sin(e)*s];
+    rows.push([[m[0]-Math.sin(e)*b,m[1]+roll*b,m[2]+Math.cos(e)*b],[m[0]+Math.sin(e)*b,m[1]-roll*b,m[2]-Math.cos(e)*b]])}
+  for(let i=1;i<=n;i++){const [a0,b0]=rows[i-1],[a1,b1]=rows[i];p.push(...a0,...a1,...b0,...b0,...a1,...b1,...a0,...b0,...a1,...b0,...b1,...a1)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.computeVertexNormals();k.add(g,c,[0,0,0],[],1,.18,.10);
+}
+// The belly has a hole with a ragged edge; earth clings to what lay below.
+function brokenJar(k,at,turn){
+  const sides=far?12:26,out=[[.085,0],[.105,.012],[.150,.10],[.245,.22],[.335,.37],[.372,.52],[.366,.66],[.318,.80],[.232,.92],[.192,.975],[.200,1.0],[.238,1.022],[.246,1.045],[.232,1.062],[.196,1.055]],inn=[[.176,.99],[.215,.91],[.300,.79],[.347,.66],[.353,.52],[.316,.37],[.225,.23],[.10,.10],[.004,.09]];
+  const g=new LatheGeometry([...out,...inn].map(([x,y])=>new Vector2(x,y)),sides),I=g.index.array,P=g.attributes.position,kinds=[[],[],[]];
+  for(let i=0;i<I.length;i+=3){
+    let x=0,y=0,z=0;for(let q=0;q<3;q++){x+=P.getX(I[i+q])/3;y+=P.getY(I[i+q])/3;z+=P.getZ(I[i+q])/3}
+    const a=Math.atan2(x,z),e=Math.atan2(Math.sin(a+1.9),Math.cos(a+1.9)),n=lump(a*5+30,y*13);
+    if(Math.hypot(e/.62,(y-.66)/.21)+.7*(n-.5)<1)continue;
+    const inside=x*g.attributes.normal.getX(I[i])+z*g.attributes.normal.getZ(I[i])<0;
+    kinds[inside?2:lump(a*2.2+9,y*5)+.35*(n-.5)>.62?1:0].push(I[i],I[i+1],I[i+2]);
+  }
+  kinds.forEach((index,i)=>{if(!index.length)return;const part=g.clone();part.setIndex(index);k.add(part,[[.40,.185,.092],[.30,.185,.108],[.225,.115,.064]][i],at,turn,1,.03,.035)});
+}
 // A piece of a broken pot: five uneven sides, bent as the wall of the pot was.
 function sherd(k,c,r,at,[a=0,b=0]=[]){
   const n=5,turn=k.rng.range(0,TAU),bend=k.rng.range(.10,.30)*(k.rng.random()<.5?-1:1),lie=k.rng.range(0,3.14),p=[];
@@ -271,16 +315,24 @@ const make={
     k.as('rock',()=>{for(const [x,z,s] of [[-1.35,.55,.20],[1.4,.35,.23],[.95,1.15,.16]])k.ball(s,[.41,.325,.255],[x,s*.45,z],[1.3,.75,1],[0,x,0],1)});
   },
   dump(k,v){
-    mound(k,'earth',[.17,.115,.072],-.2,-.3,1.35,.42,15);mound(k,'ash',ash,.75,.1,.55,.26,10);
-    const high=(x,z)=>Math.max(0,onMound(x,z,-.2,-.3,1.35,.42),onMound(x,z,.75,.1,.55,.26));
-    k.as('clay',()=>sherds(k,72,-.15,-.2,1.35,1.15,high));
-    // A cracked storage jar lies on its side, sunk in the rubbish on falling ground,
-    // a worn-out basket beside it.
-    mound(k,'earth',[.19,.135,.085],-2.05,.45,.86,.17,13);
-    k.as('clay',()=>k.turn([[.10,0],[.17,.02],[.36,.35],[.40,.62],[.29,.92],[.22,1.0],[.27,1.06],[.20,1.05],[.18,.95],[.33,.62],[.28,.35]],clay.map(q=>q*.85),[-1.55,.23,.35],[0,.5,1.45],14));
-    k.as('wood',()=>{k.basket(.24,.17,willow,[1.35,.02,-.75],{});k.rod([.4,.35,-.9],[1.35,.07,-1.35],.03,bark,6);chaff(k,.4,.9,1.0,24)});
-    k.as('plaster',()=>{for(let i=0;i<6;i++)k.rod([-.9+.33*i,.05,.65+.12*(i%3)],[-.78+.33*i,.05,.78+.10*(i%2)],.011,[.62,.55,.42],5)});
-    k.as('leaf',()=>{for(let i=0;i<16;i++){const a=i*2.4;const x=.1+Math.cos(a)*.6,z=-.6+Math.sin(a)*.4;k.box(.12,.01,.05,i%3?[.13,.17,.05]:[.30,.24,.10],[x,high(x,z)+.02,z],[.15,a,.1])}});
+    const high=(x,z)=>Math.max(0,tipHeight(x,z,v));
+    refuse(k,v);
+    k.as('clay',()=>sherds(k,64,-.15,-.2,1.3,1.1,high));
+    // A cracked storage jar lies on its side, half sunk in the rubbish on
+    // falling ground, a worn-out basket beside it.
+    k.as('clay',()=>brokenJar(k,[-1.45,.17,.42],[0,.5,1.45]));
+    k.as('wood',()=>{k.basket(.24,.17,willow,[1.42,.0,-.85],{});if(!far)k.rod([.55,high(.55,-.8)+.02,-.8],[1.5,.05,-1.3],.022,bark,7,.013);chaff(k,.4,.9,1.0,24)});
+    if(far)return;
+    // Gnawed bones, some sticking out of the heap, and what the kitchens threw out.
+    k.as('plaster',()=>{for(let i=0;i<9;i++){
+      const a=i*2.4+v,q=.35+.75*k.rng.random(),x=-.1+Math.cos(a)*q*1.2,z=-.1+Math.sin(a)*q,l=k.rng.range(.05,.10),e=k.rng.range(0,TAU),u=Math.cos(e)*l,w=Math.sin(e)*l,c=[.50,.43,.31].map(o=>o*k.rng.range(.75,1.1));
+      const A=[x-u,high(x-u,z-w)+.004-.02*(i%3),z-w],B=[x+u,high(x+u,z+w)+.012,z+w];
+      k.rod(A,B,.0065,c,6,.0055);for(const s of [-1,1])k.ball(.0098,c,[B[0]-Math.sin(e)*.006*s,B[1],B[2]+Math.cos(e)*.006*s],[1,.85,1],[],0);
+    }});
+    k.as('leaf',()=>{for(let i=0;i<34;i++){
+      const a=i*2.4,q=.25+.95*Math.sqrt(k.rng.random()),x=-.1+Math.cos(a)*q,z=-.25+Math.sin(a)*q*.8;
+      peel(k,[x,high(x,z)+.006,z],k.rng.range(.035,.085),k.rng.range(.008,.020),[[.14,.165,.055],[.27,.215,.095],[.21,.13,.060],[.36,.27,.13]][i%4]);
+    }});
   },
 };
 /** Trunks of the fruit trees in an orchard, in its frame. */
