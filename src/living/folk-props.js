@@ -269,8 +269,11 @@ export const props={
   bread:{bone:0,sex:'men',far:22,make:make('bread',k=>{k.ball(.062,[.42,.22,.08],[0,.01,0],[1.2,.55,1],[],2)})},
   phiale:{bone:0,far:30,make:make('phiale',k=>{k.turn([[.001,.0],[.03,.002],[.075,.018],[.098,.040],[.094,.041],[.07,.022],[.02,.012],[.001,.014]],bronze,[],[],26)})},
   sack:{bone:'Spine2',far:80,at:[-.17,.245,-.03],make:make('sack',k=>{const g=new T.SphereGeometry(1,20,14),p=g.attributes.position;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),sag=1-.16*z*z;p.setXYZ(i,x*.135,y*.115*sag-.035*z*z,z*.33*(1+.03*Math.sin(x*9+y*7)))}
-    g.computeVertexNormals();k.add(g,[.45,.36,.22],[0,0,0],[],1,.03);k.rod([0,-.03,.31],[0,-.045,.39],.03,[.45,.36,.22],7,.045);k.add(new T.TorusGeometry(.032,.007,5,10),dark,[0,-.032,.325])})},
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),sag=1-.10*z*z;
+      // Slack cloth over the shoulder: both ends hang, the grain lies low in them, and folds run from the tied mouth.
+      const fold=1+.05*Math.sin(a*7+z*2)*Math.max(0,z)+.035*Math.sin(a*3+z*8);
+      p.setXYZ(i,x*.14*fold*(1+.10*z*z),y*.10*sag*fold-.105*z*z-(y<0?.018*z*z:0),z*.34*(1+.03*Math.sin(x*9+y*7)))}
+    g.computeVertexNormals();k.add(g,[.45,.36,.22],[0,0,0],[],1,.03);k.rod([0,-.095,.30],[0,-.150,.375],.026,[.45,.36,.22],9,.048);k.add(new T.TorusGeometry(.030,.007,5,12),dark,[0,-.112,.322],[.6,0,0])})},
   // The asilla: a pole that gives a little, and from each end a basket on three cords. It hangs level from the shoulder. Such
   // poles are on Attic vases; length, baskets and load are our own choice. Resting place: POLE in folk-clips.js.
   yoke:{bone:'Spine2',sex:'men',far:80,hang:POLE,make:make('yoke',k=>{

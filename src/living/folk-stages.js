@@ -64,7 +64,7 @@ export function gatePosts(guard){
       one('watch',at(s*(w-.15),v,v>0?0:Math.PI,'guard',guard.who,['spear',shields[(n+(s>0?1:0))%3]]));
     const toll=at(-(w+1.1),-d-3.2,Math.PI/2,'sit',{...citizen,age:'elder'},['stool'],{sit:true,room:.4});
     posts.push({x:toll.x,z:toll.z,when:'work',people:[toll]});
-    const o=at(-(w+.1),-d-2.6,-Math.PI/2+.3,'idle',{...slave,bare:h(1)<.5},['sack']);one('rest',o);
+    const o=at(-(w+.1),-d-2.6,-Math.PI/2+.3,'restLoad',{...slave,bare:h(1)<.5},['sack']);one('rest',o);
     // Hawkers, mostly women (Ar. Wasps 497, Lys. 456-8).
     for(let i=0;i<(g.major?5:2);i++){
       const s=i%2?1:-1,v=(i<2?-1:1)*(d+5+3.2*i),m=at(s*(w+1.0+.5*h(9+i)),v,-s*Math.PI/2+.5*(h(20+i)-.5),i%3===2?'balance':'idle',i%3===1?{sex:'men',dress:'tunic',wears:['pilos']}:{sex:'women'},

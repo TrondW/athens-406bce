@@ -603,6 +603,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // Nobody waits with hanging arms. The way to stand changes now and then.
   function stance(p,u){
     if(p.act==='idle'&&p.base!=='idle')return p.base;
+    const first=p.post?.people?.[p.member]?.things?.[0];if(first==='sack'||first==='amphora')return 'restLoad'; // a hand stays on the load
     const held=(p.post?.people?.[p.member]?.things??[]).length,list=ways[held?'laden':p.look.sex==='women'?'women':p.look.dress==='tunic'?'tunic':'robe'];
     if(held&&!/^hand-/.test(p.post.people[p.member].things[0]))return p.base;
     return seemly(p.look,list[Math.floor(u*list.length)%list.length],p.id*.37,held);
