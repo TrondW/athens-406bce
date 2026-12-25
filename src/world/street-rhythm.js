@@ -6,7 +6,7 @@ import * as T from 'three';
 import {fronts} from './street-front-kit.js';
 
 const kinds=Object.entries(fronts).filter(([,q])=>q.often>0);
-const GAP=12;
+const GAP=12,COURT=13;
 // Columns as in house-fronts.js, `step` metres apart along face f. `lane` says
 // that the ground before the wall runs on along it, as a street does and a
 // court does not. `home` says whether the wall belongs to an ordinary house.
@@ -40,12 +40,20 @@ export function* streetRhythm({f,cols,step,rng,ray,hit,home,dug,floor,taken,used
       if(need>n)continue
       if(q.wall>3&&i-big<16||name==='shop'&&street<9||name==='doorAjar'&&street<6.5)continue
       if(q.half>1&&street<6.5)continue
+      // Closed at both ends within a few steps: a court. A door ajar there would open on another
+      // court in the middle of the house, and an awning would shade a bare corner (B283).
+      if(street<COURT&&(name==='doorAjar'||name==='shop'||name==='awning'))continue
       if((name==='doorAjar'||name==='shop'||name==='stair')&&(dug?.(cols[i+(need>>1)].x,cols[i+(need>>1)].z)||!stepsOut(cols[i+(need>>1)])))continue
       // A stone footing would cover the sill and stand like a parapet before the opening.
       if((name==='doorAjar'||name==='shop')&&cols.slice(i,i+need).some(c=>c.out>.07&&!(c.sill<c.y+.3)))continue
       const c=cols[i],mid=cols[i+(need>>1)];
       // Level ground at the foot, clear street before it and wall behind it.
       let ok=true;for(let j=0;j<need&&ok;j++){const p=cols[i+j];ok=p.room>q.room+p.out&&Math.abs(p.y-mid.y)<(q.solid||name==='shop'?.16:.5)}
+      // What reaches out from the wall keeps clear of a wall that meets it in a corner.
+      if(ok&&q.half>1)for(const h of [1.1,2.1])for(const s of [-1,1]){
+        const x=(c.x+cols[i+need-1].x)/2+f.nx*.45,z=(c.z+cols[i+need-1].z)/2+f.nz*.45;
+        if(ray(x,mid.y+h,z,s*f.nz,-s*f.nx,q.half+.25).t<q.half+.2)ok=false;
+      }
       if(!ok||f.y1-mid.y<q.wall-.05||used.some(u=>u[2]===name&&Math.hypot(u[0]-c.x,u[1]-c.z)<(q.half<.5?7:GAP)))continue;
       // A face can run on from a low wall to a taller one. Feel for this wall
       // as high as the piece reaches, and at the coping it is to sit on.
