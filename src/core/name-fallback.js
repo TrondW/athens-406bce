@@ -28,7 +28,7 @@ export function roleFromName(mesh){
     r.ground=m[1];
     if(/^terrain-(?:core-2400m|macro-30km)-\d+$/.test(name))r.runs='terrain';
   }else if(name==='acropolis-south-cliff-terraced-sculpt'||name==='acropolis:rock-cut-way'||name==='kerameikos-outer-meadow-patch'||
-    name.startsWith('acropolis-rim-cliff-')||name.startsWith('acropolis-rim-blocks-'))r.ground='outcrop';
+    name.startsWith('acropolis-rim-cliff-'))r.ground='outcrop';
   else if(name==='pnyx:earth')r.ground='terrace';
   if(!mesh.isInstancedMesh&&(parent==='agora-perimeter-paving'||name==='agora-limestone-paths-and-runnels'||
     name==='road-panathenaic_way'||parent==='road-panathenaic_way'||parent==='athens-road-moss-verges'))r.contact='agora';

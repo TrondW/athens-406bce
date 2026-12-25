@@ -57,7 +57,7 @@ function loaf(k,rng,s,at,c){
   const g=new SphereGeometry(s*1.25,16,7),q=g.attributes.position;
   for(let i=0;i<q.count;i++){
     const x=q.getX(i),z=q.getZ(i),y=q.getY(i)*(q.getY(i)>0?.52:.26),cut=Math.min(Math.abs(x),Math.abs(z))/s;
-    q.setY(i,y-(y>0?s*.13*Math.max(0,1-cut/.18):0));
+    q.setY(i,y-(y>0?s*.08*Math.max(0,1-cut/.18):0));
   }
   g.computeVertexNormals();k.add(g,c,at,[rng.range(-.35,.35),rng.range(0,6.283),rng.range(-.35,.35)],1,.12,.03);
 }

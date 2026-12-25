@@ -20,7 +20,6 @@ import {terraceCut,refineNorthTerrain} from './house-terraces.js';
 // with dual-scale anti-tiling horizontal-stratified Attic limestone cliffs, rich Mediterranean hillside
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
-import {mergeVertices,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {bareRock} from '../materials/ground-layers.js';
 import {grottoes} from '../arch/north-grottoes.js';
 import { slopeWalks } from '../city/peripatos-route.js';
@@ -1643,56 +1642,6 @@ function setFooting(geometry, bare = 0) {
   geometry.setAttribute('footing', new THREE.BufferAttribute(out, 4));
 }
 
-// Where a hard bed breaks, blocks of it stand out of the slope: split limestone
-// with blunt arrises, wider than tall, lying with the beds and half sunk in. Each
-// has some hundred faces of its own; the cliff mesh is too coarse to carry an edge.
-// They stand in groups and rows, not evenly. Placing conjectural.
-export function buildCliffBlocks(cliff, seed) {
-  const p = cliff.attributes.position, n = cliff.attributes.normal, pos = [], index = [], taken = [];
-  const shapes = [0, 1, 2, 3].map(q => {
-    const ico = mergeVertices(new THREE.IcosahedronGeometry(1, 3).deleteAttribute('uv').deleteAttribute('normal')), v = new THREE.Vector3(), a = ico.attributes.position, cuts = [];
-    for (let i = 0; i < 11; i++) { const e = hash3(i, q, 31) * 6.283, h = hash3(i, q, 47) * 2 - 1, s = Math.sqrt(1 - h * h); cuts.push([new THREE.Vector3(Math.cos(e) * s, h, Math.sin(e) * s), .56 + .24 * hash3(i, q, 59)]); }
-    for (let i = 0; i < a.count; i++) {
-      v.fromBufferAttribute(a, i);
-      for (const [c, d] of cuts) { const o = v.dot(c) - d; if (o > 0) v.addScaledVector(c, -o); }
-      v.multiplyScalar(1 + .03 * (vnoise3(4 * v.x + 9 * q, 4 * v.y, 4 * v.z) - .5));
-      a.setXYZ(i, v.x, v.y, v.z);
-    }
-    return ico;
-  });
-  for (let k = 0; k < p.count; k++) {
-    const x = p.getX(k), y = p.getY(k), z = p.getZ(k), up = n.getY(k), a = hash3(k, seed, 5);
-    if (up > .86 || up < .12) continue;
-    const {d, past} = rimDistance(x, z);
-    if (past > 0 || d < 1.6 || y < heightAt(x, z) - .35) continue;
-    // A bed crops out along a height that rises and falls slowly along the hill.
-    const bed = y / 3.4 + 1.6 * vnoise3(x * .045, 3, z * .045), near = Math.abs(bed - Math.round(bed)) * 2;
-    if (a > .30 * cpuSmoothstep(.55, .15, near) * cpuSmoothstep(.44, .62, vnoise3(x * .13, 7, z * .13))) continue;
-    const s = .42 + .95 * hash3(k, seed, 17) ** 2;
-    // Walks, caves and their forecourts stay free.
-    if (slopeWalks.some(w => distToPolylineWithTangent(x, z, w.pts).dist < w.width / 2 + .7 + s) || grottoes.some(c => Math.hypot(x - c.x, z - c.z) < (c.width ?? 4) / 2 + 4.5 + s)) continue;
-    if (taken.some(([u, v, w]) => Math.hypot(u - x, v - z) < .62 * (s + w))) continue;
-    taken.push([x, z, s]);
-    const shape = shapes[Math.floor(hash3(k, seed, 23) * 4)], b = shape.attributes.position, first = pos.length / 3;
-    const l = Math.hypot(n.getX(k), n.getZ(k)) || 1, ox = n.getX(k) / l, oz = n.getZ(k) / l, turn = .7 * (hash3(k, seed, 29) - .5), c = Math.cos(turn), e = Math.sin(turn), dip = .16 * (hash3(k, seed, 37) - .5);
-    const wide = s * (1.15 + .6 * hash3(k, seed, 41)), tall = s * (.62 + .3 * hash3(k, seed, 43)), deep = s * .85, back = .32 * deep,
-      // The front lies back with the hill. Upright, one looks from the foot under every block, and its shaded belly reads as a hole.
-      lie = .85 * Math.min(1.7, up / Math.sqrt(1 - up * up));
-    for (let i = 0; i < b.count; i++) {
-      const u = b.getX(i) * wide, h = b.getY(i) * tall + dip * u, o = b.getZ(i) * deep, U = c * u - e * o, O = e * u + c * o - back - lie * h;
-      pos.push(x + oz * U + ox * O, y - .10 * tall + h, z - ox * U + oz * O);
-    }
-    for (const i of shape.index.array) index.push(first + i);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2).map((_, i) => i % 2 ? (pos[(i - 1) / 2 * 3 + 2] - 14) / 78 : (pos[i / 2 * 3] + 32) / 188), 2));
-  g.setIndex(index);
-  const split = toCreasedNormals(g, .42); // flat faces, hard edges
-  split.userData.blocks = taken.length;
-  return split;
-}
-
 function buildAcropolisCliffCrags() {
   const group = new THREE.Group();
   group.name = 'attic-limestone-cliff-crags';
@@ -1798,12 +1747,6 @@ function buildAcropolisCliffCrags() {
     declareRole(face, { ground: 'outcrop' });
     face.castShadow = face.userData.castShadow = face.receiveShadow = true;
     group.add(face);
-    const blocks = new THREE.Mesh(buildCliffBlocks(geometry, name.length), karstMat);
-    setFooting(blocks.geometry, 3);
-    blocks.name = 'acropolis-rim-blocks-' + name;
-    declareRole(blocks, { ground: 'outcrop' });
-    blocks.castShadow = blocks.userData.castShadow = blocks.receiveShadow = true;
-    group.add(blocks);
   }
 
   // Legacy floating South/SE pancake crags REMOVED (replaced by the continuous real 3D terraced cliff sculpt above!)
