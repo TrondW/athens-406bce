@@ -2,6 +2,7 @@
 // a road, and room for what stands there (B228: they stood on bare meadow).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {whole} from '../src/core/in-steps.js';
 import {buildCity} from './support/city-rig.mjs';
 const {world,soil}=await buildCity({trees:true});
@@ -74,4 +75,17 @@ test('no farm lies on the plots inside the wall or on the paths of the Olympieio
     for(const u of [-1,-.5,0,.5,1])for(const v of [-1,-.5,0,.5,1])if(taken(p.x+c*u*p.w+s*v*p.d,p.z-s*u*p.w+c*v*p.d))bad.push(p.use+' '+f.id)}
   for(const {pts} of farmTracks)for(const [x,z] of pts)if(taken(x,z))bad.push('track '+[x,z]);
   assert.deepEqual([...new Set(bad)],[]);
+});
+
+test('farms give way to the story, its errands and races, the precincts and every road',async()=>{
+  const {storyGround:now,written}=await import('../tools/story-ground.mjs'),{storyGround}=await import('../src/data/story-ground.js');
+  assert.equal(readFileSync(new URL('../src/data/story-ground.js',import.meta.url),'utf8'),written(await now()),'the story has moved: node tools/story-ground.mjs, then tools/farmsteads.mjs');
+  // The horseman Kephisias and the turning post of the race, both once inside a farmyard.
+  for(const [x,z] of [[625,545],[690,470]])assert.ok(storyGround.some(p=>p[0]===x&&p[1]===z));
+  const {farmGroundTaken}=await import('../src/city/farm-ground.js'),{farms,farmTracks}=await import('../src/world/farmstead-plan.js'),bad=[];
+  for(const f of farms){
+    const t=farmGroundTaken(f.x,f.z);if(t)bad.push(f.id+' on '+t);
+    for(const p of f.parts){const t=farmGroundTaken(p.x,p.z,Math.min(p.w,p.d));if(t)bad.push(p.use+' of '+f.id+' on '+t)}
+  }
+  assert.ok(farmTracks.length>100);assert.deepEqual(bad,[]);
 });

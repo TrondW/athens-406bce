@@ -36,6 +36,8 @@ import {gravePlan} from '../data/grave-reliefs.js';
 import {familyGraves,mountGraves} from '../world/grave-reliefs.js';
 import {residentialPlot,plannedHouse} from './residential-plots.js';
 import {fields} from '../data/reserved-ground.js';
+import {farmGroundTaken} from './farm-ground.js';
+import {farmPlaces} from '../data/farm-places.js';
 import {kollytosPlot} from './kollytos.js';
 import {courtId,courtBlocks,dressCourt,fitRearWing,openLeaves} from './kollytos-court.js';
 import {skambonidaiPlot} from './skambonidai.js';
@@ -5184,11 +5186,12 @@ function* neighborhoods(){
       for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=i/2*(w+front*.4),v=j/2*(d+front/2)+front/2,y=atticaGround(x+c*u+s*v,z-s*u+c*v);if(y<lo)lo=y;if(y>hi)hi=y}
       return hi-lo;
     };
-    const now=drop(x,z,rotY,0);if(now<=.8)return [x,z,rotY];
-    let best={cost:now+.25*drop(x,z,rotY,7),x,z,yaw:rotY};
-    for(let r=0;r<=72;r+=4)for(let k=0;k<(r?16:1);k++){
+    const now=drop(x,z,rotY,0),leave=farmGroundTaken(x,z);if(now<=.8&&!leave)return [x,z,rotY];
+    // Whoever has the ground already, a person of the story or a way, has it before the farm: such a spot must be left.
+    let best={cost:leave?Infinity:now+.25*drop(x,z,rotY,7),x,z,yaw:rotY};
+    for(let r=0;r<=(best.cost===Infinity?140:72);r+=4)for(let k=0;k<(r?16:1);k++){
       const X=x+r*Math.sin(k*Math.PI/8),Z=z+r*Math.cos(k*Math.PI/8);
-      if(r&&(queryNearestRoad(X,Z).clearance<16||queryRoadReserve(X,Z).clearance<10||inQuarter(X,Z,16)||isWater(X,Z)||isInsideHousingLimit(X,Z)||isCivicOrWaterExcluded(X,Z,12)||isV6MonumentExcluded(X,Z,8)||fields.some(f=>f.id!=='farmsteads'&&f.on(X,Z,14))||
+      if(r&&(queryNearestRoad(X,Z).clearance<16||queryRoadReserve(X,Z).clearance<10||inQuarter(X,Z,16)||isWater(X,Z)||isInsideHousingLimit(X,Z)||isCivicOrWaterExcluded(X,Z,12)||isV6MonumentExcluded(X,Z,8)||farmGroundTaken(X,Z)||fields.some(f=>f.id!=='farmsteads'&&f.on(X,Z,14))||
         [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((l,i)=>distToPolylineWithTangent(X,Z,l,i===0).dist<21)||farmyardSpots.some(f=>Math.hypot(f.x-X,f.z-Z)<38)||
         farmPlots.some(([,u,v])=>(u!==x||v!==z)&&Math.hypot(u-X,v-Z)<30)))continue;
       for(let t=0;t<8;t++){const yaw=rotY+t*Math.PI/4,cost=drop(X,Z,yaw,0)+.25*drop(X,Z,yaw,7)+.004*r;if(cost<best.cost)best={cost,x:X,z:Z,yaw}}
@@ -5203,7 +5206,13 @@ function* neighborhoods(){
     // a road or a street of houses has taken are gone.
     if(farm&&!oldPlan&&(queryNearestRoad(x,z).clearance<14||inQuarter(x,z,16)||
       [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((w,i)=>distToPolylineWithTangent(x,z,w,i===0).dist<21)))return;
-    if(farm&&!oldPlan)[x,z,rotY]=gentler(x,z,rotY,ARCH_SPECS[index].W*sx/2,ARCH_SPECS[index].L*sz/2);
+    // The search asks the ground some hundred thousand times: tools/farm-places.mjs has done it beforehand. A house
+    // that is not in its list, or whose plot has moved since, looks for itself.
+    if(farm&&!oldPlan){
+      const kept=farmPlaces[house],from=[x,z].map(Math.round).join();
+      if(kept?.[0]===from)[,x,z,rotY]=kept;
+      else{[x,z,rotY]=gentler(x,z,rotY,ARCH_SPECS[index].W*sx/2,ARCH_SPECS[index].L*sz/2).map(v=>+v.toFixed(3));globalThis.__farmSearch?.set(house,[from,x,z,rotY])}
+    }
     const spec = ARCH_SPECS[index];
     const width=spec.W*sx, depth=spec.L*sz;
     // The basin overlaps the outer 28 m of the high-resolution core.

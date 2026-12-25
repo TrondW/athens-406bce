@@ -4,7 +4,7 @@
 // city, so nothing lands in a house, a wall, a road, a river or a tree.
 //   node tools/farmsteads.mjs          writes src/data/farmsteads.js
 //   node tools/farmsteads.mjs --check  exits 1 if the farms have changed since
-// Run after a change to the farmhouses, the roads or the places outside the wall,
+// Run after a change to the farmhouses (tools/farm-places.mjs), the roads or the places outside the wall,
 // and then tools/tree-room.mjs. Takes a minute.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -20,6 +20,7 @@ const {isCivicOrWaterExcluded,isInsideThemistocleanWall,queryNearestRoad,ANCIENT
 const {plantingClearance}=await import('../src/world/house-clearance.js'),{fieldAt}=await import('../src/data/reserved-ground.js'),{touchesBurialPlot}=await import('../src/city/kerameikos-plots.js');
 const {lyceumLocal}=await import('../src/city/lyceum-plan.js'),{fields:wayside,fieldLocal}=await import('../src/world/wayside-plan.js'),{nearFieldPath}=await import('../src/city/field-paths.js');
 const {ATTIC_RIVERS,waterDistance}=await import('../src/geo/attic-waters.js'),{cityPlan}=await import('../src/city/city-plan.js'),{RNG}=await import('../src/core/rng.js');
+const {farmGroundTaken}=await import('../src/city/farm-ground.js');
 const {HOUSE,SIZES}=await import('../src/world/farmstead-plan.js');
 console.warn=warn;
 const layout=buildAthensNeighborhoods({layoutOnly:true}),vacant=plantingClearance(),ground=(x,z)=>atticaGround(x,z,soil);
@@ -29,6 +30,8 @@ const box=(u,v,w,d)=>{const a=Math.abs(u)-w,b=Math.abs(v)-d;return hyp(Math.max(
 /** Ground that belongs to nobody and holds nothing. Without `bare`, houses of the farms count too. */
 function open(x,z,r){
   if(isCivicOrWaterExcluded(x,z,r-8)||waterDistance(x,z)<r+6||touchesBurialPlot(x,z,r)||nearFieldPath(x,z,r+.5)||fieldAt(x,z,r+1))return false;
+  // Three metres round everyone and everything of the story, and the precincts stay open.
+  if(farmGroundTaken(x,z,r,false))return false;
   for(const s of cityPlan().sites)if(hyp(x-s.x,z-s.z)<hyp(s.w,s.d)+r+2)return false;
   for(const f of wayside){const [u,v]=fieldLocal(f,x,z);if(Math.abs(u)<f.w/2+r+1&&Math.abs(v)<f.d/2+r+1)return false}
   {const [u,v]=lyceumLocal(x,z);if(u>-34-r&&u<205+r&&v>-48-r&&v<58+r)return false}
@@ -132,7 +135,7 @@ const taken=[];
 const room=(use,x,z,yaw,w,d,m)=>{
   const o={x,z,yaw},nu=Math.max(1,Math.ceil(w/1.7)),nv=Math.max(1,Math.ceil(d/1.7));
   for(const t of taken)if(hyp(t.x-x,t.z-z)<t.r+hyp(w,d)+m){for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const [u,v]=Q(t,...P(o,i/nu*w,j/nv*d));if(box(u,v,t.w,t.d)<m)return false}for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,0]]){const [u,v]=Q(o,...P(t,a*t.w,b*t.d));if(box(u,v,w,d)<m)return false}}
-  for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const [X,Z]=P(o,i/nu*w,j/nv*d);if(isInsideThemistocleanWall(X,Z)||!open(X,Z,.7)||track(X,Z,1.9))return false}
+  for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const [X,Z]=P(o,i/nu*w,j/nv*d);if(isInsideThemistocleanWall(X,Z)||!open(X,Z,.7)||track(X,Z,1.9)||farmGroundTaken(X,Z,1.9))return false}
   return true;
 };
 const lean=(x,z,yaw,w,d)=>{const o={x,z,yaw},h=[[0,0],[-w,0],[w,0],[0,-d],[0,d],[-w,-d],[w,d],[-w,d],[w,-d]].map(([u,v])=>ground(...P(o,u,v)));return Math.max(...h)-Math.min(...h)};
