@@ -248,6 +248,19 @@ function boxGeo(w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
   return ensureNonIndexed(g);
 }
 
+/** A flat box of fired clay, such as the coping of a parapet. The roof's finish reads its picture in
+ *  metres: with the plain 0 to 1 of a box one tile was drawn out over the whole wall and looked like
+ *  the grain of a plank (B206). It starts off the zero, by which house-tiles.js knows a pitched roof. */
+function copingGeo(...box) {
+  const g = boxGeo(...box), {position: p, normal: n, uv} = g.attributes;
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))];
+    if (y > .7) { const along = box[0] >= box[2]; uv.setXY(i, 7.31 + (along ? p.getX(i) : p.getZ(i)), 7.17 + (along ? p.getZ(i) : p.getX(i))); }
+    else uv.setXY(i, 7.31 + (x > z ? p.getZ(i) : p.getX(i)), 7.17 + p.getY(i));
+  }
+  return g;
+}
+
 /** Create a non-indexed quad geometry (position, normal, uv) with explicit winding p0->p1->p2, p0->p2->p3. */
 function quadGeo(p0, p1, p2, p3, uv0, uv1, uv2, uv3) {
   const positions = new Float32Array([
@@ -1096,7 +1109,7 @@ function buildOikiaArchetype({
       const wx = W * 0.5 - 0.24;
       const wallH = 2.45;
       walls.push(boxGeo(0.46, wallH, midL + 0.2, wx, 0.6 + wallH * 0.5, courtZCenter));
-      roofs.push(boxGeo(0.68, 0.20, midL + 0.32, wx, 0.6 + wallH + 0.10, courtZCenter));
+      roofs.push(copingGeo(0.68, 0.20, midL + 0.32, wx, 0.6 + wallH + 0.10, courtZCenter));
       // Rhythmic dressed limestone wall pilasters (tucked cleanly beneath terracotta coping) + cutout side gate!
       if (fantasy) for (const pz of [-midL * 0.36, midL * 0.36]) {
         socles.push(boxGeo(0.56, wallH - 0.04, 0.42, wx, 0.6 + (wallH - 0.04) * 0.5, courtZCenter + pz));
@@ -2351,8 +2364,8 @@ function buildArtisanWorkshopArchetype() {
     x: 0, y: 0.6 + hMain, z: 0, rotY: Math.PI / 2, overhang: 0.42,
   });
   if (fantasy) {
-    roofs.push(boxGeo(1.05, 3.35, 1.05, -W * 0.30, 0.6 + hMain + 1.68, -L * 0.22));
-    roofs.push(boxGeo(1.28, 0.26, 1.28, -W * 0.30, 0.6 + hMain + 3.38, -L * 0.22));
+    roofs.push(copingGeo(1.05, 3.35, 1.05, -W * 0.30, 0.6 + hMain + 1.68, -L * 0.22));
+    roofs.push(copingGeo(1.28, 0.26, 1.28, -W * 0.30, 0.6 + hMain + 3.38, -L * 0.22));
     recesses.push(boxGeo(0.76, 0.14, 0.76, -W * 0.30, 0.6 + hMain + 3.52, -L * 0.22));
   } else {
     addClayChimneyPot(roofs, -W*.30, -L*.22);
@@ -2464,11 +2477,11 @@ function buildHeroonShrineArchetype() {
   walls.push(boxGeo(3.2, wallH, 0.44, W * 0.5 - 1.6, wy, L * 0.5 - 0.22));
   // Terracotta saddle coping crowning all temenos walls
   const cy = 0.68 + wallH + 0.10;
-  roofs.push(boxGeo(W + 0.22, 0.20, 0.62, 0, cy, -L * 0.5 + 0.22));
-  roofs.push(boxGeo(0.62, 0.20, L + 0.22, -W * 0.5 + 0.22, cy, 0));
-  roofs.push(boxGeo(0.62, 0.20, L + 0.22, W * 0.5 - 0.22, cy, 0));
-  roofs.push(boxGeo(3.3, 0.20, 0.62, -W * 0.5 + 1.6, cy, L * 0.5 - 0.22));
-  roofs.push(boxGeo(3.3, 0.20, 0.62, W * 0.5 - 1.6, cy, L * 0.5 - 0.22));
+  roofs.push(copingGeo(W + 0.22, 0.20, 0.62, 0, cy, -L * 0.5 + 0.22));
+  roofs.push(copingGeo(0.62, 0.20, L + 0.22, -W * 0.5 + 0.22, cy, 0));
+  roofs.push(copingGeo(0.62, 0.20, L + 0.22, W * 0.5 - 0.22, cy, 0));
+  roofs.push(copingGeo(3.3, 0.20, 0.62, -W * 0.5 + 1.6, cy, L * 0.5 - 0.22));
+  roofs.push(copingGeo(3.3, 0.20, 0.62, W * 0.5 - 1.6, cy, L * 0.5 - 0.22));
   // Dressed limestone gate piers flanking the temenos entrance
   socles.push(boxGeo(0.64, wallH + 0.65, 0.64, -1.62, 0.68 + (wallH + 0.65) * 0.5, L * 0.5 - 0.22));
   socles.push(boxGeo(0.64, wallH + 0.65, 0.64, 1.62, 0.68 + (wallH + 0.65) * 0.5, L * 0.5 - 0.22));
@@ -2746,7 +2759,7 @@ function buildSplitLevelHillsideArchetype() {
     x: -W * 0.5 + 1.4, y: 5.0, z: courtZ, rotY: Math.PI / 2, overhang: 0.32,
   });
   walls.push(boxGeo(0.46, 2.5, midL + 0.3, W * 0.5 - 0.23, 0.6 + 1.25, courtZ));
-  roofs.push(boxGeo(0.68, 0.20, midL + 0.4, W * 0.5 - 0.23, 3.20, courtZ));
+  roofs.push(copingGeo(0.68, 0.20, midL + 0.4, W * 0.5 - 0.23, 3.20, courtZ));
 
   // Rear uphill wing (-Z: stepped +1.85m UP the slope, y=2.55..7.95m) + stone cornice + hipped roof + cantilevered balcony
   const hBack = 5.4;
@@ -2962,7 +2975,7 @@ function buildLCompoundArchetype() {
   const cy = 0.6 + wallH + 0.10;
   // East wall (+X): articulated with rhythmic dressed stone pilasters (tucked cleanly under coping) & recessed garden wicket gate
   walls.push(boxGeo(0.50, wallH, westL, W * 0.5 - 0.25, wy, westZ));
-  roofs.push(boxGeo(0.74, 0.22, westL + 0.22, W * 0.5 - 0.25, cy, westZ));
+  roofs.push(copingGeo(0.74, 0.22, westL + 0.22, W * 0.5 - 0.25, cy, westZ));
   if (fantasy) for (const pz of [-westL * 0.38, westL * 0.36]) {
     socles.push(boxGeo(0.60, wallH - 0.04, 0.46, W * 0.5 - 0.24, 0.6 + (wallH - 0.04) * 0.5, westZ + pz));
   }
@@ -2974,13 +2987,13 @@ function buildLCompoundArchetype() {
   if (leftWallW > 0.3) {
     const lx = -W * 0.5 + dW + leftWallW * 0.5;
     walls.push(boxGeo(leftWallW, wallH, 0.50, lx, wy, L * 0.5 - 0.25));
-    roofs.push(boxGeo(leftWallW + 0.2, 0.20, 0.72, lx, cy, L * 0.5 - 0.25));
+    roofs.push(copingGeo(leftWallW + 0.2, 0.20, 0.72, lx, cy, L * 0.5 - 0.25));
   }
   const rightWallW = (W * 0.5) - (gateX + gateW * 0.5);
   if (rightWallW > 0.3) {
     const rx = gateX + gateW * 0.5 + rightWallW * 0.5;
     walls.push(boxGeo(rightWallW, wallH, 0.50, rx, wy, L * 0.5 - 0.25));
-    roofs.push(boxGeo(rightWallW + 0.2, 0.20, 0.72, rx, cy, L * 0.5 - 0.25));
+    roofs.push(copingGeo(rightWallW + 0.2, 0.20, 0.72, rx, cy, L * 0.5 - 0.25));
   }
   // Two jambs stand on the stone sill and receive a timber lintel.
   // Keep the double leaves recessed behind the projecting tiled hood.
@@ -3781,7 +3794,7 @@ function buildAddonChimneyGeo() {
     clay(.164,.23,h,h*.5);
     clay(.191,.178,.058,h-.02);
     for(const a of [0,2*Math.PI/3,4*Math.PI/3]){
-      roofs.push(boxGeo(.064,.106,.064,x+.132*Math.cos(a),h+.051,.132*Math.sin(a),0,-a));
+      roofs.push(copingGeo(.064,.106,.064,x+.132*Math.cos(a),h+.051,.132*Math.sin(a),0,-a));
     }
     clay(.062,.271,.144,h+.17);
   }
@@ -3798,10 +3811,10 @@ function buildAddonDovecoteGeo() {
   for(let i=0;i<4;i++)walls.push(boxGeo(.235,.29,1.65,(i-1.5)*.505,1.275,0));
   for(const sign of [-1,1]){
     holes.push(faceQuadZ(0,1.275,sign*.643,1.5,.29,sign));
-    roofs.push(boxGeo(1.85,.058,.275,0,1.099,sign*.886));
-    roofs.push(boxGeo(2.14,.121,1.089,0,1.696,sign*.509,sign*.298));
+    roofs.push(copingGeo(1.85,.058,.275,0,1.099,sign*.886));
+    roofs.push(copingGeo(2.14,.121,1.089,0,1.696,sign*.509,sign*.298));
   }
-  roofs.push(boxGeo(2.21,.12,.186,0,1.871,0));
+  roofs.push(copingGeo(2.21,.12,.186,0,1.871,0));
   for(const x of [-.875,.875]){
     const points=[[x,1.61,-.825],[x,1.794,0],[x,1.61,.825]];
     if(x<0)points.reverse();
@@ -3865,10 +3878,10 @@ function buildFlatMudRoofOikiaArchetype() {
   walls.push(boxGeo(0.24, 0.36, dB, -W * 0.5 + 0.12, 0.6 + hBack + 0.18, backZ));
   walls.push(boxGeo(0.24, 0.36, dB, W * 0.5 - 0.12, 0.6 + hBack + 0.18, backZ));
   // Warm overhanging terracotta parapet coping tiles crowning flat-roof edges (eliminates brutalist raw-box rim!)
-  roofs.push(boxGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ - dB * 0.5 + 0.12));
-  roofs.push(boxGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ + dB * 0.5 - 0.12));
-  roofs.push(boxGeo(0.38, 0.14, dB + 0.28, -W * 0.5 + 0.12, 0.6 + hBack + 0.40, backZ));
-  roofs.push(boxGeo(0.38, 0.14, dB + 0.28, W * 0.5 - 0.12, 0.6 + hBack + 0.40, backZ));
+  roofs.push(copingGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ - dB * 0.5 + 0.12));
+  roofs.push(copingGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ + dB * 0.5 - 0.12));
+  roofs.push(copingGeo(0.38, 0.14, dB + 0.28, -W * 0.5 + 0.12, 0.6 + hBack + 0.40, backZ));
+  roofs.push(copingGeo(0.38, 0.14, dB + 0.28, W * 0.5 - 0.12, 0.6 + hBack + 0.40, backZ));
 
   // Exposed protruding cedar roof-beam ends along front & rear flat eaves
   for (let bx = -W * 0.42; bx <= W * 0.43; bx += 0.95) {
@@ -3879,10 +3892,10 @@ function buildFlatMudRoofOikiaArchetype() {
   walls.push(boxGeo(dS, hSide, midL + 0.1, -sideX, 0.6 + hSide * 0.5, courtZ));
   surface.push(boxGeo(dS - 0.36, 0.12, midL - 0.28, -sideX, 0.6 + hSide + 0.04, courtZ));
   walls.push(boxGeo(0.22, 0.30, midL, -W * 0.5 + 0.11, 0.6 + hSide + 0.15, courtZ));
-  roofs.push(boxGeo(0.38, 0.14, midL + 0.22, -W * 0.5 + 0.11, 0.6 + hSide + 0.34, courtZ));
+  roofs.push(copingGeo(0.38, 0.14, midL + 0.22, -W * 0.5 + 0.11, 0.6 + hSide + 0.34, courtZ));
   // Low plastered courtyard garden wall on right side (+X) with terracotta saddle coping!
   walls.push(boxGeo(0.40, 2.25, midL + 0.1, W * 0.5 - 0.20, 0.6 + 1.12, courtZ));
-  roofs.push(boxGeo(0.62, 0.18, midL + 0.24, W * 0.5 - 0.20, 0.6 + 2.34, courtZ));
+  roofs.push(copingGeo(0.62, 0.18, midL + 0.24, W * 0.5 - 0.20, 0.6 + 2.34, courtZ));
 
   // Front street wing (+Z) with flat tamped-earth sun terrace, tiled parapet coping & vine pergola
   walls.push(boxGeo(W, hFront, dF, 0, 0.6 + hFront * 0.5, frontZ));
@@ -3890,9 +3903,9 @@ function buildFlatMudRoofOikiaArchetype() {
   walls.push(boxGeo(W, 0.32, 0.22, 0, 0.6 + hFront + 0.16, frontZ + dF * 0.5 - 0.11));
   walls.push(boxGeo(0.22, 0.32, dF, -W * 0.5 + 0.11, 0.6 + hFront + 0.16, frontZ));
   walls.push(boxGeo(0.22, 0.32, dF, W * 0.5 - 0.11, 0.6 + hFront + 0.16, frontZ));
-  roofs.push(boxGeo(W + 0.26, 0.14, 0.38, 0, 0.6 + hFront + 0.36, frontZ + dF * 0.5 - 0.11));
-  roofs.push(boxGeo(0.38, 0.14, dF + 0.26, -W * 0.5 + 0.11, 0.6 + hFront + 0.36, frontZ));
-  roofs.push(boxGeo(0.38, 0.14, dF + 0.26, W * 0.5 - 0.11, 0.6 + hFront + 0.36, frontZ));
+  roofs.push(copingGeo(W + 0.26, 0.14, 0.38, 0, 0.6 + hFront + 0.36, frontZ + dF * 0.5 - 0.11));
+  roofs.push(copingGeo(0.38, 0.14, dF + 0.26, -W * 0.5 + 0.11, 0.6 + hFront + 0.36, frontZ));
+  roofs.push(copingGeo(0.38, 0.14, dF + 0.26, W * 0.5 - 0.11, 0.6 + hFront + 0.36, frontZ));
   for (let bx = -W * 0.40; bx <= W * 0.41; bx += 1.05) {
     wood.push(boxGeo(0.11, 0.12, dF + 0.46, bx, 0.6 + hFront - 0.10, frontZ));
   }
@@ -3962,10 +3975,10 @@ function buildSteppedFlatTerraceCourtArchetype() {
   walls.push(boxGeo(0.24, pH1, dB, -W * 0.5 + 0.12, 0.6 + hBack + pH1 * 0.5, backZ));
   walls.push(boxGeo(0.24, pH1, dB, W * 0.5 - 0.12, 0.6 + hBack + pH1 * 0.5, backZ));
   // Terracotta saddle coping tiles crowning the upper terrace parapet!
-  roofs.push(boxGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ - dB * 0.5 + 0.12));
-  roofs.push(boxGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ + dB * 0.5 - 0.12));
-  roofs.push(boxGeo(0.38, 0.15, dB + 0.26, -W * 0.5 + 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
-  roofs.push(boxGeo(0.38, 0.15, dB + 0.26, W * 0.5 - 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
+  roofs.push(copingGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ - dB * 0.5 + 0.12));
+  roofs.push(copingGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ + dB * 0.5 - 0.12));
+  roofs.push(copingGeo(0.38, 0.15, dB + 0.26, -W * 0.5 + 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
+  roofs.push(copingGeo(0.38, 0.15, dB + 0.26, W * 0.5 - 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
   for (let bx = -W * 0.44; bx <= W * 0.45; bx += 0.92) {
     wood.push(boxGeo(0.11, 0.12, dB + 0.58, bx, 0.6 + hBack - 0.12, backZ));
   }
@@ -3995,8 +4008,8 @@ function buildSteppedFlatTerraceCourtArchetype() {
   surface.push(boxGeo(dS - 0.40, 0.14, courtLen - 0.40, sideX, 0.6 + hSide + 0.04, courtMidZ));
   walls.push(boxGeo(0.22, 0.44, courtLen, -W * 0.5 + 0.11, 0.6 + hSide + 0.22, courtMidZ));
   walls.push(boxGeo(dS, 0.44, 0.22, sideX, 0.6 + hSide + 0.22, L * 0.5 - 0.11));
-  roofs.push(boxGeo(0.36, 0.14, courtLen + 0.20, -W * 0.5 + 0.11, 0.6 + hSide + 0.50, courtMidZ));
-  roofs.push(boxGeo(dS + 0.20, 0.14, 0.36, sideX, 0.6 + hSide + 0.50, L * 0.5 - 0.11));
+  roofs.push(copingGeo(0.36, 0.14, courtLen + 0.20, -W * 0.5 + 0.11, 0.6 + hSide + 0.50, courtMidZ));
+  roofs.push(copingGeo(dS + 0.20, 0.14, 0.36, sideX, 0.6 + hSide + 0.50, L * 0.5 - 0.11));
   for (let bz = backZ + dB * 0.5 + 0.5; bz <= L * 0.5 - 0.4; bz += 1.05) {
     wood.push(boxGeo(dS + 0.44, 0.11, 0.11, sideX, 0.6 + hSide - 0.10, bz));
   }
@@ -4004,9 +4017,9 @@ function buildSteppedFlatTerraceCourtArchetype() {
   // 3. Low limewashed courtyard enclosure walls on front (+Z) & right (+X) leaving a dramatic open courtyard void!
   const wallH = 2.15;
   walls.push(boxGeo(openW, wallH, 0.44, openCX, 0.6 + wallH * 0.5, L * 0.5 - 0.22));
-  roofs.push(boxGeo(openW + 0.16, 0.18, 0.64, openCX, 0.6 + wallH + 0.09, L * 0.5 - 0.22));
+  roofs.push(copingGeo(openW + 0.16, 0.18, 0.64, openCX, 0.6 + wallH + 0.09, L * 0.5 - 0.22));
   walls.push(boxGeo(0.44, wallH, courtLen, W * 0.5 - 0.22, 0.6 + wallH * 0.5, courtMidZ));
-  roofs.push(boxGeo(0.64, 0.18, courtLen + 0.16, W * 0.5 - 0.22, 0.6 + wallH + 0.09, courtMidZ));
+  roofs.push(copingGeo(0.64, 0.18, courtLen + 0.16, W * 0.5 - 0.22, 0.6 + wallH + 0.09, courtMidZ));
   // The trodden floor of the court, like the courts of the other houses. It lay among the window
   // recesses, whose material is an unlit room: a flat dark sheet in full sun (B281).
   // It ends just short of the door sill, which has the same height.
