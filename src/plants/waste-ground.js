@@ -38,13 +38,32 @@ export function seaSquill(far=false){
 /** Last year's straw and this summer's stalks with their empty umbels. */
 export function dryFennel(far=false){
   const f=species.fennel,m=builder(),r=new RNG('foeniculum'),straw=f.stem.map(linear),ray=linear(f.ray),seed=linear(f.seed),leaf=f.leaf.map(linear);
-  const umbel=(q,s)=>{if(far){m.head([q[0],q[1]+s*.6,q[2]],s*.8,s*.22,seed,1.1);return}
-    for(let i=0;i<7;i++){const a=i*2.4,d=s*Math.sqrt((i+.6)/7),e=[q[0]+Math.cos(a)*d,q[1]+s*(.72-.28*i/7),q[2]+Math.sin(a)*d];m.stem(q,e,.0011,ray,1);m.stem([e[0],e[1]-.004,e[2]],[e[0],e[1]+.008,e[2]],.005+.002*(i%2),seed,1.6)}};
+  // A round stalk through points, tapering from r to r1: seen from an arm's length in the lanes.
+  const stalk=(pts,r0,r1,c)=>{
+    const sides=5,rings=pts.map((p,i)=>{
+      const [a,b]=[pts[Math.max(0,i-1)],pts[Math.min(pts.length-1,i+1)]],t=i/(pts.length-1),w=r0+(r1-r0)*t,l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,d=[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l];
+      const f=Math.hypot(d[0],d[2]),u=f>.02?[-d[2]/f,0,d[0]/f]:[1,0,0],v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+      return Array.from({length:sides},(_,k)=>{const e=k/sides*6.2832,n=u.map((q,m)=>q*Math.cos(e)+v[m]*Math.sin(e));return m.vertex(p[0]+n[0]*w,p[1]+n[1]*w,p[2]+n[2]*w,n,c,.72+.38*t+.08*(k%2))})});
+    for(let i=1;i<rings.length;i++)for(let k=0;k<sides;k++){const n=(k+1)%sides,[a,b]=[rings[i-1],rings[i]];m.index.push(a[k],a[n],b[k],b[k],a[n],b[n])}
+  };
+  // A ripe umbel: thin rays, each with its own small umbel of four rays, and on
+  // every one a ribbed seed no longer than a grain of rice.
+  const ribbon=(p,q,w,c)=>{const l=Math.hypot(q[0]-p[0],q[2]-p[2])||1,x=-(q[2]-p[2])/l*w,z=(q[0]-p[0])/l*w,n=[0,.8,.3],k=m.vertex(p[0]-x,p[1],p[2]-z,n,c,.85);m.vertex(p[0]+x,p[1],p[2]+z,n,c,.85);m.vertex(...q,n,c,1.15);m.index.push(k,k+1,k+2)};
+  const grain=(p,a,c,g)=>{for(const s of [0,1.57]){const x=Math.cos(a+s)*.0013,z=Math.sin(a+s)*.0013,n=[-z*500,.5,x*500],k=m.vertex(p[0],p[1]-.0012,p[2],n,c,.8*g);
+    m.vertex(p[0]-x,p[1]+.0022,p[2]-z,n,c,g);m.vertex(p[0]+x,p[1]+.0022,p[2]+z,n,c,1.1*g);m.vertex(p[0],p[1]+.0056,p[2],n,c,1.25*g);m.index.push(k,k+1,k+2,k+2,k+1,k+3)}};
+  const umbel=(q,s,rays=6)=>{if(far){m.head([q[0],q[1]+s*.6,q[2]],s*.8,s*.22,seed,1.1);return}
+    for(let i=0;i<rays;i++){const a=i*2.4+q[1]*9,d=s*Math.sqrt((i+.6)/rays),e=[q[0]+Math.cos(a)*d,q[1]+s*(.78-.34*i/rays),q[2]+Math.sin(a)*d];m.stem(q,e,.0009,ray,.7);
+      for(let j=0;j<4;j++){const b=a+j*1.62,w=s*(.13+.05*(j%2)),o=[e[0]+Math.cos(b)*w,e[1]+s*(.17-.03*j),e[2]+Math.sin(b)*w];ribbon(e,o,.0005,ray);grain(o,b,j%3?seed:straw[0],.9+.25*((i+j)%3))}}};
   for(let i=0;i<3;i++){
-    const a=i*2.1+.6,h=[1.62,1.30,1.02][i],lean=r.range(.05,.13),b=[Math.cos(a)*.04,-.03,Math.sin(a)*.04],at=t=>[b[0]+Math.cos(a)*lean*t*t*h,h*t-.03*(1-t),b[2]+Math.sin(a)*lean*t*t*h],c=straw[i%straw.length];
-    for(let k=0;k<3;k++)m.stem(at(k/3),at((k+1)/3),.0085-.0017*k,c,.80);
-    umbel(at(1),.075);
-    for(let k=0;k<(far?2:3);k++){const t=.45+.17*k,e=a+k*2.4,p=at(t),l=.24-.035*k,q=[p[0]+Math.cos(e)*l*.6,p[1]+l,p[2]+Math.sin(e)*l*.6];m.stem(p,q,.0035,c,.6);umbel(q,.055-.006*k)}
+    const a=i*2.1+.6,h=[1.62,1.30,1.02][i],lean=r.range(.07,.16),sway=r.range(-.04,.04),b=[Math.cos(a)*.04,-.03,Math.sin(a)*.04],c=straw[i%straw.length];
+    // It leans out, sways back a little and bends at every joint where a side shoot leaves.
+    const at=t=>{const u=lean*t*t*h,v=sway*Math.sin(3.4*t)*h+(far?0:.007*Math.sin(t*18.5+i));return [b[0]+Math.cos(a)*u-Math.sin(a)*v,h*t-.03*(1-t),b[2]+Math.sin(a)*u+Math.cos(a)*v]};
+    if(far)for(let k=0;k<3;k++)m.stem(at(k/3),at((k+1)/3),.0085-.0017*k,c,.80);
+    else stalk([0,.12,.28,.45,.62,.79,.91,1].map(at),.0074,.0021,c);
+    umbel(at(1),.075,8);
+    for(let k=0;k<(far?2:3);k++){const t=.45+.17*k,e=a+k*2.4,p=at(t),l=.24-.035*k,to=v=>[p[0]+Math.cos(e)*l*.6*v,p[1]+l*(.72*v+.28*v*v),p[2]+Math.sin(e)*l*.6*v*(1.12-.12*v)],q=to(1);
+      if(far)m.stem(p,q,.0035,c,.6);else stalk([0,.35,.7,1].map(to),.0034,.0015,c);
+      umbel(q,.055-.006*k,6)}
     if(!far)for(let k=0;k<4;k++){const e=a+k*2.4+1,p=at(.10+.09*k);m.leaf(p,e,r.range(.12,.20),.007,.8,.9,leaf[k%leaf.length],{folds:2,base:1,wave:.3})}
   }
   return m.finish('Dry fennel');
