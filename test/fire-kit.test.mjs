@@ -64,3 +64,16 @@ test('no maker draws a flame of its own',()=>{
     }
   }
 });
+
+test('smoke keeps the form of its puffs, however long the city has been open',()=>{
+  // Time added to a height that is then scaled by the height itself presses the
+  // pattern flatter every second, until only level streaks are left (B257).
+  const code=readFileSync(new URL('../src/materials/gl-fires.js',import.meta.url),'utf8'),[,frag]=code.match(/const smokeFragment=([\s\S]*?)`;/);
+  const [,row]=frag.match(/vec2 at=vec2\([^,]+,(.+)\);/),K=9;
+  const at=(h,time)=>new Function('h','time','vPuff','grow','log','max','return '+row.replace(/(?<![\d.])\.(\d)/g,'0.$1'))(h,time,{w:K*h},1+.9*h,Math.log,Math.max);
+  for(const h of [.1,.5,.9]){
+    const pitch=t=>(at(h+.001,t)-at(h-.001,t))/.002;
+    assert.ok(Math.abs(pitch(900)-pitch(0))<1e-4,'pattern after a quarter of an hour: '+pitch(900)+' for '+pitch(0));
+    assert.ok(Math.abs(pitch(0)-K/(1+.9*h))<.01);
+  }
+});

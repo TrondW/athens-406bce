@@ -179,7 +179,10 @@ const smokeFragment=/* glsl */`
   void main(){
     float u=vPuff.x,h=vPuff.y,seed=vForm.z,soot=vForm.x;
     // Air slows the smoke and folds it as it climbs.
-    vec2 at=vec2(vPuff.z,vPuff.w-time*.85)/(1.+.9*h);
+    // The hours run beside the height, never through it: scaled with it, they
+    // pressed the puffs flatter every second until only level streaks were left.
+    float grow=1.+.9*h;
+    vec2 at=vec2(vPuff.z/grow,vPuff.w*log(grow)/max(.9*h,.001)-time*.85);
     vec4 roll=field(vec3(at*.55+seed,time*.07+seed));
     at+=(roll.xy-.5)*(1.1+2.2*h);
     vec4 fold=field(vec3(at*1.15-seed,time*.11));
