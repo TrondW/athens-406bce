@@ -16,6 +16,18 @@ export function openChannel(runs){
   return exposedRuns(exposedRuns(runs,stoa),road);
 }
 
+// Dressed walls hold the stream from a little outside the city wall. Above that it is
+// a brook between banks of earth (eridanos-brook.js).
+export const walledFrom=546;
+export function walledChannel(runs){
+  return openChannel(runs).map(run=>{
+    const k=run.findIndex(p=>p[0]<=walledFrom);
+    if(k<=0)return k?[]:run;
+    const [a,b]=run[k-1],[c,d]=run[k],t=(a-walledFrom)/(a-c);
+    return t>.999?run.slice(k):[[walledFrom,b+(d-b)*t],...run.slice(k)];
+  }).filter(run=>run.length>1);
+}
+
 function exposedRuns(runs,[inlet,outlet]){
   const exposed=[];
   for(const run of runs){
@@ -43,6 +55,13 @@ function exposedRuns(runs,[inlet,outlet]){
 const {pts,width}=ANCIENT_STREAMS.eridanos;
 const east=pts[0][0],west=pts.at(-1)[0],fall=.0009;
 const profiles=new WeakMap();
+/** The brook's own line: it swings gently from side to side within the old bed. */
+export function brookLine(x){
+  let k=1;while(k<pts.length-1&&x<pts[k][0])k++;
+  const [u,v]=pts[k-1],[a,b]=pts[k],l=Math.hypot(a-u,b-v),nx=-(b-v)/l,nz=(a-u)/l;
+  const free=Math.min(1,Math.max(0,(x-walledFrom)/12)),off=free*(.85*Math.sin(x*.105+1.3*Math.sin(x*.031))+.35*Math.sin(x*.27));
+  return {x:x+nx*off,z:v+(x-u)*(b-v)/(a-u)+nz*off,nx,nz};
+}
 
 // Every reach runs westward. Build a waterline at one metre intervals
 // in X, sampling the highest part of each transverse bed. Subtracting
@@ -85,6 +104,18 @@ function channel(){
     high=Math.max(high,Math.abs(x)>1112?bed+.63-fall*x:-Infinity);
     h[j]=Math.max(h[j],high+fall*x);
   }
+  // The brook falls with its valley. Where the survey has a low rise across the
+  // valley floor, the stream has cut through it instead of standing brim-full before it.
+  // Between its walls it stands level up to the mouth, and the brook comes down to that.
+  const mouth=x=>h[Math.round(east-505)]+fall*(x-505);
+  for(let j=0;j<g.length&&g[j].x>505;j++)if(g[j].x<=walledFrom)h[j]=Math.min(h[j],mouth(g[j].x));
+  let run=Infinity;
+  for(let j=0;j<g.length&&g[j].x>walledFrom;j++){
+    const {x}=g[j],p=brookLine(x),rim=Math.abs(x)>1112;
+    const bed=rim?g[j].bed+.5:Math.max(...[-1,0,1].map(q=>heightAt(p.x+p.nx*.7*q,p.z+p.nz*.7*q)))-.16;
+    run=Math.min(run-.004,bed,x<walledFrom+16?mouth(x)+.03+.104*(x-walledFrom):Infinity);
+    h[j]=run;
+  }
   function stage(x){
     const f=Math.min(h.length-1,Math.max(0,east-x)),i=Math.min(h.length-2,Math.floor(f));
     return h[i]+(h[i+1]-h[i])*(f-i);
@@ -97,10 +128,10 @@ function channel(){
   const changed=new Set();
   for(const {x,z,nx,nz,bed} of g){
     if(beneathStoa(x)||Math.abs(x)>1122)continue;
-    const target=stage(x)-.143;
+    const brook=x>walledFrom,mid=brook?brookLine(x):{x,z},target=stage(x)-(brook?.10:.143);
     if(target>bed+.08)continue;
     for(let side=-8;side<=8;side++){
-      const a=(x+nx*.32*side)/pitch,b=(z+nz*.32*side)/pitch;
+      const wide=brook?.13:.32,a=(mid.x+nx*wide*side)/pitch,b=(mid.z+nz*wide*side)/pitch;
       const i=Math.floor(a),j=Math.floor(b),t=a-i,u=b-j;
       const local=t+u<=1?[[i,j,1-t-u],[i+1,j,t],[i,j+1,u]]:[[i+1,j+1,t+u-1],[i+1,j,1-u],[i,j+1,1-t]];
       let y=0;

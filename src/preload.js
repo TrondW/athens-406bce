@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='7b2e2450f9e1759a';
+window.__SHADERS_VERSION='80526bcc78a0d387';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
@@ -577,6 +577,7 @@ const city=["/src/athens_main.js",
 "/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js",
 "/src/world/ilissos-ford.js",
 "/src/world/eridanos-low-water.js",
+"/src/world/eridanos-brook.js",
 "/src/world/eridanos-masonry.js",
 "/src/city/gate-flights.js",
 "/src/city/agrai-ascent.js",

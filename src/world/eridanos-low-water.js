@@ -25,6 +25,7 @@ const boulder=(()=>{const g=new IcosahedronGeometry(1,1),p=g.attributes.position
   for(let i=0;i<p.length;i+=3){const [x,y,z]=[p[i],p[i+1],p[i+2]],s=.93+.11*Math.sin(2.3*x+1.7*z+.6)+.07*Math.sin(3.1*z-2.2*y+x);at[i]=x*s;at[i+1]=y*s;at[i+2]=z*s}
   return {at,n}})();
 const gravel=rolled(small),cobble=rolled(large);
+export const rolledStone=r=>r>.1?boulder:r>.036?cobble:gravel;
 const dry=[.285,.235,.165],mid=[.185,.150,.105],wet=[.085,.072,.050],poros=[.50,.42,.30],stone=[[.42,.39,.34],[.33,.30,.26],[.47,.40,.31],[.25,.235,.215]];
 // The run of the bed inside the walls, a station every pace and a half.
 let line0=null;const stations=()=>line0??=walk();
