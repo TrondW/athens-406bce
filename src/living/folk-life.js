@@ -577,7 +577,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       // A child or a friend beside somebody goes round to the other side of the stone.
       if(bad?.hitCount&&m.beside){const own=g.people[n];own.moved===undefined&&(own.moved=refuge(m,y,hit,ground,1.4));if(own.moved){m=own.moved;y=m.y;bad=null}}
       if(bad?.hitCount){stats.refused[bad.hitTag??bad.tag??'?']=(stats.refused[bad.hitTag??bad.tag??'?']??0)+1;if(g.whole){g.dead=true;return}continue}
-      if(!m.trusted&&!m.front&&g.when!=='work'&&g.when!=='watch'&&shuts(m,y)){stats.refused.lane=(stats.refused.lane??0)+1;continue}
+      if(!m.trusted&&!m.front&&!/work|watch/.test(g.when)&&shuts(m,y)){stats.refused.lane=(stats.refused.lane??0)+1;continue}
       if(m.front&&hit(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front,y,m.span??.3).hitCount){if(g.whole){g.dead=true;return}continue}
       // Uneven ground would float a trough or a stool.
       if(m.front&&Math.abs(ground(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front)-y)>.10){g.dead=true;return}
