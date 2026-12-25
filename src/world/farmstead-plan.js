@@ -13,7 +13,7 @@
 // slaves had run away (Thucydides 7.27): farms near the wall are worked hard, some
 // of those farther out lie waste.
 // Conjectural: every farm, its plan, and which of them are deserted.
-import {farms as rows,tracks as lines} from '../data/farmsteads.js';
+import {farms as rows,tracks as lines,onward} from '../data/farmsteads.js';
 
 /** House type 0 of city/athens_neighborhoods.js, in metres before scaling, and its walled yard (city/farmyards.js). */
 export const HOUSE={w:5.3,d:5.7,doorX:-2.12,yard:7.8,front:11.4};
@@ -29,6 +29,16 @@ export const farms=rows.map(([id,x,z,yaw,sx,sz,waste,parts])=>{
 });
 /** {pts,w}: w metres wide; a track that serves one farm is narrower. */
 export const farmTracks=lines.map(([w,...pts])=>({w,pts}));
+/** The roads out of the gates beyond their last kerb: a cart track that narrows and runs out of sight behind a hill. */
+export const roadsOn=onward.map(([id,width,...pts])=>({id,width,pts}));
+for(const {width,pts} of roadsOn){
+  // From the road outwards: as wide as the road, then two carts, then one. Each length laps over the next.
+  const far=[...pts].reverse(),cuts=[[0,width*.92],[14,width*.80],[34,Math.min(width*.7,3.4)],[70,2.8],[130,2.4]];let run=0,k=0,from=0;
+  for(let i=1;i<far.length;i++){
+    run+=Math.hypot(far[i][0]-far[i-1][0],far[i][1]-far[i-1][1]);const last=i===far.length-1;
+    if(last||k+1<cuts.length&&run>=cuts[k+1][0]){farmTracks.push({w:cuts[k][1],pts:far.slice(from,i+1).reverse()});from=Math.max(0,i-1);while(k+1<cuts.length&&run>=cuts[k+1][0])k++}
+  }
+}
 
 const wave=(x,z)=>.5*Math.sin(x*.61+1.7*Math.sin(z*.37))+.5*Math.sin(z*.83-1.3*Math.sin(x*.29));
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};

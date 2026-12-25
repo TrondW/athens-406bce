@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import {whole} from '../src/core/in-steps.js';
 import {buildCity} from './support/city-rig.mjs';
 const {world,soil}=await buildCity({trees:true});
-const {buildAthensNeighborhoods}=await import('../src/city/athens_neighborhoods.js'),{ANCIENT_STREAMS,isInsideThemistocleanWall,queryNearestRoad,distToPolylineWithTangent}=await import('../src/city/athens_master_plan.js');
-const {farms,farmTracks,farmPoint,farmSward,farmTrees,HOUSE,isTree,onFarmTrack}=await import('../src/world/farmstead-plan.js');
+const {buildAthensNeighborhoods}=await import('../src/city/athens_neighborhoods.js'),{ANCIENT_ROADS,ANCIENT_STREAMS,isInsideThemistocleanWall,queryNearestRoad,distToPolylineWithTangent}=await import('../src/city/athens_master_plan.js');
+const {farms,farmTracks,roadsOn,farmPoint,farmSward,farmTrees,HOUSE,isTree,onFarmTrack}=await import('../src/world/farmstead-plan.js');
 const {farmPosts,farmBeasts}=await import('../src/living/farm-folk.js'),{work}=await import('../src/living/folk-clips.js'),{props}=await import('../src/living/folk-props.js');
 const {growFarmsteads}=await import('../src/world/farmsteads.js'),{atticaGround}=await import('../src/world/attica-ground.js'),ground=(x,z)=>atticaGround(x,z,soil);
 
@@ -45,4 +45,14 @@ test('the parts stand, and people and beasts have room among them',()=>{
   for(const m of farmPosts().flatMap(g=>g.people)){assert.ok(work[m.act],m.act);for(const t of m.things)assert.ok(props[t],t);const r=world.resolveCapsule(m.x,m.z,ground(m.x,m.z),.24,1.6);if(r.hitCount)bad.push(m.act+' '+r.hitTag+' '+m.x.toFixed(1)+','+m.z.toFixed(1))}
   for(const [id,x,z] of farmBeasts()){const r=world.resolveCapsule(x,z,ground(x,z),.25,.6);if(r.hitCount)bad.push(id+' '+r.hitTag+' '+x.toFixed(1)+','+z.toFixed(1))}
   assert.deepEqual(bad.slice(0,20),[]);
+});
+
+test('no road out of a gate ends in a meadow: a narrowing track takes it out of sight',()=>{
+  const inland=r=>!r.interurban&&r.id!=='itonian_road'&&Math.max(...r.pts.at(-1).map(Math.abs))<1400&&!isInsideThemistocleanWall(...r.pts.at(-1));
+  for(const r of ANCIENT_ROADS.filter(inland)){
+    const end=r.pts.at(-1);if(ANCIENT_ROADS.some(o=>o!==r&&distToPolylineWithTangent(...end,o.pts,false).dist<o.width))continue;
+    const on=roadsOn.find(o=>o.id===r.id);assert.ok(on,r.id+' stops in the open');
+    assert.ok(distToPolylineWithTangent(...on.pts.at(-1),r.pts,false).dist<.5,r.id);
+    assert.ok(Math.hypot(on.pts[0][0]-end[0],on.pts[0][1]-end[1])>200,r.id);
+  }
 });

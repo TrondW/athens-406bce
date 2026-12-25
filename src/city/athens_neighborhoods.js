@@ -35,6 +35,7 @@ import {steleScale} from './kerameikos-life.js';
 import {gravePlan} from '../data/grave-reliefs.js';
 import {familyGraves,mountGraves} from '../world/grave-reliefs.js';
 import {residentialPlot,plannedHouse} from './residential-plots.js';
+import {fields} from '../data/reserved-ground.js';
 import {kollytosPlot} from './kollytos.js';
 import {courtId,courtBlocks,dressCourt,fitRearWing,openLeaves} from './kollytos-court.js';
 import {skambonidaiPlot} from './skambonidai.js';
@@ -5108,6 +5109,25 @@ function* neighborhoods(){
     }
   }
 
+  // Whoever builds in the fields looks for level ground. A house whose foot would stand more than
+  // eighty centimetres out of the slope goes to the gentlest spot near by and turns along the contour.
+  function gentler(x,z,rotY,w,d){
+    const drop=(x,z,yaw,front)=>{
+      const c=Math.cos(yaw),s=Math.sin(yaw);let lo=Infinity,hi=-Infinity;
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=i/2*(w+front*.4),v=j/2*(d+front/2)+front/2,y=atticaGround(x+c*u+s*v,z-s*u+c*v);if(y<lo)lo=y;if(y>hi)hi=y}
+      return hi-lo;
+    };
+    const now=drop(x,z,rotY,0);if(now<=.8)return [x,z,rotY];
+    let best={cost:now+.25*drop(x,z,rotY,7),x,z,yaw:rotY};
+    for(let r=0;r<=72;r+=4)for(let k=0;k<(r?16:1);k++){
+      const X=x+r*Math.sin(k*Math.PI/8),Z=z+r*Math.cos(k*Math.PI/8);
+      if(r&&(queryNearestRoad(X,Z).clearance<16||queryRoadReserve(X,Z).clearance<10||inQuarter(X,Z,16)||isWater(X,Z)||isInsideHousingLimit(X,Z)||isCivicOrWaterExcluded(X,Z,12)||isV6MonumentExcluded(X,Z,8)||fields.some(f=>f.id!=='farmsteads'&&f.on(X,Z,14))||
+        [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((l,i)=>distToPolylineWithTangent(X,Z,l,i===0).dist<21)||farmyardSpots.some(f=>Math.hypot(f.x-X,f.z-Z)<38)))continue;
+      for(let t=0;t<8;t++){const yaw=rotY+t*Math.PI/4,cost=drop(X,Z,yaw,0)+.25*drop(X,Z,yaw,7)+.004*r;if(cost<best.cost)best={cost,x:X,z:Z,yaw}}
+    }
+    return [best.x,best.z,best.yaw];
+  }
+
   function fitDetachedPlot(index,x,z,rotY,sx,sy,sz,palette,farm=false){
     const {id:house,pose,turns}=residentialPlot(index,x,z);
     if(pose&&farm)[x,z,rotY,sx,sz]=pose;
@@ -5115,6 +5135,7 @@ function* neighborhoods(){
     // a road or a street of houses has taken are gone.
     if(farm&&!oldPlan&&(queryNearestRoad(x,z).clearance<14||inQuarter(x,z,16)||
       [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((w,i)=>distToPolylineWithTangent(x,z,w,i===0).dist<21)))return;
+    if(farm&&!oldPlan)[x,z,rotY]=gentler(x,z,rotY,ARCH_SPECS[index].W*sx/2,ARCH_SPECS[index].L*sz/2);
     const spec = ARCH_SPECS[index];
     const width=spec.W*sx, depth=spec.L*sz;
     // The basin overlaps the outer 28 m of the high-resolution core.

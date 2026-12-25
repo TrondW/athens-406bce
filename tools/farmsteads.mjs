@@ -16,7 +16,7 @@ const warn=console.warn;console.warn=()=>{};
 const {buildCity}=await import('../test/support/city-rig.mjs');
 const {world,soil}=await buildCity({trees:true});
 const {atticaGround}=await import('../src/world/attica-ground.js'),{buildAthensNeighborhoods}=await import('../src/city/athens_neighborhoods.js');
-const {isCivicOrWaterExcluded,isInsideThemistocleanWall,queryNearestRoad,ANCIENT_STREAMS,distToPolylineWithTangent}=await import('../src/city/athens_master_plan.js');
+const {isCivicOrWaterExcluded,isInsideThemistocleanWall,queryNearestRoad,ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent}=await import('../src/city/athens_master_plan.js');
 const {plantingClearance}=await import('../src/world/house-clearance.js'),{fieldAt}=await import('../src/data/reserved-ground.js'),{touchesBurialPlot}=await import('../src/city/kerameikos-plots.js');
 const {lyceumLocal}=await import('../src/city/lyceum-plan.js'),{fields:wayside,fieldLocal}=await import('../src/world/wayside-plan.js'),{nearFieldPath}=await import('../src/city/field-paths.js');
 const {ATTIC_RIVERS,waterDistance}=await import('../src/geo/attic-waters.js'),{cityPlan}=await import('../src/city/city-plan.js'),{RNG}=await import('../src/core/rng.js');
@@ -42,7 +42,7 @@ const slope=(x,z,e=3)=>hyp(ground(x+e,z)-ground(x-e,z),ground(x,z+e)-ground(x,z-
 for(const f of farms){const r=hyp(f.x-heart[0],f.z-heart[1]),luck=new RNG('deserted/'+f.id).random();f.waste=luck<(f.z<-900?.38:r>1250?.30:r>1100?.12:0)}
 
 // ---- Tracks: the cheapest way over open ground to a road or to a track that is already there.
-const G=4,LO=-1440,N=Math.ceil(2900/G),cell=(i,j)=>i*N+j,mid=k=>[LO+(Math.floor(k/N)+.5)*G,LO+(k%N+.5)*G],toCell=(x,z)=>cell(Math.floor((x-LO)/G),Math.floor((z-LO)/G));
+const G=4,LO=-1700,N=Math.ceil(3420/G),cell=(i,j)=>i*N+j,mid=k=>[LO+(Math.floor(k/N)+.5)*G,LO+(k%N+.5)*G],toCell=(x,z)=>cell(Math.floor((x-LO)/G),Math.floor((z-LO)/G));
 const cost=new Float32Array(N*N).fill(-1),price=k=>{
   if(cost[k]>=0)return cost[k];
   const [x,z]=mid(k),road=queryNearestRoad(x,z).clearance;let c=Infinity;
@@ -58,10 +58,34 @@ const spread=()=>{while(heap.length){const [d,k]=down();if(d>dist[k])continue;co
   for(const [a,b,l] of steps){const p=i+a,q=j+b;if(p<1||q<1||p>=N-1||q>=N-1)continue;const n=cell(p,q),c=price(n);if(c===Infinity)continue;
     if(Math.abs(a)+Math.abs(b)===3&&(price(cell(i+Math.sign(a),j+Math.sign(b)))===Infinity))continue;
     const e=d+l*c;if(e<dist[n]-1e-9){dist[n]=e;from[n]=k;up(e,n)}}}};
+const gate=(f,out=0)=>P(f,HOUSE.doorX*f.sx,HOUSE.front*f.sz+1.2+out),roads=[];
+
+// ---- A road out of a gate goes on into the country as a cart track until the land hides it.
+const onward=[];
+for(const road of ANCIENT_ROADS){
+  const end=road.pts.at(-1),before=road.pts.at(-2);
+  if(road.interurban||road.id==='itonian_road'||isInsideThemistocleanWall(...end)||Math.max(...end.map(Math.abs))>1400||ANCIENT_ROADS.some(o=>o!==road&&distToPolylineWithTangent(...end,o.pts,false).dist<o.width))continue;
+  const l=hyp(end[0]-before[0],end[1]-before[1]),out=[(end[0]-before[0])/l,(end[1]-before[1])/l],eye=ground(...end)+1.7;
+  dist.fill(Infinity);from.fill(-1);heap.length=0;
+  for(const e of [2,5,8,14,20]){const k=toCell(end[0]+out[0]*e,end[1]+out[1]*e);if(price(k)<Infinity){dist[k]=0;up(0,k)}}
+  spread();
+  let best=null;
+  for(const narrow of [.72,.2])for(let k=0;k<N*N&&!(best&&narrow<.7);k++){
+    if(dist[k]===Infinity)continue;const [x,z]=mid(k),dx=x-end[0],dz=z-end[1],r=hyp(dx,dz),ahead=(dx*out[0]+dz*out[1])/r;
+    if(r<230||r>560||ahead<narrow)continue;
+    const top=ground(x,z)+1.2;let hill=-9;for(let t=.1;t<.96;t+=.03)hill=Math.max(hill,ground(end[0]+dx*t,end[1]+dz*t)-(eye+(top-eye)*t));
+    const c=dist[k]+500*(1-ahead)+(hill>.4?0:900-1.6*r);if(!best||c<best.c)best={k,c,hidden:hill>.4,r};
+  }
+  if(!best){console.log('no way on:',road.id,dist.reduce((n,d)=>n+(d<Infinity),0),[0,4,8,12,20].map(e=>price(toCell(end[0]+out[0]*e,end[1]+out[1]*e))).join());continue}
+  const way=[];for(let k=best.k;k>=0;k=from[k])way.push(k);
+  const t={f:{id:road.id},line:way.map(mid),way,use:9,start:null,tail:[[end[0]+out[0]*2,end[1]+out[1]*2],[end[0]-out[0]*7,end[1]-out[1]*7]]};
+  onward.push(t);roads.push(t);console.log('goes on:',road.id,best.r.toFixed(0)+' m',best.hidden?'behind a hill':'in the open');
+}
+dist.fill(Infinity);from.fill(-1);heap.length=0;
+for(const t of onward)for(const k of t.way){dist[k]=0;up(0,k)}
 for(let k=0;k<N*N;k++){const [x,z]=mid(k),r=queryNearestRoad(x,z);if(r.clearance<.6&&r.road.id!=='piraeus_highway'&&!isInsideThemistocleanWall(x,z)){dist[k]=0;up(0,k)}}
 spread();
-const gate=(f,out=0)=>P(f,HOUSE.doorX*f.sx,HOUSE.front*f.sz+1.2+out);
-const roads=[],left=new Set(farms);let alone=0;
+const left=new Set(farms);let alone=0;
 const goal=f=>{let best=null;for(const e of [4,6,8,10])for(const a of [0,-3,3,-6,6]){const [x,z]=P(f,HOUSE.doorX*f.sx+a,HOUSE.front*f.sz+1.2+e),k=toCell(x,z);if(price(k)<Infinity&&dist[k]<Infinity&&(!best||dist[k]+4*Math.abs(a)<best.d))best={k,d:dist[k]+4*Math.abs(a)}}return best};
 while(left.size){
   let next=null,far=Infinity,to=null;for(const f of left){const g=goal(f);if(g&&g.d<far){far=g.d;next=f;to=g.k}}
@@ -85,9 +109,10 @@ for(const r of roads){
 }
 function blocked(pts){let n=0;for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i],m=Math.max(1,Math.ceil(hyp(c-a,d-b)/.8));for(let k=0;k<=m;k++){const x=a+(c-a)*k/m,z=b+(d-b)*k/m;if(world.resolveCapsule(x,z,ground(x,z)+.05,.5,1.6).hitCount||waterDistance(x,z)<2)n++}}return n}
 function draw(r,reach,rounds){
-  let pts=[gate(r.f,-.6),gate(r.f,2.2)],i=0;const l=r.line;r.into=null;
+  let pts=r.tail?[]:[gate(r.f,-.6),gate(r.f,2.2)],i=0;const l=r.line;r.into=null;
   while(i<l.length-1){let j=Math.min(l.length-1,i+reach);for(;j>i+1;j--){let s=0;for(let k=i;k<j;k++)s+=clear(l[k],l[k+1]);if(clear(l[i],l[j])<=s*1.02+.1)break}pts.push(l[i]);i=j}
   pts.push(l.at(-1));
+  if(r.tail)pts.push(...r.tail);else
   // A way that joins another ends on its line as that was drawn, not on the squares it was found by.
   if(queryNearestRoad(...pts.at(-1)).clearance>=1.5){
     const [x,z]=pts.at(-1);let best=null,d=14;
@@ -155,7 +180,11 @@ ${farms.map(f=>'  '+JSON.stringify([f.id,round(f.x),round(f.z),round(f.yaw,3),ro
 ];
 /** [metres wide, ...points from the gate to the road] */
 export const tracks=globalThis.__withoutFarmsteads?[]:[
-${roads.map(r=>'  '+JSON.stringify([r.f.waste&&r.use<2?1.1:r.use>2?2.5:r.use>1?2.2:1.8,...r.pts.map(p=>p.map(c=>round(c)))])).join(',\n')}
+${roads.filter(r=>!r.tail).map(r=>'  '+JSON.stringify([r.f.waste&&r.use<2?1.1:r.use>2?2.5:r.use>1?2.2:1.8,...r.pts.map(p=>p.map(c=>round(c)))])).join(',\n')}
+];
+/** [road, its width, ...points from the country to where its kerbs and gravel end] */
+export const onward=globalThis.__withoutFarmsteads?[]:[
+${onward.map(r=>'  '+JSON.stringify([r.f.id,ANCIENT_ROADS.find(o=>o.id===r.f.id).width,...r.pts.map(p=>p.map(c=>round(c)))])).join(',\n')}
 ];
 `;
 const count={};for(const f of farms)for(const [u] of f.parts)count[u]=(count[u]??0)+1;

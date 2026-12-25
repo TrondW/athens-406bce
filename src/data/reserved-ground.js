@@ -65,7 +65,7 @@ const civic=[
 ];
 
 // Farm plots plant themselves.
-const fields=[
+export const fields=[
   {id:'great-orchard',on:(x,z,pad)=>onPlot(orchard,x,z,pad),keep:{plants:0,trees:0}},
   {id:'vineyard',on:(x,z,pad)=>onPlot(vineyard,x,z,pad),keep:{plants:0,trees:0}},
   {id:'east-pasture',on:inPasture,keep:{plants:0,trees:0},why:'grazing, sheepfold and threshing floor'},

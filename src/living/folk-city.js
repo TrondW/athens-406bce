@@ -26,6 +26,7 @@ import {fieldPosts,fieldBeasts,hillBeasts} from './field-work.js';
 import {lyceumPosts,lyceumBeasts} from './lyceum-folk.js';
 import {landPosts,flockBeasts} from './land-folk.js';
 import {farmBeasts,farmPosts} from './farm-folk.js';
+import {roadsOn} from '../world/farmstead-plan.js';
 import {lanternLight,marketDogs,marketKeepers,marketWatch} from './market-folk.js';
 import {assemblyCrowd,assemblyPosts,assemblyRope,lateWays,ropeEnds,toHill,onHill} from './assembly.js';
 import {squarePeople,rampPeople,squareBeasts,squareCord,stubborn} from './square-life.js';
@@ -221,7 +222,7 @@ export const insideShop=({x,z})=>HERO_ENTERABLE_BUILDINGS.some(b=>{const c=Math.
  */
 export async function peopleTheCity(engine,{crowd,residents,collision,ground,folk,beasts,placed,visitor,wish,drivers=[]}){
   folk=await folk;beasts=await beasts;
-  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings((x,z,r)=>collision.resolveCapsule(x,z,ground(x,z),r,1.6).hitCount>0),...portStreets()];
+  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings((x,z,r)=>collision.resolveCapsule(x,z,ground(x,z),r,1.6).hitCount>0),...portStreets(),...roadsOn.map(r=>({id:'on-'+r.id,pts:r.pts,width:2.6,weight:.35}))];
   const net=streetNet(lines);for(const s of net.streets)s.open=/^open-|ramp$/.test(s.id??'');
   const people=[...crowd.heroes.filter(h=>h.resident).map((h,i)=>({
     x:h.x,y:residents.get(h.resident).y,z:h.z,yaw:h.yaw,from:residents.get(h.resident),
