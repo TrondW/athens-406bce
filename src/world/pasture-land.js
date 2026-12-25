@@ -36,6 +36,20 @@ function heap(rng,w,h,colour,rough=.05){
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),m=1+.10*Math.sin(3*x+4*z+s)+.05*Math.sin(9*x-7*z);p.setXYZ(i,w*x*m,h*(1-Math.pow(Math.hypot(x,z),1.25))*m+rough*rng.range(-1,1)*y-.02,w*.85*z*m)}
   g.computeVertexNormals();return painted(g,()=>shade(colour,.72*(rough<.02?rng.range(.93,1.07):rng.range(.72,1.25)))); // threshed grain lies smooth
 }
+/** A sack of goat hair cloth: slumped at the foot, dented where hands took it, its neck tied, or rolled back over the grain. */
+function grainSack(k,x,z,turn,{open=false,lean=.04}={}){
+  const cloth=[.40,.31,.19],n=40,s=turn*7,rows=open?[[0,.0],[.20,.0],[.275,.05],[.285,.16],[.262,.30],[.245,.40],[.262,.455],[.275,.44],[.272,.405]]:[[0,.0],[.20,.0],[.275,.05],[.29,.16],[.268,.32],[.225,.46],[.145,.56],[.062,.615],[.044,.64],[.060,.67],[.098,.735],[.090,.745],[.02,.70]];
+  const curve=new T.CatmullRomCurve3(rows.map(([r,y])=>new T.Vector3(r,y,0)),false,'centripetal').getPoints(34).map(p=>new T.Vector2(Math.max(0,p.x),p.y)),g=new T.LatheGeometry(curve,n),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const X=p.getX(i),y=p.getY(i),Z=p.getZ(i),a=Math.atan2(Z,X),r=Math.hypot(X,Z);
+    // Folds gather towards the neck, the belly sags to one side, the grain dents it.
+    const neck=open?0:Math.max(0,Math.min(1,(y-.34)/.24)),fold=1+neck*(.13*Math.sin(11*a+s)+.07*Math.sin(17*a-2*s))+.045*Math.sin(3*a+s+9*y)+.030*Math.sin(5*a-s-13*y)+(open?.05*Math.sin(7*a)*Math.max(0,(y-.36)/.09):0);
+    const sag=.035*Math.sin(Math.min(1,y/.5)*3.14);p.setXYZ(i,X*fold+sag*Math.cos(s),y*(1-.05*Math.cos(a-s)*Math.min(1,r/.2)),Z*fold*.86+sag*Math.sin(s));
+  }
+  g.computeVertexNormals();k.as('cloth',()=>k.add(g,shade(cloth,k.rng.range(.85,1.1)),[x,0,z],[0,turn,lean],1,.04));
+  if(open){const h=new T.SphereGeometry(.262,20,6,0,6.2832,0,1.57);h.scale(1,.26,.86);k.add(h,grain,[x,.375,z],[0,turn,0],1,.04);for(let i=0;i<40;i++)k.ball(.011,shade(grain,k.rng.range(.8,1.2)),[x+k.rng.range(-.36,.42),.012,z+k.rng.range(-.36,.40)],[1.5,.7,.8],[0,i,0],0)}
+  else k.cord([0,1,2,3,4,5,6,7].map(i=>{const a=i*1.05;return [x+.054*Math.cos(a)-lean*.62,.630+.008*i,z+.050*Math.sin(a)]}),.0075,hemp,26,5);
+}
 function floorThings(){
   const k=kit('threshing things'),{rng}=k,r=threshing.r;
   for(let i=0;i<46;i++){const a=i/46*6.2832;if(i>9&&i<13)continue;const long=rng.range(.24,.46);k.add(blockStone(rng),shade(stone,rng.range(.72,1.15)),[(r+.16+rng.range(-.04,.05))*Math.cos(a),rng.range(-.02,.045),(r+.16)*Math.sin(a)],[rng.range(-.12,.12),-a+rng.range(-.14,.14),rng.range(-.1,.1)],[rng.range(.13,.21),.14,long],.05)}
@@ -48,7 +62,7 @@ function floorThings(){
   // Winnowing baskets, open on one side; the sieve; full baskets for the store.
   for(const [x,z,t] of [[.75,2.5,.4],[2.45,1.35,2.4]]){const b=new T.SphereGeometry(.38,22,9,0,6.2832,1.95,1.19);b.scale(1,.62,.8);b.translate(0,.27,0);const p=b.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>.15)p.setY(i,p.getY(i)*Math.max(.12,1-(p.getX(i)-.15)*4));b.computeVertexNormals();k.add(b,reed,[x,.018,z],[0,t,0])}
   k.basket(.29,.36,reed,[-6.9,0,-1.3],{fill:grain,lump:.03});k.basket(.29,.36,reed,[-7.35,0,-.7],{fill:grain,lump:.03});k.basket(.31,.30,willow,[-6.95,.0,-.1]);
-  for(const [x,z,t] of [[-7.6,-1.7,.2],[-8.0,-1.05,1.3]])k.turn([[0,0],[.21,.015],[.27,.14],[.25,.40],[.17,.60],[.08,.66],[.12,.74],[.10,.76]],linen,[x,0,z],[0,t,.05],16);
+  grainSack(k,-7.6,-1.7,.2);grainSack(k,-8.0,-1.05,1.3,{lean:.10});grainSack(k,-7.72,-2.45,2.2,{open:true});
   hydria(k,-7.2,0,2.4,.44,{glazed:false,turn:1});
   k.rod([5.6,.09,-2.4],[4.6,.10,-2.9],.014,pale,6);for(let i=0;i<30;i++)k.rod([4.62,.10,-2.9],[4.2+rng.range(-.13,.13),.07,-3.12+rng.range(-.2,.2)],.004,bark,3);
   return join(k,...g);
