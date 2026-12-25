@@ -176,12 +176,13 @@ export const groundLayers=/* glsl */`
   // Loose boulders and crags share this material. They carry an instance colour,
   // the ground does not (bareRock below). No turf or soil lies on them, only
   // rock, and its fine grain is felt as a dull skin and not as beads.
-  vec3 brTilt=vec3(0.);float brSkin=1.,brGrit=1.,brSide=cliff*(1.-summit);
+  vec3 brTilt=vec3(0.);float brSkin=1.,brGrit=1.,brSide=cliff;
   #if defined(USE_COLOR)&&!defined(ATTIC_TERRACE)
     cliff=1.;summit=0.;clay=0.;moist*=.3;
   #endif
   #ifndef ATTIC_TERRACE
-  if(cliff*(1.-summit)>.02){
+  // The plan of the summit reaches over its rim: a steep face there is cliff like any other.
+  if(cliff>.02){
     float brTop=smoothstep(.45,.80,n.y);
     // The beds are seen from the side. A top or a slope drawn from them would be all streaks.
     // Two sizes of the same picture, the larger one 2.4 m wide: drawn eight metres wide its hairlines
@@ -229,13 +230,19 @@ export const groundLayers=/* glsl */`
       float brGap=(1.-smoothstep(.2*brGapWide,brGapWide+1.5*brPx,brBig.w))*brSome*brCut*min(1.,brGapWide/(.5*brPx+.006));
       float brHair=(1.-smoothstep(.004,.030+3.*brPx,brSmall.w))*brFine*.45*brSome*smoothstep(.45,.60,ahNoise(brAlong*1.7+5.));
       vec3 brStone=mix(vec3(.385,.345,.290),vec3(.500,.455,.390),mass)*(.86+.28*grain)*(.80+.40*ahNoise(p*5.3+4.1*pos.y))*brGrit;
+      // Iron has warmed it in patches, rain washed it grey between them and left
+      // dark runs down the face where the water comes over the edge.
+      float brWarm=smoothstep(.40,.66,.7*ahNoise(brAlong*vec2(.33,.24)+21.)+.3*ahNoise(brAlong*1.3+4.));
+      brStone*=mix(vec3(.90,.93,.97),vec3(1.14,.99,.80),brWarm);
+      float brRun=smoothstep(.58,.80,.62*ahNoise(vec2(brAlong.x*1.15,pos.y*.11)+9.)+.38*ahNoise(vec2(brAlong.x*3.7,pos.y*.23)+2.))*smoothstep(.75,.35,n.y);
+      brStone*=1.-.34*brRun;
       rock=mix(rock,brStone,brNear*min(1.,1.12*brSide));
       // The scan's own cracks are stretched eight metres wide on the faces: near by they
       // are pen strokes a hand across. The joints above take their place.
       joint*=1.-.88*brNear;
       rock*=1.+brNear*(.10*brT+.05*brS*brFine);
       rock*=1.-brNear*(.38*brGap+.24*brHair);
-      brTilt=brNear*(.34*brBig.xyz+.13*brFine*brSmall.xyz);
+      brTilt=brNear*(.52*brBig.xyz+.22*brFine*brSmall.xyz);
       brSkin=1.-.86*brNear;
     }
   #endif
