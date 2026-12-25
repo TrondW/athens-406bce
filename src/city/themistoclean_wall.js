@@ -659,48 +659,39 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         fitted.push(stone.finish('curtain-'+i,sharedMats.limestone));
       }else courses.push({stations,half,nx,nz,towers});
     }else{
-      // Retain the distant Long Walls profile.
+      // One battered face from the ground to the cap. Its courses lie level while
+      // the wall climbs, so a set-back that followed the slope cut through the blocks.
       pushContinuousRibbon(socleGeos, stations, nx, nz, {
         y0Offset: -4.8,
-        y1Offset: 1.35,
-        halfBotOut: halfT + 0.64,
-        halfBotIn: halfT + 0.32,
-        halfTopOut: halfT + 0.44,
-        halfTopIn: halfT + 0.22,
-        includeTop: false,
-      });
-      // The narrow, horizontal ledge caught a full sun pixel at every
-      // grazing stair-step along the course. Slope the upper arris into
-      // the second course and share both edges with the adjacent stone.
-      pushContinuousRibbon(socleGeos, stations, nx, nz, {
-        y0Offset: 1.35,
-        y1Offset: 1.45,
-        halfBotOut: halfT + 0.44,
-        halfBotIn: halfT + 0.22,
-        halfTopOut: halfT + 0.34,
-        halfTopIn: halfT + 0.20,
-        includeTop: false,
-      });
-      pushContinuousRibbon(socleGeos, stations, nx, nz, {
-        y0Offset: 1.45,
         y1Offset: yStringBot,
-        halfBotOut: halfT + 0.34,
-        halfBotIn: halfT + 0.20,
+        halfBotOut: halfT + 0.72,
+        halfBotIn: halfT + 0.37,
         halfTopOut: halfT + 0.20,
         halfTopIn: halfT + 0.10,
         includeTop: false,
       });
 
-      // Cap the two stepped courses.
+      // One capping course on the stone foot.
       pushContinuousRibbon(socleGeos, stations, nx, nz, {
         y0Offset: yStringBot,
-        y1Offset: yStringTop,
+        y1Offset: yStringTop-.17,
         halfBotOut: halfT + 0.38,
         halfBotIn: halfT + 0.14,
-        halfTopOut: halfT + 0.30,
-        halfTopIn: halfT + 0.12,
-        includeTop: true,
+        halfTopOut: halfT + 0.34,
+        halfTopIn: halfT + 0.13,
+        includeTop: false,
         includeBottom: true,
+      });
+      // Its top is weathered back to the brick so that rain runs off. A flat ledge
+      // was thinner than a pixel from afar and glittered as a dotted line.
+      pushContinuousRibbon(socleGeos, stations, nx, nz, {
+        y0Offset: yStringTop-.17,
+        y1Offset: yStringTop,
+        halfBotOut: halfT + 0.34,
+        halfBotIn: halfT + 0.13,
+        halfTopOut: halfT - 0.01,
+        halfTopIn: halfT - 0.01,
+        includeTop: false,
       });
     }
 
