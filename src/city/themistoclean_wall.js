@@ -973,7 +973,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const addBatchedCurtain = (geos, mat, castShadow, label) => {
     if (!geos.length) return;
     if(mat===mudbrickMat)for(const geo of geos)plasterTint(geo);
-    if(mat===socleMat||mat===mudbrickMat)for(const geo of geos)wallProfile(geo);
+    if(mat===socleMat||mat===mudbrickMat||label==='tower-quoins')for(const geo of geos)wallProfile(geo);
     const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
     if (!merged) return;
     const mesh = new THREE.Mesh(merged, mat);
@@ -1012,17 +1012,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
     }
     // Corner quoins on watchtowers
-    for (let c = 0; c < 10; c++) {
-      const cy = -0.8 + c * 1.12;
-      const even = c % 2 === 0;
-      const qx = even ? 0.92 : 0.56;
-      const qz = even ? 0.56 : 0.92;
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          // Dressed nearly flush. At 12 cm proud, their sides caught the low
-          // sun as a row of pale dashes on a shaded face.
-          tBodyParts.push(boxG(qx, 0.96, qz, sx * (tW * 0.5 - qx * 0.5 + 0.02), cy, sz * (tW * 0.5 - qz * 0.5 + 0.02)));
-        }
+    const quoins=[];
+    // They lie in the level 68 cm courses of the tower, long and short in turn, so
+    // they are set in the world and not in the frame of the instanced tower.
+    const covers=isLongWall?towerTransforms:towerTransforms.filter((t,i)=>!(i%2)),BED=.68;
+    for(const t of covers){
+      const half=tW*.5*t.scale,c=Math.cos(t.rotY),s=Math.sin(t.rotY),foot=Math.floor((t.y-1.3)/BED),head=Math.floor((t.y+(low-.1)*t.sy)/BED);
+      for(let r=foot;r<head;r++)for(const [sx,sz] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+        const long=r%2===0===(sx===sz),qx=long?1.06:.6,qz=long?.6:1.06,x=sx*(half-qx/2+.012),z=sz*(half-qz/2+.012);
+        quoins.push(boxG(qx,BED,qz,0,0,0).rotateY(t.rotY).translate(t.x+x*c+z*s,(r+.5)*BED,t.z-x*s+z*c));
       }
     }
     const tBodyGeo = mergeGeometries(tBodyParts, false);
@@ -1088,6 +1086,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       for(const y of [low-.4,tH-2.35])for(let i=-2;i<=2;i++)wood.push(boxG(.17,.19,tW+.5,i*1.45,y,0));
       sets.push([open,[[foot,porosMat,true],[brick,mudbrickMat,true],[mergeGeometries(wood,false),timberMat],[mergeGeometries(caps,false),roofMat]]]);
     }
+    if(quoins.length)addBatchedCurtain(quoins,porosMat,false,'tower-quoins');
     for(const [spots,kinds] of sets)for(const [geo,mat,cast] of kinds){
       const im=new THREE.InstancedMesh(geo,mat,spots.length);
       im.castShadow=!!cast;if(!cast)im.userData.castShadow=false;else im.receiveShadow=true;

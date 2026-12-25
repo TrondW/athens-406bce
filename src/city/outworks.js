@@ -231,7 +231,7 @@ export function buildOutworks({ground,courses,limestone,world,fire}){
       if(d>o.far||o.mesh||made&&!all)continue;
       if(o.part){
         // Built when first near, and thrown away when far behind.
-        const s=stoneFaces(o.seed,{square:true});s.curtain(o.part,o.half+.05,{low:-.95});o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
+        const s=stoneFaces(o.seed,{square:true});s.steps(o.part,o.half+.05);o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
         o.mesh.castShadow=o.mesh.userData.castShadow=false;made=true;
       }else if(o.show){
         // One new kind of dwelling a frame. A known kind costs nothing.

@@ -63,7 +63,10 @@ export function stoneFaces(seed,{square=false}={}){
     const blocks=courseBlocks(length,low,top,seed++,square);
     // Broad undulations in the bedding taper out at the cap and footing.
     const lift=(u,v)=>(square?.016:.062)*Math.sin(phase+u*.51+v*3.5)*Math.sin(Math.PI*(v-low)/(top-low));
-    for(const {outline,kind,tone,depth} of blocks){
+    for(const b of blocks)lay(b,project,lift);
+  }
+  // `edge`: the face shows without a rolled joint, as on the top and end of a step.
+  function lay({outline,kind,tone,depth,edge=false},project,lift=()=>0){
       counts[kind]++;
       const n=outline.length;
       const cx=outline.reduce((sum,p)=>sum+p[0],0)/n;
@@ -82,7 +85,7 @@ export function stoneFaces(seed,{square=false}={}){
       // Separate the bevel normals from the planed face.
       for(let layer=0;layer<3;layer++){
         for(const [u,v] of outline){
-          const bevel=layer===0 ? 0 : (kind==='wedge' ? .065 : .024);
+          const bevel=layer===0||edge ? 0 : (kind==='wedge' ? .065 : .024);
           point(u+(cx-u)*bevel,v+(cy-v)*bevel,layer===0 ? -.002 : depth,layer===0 ? .33 : .96);
         }
       }
@@ -95,7 +98,6 @@ export function stoneFaces(seed,{square=false}={}){
         if(n>3)indices.push(a+2*n,b+2*n,base+3*n);
       }
       if(n===3)indices.push(base+6,base+7,base+8);
-    }
   }
   return {
     curtain(stations,half,{top=stoneBed,capEnds=false,low=-.43}={}){
@@ -122,6 +124,45 @@ export function stoneFaces(seed,{square=false}={}){
           const across=sign*(half-u);
           return [end.x+tx*sign*d-tz*across,end.y+v,end.z+tz*sign*d+tx*across];
         });
+      }
+    },
+    // Level courses on the 68 cm beds that the towers have too. Where the ground
+    // rises they step up with it, and their lowest blocks go under the soil.
+    steps(stations,half,{top=stoneBed,low=-.95,bed=.68}={}){
+      const a=stations[0],b=stations.at(-1),length=b.d-a.d,tx=(b.x-a.x)/length,tz=(b.z-a.z)/length;
+      const line=s=>{const t=Math.max(0,Math.min(1,s/length))*(stations.length-1),i=Math.min(stations.length-2,Math.floor(t));return stations[i].y+(stations[i+1].y-stations[i].y)*(t-i)};
+      const ys=stations.map(s=>s.y),r0=Math.floor((Math.min(...ys)+low)/bed),r1=Math.ceil((Math.max(...ys)+top)/bed);
+      for(const side of [1,-1]){
+        const rand=mulberry32(seed++),rows=new Map(),put=(s0,y0,d0)=>{
+          const s=side>0?s0:length-s0,across=side*(half-inset+d0);
+          return [a.x+tx*s-tz*across,y0,a.z+tz*s+tx*across];
+        };
+        for(let r=r0;r<r1;r++){
+          const y=r*bed,row=[];
+          for(let x=0;x<length-.01;){
+            const step=(x===0&&r%2?.62:1.02)+.66*rand(),end=length-x-step<.7?length:x+step,tone=.74+.26*rand(),depth=.015+.018*rand();
+            const u=side>0?[x,end]:[length-end,length-x],ends=u.map(line),need=Math.max(...ends)+top-.015,foot=Math.min(...ends)+low;
+            // The last course is a half block where a whole one would stand too high.
+            if(y<need&&y+bed>foot)row.push({x,end,y,head:need-y<bed/2?y+bed/2:y+bed,tone,depth});
+            x=end;
+          }
+          rows.set(r,row);
+        }
+        for(const [r,row] of rows)for(const [i,s] of row.entries()){
+          const {x,end,y,head,tone,depth}=s,kind='limestone',back=-.38,one=(outline,project,t=tone)=>lay({outline,kind,tone:t,depth:0,edge:true},project);
+          lay({outline:[[x,y],[end,y],[end,head],[x,head]],kind,tone,depth},put);
+          // What the next course and the next block leave open shows its top and end.
+          const over=rows.get(r+1)??[];
+          let at=x;
+          for(const o of [...over.filter(o=>o.end>x+.01&&o.x<end-.01),{x:end,end}]){
+            if(o.x-at>.02&&head===y+bed||head<y+bed&&o.x===end&&o.end===end)one([[at,0],[o.x,0],[o.x,1],[at,1]],(u,v)=>put(u,head,depth+(back-depth)*v),Math.min(1,tone*1.04));
+            at=Math.max(at,o.end);
+          }
+          const beside=(o,edge)=>o&&Math.abs(edge(o))<.01?o.head:y;
+          const right=beside(row[i+1],o=>o.x-end),left=beside(row[i-1],o=>o.end-x);
+          if(end<length&&right<head)one([[0,right],[1,right],[1,head],[0,head]],(u,v)=>put(end,v,depth+(back-depth)*u));
+          if(x>0&&left<head)one([[0,left],[1,left],[1,head],[0,head]],(u,v)=>put(x,v,back+(depth-back)*u));
+        }
       }
     },
     plinth(center,halfW,halfD,low,top,toWorld,y){
