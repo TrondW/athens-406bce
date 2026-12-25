@@ -20,7 +20,7 @@ import {terraceCut,refineNorthTerrain} from './house-terraces.js';
 // with dual-scale anti-tiling horizontal-stratified Attic limestone cliffs, rich Mediterranean hillside
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
-import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeVertices,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {bareRock} from '../materials/ground-layers.js';
 import {grottoes} from '../arch/north-grottoes.js';
 import { slopeWalks } from '../city/peripatos-route.js';
@@ -1557,6 +1557,16 @@ export function buildRimCliffs() {
       const ring = [-1, 1, -n - 1, n + 1, -n - 2, -n, n, n + 2].map(o => raw[k + o]).filter(y => y !== undefined).sort((a, b) => b - a);
       if (ring.length > 2) pts[k].y = Math.min(pts[k].y, ring[2] + .9);
     }
+    // The grid is too coarse for an edge: what it makes of one is a crease. Rounded
+    // off it gives the swell of the hill; the edges are in the picture and the blocks.
+    for (let round = 0; round < 3; round++) {
+      const old = pts.map(p => p && [p.x, p.y, p.z]);
+      for (let k = 0; k < pts.length; k++) {
+        const near = [-1, 1, -n - 1, n + 1].map(o => old[k + o]);
+        if (!pts[k] || near.some(q => !q) || rimDistance(old[k][0], old[k][2]).d < 1) continue;
+        ['x', 'y', 'z'].forEach((axis, i) => { pts[k][axis] = .4 * old[k][i] + .15 * (near[0][i] + near[1][i] + near[2][i] + near[3][i]); });
+      }
+    }
     // Toward its foot the relief ran out in low round swellings that lay on the
     // slope like pillows. There the soil covers it, and what is left breaks off.
     for (const p of pts) {
@@ -1599,7 +1609,7 @@ export function buildRimCliffs() {
 // The lie of the drawn ground under each point of a cliff and the height above it,
 // for the material: at its foot the rock takes on the soil it comes out of.
 // The drawn triangles are stepped and pushed outward here, half a metre off heightAt.
-function setFooting(geometry) {
+function setFooting(geometry, bare = 0) {
   const p = geometry.attributes.position, out = new Float32Array(4 * p.count), nodes = new Map();
   const point = (i, j) => {
     const k = i * 65536 + j;
@@ -1628,7 +1638,7 @@ function setFooting(geometry) {
       const [A, B, C] = t.map(q => lie(...q));
       n = [0, 1, 2].map(e => s * A[e] + r * B[e] + w * C[e]);
     }
-    out.set([n[0], n[1], n[2], p.getY(k) - y], 4 * k);
+    out.set([n[0], n[1], n[2], p.getY(k) - y + bare], 4 * k);
   }
   geometry.setAttribute('footing', new THREE.BufferAttribute(out, 4));
 }
@@ -1644,8 +1654,8 @@ export function buildCliffBlocks(cliff, seed) {
     for (let i = 0; i < 11; i++) { const e = hash3(i, q, 31) * 6.283, h = hash3(i, q, 47) * 2 - 1, s = Math.sqrt(1 - h * h); cuts.push([new THREE.Vector3(Math.cos(e) * s, h, Math.sin(e) * s), .56 + .24 * hash3(i, q, 59)]); }
     for (let i = 0; i < a.count; i++) {
       v.fromBufferAttribute(a, i);
-      for (const [c, d] of cuts) { const o = v.dot(c) - d; if (o > 0) v.addScaledVector(c, -.93 * o); }
-      v.multiplyScalar(1 + .07 * (vnoise3(4 * v.x + 9 * q, 4 * v.y, 4 * v.z) - .5));
+      for (const [c, d] of cuts) { const o = v.dot(c) - d; if (o > 0) v.addScaledVector(c, -o); }
+      v.multiplyScalar(1 + .03 * (vnoise3(4 * v.x + 9 * q, 4 * v.y, 4 * v.z) - .5));
       a.setXYZ(i, v.x, v.y, v.z);
     }
     return ico;
@@ -1676,9 +1686,9 @@ export function buildCliffBlocks(cliff, seed) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2).map((_, i) => i % 2 ? (pos[(i - 1) / 2 * 3 + 2] - 14) / 78 : (pos[i / 2 * 3] + 32) / 188), 2));
   g.setIndex(index);
-  g.computeVertexNormals();
-  g.userData.blocks = taken.length;
-  return g;
+  const split = toCreasedNormals(g, .42); // flat faces, hard edges
+  split.userData.blocks = taken.length;
+  return split;
 }
 
 function buildAcropolisCliffCrags() {
@@ -1787,7 +1797,7 @@ function buildAcropolisCliffCrags() {
     face.castShadow = face.userData.castShadow = face.receiveShadow = true;
     group.add(face);
     const blocks = new THREE.Mesh(buildCliffBlocks(geometry, name.length), karstMat);
-    setFooting(blocks.geometry);
+    setFooting(blocks.geometry, 1.2);
     blocks.name = 'acropolis-rim-blocks-' + name;
     declareRole(blocks, { ground: 'outcrop' });
     blocks.castShadow = blocks.userData.castShadow = blocks.receiveShadow = true;
