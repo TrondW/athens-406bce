@@ -30,7 +30,7 @@ export function runs(streets=cityPlan().streets){
       return t;
     };
     const start=trim(a),end=trim(b),p=[a[0]+u[0]*start,a[1]+u[1]*start];
-    return {...s,origin:p,u,length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
+    return {...s,origin:p,u,free:[!start,!end],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
   }).filter(r=>r.length>1);
 }
 
@@ -110,7 +110,7 @@ function layer(){
         const p=R[i],q=R[(i+1)%n],l=Math.hypot(q[2]-p[2],q[0]-p[0])||1,o=[(q[2]-p[2])/l,0,(p[0]-q[0])/l],e=side(p);
         if(o[0]*e[0]+o[2]*e[2]<0){o[0]*=-1;o[2]*=-1}
         const foot=d.map(c=>c*.72),low=v=>[v[0],v[1]-skirt,v[2]];
-        const a=vertex(p,o,d,.1,.95),b=vertex(low(p),o,foot,.1,.42),u=vertex(low(q),o,foot,.1,.42),v=vertex(q,o,d,.1,.95);
+        const a=vertex(p,o,d,0,2.97),b=vertex(low(p),o,foot,0,2.97-skirt),u=vertex(low(q),o,foot,1,2.97-skirt),v=vertex(q,o,d,1,2.97); // read as a hewn front (street-surface.js)
         face(a,b,u);face(a,u,v);
       }
     }
@@ -178,7 +178,7 @@ function* cutting({run:r,from,to,id},all,ground){
     yield;
   }
   for(const f of climbs)for(const t of f.apron){
-    const mid=(t.from+t.to)/2;if(mid<from||mid>=to)continue;
+    const mid=(t.from+t.to)/2;if(mid<from&&from>0||mid>=to&&to<r.length-.01)continue;
     const n=Math.max(1,Math.round((w1-w0)/.95)),a=t.nose-t.up*.03,b=t.nose+t.up*.37;
     for(let i=0;i<n;i++){
       const p=w0+(w1-w0)*i/n,q=w0+(w1-w0)*(i+1)/n;
@@ -216,6 +216,7 @@ function* cutting({run:r,from,to,id},all,ground){
 // Where a street climbs hard it becomes a flight of broad shallow steps, the
 // way hill towns in Greece still do it. Streets wide enough for carts keep a
 // cobbled ramp beside the steps. Side streets open onto level landings.
+const built=(x,z,h)=>cityPlan().lots.some(l=>Math.hypot(l.x-x,l.z-z)<Math.min(l.w,l.d)+h);
 const flightsOf=new WeakMap();
 export function flights(r,all,ground){
   if(flightsOf.has(r))return flightsOf.get(r);
@@ -248,7 +249,9 @@ export function flights(r,all,ground){
       const high=rise/steps,apron=[];
       for(let q=1;q<13;q++){
         const nose=at(lo)-up*.34*q,y=base+high*(1-q);
-        if(nose<.1||nose>r.length-.1||shut.some(([p,q])=>nose>p-.1&&nose<q+.1))break;
+        // Where a lane ends in the open, its steps go on down to the ground it meets.
+        const past=nose<.1?r.free?.[0]:nose>r.length-.1?r.free?.[1]:true;
+        if(!past||(nose<.1||nose>r.length-.1)&&built(...place(nose,0),h)||shut.some(([p,q])=>nose>p-.1&&nose<q+.1))break;
         if(Math.min(...[-h,h].map(t=>ground(...place(nose,t))))+.04>y)break;
         apron.push({from:Math.min(nose,nose+up*.34),to:Math.max(nose,nose+up*.34),nose,up,y,rise:high});
       }
@@ -329,7 +332,7 @@ export function buildStoneStreets(surface){
     const place=placer(r),h=r.width/2-.05;
     cover([place(0,-h),place(r.length,-h),place(r.length,h),place(0,h)],.05);
   }
-  const under=placeAt(all.map(r=>({...frame(r),r}))),squares=placeAt(cityPlan().squares.filter(s=>!['orchard','garden','precinct'].includes(s.use)).map(s=>{
+  const under=placeAt(all.map(r=>({...frame(r),w:r.length/2+(r.free.some(Boolean)?4.5:0),r}))),squares=placeAt(cityPlan().squares.filter(s=>!['orchard','garden','precinct'].includes(s.use)).map(s=>{
     const g=grain(s.polygon);return {x:g.centre[0],z:g.centre[1],yaw:Math.atan2(-g.u[1],g.u[0]),w:g.long/2,d:g.short/2,s};
   }));
   standing=(x,z)=>{
@@ -337,9 +340,9 @@ export function buildStoneStreets(surface){
     for(const {r} of under(x,z)){
       const dx=x-r.origin[0],dz=z-r.origin[1],s=dx*r.u[0]+dz*r.u[1],t=dz*r.u[0]-dx*r.u[1],[a,b]=stepped(r,lower2(r));
       const f=t>=a&&t<=b&&flights(r,all,ground).find(f=>s>=f.from&&s<=f.to),step=f&&f.treads.find(q=>s>=q.from&&s<=q.to);
-      const low=!f&&t>=a&&t<=b&&flights(r,all,ground).flatMap(f=>f.apron).find(q=>s>=q.from&&s<=q.to);
+      const outside=s<0||s>r.length,low=!f&&t>=a&&t<=b&&flights(r,all,ground).flatMap(f=>f.apron).find(q=>s>=q.from&&s<=q.to);
       const y=step?step.y+LIFT-.006:Math.max(low?low.y+LIFT-.006:-Infinity,ground(x,z)+(r.paved?LIFT-.012:.05));
-      if(!(best>=y))best=y;
+      if(!(best>=y)&&(low||!outside))best=y;
     }
     if(best===undefined&&squares(x,z).some(({s})=>contains(s.polygon,[x,z])))best=ground(x,z)+LIFT-.05;
     return Number.isFinite(best)?best:undefined;
