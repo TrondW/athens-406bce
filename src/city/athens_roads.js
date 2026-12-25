@@ -2323,7 +2323,9 @@ function stoneOfSteps(g){
     const cut=chart.getX(i)||chart.getY(i)||chart.getZ(i),down=chart.getY(i),block=cut?Math.floor(uv.getY(i)*1.74):0;
     const h=Math.abs(Math.sin(block*12.9898+3.1)*43758.5453)%1,w=Math.abs(Math.sin(block*4.1414+1.7)*23421.631)%1,v=.84+.32*h;
     color.set([.41*v*(1.02+.05*w),.352*v,.272*v*(1.02-.10*w)],3*i);
-    wear[2*i]=down>.1?.05:.62;wear[2*i+1]=down>.1?.40:down>.003?.80:1;
+    // For a step: where along its block, and 3 less the drop (street-surface.js, `hewn`).
+    if(cut){wear[2*i]=(uv.getY(i)*1.74-block-.12)/.51;wear[2*i+1]=3-down}
+    else{wear[2*i]=.62;wear[2*i+1]=1}
   }
   g.setAttribute('color',new THREE.BufferAttribute(color,3));
   g.setAttribute('uv',new THREE.BufferAttribute(wear,2));
