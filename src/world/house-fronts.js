@@ -168,7 +168,7 @@ ${fade?`if(smoothstep(${(fade-8).toFixed(1)},${fade.toFixed(1)},length(vViewPosi
 // shoulders beside a door. Houses were limed again every year or two: marks are few and faint.
 export function wearMaterial(fade=0){
   const m=new T.MeshStandardMaterial({roughness:.95,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.name='front-wear';m.userData.keepShader=true;const night=m.userData.night={value:0};
-  m.customProgramCacheKey=()=>'front-wear-6/'+fade;
+  m.customProgramCacheKey=()=>'front-wear-7/'+fade;
   m.onBeforeCompile=s=>{
     s.uniforms.hNight=night;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mark;varying vec2 vHm,vHs;varying float vHk,vHr;')
@@ -209,9 +209,11 @@ export function wearMaterial(fade=0){
           palm=max(palm,max(1.-smoothstep(.55,1.,length(l/vec2(.040,.044))),1.-smoothstep(.45,1.,length((l-vec2(g*.021,.083-.006*g*g))/vec2(.0088,.036)))));}
         diffuseColor=vec4(vec3(.30,.225,.150),clamp(.24*soft*(.45+1.1*n)+.20*palm*(.4+.9*fine),0.,.36));
       }else if(vHk>5.5){
-        // Lamplight lying on the ground, strongest at the foot of the wall.
-        vec2 l=e-vec2(0.,.62);float a=exp(-dot(l,l)*2.1)*pow(max(0.,1.-dot(e,e)),1.4)*(.72+.5*fine);
-        diffuseColor=vec4(0.,0.,0.,1.05*min(.8,a)*smoothstep(.35,.9,hNight));hGlow=vec3(.235,.105,.030);
+        // Lamplight lying on the ground, strongest at the foot of the wall. It brightens the paving that is
+        // there: an opacity below nought multiplies the picture by more than one and adds a breath of the
+        // flame. Light painted over the stones outshone them by night as a flat disc with an edge.
+        vec2 l=e-vec2(0.,.55);float a=exp(-dot(l,l)*2.6)*pow(max(0.,1.-dot(e,e)),2.);
+        diffuseColor=vec4(0.,0.,0.,-1.7*a*smoothstep(.35,.9,hNight));hGlow=-vec3(.0190,.0088,.0026);
       }else if(vHk>4.5){
         // A lit lamp by night: the wick, and its light on the plaster round it.
         vec2 l=vHm-vec2(0.,-.035);float d=length(l*vec2(1.,.86)),lit=smoothstep(.35,.9,hNight);
@@ -231,7 +233,7 @@ export function wearMaterial(fade=0){
         diffuseColor=vec4(vec3(.235,.185,.130),.62*a);
       }
       ${fade?`diffuseColor.a*=1.-smoothstep(${(fade-14).toFixed(1)},${fade.toFixed(1)},length(vViewPosition));`:''}
-      if(diffuseColor.a<.02)discard;`)
+      if(abs(diffuseColor.a)<.004||vHk<5.5&&diffuseColor.a<.02)discard;`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hGlow;')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 hx=dFdx(-vViewPosition),hy=dFdy(-vViewPosition),r1=cross(hy,normal),r2=cross(normal,hx);float hd=dot(hx,r1);
@@ -287,7 +289,7 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
       if(live&&kind===5){
         const at=(u,v)=>{const px=x+f.nz*u+f.nx*v,pz=z-f.nx*u+f.nz*v;return [px,walkableHeightAt(px,pz),pz]},p=at(-1,1),q=at(1,1),n=at(0,.25),o=at(0,1.95);
         if([p,q,n,o].every(v=>Math.abs(v[1]-n[1])<.5&&y-v[1]<2.6)){
-          X.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).multiplyScalar(1.9);Z.set(n[0]-o[0],n[1]-o[1],n[2]-o[2]).multiplyScalar(1.75);
+          X.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).multiplyScalar(2.4);Z.set(n[0]-o[0],n[1]-o[1],n[2]-o[2]).multiplyScalar(2.2);
           const W=new T.Vector3().crossVectors(X,Z).normalize();if(W.y<0)W.negate();
           M.makeBasis(X,Z,W).setPosition((p[0]+q[0]+n[0]+o[0])/4,(p[1]+q[1]+n[1]+o[1])/4+.03,(p[2]+q[2]+n[2]+o[2])/4);marks.push([6,M.clone()]);
         }
