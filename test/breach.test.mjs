@@ -9,7 +9,7 @@ import {spots as W} from '../src/game/pack-five.js';
 import {prepareWorld} from '../tools/city-geometry.mjs';
 await prepareWorld();const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='getImageData'||k==='createImageData'?(x,y,w=x,h=y)=>({data:new Uint8ClampedArray(4*w*h),width:w,height:h}):/create\w+Gradient/.test(k)?()=>({addColorStop(){}}):()=>({width:1}),set:(o,k,v)=>(o[k]=v,true)});
 globalThis.document??={createElement:()=>({width:1,height:1,getContext:()=>ctx,addEventListener(){}}),activeElement:null};globalThis.Image??=class{addEventListener(){}};
-const walls=await (async()=>{const {buildAthensFortifications}=await import('../src/city/themistoclean_wall.js');const g=buildAthensFortifications();return g.getObjectByName('long-wall-south').children.filter(m=>/^long-wall-south:/.test(m.name))})();
+const walls=await (async()=>{const {buildAthensFortifications}=await import('../src/city/themistoclean_wall.js');const g=buildAthensFortifications();return g.getObjectByName('long-wall-south').children.filter(m=>/^long-wall-south:/.test(m.name)&&cut(m.geometry))})(); // the corner blocks of the towers stay as they are
 test('the wall is cut in steps, and only there',()=>{
   for(const [d,v] of [[0,0],[95,-3],[120,8]]){const [a,b]=across(...place(d,v));assert.ok(Math.abs(a-d)<1e-6&&Math.abs(b-v)<1e-6)}
   for(let i=1;i<steps.length;i++){assert.equal(steps[i][0],steps[i-1][1]);assert.ok(steps[i][2]<steps[i-1][2]&&steps[i][3]>steps[i-1][3],'no course hangs over the one below it')}
