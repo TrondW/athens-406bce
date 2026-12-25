@@ -93,7 +93,7 @@ export function groveOliveWood(species,age='bearing'){
       // Younger wood has a smoother skin and lighter upper scaffolding.
       // Keep the foot and fork sizes stable for the paired distant model.
       const radius=size*(age==='young'?1-.22*min(1,max(0,centre.y-1.4)):1);
-      rings.push({centre,run,radius,u:u.clone(),v:v.clone()});
+      rings.push({centre,run,radius,u:u.clone(),v:v.clone(),dir:dir.clone()});
     }
     limbs.push({rings,sides,grain,branch,fine,across:grain,along:grain*.3,seams:[],repeats:max(1,Math.round(TAU*points[0][3]/1.39)),
       box:new Box3().setFromPoints(rings.map(r=>r.centre)).expandByScalar(max(...rings.map(r=>r.radius))*1.25)});
@@ -126,7 +126,7 @@ export function groveOliveWood(species,age='bearing'){
     const out=new Vector3().subVectors(q,mid),length=out.length();
     const side=out.x*mix(a.u.x,b.u.x)+out.y*mix(a.u.y,b.u.y)+out.z*mix(a.u.z,b.u.z),face=out.x*mix(a.v.x,b.v.x)+out.y*mix(a.v.y,b.v.y)+out.z*mix(a.v.z,b.v.z);
     const angle=Math.atan2(face,side),run=mix(a.run,b.run),radius=mix(a.radius,b.radius);
-    return {out:out.divideScalar(length||1),angle,run,radius,gap:length-radius*(1+ridgeAt(l,angle,run)*min(1,radius*6))};
+    return {dir:a.dir,out:out.divideScalar(length||1),angle,run,radius,gap:length-radius*(1+ridgeAt(l,angle,run)*min(1,radius*6))};
   }
   for(const [k,l] of limbs.entries()){
     if(!k)continue;
@@ -143,8 +143,11 @@ export function groveOliveWood(species,age='bearing'){
     }
     if(!host)continue;
     const mine=Math.atan2(host.out.dot(leave.v),host.out.dot(leave.u));
-    l.across=host.h.across+host.angle/TAU*host.h.repeats-mine/TAU*l.repeats;
-    l.along=host.h.along+(host.run-leave.run)*.71;
+    // A root runs down where the trunk runs up: its chart is turned about, or the
+    // two would cancel out between them and smear.
+    const older=beside(host.h,leave.centre).dir,sense=l.sense=older.dot(leave.dir)<0?-1:1;
+    l.across=host.h.across+host.angle/TAU*host.h.repeats-sense*mine/TAU*l.repeats;
+    l.along=host.h.along+(host.run-sense*leave.run)*.71;
     // The seam of its own chart lies on the side that looks into the older wood.
     l.host=host.h;l.turn=mine+PI;
   }
@@ -184,12 +187,12 @@ export function groveOliveWood(species,age='bearing'){
         // Close to the older limb the bark lies on that one's chart, so that where the
         // two skins cross, the same crack runs on in both. Away from it the limb
         // gradually takes to its own.
-        let s=l.across+(k/sides+(l.turn??0)/TAU)*l.repeats,t=l.along+run*.71;
+        const sense=l.sense??1;let s=l.across+sense*(k/sides+(l.turn??0)/TAU)*l.repeats,t=l.along+sense*run*.71;
         if(l.host){
           const b=beside(l.host,at),far=max(.16,1.7*radius),f=min(1,max(0,(b.gap-.03)/far)),keep=1-f*f*(3-2*f);
           if(keep>0){
             let d=l.host.across+b.angle/TAU*l.host.repeats-s;d-=Math.round(d-drift);drift=d;
-            s+=keep*d;t+=keep*(l.host.along+b.run*.71-t);
+            s+=keep*d;t+=keep*(l.host.along+(l.host.sense??1)*b.run*.71-t);
           }
         }
         vertex(at,s,t,occlusion*(1+ridge*.89)*crease,way&&[skin.clone(),1.4*way[1]]);
