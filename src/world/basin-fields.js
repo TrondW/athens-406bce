@@ -7,7 +7,7 @@ import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
 import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
-import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
+import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded,isInsideThemistocleanWall} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {nearFieldPath} from '../city/field-paths.js';
 import {atticaGround} from './attica-ground.js';
@@ -115,7 +115,10 @@ function grain(){
 function fieldstone(){
   // A weathered block of grey limestone, half in the soil: broken faces with worn edges, the foot dark
   // with earth, and dull lichen on the upper side.
-  const rng=new RNG('Cleared limestone'),g=blockStone(rng),p=g.attributes.position,colors=[];
+  const rng=new RNG('Cleared limestone'),g=blockStone(rng,1),p=g.attributes.position,colors=[];
+  // The foot goes down into the soil, so that no stone hangs over a slope.
+  for(let i=0;i<p.count;i++)if(p.getY(i)<-.3)p.setY(i,-.3-(-.3-p.getY(i))*3.2);
+  g.setIndex([...Array(p.count).keys()]);g.computeVertexNormals();
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),foot=Math.min(1,Math.max(0,(y+.12)/.42)),
       spot=.5+.5*Math.sin(x*9+3*Math.sin(z*7))*Math.sin(z*11-2*Math.sin(x*6)),moss=y>.25&&spot>.66?.8:0,k=(.30+.66*foot)*(.86+.24*spot);
@@ -130,6 +133,8 @@ export function fieldLayout(ix,iz,soil=atticaGround){
   const rng=new RNG('harvest/'+ix+'/'+iz);
   const x=(ix+rng.range(.33,.67))*span/3,z=(iz+rng.range(.33,.67))*span/3;
   if(Math.max(Math.abs(x),Math.abs(z))<984||rng.chance(.09)||soil(x,z)<1.6)return;
+  // Land inside the wall is laid out by tools/inner-fields.mjs.
+  if(isInsideThemistocleanWall(x,z))return;
   if(isCivicOrWaterExcluded(x,z,23)||touchesBurialPlot(x,z,24))return;
   if(walls.some(w=>distToPolylineWithTangent(x,z,w).dist<27))return;
   const dx=soil(x+6,z)-soil(x-6,z),dz=soil(x,z+6)-soil(x,z-6),grade=Math.hypot(dx,dz)/12;
