@@ -132,27 +132,37 @@ export function roadGate(gs,mats,{quadG,triG,beamBetweenG,boxG,merge,hipRoof,sad
       boxG(.045,5.6,.045,hx,th-4.8,hz+2.7),boxG(1.05,.8,.95,hx,th-7.9,hz+2.7,0,.22)]),wood,0,0,0,false);
   }
 
-  // Limestone paving through the passage, let into the street at both ends. Two shallow
-  // rounded grooves run on through all the joints where the wheels go, with dust in them.
-  const RUT=.72,groove=x=>.034*Math.exp(-(((Math.abs(x)-RUT)/.075)**2)),dust=(z,len,lift)=>{for(const e of [-1,1]){
-    const pitch=-Math.atan2(rel(e*RUT,z+len*.45)-rel(e*RUT,z-len*.45),len*.9);
-    box(clay,.085,.02,len+.02,e*RUT,rel(e*RUT,z)+lift-.034,z,false).rotation.x=pitch}};
-  const rows=[[-4.45,1.35,.06],[-2.85,1.75,.15],[-1.15,1.55,.215],[0,.88,.238],[1.15,1.55,.215],[2.85,1.75,.15],[4.45,1.35,.06]];
-  const cols=Math.max(4,Math.round(gw/1.55)),step=(gw+.36)/cols;
-  for(const [r,[z,len,lift]] of rows.entries()){dust(z,len,lift);for(let i=0;i<cols;i++){
-    const cut=z&&r%2&&i&&i<cols-1?step*.11:0,x=-(gw+.36)/2+(i+.5)*step+cut;
-    const pitch=-Math.atan2(rel(x,z+len*.45)-rel(x,z-len*.45),len*.9),roll=Math.atan2(rel(x+step*.45,z)-rel(x-step*.45,z),step*.9);
-    const worn=.014*Math.sin(r*5.1+i*2.7);
-    const form=new T.BoxGeometry(step-.022,.86,len-.022,Math.ceil(step/.045),1,3),q=form.attributes.position;
-    // Feet have rounded every edge and hollowed the middle of each block a little.
-    for(let k=0;k<q.count;k++)if(q.getY(k)>0){
-      const u=q.getX(k),v=q.getZ(k),edge=Math.min(step/2-.011-Math.abs(u),len/2-.011-Math.abs(v));
-      q.setY(k,.43-groove(x+u)-.012*Math.max(0,1-edge/.05)-.004*(1+Math.sin(u*5+r*2+v*3)));
+  // Limestone paving through the passage. All blocks are cut to one worn floor, `top`, which rises
+  // to the sill and runs out level with the street at both ends. Two shallow rounded grooves run
+  // on through all the joints where the wheels go.
+  const RUT=.72,LONG=5.13,rises=[[0,.238],[1.15,.215],[2.85,.15],[4.45,.05],[LONG,.012]];
+  const top=(x,z)=>{
+    const v=Math.abs(z),i=Math.max(1,rises.findIndex(r=>r[0]>=v-1e-6)),[a,p]=rises[i-1],[b,q]=rises[i];
+    return rel(x,z)+p+(q-p)*Math.min(1,(v-a)/(b-a))-.026*Math.exp(-(((Math.abs(x)-RUT)/.08)**2))-.004*(1+Math.sin(x*3.1+z*1.7));
+  };
+  const block=(x0,x1,z0,z1)=>{
+    const cuts=(a,b,fine)=>{const out=[a,a+.03],n=Math.max(1,Math.ceil((b-a-.06)/fine));for(let i=1;i<n;i++)out.push(a+.03+(b-a-.06)*i/n);return [...out,b-.03,b]};
+    const wheel=[-RUT,RUT].some(r=>x1>r-.2&&x0<r+.2),X=cuts(x0,x1,wheel?.04:.3),Z=cuts(z0,z1,.3),pos=[],uv=[],index=[],W=X.length,D=Z.length;
+    for(const [j,z] of Z.entries())for(const [i,x] of X.entries()){pos.push(x,top(x,z)-(!i||!j||i===W-1||j===D-1?.011:0),z);uv.push(x,z)}
+    for(let j=1;j<D;j++)for(let i=1;i<W;i++){const a=(j-1)*W+i-1;index.push(a,a+W,a+1,a+1,a+W,a+W+1)}
+    const rim=[];for(let i=0;i<W;i++)rim.push(i);for(let j=1;j<D;j++)rim.push(j*W+W-1);for(let i=W-2;i>=0;i--)rim.push((D-1)*W+i);for(let j=D-2;j>0;j--)rim.push(j*W);
+    for(let k=0;k<rim.length;k++){
+      const n=pos.length/3;for(const v of [rim[k],rim[(k+1)%rim.length]])for(const d of [0,.5]){pos.push(pos[3*v],pos[3*v+1]-d,pos[3*v+2]);uv.push(pos[3*v]+pos[3*v+2],d)}
+      index.push(n,n+2,n+1,n+1,n+2,n+3);
     }
-    form.computeVertexNormals();
-    const slab=put(form,socle,x,rel(x,z)+lift-.43+(z?worn*.5:0),z,false);slab.rotation.set(pitch,0,roll);
-  }}
-  const bolt=rel(0,0)+.245;box(bronze,.3,.03,.32,0,bolt,0,false);box(dark,.13,.036,.14,0,bolt+.003,0,false);
+    const form=new T.BufferGeometry();form.setAttribute('position',new T.Float32BufferAttribute(pos,3));form.setAttribute('uv',new T.Float32BufferAttribute(uv,2));form.setIndex(index);form.computeVertexNormals();
+    return form;
+  };
+  const across=gw+.36,cols=Math.max(4,Math.round(across/.78)),courses=14;
+  for(let r=0;r<courses;r++){
+    // Stones of uneven length in broken courses, as they came from the quarry.
+    const cut=k=>k<=0?-LONG:k>=courses?LONG:-LONG+2*LONG*k/courses+.09*Math.sin(k*2.4+gs.gate.idx),z0=cut(r),z1=cut(r+1),at=[-across/2];
+    for(let i=1;i<cols+(r%2);i++)at.push(-across/2+across*(i-(r%2)*.5)/cols+.07*Math.sin(i*3.7+r*1.9));
+    at.push(across/2);
+    for(let i=1;i<at.length;i++)put(block(at[i-1]+.006,at[i]-.006,z0+.006,z1-.006),socle);
+  }
+  // The drop bolt falls into a small square hole in the sill.
+  box(dark,.075,.03,.075,0,top(0,0)-.012,0,false);
   // Boulders set at the corners keep hubs off the masonry.
   for(const a of [-1,1])for(const b of [-1,1]){
     const x=a*(gw*.48-.34),z=b*3.55;
