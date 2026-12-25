@@ -122,19 +122,33 @@ function tipHeight(x,z,v){
   for(const [a,b,r,e] of tips){const q=Math.hypot(X-a,Z-b)/r;h=Math.hypot(h,e*Math.max(0,1-q*q)**1.35)}
   return h*.92+.075*(lump(x*3.1+20,z*3.1+v)-.5)+.035*(lump(x*8.3,z*8.3+4)-.5)-.045;
 }
+// Paint a finished part point by point; `how` gets the place on the part as it was made.
+const paintOver=(out,local,how)=>{const c=out.attributes.color;for(let i=0;i<c.count;i++){const q=how(local[3*i],local[3*i+1],local[3*i+2]);c.setXYZ(i,...q)}return out};
+const blend=(a,b,t)=>{const q=Math.max(0,Math.min(1,t));return a.map((v,i)=>v+(b[i]-v)*q)},ease=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
 function refuse(k,v){
-  const rings=far?5:17,sides=far?14:44,p=[],kinds=[[],[],[],[]],at=(a,q)=>[-.15+Math.cos(a)*2.15*q,-.10+Math.sin(a)*1.55*q];
-  for(let j=0;j<=rings;j++)for(let i=0;i<sides;i++){const [x,z]=at((i+.5*(j%2))/sides*TAU,Math.max(.004,j/rings));p.push(x,tipHeight(x,z,v)-(j===rings?.12:0),z)}
-  const face=(a,b,c)=>{
-    const x=(p[3*a]+p[3*b]+p[3*c])/3,z=(p[3*a+2]+p[3*b+2]+p[3*c+2])/3;
-    if(Math.max(p[3*a+1],p[3*b+1],p[3*c+1])<-.03)return;
-    // Ash where the hearths were emptied, straw and dung, earth that dried pale.
-    const n=lump(x*4.1+3,z*4.1+v)*.6+lump(x*11,z*11)*.4,q=Math.hypot(x-.80,z-.10)/.62+.9*(n-.5);
-    kinds[q<.80?1:q<1.02&&n>.5?1:lump(x*1.7+40,z*1.7)+.5*(n-.5)>.60?2:n>.66?3:0].push(a,b,c);
-  };
-  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const n=(i+1)%sides,a=j*sides+i,b=j*sides+n,c=a+sides,d=b+sides;if(j%2){face(a,b,d);face(a,d,c)}else{face(a,b,c);face(b,d,c)}}
-  const whole=new BufferGeometry();whole.setAttribute('position',new Float32BufferAttribute(p,3));whole.setIndex(kinds.flat());whole.computeVertexNormals();
-  kinds.forEach((index,i)=>{if(!index.length)return;const g=whole.clone();g.setIndex(index);k.as(i===1?'ash':'earth',()=>k.add(g,[[.165,.118,.076],ash,[.225,.172,.112],[.120,.086,.056]][i],[0,0,0],[],1,.03,.05))});
+  const rings=far?6:26,sides=far?16:72,p=[],index=[];
+  for(let j=0;j<=rings;j++)for(let i=0;i<sides;i++){
+    const a=(i+.5*(j%2))/sides*TAU,q=Math.max(.004,j/rings)*(1+.16*(lump(3*Math.cos(a)+7,3*Math.sin(a)+v)-.5)),x=-.15+Math.cos(a)*2.15*q,z=-.10+Math.sin(a)*1.55*q;
+    p.push(x,tipHeight(x,z,v)-(j===rings?.12:0),z);
+  }
+  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const n=(i+1)%sides,a=j*sides+i,b=j*sides+n,c=a+sides,d=b+sides;for(const f of j%2?[[a,b,d],[a,d,c]]:[[a,b,c],[b,d,c]])if(Math.max(...f.map(e=>p[3*e+1]))>-.04)index.push(...f)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();
+  const local=index.flatMap(i=>p.slice(3*i,3*i+3));
+  // Ash where the hearths were emptied, dung and straw, earth that dried pale, and
+  // along the rim the dust of the yard drifted over it: there one runs into the other.
+  k.as('earth',()=>paintOver(k.add(g,[.165,.118,.076],[0,0,0],[],1,0),local,(x,y,z)=>{
+    const n=lump(x*4.1+3,z*4.1+v),f=lump(x*13,z*13),m=.6*n+.4*f,q=Math.hypot(x-.80,z-.10)/.60+1.1*(m-.5);
+    let c=blend([.112,.082,.054],[.195,.146,.095],ease(.25,.75,m));
+    c=blend(c,[.225,.170,.095],.7*ease(.55,.75,lump(x*1.7+40,z*1.7)+.4*(f-.5)));
+    c=blend(c,blend([.150,.142,.132],[.270,.258,.240],f),1-ease(.62,1.05,q));
+    return blend(c,[.335,.262,.172],1-ease(-.02,.085,y+.07*(m-.5)));
+  }));
+  if(far)return;
+  // Clods, grit and cinders, thick at the rim and thinner out on the ground.
+  k.as('earth',()=>{for(let i=0;i<130;i++){
+    const a=k.rng.range(0,TAU),q=i%3?k.rng.range(.72,1.12):k.rng.random(),x=-.15+Math.cos(a)*1.95*q,z=-.10+Math.sin(a)*1.42*q,r=k.rng.range(.008,.030)*(i%7?1:1.5),c=[[.20,.150,.098],[.30,.235,.155],[.13,.095,.062],[.075,.066,.058],[.34,.29,.21]][i%5];
+    k.ball(r,c,[x,Math.max(0,tipHeight(x,z,v))+.25*r,z],[k.rng.range(.8,1.4),k.rng.range(.5,.8),1],[a,3*a,0],0);
+  }});
 }
 // A withered strip of leaf or peel: thin at both ends, arched and curled.
 function peel(k,[x,y,z],l,w,c){
@@ -146,17 +160,23 @@ function peel(k,[x,y,z],l,w,c){
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.computeVertexNormals();k.add(g,c,[0,0,0],[],1,.18,.10);
 }
 // The belly has a hole with a ragged edge; earth clings to what lay below.
+const HOLE=2.0;
 function brokenJar(k,at,turn){
   const sides=far?12:26,out=[[.085,0],[.105,.012],[.150,.10],[.245,.22],[.335,.37],[.372,.52],[.366,.66],[.318,.80],[.232,.92],[.192,.975],[.200,1.0],[.238,1.022],[.246,1.045],[.232,1.062],[.196,1.055]],inn=[[.176,.99],[.215,.91],[.300,.79],[.347,.66],[.353,.52],[.316,.37],[.225,.23],[.10,.10],[.004,.09]];
-  const g=new LatheGeometry([...out,...inn].map(([x,y])=>new Vector2(x,y)),sides),I=g.index.array,P=g.attributes.position,kinds=[[],[],[]];
+  const g=new LatheGeometry([...out,...inn].map(([x,y])=>new Vector2(x,y)),sides),I=g.index.array,P=g.attributes.position,keep=[];
+  // Where it cracked: the side that shows, turned to the sky and to the path.
   for(let i=0;i<I.length;i+=3){
     let x=0,y=0,z=0;for(let q=0;q<3;q++){x+=P.getX(I[i+q])/3;y+=P.getY(I[i+q])/3;z+=P.getZ(I[i+q])/3}
-    const a=Math.atan2(x,z),e=Math.atan2(Math.sin(a+1.9),Math.cos(a+1.9)),n=lump(a*5+30,y*13);
-    if(Math.hypot(e/.62,(y-.66)/.21)+.7*(n-.5)<1)continue;
-    const inside=x*g.attributes.normal.getX(I[i])+z*g.attributes.normal.getZ(I[i])<0;
-    kinds[inside?2:lump(a*2.2+9,y*5)+.35*(n-.5)>.62?1:0].push(I[i],I[i+1],I[i+2]);
+    const a=Math.atan2(x,z),e=Math.atan2(Math.sin(a-HOLE),Math.cos(a-HOLE)),n=lump(a*5+30,y*13);
+    if(Math.hypot(e/.66,(y-.64)/.20)+.7*(n-.5)>=1)keep.push(I[i],I[i+1],I[i+2]);
   }
-  kinds.forEach((index,i)=>{if(!index.length)return;const part=g.clone();part.setIndex(index);k.add(part,[[.40,.185,.092],[.30,.185,.108],[.225,.115,.064]][i],at,turn,1,.03,.035)});
+  g.setIndex(keep);const local=keep.flatMap(i=>[P.getX(i),P.getY(i),P.getZ(i)]),N=g.attributes.normal,inward=keep.map(i=>P.getX(i)*N.getX(i)+P.getZ(i)*N.getZ(i)<0);let q=0;
+  paintOver(k.add(g,[.36,.175,.09],at,turn,1,0),local,(x,y,z)=>{
+    const a=Math.atan2(x,z),n=.6*lump(5*Math.cos(a)+9,5*Math.sin(a)+6*y)+.4*lump(14*Math.cos(a),14*Math.sin(a)+17*y);
+    if(inward[q++])return [.115,.068,.040];
+    // Wheel lines, weathered patches, dried mud on the side it lies on.
+    return blend(blend([.300,.150,.080],[.40,.215,.120],n+.12*Math.sin(70*y)),[.215,.162,.106],ease(.45,.72,n+.35*Math.cos(a-HOLE-Math.PI)));
+  });
 }
 // A piece of a broken pot: five uneven sides, bent as the wall of the pot was.
 function sherd(k,c,r,at,[a=0,b=0]=[]){
