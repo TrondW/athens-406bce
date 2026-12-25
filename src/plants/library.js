@@ -290,7 +290,7 @@ export const library={
   lavender:[scan('lavender'),groundCard('distant lavender-like spikes','lavender')],
   fern:[scan('fern')],
   smilo:[civic('clump','strawClump'),civic('far clump','strawFar'),civic('sward')],
-  barley:[civic('wall barley','barley'),{form:'field ears and stubble strips',file:'world/basin-fields.js'},{form:'cut stubble',file:'world/field-stubble.js'}],
+  barley:[civic('wall barley','barley'),{form:'field ears and stubble strips',file:'world/basin-fields.js'},{form:'cut stubble',file:'world/field-stubble.js'},waste('stubblePatch')],
   oats:[{form:'dry',file:'world/street-flora.js',make:async()=>(await import('../world/street-flora.js')).oatTussock(true)},{form:'green',file:'world/street-flora.js',make:async()=>(await import('../world/street-flora.js')).oatTussock(false)},
     yard('grass'),{form:'dry sward round the walker',file:'plants/grass-field.js'},{form:'tufts round the walker',file:'world/athens_micro_scatter.js'}],
   clover:[{form:'mats in damp low turf',file:'plants/grass-field.js'}],

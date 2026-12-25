@@ -7,6 +7,7 @@
 // vulgare as it grows on Attic roadsides today, a modern analogy.
 import {RNG} from '../core/rng.js';
 import {builder} from '../world/civic-plants.js';
+import {kit} from '../world/small-kit.js';
 import {linear,species} from './species.js';
 
 const TAU=2*Math.PI;
@@ -124,4 +125,11 @@ export function planeLitter(){
     for(let k=1;k<ring.length;k++)m.index.push(hub,ring[k],ring[k-1]);
   }
   return m.finish('Fallen plane leaves');
+}
+// Two metres of a reaped field: tufts of cut straw in the rows they were sown in.
+const straw=[.56,.42,.19];
+export function stubblePatch(){
+  const k=kit('stubble'),{rng}=k;
+  for(let row=0;row<5;row++)for(let i=0;i<15;i++){const x=-1+i/7+rng.range(-.05,.05),z=-.8+row*.4+rng.range(-.05,.05);for(let j=0;j<3;j++)k.rod([x+rng.range(-.03,.03),-.05,z+rng.range(-.03,.03)],[x+rng.range(-.09,.09),rng.range(.10,.22),z+rng.range(-.09,.09)],.0055,straw.map((k=>v=>v*k)(rng.range(.6,1.2))),3)}
+  return k.done();
 }

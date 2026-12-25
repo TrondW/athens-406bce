@@ -7,7 +7,7 @@ import {RNG} from '../core/rng.js';
 import {placeShape} from '../city/place-shapes.js';
 import {climberMaterial,climberShape} from '../plants/climbers.js';
 import {cutStump,oliveLooks} from '../plants/old-olives.js';
-import {dryFennel} from '../plants/waste-ground.js';
+import {dryFennel,stubblePatch} from '../plants/waste-ground.js';
 import {declareFinish} from '../materials/finish.js';
 import {mullein,thistle} from './civic-plants.js';
 import {shovel,soot,straw,strawStack} from './farm-kit.js';
@@ -42,12 +42,6 @@ function threshingFloor(far){
   const things=k.done(),plain=things.index?things.toNonIndexed():things,floor=g.toNonIndexed();floor.computeVertexNormals();
   for(const q of [plain,floor])for(const name of Object.keys(q.attributes))if(!['position','normal','color'].includes(name))q.deleteAttribute(name);
   return mergeGeometries([floor,plain]);
-}
-// Two metres of a reaped field: tufts of cut straw in the rows they were sown in.
-function stubblePatch(){
-  const k=kit('stubble'),{rng}=k;
-  for(let row=0;row<5;row++)for(let i=0;i<15;i++){const x=-1+i/7+rng.range(-.05,.05),z=-.8+row*.4+rng.range(-.05,.05);for(let j=0;j<3;j++)k.rod([x+rng.range(-.03,.03),-.05,z+rng.range(-.03,.03)],[x+rng.range(-.09,.09),rng.range(.10,.22),z+rng.range(-.09,.09)],.0055,shade(straw,rng.range(.6,1.2)),3)}
-  return k.done();
 }
 function charred(){
   const k=kit('burnt beams'),{rng}=k;
