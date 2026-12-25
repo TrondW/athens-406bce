@@ -10,6 +10,7 @@ const {anchors,cityPlan,corners,overlap}=await import('../src/city/city-plan.js'
 const {prepareNeighborhoodPlan}=await import('../src/city/athens_neighborhoods.js'),{greenness}=await import('../src/world/green-ground.js');
 const {placeShape}=await import('../src/city/place-shapes.js'),{openSizes,openSolids}=await import('../src/world/open-ground-kit.js');
 const {isInsideThemistocleanWall}=await import('../src/city/athens_master_plan.js');
+const {offGround}=await import('../src/city/open-ground.js');
 const all=openPlaces(),box=b=>({x:b.cx,z:b.cz,yaw:b.rotY??0,w:b.halfW,d:b.halfD});
 
 test('every use is found in the city, no two places overlap, and the ground bears them',()=>{
@@ -19,6 +20,9 @@ test('every use is found in the city, no two places overlap, and the ground bear
     for(let j=i+1;j<all.length&&all[j].x-a.x<14;j++)assert.ok(!overlap(a,all[j]),a.id+' on '+all[j].id);
     const h=corners(a).map(p=>heightAt(...p));assert.ok(Math.max(...h)-Math.min(...h)<1.5,a.id);
   }
+});
+test('no yard hangs over a bank or a dip: its floor lies on the ground as drawn (B249)',()=>{
+  assert.deepEqual(all.filter(o=>offGround(o)>.36).map(o=>o.id+' '+o.use+' '+offGround(o).toFixed(2)),[]);
 });
 test('houses, doors and the ways to them stay free',()=>{
   const plan=prepareNeighborhoodPlan(),onPath=residentialTreeReserve();
@@ -58,7 +62,7 @@ test('the models are sound, plainer from afar, and people stand beside what is s
     const o=all.reduce((a,b)=>Math.hypot(b.x-m.x,b.z-m.z)<Math.hypot(a.x-m.x,a.z-m.z)?b:a),c=Math.cos(o.yaw),s=Math.sin(o.yaw),a=m.x-o.x,b=m.z-o.z,u=c*a-s*b,v=s*a+c*b;
     for(const [x,z,w,d] of openSolids[o.use](o.v))assert.ok(Math.abs(u-x)>w+.12||Math.abs(v-z)>d+.12,o.id+' '+o.use+' '+m.act);
   }
-  assert.ok(by.size===all.length&&openGroundBeasts().length>150&&openGroundTrees().length>60&&openGroundWear().length>2000);
+  assert.ok(by.size===all.length&&openGroundBeasts().length>150&&openGroundTrees().length>=56&&openGroundWear().length>2000);
 });
 test('no strip between the houses is a lawn, and the hills keep their grass',()=>{
   let sum=0;for(const o of all)sum+=greenness(o.x,o.z);assert.ok(sum/all.length<.2,'mean green '+sum/all.length);

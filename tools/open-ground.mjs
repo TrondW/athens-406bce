@@ -80,6 +80,9 @@ const room=(o,pad)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw),W=o.w+pad,D=o.d+p
 const level=o=>{const h=corners(o).map(p=>heightAt(...p)),n=heightAt(o.x,o.z),c=Math.cos(o.yaw),s=Math.sin(o.yaw);
   // Leaned to the slope, what remains is how far the ground bends away from the plane.
   const bend=Math.max(Math.abs(h[0]+h[2]-2*n),Math.abs(h[1]+h[3]-2*n));return [Math.max(...h)-Math.min(...h),bend]};
+// A piece leans by the slope of the three metres in its middle (public-places.js). How far does it
+// then stand off the ground as it is drawn, banks and stream beds included, at any part of its floor?
+const {offGround}=await src('city/open-ground.js');
 const f=v=>+v.toFixed(2),write=list=>fs.writeFileSync(table,`// Written by tools/open-ground.mjs. [use, x, z, turn of the front, x and z of the
 // nearest street, where the path from it leads]. Every place is conjectural; what
 // stands on it is in world/open-ground-kit.js.
@@ -96,7 +99,7 @@ if(mend){
     // Where there is no room for the same, something small; where there is none for that, nothing.
     for(const use of new Set([was,...[['wood','play','hives'],['hives','play','wood'],['play','wood','hives']][i%3]])){const [w,d]=openSizes[use];for(let r=0;r<60&&!found;r+=1)for(let k=0;k<Math.max(1,r*4)&&!found;k++)for(const yaw of [yaw0,yaw0+Math.PI/2]){
       const a=k*Math.PI*2/Math.max(1,r*4),o={use,x:x0+r*Math.cos(a),z:z0+r*Math.sin(a),yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw)),w,d};
-      if(!free[at(o.x,o.z)]||!room(o,.55))continue;const [fall,bend]=level(o);if(fall>1.3||bend>.22)continue;
+      if(!free[at(o.x,o.z)]||!room(o,.55))continue;const [fall,bend]=level(o);if(fall>1.3||bend>.22||offGround(o)>.30)continue;
       const c=Math.cos(o.yaw),s=Math.sin(o.yaw);if(trunks.some(t=>Math.abs(c*(t[0]-o.x)-s*(t[1]-o.z))<w+.7&&Math.abs(s*(t[0]-o.x)+c*(t[1]-o.z))<d+.7))continue;
       found=o;break;
     }if(found)break}
@@ -120,7 +123,7 @@ for(const [round,kinds] of order.entries()){
     const base=house.yaw??way.yaw,yaw=[0,1,2,3].map(k=>base+k*Math.PI/2).sort((a,b)=>Math.cos(b-face)-Math.cos(a-face))[0];
     for(const turn of [0,Math.PI/2]){
       const o={use,x,z,yaw:yaw+turn,w,d};
-      if(!room(o,.55))continue;const [fall,bend]=level(o);if(fall>uses[use].tilt*2.1||bend>.22)continue;
+      if(!room(o,.55))continue;const [fall,bend]=level(o);if(fall>uses[use].tilt*2.1||bend>.22||offGround(o)>.30)continue;
       const c=Math.cos(o.yaw),s=Math.sin(o.yaw),inside=t=>{const a=t[0]-x,b=t[1]-z;return Math.abs(c*a-s*b)<w+.7&&Math.abs(s*a+c*b)<d+.7};if(trunks.some(inside))continue;
       o.yaw=Math.atan2(Math.sin(o.yaw),Math.cos(o.yaw));o.way=way;out.push(o);const k=key(x,z);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(o);
       // A path of a pace and a half stays open all round.

@@ -2,8 +2,15 @@
 // solid in them, the paths people wear to them, their trees, people and animals.
 // The spots are found by tools/open-ground.mjs and are conjectural.
 import {openGround} from '../data/open-ground.js';
+import {atticaGround} from '../world/attica-ground.js';
 import {openSizes,openSolids,openTrees} from '../world/open-ground-kit.js';
 
+/** How far such a place, leaned as public-places.js leans it, stands off the ground at the worst point of its floor. */
+export function offGround({x,z,yaw,w,d}){
+  const g=(a,b)=>atticaGround(x+a,z+b),c=Math.cos(yaw),s=Math.sin(yaw),p=(g(1.5,0)-g(-1.5,0))/3,q=(g(0,1.5)-g(0,-1.5))/3,h=g(0,0);let worst=0;
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const u=w*i/3,v=d*j/3,a=c*u+s*v,b=c*v-s*u;worst=Math.max(worst,Math.abs(h+p*a+q*b-g(a,b)))}
+  return worst;
+}
 const at=(o,u,v)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw);return [o.x+c*u+s*v,o.z-s*u+c*v]};
 const small=new Set(['wood','hives','play','dump']);
 let places;
