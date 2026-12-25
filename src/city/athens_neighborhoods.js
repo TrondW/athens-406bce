@@ -4007,8 +4007,9 @@ function buildSteppedFlatTerraceCourtArchetype() {
   roofs.push(boxGeo(openW + 0.16, 0.18, 0.64, openCX, 0.6 + wallH + 0.09, L * 0.5 - 0.22));
   walls.push(boxGeo(0.44, wallH, courtLen, W * 0.5 - 0.22, 0.6 + wallH * 0.5, courtMidZ));
   roofs.push(boxGeo(0.64, 0.18, courtLen + 0.16, W * 0.5 - 0.22, 0.6 + wallH + 0.09, courtMidZ));
-  // Recessed darkened courtyard floor pad sitting cleanly on top of foundation (y = 0.70..0.725, zero z-fighting!)
-  recesses.push(boxGeo(openW - 0.7, 0.03, courtLen - 0.7, openCX - 0.1, 0.71, courtMidZ - 0.1));
+  // The trodden floor of the court, like the courts of the other houses. It lay among the window
+  // recesses, whose material is an unlit room: a flat dark sheet in full sun (B281).
+  (fantasy ? recesses : socles).push(boxGeo(openW - 0.7, 0.03, courtLen - 0.7, openCX - 0.1, 0.71, courtMidZ - 0.1));
 
   // Street courtyard gate with compact terracotta rain hood, shuttered upper windows & rooftop storage pithoi
   addRecessedDoor(socles, wood, recesses, openCX - 0.6, 0.72, L * 0.5, 1, 1.55, 2.05);
