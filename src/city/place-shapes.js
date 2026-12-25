@@ -1,11 +1,11 @@
 // Shapes of the small things in the streets, by the kind that public-places.js
 // gives them. It touches neither the page nor the city plan, so that
 // place-model-worker.js can make them away from the page.
-import {BufferGeometry,Float32BufferAttribute,OctahedronGeometry} from 'three';
+import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {smallKitSite} from '../world/small-kit.js';
-import {kit,surfaced} from '../world/sanctuary-surface.js';
+import {HOED,kit,surfaced} from '../world/sanctuary-surface.js';
 import {tradeModel,trades} from '../world/trade-kit.js';
 import {builder,crops} from '../world/civic-plants.js';
 import {blossomModel} from '../world/blossom.js';
@@ -44,11 +44,11 @@ const earth=[.105,.066,.040];
 // and the edge runs out unevenly into the trodden path.
 const damp=[.066,.042,.026],crest=[.205,.140,.088],trodden=[.31,.245,.165];
 function tilled(L,rng){
-  const nu=Math.ceil(L/.13),nv=16,p=[],ix=[],a=rng.range(0,9),hoe=(u,v)=>Math.sin(7.3*u+3*v+a)*Math.sin(5.1*u-9*v+2*a);
+  const nu=Math.ceil(L/.10),nv=20,p=[],ix=[],a=rng.range(0,9),hoe=(u,v)=>Math.sin(7.3*u+3*v+a)*Math.sin(5.1*u-9*v+2*a);
   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
     const u=-L/2+L*i/nu,s=2*j/nv-1,end=Math.min(1,(L/2-Math.abs(u))/.22),wide=.59+.05*Math.sin(3.1*u+a)+.04*Math.sin(8.7*u+2*a)*Math.sign(s)+.03*Math.sin(23*u+5*a+2*Math.sign(s)),v=s*wide*(.86+.14*end);
     const ridge=Math.exp(-(((Math.abs(v)-.25)/.12)**2)),rim=Math.min(1,(1-Math.abs(s))*3.2)*Math.min(1,.1+end);
-    p.push(u,-.06+rim*(.066+.125*ridge+.022*hoe(u,v)+rng.range(-.017,.017)),v);
+    p.push(u,-.05+rim*(.094+.092*ridge+.016*hoe(u,v)+rng.range(-.014,.016)),v);   // the furrow stays above the ground beside it
     if(i&&j){const c=i*(nv+1)+j,b=c-1,d=c-nv-1,e=d-1;ix.push(e,b,c,e,c,d)}
   }
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g;
@@ -56,12 +56,22 @@ function tilled(L,rng){
 // Damp and dark in the furrow, dry and pale on the crests, and at the rim the
 // colour of the trodden path, so that no line is drawn round the bed.
 function weathered(g,L,v0){
-  const {position:p,color:c}=g.attributes;
+  const {position:p,color:c,surf}=g.attributes;
   for(let i=0;i<p.count;i++){
+    surf.setY(i,HOED);
     const u=p.getX(i),v=p.getZ(i)-v0,dry=Math.min(1,Math.max(0,(p.getY(i)-.012)/.115)),n=Math.sin(41*u+17*v)*Math.sin(29*v-13*u),
       edge=Math.min(.63-Math.abs(v),L/2-Math.abs(u)),out=Math.min(1,Math.max(0,1-(edge+.05*n-.02)/.15)),t=out*out*(3-2*out),k=1+.16*n;
     c.setXYZ(i,...damp.map((d,q)=>k*(d+(crest[q]-d)*dry+(trodden[q]-d-(crest[q]-d)*dry)*t)));
   }
+}
+// A lump of earth: broken, no two alike, its edges rubbed round.
+function clod(a){
+  const g=new IcosahedronGeometry(1,0),{position:p,normal:n}=g.attributes;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.86+.26*Math.sin(5.3*x+a)*Math.sin(4.1*y+2*a)+.16*Math.sin(6.7*z-a),nx=.4*n.getX(i)+x,ny=.4*n.getY(i)+y,nz=.4*n.getZ(i)+z,l=Math.hypot(nx,ny,nz);
+    p.setXYZ(i,x*k,y*k,z*k);n.setXYZ(i,nx/l,ny/l,nz/l);
+  }
+  return g;
 }
 function plot(o){
   const k=kit('plot/'+o.seed),rng=new RNG('plot/'+o.seed),soil=new RNG('soil/'+o.seed),m=builder(),rows=Math.floor(o.d*2/1.5),L=o.w*2;
@@ -70,8 +80,11 @@ function plot(o){
     const v=(r-(rows-1)/2)*1.5,crop=rng.pick(Object.keys(crops).filter(c=>c!==last));last=crop;
     k.as('earth',()=>{
       weathered(k.add(tilled(L,soil),earth,[0,0,v],[0,0,0],1,.06),L,v);
-      // Clods on the bed and crumbs that rolled off it into the path.
-      for(let i=0;i<L*12;i++){const on=i%3,s=on?soil.range(.016,.046):soil.range(.008,.026),w=on?soil.range(.02,.52):soil.range(.50,.80);k.add(new OctahedronGeometry(1),w<.14?damp:on?crest.map(c=>c*.8):crest,[soil.range(-L/2,L/2),(w<.42?.012+.10*Math.exp(-(((w-.25)/.12)**2)):.012)+s*.2,v+soil.sign()*w],[soil.range(0,3),soil.range(0,3),0],[s,s*.7,s*.9],.3)}
+      // Clods on the bed and crumbs that rolled off it into the path, all half sunk in.
+      for(let i=0;i<L*9;i++){
+        const on=i%4,s=on?soil.range(.012,.036):soil.range(.006,.016),w=on?soil.range(.02,.52):soil.range(.52,.74),y=.030+(w<.46?.092*Math.exp(-(((w-.25)/.12)**2)):-.035);
+        k.add(clod(soil.range(0,9)),w<.12?damp.map((d,q)=>.5*(d+crest[q])):on?crest:trodden.map(c=>c*.8),[soil.range(-L/2,L/2),y+s*.1,v+soil.sign()*w],[soil.range(0,3),soil.range(0,3),0],[s,s*.62,s*.85],.16);
+      }
     });
     const plant=(u,w)=>{const at=new RNG(o.seed+'/'+r+'/'+u+w);crops[crop](m,at,u+rng.range(-.03,.03),v+w)};
     if(crop==='climber')for(let u=-L/2+.45;u<L/2-.2;u+=.85){

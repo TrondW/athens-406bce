@@ -15,8 +15,9 @@ import {portAnimals} from './port-animals.js';
 import {portLoads} from './port-loads.js';
 import {frontModel,standing} from './house-front-kit.js';
 import {kitMaterial,surfaced} from './sanctuary-surface.js';
-import {portTown,townRuns,PORT_CIRCUIT,HILL_ROAD} from '../geo/port-town.js';
-import {finish,pigment,portMaterial} from './port-model.js';
+import {afloat} from './boats-afloat.js';
+import {portTown,townRuns,townDoors,treadTop,FLIGHT,PORT_CIRCUIT,HILL_ROAD} from '../geo/port-town.js';
+import {finish,pigment,portMaterial,trodden} from './port-model.js';
 import {at,scatter,spread,kit,shedPair,shedEnd,shedFar,curtain,tower,SPAN,boxC} from './port-kit.js';
 import {declareRole} from '../core/roles.js';
 
@@ -28,6 +29,31 @@ const doors=[0x6e4a2c,0x7c4e2e,0x2f5a80,0x567444,0x8a3a2a,0x805738,0x3f6b74];
 const cloths=[0xe2d4b8,0x9e4434,0xccae8a,0x46663c,0x345573,0xc99a3e];
 const NEAR=165;
 
+const COURSE=.17;
+// One tread of a flight, k treads deep, its top at 0: a slab with a worn edge that overhangs a little, on a course of
+// cut blocks. The lowest one goes on down into the ground. The joints of one course lie over the blocks of the next.
+const stoneTread=(k,foot)=>kit(({stone})=>{
+  const W=FLIGHT.width,D=FLIGHT.tread*k,hid={bottom:false,top:false},tone=(i,j)=>[.93+.11*hash(3.7*i+k,j+.5),0,0,0];
+  const cuts=(j,size)=>{const m=Math.max(1,Math.round(D/size)),l=[D/2];for(let i=1;i<m;i++)l.push(D/2-(i-(j%2?.32:0)+.07*hash(i+k,j))*D/m);return [...l,-D/2]};
+  const slabs=cuts(k,.92);
+  for(let i=1;i<slabs.length;i++){const a=slabs[i-1]-(i>1?.004:0),b=slabs[i];boxC(stone,0,-.026,(a+b)/2+(i>1?0:.007),W+.028,.052,a-b+(i>1?0:.014),.007,tone(i,9),null)}
+  for(let j=0;j<(foot?5:1);j++){
+    const top=j?-COURSE-(j-1)*.3:-.052,high=j?.3:COURSE-.052,z=cuts(k+j,.62),x=(j+k)%2?.17:-.21;
+    for(let i=1;i<z.length;i++)for(const [l,r,q] of [[-W/2,x-.004,0],[x+.004,W/2,1]]){
+      const a=z[i-1]-(i>1?.004:0),b=z[i]+(i<z.length-1?.004:0);boxC(stone,(l+r)/2,top-high/2,(a+b)/2,r-l,high-.006,a-b,.009,tone(i+4*q,j),null);
+    }
+  }
+  // What one sees in the joints.
+  const deep=foot?COURSE+1.2:COURSE;boxC(stone,0,-.03-(deep-.03)/2,0,W-.05,deep-.03,D-.05,0,[.45,0,0,0],hid);
+});
+/** How a house type stands on its plot: origin, scales and floor. The trees ask this too (tree-room.js). */
+export function houseSeat(p,wall,ground){
+  const [x,z]=p.at,o=townDoors(ground).plots.get(p),{c,s}=o;
+  if(!wall.boundingBox)wall.computeBoundingBox();
+  const {min,max}=wall.boundingBox,sx=p.width/(max.x-min.x),sz=p.depth/(max.z-min.z);
+  const cx=-(min.x+max.x)/2*sx,cz=-(min.z+max.z)/2*sz,sy=.93+.16*hash(x,z);
+  return {x:x+c*cx+s*cz,y:o.floor-.72*sy,z:z-s*cx+c*cz,sx,sy,sz,max,o};
+}
 function* houses(root,close,city,ground){
   const {houseKit:{archetypes,recessMat}}=city.userData,parts=new Map();
   city.traverse(m=>{
@@ -35,19 +61,11 @@ function* houses(root,close,city,ground){
     if(arch!==undefined&&!m.name.endsWith(':kollytos'))parts.set(arch+part,m);
     if(m.name.startsWith('neighborhoods:lod-roofs-'))parts.set('far-roof',m);
   });
-  const {plots}=portTown(),byType=new Map(),far=[],farWall=[],farRoof=[],steps=[],stone=[];
+  const {plots}=portTown(),byType=new Map(),far=[],farWall=[],farRoof=[],steps=new Map();
   for(const p of plots){
     yield;
-    const [x,z]=p.at,c=Math.cos(p.yaw),s=Math.sin(p.yaw),w=p.width/2-.2,d=p.depth/2-.2;
-    const h=(u,v)=>ground(x+c*u+s*v,z-s*u+c*v),corners=[h(-w,-d),h(w,-d),h(-w,d),h(w,d)];
-    const wall=archetypes[p.arch].wall;
-    if(!wall.boundingBox)wall.computeBoundingBox();
-    const {min,max}=wall.boundingBox,sx=p.width/(max.x-min.x),sz=p.depth/(max.z-min.z);
-    const door={0:-2.12,1:-2.04,2:-1.92,4:-2.04,5:-1.84,12:-2,13:-1.89,14:2.1,16:-1.73,17:.8}[p.arch]??0;
-    const sill=h(door*sx,d+.7),floor=Math.max(sill+.3,Math.min(Math.max(...corners)+.1,sill+1.25));
-    p.floor=floor;p.low=Math.min(...corners);
-    const cx=-(min.x+max.x)/2*sx,cz=-(min.z+max.z)/2*sz,sy=.93+.16*hash(x,z);
-    const px=x+c*cx+s*cz,pz=z-s*cx+c*cz,y=floor-.72*sy;
+    const {x:px,y,z:pz,sx,sy,sz,max,o}=houseSeat(p,archetypes[p.arch].wall,ground),[x,z]=p.at,{c,s,floor}=o;
+    p.floor=floor;p.low=o.low;
     const place=at(px,y,pz,p.yaw,{sx,sy,sz});
     if(!byType.has(p.arch))byType.set(p.arch,[]);
     const shade=(k,amount)=>1-amount/2+amount*hash(x*k,z+k);
@@ -58,12 +76,18 @@ function* houses(root,close,city,ground){
     const eave=Math.min(max.y,roof.boundingBox.max.y-.9);
     far.push(at(px,y,pz,p.yaw,{sx:p.width,sy:eave*sy,sz:p.depth}));
     farWall.push(wallC);farRoof.push(roofC);
-    const rise=floor-sill,n=Math.max(1,Math.ceil(rise/.19)-1);
-    for(let i=0;i<n;i++){
-      const v=p.depth/2+.02+.31*(n-i)/2,top=rise*(n-i<1?1:(i+1)/(n+1));
-      const reach=.31*(n-i);
-      steps.push(at(x+c*door*sx+s*(p.depth/2+reach/2),sill+top-.75,z-s*door*sx+c*(p.depth/2+reach/2),p.yaw,{sx:1.72,sy:1.5,sz:reach}));
-      stone.push(new Color(0xc9b797).multiplyScalar(.9+.12*hash(x+i,z)));
+    for(const f of o.flights)for(let i=0;i<f.n;i++){
+      const {door,n,side}=f,rise=treadTop(f,1)-treadTop(f,0),y=treadTop(f,i),colour=new Color(0xd6cab2).multiplyScalar(.93+.1*hash(x,z));
+      const lay=(k,foot,place)=>{const key=(foot?'foot-':'')+k;if(!steps.has(key))steps.set(key,{places:[],colors:[]});const l=steps.get(key);l.places.push(place);l.colors.push(colour)};
+      if(side){ // along the wall: six treads' depth of landing, then the flight
+        const k=6+n-1-i,u=door+side*(FLIGHT.tread*k-FLIGHT.landing)/2,v=p.depth/2+FLIGHT.narrow/2,seat=y=>at(x+c*u+s*v,y,z-s*u+c*v,p.yaw+side*Math.PI/2,{sx:FLIGHT.narrow/FLIGHT.width,sy:rise/COURSE});
+        lay(k,!i,seat(y));
+        // Under the landing the ground lies lower still.
+        if(!i)for(let deep=1.3;deep<f.drop-(f.floor-y);deep+=1.3)lay(k,true,seat(y-deep*rise/COURSE));
+        continue;
+      }
+      const reach=FLIGHT.tread*(n-i);
+      lay(n-i,!i,at(x+c*door+s*(p.depth/2+reach/2),y,z-s*door+c*(p.depth/2+reach/2),p.yaw,{sy:rise/COURSE}));
     }
   }
   const get=(arch,part)=>parts.get(arch+part);
@@ -100,8 +124,10 @@ function* houses(root,close,city,ground){
   root.add(...[scatter('port-town:far-walls',block.geometry,block.material,far,{colors:farWall,tier:'far',reach:NEAR}),
     scatter('port-town:far-roofs',gable,roof.material,far,{colors:farRoof,tier:'far',reach:NEAR})].map(mesh=>declareRole(mesh,{front:'own'})));
   yield;
-  const slab=kit(({stone})=>boxC(stone,0,0,0,1,1,1,0,null,{bottom:false}))[0];
-  close.add(scatter('port-town:doorsteps',slab.geometry,slab.material,steps,{colors:stone,max:70}));
+  for(const [key,{places,colors}] of steps){
+    const foot=key.startsWith('foot-'),[tread]=stoneTread(+key.replace('foot-',''),foot);
+    close.add(scatter('port-town:doorsteps-'+key,tread.geometry,tread.material,places,{colors,max:70}));
+  }
 }
 
 function* yards(close,ground){
@@ -121,6 +147,9 @@ function* yards(close,ground){
   const parts=kit(({wall,roof})=>{
     boxC(wall,0,0,0,1,1,.42,0,[1.32,0,0,0],{bottom:false,top:false});
     for(const s of [-1,1])roof.quadP([-s*.5,-.02,s*.33],[s*.5,-.02,s*.33],[s*.5,.17,0],[-s*.5,.17,0],[1,0,0,0]);
+    // Closed below and at the ends, or the sky shows between the coping and the wall.
+    roof.quadP([-.5,-.02,-.33],[.5,-.02,-.33],[.5,-.02,.33],[-.5,-.02,.33],[.55,0,0,0]);
+    for(const s of [-1,1])roof.quadP([s*.5,-.02,s*.33],[s*.5,-.02,-s*.33],[s*.5,.17,0],[s*.5,.17,0],[.9,0,0,0]);
   });
   for(const p of parts)close.add(scatter('port-town:yards-'+p.key,p.geometry,p.material,p.key==='roof'?cap:wall,{colors:tone,max:330}));
 }
@@ -129,7 +158,10 @@ function* paving(root,close,ground){
   const cells=new Map(),near=new Map(),lift=.047;
   const strip=(pts,width)=>{
     for(let k=1;k<pts.length;k++){
-      const [x,z]=pts[k-1],[u,v]=pts[k],len=Math.hypot(u-x,v-z),tx=(u-x)/len,tz=(v-z)/len,n=Math.ceil(len/3.9);
+      const [x,z]=pts[k-1],[u,v]=pts[k],len=Math.hypot(u-x,v-z),tx=(u-x)/len,tz=(v-z)/len;let n=Math.ceil(len/3.9);
+      // Pieces short enough to lie on the ground, not to bridge its hollows.
+      const off=n=>{let most=0;for(let i=0;i<n;i++)for(const o of [-width/2,0,width/2]){const g=t=>ground(x+tx*t-tz*o,z+tz*t+tx*o);most=Math.max(most,Math.abs(g(len*(i+.5)/n)-(g(len*i/n)+g(len*(i+1)/n))/2))}return most};
+      while(n<len/1.2&&off(n)>.012)n*=2;
       const key=Math.floor(x/420)+','+Math.floor(z/420);
       if(!cells.has(key))cells.set(key,new MeshBuilder());
       const b=cells.get(key),lanes=width>7?4:2,cross=[-width/2-.3,...Array.from({length:lanes+1},(_,i)=>width*(i/lanes-.5)),width/2+.3];
@@ -137,15 +169,7 @@ function* paving(root,close,ground){
         const a=x+tx*t-tz*o,c=z+tz*t+tx*o;
         return [a,ground(a,c)+(i===0||i===cross.length-1?-.12:lift),c];
       });
-      let prev=row(0);
-      for(let i=1;i<=n;i++){
-        const next=row(len*i/n);
-        for(let j=1;j<cross.length;j++){
-          const edge=j===1||j===cross.length-1;
-          b.quadP(prev[j-1],prev[j],next[j],next[j-1],[edge?.7:.95+.08*hash(x+i,j),0,0,0]);
-        }
-        prev=next;
-      }
+      trodden(b,n,i=>row(len*i/n));
     }
   };
   for(const s of portTown().streets){yield;strip([grid(...s.from),grid(...s.to)],s.width)}
@@ -165,14 +189,19 @@ function* paving(root,close,ground){
       quad(i0+I*(q+(q&&!rows?shift:0))+g,i0+I*(q+1+(q<n-1&&!rows?shift:0))-g,s0+S*k+g,s0+S*(k+1)-g,.088,[1.08+.26*hash(k+q*3,z),0,.5*hash(z,k),0]);
     }
     // Dark joints near by; from afar one plain slab under them.
-    quad(i0,i1,s0-.02,s1+.02,.072,[.6,0,0,0]);
-    quad(i0,i1,s0-.02,s1+.02,.05,[1.16,0,.2,0],cells.get(key));
+    const long=rows?i1-i0:s1-s0,parts=Math.max(1,Math.round(long/2.4));
+    for(let q=0;q<parts;q++){
+      const u=q/parts,v=(q+1)/parts,at=rows?[i0+long*u,i0+long*v,s0-.02,s1+.02]:[i0,i1,s0-.02+(long+.04)*u,s0-.02+(long+.04)*v];
+      quad(...at,.072,[.6,0,0,0]);
+      quad(...at,.05,[1.16,0,.2,0],cells.get(key));
+    }
   };
   for(const f of portTown().fronts){yield;flags(f,false)}
   for(const f of portTown().flanks){yield;flags(f,true)}
-  const [name,color,rough]=finish.street;
+  // The bed of a street is trodden earth and gravel, the flags before the houses are stone.
   for(const [list,group,max] of [[cells,root],[near,close,260]])for(const [key,b] of list){
     yield;
+    const [name,color,rough]=list===cells?finish.street:finish.flags;
     const mesh=new Mesh(pigment(b.geometry(),color),portMaterial(name,rough));
     mesh.name='port-town:paving-'+key;
     mesh.receiveShadow=true;
@@ -182,18 +211,27 @@ function* paving(root,close,ground){
   }
 }
 
-// What a household or a workshop keeps by its door, beside the way in.
-function doorways(close,ground){
-  const sets=['jars','bench','timberBench','drying','wool','washing','woodPile','sacks','mill','pots','baskets','cookStand','pithos','nets','ladder'],lists=new Map();
+/** What a household or a workshop keeps by its door, beside the way in and clear of the steps up to it. */
+export function doorGoods(ground){
+  const sets=['jars','bench','timberBench','drying','wool','washing','woodPile','sacks','mill','pots','baskets','cookStand','pithos','nets','ladder'],out=[],{plots}=townDoors(ground);
   for(const p of portTown().plots){
     const h=hash(p.at[0]*3.1,p.at[1]);
     if(h>(p.main?.62:.40))continue;
-    const kind=sets[Math.floor(hash(p.at[1]*1.7,p.at[0])*sets.length)],c=Math.cos(p.yaw),s=Math.sin(p.yaw);
-    const side=p.arch===14||p.arch===17?-1:1,u=side*(p.width/2-1.15),v=p.depth/2+.03,x=p.at[0]+c*u+s*v,z=p.at[1]-s*u+c*v;
-    if(!lists.has(kind))lists.set(kind,[]);
-    lists.get(kind).push(at(x,ground(x+.4*s,z+.4*c)+.085,z,p.yaw));
+    const kind=sets[Math.floor(hash(p.at[1]*1.7,p.at[0])*sets.length)],c=Math.cos(p.yaw),s=Math.sin(p.yaw),half=standing[kind][0]+.08;
+    // Along the front, from the middle: where each flight of steps begins and ends.
+    const flights=(plots.get(p)?.flights??[]).map(f=>f.side?[f.door-f.side*FLIGHT.landing/2,f.door+f.side*(FLIGHT.landing/2+FLIGHT.tread*(f.n-1))].sort((a,b)=>a-b):[f.door-FLIGHT.width/2,f.door+FLIGHT.width/2]);
+    const wish=(p.arch===14||p.arch===17?-1:1)*(p.width/2-1.15),most=p.width/2-half-.1,free=u=>Math.abs(u)<=most+.4&&flights.every(([a,b])=>u+half<a||u-half>b);
+    // Its own place if that is free; else the nearest along the wall that is, hard by a step or at the corner.
+    const u=free(wish)?wish:[-most,most,...flights.flatMap(([a,b])=>[a-half-.02,b+half+.02])].filter(v=>Math.abs(v)<=most&&free(v)).sort((a,b)=>Math.abs(a-wish)-Math.abs(b-wish))[0];
+    if(u===undefined)continue; // no room at this door
+    const v=p.depth/2+.03,x=p.at[0]+c*u+s*v,z=p.at[1]-s*u+c*v;
+    out.push({kind,x,y:ground(x+.4*s,z+.4*c)+.085,z,yaw:p.yaw,u,half,flights});
   }
-  const material=kitMaterial();
+  return out;
+}
+function doorways(close,ground){
+  const lists=new Map(),material=kitMaterial();
+  for(const g of doorGoods(ground)){if(!lists.has(g.kind))lists.set(g.kind,[]);lists.get(g.kind).push(at(g.x,g.y,g.z,g.yaw))}
   for(const [kind,list] of lists)close.add(scatter('port-town:door-'+kind,surfaced(frontModel(standing,kind,1)),material,list,{max:62,cast:true}));
 }
 
@@ -292,12 +330,14 @@ export function* portTownSteps(city,ground,older={loads:true,animals:true}){
   root.userData.counts={houses:portTown().plots.length,walls:walls.length,towers:towers.length};
   // Nothing of this shows from a street in Athens, and only its outline from
   // the Acropolis or the road.
+  const here={x:0,y:0,z:0};
   root.userData.update=(eye,origin,time)=>{
     const x=eye.x-origin.x,y=eye.y-origin.y,z=eye.z-origin.z;
     const d=Math.hypot(Math.max(-8500-x,0,x+5500),Math.max(2350-z,0,z-4300));
     root.visible=d<2800||y>95;
     close.visible=d<450;
     craft.visible=d<450||Math.hypot(Math.max(-4000-x,0,x+2800),Math.max(3600-z,0,z-4500))<450;
+    if(craft.visible){here.x=x;here.y=y;here.z=z;afloat().update(time,here)}
     if(d<60&&y<130)lay(x,z);
     if(close.visible){harbour(time);beach(time,x,z);if(older.loads)(carry??=portLoads(close))(time,x,z);if(older.animals&&d<120&&y<130)flock()}
   };

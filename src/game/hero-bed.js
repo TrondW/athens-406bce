@@ -42,7 +42,7 @@ class OnBed extends Held{
     if(k>.004)for(const [side,s] of [['L',1],['R',-1]]){
       const K=pose.P(side+'_Calf'),T=pose.P(side+'_Thigh');palm.copy(K).lerp(T,.24);palm.y+=.085;palm.x-=s*.012;
       pose.hold(side,to);to.lerp(palm,k);to.y+=.05*Math.sin(Math.PI*k);
-      pose.reach(side,to,{elbow:elbow.set(s*.75,-.55,-.45),...(k>.5?{fingers:fingers.set(-s*.16,-.28,1),thumb:thumb.set(-s,.15,.1)}:{})});pose.grip(side,.28);
+      pose.reach(side,to,{elbow:elbow.set(s*.75,-.55,-.45),fingers:fingers.set(-s*.16,-.28,1),thumb:thumb.set(-s,.15,.1),turn:k});pose.grip(side,'flat');
     }
     pose.list.forEach((b,i)=>m.a[i].copy(b.q));m.soft.on=0;m.soft.apply(dt,m.a,m.hip);
   }

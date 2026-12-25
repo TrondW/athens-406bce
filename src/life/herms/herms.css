@@ -1,21 +1,21 @@
 /* The card at a herm: small, at the side, and the street stays in view. */
-.herm-card{position:absolute;right:var(--edge);top:50%;transform:translateY(-50%);width:min(calc(330px*var(--words,1)),44vw);box-sizing:border-box;padding:18px 22px 16px;background:var(--card);color:var(--print);border-radius:3px;border-left:4px solid var(--clay);pointer-events:none;font:calc(16px*var(--words,1))/1.45 var(--plain)}
+.herm-card{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(calc(340px*var(--words,1)),44vw);box-sizing:border-box;padding:0 24px 16px;background:var(--silver);color:var(--ink);pointer-events:none;font:calc(16px*var(--words,1))/1.45 var(--read)}
 .herm-card[hidden]{display:none}.herm-card.in{animation:herm-in .35s both}
 @keyframes herm-in{from{opacity:0;transform:translate(14px,-50%)}}
-.herm-card small{font:calc(18px*var(--words,1))/1.3 var(--face);color:var(--clay-dark)}
-.herm-card h2{font:400 calc(26px*var(--words,1))/1.1 var(--face);margin:0 0 8px}
-.herm-card p{margin:0 0 8px;text-wrap:pretty}.herm-card .cut{font:italic calc(21px*var(--words,1))/1.3 var(--face)}.herm-card .from{color:var(--soft);margin:0}
+.herm-card header{margin:0 -24px 12px;padding:14px 24px 34px;background:var(--branch) 0 calc(100% - 6px)/132px 22px repeat-x var(--olive);color:var(--white)}
+.herm-card h2{font:400 calc(26px*var(--words,1))/1.1 var(--name);margin:0}.herm-card small{font:calc(18px*var(--words,1))/1.3 var(--read);color:var(--leaf)}
+.herm-card p{margin:0 0 8px;text-wrap:pretty}.herm-card .cut{font:italic calc(21px*var(--words,1))/1.3 var(--read)}.herm-card .from{color:var(--soft);margin:0}
 :is(.quiet,.reading-label,.talking,.narrating,.in-menu)>.herm-card{visibility:hidden}
 .still .herm-card{animation:none!important}
-@media(max-width:820px){.herm-card{right:12px;left:12px;width:auto;top:calc(104px + env(safe-area-inset-top));transform:none;padding:12px 16px 10px}@keyframes herm-in{from{opacity:0}}}
+@media(max-width:820px){.herm-card{right:12px;left:12px;width:auto;top:calc(104px + env(safe-area-inset-top));transform:none;padding:0 16px 10px}.herm-card header{margin:0 -16px 10px;padding:12px 16px 32px}@keyframes herm-in{from{opacity:0}}}
 /* On the map. The sign in the list is the stone itself: a pillar with a head. */
-.map-list i.herm{position:relative;width:8px;height:16px;margin:0 1px;border:0;border-radius:1px;background:#3b2a1c;clip-path:polygon(12% 0,88% 0,100% 18%,88% 38%,80% 42%,100% 100%,0 100%,20% 42%,12% 38%,0 18%)}
-.map-list i.herm.told{opacity:.6}[aria-current=true] i.herm{background:#fffaf0}
-.map-card p.cut{font:italic calc(18px*var(--words,1))/1.3 var(--face)}
-.map-card button[aria-disabled=true]{background:var(--card-2)!important;color:var(--print)!important;cursor:default}
+.map-list i.herm{position:relative;width:8px;height:16px;margin:0 1px;border:0;background:var(--night);clip-path:polygon(12% 0,88% 0,100% 18%,88% 38%,80% 42%,100% 100%,0 100%,20% 42%,12% 38%,0 18%)}
+.map-list i.herm.told{opacity:.6}[aria-current=true] i.herm{background:var(--white)}
+.map-card p.cut{font:italic calc(18px*var(--words,1))/1.3 var(--read)}
+.map-card button[aria-disabled=true]{background:var(--silver-2)!important;color:var(--ink)!important;cursor:default}
 .map.going .map-side,.map.going .map-zoom{pointer-events:none}.map.going .map-card .row,.map.going .map-list,.map.going .map-views{opacity:.45}
 .map.lift{opacity:0;transition:opacity .45s ease-in-out}.still .map.lift{transition:none}
 /* In his journal, on the page of the city. */
-.herms summary{font:calc(21px*var(--words,1))/1.3 var(--face);min-height:44px;line-height:44px;cursor:pointer}
+.herms summary{font:calc(21px*var(--words,1))/1.3 var(--read);min-height:44px;line-height:44px;cursor:pointer}
 .herm-list{list-style:none;margin:0 0 18px;padding:0}.herm-list li{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:4px 16px;align-items:baseline;padding:2px 0;border-top:1px solid var(--rule)}.herm-list button{text-align:left;min-height:44px}.herm-list span{font-style:italic}
 @media(max-width:820px){.herm-list li{grid-template-columns:1fr;gap:0;padding-bottom:8px}}

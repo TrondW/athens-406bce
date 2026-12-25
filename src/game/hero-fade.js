@@ -1,8 +1,9 @@
 // Nobody may fill the picture. A person who stands closer than a metre to the
 // lens, or between the lens and Lykos, is thinned out pixel by pixel. One
 // shared value drives it, so whoever draws people needs only these few lines:
+//   every frame, for each person: thinFor(person,foot,camera,hero,dt), into his row of data;
 //   Object.assign(shader.uniforms,lens);
-//   vertex:   thinVertex before main, vThin=thin(footpoint in the scene);
+//   vertex:   thinVertex before main, vThin=mix(1.,that number,lensOn.w);
 //   fragment: thinFragment before main, thinOut(); first in main.
 // lensOn.xyz is Lykos in scene coordinates; w is 0 in first person, 1 behind him.
 import {BufferAttribute,Matrix4,Vector3,Vector4} from 'three';
@@ -20,25 +21,23 @@ let held=false;
 /** Everything is whole again. With `keep` it stays so, for a picture, until lookAway() is called anew. */
 export const lookAway=(keep=false)=>{lens.lensOn.value.w=0;held=keep};
 export const thinVertex=/* glsl */`
-  uniform vec4 lensOn;varying float vThin;
-  float thin(vec3 foot){
-    if(lensOn.w<=0.||abs(foot.y+.9-cameraPosition.y)>2.3)return 1.;
-    vec2 a=foot.xz-cameraPosition.xz,b=lensOn.xz-cameraPosition.xz;float l=max(length(b),.001),t=dot(a,b)/l;
-    float near=smoothstep(.65,.95,length(a));
-    // In the line of sight he is gone, with a narrow edge: half of him would be a net of dots.
-    float line=1.-(1.-smoothstep(.28,.40,length(a-b*t/l)))*smoothstep(-.1,.2,t)*(1.-smoothstep(l-.75,l-.45,t));
-    return mix(1.,min(near,line),lensOn.w);
-  }`;
+  uniform vec4 lensOn;varying float vThin;`;
 export const thinFragment=/* glsl */`
   varying float vThin;
   void thinOut(){if(vThin<.999&&vThin<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;}`;
-/** The same sum in JavaScript, for tests and for anyone who needs to know. */
+/** How much of somebody who stands at foot may be seen: 0 nothing, 1 all of him. */
 export function thinAt(foot,camera,hero,on=1){
   const s=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   if(on<=0||Math.abs(foot.y+.9-camera.y)>2.3)return 1;
   const ax=foot.x-camera.x,az=foot.z-camera.z,bx=hero.x-camera.x,bz=hero.z-camera.z,l=Math.max(Math.hypot(bx,bz),.001),t=(ax*bx+az*bz)/l;
-  const line=1-(1-s(.28,.40,Math.hypot(ax-bx*t/l,az-bz*t/l)))*s(-.1,.2,t)*(1-s(l-.75,l-.45,t));
-  return 1+(Math.min(s(.65,.95,Math.hypot(ax,az)),line)-1)*on;
+  const line=1-(1-s(.34,.38,Math.hypot(ax-bx*t/l,az-bz*t/l)))*s(-.1,.2,t)*(1-s(l-.64,l-.56,t));
+  return 1+(Math.min(s(.74,.84,Math.hypot(ax,az)),line)-1)*on;
+}
+/** He is there or he is not. Whoever stands still on the edge would be a net of dots for as long as he stands there, so
+ *  the edge is wide in this sum only: he goes when he is well inside it, comes back when he is well out, a quarter of a second each. */
+export function thinFor(p,foot,camera,hero,dt){
+  const a=Math.abs(foot.x-camera.x)+Math.abs(foot.z-camera.z)>9?1:thinAt(foot,camera,hero),to=p.thinned?a>.85?1:0:a<.4?0:1,was=p.thin??to;
+  p.thinned=!to;return p.thin=was+Math.max(-dt*4,Math.min(dt*4,to-was));
 }
 
 // Leaves and hung cloth have no footpoint. They part around the line from the
@@ -75,7 +74,8 @@ const pixel=leaves=>/* glsl */`${keep}
   ${leaves?'varying float vWhole;':''}
   void partVeil(){
     ${leaves?'if(vWhole<.5)return;':''}
-    float k=veilKeep(-vViewPosition);if(k<.999&&k<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;
+    // The open place has a narrow edge: whoever stands still beside a stool does not see it as a net of dots.
+    float k=smoothstep(.40,.60,veilKeep(-vViewPosition));if(k<.999&&k<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;
   }`;
 /** Let a finished standard material part before him. leaves: its meshes went through leafCentres. */
 export function partBefore(m,leaves=false){

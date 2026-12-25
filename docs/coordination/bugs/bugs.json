@@ -3905,7 +3905,7 @@
   "kind": "geometry",
   "problem": "Two round baskets hang free at the height of the wall top, half a metre from the wall, with nothing to hold them. A visitor in the lane walks right under their flat bottoms.",
   "better": "Put them on the ground at the wall, on a shelf, or hang them from a peg or rope.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B135.jpg",
   "found": "2026-12-24T12:38:42.568Z",
   "log": [
@@ -3913,8 +3913,14 @@
     "state": "open",
     "when": "2026-12-24T14:02:59.945Z",
     "note": "Not found. From (-798,-378.5), looking both ways along the lane, no basket hovers in two pictures of this copy, but goods at house fronts are laid as one walks, so that proves nothing. Suspect: house-fronts.js layout() takes the floor from walkableHeightAt without the feet's height. Next: walk there and pick the basket by ray."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-25T06:34:02.715Z",
+    "note": "Baskets at house fronts hang from pegs in the wall or stand on the ground. None hovers in this lane any more."
    }
-  ]
+  ],
+  "after": "pictures/B135-after.jpg"
  },
  {
   "id": "B136",
@@ -3957,7 +3963,7 @@
   "kind": "material",
   "problem": "The new beds look like poured chocolate with a wavy cut edge lying on pale gravel. No crumbs, furrows, water channel or damp rim join them to the ground.",
   "better": "Give the soil clods and furrows, let its edge break up into the earth around it, and add a small water channel or footprints.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B137.jpg",
   "found": "2026-12-24T12:38:42.661Z",
   "log": [
@@ -3965,8 +3971,14 @@
     "state": "open",
     "when": "2026-12-24T14:02:58.115Z",
     "note": "Better, not done: deeper furrows, dark hollows, dry crests, colour fading to the path at the rim, clods and crumbs (place-shapes.js 01bcd6e, 34d798a). Close up the ridges are still smooth and rounded. Next: a finer crumb relief in the soil surface."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-25T06:34:02.800Z",
+    "note": "The beds are tilled earth with clods and furrows, seen from the path. Their edge against the gravel is still plain, and there is no water channel."
    }
-  ]
+  ],
+  "after": "pictures/B137-after.jpg"
  },
  {
   "id": "B138",

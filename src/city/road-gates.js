@@ -7,7 +7,7 @@
 import * as T from 'three/webgpu';
 import {heightAt} from '../world/athens_heightfield.js';
 import {chamferBox} from '../arch/geom.js';
-import {gatePlan} from './athens_master_plan.js';
+import {gateFoot,gatePlan} from './athens_master_plan.js';
 import {stoneFaces,coreWidth} from './kerameikos-stone.js';
 import {courtTower} from './kerameikos-gates.js';
 import {gateLeaves,gateOf,hang,roadLeaf} from './gate-leaves.js';
@@ -68,9 +68,7 @@ export function roadGate(gs,mats,{quadG,triG,beamBetweenG,boxG,merge,hipRoof,sad
   let gap=0;
   for(const [k,side] of [-1,1].entries()){
     const x=side*offset,th=style.tops[k];
-    let low=rel(x,0),high=low;
-    for(const a of [-1,1])for(const b of [-1,1]){const h=rel(x+a*(tw/2+.82),b*(td/2+.82));low=Math.min(low,h);high=Math.max(high,h)}
-    const bot=Math.min(-3.8,low-2.6),lower=Math.max(1.08,high+.42),upper=lower+.72;
+    const {low,lower,upper}=gateFoot(gs.gate,side,rel),bot=Math.min(-3.8,low-2.6);
     if(bot>low)gap=Math.max(gap,bot-low);
     stone.plinth(x,tw/2+.81,td/2+.81,Math.max(bot,low-.45),lower,world,y);
     stone.plinth(x,tw/2+.42,td/2+.42,lower,upper,world,y);

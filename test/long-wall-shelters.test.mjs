@@ -119,6 +119,9 @@ test('families leave a clear entrance and keep off the road and out of the house
     assert.equal(world.resolveCapsule(...door,surface(...door)).hitTag,null);
     const wall=campPoint(t,2.1*scale,0);
     assert.equal(world.resolveCapsule(...wall,surface(...wall)).hitTag,'camp:fabric');
+    // The cloth parts before the lens, so the lens may stand behind it instead of in his head.
+    const y=surface(x,z)+1.5,far=campPoint(t,3.4*scale,0);
+    assert.equal(world.raycastCameraArm(x,y,z,far[0],y,far[1],.2),1,'the lens passes the canvas at '+[x,z]);
   }
 });
 
@@ -404,4 +407,14 @@ test('harvest and haulage stay on their own verges and out of both carriageways'
   }
   assert.ok(contact.every(n=>n>300));
   assert.ok(triangles<30000);
+});
+test('boards and reeds of the huts part for the camera with a surface of their own',async()=>{
+  const {kitMaterial,freshKit}=await import('../src/world/sanctuary-surface.js'),{partBefore}=await import('../src/game/hero-fade.js');
+  // What the city adds to the shared surface must not come along: added twice it does not compile.
+  const shared=kitMaterial(),was=shared.onBeforeCompile;shared.onBeforeCompile=()=>{throw new Error('the lights of the shared one')};
+  const own=partBefore(freshKit());shared.onBeforeCompile=was;
+  assert.notEqual(own,shared);assert.equal(own.userData.keepShader,true);assert.match(own.customProgramCacheKey(),/kit-surface.*veil/);assert.notEqual(own.customProgramCacheKey(),shared.customProgramCacheKey());
+  const shader={uniforms:{},vertexShader:'#include <common>\nvoid main() {\n#include <begin_vertex>\n}',fragmentShader:'#include <common>\nvoid main() {\n#include <color_fragment>\n}'};
+  own.onBeforeCompile(shader,null);assert.equal(shader.fragmentShader.split('partVeil();').length,2);
+  const src=readFileSync(new URL('../src/city/camp-dwellings.js',import.meta.url),'utf8');assert.match(src,/\[things,campTimber\(\)\]/);
 });

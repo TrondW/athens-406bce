@@ -12,9 +12,10 @@ import {ensureStoneUV} from '../arch/temple-distance.js';
 import {GeoBuilder} from '../city/geobuilder.js';
 import {WOOD_ATTRS,SAIL_ATTRS} from '../city/shipmats.js';
 import {buildShip,rope,shipMatrix} from '../city/ships.js';
+import {berths} from './boats-afloat.js';
 
 export const finish={
-  street:['flagstone-road-earth',0x9e9483,.9],
+  street:['trodden-road-earth',0xb5a288,.93],flags:['flagstone-road-earth',0x9e9483,.9],
   stone:['ashlar-poros',0xd3b991,.86],rubble:['fieldstone',0x928572,.88],
   wet:['wet-fieldstone',0x4b5442,.24],
   roof:['terracotta',0xc57d55,.82],timber:['timber',0x825334,.84],
@@ -437,6 +438,25 @@ function landward(B,f,ground,rng){
   });
 }
 
+// Slow changes of tone over a few metres, between about -.11 and .11.
+const drift=(x,z)=>.05*Math.sin(x*.61+1.7*Math.sin(z*.23))+.035*Math.sin(z*.83+2.1*Math.sin(x*.31+1))+.025*Math.sin(x*1.9-z*1.3);
+/** The earth bed of a street from n+1 rows of points, row(i) from one edge to the other. One skin: its light is smooth,
+    and its tone comes from the place alone, so that two streets agree where they cross. */
+export function trodden(b,n,row){
+  let last=null,now=row(0),next;
+  for(let i=0;i<=n;i++){
+    if(i<n)next=row(i+1);const far=i<n?next:last.points,way=i<n?1:-1;
+    const at=now.map((p,j)=>{
+      const m=now.length-2,k=Math.min(m,Math.max(1,j)),q=now[Math.min(k+1,m)],o=now[Math.max(k-1,1)],f=far[j],edge=j!==k;
+      const ux=(f[0]-p[0])*way,uy=(f[1]-p[1])*way,uz=(f[2]-p[2])*way,wx=q[0]-o[0],wy=q[1]-o[1],wz=q[2]-o[2];
+      const nx=wy*uz-wz*uy,ny=wz*ux-wx*uz,nz=wx*uy-wy*ux,l=Math.hypot(nx,ny,nz)*(ny<0?-1:1)||1;
+      return b.v(p[0],p[1],p[2],nx/l,ny/l,nz/l,[(edge?.80:.94)+drift(p[0],p[2]),0,.5+3*drift(p[2]*.7,p[0]*.7),0]);
+    });
+    if(last)for(let j=1;j<at.length;j++)b.q(last.at[j-1],last.at[j],at[j],at[j-1]);
+    last={at,points:now};now=next;
+  }
+}
+
 // Longitudinal sections follow the actual triangular harbour terrain.
 // Short raised entries take the last metre up to the working quay.
 // The bed only: cobbles are laid over it near the eye.
@@ -451,16 +471,7 @@ function street(b,e,ground){
       return [u,Math.abs(offset)>r?y-.14:e.apron?streetLevel(e,along,y):y+e.lift-.012,v];
     });
   }
-  let prev=row(-half);
-  for(let i=1;i<=n;i++){
-    const curr=row(half*(2*i/n-1));
-    for(let j=1;j<cross.length;j++){
-      const edge=j===1||j===cross.length-1;
-      const k=edge?.68:.98+.052*Math.sin(i*.1+j*4);
-      b.quadP(prev[j-1],prev[j],curr[j],curr[j-1],[k,0,0,0]);
-    }
-    prev=curr;
-  }
+  trodden(b,n,i=>row(half*(2*i/n-1)));
 }
 
 // Paint a finished part, and share one material for each finish.
@@ -502,9 +513,9 @@ export function buildPortModel(ground){
     const wood=new GeoBuilder(WOOD_ATTRS),sail=new GeoBuilder(SAIL_ATTRS);
     const boats=[];
     function ship(type,[x,z],yaw,sailState){
-      const spec=buildShip(wood,sail,shipMatrix(x,0,z,yaw),{type,seed:rng.random(),crew:3,
+      const spec=buildShip(wood,sail,shipMatrix(x,0,z,yaw),{type,seed:rng.random(),crew:3,real:true,
         sailState,sailKind:0,yardYaw:.24,scale:1,oarsOut:type==='trireme'},rng);
-      boats.push({type,x,z,yaw,...spec});
+      boats.push({type,x,z,yaw,...spec});berths.push({type,x,z,yaw,...spec});
       return spec;
     }
     const features=PORT_FEATURES.filter(f=>f.port===port);

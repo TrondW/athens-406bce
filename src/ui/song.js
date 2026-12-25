@@ -291,7 +291,7 @@ export class Song {
   }
 
   flash(n) {
-    this.strings.children[n-1].animate?.([{ color: '#fff4ac', transform: 'translateY(-5px)' }, {transform: 'none'}], 340);
+    this.strings.children[n-1].animate?.([{color:'var(--gold)',transform:'translateY(-5px)'}, {transform: 'none'}], 340);
   }
 
   key(e) {

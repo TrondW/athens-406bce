@@ -168,7 +168,7 @@ export class OnLadder extends Held{
     const hold=Math.max(K[0],K[1]),nod=-(R[1]+R[2])*.8-.22*Math.max(0,this.look)*hold+.42*Math.max(0,-this.look)*hold;pose.bend('Neck',AX,nod*.45);pose.bend('Head',AX,nod*.55);
     m.feet.forEach((f,i)=>{const o=F[i];this.place(o[0],o[1],o[2],v);m.toLocal(v,to);setFoot(m,f.side,f.sign,to.clone(),o[3],o[4]-R[0]+f.sign*(.14+.10*hold),.22+.62*hold,0,this.mode==='go'?.2:1)});
     for(let i=0;i<2;i++){this.place(G[i][0],G[i][1],G[i][2],v);m.toLocal(v,this.grasp[i]);lend(m,i?'R':'L',this.grasp[i],smooth(K[i],.55,1),this.give[i],dt)}
-    for(let i=0;i<2;i++){setHand(m,i?'R':'L',i?-1:1,this.grasp[i].clone(),K[i],-R[0],0);pose.grip(i?'R':'L',mix(.34,.85,K[i]))}
+    for(let i=0;i<2;i++){const side=i?'R':'L';setHand(m,side,i?-1:1,this.grasp[i].clone(),K[i],-R[0],0);if(K[i]>.5)pose.clasp(side,.018);else pose.grip(side,.34)}
     pose.list.forEach((b,i)=>m.a[i].copy(b.q));m.soft.on=0;m.soft.apply(dt,m.a,m.hip);m._gaze(dt,{vault:true});
   }
   /** Off it: standing at its foot, or on the roof. */

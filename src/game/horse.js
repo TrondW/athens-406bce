@@ -249,7 +249,7 @@ export class Horse{
     }
     // He will not go up a bank or down a drop.
     if(Math.abs(wrap(goal-this.yaw))<1.2)for(const [v,d] of this._bank(dt,now)){top=Math.min(top,Math.sqrt(v*v+5*Math.max(0,d-.8)));need(v,d-.8)}
-    top=Math.min(top,mix(12,1.2,smooth(w.seaLevel-w._feetY,.3,.9)));
+    top=Math.min(top,mix(12,1.2,smooth(w.seaLevel-w._feetY,.3,.9)));if(w.seaLevel-w._feetY>.55)top*=h.swim?.shut(goal,w.seaLevel-w._feetY,.98)??1; // he stays where he can stand
     // A wall across his way: he refuses it, in time and gathered.
     // A wall ahead: he is pulled up evenly and stands with his nose before it.
     if(top>0||now>1.2){const left=this._wall(dt,goal+turn,now)-1.7;if(left<80){const a=now*now/(2*Math.max(.12,left));if(left<.15)top=0;else if(a>1.4||left<1.2)top=Math.min(top,Math.max(.5,now-a*.44));if(top<now)need(0,left)}}

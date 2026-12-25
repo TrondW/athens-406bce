@@ -39,7 +39,7 @@ export class Herms{
   _card(o,foot,long,all=false){
     this.sight?.end();this.sight=null;this.wish={o,t:0};
     const el=this.card??=this.xp.root.appendChild(h('div.herm-card',{hidden:true,role:'status'}));this.at=[o.x,o.z];this.left=long;
-    el.replaceChildren(h('small',{lang:'el'},o.greek),h('h2',null,cap(o.name)),h('p.cut',null,o.saying),...(all?[h('p',null,o.note),h('p.from',null,(marks[o.mark]??'')+' '+o.source+'.')]:[]),...(foot?[h('p.from',null,foot)]:[]));
+    el.replaceChildren(h('header',null,h('h2',null,cap(o.name)),h('small',{lang:'el'},o.greek)),h('p.cut',null,o.saying),...(all?[h('p',null,o.note),h('p.from',null,(marks[o.mark]??'')+' '+o.source+'.')]:[]),...(foot?[h('p.from',null,foot)]:[]));
     el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   }
   _rest(){if(this.card){this.card.hidden=true;this.card.classList.remove('in')}this.left=0}

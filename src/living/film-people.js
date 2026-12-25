@@ -1,6 +1,7 @@
 // The dressed, animated people from the people study, standing in for the
 // nearest members of the crowd while a film is rendered (`?crowd=film`).
 // Offline only: every person takes 12 to 16 draws at full detail.
+import {at as addressOf} from '../core/address.js';
 import {streetStep} from './crowds.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -34,15 +35,15 @@ function middle(clip,name){
 }
 
 export async function loadFilmPeople({walkingMen=62,walkingWomen=44,standingMen=66,standingWomen=48}={}){
-  const loader=new GLTFLoader(),get=n=>loader.loadAsync(`${base}${n}.glb`),clips={};
-  const report=await(await fetch(base+'people.json')).json();
+  const loader=new GLTFLoader(),get=n=>loader.loadAsync(addressOf(`${base}${n}.glb`)),clips={};
+  const report=await(await fetch(addressOf(base+'people.json'))).json();
   for(const sex of ['men','women'])for(const k of ['walk','stand'])for(const c of (await get(`${sex}-${k}`)).animations){
     c.tracks=c.tracks.filter(t=>t.name.endsWith('.quaternion')||/Pelvis\.position$/.test(t.name));
     clips[`${sex}/${c.name}`]=c;
   }
-  const textures=new T.TextureLoader(),weave=await textures.loadAsync(base+'linen-normal.jpg');
+  const textures=new T.TextureLoader(),weave=await textures.loadAsync(addressOf(base+'linen-normal.jpg'));
   weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(5,5);weave.anisotropy=8;
-  const picture=async(n,flip)=>{const t=await textures.loadAsync(`${base}${n}.png`);t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
+  const picture=async(n,flip)=>{const t=await textures.loadAsync(addressOf(`${base}${n}.png`));t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
   const dress={},kit={},mask={},bodies={};
   const heads=['man_a','man_b','man_c'];
   const locksOf=['hair-woman_a',...['man_a','man_c'].flatMap(b=>['youth-hair','hair','elder-hair'].map(k=>`${k}-${b}`)),

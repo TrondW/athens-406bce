@@ -3,6 +3,8 @@
 // ATTRIBUTIONS.md). With the townspeople they breathe, look about and walk
 // (portBeasts, for living/beasts.js). Without them the plain models stand in,
 // fetched when the visitor first comes near the harbour.
+import {patient} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {InstancedMesh,Color} from 'three/webgpu';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {PORT_FEATURES,PORT_STREETS,portSurface,quayBay} from '../geo/port-layout.js';
@@ -45,8 +47,8 @@ export function portAnimals(root,ground){
   return ()=>{
     if(asked)return;
     asked=true;
-    const loader=new GLTFLoader(),tint=[0xffffff,0xe8d2b4,0xc9b29a,0xf6efe6].map(c=>new Color(c));
-    for(const [kind,list] of Object.entries(animalPlaces()))if(list.length)loader.loadAsync(`/external_assets/pbr/models/animals/${kind}.glb`).then(({scene})=>{
+    const loader=patient(new GLTFLoader()),tint=[0xffffff,0xe8d2b4,0xc9b29a,0xf6efe6].map(c=>new Color(c));
+    for(const [kind,list] of Object.entries(animalPlaces()))if(list.length)loader.loadAsync(addressOf(`/external_assets/pbr/models/animals/${kind}.glb`)).then(({scene})=>{
       scene.updateMatrixWorld(true);
       const parts=[];let low=Infinity;
       scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);g.computeBoundingBox();low=Math.min(low,g.boundingBox.min.y);parts.push([g,o.material])});

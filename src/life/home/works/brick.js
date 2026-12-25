@@ -2,7 +2,7 @@
 // it pushes it, and then every brick after it is wrong as well. Bricks of the
 // time were about a foot and a half square and lay in a bed of mud.
 import {Bench,grain} from './bench.js';
-import {C,RED,frieze,say,shape,strokes} from '../../works-art/brush.js';
+import {C,SILVER,frieze,say,shape,strokes} from '../../works-art/brush.js';
 import {reachIn} from '../../works-art/figure.js';
 import {mud} from '../../works-art/things.js';
 const ALL=8,GAP=5;
@@ -31,15 +31,15 @@ export default class Brick extends Bench{
   }
   // Seen from above: field stones, wet clay on them, the bricks, and the cord in front.
   draw(c,w,h){
-    const k=RED;frieze(c,w,h,{border:'eggs',line:false});
+    const k=SILVER;frieze(c,w,h,{border:'tongues',line:false});
     const n=Math.min(ALL,w<640?4:ALL),size=Math.min(w/(n+.7),h*.42),shown=Math.max(0,Math.min(this.laid.length,ALL-1)-(n-1)),x0=(w-size*n)/2,line=h*.70,u=size/74;
-    for(let i=-1;i<n*2+2;i++)for(let r=0;r<2;r++){const j=(i+shown*2)*2+r,x=x0+(i-.3)*size/2,y=line-size*(.02+.56*r)+(grain(j,3)-.5)*8,W=size*.49,H=size*.54,q=m=>(grain(j,m)-.5)*size*.09;shape(c,[[x+size*.05,y+q(1)],[x+q(2)*.4,y-H*.5],[x+W*.3,y-H+q(3)],[x+W*.8,y-H*.98+q(4)],[x+W,y-H*.5+q(5)*.4],[x+W*.85,y+q(6)],[x+W*.4,y+size*.02]],['#5e3a24','#6d452b','#54321f'][Math.abs(j)%3],k.line,2);strokes(c,[[[[x+W*.3,y-H*.62],[x+W*.5,y-H*.70],[x+W*.66,y-H*.6]],1.4]],'#8a5a38')}
-    const m=x0+size*Math.max(0,this.laid.length-shown+1)+6;shape(c,[[x0-8,line-size-3,1],[x0+size*.4,line-size-8],[(x0+m)/2,line-size-4],[m-size*.2,line-size-8],[m,line-size-2,1],[m+5,line-size*.6],[m+1,line-size*.3],[m-2,line+1,1],[(x0+m)/2,line+3],[x0-8,line,1],[x0-12,line-size*.4],[x0-7,line-size*.7]],'#a3602f',k.line,2);
+    for(let i=-1;i<n*2+2;i++)for(let r=0;r<2;r++){const j=(i+shown*2)*2+r,x=x0+(i-.3)*size/2,y=line-size*(.02+.56*r)+(grain(j,3)-.5)*8,W=size*.49,H=size*.54,q=m=>(grain(j,m)-.5)*size*.09;shape(c,[[x+size*.05,y+q(1)],[x+q(2)*.4,y-H*.5],[x+W*.3,y-H+q(3)],[x+W*.8,y-H*.98+q(4)],[x+W,y-H*.5+q(5)*.4],[x+W*.85,y+q(6)],[x+W*.4,y+size*.02]],['#66726b','#75817a','#5a665f'][Math.abs(j)%3],k.line,2);strokes(c,[[[[x+W*.3,y-H*.62],[x+W*.5,y-H*.70],[x+W*.66,y-H*.6]],1.4]],'#a9b4ae')}
+    const m=x0+size*Math.max(0,this.laid.length-shown+1)+6;shape(c,[[x0-8,line-size-3,1],[x0+size*.4,line-size-8],[(x0+m)/2,line-size-4],[m-size*.2,line-size-8],[m,line-size-2,1],[m+5,line-size*.6],[m+1,line-size*.3],[m-2,line+1,1],[(x0+m)/2,line+3],[x0-8,line,1],[x0-12,line-size*.4],[x0-7,line-size*.7]],'#86604a',k.line,2);
     const one=(i,b,lift)=>{c.save();c.translate(x0+(i-shown+.5)*size,line-size/2+b.y*u);c.rotate(b.a*Math.PI/180);if(lift){c.globalAlpha=.55;c.fillStyle=C.ink;c.fillRect(-size*.46,-size*.44,size*.95,size*.95);c.globalAlpha=1}mud(c,-size*.475,size*.475,size*.95,size*.95,i+3,{k,tone:lift?C.lit:undefined,e:2.4,rough:.012,straw:15});c.restore()};
     this.laid.forEach((b,i)=>{if(i>=shown)one(i,b,false)});
-    if(this.laid.length<ALL){one(this.laid.length,this,true);const a=this.a*Math.PI/180,X=x0+(this.laid.length-shown+.5)*size,Y=line-size/2+this.y*u;for(const q of [-1,1]){const px=q*size*.27,py=-size*.36;reachIn(c,X+px*Math.cos(a)-py*Math.sin(a),Y+px*Math.sin(a)+py*Math.cos(a),size*.030,'open',Math.PI/2+a+q*.10,{k,flip:q,cloth:C.white,long:Math.max(60,Y/(size*.030)*1.1)})}}
+    if(this.laid.length<ALL){one(this.laid.length,this,true);const a=this.a*Math.PI/180,X=x0+(this.laid.length-shown+.5)*size,Y=line-size/2+this.y*u;for(const q of [-1,1]){const px=q*size*.27,py=-size*.36;reachIn(c,X+px*Math.cos(a)-py*Math.sin(a),Y+px*Math.sin(a)+py*Math.cos(a),size*.030,'open',Math.PI/2+a+q*.10,{k,flip:q,cloth:C.sleeve,long:Math.max(60,Y/(size*.030)*1.1)})}}
     // The cord between its two pegs, the clearest line in the picture.
-    const y=line+GAP*u,x=x0+(this.laid.length-shown+.5)*size,cord=(W,f)=>{c.beginPath();c.moveTo(0,y);c.quadraticCurveTo(x,y+this.push*u*2,w,y);c.strokeStyle=f;c.lineWidth=W;c.stroke()};cord(6.5,C.ink);cord(3.2,'#fffaf0');
+    const y=line+GAP*u,x=x0+(this.laid.length-shown+.5)*size,cord=(W,f)=>{c.beginPath();c.moveTo(0,y);c.quadraticCurveTo(x,y+this.push*u*2,w,y);c.strokeStyle=f;c.lineWidth=W;c.stroke()};cord(6.5,C.ink);cord(3.2,C.white);
     say(c,Math.min(ALL,this.laid.length+1)+' of '+ALL,24,h-22,{size:20,align:'left'});
   }
 }

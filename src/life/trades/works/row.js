@@ -3,7 +3,7 @@
 // the middle. Hold while the blade is in the water, let go when it comes out.
 import {Craft} from './craft.js';
 import {C,clamp,mix,noise,ease,legible} from './art.js';
-import {RED,shape,strokes,dot,rule,lay} from '../../works-art/brush.js';
+import {SILVER,shape,strokes,dot,rule,lay} from '../../works-art/brush.js';
 import {figure,blend} from '../../works-art/figure.js';
 import {pole,strap,sea,dolphin,pipes} from '../../works-art/things.js';
 const PULL=.44;
@@ -46,17 +46,17 @@ export default class Row extends Craft{
   _splash(k){for(let i=0;i<9*k;i++)this.spray.push({x:0,y:0,vx:(noise(this.t*7+i)-.5)*90,vy:-40-noise(this.t+i)*90,l:1})}
   verdict(s){return s>.88?'The man behind him, who has said nothing all morning, says: “Well, that was rowing.”':s>.68?'“You will do for the lower bench. That is not an insult. It is where the work is.”':s>.42?'“You row like a man who is alone. There are a hundred and seventy of you.”':'“Water is soft, they say. You have hit everything else.”'}
   paint(g){
-    const F=this.bands(g),k=RED,L=this.L,R=this.R,wide=this.wide,gap=wide?150:132,H=wide?246:222,D=318,w0=D+152,roll=this.still?0:Math.sin(this.t*.9)*3,plan=this.plan[Math.min(this.i,this.plan.length-1)],rest=plan.rest,held=this.on('act')||this.ptr.down;
+    const F=this.bands(g),k=SILVER,L=this.L,R=this.R,wide=this.wide,gap=wide?150:132,H=wide?246:222,D=318,w0=D+152,roll=this.still?0:Math.sin(this.t*.9)*3,plan=this.plan[Math.min(this.i,this.plan.length-1)],rest=plan.rest,held=this.on('act')||this.ptr.down;
     // shore, far off, going by
     {const w=260,P=[];for(let i=0;i<9;i++){const x=((i*w+this.way*16)%(w*9)+w*9)%(w*9)-w*1.5-300;P.push([[[x-150,132],[x-70,112-noise(i)*24],[x,102-noise(i+4)*28],[x+90,118],[x+160,132]],3,.2,.2])}strokes(g,P,C.thin);g.fillStyle=C.thin;g.fillRect(L,131,this.W,1.6)}
     g.save();g.translate(0,roll);
     const n=wide?3:2,men=[];for(let i=-n;i<=(wide?n-1:n);i++)men.push(i);
     // The blade bites, goes through the water and comes back through the air.
     const oars=men.map(i=>{const me=i===0,q=me?this.mine:clamp(this.pose+(noise(i+9)-.5)*.05),wet=me?held:this.u<PULL&&this.u>=0&&!rest,x=i*gap-(wide?30:0),th=[x+gap*.60,D-6],a=Math.PI/2+mix(.40,-.40,q),r=gap*1.36,up=wet?0:30-(me?this.clash*14:0),b=[th[0]+Math.cos(a)*r,th[1]+Math.sin(a)*r-up],h=[x+H*mix(.385,.135,q),D-H*mix(.25,.30,q)+up*.22];return {i,me,q,wet,x,th,b,h}});
-    for(const o of oars)figure(g,o.x,D+H*.17,H,blend('oarIn','oarOut',o.q),{dress:'exomis',head:['man','youth','man','old','man','youth'][(o.i+6)%6],wears:o.i%3===1?'cap':undefined,...(o.me?{cloth:C.white,thin:'#a08c6c',head:'man'}:{}),reach:{near:[o.h[0]-6,o.h[1]],far:[o.h[0]-1,o.h[1]+6]}});
+    for(const o of oars)figure(g,o.x,D+H*.17,H,blend('oarIn','oarOut',o.q),{dress:'exomis',head:['man','youth','man','old','man','youth'][(o.i+6)%6],wears:o.i%3===1?'cap':undefined,...(o.me?{cloth:C.white,thin:C.fold,head:'man'}:{}),reach:{near:[o.h[0]-6,o.h[1]],far:[o.h[0]-1,o.h[1]+6]}});
     // the hull: only its side, with the wales and the nails in it
-    lay(g,'hull'+wide,L-4,D-2,this.W+8,144,g=>{shape(g,[[L-20,D,1],[R+20,D,1],[R+20,D+128,1],[0,D+140],[L-20,D+128,1]],C.clay,C.ink,2.4);g.fillStyle=C.ink;for(const [y,h] of [[14,4],[24,2],[74,4],[84,2]])g.fillRect(L-4,D+y,this.W+8,h);const S=[];for(let i=0;i<40;i++){const x=L+noise(i)*this.W,y=D+34+noise(i+.4)*30;S.push([[[x,y],[x+26+40*noise(i+.7),y+1]],2])}for(let i=0;i<20;i++){const x=L+noise(i+.1)*this.W;S.push([[[x,D+100+noise(i+.2)*18],[x+50,D+101+noise(i+.2)*18]],2])}strokes(g,S,C.thin);for(let x=L+16;x<R;x+=34)dot(g,x,D+19,2,C.ink)});
-    for(const o of oars){const t=o.me?C.white:C.clay,e=[mix(o.th[0],o.b[0],.72),mix(o.th[1],o.b[1],.72)];pole(g,[mix(o.th[0],o.h[0],1.05),mix(o.th[1],o.h[1],1.05)],o.b,o.me?9:7,o.me?8:6,k,t,1.8);strap(g,[e,o.b],o.me?20:16,t,C.ink,1.8);strokes(g,[[[[o.th[0]+11,D+4],[o.th[0]+11,D-20]],6,.9,.7]],C.clay);if(o.me)this.tip=o.b;
+    lay(g,'hull'+wide,L-4,D-2,this.W+8,144,g=>{shape(g,[[L-20,D,1],[R+20,D,1],[R+20,D+128,1],[0,D+140],[L-20,D+128,1]],C.hull,C.ink,2.4);g.fillStyle=C.ink;for(const [y,h] of [[14,4],[24,2],[74,4],[84,2]])g.fillRect(L-4,D+y,this.W+8,h);const S=[];for(let i=0;i<40;i++){const x=L+noise(i)*this.W,y=D+34+noise(i+.4)*30;S.push([[[x,y],[x+26+40*noise(i+.7),y+1]],2])}for(let i=0;i<20;i++){const x=L+noise(i+.1)*this.W;S.push([[[x,D+100+noise(i+.2)*18],[x+50,D+101+noise(i+.2)*18]],2])}strokes(g,S,C.thin);for(let x=L+16;x<R;x+=34)dot(g,x,D+19,2,C.ink)});
+    for(const o of oars){const t=o.me?C.white:C.wood,e=[mix(o.th[0],o.b[0],.72),mix(o.th[1],o.b[1],.72)];pole(g,[mix(o.th[0],o.h[0],1.05),mix(o.th[1],o.h[1],1.05)],o.b,o.me?9:7,o.me?8:6,k,t,1.8);strap(g,[e,o.b],o.me?20:16,t,C.ink,1.8);strokes(g,[[[[o.th[0]+11,D+4],[o.th[0]+11,D-20]],6,.9,.7]],C.rope);if(o.me)this.tip=o.b;
       if(o.wet&&!this.still){const b=o.b;strokes(g,[[[[b[0]-20,b[1]+2],[b[0]-30,b[1]-12],[b[0]-16,b[1]-20]],3.4],[[[b[0]+16,b[1]+2],[b[0]+27,b[1]-11],[b[0]+14,b[1]-17]],3.4]],C.pale)}}
     // the piper at the stern: his is the beat
     if(wide)figure(g,R-62,D-4,226,blend('stand','pipe',.72+.28*this.beat),{dir:-1,dress:'long',head:'youth',wears:'band',over:pipes(k)});

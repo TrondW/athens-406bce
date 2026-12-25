@@ -3,7 +3,7 @@
 // while it is going away from him, let go when it comes back, and it goes over.
 // The pipes play in the same time as the lump.
 import {Bench,grain} from '../../home/works/bench.js';
-import {C,RED,frieze,rule,at,mix,clamp} from '../../works-art/brush.js';
+import {C,SILVER,frieze,rule,at,mix,clamp} from '../../works-art/brush.js';
 import {figure,blend} from '../../works-art/figure.js';
 import {mudwall,lump,mud,pole,pipes,dust} from '../../works-art/things.js';
 const STONES=6,PERIOD=1.9;
@@ -30,7 +30,7 @@ export default class Lever extends Bench{
     const floor=frieze(c,w,h),s=Math.min(w*.125,h*.150),x0=w*.5-s*2.45,small=w<760,sh=s*.72,sw=s*.94,b=sh/3,rows=small?Math.max(2,Math.min(4.6,(floor-74-s*3.0)/s)):2.15,n=Math.round((s*rows-b*3.4)/b),tall=n*b+b*3.4,top=floor-tall,H=Math.min(s*2.3,top-sh-64),fall=this.fall>0;
     // What is still standing: field stones, courses of brick, and a last row that is coming off.
     mudwall(c,Math.round(x0-s*1.25-n*b*.5),floor,Math.round(s*(small?7.1:7.4)+n*b*1.1),tall,b);
-    if(!small)figure(c,Math.max(H*.30,x0-s*1.9-n*b*.5-H*.22),floor,Math.min(H*1.12,h*.42),'pipe',{dress:'peplos',head:'woman',hem:true,over:pipes(RED)});
+    if(!small)figure(c,Math.max(H*.30,x0-s*1.9-n*b*.5-H*.22),floor,Math.min(H*1.12,h*.42),'pipe',{dress:'peplos',head:'woman',hem:true,over:pipes(SILVER)});
     // One that has landed is no lump any more: three bricks, and crumbs.
     const lies=i=>small?[w-s*(.75-.5*(i%2)),floor-(i>>1)*b*1.5]:[Math.min(w-s*.8,x0+s*7.2+grain(i)*s*.9),floor-(i>>1)*b*1.6],heap=i=>{const [a,y]=lies(i);for(let j=0;j<3;j++){c.save();c.translate(a+(j-1)*sw*.34+(grain(i*3+j,4)-.5)*s*.3,y-(j===1?b*.95:0));c.rotate((grain(i*3+j,5)-.5)*(j===1?.7:.24));mud(c,-sw*.30,0,sw*(.42+.2*grain(i*3+j,6)),b-2,i*5+j,{});c.restore()}for(let j=0;j<5;j++)mud(c,a+(grain(i*5+j,7)-.5)*sw*1.7,y,b*.5,b*.34,i*7+j,{e:1.1})};
     for(let i=0;i<Math.min(this.n,STONES);i++)heap(i);
@@ -43,8 +43,8 @@ export default class Lever extends Bench{
     if(this.n<STONES){const lo=[x+s*.05,top-s*.06-Math.max(0,this.a)*s*.3],hi=fall?[x-s*.62,foot-s*1.5]:at([x-s*.40,foot-s*1.62],[x+s*.02,foot-s*1.22],p),mx=x-H*(last?.36:.40),grip=t=>at(lo,hi,t);
       const man=(X,o,z)=>figure(c,X,foot,H,blend('lean','push',.25+.6*p),{dir:1,reach:{near:grip(.80-z),far:grip(.93-z)},...o});
       if(this.help&&!last)man(mx-H*.34,{dress:'tunic',head:'man'},.02);
-      pole(c,lo,hi,Math.max(5,s*.10)*(well?1.35:1),Math.max(4,s*.075)*(well?1.35:1),RED,well?C.white:C.lit,1.4);man(mx,{dress:'exomis',head:'man',cloth:C.white,thin:'#a08c6c'},0)}
-    else figure(c,x0+s*.6,top,H,'stand',{dress:'exomis',head:'man',cloth:C.white,thin:'#a08c6c'});
+      pole(c,lo,hi,Math.max(5,s*.10)*(well?1.35:1),Math.max(4,s*.075)*(well?1.35:1),SILVER,well?C.white:C.wood,1.4);man(mx,{dress:'exomis',head:'man',cloth:C.white,thin:C.fold},0)}
+    else figure(c,x0+s*.6,top,H,'stand',{dress:'exomis',head:'man',cloth:C.white,thin:C.fold});
     // Which way it leans: a needle that swings, and a word.
     const W=Math.min(320,w*.7),go=this.away&&!fall;rule(c,w/2-W/2,20,W,30,[{to:1,word:fall?'over it goes':go?'push':'let it come back',on:go}],(this.a+.4)/1.02);
   }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {steel,veil} from '../src/ui/look.js';
 import {AthensMapOverlay} from '../src/ui/athens_map_overlay.js';
 import {THEMISTOCLEAN_WALL_RING} from '../src/city/athens_master_plan.js';
 import {eastBankWalk} from '../src/city/east-bank-walk.js';
@@ -52,7 +53,7 @@ test('the actual travel canvas emits the low approach and keeps the normal path 
     moveTo(x,z){points.push([x,z])},
     lineTo(x,z){points.push([x,z])},
     closePath(){ring??=points},
-    stroke(){if(this.strokeStyle==='rgba(204,182,142,0.21)')traces.push(points)},
+    stroke(){if(this.strokeStyle===veil(steel,.6))traces.push(points)},
   },{get:(o,k)=>o[k]??(()=>{})});
   AthensMapOverlay.prototype.render.call({isOpen:true,_ctx:ctx,_canvas:{width:1900,height:1680}});
   // The frame of the map follows the wall, which moved with D34. Read the scale

@@ -80,7 +80,7 @@ export function findHold(w,world,yaw,speed=0,ahead=0){
   let t=top(p.x+sx*(d0+.05),p.z+sz*(d0+.05));const c=who,high=t-y;
   if(high<=LOW||high>TALL+.004)return null;
   if(c?sacred(c)||guarded(c):false)return {barred:true,why:'rule',tag:c.tag,holy:whose(c)};
-  if(c?!pulls(c):!marked(p.x,p.z,'rock'))return null;
+  if(c?!pulls(c):!marked(p.x,p.z,'rock')&&!w.hero?.swim?.on)return null; // from the water any quay will do
   // He faces it squarely, whatever way he came.
   let nx=-sx,nz=-sz;
   if(c){const f=wallAhead({_collect:()=>[c]},p.x,p.z,y,sx,sz,d0+.3,.02);if(f){nx=f.nx;nz=f.nz}}

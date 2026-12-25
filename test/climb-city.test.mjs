@@ -19,8 +19,8 @@ test('altars, graves, stelai, bases, herms, shrines and offering tables are neve
   const holy=all.filter(c=>/altar|grave|stele|tomb|statue|pedestal|herm\b|herm-|shrine|hekate|votive|offering|naiskos/i.test(c.tag+' '+(c.name??'')));assert(holy.length>400,`${holy.length}`);
   for(const c of holy)assert(!offered(c)&&sacred(c),`${kind(c)} at ${c.cx.toFixed(0)}, ${c.cz.toFixed(0)}`);
   // The altars of the lost sanctuaries carry no such name: the plan of each place says where they are.
-  let n=0;for(const o of siteThings().filter(o=>/altar|hearth|hekate|votive|stele|horos/i.test(o.trade)))for(const c of all)if(Math.hypot(c.cx-o.x,c.cz-o.z)<.02){n++;assert(!offered(c),`${o.trade} of ${o.site}`)}assert(n>40,`${n}`);
-  const at=(x,z)=>all.filter(c=>Math.hypot(c.cx-x,c.cz-z)<.1);assert.deepEqual(at(-439,-499).map(whose),['god']);
+  let n=0;for(const o of siteThings().filter(o=>/altar|hearth|hekate|votive|stele|horos/i.test(o.trade)))for(const c of all)if(/^lost-/.test(c.name??'')&&Math.hypot(c.cx-o.x,c.cz-o.z)<1.2){n++;assert(!offered(c),`${o.trade} of ${o.site}`)}assert(n>40,`${n}`);
+  const at=(x,z)=>all.filter(c=>/^lost-/.test(c.name??'')&&Math.hypot(c.cx-x,c.cz-z)<1);assert(at(-439,-499).length);for(const c of at(-439,-499))assert.equal(whose(c),'god');
   for(const c of all.filter(c=>/^grave/.test(c.tag)))assert.equal(whose(c),'dead');
 });
 test('small things of a court are left alone, its walls are not',()=>{

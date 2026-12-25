@@ -9,10 +9,13 @@
 // shader in folk.js in place of the table, so a near person costs the
 // graphics card less than before and this file a few millionths of a second.
 import {GAIT,PLAIN,ran,stick,STICK} from './folk-gait.js';
-import {TRUNK,ease,rowAt,footfalls,FOOT} from './folk-feet.js';
+import {TRUNK,ease,rowAt,footfalls,FOOT,seedOf} from './folk-feet.js';
+import {SIZE,SHAPES,alive,bend,grasp,within} from './hands.js';
 
 /** People solved at once, and the joints along the two forearms (see limbs.js). */
 export const LIVE=48,ALONG=4;
+// Fingers have a life of their own as far off as it can be seen, in metres; it fades over the last few.
+const FINGERS=11,SPEECH=[SHAPES.open,SHAPES.pinch,SHAPES.hollow,SHAPES.open,SHAPES.slack,SHAPES.pinch,SHAPES.point];
 // The range of an ankle in use, from the foot at right angles to the shin: toes up, toes down.
 const RISE=.47,DROP=-.64;
 const TAU=Math.PI*2,share=v=>v-Math.floor(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>a-TAU*Math.round(a/TAU),mix=(a,b,t)=>a+(b-a)*t;
@@ -21,13 +24,24 @@ const PARTS=[['Pelvis',-1],['Spine',0],['Spine1',1],['Spine2',2],['Neck',3],['He
   ['L_Forearm',8],['R_Forearm',9],['L_Hand',10],['R_Hand',11],['L_Thigh',0],['R_Thigh',0],['L_Calf',14],['R_Calf',15],['L_Foot',16],['R_Foot',17],['L_Toe0',18],['R_Toe0',19]];
 const N=PARTS.length,[HIP,SPINE,SPINE1,CHEST,NECK,HEAD,CLAV,,UPPER,,FORE,,HAND,,THIGH,,CALF,,SOLE_,,TOE]=PARTS.keys();
 // Arms that swing in each walk (left, right), and hands that belong to the head.
-const FREE={walk:[1,1],carry:[1,0],shoulder:[1,0],shoulderPole:[1,0],walkStaff:[1,0]},HELD={carry:[0,1],balance:[0,1],chin:[0,1],peer:[0,1],mourn:[1,1]};
+const FREE={walk:[1,1],carry:[1,0],shoulder:[1,0],shoulderPole:[1,0],walkStaff:[1,0]},HELD={carry:[0,1],balance:[0,1],chin:[0,1],peer:[0,1],mourn:[1,1],
+  // Hands on the thighs stay there under a bent back; these go with the hips.
+  sit:[1,1],sitTalk:[1,0],sitPoint:[1,0],sitLean:[0,1]};
 // Tools that stand on the ground under a hand: the foot stays, the top
 // follows. And ways to stand in which the weight wanders from leg to leg.
 const PROPPED=/^(lean|guard|walkStaff|standStaff)$/,LOOSE=/^(standStaff|idle|talk|listen|stand|standR|hip|clasp|behind|chin|cloak|folded|peer|hold|show|point|balance|restLoad|restPole|standBag|write)$/;
 // Of the hips and the breast as recorded only so much stays, for life; the rest is each one's own (folk-gait.js).
 const KEPT=.3;
-const known={},NONE=[0,0],traits=act=>known[act]??={flat:+/sleep/.test(act),loose:+LOOSE.test(act),held:HELD[act]??NONE,prop:+PROPPED.test(act),load:+/^(carry|balance)$/.test(act),stick:+(act==='walkStaff')};
+/** Ways to stand for which the mantle has a drape of its own (assets/dress/himation.cloth) */
+export const DRAPED=/^(folded|chin|clasp|behind|write)$/;
+/** A mantle hangs over the left arm. Two ways to stand lift that arm and have no drape of their own: a man in a mantle stands in another way instead. */
+const UNHUNG={cloak:['clasp','folded','behind','chin'],hip:['behind','clasp']};
+export const seemly=(look,act,u=0,held=null)=>look?.garment!=='himation'||!UNHUNG[act]?act:held?/staff/.test(held)?'standStaff':'standR':UNHUNG[act][Math.floor(Math.abs(u)%1*UNHUNG[act].length)];
+/** How far the mantle lies over his arms, for the shader: 1 where the left arm is under it, 2 where the right forearm rests upon it, 3 for both; .5 for one who sits, whose left hand comes out of it on his knee. */
+const UNDER=/^(folded|chin|clasp|idle|talk|listen|stand|standR|standStaff|lean|point|shout|handUp|walk|stroll|walkStaff)$/,UPON=/^(folded|clasp|chin|write)$/,SEATED=/^(sit|sitTalk|sitEat|sitPoint|sitChin|sitCheer)$/;
+export const wraps=(look,act)=>look.garment!=='himation'?0:SEATED.test(act)?.5:+UNDER.test(act)+2*UPON.test(act);
+const CALM={jr:0,jp:0,jy:0,wr:0,wp:0,ward:0,wardSide:1}; // nobody has struck him (jostle.js)
+const known={},NONE=[0,0],traits=act=>known[act]??={flat:+/sleep/.test(act),loose:+LOOSE.test(act),held:HELD[act]??NONE,pin:/^sit/.test(act)?HIP:HEAD,prop:+PROPPED.test(act),load:+/^(carry|balance)$/.test(act),drape:+DRAPED.test(act),hangs:+(LOOSE.test(act)||DRAPED.test(act)||/^(lean|shout|handUp)$/.test(act)),stick:+(act==='walkStaff')};
 
 export function bodyOf(rig,S){
   const n=rig.columns,W=n*12,rest=new Float64Array(n*3),seg=new Uint8Array(n).fill(255),main=PARTS.map(([k])=>rig.index[k]);
@@ -44,6 +58,29 @@ export function bodyOf(rig,S){
   const long=[0,1].flatMap(i=>{const a=3*main[FORE+i],b=3*main[HAND+i],v=[0,1,2].map(k=>rest[b+k]-rest[a+k]),l=Math.hypot(...v);return v.map(x=>x/l)});
   const o3=new Float64Array(3),q3=new Float64Array(3),A2=new Float64Array(6),R=new Float64Array(9),Ra=new Float64Array(9),Rb=new Float64Array(9),qa=new Float64Array(4),qb=new Float64Array(4);
   const old=new Float64Array(18),L1=new Float64Array(3);
+
+  // ---- fingers: the shape of each hand for every row of the table comes from bake()
+  const digits=['L','R'].map(s=>[0,1,2,3,4].flatMap(f=>['','1','2'].map(e=>rig.index[`${s}_Finger${f}${e}`]))),shape=new Float32Array(SIZE),turns=new Float64Array(60),places=new Float64Array(60),hook=[];
+  /** The hand i of p closes, opens and never quite rests; a hand that hangs, speaks or carries by a handle more than one that works. */
+  const fingers=(p,out,o,i,ra,m,much)=>{
+    const who=seedOf(p),A=S.shapes,h=rig.hands[i?'R':'L'],n=Math.floor(ra),k=ra-n,a=2*SIZE*n+SIZE*i,b=a+2*SIZE,loose=S.clips[p.act]?.free?.[i]??0;let free=loose;
+    for(let j=0;j<SIZE;j++)shape[j]=A[a+j]+(A[b+j]-A[a+j])*k;
+    if(m){const r=rowAt(S,p.was,p.wasTime),n=Math.floor(r),k=r-n,a=2*SIZE*n+SIZE*i,b=a+2*SIZE;for(let j=0;j<SIZE;j++)shape[j]+=(A[a+j]+(A[b+j]-A[a+j])*k-shape[j])*m;free+=((S.clips[p.was]?.free?.[i]??0)-free)*m}
+    if(i&&free>0&&p.things)for(const t of p.things)if(t.palm){const g=hook[0]??=grasp(h,.011);for(let j=0;j<SIZE;j++)shape[j]+=(g[j]-shape[j])*free;free*=.08;break}
+    const says=p.say>0&&i===p.hand?ease(p.say):0;
+    if(says>0){ // a word is given by the open hand, the next one between finger and thumb
+      const t=(p.beat??0)/1.9+(who%7)*.37,n=Math.floor(t),e=ease(clamp((t-n)*3.2,0,1)),pick=n=>SPEECH[Math.abs((n*5+Math.floor(who%97)*3))%SPEECH.length],from=pick(n-1),to=pick(n),beat=2.4*Math.sin(6.3*(p.beat??0));
+      for(let j=0;j<SIZE;j++)shape[j]+=(from[j]+(to[j]-from[j])*e+(j<16&&j%4?beat:0)-shape[j])*says;
+    }
+    alive(shape,who%997,i,S.now??0,GAIT.test(p.act)?p.phase??-1:-1,much*(.12+.88*free));within(shape);bend(h,shape,turns,places);
+    const w=o+12*main[HAND+i],W0=3*main[HAND+i];
+    for(let j=0;j<15;j++){
+      const q=4*j,x=turns[q],y=turns[q+1],z=turns[q+2],s=turns[q+3],c=digits[i][j],e=3*c,d=o+12*c;
+      const r0=1-2*(y*y+z*z),r1=2*(x*y-z*s),r2=2*(x*z+y*s),r3=2*(x*y+z*s),r4=1-2*(x*x+z*z),r5=2*(y*z-x*s),r6=2*(x*z-y*s),r7=2*(y*z+x*s),r8=1-2*(x*x+y*y),X=rest[e],Y=rest[e+1],Z=rest[e+2];
+      const tx=rest[W0]+places[3*j]-r0*X-r1*Y-r2*Z,ty=rest[W0+1]+places[3*j+1]-r3*X-r4*Y-r5*Z,tz=rest[W0+2]+places[3*j+2]-r6*X-r7*Y-r8*Z;
+      for(let k=0;k<12;k+=4){const u=out[w+k],v=out[w+k+1],t=out[w+k+2];out[d+k]=u*r0+v*r3+t*r6;out[d+k+1]=u*r1+v*r4+t*r7;out[d+k+2]=u*r2+v*r5+t*r8;out[d+k+3]=u*tx+v*ty+t*tz+out[w+k+3]}
+    }
+  };
 
   const take=(row,out)=>{const r=Math.floor(row),k=row-r,a=r*width,b=a+width;if(k<1e-4)for(let i=0;i<W;i++)out[i]=data[a+i];else for(let i=0;i<W;i++)out[i]=data[a+i]+(data[b+i]-data[a+i])*k};
   /** Only the joints that are bent or asked for. The others are read when they are written. */
@@ -82,6 +119,22 @@ export function bodyOf(rig,S){
     r[0]=1-2*(y*y+z*z);r[1]=2*(x*y-z*w);r[2]=2*(x*z+y*w);r[3]=2*(x*y+z*w);r[4]=1-2*(x*x+z*z);r[5]=2*(y*z-x*w);r[6]=2*(x*z-y*w);r[7]=2*(y*z+x*w);r[8]=1-2*(x*x+y*y);
   };
   const inside=(m,q,p,out)=>{const o=q*12,x=p[0]-m[o+3],y=p[1]-m[o+7],z=p[2]-m[o+11];out[0]=m[o]*x+m[o+4]*y+m[o+8]*z;out[1]=m[o+1]*x+m[o+5]*y+m[o+9]*z;out[2]=m[o+2]*x+m[o+6]*y+m[o+10]*z};
+  // The recorded speaker waves both arms, and the left one came out through the mantle. A speaker of the old school kept his hand inside
+  // it (Aischines 1.25); here the left arm at least stays as it hangs at rest, the elbow two centimetres in (see below), each joint
+  // against the one before it.
+  const quiet=S.clips.idle&&(()=>{
+    const o=S.clips.idle.row*width,m=data.slice(o,o+W),p=PARTS.map((_,s)=>{const q=new Float64Array(3);joint(m,s,q,0);return q}),[a,e,h]=[UPPER,FORE,HAND].map(s=>p[s]),[x,y,z]=[0,1,2].map(k=>h[k]-a[k]),l=Math.hypot(x,y,z),u=[x/l,y/l,z/l],v=[0,1,2].map(k=>e[k]-a[k]);
+    const c=[0,1,2].map(k=>u[(k+1)%3]*v[(k+2)%3]-u[(k+2)%3]*v[(k+1)%3]),w=-Math.sign(c[0])*Math.min(.24,.020/Math.hypot(...c)),sn=Math.sin(w),t=1-Math.cos(w),X=[0,-u[2],u[1],u[2],0,-u[0],-u[1],u[0],0];
+    for(const s of [UPPER,FORE]){const b=12*main[s],old=m.slice(b,b+12);for(let i=0;i<3;i++)for(let j=0;j<3;j++){let r=0;for(let k=0;k<3;k++)r+=((i===k)*(1-t)+t*u[i]*u[k]+sn*X[3*i+k])*old[4*k+j];m[b+4*i+j]=r}}
+    return [[UPPER,CLAV],[FORE,UPPER],[HAND,FORE]].map(([s,q])=>{const r=new Float64Array(9);relative(m,main[s],main[q],r);return [s,q,r]});
+  })();
+  /** The left arm on its way there, by t. */
+  const still=t=>{for(const [s,q,to] of quiet){
+    const o=12*main[s],c=12*main[q];relative(M,main[s],main[q],Ra);Rb.set(to);between(t,Rb);
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)Ra[3*i+j]=M[c+4*i]*Rb[j]+M[c+4*i+1]*Rb[3+j]+M[c+4*i+2]*Rb[6+j];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[3*i+j]=Ra[3*i]*M[o+4*j]+Ra[3*i+1]*M[o+4*j+1]+Ra[3*i+2]*M[o+4*j+2];
+    hang(s,q);
+  }};
   function fade(t){
     for(let s=0;s<N;s++){
       const b=main[s],o=b*12,q=PARTS[s][1];joint(Ma,s,o3,0);joint(Mb,s,q3,0);
@@ -160,7 +213,8 @@ export function bodyOf(rig,S){
     const now=traits(p.act),old_=m?traits(p.was):now,of=k=>now[k]+(old_[k]-now[k])*m;
     const legs=!!F,ease_=near*G,free=legs?of('loose')*(1-G)*near:0,phi=b?.phase??0;
     // ---- the hips
-    let hx=0,hz=0,hyaw=0,hpitch=0,hroll=0,cyaw=p.twist,cpitch=look.stoop+p.lean+(p.breath??0),croll=0;
+    const struck=p.struck??CALM;
+    let hx=0,hz=0,hyaw=0,hpitch=0,hroll=0,cyaw=p.twist+struck.jy,cpitch=look.stoop+p.lean+(p.breath??0)+struck.jp,croll=-struck.jr; // jy, jp, jr: a push (jostle.js)
     const own=ease_*w,walk=C?.skips?m&&/walk|carry/.test(p.was)?p.was:'walk':/^run/.test(act)?'walk':act,row=own>0?rowAt(S,walk,act===p.act?p.time:p.wasTime):0;
     if(ease_>0){
       const a=TAU*(phi-C.beat-C.half),c=TAU*(phi-C.beat),side=Math.cos(a);
@@ -176,6 +230,10 @@ export function bodyOf(rig,S){
     }
     const breath=b?Math.sin(b.air):0,deep=near*(.6+.8*Math.min(1,(g.breath??1)-.5));
     if(free>0){hx+=.022*b.sway*free;hroll+=.030*b.sway*free;croll-=.012*b.sway*free;cyaw+=.03*Math.sin(b.air*.137)*free;hyaw+=.05*b.sway*free}
+    // A mantle hangs from the left arm and lies about the hips, and was woven with the one straight above the other. A chest that turned to look
+    // at something pulled the elbow out of it. So a man in a mantle who stands turns from the hips; and where the arm is lifted he stoops from them too.
+    const wrapped=look.dress==='himation',drape=wrapped?of('drape'):0;
+    if(wrapped){hyaw+=near*(1-G)*of('hangs')*(cyaw-hyaw);hpitch+=near*drape*.6*(cpitch-hpitch)}
     D.fill(0,0,12);D[0]=D[5]=D[10]=1;
     J.copyWithin(0,0,0);euler(hyaw,hpitch,hroll,R);
     { // about the hips themselves
@@ -228,16 +286,16 @@ export function bodyOf(rig,S){
     const dyaw=cyaw-hyaw,droll=croll-hroll,bow=g.bow*near*(1-of('flat'));cpitch-=hpitch;
     turn(SPINE,HIP,dyaw*.28,cpitch*.30,droll*.34);turn(SPINE1,SPINE,dyaw*.34,cpitch*.32+.40*bow-.010*breath*deep,droll*.33);turn(CHEST,SPINE1,dyaw*.38,cpitch*.38+.60*bow+.004*breath*deep,droll*.33);
     const gy=p.twist+p.gaze+(p.aim??0)-cyaw,gp=p.pitch+(p.nod??0)-.55*cpitch+(g.head-g.nod*.6*Math.cos(2*TAU*(phi-(C?.beat??0))-.6))*ease_+.004*breath*deep;
-    turn(NECK,CHEST,gy*.42,gp*.42+.15*bow,-croll*.45);turn(HEAD,NECK,gy*.58,gp*.58-.95*bow,-croll*.55);
+    turn(NECK,CHEST,gy*.42,gp*.42+.15*bow+struck.wp*.4,-croll*.45-struck.wr*.4);turn(HEAD,NECK,gy*.58,gp*.58-.95*bow+struck.wp*.6,-croll*.55-struck.wr*.6);
     // ---- arms
     const swing=own>0?FREE[walk]??FREE.walk:null,slope=near*(1-of('flat')),plumb=.65*Math.max(0,cpitch+bow); // over a bent back the arms still hang down
     // The arm under the mantle moves as in the clip, a little closer to the body: its cloth was woven on that pose, and a swing of his own puts
     // the forearm through it.
-    const wrapped=p.look.dress==='himation';
+    const hush=wrapped&&quiet?near*((p.act==='talk'?1-m:0)+(p.was==='talk'?m:0)):0;
     for(const i of [0,1]){
       const x=i?-1:1,held=now.held[i]+(old_.held[i]-now.held[i])*m;turn(CLAV+i,CHEST,-x*g.round*slope*(1-.6*held),0,x*(.014*breath*deep+g.shrug*slope*(1-held)));
-      const says=p.say>0&&i===p.hand&&legs?ease(p.say)*near:0,moves=swing?.[i]&&(i||!wrapped);
-      if(moves||says>0){
+      const says=p.say>0&&i===p.hand&&legs?ease(p.say)*near:0,moves=swing?.[i]&&(i||!wrapped),ward=struck.ward>.01&&i===struck.wardSide&&held<.01&&(i||!wrapped)?ease(Math.min(1,struck.ward))*near:0;
+      if(moves||says>0||ward>0){
         let up_=0,bend_=0,out=0,palm=0,wrist=0;
         if(moves){
         const c=S.clips[walk],late=c.row+(((row-c.row-2.7)%c.frames)+c.frames)%c.frames,a=angle(g,row,i),lag=angle(g,late,i)-a,fwd=a-C.arm[i],drawn=angle(g,row,2+i);
@@ -251,25 +309,34 @@ export function bodyOf(rig,S){
           const e=says,rb=m?rowAt(S,p.was,p.wasTime):ra,a=mix(angle(g,ra,i),angle(g,rb,i),m),drawn=mix(angle(g,ra,2+i),angle(g,rb,2+i),m),t=p.beat,h=ease(p.high??0),A=(1-h)*Math.sin(6.3*t+Math.sin(2.1*t)),B=(1-h)*Math.sin(3.7*t+1.1);
           up_=mix(up_,.26+.10*B+.24*h-a,e);bend_=mix(bend_,1.28+.17*A+.12*B+.42*h-drawn,e);out+=x*(.09+.05*B)*e;palm=x*(.45+.30*B)*e;wrist=mix(wrist,.18+.14*A,e);
         }
+        // The hand he puts up against whoever walks into him: before the chest, the palm outward.
+        if(ward>0){
+          const rb=m?rowAt(S,p.was,p.wasTime):ra,a=mix(angle(g,ra,i),angle(g,rb,i),m),drawn=mix(angle(g,ra,2+i),angle(g,rb,2+i),m);
+          up_=mix(up_,.52-a,ward);bend_=mix(bend_,1.62-drawn,ward);out=mix(out,x*.16,ward);palm=mix(palm,-x*.9,ward);wrist=mix(wrist,-.55,ward);
+        }
         turn(UPPER+i,CLAV+i,0,-up_,out);turn(FORE+i,UPPER+i,palm*.4,-bend_,0);turn(HAND+i,FORE+i,palm*.6,wrist,0);
       }else if(swing?.[i]){turn(UPPER,CLAV,0,-.5*plumb*own,-.09*own);for(const s of [FORE,HAND])D.copyWithin(12*s,12*UPPER,12*UPPER+12)}
+      else if(!i&&hush>.001)still(hush);
       else{
         for(const s of [UPPER,FORE,HAND])D.copyWithin(12*(s+i),12*(CLAV+i),12*(CLAV+i)+12);
         // Who stands in a mantle keeps the elbow under it two centimetres closer to the body, or the forearm shows through. The hand stays where it is.
-        if(wrapped&&!i&&near>0){
+        // Not in a way to stand that has a drape of its own: that was woven round the arm as it is.
+        const pull=wrapped&&!i?near*(1-of('drape')):0;
+        if(pull>.001){
           const S0=3*UPPER,E=3*FORE,H=3*HAND,l=Math.hypot(J[H]-J[S0],J[H+1]-J[S0+1],J[H+2]-J[S0+2]),ax=(J[H]-J[S0])/l,ay=(J[H+1]-J[S0+1])/l,az=(J[H+2]-J[S0+2])/l,ex=J[E]-J[S0],ey=J[E+1]-J[S0+1],ez=J[E+2]-J[S0+2];
           const cx=ay*ez-az*ey,off=Math.hypot(cx,az*ex-ax*ez,ax*ey-ay*ex);
           if(off>.03&&Math.abs(cx)>.2*off){
-            const q=-Math.sign(cx)*Math.min(.24,.020/off)*near,sn=Math.sin(q),cs=Math.cos(q),v=1-cs;
+            const q=-Math.sign(cx)*Math.min(.24,.020/off)*pull,sn=Math.sin(q),cs=Math.cos(q),v=1-cs;
             R[0]=cs+ax*ax*v;R[1]=ax*ay*v-az*sn;R[2]=ax*az*v+ay*sn;R[3]=ay*ax*v+az*sn;R[4]=cs+ay*ay*v;R[5]=ay*az*v-ax*sn;R[6]=az*ax*v-ay*sn;R[7]=az*ay*v+ax*sn;R[8]=cs+az*az*v;
             hang(UPPER,CLAV);D.copyWithin(12*FORE,12*UPPER,12*UPPER+12);
           }
         }
       }
       if(held>0){ // the hand stays on the load, the chin or the brow
-        const h=3*(HAND+i),w=12*(HAND+i);at(D,12*(CLAV+i),J[3*(UPPER+i)],J[3*(UPPER+i)+1],J[3*(UPPER+i)+2],P);at(D,w,J[h],J[h+1],J[h+2],o3);const e=i&&p.grasp?of('load'):0;at(D,12*HEAD,J[h]+(e&&e*p.grasp[0]),J[h+1]+(e&&e*p.grasp[1]),J[h+2]+(e&&e*p.grasp[2]),Q);
-        for(let k=0;k<3;k++){Q[k]=o3[k]+(Q[k]-o3[k])*held;for(let j=0;j<3;j++){Ra[3*k+j]=D[w+4*k+j];Rb[3*k+j]=D[12*HEAD+4*k+j]}}
-        limb(UPPER+i,FORE+i,HAND+i,0,-.2,-1,0);at(D,12*(FORE+i),J[h],J[h+1],J[h+2],o3);between(held,R);
+        const h=3*(HAND+i),w=12*(HAND+i);at(D,12*(CLAV+i),J[3*(UPPER+i)],J[3*(UPPER+i)+1],J[3*(UPPER+i)+2],P);at(D,w,J[h],J[h+1],J[h+2],o3);const e=i&&p.grasp?of('load'):0,pin=12*(now.held[i]?now:old_).pin;at(D,pin,J[h]+(e&&e*p.grasp[0]),J[h+1]+(e&&e*p.grasp[1]),J[h+2]+(e&&e*p.grasp[2]),Q);
+        for(let k=0;k<3;k++){Q[k]=o3[k]+(Q[k]-o3[k])*held;for(let j=0;j<3;j++){Ra[3*k+j]=D[w+4*k+j];Rb[3*k+j]=D[pin+4*k+j]}}
+        const back=pin===12*HEAD?1:0;limb(UPPER+i,FORE+i,HAND+i,0,-.2*back,-back,0); // on the lap the elbow keeps to its own bend
+        at(D,12*(FORE+i),J[h],J[h+1],J[h+2],o3);between(held,R);
         for(let k=0;k<3;k++){for(let j=0;j<3;j++)D[w+4*k+j]=R[3*k+j];D[w+4*k+3]=o3[k]-R[3*k]*J[h]-R[3*k+1]*J[h+1]-R[3*k+2]*J[h+2]}
       }
     }
@@ -331,6 +398,7 @@ export function bodyOf(rig,S){
       flat(Ra,K[k+3],K[k+4]+f.tilt,.7*f.roll,toe[i]);direct(a,out,o+12*a,Ra,x,y,z);
       at(out,o+12*a,r[3*t],r[3*t+1],r[3*t+2],o3);flat(Ra,K[k+3],Math.max(f.toe,K[k+4])+f.tilt,0,toe[i]);direct(t,out,o+12*t,Ra,o3[0],o3[1],o3[2]);
     }
+    const far=p.away??0;if(S.shapes&&far<FINGERS){const much=near*clamp((FINGERS-far)/3,0,1);for(const i of [0,1])fingers(p,out,o,i,ra,m,much)}
     // ---- the skin of a forearm turns with the hand, half of it halfway: as forearms() in limbs.js does for the tables
     for(const i of [0,1]){
       const f=o+12*main[FORE+i],h=o+12*main[HAND+i],e=3*main[FORE+i],ax=long[3*i],ay=long[3*i+1],az=long[3*i+2],x=rest[e],y=rest[e+1],z=rest[e+2];

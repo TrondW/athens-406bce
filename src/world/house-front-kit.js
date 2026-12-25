@@ -227,6 +227,7 @@ export const standing={
 // ---------------------------------------------------------------- on the wall
 // [half width, hangs down, trades, height of the peg above the street, model]
 const peg=(k,x,y=0)=>k.rod([x,y-.012,-.02],[x,y+.012,.085],.011,wood,6);
+// No name may stand in both lists: the model is found by it. (Baskets and tools did, and stood in the air at the height of the peg.)
 export const hung={
   garlic:[.30,.75,'any farm',1.95,k=>{
     for(const [x,n,red] of [[-.17,8,0],[.02,6,1],[.19,7,0]]){peg(k,x);k.cord([[x,0,.05],[x+.01,-.3,.05],[x,-.085*n,.045]],.009,straw,8,5);
@@ -237,8 +238,8 @@ export const hung={
     for(let i=0;i<7;i++){const x=-.36+.12*i,c=[grey,green,[.26,.20,.09],grey][i%4];k.add(new TorusGeometry(.017,.005,4,8),hemp,[x,-.05,.06],[1.57,0,0]);
       for(let j=0;j<11;j++){const a=j*2.4;k.rod([x,-.02,.06],[x+.05*Math.cos(a),-.30-.05*(j%3),.065+.03*Math.sin(a)],.0036,c,4);k.ball(.022,c,[x+.045*Math.cos(a),-.24-.045*(j%4),.065+.028*Math.sin(a)],[.8,1.7,.6],[0,a,.3],0)}}
   }],
-  baskets:[.44,.42,'any farm weaver',1.92,k=>{for(const [x,r,c] of [[-.24,.17,willow],[.18,.21,rush]]){peg(k,x,.0);for(let i=0;i<7;i++)k.add(new TorusGeometry(r*(1-.12*i),.012,5,22),c,[x,-r,.035+.026*i],[0,0,0],1,.18);k.add(new CylinderGeometry(r*.28,r*.28,.012,10),c,[x,-r,.20],[Math.PI/2,0,0])}}],
-  tools:[.55,.62,'farm builder smith wood',1.72,k=>{
+  hungBaskets:[.44,.42,'any farm weaver',1.92,k=>{for(const [x,r,c] of [[-.24,.17,willow],[.18,.21,rush]]){peg(k,x,.0);for(let i=0;i<7;i++)k.add(new TorusGeometry(r*(1-.12*i),.012,5,22),c,[x,-r,.035+.026*i],[0,0,0],1,.18);k.add(new CylinderGeometry(r*.28,r*.28,.012,10),c,[x,-r,.20],[Math.PI/2,0,0])}}],
+  hungTools:[.55,.62,'farm builder smith wood',1.72,k=>{
     k.box(1.06,.07,.026,wood,[0,.02,.014]);for(let i=0;i<5;i++)peg(k,-.44+.22*i,.02);
     k.cord([[-.44,.01,.06],[-.36,-.18,.06],[-.44,-.36,.06],[-.60+.04,-.40,.06]],.010,iron,14,5);k.rod([-.44,.02,.06],[-.445,-.10,.06],.013,pale,6);
     k.rod([-.22,.0,.06],[-.22,-.40,.06],.013,pale,6);k.box(.13,.05,.035,iron,[-.20,-.40,.06]);

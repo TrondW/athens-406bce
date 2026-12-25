@@ -52,11 +52,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   }else{
     const first=modules(['/src/ui/threshold.js']),list=modules().filter(f=>!first.includes(f)),tale=story().filter(f=>!first.includes(f)),files=JSON.parse(fs.readFileSync(path.join(root,'src/data/early-files.json'),'utf8'));
     // First what the building of the city waits for, then what it reads on its way.
-    const early=/\/terrain\/|\/baked\/|\/irradiance\/|\/data\/finishes\/|\/src\/data\/(parthenon|naos|choragos|prize|market_reeds)|\/data\/survey\/|parthenos-head|\/generated\/figures|people\.json|\.js$/;
-    const need=f=>/\/people|\/dress\//.test(f)?0:/pbr-web|animals\//.test(f)?1:2;
+    const early=/\/terrain\/|\/baked\/|\/src\/data\/(parthenon|naos|choragos|prize|market_reeds)|\/data\/survey\/|parthenos-head|\/generated\/figures|people\.json|\.js$/;
+    // Last of all the cliffs of the rock and the museum pieces, which the city puts in after the visitor has control.
+    const need=f=>/\/people|\/dress\//.test(f)?0:/pbr-web|animals\/|\/irradiance\/|\/data\/finishes\//.test(f)?1:/\/models\/[a-z0-9_]+\.glb|\/scans\//.test(f)?3:2;
     // The baked city, and the sources it is checked against, come before all pictures.
     const bake=JSON.parse(fs.readFileSync(path.join(root,'src/data/baked/city.json'),'utf8'));
-    files.unshift(...['/src/data/baked/city.json','/src/data/baked/city.bin','/src/data/baked/civic.json','/src/data/baked/civic.bin',...fs.existsSync(path.join(root,'src/data/baked/shaders.bin'))?['/src/data/baked/shaders.bin']:[],...bake.inputs].filter(h=>!files.some(f=>f.href===h)).map(href=>({href,as:'fetch'})));
+    files.unshift(...['/src/data/baked/city.json','/src/data/baked/city.bin','/src/data/baked/civic.json','/src/data/baked/civic.bin',...fs.existsSync(path.join(root,'src/data/baked/solids.bin'))?['/src/data/baked/solids.bin']:[],...fs.existsSync(path.join(root,'src/data/baked/shaders.bin'))?['/src/data/baked/shaders.bin']:[],...bake.inputs].filter(h=>!files.some(f=>f.href===h)).map(href=>({href,as:'fetch'})));
     fs.writeFileSync(out,`// Written by tools/preload.mjs. Asks for every module and the first data at once.
 // The title and its choices come before all: seven small files. The city is asked for
 // when they have run (index.html calls it), or after a second at the latest.
@@ -74,13 +75,17 @@ for(const href of city){
 // What the first picture reads, in the order it is wanted, behind the modules.
 // Measured by tools/load-lab.mjs --list. Without this the disk or the network
 // stands idle while the city is built, and the city then waits for them.
-const preload=list=>{for(const [href,as] of list){
-  const link=document.createElement('link');link.rel='preload';link.as=as;link.crossOrigin='anonymous';link.fetchPriority='low';link.href=href;document.head.append(link);
-}};
-preload(${JSON.stringify(files.filter(f=>early.test(f.href)).map(f=>[f.href,f.as])).replaceAll('],[','],\n[')});
+const preload=list=>Promise.all(list.map(([href,as])=>new Promise(done=>{
+  const link=document.createElement('link');link.rel='preload';link.as=as;link.crossOrigin='anonymous';link.fetchPriority='low';link.href=href;
+  link.onload=link.onerror=()=>{window.__CAME=performance.now();done()};document.head.append(link);
+})));
+const first=preload(${JSON.stringify(files.filter(f=>early.test(f.href)).map(f=>[f.href,f.as])).replaceAll('],[','],\n[')});
 // The rest is read by a second hand (src/core/fetch-worker.js), in the order of need: people, then ground and walls, then things.
+// It begins when the files are here without which no building starts. Side by side, these came last on an ordinary line.
 const others=${JSON.stringify(files.filter(f=>!early.test(f.href)).sort((a,b)=>need(a.href)-need(b.href)).map(f=>[f.href,f.as])).replaceAll('],[','],\n[')};
-try{const hand=new Worker('/src/core/fetch-worker.js');hand.onerror=()=>preload(others);hand.postMessage({files:others.map(([href])=>href)})}catch{preload(others)}
+Promise.race([first,new Promise(done=>setTimeout(done,15000))]).then(()=>{
+try{const hand=new Worker('/src/core/fetch-worker.js');hand.onerror=()=>preload(others);hand.onmessage=()=>{window.__CAME=performance.now()};hand.postMessage({files:others.map(([href])=>href)})}catch{preload(others)}
+});
 // A second hand prepares the card (src/core/shader-worker.js).
 if(!/[?&](renderer=webgpu|shaderstore=0|shaderhelp=0|shaderlog=1)/.test(location.search)&&typeof OffscreenCanvas==='function')window.__SHADER_HELP=(()=>{let linked,drawn,far;const help={linked:new Promise(r=>linked=r),drawn:new Promise(r=>drawn=r),far:new Promise(r=>far=r)},over=()=>{linked();drawn();far()};
   try{
@@ -91,11 +96,15 @@ if(!/[?&](renderer=webgpu|shaderstore=0|shaderhelp=0|shaderlog=1)/.test(location
   return help;
 })();
 };
-setTimeout(askForCity,1000);
+// A phone is asked first (src/ui/fit.js). Nothing large is sent to it on the strength of a slow network.
+const touch=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+if(!touch)setTimeout(()=>window.__HOLD||askForCity(),1000);
 // The story's own code, behind all that: when the city's modules have come, and before anybody can press New story in a city that stands.
 {
   const story=${JSON.stringify(tale,null,0).replaceAll('","','",\n"')};
-  addEventListener('load',()=>{for(const href of story){const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='low';link.href=href;document.head.append(link)}},{once:true});
+  const read=()=>{for(const href of story){const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='low';link.href=href;document.head.append(link)}};
+  const next=()=>window.__HOLD?window.__HOLD.then(read):read();
+  addEventListener('load',next,{once:true});
 }
 `);
     console.log(list.length+' modules, and '+tale.length+' of the story');

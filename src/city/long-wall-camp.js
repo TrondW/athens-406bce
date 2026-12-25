@@ -221,7 +221,7 @@ export function campClearance(world,ground){
   const {tents,fires}=campSites();
   for(const t of tents){
     const {scale:s,y}=t;
-    const cloth=(x,z,w,d)=>world._addLocalOBB(t,x*s,z*s,w*s,d*s,y-1,y+2.62*s,'camp:fabric');
+    const cloth=(x,z,w,d)=>world._addLocalOBB(t,x*s,z*s,w*s,d*s,y-1,y+2.62*s,'camp:fabric',{blocksCamera:false}); // the cloth parts before the lens
     cloth(0,-2.3,2.1,.05);
     for(const side of [-1,1]){
       cloth(side*2.1,0,.052,2.3);
@@ -236,7 +236,7 @@ export function campClearance(world,ground){
   for(const p of campRow){
     const {half,depth,peak,shade}=p;
     const y=ground(p.x,p.z);
-    const wall=(u,v,w,d)=>world._addLocalOBB(p,u,v,w,d,y-1,y+peak,'camp:fabric');
+    const wall=(u,v,w,d)=>world._addLocalOBB(p,u,v,w,d,y-1,y+peak,'camp:fabric',{blocksCamera:false});
     wall(0,-depth,half,.05);
     for(const side of [-1,1]){
       wall(side*half,0,.052,depth);

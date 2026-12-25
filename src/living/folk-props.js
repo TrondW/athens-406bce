@@ -12,6 +12,7 @@ import {load} from './film-loads.js';
 import {POLE} from './folk-clips.js';
 import {aspis,coarse} from '../sculpt/wares.js';
 import {helmet,helmetMaterial} from './helmet.js';
+import {boatProps} from './boat-acts.js';
 
 const {wood,pale,clay,buff,soot,lime,straw,green}=palette;
 const bronze=[.62,.40,.13],dark=[.16,.075,.03],iron=[.10,.095,.09],marble=[.66,.63,.56],dye=[.98,.98,.98],flour=[.62,.55,.42];
@@ -198,6 +199,7 @@ function veilWool(){
 const VEILED=[[14.0,14.7,15.7,16.7,17.5,17.8,17.1,15.7,13.6],[14.5,15.4,16.7,18.2,20.0,21.3,20.6,19.0,17.1],[15.1,16.2,18.1,20.4,23.4,25.8,25.3,23.1,21.2],[15.8,17.2,19.6,22.9,26.7,29.3,29.0,26.6,24.6],[16.4,18.0,21.0,25.6,29.6,31.0,30.7,28.8,27.1],[16.9,18.6,22.0,27.7,31.0,31.0,30.8,29.5,28.4],[17.1,18.7,22.2,28.3,31.0,31.0,30.6,29.3,28.4],[17.0,18.3,21.4,27.1,31.0,31.0,30.1,28.5,27.8],[16.2,17.1,19.5,24.6,31.0,31.0,29.0,27.6,27.2],[14.6,15.2,17.1,21.6,27.9,29.1,27.0,26.4,26.5],[12.9,13.4,14.8,18.4,23.6,25.0,24.0,24.1,24.6],[12.0,12.3,13.7,16.3,19.8,21.1,21.1,21.5,21.9],[12.1,12.3,13.7,15.8,18.2,19.4,19.9,20.3,20.6]];
 
 export const props={
+  ...Object.fromEntries(Object.entries(boatProps).map(([n,[bone,far,build]])=>[n,{bone,sex:'men',far,make:make(n,build)}])),
   // The land: see field-work.js. Pruning hook and two-pronged hoe are types
   // known from the Attic countryside; the shapes here are general.
   strawHat:{bone:'Head',far:110,at:[0,.045,.022],make:make('strawHat',strawHat)},

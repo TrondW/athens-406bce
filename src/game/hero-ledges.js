@@ -9,9 +9,9 @@ const HOLY=/^(lost-|aiakeion|herm-)/;
 export const sacred=c=>SACRED.test(c?.tag??'')||HOLY.test(c?.name??'');
 // The small things of a court come as 'house' too, without a name: altar, well head, stove, couch.
 // What is thin and long is a piece of wall.
-// Nor does he walk over a baker's boards or an oil press (city/work-yards.js), nor over the hives, the wood and the pots drying
+// Nor does he walk over a baker's boards or an oil press (city/work-yards.js), the flower pots by a door, nor over the hives, the wood and the pots drying
 // between the houses (city/open-ground.js), but over the hurdles and dry walls round a garden there.
-const thing=c=>c?.tag==='house'&&/^open-ground/.test(c.name??'')&&Math.min(c.halfW??0,c.halfD??0)>.24||c?.tag==='house'&&/^work-yard/.test(c.name??'')||c?.tag==='house'&&!/^(garden|yard-wall|hyp-|local-)/.test(c.name??'')&&Math.max(c.halfW??9,c.halfD??9)<Math.min(1.3,3.5*Math.min(c.halfW??9,c.halfD??9));
+const thing=c=>c?.tag==='house'&&/^open-ground/.test(c.name??'')&&Math.min(c.halfW??0,c.halfD??0)>.24||c?.tag==='house'&&/^(work-yard|door-pots)/.test(c.name??'')||c?.tag==='house'&&!/^(garden|yard-wall|hyp-|local-)/.test(c.name??'')&&Math.max(c.halfW??9,c.halfD??9)<Math.min(1.3,3.5*Math.min(c.halfW??9,c.halfD??9));
 /** Low walls, benches and steps: what a man in a chiton gets over. */
 export const climbable=c=>!sacred(c)&&!thing(c)&&LOW.test(c?.tag??'wall');
 const DEAD=/grave|stele|tomb|mound|funeral|naiskos/i,USED=/well\b|windlass|basin|fountain|spring|klepsydra|brazier|watchfire|kiln|oven|axones|laws/i,OFFICE=/^lost-(prytaneion|boukoleion|thesmotheteion|lawcourt|gym)/;
@@ -26,7 +26,7 @@ export function behind(why,flags){const k='behind:'+why;if(!BEHIND[why]||flags[k
 /** Walls he pulls himself up on: of yards, terraces and quays, boats and carts. Benches, stalls and heaps he does not mean to stand on are not among them. */
 const PULL=/^(house|wall|rock)$|^port:(yard|house|parapet|boat|quay)|peripatos:(retaining|stair-wall)|^terrace-wall|monument:(pnyx-wall|theatre-retaining|odeion-stair-wall|south_stoa_i-wall|tholos-yard)|prop:(potters-yard|cart)|kerameikos:yard|outwork:(yard|stones)|home:|crag|cliff|quay|fence|boat|yard-wall/;
 // Stalls, benches and work of the street are not for standing on either.
-const STREET=/^local-/;
+const STREET=/^(local-|door-thing)/;
 export const pulls=c=>!sacred(c)&&PULL.test(c?.tag??'wall')&&!STREET.test(c?.name??'')&&!thing(c);
 /** The walls of the city with towers and gates, the Acropolis and every public building: he does not even try. */
 const GUARD=/^(wall:|tower|gate|acropolis|enterable-wall|port:(circuit|landward|asty|middle))|^monument:/;

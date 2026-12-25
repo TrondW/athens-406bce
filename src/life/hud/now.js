@@ -58,14 +58,14 @@ export function work(life,knows=()=>false){
 }
 
 const plain=t=>t&&!/\b(I|my|me)\b/.test(t)?' '+t:'';
-export function person(life){
-  const own=life.mine('people'),slot=life.s.slot,h=life.host.hour(),Q=life.host.quests,all=[];
-  const S=(t,x,n=null,at=null)=>strand('person','Somebody',t,x,n?{id:'nb-'+n.id,kind:'person',name:n.name,at:whereNow(n,h).at,line:whereNow(n,h).line}:at&&{id:'errand-of',kind:'person',name:t,at,line:x},n||at?['person',{sex:n?.look.sex,age:n?.look.age}]:['nobody',{}]);
-  if(!life.open)return S('Nobody','Nobody in the city knows that he is alive.');
-  const put=(weight,n,title,text)=>all.push([weight,()=>S(title,(text.trim()+' '+whereNow(n,h).line).trim(),n)]);
+const about=life=>{const h=life.host.hour();return (t,x,n=null,at=null)=>strand('person','Somebody',t,x,n?{id:'nb-'+n.id,kind:'person',name:n.name,at:whereNow(n,h).at,line:whereNow(n,h).line}:at&&{id:'errand-of',kind:'person',name:t,at,line:x},n||at?['person',{sex:n?.look.sex,age:n?.look.age}]:['nobody',{}])};
+/** Everybody who waits for him, the most pressing first: {weight, who: the neighbour or null, errand: of a story, make()}. */
+export function callers(life){
+  const own=life.mine('people'),slot=life.s.slot,h=life.host.hour(),Q=life.host.quests,all=[],S=about(life);
+  const put=(weight,n,title,text)=>all.push({weight,who:n.id,make:()=>S(title,(text.trim()+' '+whereNow(n,h).line).trim(),n)});
   const v=own?.door?.now,d=v?.slot===slot&&doors.find(d=>d.id===v.id);if(d&&byId.has(d.who))put(90,byId.get(d.who),byId.get(d.who).name+' was at the door',d.text.replace(/^[^.?!]*[.?!]\s*/,''));
   // Whoever waits for something on a named day (dues/) comes before all others.
-  const due=life.byId?.get('dues')?.strand?.(life);if(due)all.push([95,()=>S(due.title,due.text,null,due.at)]);
+  const due=life.byId?.get('dues')?.strand?.(life);if(due)all.push({weight:95,who:byId.has(due.who)?due.who:null,body:due.who,make:()=>S(due.title,due.text,null,due.at)});
   for(const n of neighbours){
     const me=own?.nb?.[n.id],m=n.matter;if(!me)continue;const her=n.look.sex==='women'?'her':'him',age=slot-me.at;
     if(m&&me.m==='said')put(80,n,'He has an answer for '+n.name,plain(m.note));
@@ -76,8 +76,12 @@ export function person(life){
     else if(me.met>=0&&me.met<slot&&me.news<(n.news?.length??0))put(30-Math.min(slot-me.met,9),n,n.name+' has news','');
   }
   // Somebody in another of his stories who waits to be spoken to.
-  for(const q of Q?.active?.()??[]){const s=Q.step(q);if(q!==Q.tracked&&s?.do==='talk'&&s.at){const w=life.host.story?.facing?.(s);all.push([70,()=>({...S(w?'He has to see '+w.name:s.task,(w?s.task+'. ':'')+(s.where??q.tale??q.title+'.'),null,s.at),...(w&&{art:['person',{sex:w.look?.sex,age:w.look?.age}]})})])}}
-  const b=all.sort((a,b)=>b[0]-a[0])[0];if(b)return b[1]();
+  for(const q of Q?.active?.()??[]){const s=Q.step(q);if(q!==Q.tracked&&s?.do==='talk'&&s.at){const w=life.host.story?.facing?.(s);all.push({weight:70,who:null,errand:true,make:()=>({...S(w?'He has to see '+w.name:s.task,(w?s.task+'. ':'')+(s.where??q.tale??q.title+'.'),null,s.at),...(w&&{art:['person',{sex:w.look?.sex,age:w.look?.age}]})})})}}
+  return all.sort((a,b)=>b.weight-a.weight);
+}
+export function person(life){
+  const S=about(life),slot=life.s.slot;if(!life.open)return S('Nobody','Nobody in the city knows that he is alive.');
+  const b=callers(life)[0];if(b)return b.make();
   const news=life.s.news.filter(n=>n.at>=slot-1).at(-1);if(news)return S('Something is going round',news.text);
   return S('Nobody is waiting for him','It begins with good day.');
 }

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T06:33:59.367Z",
+  "task": "inhabited-life",
+  "who": "auditor",
+  "title": "Mantles lie as cloth does",
+  "paragraph": "In the men's mantles the ply beneath stuck through the one above, which showed as dark spots and holes at elbow and shoulder. It now goes back beneath in every pose but those on the ground.",
+  "image": "docs/coordination/visuals/mantles-after-20261224.jpg",
+  "caption": "Elbow and shoulder of two men, after",
+  "source": "pipeline/cloth/plies.py",
+  "hash": "e26aa3bfc1d1c5d28677bdfe46a4f933af367bb996048ca39b51b48dbaf9b511",
+  "before": "docs/coordination/visuals/mantles-before-20261224.jpg",
+  "beforeHash": "89be56647264f94dab24fbdd13f713fbeb0aad0962bc1bb8c1aa3b4d1fb418f1"
+}

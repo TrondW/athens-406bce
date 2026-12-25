@@ -3,6 +3,7 @@
 // draws marble, limestone, timber, plaster, clay, bronze and cloth in a single
 // draw. The grain comes from the city's own CC0 photographs, packed into one
 // small texture array. Stain, wear and damp are computed.
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
@@ -176,6 +177,8 @@ function stuffs(c,n){
   return of;
 }
 
+// The earth of a bed, written into the seed of its corners: the shader breaks it into crumbs.
+export const HOED=50;
 // Give a model from the older kit its stuffs, read back from its colours.
 export function surfaced(g){
   if(g.attributes.surf)return g;
@@ -204,7 +207,7 @@ function grainArray(){
     const x=new OffscreenCanvas(SIZE,SIZE).getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);b.close();return x.getImageData(0,0,SIZE,SIZE).data};
   (async()=>{
     for(const [k,name] of plates.entries())try{
-      const base='/external_assets/pbr-web/'+name+'/',[d,n,r]=await Promise.all([read(base+'diff.webp'),read(base+'nor_gl.jpg'),read(base+'arm.jpg')]);
+      const base='/external_assets/pbr-web/'+name+'/',[d,n,r]=await Promise.all([...['diff.webp','nor_gl.jpg','arm.jpg'].map(f=>read(addressOf(base+f)))]);
       let sum=0;for(let i=0;i<d.length;i+=4)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const mean=sum/(d.length/4),o=k*SIZE*SIZE*4;
       for(let i=0;i<d.length;i+=4){data[o+i]=Math.min(255,128*(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/mean);data[o+i+1]=n[i];data[o+i+2]=n[i+1];data[o+i+3]=r[i+1]}
       await new Promise(f=>setTimeout(f,0));
@@ -215,13 +218,14 @@ function grainArray(){
 }
 
 let material;
-export function kitMaterial(){
-  if(material)return material;
+export function kitMaterial(){return material??=freshKit()}
+/** The same surface anew, for whoever adds something of his own. A copy of the shared one would carry the city's lights twice. */
+export function freshKit(){
   // Fetch the photographs now, not when the first piece comes into view.
   if(typeof document!=='undefined')grainArray();
-  const m=material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,shadowSide:T.BackSide});
+  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,shadowSide:T.BackSide});
   m.name='kit-surface';m.userData.keepShader=true;
-  m.customProgramCacheKey=()=>'kit-surface-8';
+  m.customProgramCacheKey=()=>'kit-surface-9';
   m.onBeforeCompile=s=>{
     s.uniforms.ksGrain={value:grainArray()};
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 surf;varying vec2 vKs,vKuv;varying vec3 vKp,vKn;')
@@ -250,6 +254,8 @@ export function kitMaterial(){
         kk==4?vec4(4.,.8,.8,.6):kk==5?vec4(5.,1.9,.62,.4):kk==6||kk==10?vec4(5.,2.7,.45,.10):kk==12?vec4(5.,1.,.9,1.):kk==13||kk==15?vec4(4.,1.6,.6,.35):kk==9?vec4(2.,2.4,.8,.8):vec4(4.,1.4,.35,.2);
       float kfar=length(vViewPosition);
       // The bank of a stream carries its height over the water instead of a seed.
+      // Hoed soil: a seed of HOED and more.
+      bool kHoed=kk==12&&kSeed>40.;if(kHoed)kSeed=.37;
       float kShore=9.;if(kk==12&&kSeed>1.5){kShore=3.-kSeed;kSeed=.37;}
       vec4 ka=texture(ksGrain,vec3(kq*kr.y,kr.x)),kb=texture(ksGrain,vec3(kq.yx*kr.y*.27+kSeed,kr.x));
       float kl=ka.r*1.99*mix(1.,kb.r*1.99,.55);
@@ -289,6 +295,14 @@ export function kitMaterial(){
       else if(kk==9){diffuseColor.rgb*=.55+.95*kf(kq*21.);kRough=1.;}
       else if(kk==11){kRough=.08;diffuseColor.rgb*=.80+.40*kf(kq*5.+kSeed*9.);}
       else if(kk==12){diffuseColor.rgb*=.78+.44*cloud;kRough=1.;
+        float crumb=kHoed?1.-smoothstep(8.,22.,kfar):0.;
+        if(crumb>0.){
+          // Clods and crumbs, with dark gaps between them.
+          vec2 bent=vKp.xz+.040*vec2(kn(vKp.xz*15.),kn(vKp.zx*15.+9.))+.022*vec2(kn(vKp.xz*53.),kn(vKp.zx*53.+4.));
+          kPeb=kPebbles(bent*13.);vec4 fine=kPebbles(bent*37.+17.);
+          float gap=1.-smoothstep(0.,.34,max(kPeb.z,.85*fine.z));if(fine.z>kPeb.z)kPeb=fine;
+          diffuseColor.rgb*=(1.-.44*crumb*gap)*mix(1.,.88+.18*fract(kPeb.w*7.3)+.16*(kn(vKp.xz*110.)-.5),crumb*smoothstep(.04,.36,kPeb.z));kPeb.z*=crumb;
+        }
         if(kShore<8.){
           // Silt in fans, gravel washed together in drifts, and a dark wet strip at the water.
           float silt=kf(vKp.xz*vec2(3.1,2.7)+11.),drift=smoothstep(.36,.60,kf(vKp.xz*1.7+5.)+.16*(1.-smoothstep(.02,.17,kShore)));

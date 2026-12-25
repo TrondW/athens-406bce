@@ -20,6 +20,8 @@ const work={wheel:'potter',chisel:'mason',setStone:'mason',pound:'mason',spin:'s
 /** The seed that makes somebody the same person tomorrow. */
 export const seedOf=p=>p.post&&p.post.i!=null?p.post.i*31.7+(p.member??0)*7.9+3:p.n??(typeof p.id==='number'?p.id*7.13+1:1);
 export const keyOf=p=>p.post&&p.post.i!=null?'a'+p.post.i+'.'+(p.member??0):'w'+Math.round(seedOf(p)*100);
+/** What somebody holds, by name: the drawn parts are called prop:hand-jug|women. */
+const named=t=>t?.name??t?.key?.replace(/^prop:|\|.*$/g,'')??'';
 /** What are they? place {port, agora, gate, hill, shrine}. */
 export function kindOf(p,place={}){
   const L=p.look??{},u=dice(Math.round(seedOf(p)*131)+7)(),act=p.base??p.act;
@@ -27,9 +29,12 @@ export function kindOf(p,place={}){
   if(p.kind==='archer'||p.role==='archer'||L.wears?.includes?.('scythian'))return 'archer';
   if(p.role==='tutor')return 'tutor';if(p.role==='maid')return 'maid';if(p.role==='slave')return 'servant';
   if(p.herd||p.mount&&L.dress!=='himation'&&!L.rich)return 'drover';if(p.mount)return 'gentleman';
-  const w=work[act],women=L.sex==='women',load=p.bears??p.things?.find?.(t=>/^(head|hand)-/.test(t?.name??''))?.name??'';
+  let w=work[act];const women=L.sex==='women',load=p.bears??named(p.things?.find?.(t=>/^(head|hand)-/.test(named(t))));
+  // The same hands knead dough, clay and washing, and wrestlers' shoulders. What lies before somebody tells which.
+  if(w==='baker'&&!p.things?.some?.(t=>/dough|trough/.test(named(t))))w=women?'maid':L.age==='youth'?'youth':'potter';
+  else if(w==='baker'&&!women)w='metic';
   if(women){
-    if(w==='spinner'||w==='baker')return w;if(w==='priestess'||place.shrine&&u<.35)return 'priestess';
+    if(w==='maid')return w;if(w==='spinner'||w==='baker')return w;if(w==='priestess'||place.shrine&&u<.35)return 'priestess';
     if(/hydria|jar/.test(load)||p.gait==='carry'&&/head/.test(load))return 'water';
     if(p.post?.when==='work'&&place.agora)return 'seller';if(L.age==='elder')return 'widow';
     return /basket|linen|loaves/.test(load)&&u<.5?'maid':u<.8?'wife':'widow';

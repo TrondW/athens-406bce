@@ -4,6 +4,7 @@
 // Files load as the walker comes near; far ones share one small picture and one draw call.
 // Which types they follow, and how sure each is, stands in src/data/relief-types.js.
 // Nothing here can be turned round like a mirror image: cloaks, shields, pouring hands and words have a side.
+import {at as addressOf} from '../core/address.js';
 import {BoxGeometry,BufferAttribute,BufferGeometry,Color,DataTexture,DynamicDrawUsage,Group,InstancedBufferAttribute,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,RepeatWrapping,SRGBColorSpace,Vector3,Vector4} from 'three';
 import {skyInHollows,sunLoop} from './gallery.js';
 import {sunDepthGLSL,sunValues} from './sun-depth.js';
@@ -198,10 +199,10 @@ export function mountReliefs(engine){
   const slabs=new Map(),queue=[],info={},far=[];let loader,open=false,dirty=true,tick=0,asked=false;const eye=new Vector3(),M=new Matrix4();
   const texture=async(file,srgb)=>{
     loader??=import('three/addons/loaders/KTX2Loader.js').then(({KTX2Loader})=>new KTX2Loader().setTranscoderPath('/node_modules/three/examples/jsm/libs/basis/').setWorkerLimit(2).detectSupport(engine.renderer));
-    const t=await (await loader).loadAsync(base+file);t.colorSpace=srgb?SRGBColorSpace:'';t.anisotropy=4;stats.files++;
+    const t=await (await loader).loadAsync(addressOf(base+file));t.colorSpace=srgb?SRGBColorSpace:'';t.anisotropy=4;stats.files++;
     await new Promise(done=>queue.push(()=>{engine.renderer.initTexture(t);done()}));return t;
   };
-  const bytes=async f=>{const r=await fetch(base+f);if(!r.ok)throw Error(f+' '+r.status);const b=await r.arrayBuffer();stats.bytes+=b.byteLength;return b};
+  const bytes=async f=>{const r=await fetch(addressOf(base+f));if(!r.ok)throw Error(f+' '+r.status);const b=await r.arrayBuffer();stats.bytes+=b.byteLength;return b};
   function slab(name){
     if(!slabs.has(name)){
       const k={idle:0,ready:null};slabs.set(name,k);

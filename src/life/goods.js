@@ -82,6 +82,10 @@ export const goods={
   seeds:{name:'Garden seed',greek:'σπέρματα',unit:'a twist of cloth',price:1,weight:.05,kind:'stuff',lot:4,text:'Cabbage, cress, gourd. The cloth is knotted so that one knows which.'},
   donkey:{name:'Donkey',greek:'ὄνος',unit:'a donkey',price:300,weight:0,kind:'beast',home:true,carries:40,lot:1,text:'Strong, patient and of his own opinion.'},
   piglet:{name:'Piglet',greek:'χοιρίδιον',unit:'a piglet',price:18,weight:0,kind:'beast',home:true,lot:1,text:'For Eleusis every candidate has to bring one. The rest of the year they are only loud.'},
+  knucklebone:{name:'Knucklebone',greek:'ἀστράγαλος',unit:'a bone',price:.5,weight:.02,kind:'gift',buys:false,text:'From the heel of a goat. With five of them one can play. With one, one can look for the other four.'},
+  loomweight:{name:'Loom weight',greek:'ἀγνύς',unit:'a weight',price:.5,weight:.12,kind:'gift',buys:false,text:'Clay, with two holes. It has kept somebody’s threads straight for years, and now it’s out of work.'},
+  ring:{name:'Bronze ring',greek:'δακτύλιος',unit:'a ring',price:3,weight:.01,kind:'gift',buys:false,text:'Worn thin on one side. It isn’t his. Somebody has a pale stripe on a finger.'},
+  scrap:{name:'Scratched sherd',greek:'ὄστρακον',unit:'a sherd',price:.5,weight:.05,kind:'gift',buys:false,text:'Somebody has scratched a few words into it and thrown it away. Papyrus costs money. This doesn’t.'},
   badowl:{name:'False owl',greek:'κίβδηλον',unit:'a coin',price:.5,weight:.015,kind:'coin',buys:false,text:'Silver to look at, bronze where it has rubbed. It is worth what somebody believes.'},
   baddrachma:{name:'False drachma',greek:'κίβδηλον',unit:'a coin',price:.5,weight:.004,kind:'coin',buys:false,text:'Red at the edge, where the silver has rubbed through.'},
 };

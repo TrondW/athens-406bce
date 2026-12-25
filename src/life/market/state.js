@@ -12,7 +12,7 @@ import {echoes} from '../../game/pack-market.js';
 const low=id=>goods[id].name.toLowerCase();
 /** Prices of less than an obol are said in halves. */
 export const tag=n=>n<1?'half an obol':n%1?(n>1.5?Math.floor(n)+' and a half obols':'an obol and a half'):say(n);
-export const tagShort=n=>n%1?(n<1?'½ ob':Math.floor(n)+'½ ob'):short(n);
+export const tagShort=n=>{if(!(n%1))return short(n);const d=Math.floor(n/6),o=Math.floor(n%6);return (d?d+' dr ':'')+(o||'')+'½ ob'};
 const num=(v,a,b,d)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):d,rec=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const counts=(o,ok=k=>goods[k],max=9999)=>Object.fromEntries(Object.entries(rec(o)).filter(([k,n])=>ok(k)&&Number.isFinite(n)&&n>0).map(([k,n])=>[k,Math.min(n,max)]));
 export class Prices{

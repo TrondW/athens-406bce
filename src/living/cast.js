@@ -11,6 +11,8 @@ import {Color} from 'three';
 import {makeLook} from './folk-wardrobe.js';
 import {lykosLook} from './lykos.js';
 import {GAIT,go,halt,slowing,mannerOf,gaitOfFace,change} from './folk-gait.js';
+import {Swimmer,PACE} from './swimming.js';
+import {AFLOAT} from './folk-clips.js';
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NEAR=125,FAR=150,TAU=Math.PI*2;
@@ -53,7 +55,9 @@ export const CAST={
 // Tools a movement carries. A person who owns them takes them up for it.
 const WORK={chisel:['mallet','chisel'],write:['tablet','stylus'],lean:['staff'],guard:['spear'],wheel:['wheel']},TOOLS=new Set(Object.values(WORK).flat());
 /** How each of them stands when nothing else is asked: 'idle' means this. */
-const STANDS={mikon:'behind','zea-woman':'clasp',clerk:'standR',myrto:'hip',pamphilos:'lean',philinna:'hip',simias:'cloak',kerdon:'folded'};
+const STANDS={mikon:'behind','zea-woman':'clasp',clerk:'standR',myrto:'hip',pamphilos:'lean',philinna:'hip',simias:'clasp',kerdon:'folded'};
+/** Who can swim. A boy of the harbour can (life/days/deck.js: they dive for coins off the mole); the others wait where it gets deep. */
+const SWIMS=new Set(['mikon']);
 /** And how each walks: the dials of folk-gait.js. */
 const WALKS={mikon:{weight:-.35,stride:.97,swing:1.10,lean:.015,loose:.45},'zea-woman':{weight:.35,stride:.92,swing:.70,lean:.02},clerk:{weight:.55,stride:.90,swing:.85,lean:-.035,loose:.20,wide:.020},
   myrto:{weight:.15,stride:1.03,swing:1.15,lean:.015,loose:.15},pamphilos:{weight:-.10,stride:1.08,swing:.80,lean:-.030,loose:-.45},philinna:{weight:-.10,stride:.88,swing:1.25,lean:.010,loose:.55,wide:.008},
@@ -61,8 +65,8 @@ const WALKS={mikon:{weight:-.35,stride:.97,swing:1.10,lean:.015,loose:.45},'zea-
 const OWNS={clerk:['tablet','stylus'],kerdon:['mallet','chisel'],pamphilos:['staff'],myrto:['wheel'],philinna:['ribbons']};
 
 export class Cast{
-  constructor({town=()=>globalThis.__FOLK,ground=()=>0,player=()=>({x:1e9,y:0,z:1e9}),facing=()=>0,free=()=>true,warm=null}={}){
-    Object.assign(this,{town,ground,player,facing,free,warm});this.people=new Map();this.extras=new Set();this.faces=new Map();this.t=0;
+  constructor({town=()=>globalThis.__FOLK,ground=()=>0,sea=()=>-1e9,player=()=>({x:1e9,y:0,z:1e9}),facing=()=>0,free=()=>true,warm=null}={}){
+    Object.assign(this,{town,ground,sea,player,facing,free,warm});this.people=new Map();this.extras=new Set();this.faces=new Map();this.t=0;
   }
   get folk(){return this.town()?.folk}
   get life(){return this.town()?.life}
@@ -176,7 +180,7 @@ export class Cast{
   _bring(s,eye){
     const [x,z]=beside({x:eye.x,z:eye.z,yaw:this.facing?.()??0,free:this.free,taken:this._others(s)})??[eye.x,eye.z],yaw=Math.atan2(eye.x-x,eye.z-z);
     Object.assign(s,{x,z,yaw,fixedY:null,path:null,turnTo:null});Object.assign(s.follow,{trail:[],x:undefined,vx:0,vz:0,side:0,spot:null,shut:0});
-    if(s.p){Object.assign(s.p,{x,z,yaw,y:this.ground(x,z),rate:1,feet:null,speed:0,run:0});this._act(s.p,'idle')}
+    if(s.p){Object.assign(s.p,{x,z,yaw,y:this.ground(x,z),rate:1,feet:null,speed:0,run:0});this._act(s.p,'idle');this._dive(s,s.p)}
   }
   // The height of the eyes above the feet, for cameras.
   head(id){
@@ -214,6 +218,7 @@ export class Cast{
       for(const o of life.people)if(!o.walker&&!o.post?.story&&Math.hypot(o.x-p.x,o.z-p.z)<1.05)o.gone=true;
       life.people.push(p);
     }
+    this._dive(s,p);
   }
   _drop(s){if(!s.p)return;s.p.gone=true;this.extras.delete(s.p);s.p=null}
 
@@ -224,13 +229,14 @@ export class Cast{
     const hop=this.lastEye?Math.hypot(eye.x-this.lastEye[0],eye.z-this.lastEye[1]):0;this.lastEye=[eye.x,eye.z];
     for(const s of this.people.values()){
       // Before anything else, or he would be forgotten where he was left.
-      if(s.follow&&!(Math.hypot((s.p?.x??s.x)-eye.x,(s.p?.z??s.z)-eye.z)<=(hop>6?4:26)))this._bring(s,eye);
+      if(s.follow&&!(Math.hypot((s.p?.x??s.x)-eye.x,(s.p?.z??s.z)-eye.z)<=(hop>6?4:26))&&(SWIMS.has(s.id)||this._deep(eye.x,eye.z)<.6))this._bring(s,eye);
       const d=Math.hypot(s.x-eye.x,s.z-eye.z);
       if(!s.p){if(d<NEAR)this._raise(s);if(!s.p)continue}
       else if(d>FAR&&!s.path){this._drop(s);continue}
-      const p=s.p;
+      const p=s.p,wet=this._feel(s,p,dt);
       if(s.follow)this._follow(s,p,dt,eye);
-      if(s.path)this._walk(s,p,dt);
+      if(wet)this._swim(s,p,dt);
+      else if(s.path)this._walk(s,p,dt);
       else if(p.speed>0)this._halt(s,p,dt);
       else if(s.turnTo!=null){const a=wrap(s.turnTo-p.yaw),v=this._veer(s,p,clamp(a*4.5,-2.4,2.4),11,dt);s.yaw=p.yaw;if(Math.abs(a)<.02&&Math.abs(v)<.12){s.turnTo=null;s.spin=0}}
       this._gaze(s,p);
@@ -328,9 +334,52 @@ export class Cast{
   }
   /** Turning has weight too: it begins and ends within a few frames, not in one. */
   _veer(s,p,rate,push,dt){const v=s.spin=(s.spin??0)+clamp(rate-(s.spin??0),-push*dt,push*dt);p.yaw=wrap(p.yaw+v*dt);return v}
+  // ---- in the water ----
+  /** Water over the ground there, metres. */
+  _deep(x,z){return this.sea()-this.ground(x,z)}
+  /** True while he swims, by the same depth as Lykos for his size. Few people ever come near water: they cost one subtraction. */
+  _feel(s,p,dt){
+    const d=this.sea()-(p.act==='swim'||p.act==='float'?this.ground(p.x,p.z):p.y);if(!(d>.03)&&!s.water)return false;
+    if(!SWIMS.has(s.id)||s.fixedY!=null)return false;
+    const w=s.water??=new Swimmer(p.look.tall),turned=w.feel(d);w.step(dt,{speed:p.speed??0,go:!!s.path});
+    if(turned&&!w.on){
+      // His feet find the ground: he goes on from the stroke into a step.
+      p.rate=1;p.feet=null;p.push=p.run=p.rush=p.onto=0;p.runs=false;p.rest=NaN;
+      if(s.path&&p.speed>.15&&this.folk.sexes[p.look.sex].clips.walk){p.was=p.act;p.wasTime=p.time;p.act='walk';p.base='idle';p.mix=1;p.time=.2;p.sit=0;p.seat=false;this._hold(p)}else{p.speed=0;this._act(p,s.want==='walk'?'idle':s.want)}
+    }
+    if(!w.on&&d<.03&&w.wet<=0&&w.w.x<.001)s.water=null;
+    return w.on;
+  }
+  /** Set down in deep water he swims already. */
+  _dive(s,p){if(this._feel(s,p,0)){p.y=this.sea()-AFLOAT*p.look.tall;p.act=p.was='float';p.mix=0;s.water.w.set(1)}}
+  /** Where he goes he swims, quick and with his head up; where he waits he treads water. */
+  _swim(s,p,dt){
+    const w=s.water,tall=p.look.tall,points=s.path?.points,off=()=>Math.hypot(points[0][0]-p.x,points[0][1]-p.z);s.end=null;let want=0;
+    if(points){
+      while(points.length>(s.follow?0:1)&&off()<.35)points.shift();
+      if(points.length&&!s.follow&&off()<.3)points.shift();
+      if(!points.length){const then=s.path.then;s.path=null;if(!s.follow){s.x=p.x;s.z=p.z;s.yaw=p.yaw;then?.()}}
+      else{
+        const turn=wrap(Math.atan2(points[0][0]-p.x,points[0][1]-p.z)-p.yaw);this._veer(s,p,clamp(turn*3,-2.4,2.4),12,dt);
+        want=Math.min(s.path.pace??1.15,PACE.strong*1.12)*Math.max(.25,Math.cos(Math.min(1.4,Math.abs(turn))));if(!s.follow||points.length===1)want=Math.min(want,Math.max(.3,1.3*off()));
+      }
+    }else{
+      let turn=s.turnTo!=null?wrap(s.turnTo-p.yaw):0;const o=s.watch==='player'?this.player():null;if(o&&p.speed<.4)turn=wrap(Math.atan2(o.x-p.x,o.z-p.z)-p.yaw);if(Math.abs(turn)<.12){turn=0;s.turnTo=null}
+      this._veer(s,p,clamp(turn*2,-1.2,1.2),8,dt);s.yaw=p.yaw;
+    }
+    p.speed+=((want||0)-p.speed)*(1-Math.exp(-(want>p.speed?2.6:1.5)*dt));p.run=0;p.stop=null;p.mine=false;p.rest=NaN;
+    // The recorded stroke and the upright treading melt into each other as he speeds up or stops.
+    const act=p.speed>(p.act==='swim'?.24:.36)?'swim':'float';if(p.act!==act&&!(p.mix>.3))this._act(p,act);
+    p.rate=act==='swim'?Math.max(.8,1.9*p.speed/1.15):1; // short arms, more of them
+    p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;s.x=p.x;s.z=p.z;
+    p.y+=(this.sea()+w.swell(p.x,p.z)-AFLOAT*tall-p.y)*(1-Math.exp(-5*dt));
+  }
   _go(s,p,dt,way){
+    // He who cannot swim goes in to the thigh, and waits there.
+    if(way>0&&!SWIMS.has(s.id)&&s.fixedY==null){const d=this._deep(p.x+Math.sin(p.yaw)*.4,p.z+Math.cos(p.yaw)*.4);if(d>.45*p.look.tall&&d>this._deep(p.x,p.z)+.004)way=0}
+    if(s.water)way=Math.min(way,s.water.walk(9)*dt);
     p.x+=Math.sin(p.yaw)*way;p.z+=Math.cos(p.yaw)*way;s.x=p.x;s.z=p.z;
-    const y=this.ground(p.x,p.z),most=Math.max(1.6,p.speed)*dt;p.y+=clamp(y-p.y,-most,most);
+    const y=this.ground(p.x,p.z),most=(s.water?1:Math.max(1.6,p.speed))*dt;p.y+=clamp(y-p.y,-most,most);
   }
   /** Nobody stops dead: a few more steps, each shorter than the last. */
   _halt(s,p,dt){

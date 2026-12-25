@@ -1086,6 +1086,10 @@ export const asides={
   chests:'People come up, one by one, and put something down.',
   ahead:'He is behind you now. Look at something, and let him go by.',
   loses:'He has stopped to do up a sandal that is not undone.',
+  swims:'“I said I would not do this again.”',
+  far:'“Far enough. Last time I had a tub.”',
+  arms:'His arms remember the last time.',
+  goat:'“You swim like a goat,” says Mikon. He has seen goats swim.',
 };
 // Three doors in the potters' street. The wrong one is right.
 export const hinges=[

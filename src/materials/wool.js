@@ -5,6 +5,7 @@
 // the way down the cloth from 0 to 1, and a seed. Without it a cloth is new.
 // `fly` lets a pennant stream: which way it beats (x, z), metres from the hoist
 // plus a phase, and how far. Without it that term is nothing.
+import {at as addressOf} from '../core/address.js';
 import {BufferGeometry,DoubleSide,Float32BufferAttribute,MeshStandardMaterial,SRGBColorSpace,TextureLoader,Vector3} from 'three';
 
 export const woolClock={value:0};
@@ -16,7 +17,7 @@ export function woolMaterial({file,w,h}){
   const m=new MeshStandardMaterial({name:'woven wool',color:0xffffff,roughness:.93,side:DoubleSide});
   made.set(file,m);
   if(typeof document!=='undefined'&&document.createElementNS){
-    const t=m.map=new TextureLoader().load(new URL(`../data/textiles/${file}`,import.meta.url).href);t.colorSpace=SRGBColorSpace;t.anisotropy=8;
+    const t=m.map=new TextureLoader().load(addressOf(new URL(`../data/textiles/${file}`,import.meta.url).href));t.colorSpace=SRGBColorSpace;t.anisotropy=8;
   }
   m.userData.keepShader=true;m.customProgramCacheKey=()=>`woven-wool-${w}-${h}`;
   m.onBeforeCompile=s=>{
@@ -87,7 +88,7 @@ export function paintOf(file){
   if(painted.has(file))return painted.get(file);
   const m=new MeshStandardMaterial({name:'painted wood',roughness:.62});painted.set(file,m);m.userData.keepShader=true;
   if(typeof document!=='undefined'&&document.createElementNS){
-    const t=m.map=made.get(file)?.map??new TextureLoader().load(new URL(`../data/textiles/${file}`,import.meta.url).href);t.colorSpace=SRGBColorSpace;t.anisotropy=8;
+    const t=m.map=made.get(file)?.map??new TextureLoader().load(addressOf(new URL(`../data/textiles/${file}`,import.meta.url).href));t.colorSpace=SRGBColorSpace;t.anisotropy=8;
   }
   return m;
 }

@@ -3,7 +3,7 @@
 // water, up the ramp at night, and the empty ones come back; fire, at the
 // front, where sparks come down at one's feet.
 import {Bench,grain} from '../home/works/bench.js';
-import {C,RED,Keep,frieze,level,say,shape,strokes,ring,tally,clamp,mix,noise} from '../works-art/brush.js';
+import {C,SILVER,Keep,frieze,level,say,shape,strokes,ring,tally,clamp,mix,noise} from '../works-art/brush.js';
 import {figure,blend,poses} from '../works-art/figure.js';
 import {jar,brick,stone,fire,glow,rise,dust} from '../works-art/things.js';
 import {play} from '../../game/story-sounds.js';
@@ -47,12 +47,12 @@ export default class Chain extends Bench{
       if(this.spark&&(this.spark.t+=dt)>(this.calm?6:3.2)){this.spark=null;this.hot=Math.min(1,this.hot+.34);this.bad=true;this.say('Somebody behind him has thrown a wet sack over it.')}}
   }
   draw(c,w,h){
-    const k=RED,keep=this.keep.next(),g=level(h),H=Math.min(h*.70,w*.62),u=H/7.6,cx=w*.5,gap=Math.min(w*.31,H*.56),y=g-H*.60,lx=cx-gap,rx=cx+gap,come=this.phase==='come',dir=this.dir,t=this.still?0:this.t,bricks=this.kind==='brick';
+    const k=SILVER,keep=this.keep.next(),g=level(h),H=Math.min(h*.70,w*.62),u=H/7.6,cx=w*.5,gap=Math.min(w*.31,H*.56),y=g-H*.60,lx=cx-gap,rx=cx+gap,come=this.phase==='come',dir=this.dir,t=this.still?0:this.t,bricks=this.kind==='brick';
     // what lies behind them: the wall that grows, or the rock and the fire. It stands still until the next one is through.
     const s=Math.min(H*.52,w*.20)*(1-.55*this.i/this.d.n);
     keep.lay(c,'still',this.kind+this.i,0,0,w,h,c=>{frieze(c,w,h);if(bricks){for(let r=0;r<6;r++)for(let i=0;i<4;i++)if((r*4+i)/24<this.i/this.d.n)stone(c,w-u*1.7*(i+1)+(r%2)*u*.8,g-r*u*.72,u*1.7,u*.72,r*4+i,{k,tone:C.deep})}
       else if(this.kind==='fire')glow(c,w-s*.3,g-s*.6,s*2.4,.5);
-      else{c.save();c.beginPath();c.rect(0,0,w,g);c.clip();rise(c,[[0,g-H*.10],[w*.2,g-H*.28],[w*.45,g-H*.20],[w*.8,g-H*.66],[w,g-H*.58]],{k,fill:'#241812'});c.restore();glow(c,w*.93,g-H*.66,H*.4,.5)}
+      else{c.save();c.beginPath();c.rect(0,0,w,g);c.clip();rise(c,[[0,g-H*.10],[w*.2,g-H*.28],[w*.45,g-H*.20],[w*.8,g-H*.66],[w,g-H*.58]],{k,fill:'#0f150a'});c.restore();glow(c,w*.93,g-H*.66,H*.4,.5)}
       const n=this.d.n,p=Math.min(20,w*.86/n);tally(c,w/2,Math.max(26,h*.055),this.i,n,p*.5,k)},true);
     if(this.kind==='fire')fire(c,w-s*.55,g,s*1.5,t,{k,wide:.9,n:5});else if(!bricks)fire(c,w*.93,g-H*.60,H*.20,t,{k,wide:.8});
     // where the hands are: one gives, the other takes, he stands between
@@ -62,12 +62,12 @@ export default class Chain extends Bench{
     // Whoever has it in his hands is painted in every frame, the two others in every second.
     const he=(x,d,hx,open,o,by,foot=0)=>{const reach=hx-x,f=Math.abs(reach)<H*.03?d:Math.sign(reach),a=clamp(Math.abs(reach)/(H*.26)),low=open?.02:bricks?.34:.02,pose=blend('hug','give',a);
       figure(c,x+reach*.12,g,H,foot?{...pose,fn:[13,16*Math.sin(foot*Math.PI),.1]}:pose,{dir:f,handN:open?'flat':'fist',handF:open?'flat':'fist',...o,by,reach:{near:[hx-f*u*(open?.05:.42),y+u*(low+(open?.22:0))+lift],far:[hx+f*u*(open?.18:.30),y+u*(low+(open?-.10:.02))+lift]}})};
-    const thing=(x,o={})=>{if(bricks)return brick(c,x,y+lift+u*.02,u*1.7,u*.58,{k,...o});const b=u*1.35,base=y+lift+b*1.40,full=dir>0,turn=(o.tilt??0)+(full?0:.24*dir);jar(c,x,base,b,'bucket',{k,body:C.pale,turn});if(full)strokes(c,[-1,0,1].map(i=>[[[x+i*b*.26-b*.13,base-b*1.03],[x+i*b*.26-b*.01,base-b*1.16],[x+i*b*.26+b*.09,base-b*1.05]],4]),'#9cc3c4')};
+    const thing=(x,o={})=>{if(bricks)return brick(c,x,y+lift+u*.02,u*1.7,u*.58,{k,tone:C.lit,...o});const b=u*1.35,base=y+lift+b*1.40,full=dir>0,turn=(o.tilt??0)+(full?0:.24*dir);jar(c,x,base,b,'bucket',{k,body:C.rope,turn});if(full)strokes(c,[-1,0,1].map(i=>[[[x+i*b*.26-b*.13,base-b*1.03],[x+i*b*.26-b*.01,base-b*1.16],[x+i*b*.26+b*.09,base-b*1.05]],4]),'#9cc3c4')};
     he(from,come&&U>0?dir:-dir,gx,false,folk[from<cx?0:1],[keep,from<cx?'left':'right',come?1:2]);he(to,come?dir:-dir,taker,!come,folk[to<cx?0:1],[keep,to<cx?'left':'right']);
-    he(cx,come?-dir:dir,own,come,{head:'man',dress:'exomis',cloth:C.white,thin:'#a08c6c'},[keep,'he',come?2:1],this.stamp>0?this.stamp/.34:0);
+    he(cx,come?-dir:dir,own,come,{head:'man',dress:'exomis',cloth:C.white,thin:C.fold},[keep,'he',come?2:1],this.stamp>0?this.stamp/.34:0);
     thing(come?gx:own,{tilt:come?0:Math.sin(clamp(this.v)*3)*.1*dir});
     // the sign that it is time: a ring that closes, and a word
-    const ready=come?this.u>=READY:this.v>=READY,sx=come?mid1:mid2,sy=y-u*1.75;ring(c,sx,sy,u*.5*(ready?1:1.6-.6*clamp((come?this.u:this.v)/READY)),ready?5:2.4,ready?C.pale:C.clay);if(ready)say(c,come?'Take':'Give',sx,g-H*1.03,{size:Math.max(22,u*.66),how:'600'});
+    const ready=come?this.u>=READY:this.v>=READY,sx=come?mid1:mid2,sy=y-u*1.75;ring(c,sx,sy,u*.5*(ready?1:1.6-.6*clamp((come?this.u:this.v)/READY)),ready?5:2.4,ready?C.white:C.fold);if(ready)say(c,come?'Take':'Give',sx,g-H*1.03,{size:Math.max(22,u*.66),how:'600'});
     if(this.fall){const f=this.fall,yy=Math.min(g-u*.25,y+f.t*f.t*H*2.2);if(bricks)brick(c,w*f.x,yy,u*1.7,u*.58,{k,tilt:f.t*3,broken:yy>=g-u*.26});else{const r=u*(.4+f.t);strokes(c,[-1,-.5,.5,1].map(a=>[[[w*f.x+a*r*.6,g-4],[w*f.x+a*r,g-u*.5*(1-f.t)-6],[w*f.x+a*r*1.4,g-6]],3.4]),'#9cc3c4')}}
     if(this.spark){const s=u*(.8+.4*this.spark.t);glow(c,w*this.spark.x,g-s*.4,s*1.5,.6);fire(c,w*this.spark.x,g,s,t*1.4,{k,wide:.7})}if(this.stamp>0)dust(c,cx+u*.8,g,u*2,this.stamp/.34,k);
     if(this.hot>0){const y=Math.round(h*.4);c.globalAlpha=this.hot;keep.lay(c,'hot','',0,y,w,h-y,c=>{const s=c.createLinearGradient(0,y,0,h);s.addColorStop(0,'#c2471f00');s.addColorStop(1,'rgba(214,82,30,.4)');c.fillStyle=s;c.fillRect(0,y,w,h-y)});c.globalAlpha=1}

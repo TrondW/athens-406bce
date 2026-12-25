@@ -1,4 +1,5 @@
 import {guideTarget} from './research-guide.js';
+import {night,olive,oliveUp,oliveMid,silver,silver2,steel,white,leaf,ink,soft,NAME,READ,veil} from './look.js';
 import {ATTIC_PORTS} from '../geo/attic-coast.js';
 import {fortificationGates,fortificationRing} from '../geo/fortification-survey.js';
 import {phaleronApproach} from '../city/phaleron-approach.js';
@@ -100,21 +101,20 @@ export class AthensMapOverlay {
     wrap.id = 'athens-map-modal';
     wrap.style.cssText = [
       'position:fixed;inset:0;z-index:25;display:none;place-items:center;',
-      'background:rgba(8,12,18,0.68);backdrop-filter:blur(8px);',
+      'background:'+veil(night,.72)+';',
     ].join('');
 
     const card = document.createElement('div');
     card.style.cssText = [
-      'position:relative;width:min(760px,90vw);background:linear-gradient(160deg,#1a1712,#12151d);',
-      'border:1px solid rgba(216,169,82,0.48);border-radius:12px;padding:14px 16px;',
-      'box-shadow:0 22px 60px rgba(0,0,0,0.65);color:#f2ead8;',
+      'position:relative;width:min(760px,90vw);background:var(--silver);color:var(--ink);',
+      'border:0;border-top:10px solid var(--olive);border-radius:0;padding:14px 16px;font:16px/1.35 var(--read);',
     ].join('');
 
     const hdr = document.createElement('div');
     hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
     const title = document.createElement('div');
-    title.innerHTML = '<strong style="color:#e6bc6a;letter-spacing:0.08em;text-transform:uppercase;font-size:12.5px;">Classical Athens · Summer 406 BCE</strong>' +
-      '<span style="margin-left:10px;opacity:0.7;font-size:11px;">Click anywhere · or Arrows / D-Pad + Enter / A to travel</span>';
+    title.innerHTML = '<strong style="font:600 20px/1.2 var(--name);font-size-adjust:none;">Classical Athens · Summer 406 BCE</strong>' +
+      '<span style="margin-left:10px;color:var(--soft);">Click anywhere · or Arrows / D-Pad + Enter / A to travel</span>';
     const closeBtn = document.createElement('button');
     closeBtn.textContent = 'Close (N / Esc)';
     closeBtn.addEventListener('click', () => this.setOpen(false));
@@ -127,7 +127,7 @@ export class AthensMapOverlay {
     url.searchParams.delete('spot');
     switchMode.href=url.toString();
     switchMode.textContent=studyMode?'Return to city':'3D wall study';
-    switchMode.style.cssText='color:#e6bc6a;font:13px system-ui';
+    switchMode.style.cssText='color:var(--leaf-ink);font:16px/1.35 var(--read)';
     hdr.style.flexWrap='wrap';hdr.style.gap='8px';
     hdr.append(title,research,switchMode);
     if(!studyMode){
@@ -141,13 +141,14 @@ export class AthensMapOverlay {
     hdr.append(closeBtn);
     card.style.maxHeight='94dvh';card.style.overflow='auto';
     const ports=document.createElement('div');
-    ports.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font:13px system-ui';
+    ports.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font:16px/1.35 var(--read)';
     ports.textContent=studyMode?'Geographic study · inferred connectors':'Harbours';
+    const harbours=[];
     for(const [id,{viewpoint:[x,z],center:[u,v]}] of Object.entries(ATTIC_PORTS)){
       const button=document.createElement('button');
       button.textContent=id[0].toUpperCase()+id.slice(1);
       button.onclick=()=>{this.setOpen(false);this.onFastTravel?.(x,z,Math.atan2(x-u,z-v))};
-      ports.append(button);
+      ports.append(button);harbours.push(button);
     }
     const reset=document.createElement('button');
     reset.textContent='Clear pin';reset.hidden=true;
@@ -158,7 +159,7 @@ export class AthensMapOverlay {
     frame.style.cssText='width:100%;height:79dvh;border:none;display:none';
     this.pinLabel=document.createElement('button');
     this.pinLabel.hidden=true;
-    this.pinLabel.style.cssText='position:fixed;z-index:19;top:12%;left:50%;transform:translateX(-50%);background:#142321e8;color:#ffe4a9;padding:9px 15px;border:1px solid #bda16f;border-radius:6px;font:13px system-ui;max-width:84vw';
+    this.pinLabel.style.cssText='position:fixed;z-index:19;top:12%;left:50%;transform:translateX(-50%);background:var(--olive);color:var(--white);padding:9px 15px;border:0;border-radius:0;font:16px/1.35 var(--read);max-width:84vw';
     this.pinLabel.onclick=()=>{this.setOpen(true);this.showAtlas(true)};
     document.body.appendChild(this.pinLabel);
     window.addEventListener('message',e=>{
@@ -182,7 +183,7 @@ export class AthensMapOverlay {
     const canvas = document.createElement('canvas');
     canvas.width = MAP_WIDTH;
     canvas.height = MAP_HEIGHT;
-    canvas.style.cssText = 'width:100%;height:auto;display:block;border-radius:8px;cursor:crosshair;border:1px solid rgba(216,169,82,0.25);';
+    canvas.style.cssText = 'width:100%;height:auto;display:block;border-radius:0;cursor:crosshair;border:1px solid var(--ink);';
     canvas.addEventListener('click', (ev) => {
       const rect = canvas.getBoundingClientRect();
       // The canvas has a symmetric CSS border outside its drawing surface.
@@ -212,6 +213,7 @@ export class AthensMapOverlay {
       if (this.onFastTravel) this.onFastTravel(target.x, target.z, target.yaw || 0);
     });
 
+    for(const b of [closeBtn,research,...harbours,reset])b.style.cssText='background:var(--silver-2);color:var(--ink);border:0;border-radius:0;min-height:40px;padding:6px 14px;font:16px/1.2 var(--read);cursor:pointer';
     card.append(hdr,ports,canvas,frame);
     wrap.appendChild(card);
     wrap.addEventListener('click', (e) => {
@@ -260,15 +262,15 @@ export class AthensMapOverlay {
     const toX = (wx) => ((wx - MIN_X) / (MAX_X - MIN_X)) * W;
     const toY = (wz) => ((wz - MIN_Z) / (MAX_Z - MIN_Z)) * H;
 
-    // Warm dark-parchment cartographic background
+    // A sheet of silver, lit from the middle
     const bg = ctx.createRadialGradient(W * 0.52, H * 0.54, 40, W * 0.5, H * 0.5, W * 0.65);
-    bg.addColorStop(0, '#272219');
-    bg.addColorStop(1, '#14171e');
+    bg.addColorStop(0, silver);
+    bg.addColorStop(1, silver2);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle cartographic graticule
-    ctx.strokeStyle = 'rgba(216,169,82,0.08)';
+    ctx.strokeStyle = veil(steel,.3);
     ctx.lineWidth = 1;
     for (let gx = Math.ceil(MIN_X/200)*200; gx <= MAX_X; gx += 200) {
       const px = toX(gx);
@@ -290,19 +292,19 @@ export class AthensMapOverlay {
       if (closed) ctx.closePath();
       ctx.stroke();
     };
-    drawPoly(ANCIENT_STREAMS.eridanos.pts, 'rgba(92,162,216,0.55)', 3.0);
-    drawPoly(ANCIENT_STREAMS.ilissos.pts, 'rgba(92,162,216,0.55)', 3.6);
+    drawPoly(ANCIENT_STREAMS.eridanos.pts, veil(oliveUp,.75), 3.0);
+    drawPoly(ANCIENT_STREAMS.ilissos.pts, veil(oliveUp,.75), 3.6);
 
     // Ancient Roads
     if(!fantasy)for(const r of studyMode?[]:visiblePaths){
-      if(r.width>=1.35)drawPoly(r.pts,'rgba(204,182,142,0.21)',.74);
+      if(r.width>=1.35)drawPoly(r.pts,veil(steel,.6),.74);
     }
     for (const r of studyMode?surveyRoads:fantasy?ANCIENT_ROADS:[...ANCIENT_ROADS,...districtStreets,sacredWayExtension,...(phaleronMode?[phaleronApproach]:[])]) {
-      drawPoly(roadTrace(r), r.style === 'ceremonial' ? 'rgba(232,196,120,0.55)' : 'rgba(204,182,142,0.28)', r.style === 'ceremonial' ? 2.6 : 1.4);
+      drawPoly(roadTrace(r), r.style === 'ceremonial' ? soft : steel, r.style === 'ceremonial' ? 2.6 : 1.4);
     }
 
     // Themistoclean Wall Circuit & Long Walls
-    ctx.fillStyle = 'rgba(182,140,84,0.09)';
+    ctx.fillStyle = veil(white,.5);
     ctx.beginPath();
     const ring=studyMode?fortificationRing:THEMISTOCLEAN_WALL_RING;
     const walls=studyMode?surveyLongWalls:LONG_WALLS;
@@ -312,80 +314,80 @@ export class AthensMapOverlay {
     });
     ctx.closePath();
     ctx.fill();
-    drawPoly(ring, '#d8a952', 2.4, true);
-    drawPoly(walls.north, 'rgba(216,169,82,0.55)', 1.6);
-    drawPoly(walls.south, 'rgba(216,169,82,0.55)', 1.6);
-    drawPoly(walls.phaleric, 'rgba(216,169,82,0.55)', 1.6);
+    drawPoly(ring, olive, 2.8, true);
+    drawPoly(walls.north, veil(olive,.7), 1.6);
+    drawPoly(walls.south, veil(olive,.7), 1.6);
+    drawPoly(walls.phaleric, veil(olive,.7), 1.6);
 
     // Acropolis plateau highlight
-    ctx.fillStyle = 'rgba(244,224,174,0.24)';
-    ctx.strokeStyle = 'rgba(244,224,174,0.65)';
+    ctx.fillStyle = veil(oliveMid,.22);
+    ctx.strokeStyle = oliveMid;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(toX(-40), toY(-18), 46, 24, -0.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Gate names, set outside the wall.
-    if(!studyMode&&!fantasy){
-      ctx.font='500 9.5px system-ui, -apple-system, sans-serif';
-      ctx.textBaseline='middle';
-      const cx=toX((MIN_X+MAX_X)/2),cy=toY((MIN_Z+MAX_Z)/2);
-      for(const gate of Object.values(HISTORIC_GATES)){
-        const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx],u=toX(x),v=toY(z),d=Math.hypot(u-cx,v-cy);
-        const side=(u-cx)/d;
-        ctx.fillStyle='#d8a952';
-        ctx.fillRect(u-2.5,v-2.5,5,5);
-        ctx.textAlign=side>.35?'left':side<-.35?'right':'center';
-        ctx.fillStyle='rgba(230,205,160,.8)';
-        ctx.fillText(gate.name.replace(/ *\(.*\)/,''),u+side*9,v+(v-cy)/d*13);
-      }
-    }
-
-    // Landmark pins & labels (with glowing golden selection ring for Keyboard / Gamepad navigation!)
-    ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
-    ctx.textBaseline = 'middle';
+    // Landmark pins and labels; the one chosen with keys or gamepad has a ring of leaf. A silver
+    // edge keeps the letters clear of the streets.
+    const write=(text,x,y,tone)=>{ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=veil(silver,.94);ctx.strokeText(text,x,y+5.6);ctx.fillStyle=tone;ctx.fillText(text,x,y+5.6)};
+    const wide=text=>ctx.measureText(text)?.width??0,taken=[];
+    ctx.font = '600 16px '+NAME;
+    ctx.textBaseline = 'alphabetic';
     for (let i = 0; i < MAP_LANDMARKS.length; i++) {
       const lm = MAP_LANDMARKS[i];
       const lx = toX(lm.x);
       const ly = toY(lm.z);
       const isSel = i === this.selectedIndex;
       if (isSel) {
-        ctx.strokeStyle = '#ffdf78';
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = oliveMid;
+        ctx.lineWidth = 3.0;
         ctx.beginPath();
         ctx.arc(lx, ly, 9.5, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.fillStyle = isSel ? '#fff3c4' : (lm.kind === 'major' ? '#ffe09a' : '#ccb486');
+      ctx.fillStyle = isSel ? leaf : (lm.kind === 'major' ? olive : oliveMid);
       ctx.beginPath();
       ctx.arc(lx, ly, isSel ? 5.0 : (lm.kind === 'major' ? 4.2 : 3.0), 0, Math.PI * 2);
       ctx.fill();
       const isRight = lm.align === 'right';
       ctx.textAlign = isRight ? 'right' : 'left';
       const tx = isRight ? lx - 10 : lx + 10;
-      ctx.fillStyle = 'rgba(12,15,20,0.85)';
-      ctx.fillText(lm.label, tx + (isRight ? -1 : 1), ly + 1);
-      ctx.fillStyle = isSel ? '#ffefba' : (lm.kind === 'major' ? '#f6ebd2' : 'rgba(241,233,218,0.78)');
-      ctx.fillText(lm.label, tx, ly);
+      const l=wide(lm.label);taken.push([isRight?tx-l:tx,ly-9,isRight?tx:tx+l,ly+9]);
+      write(lm.label, tx, ly, isSel ? oliveMid : ink);
     }
     ctx.textAlign = 'left';
 
-    // Live protagonist marker & golden heading cone
+    // Gate names, set outside the wall where there is room.
+    if(!studyMode&&!fantasy){
+      ctx.font='16px '+READ;
+      const cx=toX((MIN_X+MAX_X)/2),cy=toY((MIN_Z+MAX_Z)/2);
+      for(const gate of Object.values(HISTORIC_GATES)){
+        const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx],u=toX(x),v=toY(z),d=Math.hypot(u-cx,v-cy);
+        const side=(u-cx)/d;
+        ctx.fillStyle=olive;
+        ctx.fillRect(u-3.5,v-3.5,7,7);
+        const name=gate.name.replace(/ *\(.*\)/,''),l=wide(name),x0=u+side*9-(side>.35?0:side<-.35?l:l/2),y0=v+(v-cy)/d*15;
+        if(x0<4||x0+l>W-4||y0<12||y0>H-12||taken.some(b=>x0<b[2]+4&&x0+l>b[0]-4&&y0-9<b[3]&&y0+9>b[1]))continue;
+        taken.push([x0,y0-9,x0+l,y0+9]);write(name,x0,y0,soft);
+      }
+    }
+
+    // He himself, and where he looks
     if (playerPos) {
       const px = toX(playerPos.x);
       const py = toY(playerPos.z);
       const ang = lookDir ? Math.atan2(lookDir.z, lookDir.x) : -Math.PI * 0.5;
-      ctx.fillStyle = 'rgba(255,214,112,0.28)';
+      ctx.fillStyle = veil(oliveMid,.34);
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.arc(px, py, 24, ang - 0.42, ang + 0.42);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#ffdf78';
-      ctx.strokeStyle = '#12151d';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = night;
+      ctx.strokeStyle = white;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(px, py, 5.2, 0, Math.PI * 2);
       ctx.fill();
@@ -393,8 +395,8 @@ export class AthensMapOverlay {
     }
 
     // Compass rose (N)
-    ctx.fillStyle = '#d8a952';
-    ctx.font = '700 12px ui-monospace, monospace';
-    ctx.fillText('N ↑', W - 38, 22);
+    ctx.fillStyle = ink;
+    ctx.font = '600 16px '+NAME;
+    ctx.fillText('N ↑', W - 42, 24);
   }
 }

@@ -20,6 +20,7 @@ import {allPlacements} from './tree-batches.js';
 import {declareRole,within} from '../core/roles.js';
 import {shadeBatch} from '../core/shade-form.js';
 import {frameShare} from '../core/frame-share.js';
+import {LOOSE} from './jars/jar-parts.js';
 import {hermHead as hurtHead,setCarver,setHermHead,setNiche} from './small-places.js';
 
 export const YARD=24;
@@ -139,7 +140,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     if(!q){const {geometry:g,holes}=frontPart(name,version);made.set(k,q={holes,id:parts.addGeometry(g)});partShade.add(q.id,g);names.set(q.id,name)}
     return q;
   }
-  const names=new Map();
+  const names=new Map(),loose=[];
   function* lay(yard){
     const x0=yard.i*YARD,z0=yard.j*YARD,lo=[x0-MARGIN,z0-MARGIN],hi=[x0+YARD+MARGIN,z0+YARD+MARGIN];
     const near=(x,z,r)=>x+r>lo[0]&&x-r<hi[0]&&z+r>lo[1]&&z-r<hi[1],all=soup(lo,hi,near,heightAt),M=new T.Matrix4();
@@ -187,13 +188,15 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
         if(name==='marbleWork')setCarver(m);
         const hurt=name==='herm'&&headless&&hurtHead(m.elements[12],m.elements[14]);
         if(hurt){const {seat,faceScale}=stoneHerms.roadside,e=m.elements,u=seat*S;setHermHead(hurt,{x:e[12]+e[4]*u+e[8]*.27,y:e[13]+e[5]*u+e[9]*.27,z:e[14]+e[6]*u+e[10]*.27,ry:Math.atan2(e[8],e[10]),scale:faceScale*S*Math.hypot(e[4],e[5],e[6])})}
-        (name==='litter'?yard.litter:yard.goods).push([hurt?geometry('herm',1):id,m]);
+        // A set with jars that he can knock over: jars/jars.js draws it itself from then on.
+        const free=LOOSE[name]&&{name,seed:+seed%VERSIONS,base:m,yard,open:false,near:false,n:-1};if(free)loose.push(free);
+        (name==='litter'?yard.litter:yard.goods).push([hurt?geometry('herm',1):id,m,free]);
         const q=name==='herm'?[.2,.5]:standing[name];
         if(q&&collisionWorld){
           const e=m.elements,h=q[1]*.5,r=Math.min(q[0],q[1])*.62;
           for(const s of q[0]>q[1]*1.25?[-1,1]:[0]){
             const u=s*(q[0]-r);
-            collisionWorld.addCylinder({cx:e[12]+e[0]*u+e[8]*h,cz:e[14]+e[2]*u+e[10]*h,radius:r,minY:e[13]-.1,maxY:e[13]+.8,tag:'house:front',blocksCamera:false});
+            collisionWorld.addCylinder({cx:e[12]+e[0]*u+e[8]*h,cz:e[14]+e[2]*u+e[10]*h,radius:r,minY:e[13]-.1,maxY:e[13]+.8,tag:'house:front',blocksCamera:false,isPassable:name==='jars'?()=>free.near||free.open:null});
           }
         }
       }
@@ -211,8 +214,8 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
       // Stones and straws at the foot of a wall are lost beyond a few paces.
       for(const [list,live,now] of [[y.goods,y.live,want],[y.litter,y.bits,d<(y.bits.length?24:21)]])if(now!==!!live.length&&list.length){
         // Only what is shown takes a place in the batch.
-        if(now)for(const [id,m] of list){if(stats.shown>=MAX)break;const n=goods.addInstance(id);goods.setMatrixAt(n,m);live.push(n);stats.shown++}
-        else{for(const n of live)goods.deleteInstance(n);stats.shown-=live.length;live.length=0}
+        if(now)for(const [id,m,free] of list){if(stats.shown>=MAX)break;const n=goods.addInstance(id);goods.setMatrixAt(n,m);live.push(n);stats.shown++;if(free){free.n=n;goods.setVisibleAt(n,!free.open)}}
+        else{for(const n of live)goods.deleteInstance(n);for(const o of list)if(o[2])o[2].n=-1;stats.shown-=live.length;live.length=0}
       }
       if(want)on.push(y);
       const far=d<(y.far?FAR:FAR-3);if(far)wide.push(y);
@@ -265,7 +268,9 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     if(!jump&&hurry<=0)stats.worst=Math.max(stats.worst,spent);
     show(x,z);
   }
-  return {group,update,stats,
+  return {group,update,stats,loose,
+    /** Somebody else draws this set from now on, or no longer. */
+    lend(free,open){free.open=open;if(free.n>=0)goods.setVisibleAt(free.n,!open)},
     /** Whether a yard may ask where this mesh's triangles lie. */
     reads:o=>surveyed.has(o.geometry)||!!sort(o),
     // What is on show, by kind, for tests and surveys.

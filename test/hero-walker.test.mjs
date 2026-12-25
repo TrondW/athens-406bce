@@ -62,6 +62,9 @@ test('he walks round someone who stands in the way and never into them',()=>{
 test('whoever is close to the lens, or before him, is thinned; others are not',async()=>{
   const {thinAt}=await import('../src/game/hero-fade.js'),cam={x:0,y:1.7,z:3},man={x:0,z:0},at=(x,z,y=0)=>thinAt({x,y,z},cam,man);
   assert.ok(at(0,2.7)<.05);assert.ok(at(.5,3.3)<.3);assert.ok(at(0,1.5)<.35);assert.equal(at(1.2,1.5),1);assert.equal(at(0,-1),1);assert.equal(at(0,2.7,-4),1);assert.equal(thinAt({x:0,y:0,z:2.7},cam,man,0),1);
+  // Nobody is left half drawn: wherever somebody comes to stand, after a third of a second he is whole or gone.
+  const {thinFor}=await import('../src/game/hero-fade.js');
+  for(let x=0;x<1;x+=.01)for(const z of [.4,.6,1,1.8,2.4])for(const from of [0,1]){const p={thin:from,thinned:!from},foot={x,y:0,z};let t=0;for(let i=0;i<22;i++)t=thinFor(p,foot,cam,man,1/60);assert.ok(t===0||t===1,`at ${x.toFixed(2)},${z} he stays at ${t}`)}
 });
 test('V is remembered; without him the visit begins in first person and changes at a cut',()=>{
   const said=[];w.onViewChoice=v=>said.push(v);start(20,0);w.toggleThirdPerson();w.toggleThirdPerson();assert.deepEqual(said,['first','third']);w.onViewChoice=null;
@@ -93,4 +96,10 @@ test('altars, graves, wells and walls above a drop are left alone; benches and w
   assert(!press(400).vault);
   // From a run-up beside it, a jump does not come down on an altar either.
   world.addOBB({cx:450,cz:296.6,halfW:1,halfD:1,minY:0,maxY:.7,tag:'altar'});start(450,300.4);down('KeyW');down('ShiftLeft');tick(24);fire('keydown','Space',' ');fire('keyup','Space',' ');for(let i=0;i<90;i++){tick(1);assert(!(w._isGrounded&&w._feetY>.5))}up('KeyW');up('ShiftLeft');land=()=>0;
+});
+test('a step is heard in the frame in which the foot comes down, walking and running',()=>{
+  start(40,0);const seen=[];let n=0;const h=[[],[]];on('step',e=>{if(e.speed>1)seen.push([n,e.foot==='left'?0:1])});
+  const run=k=>{for(let i=0;i<k;i++){tick(1);for(const f of hero.motion.feet)h[f.side==='L'?0:1][n]=f.P.y+(f.mode==='swing'?f.h:0)-w._feetY;n++}};
+  down('KeyW');run(150);down('ShiftLeft');run(150);up('ShiftLeft');up('KeyW');run(30);assert.ok(seen.length>14,String(seen.length));
+  for(const [i,side] of seen){if(i<8||i>n-20)continue;const x=h[side];assert.ok(Math.abs(x[Math.min(n-1,i+1)])<.06,'the foot is down at frame '+i+': '+x[i+1]);assert.ok(Math.max(...x.slice(Math.max(0,i-14),i))>x[i+1]+.015,'it was in the air before frame '+i)}
 });

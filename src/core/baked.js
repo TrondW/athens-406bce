@@ -2,6 +2,7 @@
 // A result is used only if the source files it came from are unchanged. The page
 // reads them and compares a checksum. If it differs, the page says so once and
 // calculates as before. ?bake=0 always calculates.
+import {at as addressOf} from './address.js';
 const M=0x9e3779b1;
 /** A checksum of 53 bits over words (Uint32Array) or text. */
 export function checksum(of,seed=0){
@@ -21,7 +22,7 @@ const get=async(at,as)=>{const r=await fetch(at,{priority:"high"});if(!r.ok)thro
 export async function baked(name){
   if(!wanted)return null;
   try{
-    const file=await get(`/src/data/baked/${name}.json`,'json'),bin=get(`/src/data/baked/${name}.bin`,'arrayBuffer');
+    const file=await get(addressOf(`/src/data/baked/${name}.json`),'json'),bin=get(addressOf(`/src/data/baked/${name}.bin`),'arrayBuffer');
     bin.catch(()=>{});
     const found=sumOf(await Promise.all(file.inputs.map(f=>get(f,'text'))));
     if(found===file.sum){

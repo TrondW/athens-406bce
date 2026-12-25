@@ -20,7 +20,7 @@ export const spots={
   krates:[-610.2,-769.3],hire:[-690,-800],philinna:[-397.4,-519.6],coal:[-399,-522],corner:[-483,-588],scrawl:p(6.9,.9),wall:p(6.6,2.1),kiln:mouth.stand,knock:p(0,1.55),behind:p(1.15,2.3),step:p(-1.15,1.75),yard:p(.35,-2.9),
   board:[-374,-289.8],cheese:[-331,-424],karion:[-333.4,-425.4],simias:[-7.5,-55.5],clerk:[-418.5,-392.5],moschion:p(-15,1.7),
   phanias:[-361,-533],table:[-359,-531],timokles:[-363.2,-531.4],
-  gate:c(9,17),stand:c(6.95,9.75),clerkSeat:c(9.4,13.6),foe:c(10.9,9.75),after:c(8.4,16.8),
+  gate:c(9,17),stand:c(6.95,9.75),clerkSeat:c(9.4,13.72),foe:c(10.9,9.75),after:c(8.4,16.8),
   spring:[-176,-74.5],fire:[-62,-39],guard:[-64.5,-37],treasurer:[-60,-36.4],down:[-78,-34],west:[-51.4,-44.7],dawn:[-60,-33],
 };
 const S=spots,in_=homeYaw(Math.PI),out=homeYaw(0),up=homeYaw(Math.PI/2),down=homeYaw(-Math.PI/2);

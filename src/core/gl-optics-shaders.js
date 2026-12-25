@@ -176,22 +176,36 @@ export const resolve = geometry + moversGLSL + /* glsl */`
   uniform vec3 lampHue,lampShade;
   uniform float logTolerance;
   uniform float farPlane;
+  vec3 shadeNear; // the least, the mean and the most shade on this surface within a texel or so
   vec3 reconstructAir(float depth) {
-    ivec2 dims = textureSize(tAir,0);
-    vec2 at = vUv*vec2(dims)-.5, f = fract(at);
+    ivec2 dims = textureSize(tAir,0), mid = ivec2(vUv*vec2(dims));
+    vec2 at = vUv*vec2(dims)-.5;
     vec3 sum = vec3(0.);
-    float norm = 0.;
-    for(int y=0;y<2;y++) for(int x=0;x<2;x++) {
-      ivec2 d = ivec2(x,y);
-      vec4 tap = texelFetch(tAir,clamp(ivec2(floor(at))+d,ivec2(0),dims-1),0);
-      vec2 k = mix(1.-f,f,vec2(d));
-      float w = k.x*k.y*(1.-smoothstep(logTolerance,logTolerance+.007,abs(tap.b-depth)));
+    float norm = 0., all = 0.;
+    shadeNear = vec3(1.,0.,0.);
+    for(int y=-1;y<2;y++) for(int x=-1;x<2;x++) {
+      ivec2 d = mid+ivec2(x,y);
+      vec4 tap = texelFetch(tAir,clamp(d,ivec2(0),dims-1),0);
+      vec2 k = max(vec2(0.),1.-abs(vec2(d)-at));
+      float same = 1.-smoothstep(logTolerance,logTolerance+.007,abs(tap.b-depth)), w = k.x*k.y*same;
       sum += w*tap.rga;
       norm += w;
+      shadeNear.x = min(shadeNear.x,mix(1.,tap.r,same));
+      shadeNear.y += same*tap.r;
+      shadeNear.z = max(shadeNear.z,same*tap.r);
+      all += same;
     }
+    shadeNear.y /= max(all,.06);
     return sum/max(norm,.06);
   }
-  vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air) {
+  // Light bounces again inside a corner. On warm stone and earth the
+  // deepest contact turns brown and slightly lighter instead of black.
+  vec3 shaded(float shade) {
+    float open = 1.-shade;
+    const vec3 warm = vec3(.46,.38,.29);
+    return max(vec3(open),((open*(2.0404*warm-.3324)-4.7951*warm+.6417)*open+2.7552*warm+.6903)*open);
+  }
+  vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air,float shadeNow) {
     // A walker's pixels come from where the walker was, not the street.
     int body = moverAt(p);
     vec3 was = body<0 ? p : p-moverStep[body].xyz;
@@ -207,16 +221,26 @@ export const resolve = geometry + moversGLSL + /* glsl */`
     float expected = min(clip.w,farPlane);
     float error = abs(decodeZ(old.a)-expected);
     bool occluded = error > .016 + expected*(.021+logTolerance*13.);
-    if (occluded && travel>.55) return current;
-    // Bound history by the current neighbourhood, so a moving branch or an
-    // opening door can replace its old colour even at identical depth.
-    vec2 x = vec2(pixel.x,0.), y = vec2(0.,pixel.y);
     vec3 w = texture(tScene,vUv-vec2(sourcePixel.x,0.)).rgb;
     vec3 e = texture(tScene,vUv+vec2(sourcePixel.x,0.)).rgb;
     vec3 n = texture(tScene,vUv+vec2(0.,sourcePixel.y)).rgb;
     vec3 s = texture(tScene,vUv-vec2(0.,sourcePixel.y)).rgb;
-    vec3 lo = min(current,min(min(w,e),min(n,s))*indirect+air);
-    vec3 hi = max(current,max(max(w,e),max(n,s))*indirect+air);
+    // Where somebody stood a moment ago there is no history yet, only the grain of one frame's shadow samples.
+    // Its neighbours have the other samples: together they are smooth. A dot of light among them counts no more than they do.
+    if (occluded && travel>.55) {
+      vec3 even = indirect*shaded(shadeNear.y)/max(vec3(.05),shaded(shadeNow));
+      vec3 around = (w+e+n+s)*.25*even+air, low = min(min(w,e),min(n,s))*even+air, high = max(max(w,e),max(n,s))*even+air;
+      return mix(clamp(current,low,high),around,.62);
+    }
+    // Bound history by the current neighbourhood, so a moving branch or an
+    // opening door can replace its old colour even at identical depth.
+    // The shade is sampled anew in every frame and differs from one texel to the next. Where the
+    // surface itself is smooth, as skin is, these bounds would throw that history out and leave the
+    // dots of one frame standing: so they reach as far as the shade does round about.
+    vec3 here = max(vec3(.05),shaded(shadeNow)), dim = indirect*min(vec3(1.),shaded(shadeNear.z)/here), bright = indirect*max(vec3(1.),shaded(shadeNear.x)/here);
+    vec2 x = vec2(pixel.x,0.), y = vec2(0.,pixel.y);
+    vec3 lo = min(current,min(min(w,e),min(n,s))*dim+air);
+    vec3 hi = max(current,max(max(w,e),max(n,s))*bright+air);
     vec3 slack = .002 + .035*current;
     // A bilinear history lookup diffuses fine carving on every frame.
     // Undo its separable subpixel variance before clipping to the current
@@ -251,12 +275,10 @@ export const resolve = geometry + moversGLSL + /* glsl */`
     vec3 field = reconstructAir(d);
     // A statue that carries its own sun map and hollows (src/sculpt/gallery.js) marks its pixels with
     // alpha .25: the coarse contact shade of this pass would only draw grey teeth along its folds.
-    field.x *= smoothstep(.04,.10,abs(texture(tScene,vUv).a-.25));
-    // Light bounces again inside a corner. On warm stone and earth the
-    // deepest contact turns brown and slightly lighter instead of black.
-    float open = 1.-field.x;
-    const vec3 warm = vec3(.46,.38,.29);
-    vec3 ambient = max(vec3(open),((open*(2.0404*warm-.3324)-4.7951*warm+.6417)*open+2.7552*warm+.6903)*open);
+    float coarse = smoothstep(.04,.10,abs(texture(tScene,vUv).a-.25));
+    field.x *= coarse;
+    shadeNear *= coarse;
+    vec3 ambient = shaded(field.x);
     vec3 air = mix(sunlight*field.y,lampHue*field.y*.0042,lampMix);
     // The local shaft march ends at the shadow map. The middle distance
     // needs a softer layer of air before the terrain's long-range fog.
@@ -291,7 +313,7 @@ export const resolve = geometry + moversGLSL + /* glsl */`
       seen=mix(seen,dim*vec3(.82,1.,1.34),rods);
     }
     vec3 rgb = seen*ambient + air;
-    if(reuse) rgb = resolveHistory(p,rgb,ambient,air);
+    if(reuse) rgb = resolveHistory(p,rgb,ambient,air,field.x);
     gl_FragColor = vec4(rgb,d);
   }
 `;

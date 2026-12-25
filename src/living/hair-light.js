@@ -31,7 +31,9 @@ const strandLight=/* glsl */`
   vec3 gold=hairBell(.235,lean-.125)*exp(17.*turn-16.78)*hairMirror(tilt*.5)*pow2(1.-hairMirror(tilt*.5))*pow(strandTone,vec3(.8/tilt));
   vec3 glow=hairBell(.085,lean-.035)*exp(-3.65*turn-3.98)*pow(strandTone,vec3(.62/tilt))*.88;
   reflectedLight.directSpecular+=directLight.color*over*(white*(1.-strandCloth)+gold*3.1);
-  reflectedLight.directSpecular+=directLight.color*glow*strandOpen*strandOpen*saturate(-dot(L,V)*1.3)*.55;
+  // The crown of every curl is turned a little otherwise: unchecked, each would light up as a white dot of its own.
+  glow*=strandOpen*strandOpen*saturate(-dot(L,V)*1.3)*.55;glow/=1.+3.2*max(glow.r,glow.g);
+  reflectedLight.directSpecular+=directLight.color*glow;
   reflectedLight.directDiffuse+=directLight.color*strandBulk*RECIPROCAL_PI*lit*mix(.55,1.,cl);
 `;
 
@@ -103,6 +105,6 @@ export function hairMaterial({map,color=0x2a1a10,grey=0,greyColor=0x9a948a}){
       .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0')+
         '\nstrandAlong = normalize(normalize(vTangent) + normalize(vBitangent) * (strand.g - .5) * .6);');
   };
-  m.customProgramCacheKey=()=>'dress-hair-12';
+  m.customProgramCacheKey=()=>'dress-hair-13';
   return m;
 }

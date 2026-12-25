@@ -150,7 +150,7 @@ export const places={
    facts:[['attested','Two urns, one to condemn and one to acquit; the condemning one stood nearer. Pebbles or small shells were used.','Aristophanes, Wasps 987–992; Lykourgos 1.149; Agora XXVIII'],
     ['attested','The bronze ballots with solid or hollow pins came a little later. A box with some of them was found here.','Boegehold, Agora XXVIII, 1995'],
     ['ours','Which urn stood where in this yard is ours.','']]},
-  {id:'lykos',ask:'Greet the hero with his name',name:'A wolf for the jury',from:[-234.4,-432.6],see:[-236.6,-430.5],h:1.3,fov:46,pic:'heroes',tags:['law','gods','strange','poets'],
+  {id:'lykos',ask:'Greet the hero with his name',name:'A wolf for the jury',from:[-233,-433.7],see:[-236.6,-430.5],h:1.3,fov:38,pic:'heroes',tags:['law','gods','strange','poets'],
    say:'His name is Lykos too. He stands in every court and is said to like tears. When a man finds no one to pay for his meal, he waits by the wolf. They look at each other. “Well,” says Lykos. The other says nothing. He’s heard worse.',
    facts:[['attested','A juror in the Wasps prays to Lord Lykos, his neighbour, who like him enjoys the tears of the accused.','Aristophanes, Wasps 389-394'],
     ['attested','Lykos had a shrine by the courts, and a “ten at the shrine of Lykos” were men waiting to be bribed.','Eratosthenes in Harpokration, on dekazon; Pollux 8.121'],
@@ -222,7 +222,7 @@ export const people=[
    {say:'One can see that he limps.',want:{known:'hephaisteion/limp'},then:[['x','One can’t. One knows. That’s what we pay sculptors for.'],['x','I tried to stand like him, at home, before the mirror. My wife asked me if it hurt. I said no. It was the first time.']],note:'Lampon stood like the god'},
    {say:'I heard the hammers.',want:{known:'hephaisteion/smiths'},then:[['x','There’s one missing. Third yard from the well. He used to do tik-tik-tonk. He was on the ships.']]},
   ]},
- {id:'book-juror',name:'Philokleides',called:'an old man who’d like to condemn somebody',circle:'market',at:[-226.4,-430.7],yaw:-2.4,clip:'idle',hours:[7,17],who:{seed:4485,sex:'men',age:'elder',dress:'himation',cloth:0xa39a86,border:0x5a4a3a,pattern:1},
+ {id:'book-juror',name:'Philokleides',called:'an old man who’d like to condemn somebody',circle:'market',at:[-229.8,-430.8],yaw:-3.09,clip:'idle',hours:[7,17],who:{seed:4485,sex:'men',age:'elder',dress:'himation',cloth:0xa39a86,border:0x5a4a3a,pattern:1},
   hello:[['x','Are you accused?'],['lykos','No.'],['x','Pity. You’ve got the face for it. An interesting face.']],
   again:'Still not accused?',told:'You’d make a juror. You look at both urns.',
   asks:[

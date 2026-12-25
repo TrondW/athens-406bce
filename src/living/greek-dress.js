@@ -1,6 +1,7 @@
 // Greek dress for the Rocketbox bodies. pipeline/pack_dress.py describes the file.
 // Standing and seated cloth is skinned to the body. Walking cloth plays a simulated
 // cycle from two textures, so a long skirt never splits along the legs.
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 export {hairMaterial,strandPicture} from './hair-light.js';
 
@@ -231,7 +232,7 @@ export function swapHead(person, donor, tint = null, faceOnly = false) {
 }
 
 export async function loadDress(name, base = '/external_assets/people-web/') {
-  const r = await fetch(`${base}${name}.dress`);
+  const r = await fetch(addressOf(`${base}${name}.dress`));
   if (!r.ok) throw new Error(`${name}.dress ${r.status}`);
   return new GreekDress(parseDress(await r.arrayBuffer()));
 }

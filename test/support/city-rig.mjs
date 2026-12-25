@@ -8,7 +8,7 @@ import {offlineMonument} from '../../pipeline/monument-models.mjs';
 
 const R=new URL('../../',import.meta.url),read=u=>readFileSync(new URL('.'+u,R)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 
-/** {world, ground, height, roads}: the colliders and floors of the finished city. */
+/** {world, ground, houses, soil, height, roads}: the colliders and floors of the finished city. */
 export async function buildCity({trees=true}={}){
   const {loadDoorwayHerm}=await import('../../src/streaming/doorway-herm.js'),was=globalThis.fetch,load=TextureLoader.prototype.load,log=console.log;
   const loader=new GLTFLoader().register(()=>({name:'textureHandles',loadTexture:async()=>new Texture()}));
@@ -19,21 +19,22 @@ export async function buildCity({trees=true}={}){
   try{
     globalThis.fetch=async url=>new Response(read(url));
     await loadDoorwayHerm();
-    const {world}=await prepareWorld();
+    const {world,houses}=await prepareWorld();
     const {heightAt}=await import('../../src/world/athens_heightfield.js'),{atticaGround}=await import('../../src/world/attica-ground.js');
     const {buildAthensRoadsAndWaterworks}=await import('../../src/city/athens_roads.js'),{buildAthensLivingProps}=await import('../../src/city/athens_living_props.js');
     const {buildAthensCrowds}=await import('../../src/living/crowds.js'),{buildIlissosTemple}=await import('../../src/world/athens_monuments.js'),{buildOutworks}=await import('../../src/city/outworks.js');
+    const {buildAtticaCoreGeometry}=await import('../../src/world/athens_terrain_mesh.js'),{terrainSurface}=await import('../../src/world/ground-dressing.js'),soil=terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt);
     const population={people:false,animals:false};
     const roads=offlineMonument(()=>buildAthensRoadsAndWaterworks()),livingProps=offlineMonument(()=>buildAthensLivingProps(roads,population)),monuments=offlineMonument(()=>buildIlissosTemple());
-    const {group,ground}=buildAthensCrowds(null,{roads,livingProps,monuments},population);
+    const {group,ground}=buildAthensCrowds(null,{soil,roads,livingProps,monuments,neighborhoods:Object.assign(new Group(),{userData:{houseColliders:houses}})},population);
     world.populateStreetObstacles(group.userData.streetObstacleColliders);
     offlineMonument(()=>buildOutworks({ground:(x,z)=>atticaGround(x,z,heightAt),courses:[],world}));
     if(trees){
-      const {buildAtticaFlora,waitForFloraModels}=await import('../../src/world/athens_flora.js'),{buildAtticaCoreGeometry}=await import('../../src/world/athens_terrain_mesh.js'),{terrainSurface}=await import('../../src/world/ground-dressing.js');
-      const flora=offlineMonument(()=>buildAtticaFlora(terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt)));
+      const {buildAtticaFlora,waitForFloraModels}=await import('../../src/world/athens_flora.js');
+      const flora=offlineMonument(()=>buildAtticaFlora(soil));
       await waitForFloraModels();world.populateTreeTrunks(flora.userData.treeColliders);
     }
-    return {world,ground,roads,height:heightAt,floor:(x,z,by,from)=>ground.support(x,z,by,from)};
+    return {world,ground,houses,soil,roads,height:heightAt,floor:(x,z,by,from)=>ground.support(x,z,by,from)};
   }finally{globalThis.fetch=was;TextureLoader.prototype.load=load;console.log=log}
 }
 

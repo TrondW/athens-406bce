@@ -3,6 +3,7 @@
 // bag. The body, cloth, sandals and hair are the people kit's (see
 // docs/PEOPLE.md). This man and his things are conjectural. The short belted
 // chiton and the pilos of working men are common on Attic vases of the time.
+import {at as addressOf} from '../core/address.js';
 import {goatskinBag} from '../living/goatskin-bag.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -12,15 +13,19 @@ import {skinnedEyes,eyeDisc,crowdEyes} from '../living/eyes.js';
 import {LYKOS} from '../living/lykos.js';
 import {Pose} from './hero-pose.js';
 import {Skirt} from './hero-skirt.js';
+import {fineHands,wristKeep} from './hero-hands.js';
+import {loadLimbs,limbPicture} from '../living/limbs.js';
 
+/** Forearms and hands, burnt at the oar: the same words for the skin of the body and of the hands, so that no edge shows. */
+const sunburn='diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.72,.62),.442*smoothstep(.36,.46,abs(vRest.x))*(1.-.5*smoothstep(.56,.64,abs(vRest.x))));';
 const base='/external_assets/people-web/',HEM=.62,WAIST=1.0,CALM={};
 
 export async function loadHeroBody({head:face=LYKOS.head,beard=LYKOS.beard,hair=LYKOS.hair,wool=LYKOS.wool,border=LYKOS.border,skin=LYKOS.skin,height=LYKOS.height}={}){
-  const loader=new GLTFLoader(),get=n=>loader.loadAsync(`${base}${n}.glb`),textures=new T.TextureLoader();
-  const picture=async(n,flip)=>{const t=await textures.loadAsync(`${base}${n}.png`);t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
+  const loader=new GLTFLoader(),get=n=>loader.loadAsync(addressOf(`${base}${n}.glb`)),textures=new T.TextureLoader();
+  const picture=async(n,flip)=>{const t=await textures.loadAsync(addressOf(`${base}${n}.png`));t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
   const locksOf=face==='man_c'?'man_c':'man_a';
-  const [file,donor,walks,stands,tunic,sandals,locks,mask,own,strands,weave,report]=await Promise.all([get('man_a'),face==='man_a'?null:get(face),get('men-walk'),get('men-stand'),
-    loadDress('tunic'),loadDress('sandals-man_a'),loadDress(`youth-hair-${locksOf}`),picture(face+'-hair',false),picture('man_a-hair',false),strandPicture(),textures.loadAsync(base+'linen-normal.jpg'),fetch(base+'people.json').then(r=>r.json())]);
+  const [file,donor,walks,stands,tunic,sandals,locks,mask,own,strands,weave,report,kit,nails]=await Promise.all([get('man_a'),face==='man_a'?null:get(face),get('men-walk'),get('men-stand'),
+    loadDress('tunic'),loadDress('sandals-man_a'),loadDress(`youth-hair-${locksOf}`),picture(face+'-hair',false),picture('man_a-hair',false),strandPicture(),textures.loadAsync(addressOf(base+'linen-normal.jpg')),fetch(addressOf(base+'people.json')).then(r=>r.json()),loadLimbs('man_a'),limbPicture()]);
   weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(5,5);weave.anisotropy=8;
   const o=file.scene,root=new T.Group();root.name='hero';
   if(donor)swapHead(o,donor.scene,report[face].skin.map((v,k)=>v/report.man_a.skin[k]),face==='man_b');
@@ -59,11 +64,10 @@ export async function loadHeroBody({head:face=LYKOS.head,beard=LYKOS.beard,hair=
     m.onBeforeCompile=s=>{
       s.uniforms.shift=under;
       // Under the cloth the skin draws in by a centimetre, so it never shows through.
-      s.uniforms.palmSide={value:pose.Lhand.palm};
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;varying float vPalm;uniform vec3 palmSide;')
-        .replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;vPalm=dot(normalize(objectNormal),vec3(palmSide.x*sign(position.x),palmSide.yz));transformed-=normalize(objectNormal)*.013*smoothstep(.60,.70,position.y)*(1.-smoothstep(1.32,1.38,position.y))*(1.-smoothstep(.19,.23,abs(position.x)));');
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;transformed-=normalize(objectNormal)*.013*smoothstep(.60,.70,position.y)*(1.-smoothstep(1.32,1.38,position.y))*(1.-smoothstep(.19,.23,abs(position.x)));');
       s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vRest;varying float vPalm;uniform vec3 shift;float shifted;
+varying vec3 vRest;uniform vec3 shift;float shifted;
 float gh3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh3(i),gh3(i+vec3(1,0,0)),f.x),mix(gh3(i+vec3(0,1,0)),gh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh3(i+vec3(0,0,1)),gh3(i+vec3(1,0,1)),f.x),mix(gh3(i+vec3(0,1,1)),gh3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
         .replace('#include <map_fragment>',`#include <map_fragment>
@@ -71,18 +75,15 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
           diffuseColor.rgb=mix(diffuseColor.rgb,shift*(.86+.14*sin(vRest.x*210.+sin(vRest.y*31.))),shifted);
           {
             // A month at the oar in the sun: shoulders and forearms are burnt.
-            float side=abs(vRest.x),burn=smoothstep(1.34,1.43,vRest.y)*smoothstep(.10,.16,side)*(1.-smoothstep(.27,.36,side))+.85*smoothstep(.36,.46,side)*(1.-.5*smoothstep(.56,.64,side));
+            float side=abs(vRest.x),burn=smoothstep(1.34,1.43,vRest.y)*smoothstep(.10,.16,side)*(1.-smoothstep(.27,.36,side));
             float peel=smoothstep(.62,.74,gn3(vRest*58.))*smoothstep(1.38,1.43,vRest.y);
-            diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.72,.62),clamp(burn,0.,1.)*.52);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.55,.44),peel*burn*.10);
-            // Years of wet rope: thickened pale ridges across the palms.
-            float hand=smoothstep(.590,.625,side)*smoothstep(.15,.6,vPalm),along=(side*.83-vRest.y*.55)*1.;
-            float ridge=smoothstep(.55,.95,sin(along*390.+2.2*gn3(vRest*60.)))*smoothstep(.35,.6,gn3(vRest*vec3(40.,40.,90.)+7.));
-            diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(1.,.80,.75),hand*.7),vec3(.80,.58,.48),hand*ridge*.62);
+            diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.72,.62),clamp(burn,0.,1.)*.52);${sunburn}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.55,.44),peel*burn*.10);
             // Dust on the feet and shins.
             float dust=(1.-smoothstep(.03,.30,vRest.y))*.42;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.31,.22),dust);
           }`)
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,shifted);');
       skinLight(s,'1.-shifted');
+      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`vec3 plainly=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(plainly,normal,${wristKeep(kit.planes)}));`);
     };
     m.customProgramCacheKey=()=>'hero-body';
   }
@@ -118,6 +119,8 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   strand.customProgramCacheKey=()=>'hero-hair';
   const curls=locks.skinned('stand',[strand,strand],body,root);
 
+  const hands=fineHands({body,pose,kit,picture:nails,color:body.material.color,sunburn});
+
   // ---- bag, strap and cap ----
   const things=belongings(points,data,{put,root,weave});
   const gear=[things.bag,things.cap];
@@ -125,7 +128,7 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   root.scale.setScalar(height);
   root.traverse(m=>{
     if(!m.isMesh)return;
-    m.frustumCulled=false;m.receiveShadow=true;m.castShadow=m.userData.castShadow=m===body||m===chiton||m===head||m===things.bag||m===things.cap;
+    m.frustumCulled=false;m.receiveShadow=true;m.castShadow=m.userData.castShadow=m===body||m===hands||m===chiton||m===head||m===things.bag||m===things.cap;
     if(!m.isSkinnedMesh&&!m.children.length)m.add(new T.Object3D());
     if(!/^(chiton|hero-)/.test(m.name))m.name='hero-'+(m.name||m.material.name||'part');
     for(const q of [m.material].flat())q.userData.keepShader=true;
@@ -135,7 +138,7 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   const swings=gear.map(m=>({m,a:[0,0],s:[0,0],at:m.userData.at,p:new T.Vector3(),v:new T.Vector3(),old:null}));
   const v=new T.Vector3(),q=new T.Quaternion(),tilt=new T.Quaternion(),e=new T.Euler();
   const keep={value:1};thinned(root,keep);
-  return {root,pose,clips,skirt,grain,keep,parts:{body,head,chest,chiton,shoes,curls,...things},height,
+  return {root,pose,clips,skirt,grain,keep,parts:{body,hands,head,chest,chiton,shoes,curls,...things},height,
     /** Cloth and hanging things follow the pose. motion gives his place in the city. */
     follow(dt,motion){
       grain.value=(grain.value+1)%64;

@@ -1,6 +1,7 @@
 // A skeleton as plain numbers. Everything is worked out in the body's own
 // space, feet at the origin and facing +z, and copied to the bones once.
 import {Quaternion,Vector3} from 'three';
+import {SIZE,SHAPES,alive,bend as bendHand,curl,grasp,handOf,within} from '../living/hands.js';
 
 const face=/Eye|Lip|lip|Canin|Mass|Nose|Jaw|Tongue|Cheek|Mouth|Brow|brow/,finger=/Finger/;
 const q=new Quaternion(),r=new Quaternion(),v=new Vector3(),w=new Vector3(),X=new Vector3(1,0,0),Y=new Vector3(0,1,0),Z=new Vector3(0,0,1);
@@ -33,19 +34,17 @@ export class Pose{
     this.fingers.push({o,side:m[1],n:+m[2],joint:m[3]?+m[3]:0,q0:o.quaternion.clone()});
     for(const c of o.children)if(c.isBone)this._finger(c);
   }
-  // The axis about which each finger closes, in its own space.
+  // Each hand as hands.js knows it: where the joints lie at rest, how it is held now and how it is asked to be held.
   _closing(){
     for(const f of this.fingers)f.o.updateWorldMatrix(true,false);
     const top=this.list[0].o,inv=top.matrixWorld.clone().invert(),at=o=>v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv).clone();
     for(const side of ['L','R']){
       const hand=this.list[this.at[side+'_Hand']],own=this.fingers.filter(f=>f.side===side),base=n=>at(own.find(f=>f.n===n&&!f.joint).o);
       const along=base(2).sub(hand.P0).normalize(),across=base(1).sub(base(4)).normalize();
-      const palm=along.clone().cross(across).normalize().multiplyScalar(side==='L'?1:-1),axis=along.clone().cross(palm).normalize();
-      this[side+'hand']={along,across,palm,knuckle:base(2).sub(hand.P0)};
-      for(const f of own){
-        f.o.getWorldQuaternion(q);top.getWorldQuaternion(r).invert();q.premultiply(r);
-        f.axis=axis.clone().applyQuaternion(q.clone().invert());f.q=new Quaternion();
-      }
+      const palm=along.clone().cross(across).normalize().multiplyScalar(side==='L'?1:-1),fore=hand.P0.clone().sub(this.list[this.at[side+'_Forearm']].P0).normalize();
+      for(const f of own){f.o.getWorldQuaternion(q);top.getWorldQuaternion(r).invert();f.Q0=q.clone().premultiply(r);f.q=f.q0.clone();f.up=f.joint?own.find(g=>g.n===f.n&&g.joint===f.joint-1):null}
+      const model=handOf(side,n=>{const m=/Finger(\d)(\d?)/.exec(n);return (m?at(own.find(f=>f.n===+m[1]&&f.joint===+m[2]).o):this.list[this.at[`${side}_${n}`]].P0).toArray()});
+      this[side+'hand']={along,across,palm,fore,lies:['along','across','palm'].map(k=>new Vector3(...model[k])),knuckle:base(2).sub(hand.P0),model,own,now:Float32Array.from(SHAPES.slack),want:Float32Array.from(SHAPES.slack),asked:false,busy:0,fits:{},drawn:new Float32Array(SIZE),fresh:true};
     }
   }
   refresh(from=0,end=this.list[from].end){
@@ -83,10 +82,10 @@ export class Pose{
     this.swing(b,v.copy(h).sub(e),w.copy(s).addScaledVector(d,n).sub(e));
   }
   /** Where the middle of a closed hand is. */
-  hold(side,out=new Vector3()){
+  hold(side,out=new Vector3(),r=.0135){
     const h=this[side+'hand'],b=this.list[this.at[side+'_Hand']];
     _t.copy(b.Q).multiply(_u.copy(b.Q0).invert());
-    return out.copy(h.knuckle).multiplyScalar(.86).addScaledVector(h.palm,.028).applyQuaternion(_t).add(b.P);
+    return out.copy(h.knuckle).multiplyScalar(.86).addScaledVector(h.palm,.0145+r).applyQuaternion(_t).add(b.P);
   }
   /** Point the fingers along f and the thumb side towards k. */
   palm(side,f,k){
@@ -94,26 +93,69 @@ export class Pose{
     const now=basis(_m,h.along,h.across),then=basis(_n,f,k);
     this.setQ(side+'_Hand',then.multiply(now.invert()).multiply(b.Q0));
   }
-  reach(side,goal,{elbow,fingers=null,thumb=null}={}){
-    const target=_g.copy(goal),e=elbow??_o.set(side==='L'?.5:-.5,-.7,-.5);
+  /** turn: how far the hand has come round to that, from 0 to 1. */
+  reach(side,goal,{elbow,fingers=null,thumb=null,turn=1}={}){
+    const target=_g.copy(goal),e=elbow??_o.set(side==='L'?.5:-.5,-.7,-.5),b=this.list[this.at[side+'_Hand']];_own.copy(b.q);
+    if(turn<1)target.add(b.P).sub(this.hold(side,_c));
     for(let i=0;i<3;i++){
+      if(turn<1&&i){b.q.copy(_own);this.refresh(this.at[side+'_Hand'])}
       this.limb(side+'_UpperArm',side+'_Forearm',side+'_Hand',target,e);
-      if(fingers)this.palm(side,fingers,thumb);
+      if(fingers&&turn>0){_free.copy(b.Q);this.palm(side,fingers,thumb);if(turn<1)this.setQ(side+'_Hand',_free.slerp(b.Q,turn));this.spare(side)}
       target.add(goal).sub(this.hold(side,_c));
     }
+    this.share(side);
   }
-  /** close: 0 open, 1 fist. */
-  grip(side,close){
-    for(const f of this.fingers)if(f.side===side){
-      const k=f.n===0?(f.joint?.45:.1):f.joint?1.15:.95;
-      f.q.copy(f.q0).multiply(_t.setFromAxisAngle(f.axis,close*k));
+  /** How the wrist lies, in radians: bent towards the palm, out towards the little finger, and the turn of the hand about the forearm. */
+  wrist(side,out=_lies){
+    const h=this[side+'hand'],b=this.list[this.at[side+'_Hand']],f=this.list[this.at[side+'_Forearm']];
+    _w.copy(b.P).sub(f.P).normalize();_t.copy(b.Q).multiply(_u.copy(b.Q0).invert());_X.copy(h.lies[0]).applyQuaternion(_t);_Z.copy(h.lies[2]).applyQuaternion(_t);_Y.copy(_Z).cross(_X);if(side==='R')_Y.negate(); // to the thumb, square to the other two
+    out.bent=Math.atan2(-_w.dot(_Z),_w.dot(_X));out.out=Math.asin(clamp(_w.dot(_Y),-1,1));
+    _t.copy(f.Q).multiply(_u.copy(f.Q0).invert());_c.copy(h.lies[1]).applyQuaternion(_t);_c.addScaledVector(_w,-_c.dot(_w));_d.copy(h.lies[2]).applyQuaternion(_t);_d.addScaledVector(_w,-_d.dot(_w));
+    _a.copy(_Y).addScaledVector(_w,-_Y.dot(_w));_b.copy(_Z).addScaledVector(_w,-_Z.dot(_w));
+    const c=_c.dot(_a)+_d.dot(_b),s=_w.dot(_c.cross(_a))+_w.dot(_d.cross(_b));out.turn=Math.atan2(s,c);return out;
+  }
+  /** As Rig.spare() in folk-clips.js: no wrist goes farther than wrists do. */
+  spare(side){
+    let k=this.wrist(side);const t=clamp(k.turn,-TURN,TURN);if(t!==k.turn){this.bend(side+'_Hand',_w,t-k.turn);k=this.wrist(side)}
+    const a=clamp(k.bent,-1.08,1.08),o=clamp(k.out,-.35,.56);if(a===k.bent&&o===k.out)return;
+    _c.copy(_X).multiplyScalar(Math.cos(a)*Math.cos(o)).addScaledVector(_Z,-Math.sin(a)*Math.cos(o)).addScaledVector(_Y,Math.sin(o)).normalize();this.turn(side+'_Hand',_t.setFromUnitVectors(_c,_w));
+  }
+  /** As Rig.share(): elbow and shoulder take over what a forearm cannot turn. */
+  share(side){
+    const {turn}=this.wrist(side),more=turn-clamp(turn,-1.01,1.01);if(!more)return;
+    const elbow=clamp(more,-.80,.80),upper=more-elbow,F=side+'_Forearm',H=side+'_Hand';_Qf.copy(this.Q(F)).premultiply(_t.setFromAxisAngle(_w,more));_Qh.copy(this.Q(H));
+    if(upper)this.bend(side+'_UpperArm',_c.copy(this.P(F)).sub(this.P(side+'_UpperArm')).normalize(),upper);
+    this.setQ(F,_Qf);this.setQ(H,_Qh);
+  }
+  /** How a hand is to be held: 0 open, .3 slack, .9 closed, or the name of a shape in hands.js. It gets there in a tenth of a second. */
+  grip(side,close){const h=this[side+'hand'];if(typeof close==='string')h.want.set(SHAPES[close]);else curl(close,h.want);h.asked=true}
+  /** Round a shaft or a handle r thick from its middle. */
+  clasp(side,r){const h=this[side+'hand'];h.want.set(h.fits[r]??=grasp(h.model,r));h.asked=true}
+  /** The hands nobody has asked for anything hang, tighter the harder he works. */
+  slack(tight=0){for(const s of SIDES){const h=this[s+'hand'];if(!h.asked)curl(.30+tight*.42+(s==='R'?.03:0),h.want)}}
+  /** Bring the fingers on by dt seconds. t: his clock, step: his place in the stride or -1. */
+  settle(dt,t=0,step=-1){
+    for(let i=0;i<2;i++){
+      const h=this[SIDES[i]+'hand'],e=h.fresh?1:1-Math.exp(-13*dt),{now,want,drawn,own}=h;h.fresh=false;for(let j=0;j<SIZE;j++)now[j]+=(want[j]-now[j])*e;
+      h.busy+=((h.asked?1:0)-h.busy)*e;h.asked=false;drawn.set(now);alive(drawn,LYKOS,i,t,step,1-.88*h.busy);bendHand(h.model,within(drawn),W,places);
+      const Q0=this.list[this.at[SIDES[i]+'_Hand']].Q0;
+      for(const f of own){const o=12*f.n+4*f.joint;if(f.up)_t.set(W[o-4],W[o-3],W[o-2],W[o-1]).multiply(f.up.Q0);else _t.copy(Q0);f.q.copy(_t.invert()).multiply(_u.set(W[o],W[o+1],W[o+2],W[o+3]).multiply(f.Q0))}
     }
   }
   write(){
     for(const b of this.list){if(b.parent<0)continue;b.o.quaternion.copy(b.q);b.o.position.copy(b.p)}
     for(const f of this.fingers)f.o.quaternion.copy(f.q);
+    // The skin of a forearm turns with the hand, half of it halfway: see forearms() in limbs.js.
+    if(this.long)for(const {side,fore,hand,axis,bones} of this.long){
+      const F=this.list[fore],H=this.list[hand];_t.copy(F.Q).multiply(_u.copy(F.Q0).invert()).invert().multiply(H.Q).multiply(_u.copy(H.Q0).invert());
+      let a=2*Math.atan2(_t.x*axis.x+_t.y*axis.y+_t.z*axis.z,_t.w);if(a>Math.PI)a-=2*Math.PI;else if(a<-Math.PI)a+=2*Math.PI;void side;
+      // axis is given in the resting body, the bone hangs from the forearm.
+      for(let j=0;j<2;j++)bones[j].quaternion.setFromAxisAngle(_c.copy(axis).applyQuaternion(_u.copy(F.Q0).invert()),a*(j+1)/2);
+    }
   }
 }
+const TURN=2.23,LYKOS=406,SIDES=['L','R'],W=new Float64Array(60),places=new Float64Array(60),clamp=(v,a,b)=>v<a?a:v>b?b:v,_lies={bent:0,out:0,turn:0};
+const _w=new Vector3(),_X=new Vector3(),_Y=new Vector3(),_Z=new Vector3(),_own=new Quaternion(),_free=new Quaternion(),_Qf=new Quaternion(),_Qh=new Quaternion();
 const _a=new Vector3(),_b=new Vector3(),_c=new Vector3(),_d=new Vector3(),_e=new Vector3(),_g=new Vector3(),_h=new Vector3(),_k=new Vector3(),_o=new Vector3(),_s=new Vector3(),
   _t=new Quaternion(),_u=new Quaternion(),_m=new Quaternion(),_n=new Quaternion(),bx=new Vector3(),by=new Vector3(),bz=new Vector3();
 // The turn that carries +x to a and +y towards b.

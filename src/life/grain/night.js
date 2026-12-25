@@ -110,22 +110,16 @@ const shelter=()=>kit(({timber,rubble})=>{
 });
 
 // ---- what is heard ----
-// Many throats behind a hill, from filtered noise, and single voices over it:
-// a long falling tone through the shape of an open mouth. No words.
+// Many throats behind a hill, and single voices over them that begin one after
+// the other. No words. The sounds are in src/sound/people.js.
 export function voices(audio){
-  const ok=audio?.ctx?.state==='running'&&!audio.isMuted;if(!ok)return {set(){},stop(){}};
-  const c=audio.ctx,all=c.createGain(),low=c.createBiquadFilter(),pan=c.createStereoPanner(),made=[];all.gain.value=0;low.type='lowpass';low.frequency.value=300;low.connect(pan).connect(all).connect(audio._masterGain);
-  for(const [f,q,g,rate] of [[310,3.4,.6,.13],[520,4.2,.55,.19],[780,4.6,.34,.23],[1180,4,.16,.31]]){const s=c.createBufferSource(),b=c.createBiquadFilter(),v=c.createGain(),l=c.createOscillator(),d=c.createGain();s.buffer=audio._pinkBuf;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;v.gain.value=g;l.frequency.value=rate;d.gain.value=g*.5;l.connect(d).connect(v.gain);s.connect(b).connect(v).connect(low);s.start(0,Math.random());l.start();made.push(s,l)}
-  let next=c.currentTime+2,level=0;
-  const cry=k=>{
-    const t=c.currentTime+.03,long=1.5+Math.random()*1.9,woman=Math.random()<.62,base=(woman?330:172)*(1+Math.random()*.35),o=c.createOscillator(),a=c.createBiquadFilter(),b=c.createBiquadFilter(),g=c.createGain(),w=c.createOscillator(),d=c.createGain(),s=c.createStereoPanner();
-    o.type='sawtooth';o.frequency.setValueAtTime(base*.86,t);o.frequency.linearRampToValueAtTime(base*1.12,t+long*.22);o.frequency.exponentialRampToValueAtTime(base*.62,t+long);w.frequency.value=4.4+Math.random()*1.6;d.gain.value=base*.018;w.connect(d).connect(o.frequency);
-    a.type=b.type='bandpass';a.frequency.value=woman?820:640;b.frequency.value=woman?1250:1050;a.Q.value=b.Q.value=4;s.pan.value=(Math.random()-.5)*1.3;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*k*(.4+Math.random()*.6),t+long*.25);g.gain.exponentialRampToValueAtTime(.0001,t+long);
-    o.connect(a);o.connect(b);a.connect(g);b.connect(g);g.connect(s).connect(low);o.start(t);w.start(t);o.stop(t+long+.05);w.stop(t+long+.05);
-  };
+  if(!audio?.sustain||!audio.ctx)return {set(){},stop(){}};
+  const rand=(a,b)=>a+Math.random()*(b-a),far=audio.sustain('murmur',{group:'voices',wide:.55,wet:1}),many=audio.sustain('assembly',{group:'voices',wide:.7,wet:1});let next=audio.ctx.currentTime+2;
   return {
-    set(k,close,side){level=k;const t=c.currentTime;all.gain.setTargetAtTime(k*.8,t,.7);low.frequency.setTargetAtTime(260+3000*close*close,t,.8);pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,side)),t,.4);if(k>.05&&t>next){next=t+.7+(1-k)*3.2*Math.random()+Math.random();cry(k)}},
-    stop(){try{all.gain.setTargetAtTime(0,c.currentTime,1.6);made.forEach(n=>n.stop(c.currentTime+8))}catch{}},
+    set(k,close,side){
+      const db=k>.01?20*Math.log10(k):-99,tone=420+6000*close*close,t=audio.ctx.currentTime;far.set(db>-90?-33+db:-99,{tone,tc:.8});many.set(db>-90?-35+db:-99,{tone:tone*.8,tc:.9});
+      if(k>.05&&t>next){next=t+.9+(1-k)*3.4*Math.random()+1.4*Math.random();audio.thing('wail',{group:'voices',db:-33+db*.8+rand(-6,2),side:Math.max(-.85,Math.min(.85,side+rand(-.5,.5))),tone:tone*1.4,rate:rand(.92,1.08),wet:1.6,late:.6})}
+    },
+    stop(){far.stop(1.6);many.stop(1.6)},
   };
 }

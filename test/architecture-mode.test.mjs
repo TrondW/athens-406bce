@@ -123,7 +123,7 @@ test('a city without people or animals has no voices, barks or cicadas',()=>{
   const {window}=globalThis;
   try{
     globalThis.window={};const asked=new Set();
-    const param=()=>({value:0,setTargetAtTime(){},cancelScheduledValues(){}});
+    const param=()=>({value:0,setTargetAtTime(){},cancelScheduledValues(){},setValueCurveAtTime(){}});
     const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),playbackRate:param(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),positionX:param(),positionY:param(),positionZ:param(),connect(){},disconnect(){},start(){},stop(){}});
     for(const mode of ['','animals=1','people=1','people=1&animals=0']){
       const options=cityPopulation(new URLSearchParams(mode));asked.clear();

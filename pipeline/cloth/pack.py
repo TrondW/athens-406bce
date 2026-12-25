@@ -446,6 +446,9 @@ def store(name, sex, body, P, N, J, Q, U, trim, still, going, lists, cycles, res
     if name != 'scythian':
         import foldlight
         foldlight.light(name)                              # without the arms, on whichever side lies open
+    if name == 'himation':
+        import plies
+        plies.plies(name)                                  # wound twice round the arm: the ply beneath goes back beneath
 
 
 def unit(a):

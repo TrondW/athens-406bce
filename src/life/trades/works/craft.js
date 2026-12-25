@@ -12,7 +12,7 @@
 //   verdict(score)                what the teacher says
 // and calls this.finish(score 0..1, detail).
 import {lettering,clamp} from './art.js';
-import {ground,meander,eggs,floor} from '../../works-art/brush.js';
+import {ground,branch,tongues,floor} from '../../works-art/brush.js';
 import {play,going} from './sound.js';
 import {PadHeld,keycap} from '../../inputs.js';
 const codes={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyE:'act',Space:'act',Enter:'act',KeyQ:'alt',KeyR:'alt',ShiftLeft:'alt'};
@@ -92,8 +92,8 @@ export class Craft{
     if(this.g){const b=this.canvas.parentElement.getBoundingClientRect();if(b.width+'/'+b.height!==this.boxed)this.size();const g=this.g;g.setTransform(this.scale,0,0,this.scale,this.scale*this.W/2,-this.scale*this.top);this.L=-this.W/2;this.R=this.W/2;this.B=this.top+this.H;lettering(this.fit??0);this.backdrop(g);this.paint(g)}
   }
   backdrop(g){ground(g,this.L,this.top,this.W,this.H)}
-  /** The one border that a painter would give it: keys under the feet, or eggs along the top. Says where the floor is. */
-  bands(g,kind='keys'){if(kind==='eggs'){eggs(g,this.L,this.top+4,this.W,24);return this.B-12}meander(g,this.L,this.B-25,this.W,19);floor(g,this.L,this.B-32,this.W);return this.B-32}
+  /** The one border of a picture: a branch of olive under the feet, or tongues along the top. Says where the floor is. */
+  bands(g,kind='branch'){if(kind==='tongues'){tongues(g,this.L,this.top+4,this.W,24);return this.B-12}branch(g,this.L,this.B-25,this.W,19);floor(g,this.L,this.B-32,this.W);return this.B-32}
   // The left stick and the buttons can be held, too.
   _stick(){
     if(this.life.host.device()!=='gamepad')return;const p=this.stick??=new PadHeld();

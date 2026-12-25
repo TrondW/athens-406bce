@@ -9,27 +9,29 @@
 // The ratios were checked in modern accounts of Archytas, not in Ptolemy
 // himself.
 import {TAU,buf,white,filter,lp,hp,bp,add,wrap,gain,shape,hit,ring,drift,fade,soft,lerp,clamp} from './dsp.js';
-import {melody} from './throat.js';
 
 const e=165;
 export const diatonic={e,f:e*28/27,g:e*32/27,a:e*4/3,b:e*1.5,c:e*1.5*28/27,d:e*1.5*32/27,E:e*2};
 export const chromatic={e,f:e*28/27,k:e*9/8,a:e*4/3,b:e*1.5,c:e*1.5*28/27,C:e*1.5*9/8,E:e*2};
 export const strings=[diatonic.e,diatonic.f,diatonic.g,diatonic.a,diatonic.b,diatonic.d,diatonic.E];
 
-/** A gut string over a tortoise shell: a burst running round a leaky loop. */
+// One way for the string to swing. A string swings in two planes at once, and
+// they do not agree about pitch or patience: that is what makes it sing on.
+function swing(sr,r,f,burst,len,t60,dark,out,g){
+  const n=out.length,P=sr/f,N=Math.floor(P-dark/(1-dark)-.05),frac=clamp(P-dark/(1-dark)-N,.05,1.2),line=new Float32Array(N+1),loss=Math.pow(10,-3*P/sr/t60),k=(1-frac)/(1+frac);let at=0,z=0,ap=0,px=0;
+  for(let i=0;i<=N;i++)line[i]=burst[i%burst.length];
+  for(let i=0;i<n;i++){const v=line[at];z=z*dark+(1-dark)*v;const y=k*z+px-k*ap;px=z;ap=y;line[at]=y*loss;out[i]+=v*g;if(++at>=N)at=0}
+}
+/** A gut string over a shell or a wooden box: a burst running round a leaky loop. */
 export function pluck(sr,r,f,{hard=.6,len=1.9,where=.21}={}){
-  const o=buf(sr,len),n=o.length,P=sr/f,N=Math.floor(P-.5),frac=P-.5-N,line=new Float32Array(N+2);
+  const o=buf(sr,len),P=sr/f,N=Math.ceil(P)+2,burst=new Float32Array(N);
   // The finger or plektron rounds the corner of the plucked shape.
-  const w=lp(white(r,N+2),sr,lerp(900,5200,hard),.6),q=Math.max(1,Math.round(N*where));
-  for(let i=0;i<N+2;i++)line[i]=(w[i]-(i>=q?w[i-q]:0))+.9*((i/N<where?i/N/where:(1-i/N)/(1-where))-.5);
-  let at=0,z=0,ap=0,px=0;const t60=clamp(230/f,.5,1.45),loss=Math.pow(10,-3*P/sr/t60),dark=.42;
-  for(let i=0;i<n;i++){
-    const v=line[at],next=line[(at+1)%(N+1)],s=v+(next-v)*0;z=z*dark+(1-dark)*s;                  // gut swallows the high notes
-    const g=(1-frac)/(1+frac),y=g*z+px-g*ap;px=z;ap=y;line[at]=y*loss;o[i]=v;at=(at+1)%(N+1);
-  }
-  const body=add(add(bp(o,sr,215,2.2),bp(o,sr,430,2.6),0,.8),bp(o,sr,980,1.6),0,.6),y=add(gain(hp(o,sr,120),.5),body,0,.9);
-  add(y,hit(bp(white(r,sr*.02|0),sr,2600,.8),sr,.0006,.008),0,.10*hard);ring(y,sr,[[190,.12,.07],[330,.08,.05]],0,hard);
-  return fade(y,sr,.0004,.2);
+  const w=lp(white(r,N),sr,lerp(1100,6500,hard),.6),q=Math.max(1,Math.round(N*where));let mean=0;
+  for(let i=0;i<N;i++){burst[i]=.6*(w[i]-(i>=q?w[i-q]:0))+.9*((i/N<where?i/N/where:(1-i/N)/(1-where))-.5);mean+=burst[i]/N}for(let i=0;i<N;i++)burst[i]-=mean;
+  const t60=clamp(260/f,.5,1.5);swing(sr,r,f,burst,len,t60,.34,o,.8);swing(sr,r,f*(1+r.in(.0006,.0014)),burst,len,t60*1.9,.30,o,.3);
+  const body=add(add(bp(o,sr,215,2.2),bp(o,sr,430,2.6),0,.8),bp(o,sr,980,1.6),0,.6),y=add(gain(hp(o,sr,120),.6),body,0,.8);
+  add(y,hit(bp(white(r,sr*.02|0),sr,lerp(1800,3200,hard),.8),sr,.0006,.007),0,.13*hard);ring(y,sr,[[190,.12,.07],[330,.08,.05]],0,hard);
+  return fade(y,sr,.0004,.25);
 }
 /**
  * One pipe of the aulos: a double reed on a narrow straight bore. Buzzing,
@@ -63,6 +65,17 @@ export function drum(sr,r,kind='low'){
   else{ring(o,sr,[[f*1.6,.4,.1],[f*2.9,.5,.07],[f*4.2,.45,.05],[f*6.1,.3,.035]],.001,.7,.0002);add(o,hit(bp(white(r,sr*.04|0),sr,2300,.8),sr,.0008,.022),0,.6)}
   return fade(o,sr,.0005,.1);
 }
+/** Lips on bronze: the louder the breath, the more of the upper tones. notes: [[hertz,seconds,level]] */
+export function brass(sr,r,notes,{bright=1,slur=.05}={}){
+  const total=notes.reduce((s,n)=>s+n[1],0)+.35,o=buf(sr,total),n=o.length,dr=drift(r,n,sr*.3,false),air=bp(white(r,n),sr,1500,.6);let j=0,edge=notes[0][1],p=0,f=notes[0][0]*.92,lev=0,from=0;
+  for(let i=0;i<n;i++){
+    const t=i/sr;while(j<notes.length&&t>=edge){j++;from=edge;edge+=notes[j]?.[1]??1e9}
+    const m=notes[Math.min(j,notes.length-1)],at=t-from,on=j<notes.length?(m[2]??1)*(edge-t<.05?.25:1)*(at<.09?.75+.5*at/.09:1):0;f+=(m[0]-f)*(1-Math.exp(-1/(slur*sr*.35)));lev+=(on-lev)*(on>lev?.0011:.0006)*32000/sr;
+    p+=f*(1+.004*dr[i]+.004*Math.sin(TAU*5.1*t)*Math.min(1,Math.max(0,at-.35)))/sr;const w=TAU*(p%1),top=(500+3600*bright*lev**1.7)/f;let v=0;for(let h=1;h<=22;h++){const a=1/(1+Math.exp((h-top)*1.1));if(a<.004)break;v+=a*Math.sin(h*w+h*h*.13)/Math.sqrt(h)}
+    o[i]=v*lev*.25+air[i]*lev*.03;
+  }
+  return fade(hp(o,sr,90),sr,.004,.12);
+}
 const play=(sr,r,len,score)=>{const o=buf(sr,len);for(const [at,f,g=1,o2={}] of score)add(o,pluck(sr,r,f,{hard:.35+.4*g,...o2}),(at+r.g()*.008)*sr,g);return fade(o,sr,.001,.5)};
 const D=diatonic,C=chromatic;
 // Five notes for Lykos: up a fourth, back past the start, and home.
@@ -83,8 +96,15 @@ export function music(voice){
   one('promise','A promise kept: lyre and drum',{make(r,sr){const o=play(sr,r,9,[...at(lykos).map(([t,f])=>[t,f,.8]),...at(lykos.slice(0,4)).map(([t,f])=>[t+4.1,f/ (4/3),.6]),[6.3,D.e,.9]]);for(const t of [0,4.05,6.26])add(o,drum(sr,r),(t+.04)*sr,.4);return o}});
   one('card','A card between acts: drum and one string',{make(r,sr){const o=play(sr,r,5,[[1.25,D.e,.8],[1.27,D.b,.35],[2.9,D.f,.3],[3.3,D.e,.5]]);add(o,drum(sr,r),.04*sr,.75);add(o,drum(sr,r),1.24*sr,.45);return o}});
   // Rare phrases while walking. Eight to twelve seconds, then silence for many minutes.
-  one('wander','A phrase from somewhere (rare)',{n:4,make(r,sr,i){const s=i%2?[C.e,C.f,C.k,C.a,C.b,C.c,C.C,C.E]:[D.e,D.f,D.g,D.a,D.b,D.c,D.d,D.E],score=[];let t=.05,k=r.int(3,6);const n=r.int(7,10);
+  one('wander','A phrase from somewhere (rare)',{n:6,make(r,sr,i){const s=i%2?[C.e,C.f,C.k,C.a,C.b,C.c,C.C,C.E]:[D.e,D.f,D.g,D.a,D.b,D.c,D.d,D.E],score=[];let t=.05,k=r.int(3,6);const n=r.int(7,10);
     for(let j=0;j<n;j++){score.push([t,s[k],r.in(.45,.9)]);if(r()<.25)score.push([t+.01,s[Math.max(0,k-4)],.3]);t+=r.of([.38,.38,.76,.76,1.14]);k=clamp(k+r.of([-1,-1,-2,1,1,2,-3]),0,7)}score.push([t,s[3],.8],[t+1.15,s[0],.6]);return play(sr,r,t+3.2,score)}});
+  // Night falls on the town: low strings, and more rest than notes.
+  one('night','Night: the low strings',{n:2,make:(r,sr,i)=>play(sr,r,13.4,(i?[[.05,C.a,.8],[1.15,C.k,.55],[1.75,C.f,.5],[2.7,C.e,.85],[2.72,C.b,.2],[6.9,C.e,.5],[7.6,C.f,.5],[8.2,C.k,.45],[9.3,C.f,.5],[10.5,C.e,.9]]:[[.05,D.b,.75],[.95,D.a,.55],[1.55,D.g,.5],[2.4,D.a,.8],[6.3,D.g,.55],[7.0,D.f,.5],[7.9,D.g,.4],[8.7,D.f,.45],[9.9,D.e,.9],[9.92,D.b,.22]]))});
+  // A roof of his own: Lykos’ five notes go up instead of home, with the drum of a feast.
+  one('house','A roof of his own: lyre and frame drum',{make(r,sr){const b=.29,n=[[0,D.e,.8],[2,D.a,.8],[3,D.b,.7],[4,D.d,.95],[6,D.b,.7],[7,D.a,.65],[8,D.b,.8],[10,D.d,.75],[11,D.E,1],[11.05,D.e,.5],[16,D.a,.7],[18,D.d,.7],[19,D.b,.65],[20,D.E,.95],[20.04,D.a,.45]],o=play(sr,r,9.2,n.map(([k,f,g])=>[.05+k*b,f,g]));
+    for(const [k,g,kind] of [[0,.5],[3,.24,'rim'],[4,.42],[7,.24,'rim'],[8,.45],[10,.2,'rim'],[11,.5],[16,.4],[19,.22,'rim'],[20,.5]])add(o,drum(sr,r,kind),(.05+k*b+r.in(-.008,.012))*sr,g);return o}});
+  // For the ones who were not found: a low pipe alone, down through the narrow steps.
+  one('sorrow','Sorrow: the low pipes',{n:2,make:(r,sr,i)=>aulos(sr,r,i?[[C.b,1.3,.75],[C.a,.8,.7],[C.k,1.1,.7],[C.f,1.9,.8],[C.e,2.6,.8],[C.e,1.3,0],[C.a,1.4,.75],[C.k,.7,.65],[C.f,.7,.7],[C.e,3.2,.8]]:[[C.a,1.9,.8],[C.k,.8,.7],[C.f,1.6,.8],[C.e,2.5,.85],[C.e,1.5,0],[C.c,.9,.7],[C.b,1.2,.8],[C.a,.8,.7],[C.k,.8,.65],[C.f,1.5,.7],[C.e,3,.8]],i?[[C.e,7.7,.5],[C.e,1.3,0],[C.e,6,.5]]:[[C.e,6.8,.5],[C.e,1.5,0],[C.e,8.2,.5]])});
   // What the city plays: a piper trying a dance for the chorus, a man tuning.
   one('piper','A double pipe, rehearsing',{n:3,make(r,sr,i){const s=[D.e,D.f,D.g,D.a,D.b,D.c,D.d,D.E].map(f=>f*2),b=.235,cell=r.of([[2,1,1,2],[1,1,2,1,1],[2,1,2,1]]),notes=[];let k=r.int(2,5);
     for(let j=0;j<r.int(4,5);j++)for(const l of cell){notes.push([s[k],b*l,l>1?1:.85]);k=clamp(k+r.of([-1,1,-1,1,2,-2]),0,7)}notes.push([s[r.of([0,3])],b*5,.9]);return aulos(sr,r,notes,s[0]/ (i%2?1:2)*(i%2?1:1))}});
@@ -92,9 +112,9 @@ export function music(voice){
   // The trieraules piped the stroke on a trireme (attested in the naval lists
   // and in Attic writers; the tune is not). Long pull, short return.
   one('stroke','The piper who keeps the stroke',{n:2,make(r,sr,i){const s=[D.a,D.b,D.d,D.E].map(f=>f*2),notes=[];for(let j=0;j<3;j++)notes.push([s[i?1:0],.24],[s[2],.24],[s[i?2:3],.72,1],[s[i?0:1],.62,.6],[s[0],.38,0]);return aulos(sr,r,notes,s[0]/2)}});
-  // A men's chorus learning a line: all in one voice, never quite together.
-  one('chorus','A chorus practising (no words)',{n:3,sr:24000,make(r,sr,i){const s=[D.e,D.f,D.g,D.a,D.b,D.c,D.d],b=.31,line=[];let k=r.int(1,3);const vs=['a','o','e','a','ou','i'];
-    for(const l of r.of([[2,1,2,1,1,1,2,2],[1,1,2,1,1,2,1,2],[2,2,1,1,2,1,1,2]])){line.push([s[k],b*l,r.of(vs),1]);k=clamp(k+r.of([1,1,-1,-1,2,-2]),0,6)}line.push([s[i%2?3:0],b*5,'a',.9]);
-    const len=line.reduce((x,n)=>x+n[1],0)+1,o=buf(sr,len);for(let j=0;j<12;j++){const d=1+r.g()*.0055,y=melody(sr,r,line.map(([f,l,v,a])=>[f*d*(j===11?.5:1),l,v,a]),{size:r.in(.94,1.06),late:Math.abs(r.g())*.035,vibrato:r.in(.003,.011),tense:r.in(.5,.85),glide:r.in(.05,.1)});add(o,lp(y,sr,r.in(2600,5500)),0,r.in(.5,1))}return o}});
-  return {};
+  // Single notes, to be asked for at any pitch: thing(id,{hz,long}).
+  one('pipe-note','One note on the double pipe',{n:4,note:392,make:(r,sr)=>aulos(sr,r,[[392,1.5,.95]],196)});
+  one('warp-note','A thread of the warp, plucked',{n:4,note:247,make:(r,sr)=>pluck(sr,r,247,{hard:r.in(.3,.5),len:1.1,where:.3})});
+  one('salpinx','A trumpet blast, one note',{n:2,note:330,make:(r,sr)=>brass(sr,r,[[330,r.in(1.5,1.9),1]],{bright:1.1})});
+  one('horn-call','A horn on the wall, two notes',{n:3,make:(r,sr)=>brass(sr,r,[[174,r.in(.8,.95),.8],[233,r.in(1.9,2.4),1]],{bright:.62,slur:.07})});
 }

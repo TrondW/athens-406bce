@@ -94,7 +94,7 @@ export function night(life,w){
   const go=()=>{
     if(night.open!==page||page.gone)return;if(w.obols&&!life.purse.pay(w.obols,'A night at the inn'))return;
     page.gone=true;page.asleep=true;page.el.classList?.add('asleep');s.slept=w.home?'home':'out';night.woke=w;life.host.sound?.('choose');
-    page.inner.replaceChildren(h('p.night-asleep',null,w.text));life.wake();
+    page.fill(h('p.night-asleep',null,w.text));life.wake();
   };
   const body=()=>[
     h('div.night-told',null,...told(life,w.where).map(t=>h('p',null,t))),
@@ -102,7 +102,7 @@ export function night(life,w){
     h('p.night-pays',null,tonight(life)),
     days>0&&h('fieldset.night-work',null,h('legend',null,'For the '+(days===1?'day':daysWord[days])+' until then'),h('div',{role:'radiogroup','aria-label':'Work until then'},
       ...rows().map(([key,name,pay,text])=>h('button'+(id()===key?'.on':''),{role:'radio','aria-checked':String(id()===key),onclick:()=>choose(key),title:text??''},h('b',null,name),h('span',null,pay))))),
-    h('div.home-row',null,h('button.do.night-go',{onclick:go},w.obols?'Sleep, for '+say(w.obols):'Sleep'))];
+    h('footer.leaf-foot',null,h('button.do.night-go',{onclick:go},w.obols?'Sleep, for '+say(w.obols):'Sleep'))];
   page=open(life,{title:'The end of the day',small:d.day+' '+d.month.name,kind:'night',body:body(),first:()=>life.screen?.el.querySelector('.night-go'),
     onKey:e=>page.asleep===true&&e.code!=='Tab',onPad:()=>page.asleep===true,closed:()=>{if(night.open===page)night.open=null},
     // Whatever has gone wrong, nobody sleeps for ever: a page without a morning gives the city back.
@@ -142,7 +142,7 @@ export function dayPage(life,d,report){
     did.length?h('ul.night-did',null,...did.slice(0,4).map(r=>h('li',null,r.text))):!report.length&&!since&&h('p.night-since',null,'The night went by, and nobody wrote it down.'),
     sums.length>0&&h('section.night-part',null,h('h4',null,'What it brought and cost'),h('ul.night-sums',null,...sums.slice(0,6).map(sum),h('li.all',null,h('span',null,'In the purse'),h('b',null,life.purse.obols?short(life.purse.obols):'nothing')))),
     wait.length>0&&h('section.night-part',null,h('h4',null,'What waits'),h('ul.night-waits',null,...wait.map(t=>h('li',null,t)))),
-    h('div.home-row',null,h('button.do.night-up',{onclick:()=>life.close()},'Get up'),h('span.saved',null,'This is written down. You can stop here.'))].filter(Boolean);
+    h('footer.leaf-foot',null,h('button.do.night-up',{onclick:()=>life.close()},'Get up'),h('span.saved',null,'This is written down. You can stop here.'))].filter(Boolean);
 }
 /** The new day: the page he fell asleep on turns to morning. If he was up, hud/index.js opens it when nothing else is said. */
 night.after=(life,{date:d,report=[]})=>{
@@ -150,6 +150,6 @@ night.after=(life,{date:d,report=[]})=>{
   report.told=true;page.asleep=false;
   page.el.classList?.remove('asleep');page.el.classList?.add('morning');const head=page.el.querySelector?.('h2'),small=page.el.querySelector?.('.leaf-head small');if(head)head.textContent='Morning';if(small)small.textContent=d.month.name+', near '+d.month.near;
   page.fill(dayPage(life,d,report));
-  page.inner.querySelector?.('.night-up')?.focus?.({preventScroll:true});
+  page.el.querySelector?.('.night-up')?.focus?.({preventScroll:true});
   if(w?.home){const home=life.byId.get('home'),v=home.wakes?.(life);if(v){host.travel?.(v);home.risen?.(life)}}
 };

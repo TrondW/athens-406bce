@@ -1,6 +1,7 @@
 import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {untrodden} from '../city/trodden.js';
+import {solidWithin} from './solid-ground.js';
 import {BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
   InstancedMesh, Mesh, MeshStandardMaterial, Object3D} from 'three';
 import {RNG} from '../core/rng.js';
@@ -64,7 +65,7 @@ export function seatGroundTile({points,colours,anchors,firstHerb=Infinity}, {sur
     const x=anchors[i],z=anchors[i+1],end=anchors[i+2];
     const start=read;
     read=end;
-    if(swept?.(x,z))continue;
+    if(swept?.(x,z)||i>=3*firstHerb&&solidWithin(x,z,.06))continue;
     const y=surface(x,z), ground=heightAt(x,z);
     if(!Number.isFinite(y) || y<=0 || Math.abs(y-ground)>.18)continue;
     const r=.1;
@@ -196,7 +197,7 @@ export function springVerge({soil,heightAt,walkableHeightAt,collisionWorld,swept
     const accepted=[];
     for(let i=0;i<roots.length;i+=8){
       const x=roots[i],z=roots[i+1],radius=.44*roots[i+2];
-      if(swept?.(x,z)||!vacant(x,z,radius))continue;
+      if(swept?.(x,z)||solidWithin(x,z,.06)||!vacant(x,z,radius))continue;
       // The verge ribbon may be translucent. Grow from the actual
       // soil face under it, never from the raised walking surface.
       const y=soil(x,z),ground=heightAt(x,z);

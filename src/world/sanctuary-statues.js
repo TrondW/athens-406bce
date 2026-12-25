@@ -3,6 +3,8 @@
 // Greek marble was painted: warm skin, dark hair, coloured cloth and borders.
 // The types stand in for images nobody has seen. Which one stood in which
 // shrine is conjecture. Their colours are too.
+import {delivered} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {BufferAttribute,BufferGeometry,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -99,7 +101,7 @@ export const statues={
   }},
 };
 const loaded=new Map();
-const load=file=>{if(!loaded.has(file))loaded.set(file,new GLTFLoader().loadAsync(base+file));return loaded.get(file)};
+const load=file=>{if(!loaded.has(file))loaded.set(file,new GLTFLoader().loadAsync(addressOf(base+file)));return delivered(loaded.get(file))};
 export async function statueGeometry(name){
   const s=statues[name],{scene}=await load(s.file),P=[],N=[],C=[],S=[],U=[],v=new Vector3(),n=new Vector3();let lo=1e9,hi=-1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
   scene.updateMatrixWorld(true);

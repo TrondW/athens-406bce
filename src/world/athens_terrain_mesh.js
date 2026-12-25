@@ -1,3 +1,4 @@
+import {whole} from '../core/in-steps.js';
 import {declareRole} from '../core/roles.js';
 import {fantasy} from '../data/period.js';
 import {cutTerrain} from './terrain-holes.js';
@@ -1948,7 +1949,7 @@ export function coreVertex(x,z){
   return inner+(foot-inner)*cpuSmoothstep(basinEdge,1200,r);
 }
 
-export function buildAtticaTerrainGroup() {
+export function* terrainSteps() {
   const group = new THREE.Group();
   group.name = 'attica-terrain-and-sea';
 
@@ -1957,7 +1958,9 @@ export function buildAtticaTerrainGroup() {
   // High-res core 2.4 x 2.4 km (Acropolis, Agora, Slopes, Pnyx, Areopagus, Olympieion)
   // Render after buildings/roads (`renderOrder = 4`) so GPU early-Z/HSR rejects ~90% of occluded terrain pixels in streets!
   const macroGeo = buildAtticaBasinGeometry();
+  yield;
   const coreGeo = buildAtticaCoreGeometry();
+  yield;
   // The drain lies below the square, so the drawn soil is opened over it.
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,drainHoles());
   // The spring house and the court beside it are sunk in the slope.
@@ -1966,9 +1969,12 @@ export function buildAtticaTerrainGroup() {
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,quarterHoles());
   // So has the hero's.
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,homeHole());
+  yield;
   if(getCoreGrid().data&&!fantasy)layGround(coreGeo,terrainSurface(coreGeo.attributes.position,heightAt));
   // The coarse cells sag along the inner foot of the Acropolis wall.
+  yield;
   if(getCoreGrid().data&&!oldPlan)layRim(coreGeo);
+  yield;
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   declareRole(coreMesh,{ground:'core',runs:'terrain'});
@@ -1977,6 +1983,7 @@ export function buildAtticaTerrainGroup() {
   coreMesh.receiveShadow = true;
   coreMesh.renderOrder = 4;
   group.add(...terrainTiles(coreMesh,512));
+  yield;
 
   // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
   // Shadows follow the camera beyond the core grid. The four inner
@@ -1996,11 +2003,14 @@ export function buildAtticaTerrainGroup() {
     }
   }
   group.add(...basin);
+  yield;
   group.add(buildPortModel(basinSurface));
   group.add(buildAtticRivers(macroGeo,createMediterraneanStreamWaterMaterial()));
 
   // Sculpted 3D stratified Attic limestone cliff crag buttresses, ledges & grounded talus boulders
+  yield;
   group.add(buildAcropolisCliffCrags());
+  yield;
 
   // Saronic Gulf / Phaleron Bay / Piraeus Sea plane at y = 0.0 (64km expanse -> seamless horizon melt!)
   const seaGeo = new THREE.PlaneGeometry(64000, 64000, 1, 1);
@@ -2017,3 +2027,5 @@ export function buildAtticaTerrainGroup() {
 
   return group;
 }
+/** The same at one go. */
+export const buildAtticaTerrainGroup=()=>whole(terrainSteps);

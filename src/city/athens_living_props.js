@@ -1,3 +1,5 @@
+import {patient,whole} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {houseDoves} from './grand-goods.js';
 import {aspis,coarse,fitted,pilos,spearhead} from '../sculpt/wares.js';
 import {standable} from '../world/ground.js';
@@ -62,6 +64,7 @@ import {roadsideSupplies} from './street-supplies.js';
 import {gateYard,gateShelter} from './gate-shelter.js';
 import {greekTable} from '../world/greek-table.js';
 import {kitMaterial} from '../world/sanctuary-surface.js';
+import {treeIn} from '../world/tree-room.js';
 import {onPlannedGround,publicPlaces} from './public-places.js';
 import {barrowPose,barrowCargo,parkingSurface,barrowHandle,processionCart,gateCarts,rubbedIron} from './barrow.js';
 // Living City Infrastructure & Street Furniture for Summer 406 BCE Athens:
@@ -110,7 +113,7 @@ import { mulberry32 } from '../core/rng.js';
 import {fire,fireMaterial} from '../materials/fire-kit.js';
 
 // Shared async Poly Haven 3D Prop GLB loader & exported readiness barrier for athens_main.js
-const _propGltfLoader = new GLTFLoader();
+const _propGltfLoader = patient(new GLTFLoader());
 const _propModelPromises = [];
 
 export function waitForPropModels() {
@@ -1719,6 +1722,18 @@ function arborBatch(part,geometry,material,count){
   return mesh;
 }
 
+// The trees were there first: a shopkeeper sets his posts up beside one, a few
+// paces along the front, and looks for another street if there is no room.
+function besideTrees(p){
+  const c=Math.cos(p.ry),n=Math.sin(p.ry);
+  for(const d of [0,.8,-.8,1.6,-1.6,2.4,-2.4,3.4,-3.4,4.5,-4.5]){
+    const x=p.x+c*d,z=p.z-n*d,y=propSurfaceY(x,z);
+    if(treeIn({cx:x,cz:z,halfW:1.45*p.scaleX,halfD:1.2*p.scaleZ,rotY:p.ry,minY:y+.2,maxY:y+3.4})||d&&onPlannedGround({x,z,yaw:p.ry,w:2.4,d:2.1}))continue;
+    p.x=x;p.z=z;return true;
+  }
+  return false;
+}
+
 /**
  * Build Living Urban & Sanctuary Civic Props:
  *   - Carved Pentelic marble civic benches (exedrai) along Stoa of Zeus, Royal Stoa, Panathenaic Way & Acropolis
@@ -2093,7 +2108,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
     }
   }
   const awningSpots=pitches.map((a,i)=>fitStreetCounter(a,i,rnd)).filter(Boolean)
-    .filter(p=>!onPlannedGround({x:p.x,z:p.z,yaw:p.ry,w:2.4,d:2.1}));
+    .filter(p=>!onPlannedGround({x:p.x,z:p.z,yaw:p.ry,w:2.4,d:2.1})).filter(besideTrees);
   workshopApron(g,jarGround,[...pithosSpots,...extraAmphSpots],awningSpots,showApproaches&&approachTexture().image);
   if(showApproaches){
     const plan=approachTexture();
@@ -4080,7 +4095,7 @@ function addStreetAnimals(g, rootGroup, ground, herds=null) {
       shadowIndices.push(index);
       it.syncContact=y=>_syncAnimalShadowY(index,y+.005);
     }
-    const url = `/external_assets/pbr/models/animals/${spec.id}.glb`;
+    const url = addressOf(`/external_assets/pbr/models/animals/${spec.id}.glb`);
     const p = new Promise((resolve) => {
       _propGltfLoader.load(
         url,
@@ -5989,10 +6004,11 @@ function buildGoldenSunlitDustMotes() {
   return im;
 }
 
-export function buildAthensLivingProps(roads, {animals=true,herds=null}={}) {
+export function* propSteps(roads, {animals=true,herds=null}={}) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-living-props';
   root.add(kydathenaionTextiles());
+  yield;
   const propPools = {
     tables: [],
     tables2: [],
@@ -6018,39 +6034,60 @@ export function buildAthensLivingProps(roads, {animals=true,herds=null}={}) {
     woodenStool1: [],
   };
   const ground = roads ? tripodsGround(roads) : propSurfaceY;
+  yield;
   const cedar=marbleMaterial({variant:'timber',tint:0x895536});
   root.add(airingYard(roads?ground:heightAt,cedar),breadStand(roads?ground:heightAt,cedar));
+  yield;
   const marketGround = agoraSurface(roads,roads ? ground : heightAt);
+  yield;
   const clay=earthenware();
+  yield;
   const {market,dyers} = buildAgoraMarketStalls(propPools,marketGround,clay);
+  yield;
   root.add(market);
   const sanctuary=buildDionysianSanctuaryOverhaul(propPools,marketGround);
+  yield;
   const theatreFloor=courtSurface(marketGround,sanctuary.getObjectByName('v6-sanctuary-dionysus-beaten-earth-court'));
   const civicGround=(x,z)=>x>60&&x<150&&z>110&&z<175?theatreFloor(x,z):marketGround(x,z);
   root.add(buildGateStablesAndCarts(propPools,ground,marketGround,roads,sanctuary));
+  yield;
   root.add(buildVotivesHermsAndAltars());
   root.add(buildWeatheredPavingAndPebbles());
+  yield;
   root.add(buildUrbanCivicProps(dyers,roads ? ground : heightAt,roads,propPools,civicGround));
+  yield;
   root.add(southernShoulders(roads ? ground : heightAt));
+  yield;
   root.add(buildAgoraPlazaEdgeAndSanctuaryProps(propPools,civicGround));
+  yield;
   root.add(buildIconicCivicAndSacredLandmarks(civicGround));
+  yield;
   root.add(sanctuary);
   root.add(peripatosOfferings(civicGround,{
     vine:createGrapeVineLeafMaterial(),
   }));
+  yield;
   root.add(buildStreetLifeOvensTroughsAndWares(propPools,civicGround));
+  yield;
   root.add(koileCargo(ground));
   root.userData.tripodsGround = ground;
   root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
+  yield;
   root.add(buildKerameikosGardensVineyardsAndKilns(roads, roads ? ground : heightAt));
+  yield;
   root.add(buildAgoraLushFlowerStallAndPlanters(propPools,marketGround));
+  yield;
   root.add(buildAgoraCraftSacksBasinsAndCurbs(civicGround));
+  yield;
   root.add(buildStreetClutter(root, ground, animals, herds));
   root.add(buildV4AgoraMarketFloorClutter(propPools,marketGround));
+  yield;
   root.add(buildHearthAndKilnSmokeWisps());
   root.add(buildHangingLamps(marketGround));
   root.add(buildR38TripodsAndAgoraLife(propPools,ground,marketGround));
+  yield;
   root.add(buildCitywideDistrictStreetDressing(propPools,marketGround));
+  yield;
   if (animals) root.add(buildSoaringMediterraneanBirds());
   root.add(buildGoldenSunlitDustMotes());
 
@@ -6072,6 +6109,7 @@ export function buildAthensLivingProps(roads, {animals=true,herds=null}={}) {
     }
   }
   // Round 49: Solid watertight 16-seg Classical Greek woven wicker baskets (replaces openwork rib-cage GLB ghost baskets citywide!)
+  yield;
   const sharedWickerMat = createWickerMaterial();
   const spawnSolidBaskets = (name, instances, rScale, hScale) => {
     if (!instances || !instances.length) return;
@@ -6141,6 +6179,7 @@ export function buildAthensLivingProps(roads, {animals=true,herds=null}={}) {
     let cellsCreated = 0;
     for (const im of syncInstanced) {
       const cells = partitionPropInstancedMesh(im.parent || root, im, { gridN: 3, minTotalTris: 12000, streetDetailMaxDist: 135 });
+      yield;
       if(im.name==='agora-black-glazed-skyphoi'){
         // Include the handles and largest scale in the projected diameter.
         // At two pixels across this 76 mm cup is under one pixel tall.
@@ -6178,3 +6217,5 @@ export function buildAthensLivingProps(roads, {animals=true,herds=null}={}) {
 
   return root;
 }
+/** The same at one go. */
+export function buildAthensLivingProps(...how){return whole(()=>propSteps(...how))}

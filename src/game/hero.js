@@ -18,6 +18,8 @@ import {findHold} from './hero-climb.js';
 import {Climb} from './hero-climb-body.js';
 import {OnLadder,ladderAt} from './hero-ladder.js';
 import {choose,loadMoves,over} from './hero-moves.js';
+import {Swim} from './hero-swim.js';
+import {HeroJolt} from './hero-jolt.js';
 
 const ease=(k,dt)=>1-Math.exp(-k*dt);
 const HARD=13.5; // m/s2, the most his legs give
@@ -29,7 +31,7 @@ export class Hero{
     this.locks=new Set();this.breath=1;this.winded=false;this.heading=0;this.now=0;this.grade=0;this.face=null;this.held=null;
     this.position={x:0,y:0,z:0};this.ms=0;this.vault=null;this.looked=9;this.room=9;this.side=0;this.squeeze=0;this.time=0;this.pass=0;
     this.talks=[];this.bed=null;this.force={x:0,z:0};this.going=[0,0];this.aim=null; // what pushes him, m/s2, and the way he wants to go
-    walker.hero=this;
+    this.swim=new Swim(this);walker.hero=this;
   }
   // ---- what the rest of the game uses ----
   get view(){return this.walker.thirdPerson?'third':'first'}
@@ -81,6 +83,7 @@ export class Hero{
   /** group: where the city's own coordinates apply. */
   embody(body,group){
     this.body=body;this.motion=new HeroMotion(body.pose,body.clips,{scale:body.height,onStep:(side,speed,p)=>this._step(side,speed,p)});
+    this.motion.jolt=new HeroJolt(this);
     group.add(body.root);body.root.visible=false;this.appear();
     loadMoves().then(v=>this.learn(v)).catch(()=>{}); // without them he moves by hero-motion.js alone
   }
@@ -95,11 +98,11 @@ export class Hero{
   appear(cut=true){
     if(!this.motion)return;
     const w=this.walker,p=w.worldPos;this.heading=w.yaw+Math.PI;this.now=0;this._drop();this.vault=null;this.bed?.end(true);this.bed=null;this.face=this.aim=null;this.force.x=this.force.z=0;for(const t of this.talks)t.end();this.talks.length=0;
-    this.motion.place(p.x,w._feetY,p.z,this.heading,(x,z)=>w._groundYAt(x,z));this.body.reset();this.camera.reset(cut);
+    this.motion.place(p.x,w._feetY,p.z,this.heading,(x,z)=>w._groundYAt(x,z));this.body.reset();this.camera.reset(cut);this.swim.reset();
   }
   _step(side,speed,p){
-    if(!this.leads||speed<.12)return;
-    const w=this.walker,surface=w._surfaceTypeAt(p.x,p.z);
+    if(!this.leads||speed<.12||this.swim.on)return;
+    const w=this.walker,surface=w._surfaceTypeAt(p.x,p.z);if(surface==='water')this.swim.sea?.tread(p.x,p.z,speed,this.swim.s.depth);
     emit('step',{surface,foot:side==='L'?'left':'right',speed});w._onFootstep?.(surface,speed>3.4,false);
   }
 
@@ -110,11 +113,13 @@ export class Hero{
     if(this.horse?.ridden)return this.horse.steer(dt,want);
     // On his way to a wall he was asked to climb: he keeps to it, unless he is sent elsewhere.
     if(this.soon>0&&free){const {go}=this;if(!(want.amount>.05)){go.run=this.now>2.4;want=go}else if(want.x*go.x+want.z*go.z<.5)this.soon=0}
+    if(this.swim.step(dt,free?want:null))return this.swim.steer(dt,want,out);
     let amount=free?want.amount:0,top=0;
     if(amount>.05){
       top=w.isCrouching?SPEEDS.crouch:want.sprint?SPEEDS.sprint:want.run?SPEEDS.run:want.walk?SPEEDS.stroll:want.analog?mix(.7,SPEEDS.brisk,smooth(amount,.1,.95)):SPEEDS.brisk;
-      if(want.slow)top=Math.min(top,want.slow);
-      this.face=null;
+      if(want.slow&&!this.swim.s.depth)top=Math.min(top,want.slow);
+      if(w.duck>.1)top=Math.min(top,mix(SPEEDS.sprint,SPEEDS.crouch,smooth(w.duck,.1,1))); // bent low nobody runs
+      top=this.swim.walk(top,Math.atan2(want.x,want.z));this.face=null;
     }
     // Breath lasts nine seconds of sprinting and comes back in seven.
     const now=Math.hypot(w.velocity.x,w.velocity.z);
@@ -220,7 +225,7 @@ export class Hero{
   // ---- among people ----
   /** Everyone within two metres and a half, in his own axes: ahead, side (left is +). */
   /** Where he is, for the people about him; with the horse's line if there is a horse. */
-  get presence(){const p=this.walker.worldPos,o=this._here??={};o.x=p.x;o.y=p.y;o.z=p.z;o.horse=this.horse?.path??null;return o}
+  get presence(){const p=this.walker.worldPos,o=this._here??={};o.x=p.x;o.y=p.y;o.z=p.z;o.horse=this.horse?.path??null;o.r=this.walker.playerRadius;o.busy=!!(this.locked||this.talks.length);return o}
   _company(yaw){
     const p=this.walker.worldPos,s=Math.sin(yaw),c=Math.cos(yaw),out=[];
     for(const o of this.world?._collect(p.x-2.5,p.x+2.5,p.z-2.5,p.z+2.5)??[])if(o.tag==='person'){const dx=o.cx-p.x,dz=o.cz-p.z,d=Math.hypot(dx,dz);if(d<2.5)out.push({d,ahead:dx*s+dz*c,side:dx*c-dz*s,r:o.radius})}
@@ -238,7 +243,7 @@ export class Hero{
         this.felt=this.time;const p=this.walker.worldPos,s=Math.sin(goal),c=Math.cos(goal),free=k=>!this.world.resolveCapsule(p.x+s*.5+c*k*.6,p.z+c*.5-s*k*.6,this.walker._feetY,.28,1.6).hitCount;
         if(!free(this.pass)&&free(-this.pass))this.pass=-this.pass;
       }
-      turn=clamp(turn+this.pass*(.25+.75*close)*mid,-.85,.85);room=Math.min(room,mix(.75,3.2,smooth(o.ahead-o.r,.35,reach)+(1-mid)*.5));
+      turn=clamp(turn+this.pass*(.10+.30*close)*mid,-.34,.34);room=Math.min(room,mix(1.7,5.2,smooth(o.ahead-o.r,.35,reach)+(1-mid)*.5)); // he goes a little aside; who is sent straight at somebody pushes him (jostle.js)
     }
     if(!turn)this.pass=0;if(near>2)room=Math.min(room,mix(2.6,1.35,smooth(near,2,6)));
     this.room+=(room-this.room)*ease(room<this.room?9:3,dt);this.side+=(turn-this.side)*ease(7,dt);return this.side;
@@ -282,6 +287,7 @@ export class Hero{
     if(this.locked)return true;
     if(this.horse?.ridden){this.horse.dismount();return true}
     if(!this.leads||this.vault||!this.walker._isGrounded)return false;
+    if(this.swim.on)return this.swim.out(true);
     if(this._reach(true))return true;
     const l=this._before();
     if(!l){ // asked for a stride too early he goes on to the wall and up it from there
@@ -339,12 +345,14 @@ export class Hero{
   _words(){
     const c=this.vault?.ladder;if(c)return c.mode==='go'&&c.auto!==-1?'Climb down':null;
     if(this.vault)return this.vault.climb?.resting?'Climb down':null;
+    if(this.swim.on)return this.swim.out(false)?'Climb out':null;
     const l=this._ladder();return l?l.from==='top'?'Climb down the ladder':'Climb the ladder':null;
   }
   /** E, or the jump in front of a ladder. True if there was one. */
   _reach(facing=false){
     const c=this.vault?.ladder;if(c){if(facing)return false;c.auto=-1;return true}
     if(this.vault){if(facing||!this.vault.climb?.resting)return false;this._down(this.vault.climb);return true}
+    if(this.swim.on)return !facing&&this.swim.out(true);
     const f=this._ladder(facing);if(!f)return false;
     const w=this.walker,p=w.worldPos,v=w.velocity;this.gesture=null;this.motion.gesture=null;this.motion.talking=0;w.isCrouching=false;w.perch=null;this.soon=0;
     this.vault={ladder:new OnLadder(this.motion,f.l,f.from,[v.x,v.z],{x:p.x,y:w._feetY,z:p.z}),yaw:f.l.yaw,l:f.l};
@@ -383,6 +391,7 @@ export class Hero{
   }
   /** While he climbs, the hands and not the capsule decide where he is. */
   carry(dt){
+    if(this.swim.carry(dt))return true;
     if(this.horse?.carry(dt))return true;
     if(this.bed?.carry(dt))return true;
     if(this.soon>0&&!this.vault){
@@ -415,7 +424,7 @@ export class Hero{
     return true;
   }
   landed(height){
-    if(!this.leads)return;
+    if(!this.leads||this.swim.plunge(height))return;
     this.motion.land(height);const w=this.walker,surface=w._surfaceTypeAt(w.worldPos.x,w.worldPos.z);
     emit('land',{height});w._onFootstep?.(surface,height>.4,true);
   }
@@ -443,17 +452,18 @@ export class Hero{
     this.horse?.tick(dt);const ramp=riding?w._feetY:this._ramp(dt,vx,vz);
     if(riding)m.ride(dt,this.horse,[w.yaw+Math.PI,w.pitch]);
     else if(this.vault?.climb||this.vault?.ladder)(this.vault.climb??this.vault.ladder).draw(m,dt);
-    else if(!this.bed?.draw(m,dt))m.update(dt,{x:p.x,y:w._feetY,ramp,z:p.z,vx,vz,vy:w._velY,grounded:w._isGrounded,crouch:w.isCrouching,grade:this.grade,aim:w.lastCollision?.hitCount&&this.now>.25?null:this.aim,face:this.vault?this.vault.yaw:this.face,vault:this.vault,held:!!this.held,
+    else if(!this.bed?.draw(m,dt))m.update(dt,{x:p.x,y:w._feetY,ramp,z:p.z,vx,vz,vy:w._velY,grounded:w._isGrounded,crouch:w.isCrouching?1:w.duck,grade:this.grade,aim:w.lastCollision?.hitCount&&this.now>.25?null:this.aim,face:this.vault?this.vault.yaw:this.face,vault:this.vault,held:!!this.held,
       ground:(x,z)=>w._groundYAt(x,z),look,wading});
+    if(!riding)this.swim.draw(dt,m);
     if(this.held)this._carryItem();
     if(this.horse?.state==='led')m.leadHand(this.horse);
-    b.follow(dt,m);b.pose.write();
+    b.follow(dt,m);m.hands(dt);b.pose.write();
     b.root.position.set(m.x,m.y+.0095*b.height,m.z);b.root.rotation.y=m.yaw;this.horse?.hands();
     Object.assign(this.position,{x:p.x,y:w._feetY,z:p.z});
 
-    const inside=w.getInteriorFloorY?.(p.x,p.z),high=riding?this.horse.u:0,nag=this.horse;let o=this.camera.update(dt,{x:p.x,y:w._feetY+.62*high,ramp:ramp+.62*high,z:p.z,yaw:w.yaw,pitch:w.pitch,vx,vz,speed:this.now,go:this.vault?.climb||this.vault?.ladder?this._go(vx,vz):this.now>.3&&!riding&&!this.vault?this.going:null,wall:this._behind(),crouch:m.crouch,height:b.height,world:this.world,
+    const inside=w.getInteriorFloorY?.(p.x,p.z),high=riding?this.horse.u:0,nag=this.horse;let o=this.camera.update(dt,{x:p.x,y:w._feetY+.62*high,ramp:ramp+.62*high,z:p.z,yaw:w.yaw,pitch:w.pitch,vx,vz,speed:this.now,goal:riding||this.vault?null:w.wish,go:this.vault?.climb||this.vault?.ladder?this._go(vx,vz):this.now>.3&&!riding&&!this.vault?this.going:null,wall:this._behind(),crouch:m.crouch,height:b.height,world:this.world,
       ground:(x,z)=>w._groundYAt(x,z),ceiling:inside==null?null:inside+2.5,eye:w.eyeHeight,whole:!!(this.vault||this.soon>0),looked:this.looked,zoom:clamp(w._desiredArmDist/3.2,.55,1.65),baseFov:w.baseFov,reduced:w.reducedMotion,align:this.align!==false&&w._recenterTargetYaw===null,
-      ride:high?{u:high,v:nag.speed,a:nag.pace.a,spin:nag.spin,yaw:nag.yaw,tilt:nag.gait.tilt,dodge:nag.dodge??0,wide:w.engine.camera.aspect}:null});
+      ride:high?{u:high,v:nag.speed,a:nag.pace.a,spin:nag.spin,yaw:nag.yaw,tilt:nag.gait.tilt,dodge:nag.dodge??0}:null,aspect:w.engine.camera.aspect});
     w.yaw+=o.cut;this._yaw=w.yaw;this._pitch=w.pitch;
     let aside=0;const mid=[p.x,p.z];if(this.bed){o=this.bed.lens(dt,o);aside=this.bed.at;if(this.bed.done){this.bed=null;aside=0}}
     for(const t of this.talks){o=t.lens(dt,o,inside==null?null:inside+2.5);if(t.at>aside){aside=t.at;mid[0]=mix(p.x,t.M[0],aside);mid[1]=mix(p.z,t.M[2],aside)}}
@@ -494,7 +504,7 @@ export class Hero{
    * the strap of the bag, at midday wipes his brow. Any step ends it.
    */
   _alone(dt,riding){
-    const free=!riding&&!this.bed&&this.now<.05&&!this.gesture&&!this.held&&!this.locked&&this.face===null&&!this.vault&&this.motion.talking<.05&&!this.horse?.busy&&!this.walker.isCrouching&&this.walker._isGrounded;
+    const free=!riding&&!this.bed&&this.now<.05&&!this.gesture&&!this.held&&!this.locked&&this.face===null&&!this.vault&&this.motion.talking<.05&&!this.horse?.busy&&!this.walker.isCrouching&&this.walker._isGrounded&&!this.swim.on;
     if(!free||this.looked<1){this.waits=free?Math.max(3,this.waits??7):7;return}
     if((this.waits=(this.waits??7)-dt)>0)return;
     const n=this.idles=(this.idles??0)+1,hour=this.walker.engine.dateSpec?.localSolarHour??9,hot=hour>11&&hour<15.5;

@@ -15,6 +15,7 @@ import {groundLayerFunctions,onCrown} from '../materials/ground-layers.js';
 import {declareRole} from '../core/roles.js';
 import {greenness} from './green-ground.js';
 import {agoraCover,civicCharts} from './civic-ground.js';
+import {layStone} from './solid-ground.js';
 
 const fract=v=>v-Math.floor(v),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
 function hash(x,y){
@@ -165,7 +166,7 @@ export function createLooseStones({root,textures,origin,soil,heightAt,walkableHe
     while((active||jobs.length)&&performance.now()-t<budget){
       if(!active){const [,kind,i,j]=jobs.pop();if(cells[kind].has(i+','+j))continue;active={kind,i,j,run:plan(kind,i,j)}}
       const step=active.run.next();
-      if(step.done){cells[active.kind].set(active.i+','+active.j,{i:active.i,j:active.j,list:step.value});dirty||=step.value.length>0;active=null}
+      if(step.done){cells[active.kind].set(active.i+','+active.j,{i:active.i,j:active.j,list:step.value});if(active.kind!=='pebble')for(const p of step.value)if(p.s>.07)layStone(p.x,p.z,.85*p.s*p.w,.68*p.s,p.yaw);dirty||=step.value.length>0;active=null}
     }
     // Wait for the last cell, but never longer than a third of a second.
     if(!dirty||jobs.length&&t-(update.drawn??0)<330)return;

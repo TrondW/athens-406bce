@@ -3,6 +3,7 @@
 // fit but set down as each man brought them, and many grave stelai and worked
 // stones were built in" (Thuc. 1.93). Above the stone stands sun-dried brick
 // under lime plaster. See docs/FORTIFICATION_SURVEY.md. Upper works are inferred.
+import {whole} from '../core/in-steps.js';
 import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -1292,7 +1293,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   return group;
 }
 
-export function buildAthensFortifications(soil=heightAt) {
+export function* wallSteps(soil=heightAt) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-fortifications';
   declareRole(root,{front:'own'});
@@ -1321,21 +1322,28 @@ export function buildAthensFortifications(soil=heightAt) {
   }));
 
   // 2. North, Middle/South & Phaleric Long Walls stretching SW to Piraeus & Phaleron!
+  yield;
   root.add(buildFortificationPolyline(LONG_WALLS.north, {
     closed: false, wallH: 8.2, thick: 3.6, name: 'long-wall-north', doubleBattlements: true, sharedMats,
   }));
+  yield;
   root.add(buildFortificationPolyline(LONG_WALLS.south, {
     closed: false, wallH: 8.2, thick: 3.6, name: 'long-wall-south', doubleBattlements: true, sharedMats,
   }));
+  yield;
   root.add(buildFortificationPolyline(LONG_WALLS.phaleric, {
     closed: false, wallH: 7.0, thick: 3.2, name: 'long-wall-phaleric', doubleBattlements: true, sharedMats,
   }));
 
   // 3. Dense wartime 406 BCE pitched-canvas refugee camps with glowing campfires between the Long Walls & inner wall margins
+  yield;
   root.add(buildLongWallsRefugeeShelters(sharedMats));
+  yield;
   const vacant=plantingClearance();
   root.add(wallMargin(soil,vacant),roadsideWork(vacant));
+  yield;
   root.add(marginClumps('long-walls:highway-verges',highwayMargins(atticaGround,vacant),92));
+  yield;
   root.add(waysideOffering(soil,sharedMats.limestone));
   // Flames for the gate torches and watch fires (gate-fires.js).
   // Read by outworks.js for the fitted stones near the walker.
@@ -1343,3 +1351,5 @@ export function buildAthensFortifications(soil=heightAt) {
 
   return root;
 }
+/** The same at one go. */
+export function buildAthensFortifications(...how){return whole(()=>wallSteps(...how))}

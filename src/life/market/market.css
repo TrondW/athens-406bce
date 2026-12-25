@@ -1,35 +1,36 @@
 /* The counter, the cloth and the purse. */
 .market .leaf-body{font-size:calc(16px*var(--words));line-height:1.45}
-.market h3{margin:0 0 8px;font:400 calc(26px*var(--words))/1.15 var(--face)}
+.market h3{margin:0 0 8px;font:400 calc(26px*var(--words))/1.15 var(--name)}
 .market p{margin:0 0 12px;max-width:36em}
-.market .soft{color:#4c504b}
-.market .pic{display:block}.market .pic svg,.market .pic canvas{display:block;width:100%;height:100%}.market .metal canvas{filter:drop-shadow(0 1px 1px #0005)}.market .big-coin canvas,.under-eye canvas{filter:drop-shadow(0 5px 6px #0006);touch-action:pan-y}.market .metal.raw{background:radial-gradient(circle at 42% 40%,#d6d1c4,#a39d8e 58%,#0000 61%)}.market .thing-coin{aspect-ratio:1;margin:auto}
-.market .says{font:calc(21px*var(--words))/1.42 var(--face);max-width:34em;min-height:2.84em}
-.market .says b{font-weight:600;color:var(--clay-dark)}
-.market .counter{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin:4px 0 20px;padding:12px;background:#d9c49a;border-radius:3px;box-shadow:inset 0 0 0 1px #22282a1c}
-.market .counter.his{background:#d3cdbb}
-.market .ware{display:grid;justify-items:center;gap:1px;padding:8px 6px 10px;border-radius:3px;text-align:center;min-height:44px;transition:background .15s}
+.market .soft{color:var(--soft)}
+.market .pic{display:block}.market .pic svg,.market .pic canvas{display:block;width:100%;height:100%}.market .metal canvas{filter:drop-shadow(0 1px 1px #0005)}.market .big-coin canvas,.under-eye canvas{filter:drop-shadow(0 5px 6px #0006);touch-action:pan-y}.market .metal.raw{background:radial-gradient(circle at 42% 40%,var(--silver-2),var(--steel) 58%,#0000 61%)}.market .thing-coin{aspect-ratio:1;margin:auto}
+.market .says{font:calc(21px*var(--words))/1.42 var(--read);max-width:34em;min-height:2.84em}
+.market .says b{font-weight:600;color:var(--leaf-ink)}
+/* His counter is a board of olive wood; what lies on it is struck in silver, like the coin that buys it. */
+.market .counter{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin:4px 0 20px;padding:12px;background:var(--olive-up);color:var(--white)}
+.market .counter.his{background:var(--olive)}
+.market .ware{display:grid;justify-items:center;gap:1px;padding:8px 6px 10px;text-align:center;min-height:44px;transition:background .15s}
 .market .ware .pic{width:104px;height:83px}
-.market .ware b{font-weight:600;font-size:1em}.market .ware span{font-size:1em;color:#2f3432}
-.market .ware:hover:not([disabled]),.market .ware:focus-visible{background:var(--card)}
+.market .ware b{font-weight:600;font-size:1em}.market .ware span{font-size:1em;color:var(--pale)}
+.market .ware:hover:not([disabled]),.market .ware:focus-visible{background:var(--olive-mid)}.market .ware:focus-visible{outline-color:var(--leaf)!important}
 .market .ware.none{cursor:default}.market .ware.none .pic{opacity:.28;filter:grayscale(1)}
 .market .does{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;align-items:center}
-.xp .market.leaf button.do{background:none;box-shadow:inset 0 0 0 1.5px #22282a88;color:var(--print)}
-.xp .market.leaf button.do:hover:not([disabled]){background:var(--card-2)}
-.xp .market.leaf button.do.main{background:var(--clay);box-shadow:none;color:#fff8ec}
-.xp .market.leaf button.do.main:hover:not([disabled]){background:var(--clay-dark)}
-.xp .market.leaf button.do.back{box-shadow:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#22282a66}
-.xp .market.leaf button.do[disabled]{background:#22282a14;box-shadow:none;color:#5a5e59;cursor:default}
+.xp .market.leaf button.do{background:var(--silver-2);color:var(--ink)}
+.xp .market.leaf button.do:hover:not([disabled]){background:var(--silver-3)}
+.xp .market.leaf button.do.main{background:var(--olive);box-shadow:none;color:var(--white)}
+.xp .market.leaf button.do.main:hover:not([disabled]){background:var(--olive-mid)}
+.xp .market.leaf button.do.back{background:none;font:calc(16px*var(--words))/1.3 var(--read);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--steel)}
+.xp .market.leaf button.do[disabled]{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--soft);cursor:default}
 .market .usual{margin:0 0 16px}
 .market .one{display:grid;grid-template-columns:minmax(200px,340px) 1fr;gap:28px;align-items:start}
-.market .look{background:#d9c49a;border-radius:3px;padding:14px;text-align:center}
+.market .look{background:var(--olive-up);color:var(--white);padding:14px;text-align:center}
 .market .look .pic:first-child{width:100%;max-width:300px;margin:auto;aspect-ratio:5/4}
 .market .mood{margin:10px 0 0}
 .market .pebbles{display:flex;gap:7px;justify-content:center;margin-bottom:5px}
-.market .pebbles i{width:15px;height:12px;border-radius:52% 48% 55% 45%;box-shadow:inset 0 0 0 1.5px #22282a77}.market .pebbles i.on{background:#4a4238;box-shadow:none}
+.market .pebbles i{width:15px;height:12px;border-radius:52% 48% 55% 45%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--night) 47%,#0000)}.market .pebbles i.on{background:var(--soft);box-shadow:none}
 .market .amount{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .xp .market.leaf .amount button.do{width:48px;padding:0;height:48px;text-align:center;font-size:calc(26px*var(--words));line-height:48px}
-.market .sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.market .sum b{font:calc(21px*var(--words))/1.2 var(--face)}
+.market .sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.market .sum b{font:calc(21px*var(--words))/1.2 var(--name)}
 .market .asks small{font-size:1em;width:100%}
 .market .coins{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;row-gap:5px}
 .market .coins .owl{width:44px;height:44px}.market .coins .drachma{width:30px;height:30px}.market .coins .half{width:23px;height:23px}.market .coins .obol{width:17px;height:17px}
@@ -40,36 +41,37 @@
 @keyframes lay{0%{opacity:0;transform:translateY(-16px) rotate(24deg)}}
 .market .more{margin-left:8px}
 .market .argue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;margin:14px 0}
-.xp .market .argue button{padding:11px 14px;min-height:44px;border-radius:3px;background:var(--card-2);font:calc(18px*var(--words))/1.35 var(--face)}
-.xp .market .argue button:hover{background:#dccda8}
+.xp .market .argue button{padding:11px 14px;min-height:44px;background:var(--silver-2);font:calc(18px*var(--words))/1.35 var(--read)}
+.xp .market .argue button:hover{background:var(--silver-3)}
 .market .purse{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
 .market .purse b{font-weight:500}
-.market .paid{padding:20px;background:#d9c49a;border-radius:3px;min-height:160px}
+.market .paid{padding:20px;background:var(--silver-2);min-height:160px}
 /* one coin, close */
 .market .first-owl{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:34px;align-items:center}
 .market .big-coin{text-align:center}.market .big-coin .pic:first-child{width:min(320px,58vw);aspect-ratio:1;margin:auto}
 .market .big-coin .wave{width:200px;margin:10px auto 0}
-.market .first-owl p{font:calc(21px*var(--words))/1.45 var(--face)}
+.market .first-owl p{font:calc(21px*var(--words))/1.45 var(--read)}
 /* the satchel */
 .market .bag{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:26px;align-items:start}
-.market .cloth{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:290px;padding:20px 18px calc(20px + var(--sag,0px));background:#c9b27f;border-radius:4px 4px 50% 50%/4px 4px calc(6px + var(--sag,0px)) calc(6px + var(--sag,0px));box-shadow:inset 0 0 0 1px #22282a1f,inset 0 7px 0 #8a3420cc,inset 0 11px 0 #c9b27f,inset 0 13px 0 #8a342088;transition:padding .3s}
-.xp .market .lies{position:relative;width:112px;height:96px;border-radius:4px;transform:translateY(var(--y,0)) rotate(var(--r,0))}
+/* An olive cloth with a silver border. */
+.market .cloth{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:290px;padding:24px 18px calc(20px + var(--sag,0px));background:var(--olive-up);border-radius:0 0 50% 50%/0 0 calc(6px + var(--sag,0px)) calc(6px + var(--sag,0px));box-shadow:inset 0 7px 0 var(--olive),inset 0 9px 0 var(--steel);transition:padding .3s}
+.xp .market .lies{position:relative;width:112px;height:96px;transform:translateY(var(--y,0)) rotate(var(--r,0))}
 .market .lies .pic{position:absolute;inset:5px 3px;filter:drop-shadow(0 3px 2px #0003)}
 .market .lies .pic:nth-child(2){transform:translate(12px,5px) scale(.94)}.market .lies .pic:nth-child(3){transform:translate(-11px,8px) scale(.9)}
-.market .lies .n{position:absolute;right:2px;bottom:0;min-width:25px;padding:1px 5px;border-radius:12px;background:var(--card);text-align:center;font-weight:600}
-.xp .market .lies.on{background:#f6efdfb8;box-shadow:0 0 0 2px var(--clay)}
-.market .lies.his{height:96px}.market .lies .word{font:calc(18px*var(--words))/1.2 var(--face)}
-.market .strap{font:calc(21px*var(--words))/1.4 var(--face)}
+.market .lies .n{position:absolute;right:2px;bottom:0;min-width:25px;padding:3px 5px 1px;background:var(--silver);color:var(--ink);text-align:center;font:600 calc(16px*var(--words))/1.2 var(--name)}
+.xp .market .lies.on{background:var(--olive-mid);box-shadow:0 0 0 2px var(--leaf)}.xp .market .lies:focus-visible{outline-color:var(--leaf)!important}
+.market .lies.his{height:96px}.market .lies .word{color:var(--white);font:calc(18px*var(--words))/1.2 var(--read)}
+.market .strap{font:calc(21px*var(--words))/1.4 var(--read)}
 .market .money{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
 .market .book,.market .who{list-style:none;margin:0;padding:0}
-.market .book li{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-bottom:1px solid #22282a17}.market .book b{font-weight:500;white-space:nowrap}
-.xp .market .who button{display:grid;grid-template-columns:auto 1fr;gap:0 12px;width:100%;padding:9px 10px;min-height:44px;border-radius:3px}.xp .market .who button:hover{background:var(--card-2)}
+.market .book li{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--night) 9%,#0000)}.market .book b{font-weight:500;white-space:nowrap}
+.xp .market .who button{display:grid;grid-template-columns:auto 1fr;gap:0 12px;width:100%;padding:9px 10px;min-height:44px}.xp .market .who button:hover{background:var(--silver-2)}
 .market .who span:last-child{grid-column:2}
 /* the tester's table */
 .tester .waiting{display:flex;flex-wrap:wrap;gap:4px;min-height:36px;align-items:center}.tester .waiting .owl{width:34px;height:34px}.tester .waiting .drachma{width:23px;height:23px}
-.tester .bench{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin:10px 0;padding:18px;background:#b9b3a4;border-radius:3px;min-height:270px}
+.tester .bench{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;margin:10px 0;padding:18px;background:var(--olive);color:var(--white);min-height:270px}
 .tester .under-eye .large{width:240px;height:240px;margin:auto}.tester .under-eye .small{width:165px;height:165px;margin:auto}
-.tester .scales{width:230px;height:184px}.tester .tells{min-height:4.4em;margin:8px 0 0;font:calc(21px*var(--words))/1.4 var(--face)}
+.tester .scales{width:230px;height:184px}.tester .tells{min-height:4.4em;margin:8px 0 0;font:calc(21px*var(--words))/1.4 var(--read)}
 .tester .judge .do{flex:1 1 180px;text-align:center}
 @media (max-width:720px){
   .market .one,.market .bag,.market .first-owl{grid-template-columns:1fr;gap:16px}

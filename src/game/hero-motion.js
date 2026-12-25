@@ -11,6 +11,7 @@ import {Spring,ankleAt,FOOT,stepAt,dutyAt,running,sprinting,runs,fromClip,fromCu
 
 const {X,Y,Z}=axes,TAU=Math.PI*2,ease=(k,dt)=>1-Math.exp(-k*dt);
 const v=new Vector3(),w=new Vector3(),u3=new Vector3(),q=new Quaternion(),q2=new Quaternion();
+const ROPE=.0075;                  // half as thick as a rein or halter in the hand
 const REST=.105,TOE=.13;           // half the width between the feet, and how far the toes turn out
 const REACH=.7935;                 // longest leg from hip to ankle
 const LIFTS=[-.35,-.7,-1.1];         // how far a heel may be off the ground
@@ -131,7 +132,7 @@ export class HeroMotion{
     const {pose}=this,k=this.scale,{ground}=s;
     this.x=s.x;this.y=s.y;this.z=s.z;this.time+=dt;
     const speed=Math.hypot(s.vx,s.vz),body=speed/k,mv=this.move,vault=mv?null:s.vault; // a recorded vault is a move like the others
-    this.speed=speed;this.crouch+=((s.crouch?1:0)-this.crouch)*ease(9,dt);
+    this.speed=speed;this.crouch+=(Number(s.crouch??0)-this.crouch)*ease(9,dt);
     const airborne=!s.grounded;this.airTime=airborne?(this.airTime??0)+dt:0;
     this.air+=((airborne&&this.airTime>.05||vault?1:0)-this.air)*ease(airborne?16:20,dt);
 
@@ -186,6 +187,9 @@ export class HeroMotion{
     this.haste=(this.haste??0)+(Math.max(0,quick-beat)-(this.haste??0))*ease(18,dt);
     const own=beat;if(this.haste>.01){beat+=this.haste;step=Math.max(.10,body/(2*beat))}
     this.stride=step*k;
+    // Whoever faces his way and does not get on is held by something: his stride waits, and the foot in the air goes down beside the other.
+    this.pinned=speed<.12&&Math.abs(gap)<.6&&this.moving&&!mv?(this.pinned??0)+dt:0;
+    this.waits=(this.waits??0)+((this.pinned>.08?1:0)-(this.waits??0))*ease(this.pinned>.08?9:13,dt);
     if(mv)this.phase=mv.phase();
     else if(this.moving&&!airborne)this.phase=(this.phase+beat*dt)%1;
     // Slowing down, feet stay longer on the ground. A foot that has just left it must not fall back.
@@ -277,16 +281,19 @@ export class HeroMotion{
     if(vault)this._hands(vault);
     this._bear(dt,mv);
     this.gesture?.(pose,dt,this);
+    this.jolt?.draw(pose,dt,this); // he ran into something (hero-jolt.js)
     this._gaze(dt,s);
-    const fist=mix(.34,.80,Math.max(gR,this.air*.4));if(!this.grips){pose.grip('L',fist);pose.grip('R',fist)}
+    this.tight=Math.max(gR,this.air*.4);
   }
+  /** The fingers, last of all, when everybody who has something for a hand to do has said so. */
+  hands(dt){const {pose}=this;pose.slack(this.tight??0);this.tight=0;pose.settle(dt,this.time,this.moving&&!(this.air>.5)?this.phase:-1)}
   /** On a horse, getting on or off: horse-rider.js. */
   ride(dt,horse,look){this.move=this._move=null;this.soft.forget();ride(this,dt,horse,look)}
   /** The rein in his right hand while the horse walks beside him. */
   leadHand(horse){
     const {pose}=this,b=horse.body,p=v.copy(b.bits[0]).add(b.bits[1]).multiplyScalar(.5*b.root.scale.x).applyQuaternion(b.root.quaternion).add(b.root.position);this.toLocal(p,w);
     const s=pose.P('R_UpperArm'),far=w.sub(s);far.y=Math.min(far.y,-.05);const n=far.length();far.multiplyScalar(Math.min(.40,n*.6)/n);const goal=new Vector3(s.x+clamp(far.x,-.32,-.02),s.y-.27,s.z+clamp(far.z,-.12,.34));
-    pose.reach('R',goal,{fingers:v.set(-.35,.1,.9).clone(),thumb:w.set(.1,1,0).clone(),elbow:u3.set(-.4,-1,-.4).clone()});pose.grip('R',.92);
+    pose.reach('R',goal,{fingers:v.set(-.35,.1,.9).clone(),thumb:w.set(.1,1,0).clone(),elbow:u3.set(-.4,-1,-.4).clone()});pose.clasp('R',ROPE);
   }
   /** He stops over the foot in front: it stays, the other closes up to it, and the hips come between them. */
   _halt(){
@@ -385,7 +392,7 @@ export class HeroMotion{
         const u=f.u=(p-duty)/(1-duty),old=f.mode==='swing';
         if(!old||f.anew){f.u0=old?Math.min(u,.9):0;f.h0=old?f.h-A[2]:0;f.off.set(f.P.x-N.x,0,f.P.z-N.z);f.offYaw=wrap(f.yaw-yawN);f.g0=f.P.y+(f.mode==='step'?f.h*k:0);f.a0=f.a-A[3];f.shift=0;f.mode='swing';f.age=0;f.slip.set(0,0,0);f.free=old}
         // A foot leaves the ground at rest, however fast he is turning over it.
-        else{if(!f.age&&!f.free)f.slip.set((f.last.x-N.x)/dt,wrap(f.last.y-yawN)/dt,(f.last.z-N.z)/dt);f.age+=dt}
+        else{if(!f.age&&!f.free)f.slip.set((f.last.x-N.x)/dt,wrap(f.last.y-yawN)/dt,(f.last.z-N.z)/dt);f.age+=dt*(1-(this.waits??0))}
         f.last.set(N.x,yawN,N.z);
         const part=clamp((u-(f.u0??0))/(1-(f.u0??0))),fade=1-smooth(part,0,.72),ease0=f.age*Math.max(0,1-part/.72)**2;f.anew=false;
         f.P.x=N.x+f.off.x*fade+f.slip.x*ease0;f.P.z=N.z+f.off.z*fade+f.slip.z*ease0;f.yaw=yawN+f.offYaw*fade+f.slip.y*ease0;this._round(f,dt);f.a=A[3]+(f.a0??0)*(1-smooth(part,0,f.u0?.8:.3));
@@ -398,6 +405,7 @@ export class HeroMotion{
         // Where the hips will have to be when this foot takes the weight.
         const T=this.toLocal(v.set(X1+Math.sin(f.yaw)*f.shift-s.vx*left,g1,Z1+Math.cos(f.yaw)*f.shift-s.vz*left),w);f.reach=T.z;f.out=T.x;f.fall=(g1-this.level)/k-Math.min(clamp(this.grade??0,-.7,.7),-.4*this.descent)*this.speed*left/k;f.near=u;
         f.h=Math.max(0,A[2]+(f.h0??0)*fade);f.P.y=Math.max(base,Math.min(here,base+.35)+(.012-f.h*k)*(here>base+.02?1:0));
+        if(this.waits>.001){const e=smooth(this.waits);this._stand(f);f.P.x=mix(f.P.x,f.goal.x,e);f.P.z=mix(f.P.z,f.goal.z,e);f.h*=1-e;f.a*=1-e;f.P.y=mix(f.P.y,ground(f.P.x,f.P.z),e)}
       }
     }
   }

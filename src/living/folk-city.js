@@ -1,5 +1,6 @@
 // Puts the townspeople into the city: which streets they walk, where they
 // stand, and who the named residents are.
+import {emit} from '../game/bus.js';
 import {beachBeasts,beachPosts} from './beach-folk.js';
 import {housePosts} from './house-folk.js';
 import {hallPosts} from './hall-folk.js';
@@ -34,6 +35,7 @@ import {createThrong} from './throng.js';
 import {portBeasts} from '../world/port-animals.js';
 import {isHeld} from './cord.js';
 import {Vector3} from 'three';
+import {afloat} from '../world/boats-afloat.js';
 
 const women=new Set([3,4,7,8,9,11,12,13]),elders=new Set([0,2,6]);
 const guard={who:{sex:'men',age:'adult',dress:'tunic',cloth:0x8f3a2a,border:0xe0cfa4,pattern:1,shod:true,wears:['helmet','corslet']},act:'guard'};
@@ -219,7 +221,7 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const people=[...crowd.heroes.filter(h=>h.resident).map((h,i)=>({
     x:h.x,y:residents.get(h.resident).y,z:h.z,yaw:h.yaw,from:residents.get(h.resident),
     who:{seed:900+i*13.7,cloth:h.chiton,border:h.him,...named[h.resident]},
-    act:named[h.resident]?.age==='elder'?'lean':'idle',things:named[h.resident]?.age==='elder'?['staff']:[]})),...cartDrivers(drivers)];
+    act:named[h.resident]?.age==='elder'?'lean':'idle',things:named[h.resident]?.age==='elder'?['staff']:[]})),...cartDrivers(drivers),...afloat().people];
   const extra=crowd.heroes.filter(h=>!h.resident&&!h.stride).map(h=>({x:h.x,z:h.z,fixedY:h.fixedY,yaw:h.yaw,archIdx:[0,1,2,3,4,6,8,9][h.hi]??0}));
   const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net,(x,z)=>{const y=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([a,b])=>ground(x+a,z+b));return Math.max(...y)-Math.min(...y)<.26}).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
     ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
@@ -235,11 +237,11 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const apart=([id,x,z])=>{const r=/^donkey/.test(id)?1.2:/^pigeon/.test(id)?.35:.7;return !posts.some(g=>Math.abs(g.x-x)<20&&g.people.some(m=>Math.hypot(m.x-x,m.z-z)<r))};
   for(const b of herds?[...hillBeasts(),...flockBeasts(),...portBeasts().filter(apart),...beachBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
   life=createTownLife(folk,{net,herds,posts,residents:people,collision,ground,
-    throng:engine.params?.get('film')==='1'?2.4:1,
+    throng:engine.params?.get('film')==='1'?2.4:engine.light?.5:1,
     hour:()=>engine.dateSpec?.localSolarHour??10,
-    player:()=>place,camera:()=>way});
+    player:()=>place,camera:()=>way,bump:e=>emit('bump',e)}); // told to the hero and to the street (jostle.js)
   // The Assembly itself, two thousand men.
-  const hit=(x,z,y,r)=>collision.resolveCapsule(x,z,y,r,1.6),men=assemblyCrowd({ground,hit});let turnout=0;
+  const hit=(x,z,y,r)=>collision.resolveCapsule(x,z,y,r,1.6),men=engine.light?[]:assemblyCrowd({ground,hit});let turnout=0;
   const throng=men.length?createThrong(folk,men,{present:p=>p.dice<turnout}):null;
   if(throng)engine.addWorld(throng.group);
   // A rope is there while both its ends are held.
@@ -250,9 +252,10 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const grain=fallingGrain();engine.addWorld(grain.mesh);
   engine.movers?.add(life.movers);
   collision.addDynamicProvider(life.colliders);if(throng)collision.addDynamicProvider(()=>throng.solid(place));
+  collision.addDynamicProvider(()=>afloat().solid(place));
   collision.peopleNear=life.near; // the horse looks further than arm's length
   engine.onUpdate((t,dt)=>{
-    engine.camera.getWorldPosition(eye).sub(root.position);const v=visitor?.()??eye;place.x=v.x;place.y=v.y;place.z=v.z;place.horse=v.horse??null;place.wish=wish?.()??null; // the man, not the lens behind him
+    engine.camera.getWorldPosition(eye).sub(root.position);const v=visitor?.()??eye;place.x=v.x;place.y=v.y;place.z=v.z;place.horse=v.horse??null;place.r=v.r;place.busy=v.busy;place.wish=wish?.()??null; // the man, not the lens behind him
     engine.camera.getWorldDirection(way);const n=Math.hypot(way.x,way.z)||1;way.x/=n;way.z/=n;
     life.update(dt);herds?.update(dt,place);{const p=life.pouring();grain.show(p&&Math.min(Math.hypot(p.x-place.x,p.z-place.z),Math.hypot(p.x-eye.x,p.z-eye.z))<34?p:null,dt)}
     const all=life.everyone(place);held(all);turnout=bustle.assembly(engine.dateSpec?.localSolarHour??10);

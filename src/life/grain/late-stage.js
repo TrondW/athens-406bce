@@ -3,14 +3,15 @@
 import * as T from 'three';
 import {Crowd} from '../sets/crowd.js';
 import {homeAt,homeYaw} from '../../world/home-site.js';
+import {GRID} from '../../ui/look.js';
 import {spots,words} from './late.js';
-const places=[[8.4,.55],[9.5,.45],[10.4,.8],[10.1,2.3]];
+const places=[[8.4,1.35],[9.5,1.25],[10.6,.9],[10.1,2.4]];
 const clay=0xb0673f,marble=0xe9e2d2,bronze=0x9a6a2f;
 function letters(list,w,h){
   const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d'),n=Math.max(...list.map(l=>l.length)),dx=c.width*.90/n,dy=Math.min(dx*1.35,c.height*.94/list.length);
-  g.font='600 '+Math.round(Math.min(dx,dy)*.98)+'px Georgia, serif';g.textAlign='center';g.textBaseline='middle';
+  g.font='600 '+Math.round(Math.min(dx,dy)*.98)+'px '+GRID;g.textAlign='center';g.textBaseline='middle';
   // Each letter stands under another, as in a stoichedon inscription. Cut, and painted red.
-  list.forEach((l,j)=>[...l].forEach((ch,i)=>{const x=c.width*.05+(i+.5)*dx,y=c.height*.03+(j+.5)*dy;g.fillStyle='#fff6e044';g.fillText(ch,x+1.5,y+2);g.fillStyle='#8f2f20';g.fillText(ch,x,y)}));
+  list.forEach((l,j)=>[...l].forEach((ch,i)=>{const x=c.width*.05+(i+.5)*dx,y=c.height*.03+(j+.5)*dy;g.fillStyle='#ffffff44';g.fillText(ch,x+1.5,y+2);g.fillStyle='#8f2f20';g.fillText(ch,x,y)}));
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}));m.name='story:letters';return m;
 }

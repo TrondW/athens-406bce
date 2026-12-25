@@ -4,176 +4,175 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Walk through a reconstruction of Athens in the summer of 406 BCE. Every label says what is known, what is inferred and what is invented." />
-  <meta name="theme-color" content="#1b2a2e" />
+  <meta name="theme-color" content="#252e1b" />
   <link rel="preload" as="image" href="/media/title.jpg" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23d8a952'/></svg>" />
+  <link rel="icon" type="image/png" href="/src/ui/type/owl-64.png" />
+  <link rel="preload" as="font" type="font/ttf" href="/src/ui/type/attic.ttf" crossorigin />
+  <link rel="preload" as="font" type="font/ttf" href="/src/ui/type/attic-strong.ttf" crossorigin />
+  <link rel="preload" as="font" type="font/ttf" href="/src/ui/type/stoichedon.ttf" crossorigin />
   <title>Athens — Summer 406 BCE</title>
+  <link rel="stylesheet" href="/src/ui/look.css">
   <style>
-    html, body { margin: 0; height: 100%; background: #0d131a; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    html, body { margin:0; height:100%; background:var(--night); overflow:hidden; font-family:var(--read); }
+    canvas { display:block; width:100vw; height:100vh; }
     #loading {
-      position: fixed; inset: 0; display: grid; place-items: center;
-      color: #f2ead8; background: radial-gradient(circle at 50% 42%, #19212c 0%, #0b1017 100%);
-      font: 14px system-ui, -apple-system, sans-serif; z-index: 30;
+      position:fixed; inset:0; display:grid; place-items:center;
+      color:var(--pale); background:radial-gradient(circle at 50% 42%, var(--night) 0%, var(--night) 100%);
+      font:14px var(--read); z-index:30;
     }
     .loading-card {
-      width: min(440px, 88vw); padding: 24px 26px; border-radius: 12px;
-      background: rgba(15, 20, 29, 0.85); border: 1px solid rgba(216, 169, 82, 0.32);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); text-align: center;
+      width:min(440px, 88vw); padding:24px 26px;
+      background:color-mix(in srgb,var(--night) 85%,#0000); border:1px solid color-mix(in srgb,var(--leaf) 32%,#0000); text-align:center;
     }
     .loading-title {
-      color: #e9c273; font-weight: 700; letter-spacing: 0.12em; font-size: 13px;
-      text-transform: uppercase; margin-bottom: 10px;
+      color:var(--leaf); font-weight:700; letter-spacing:0.12em; font-size:13px;
+      text-transform:uppercase; margin-bottom:10px;
     }
-    #loading-text { color: #f2ead8; font: 13px/1.45 ui-monospace, Consolas, monospace; min-height: 20px; }
+    #loading-text { color:var(--pale); font:13px/1.45 var(--read); min-height:20px; }
     .loading-track {
-      height: 5px; width: 100%; border-radius: 999px; overflow: hidden; margin: 14px 0 10px;
-      background: rgba(255, 244, 214, 0.10);
+      height:5px; width:100%; border-radius:0; overflow:hidden; margin:14px 0 10px;
+      background:color-mix(in srgb,var(--white) 10%,#0000);
     }
     #loading-bar {
-      height: 100%; width: 10%; border-radius: 999px;
-      background: linear-gradient(90deg, #b88435, #f0c975);
-      transition: width 0.25s ease;
+      height:100%; width:10%; border-radius:0;
+      background:linear-gradient(90deg, var(--leaf), var(--leaf));
+      transition:width 0.25s ease;
     }
-    .loading-sub { color: rgba(241, 233, 218, 0.58); font-size: 11.5px; }
+    .loading-sub { color:color-mix(in srgb,var(--pale) 58%,#0000); font-size:11.5px; }
     #hud {
-      position: fixed; left: 14px; bottom: 12px; color: #f1e9da;
-      font: 11.5px/1.45 ui-monospace, Consolas, monospace;
-      background: rgba(11, 16, 24, 0.72); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 244, 214, 0.14);
-      padding: 9px 12px; border-radius: 8px; pointer-events: none; white-space: pre; z-index: 10;
+      position:fixed; left:14px; bottom:12px; color:var(--pale);
+      font:11.5px/1.45 var(--read);
+      background:color-mix(in srgb,var(--night) 72%,#0000);
+      border:1px solid color-mix(in srgb,var(--white) 14%,#0000);
+      padding:9px 12px; pointer-events:none; white-space:pre; z-index:10;
     }
     #controls {
-      position: fixed; top: 12px; left: 14px; right: 14px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; z-index: 10;
-      pointer-events: none;
+      position:fixed; top:12px; left:14px; right:14px;
+      display:flex; flex-wrap:wrap; align-items:center; gap:6px; z-index:10;
+      pointer-events:none;
     }
     .panel {
-      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      background: rgba(11, 16, 24, 0.72); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 244, 214, 0.14);
-      padding: 5px 9px; border-radius: 8px; color: #f1e9da; font-size: 11.5px;
+      pointer-events:auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+      background:color-mix(in srgb,var(--night) 72%,#0000);
+      border:1px solid color-mix(in srgb,var(--white) 14%,#0000);
+      padding:5px 9px; color:var(--pale); font-size:11.5px;
     }
     .panel-tag {
-      color: #d8a952; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
-      text-transform: uppercase; padding-right: 2px;
+      color:var(--leaf); font-size:10.5px; font-weight:600; letter-spacing:0.06em;
+      text-transform:uppercase; padding-right:2px;
     }
     .panel-sep {
-      width: 1px; height: 15px; background: rgba(255, 244, 214, 0.16); margin: 0 2px;
+      width:1px; height:15px; background:color-mix(in srgb,var(--white) 16%,#0000); margin:0 2px;
     }
     #bookmarks, #walk-fast-travel, #lighting-presets {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      display:flex; flex-wrap:wrap; align-items:center; gap:4px;
     }
     button {
-      background: rgba(255, 244, 214, 0.08); color: #f1e9da; border: 1px solid rgba(255, 244, 214, 0.18);
-      border-radius: 5px; padding: 3.5px 7.5px; font-size: 11px; cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      background:color-mix(in srgb,var(--white) 8%,#0000); color:var(--pale); border:1px solid color-mix(in srgb,var(--white) 18%,#0000); padding:3.5px 7.5px; font-size:11px; cursor:pointer;
+      transition:background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
-    button:hover { background: rgba(255, 244, 214, 0.18); }
-    button.active { background: rgba(212, 168, 86, 0.34); border-color: rgba(235, 198, 118, 0.75); color: #fff6e0; }
-    button.muted { opacity: 0.65; }
-    input[type="range"] { width: 96px; accent-color: #d8a952; cursor: pointer; }
-    #solar-label { font-family: ui-monospace, Consolas, monospace; min-width: 38px; text-align: center; }
+    button:hover { background:color-mix(in srgb,var(--white) 18%,#0000); }
+    button.active { background:color-mix(in srgb,var(--leaf) 34%,#0000); border-color:color-mix(in srgb,var(--leaf) 75%,#0000); color:var(--white); }
+    button.muted { opacity:0.65; }
+    input[type="range"] { width:96px; accent-color:var(--leaf); cursor:pointer; }
+    #solar-label { font-family:var(--read); min-width:38px; text-align:center; }
 
     /* Diegetic Walk Mode Center Reticle */
     #walk-reticle {
-      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 5px; height: 5px; border-radius: 50%;
-      background: rgba(236, 200, 120, 0.88);
-      box-shadow: 0 0 8px rgba(216, 169, 82, 0.55), 0 0 2px rgba(11, 16, 24, 0.9);
-      pointer-events: none; z-index: 12; display: none;
-      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      position:fixed; left:50%; top:50%; transform:translate(-50%, -50%);
+      width:5px; height:5px; border-radius:50%;
+      background:color-mix(in srgb,var(--leaf) 88%,#0000);
+      box-shadow:0 0 8px color-mix(in srgb,var(--leaf) 55%,#0000), 0 0 2px color-mix(in srgb,var(--night) 90%,#0000);
+      pointer-events:none; z-index:12; display:none;
+      transition:transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
     #walk-reticle::after {
-      content: ""; position: absolute; left: 50%; top: 50%;
-      width: 18px; height: 18px; border-radius: 50%;
-      border: 1px solid rgba(236, 200, 120, 0.0);
-      transform: translate(-50%, -50%) scale(0.65);
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      content:""; position:absolute; left:50%; top:50%;
+      width:18px; height:18px; border-radius:50%;
+      border:1px solid transparent;
+      transform:translate(-50%, -50%) scale(0.65);
+      transition:transform 0.18s ease, border-color 0.18s ease;
     }
-    #walk-reticle.visible { display: block; }
+    #walk-reticle.visible { display:block; }
     #walk-reticle.focused {
-      background: #ffe09a;
-      transform: translate(-50%, -50%) scale(1.25);
+      background:var(--silver-3);
+      transform:translate(-50%, -50%) scale(1.25);
     }
     #walk-reticle.focused::after {
-      border-color: rgba(236, 200, 120, 0.72);
-      transform: translate(-50%, -50%) scale(1.0);
+      border-color:color-mix(in srgb,var(--leaf) 72%,#0000);
+      transform:translate(-50%, -50%) scale(1.0);
     }
 
     /* Diegetic Bottom-of-Reticle Context Pill (Door Prompt / Landmark Nameplate) */
     #context-pill {
-      position: fixed; left: 50%; top: calc(50% + 26px);
-      transform: translate(-50%, 4px);
-      background: rgba(11, 16, 24, 0.76); backdrop-filter: blur(8px);
-      border: 1px solid rgba(235, 198, 118, 0.34);
-      color: #f6efe0; border-radius: 999px;
-      padding: 5px 13px; font-size: 12px; letter-spacing: 0.015em;
-      white-space: nowrap; pointer-events: none; z-index: 12;
-      opacity: 0; display: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+      position:fixed; left:50%; top:calc(50% + 26px);
+      transform:translate(-50%, 4px);
+      background:color-mix(in srgb,var(--night) 76%,#0000);
+      border:1px solid color-mix(in srgb,var(--leaf) 34%,#0000);
+      color:var(--white); border-radius:0;
+      padding:5px 13px; font-size:12px; letter-spacing:0.015em;
+      white-space:nowrap; pointer-events:none; z-index:12;
+      opacity:0; display:none;
+      transition:opacity 0.16s ease, transform 0.16s ease;
     }
     #context-pill.visible {
-      display: inline-flex; align-items: center; gap: 7px;
-      opacity: 1; transform: translate(-50%, 0);
+      display:inline-flex; align-items:center; gap:7px;
+      opacity:1; transform:translate(-50%, 0);
     }
     #context-pill.tps {
-      top: auto; bottom: 54px; transform: translate(-50%, 4px);
+      top:auto; bottom:54px; transform:translate(-50%, 4px);
     }
     #context-pill.tps.visible {
-      transform: translate(-50%, 0);
+      transform:translate(-50%, 0);
     }
     #context-pill.door {
-      border-color: rgba(236, 200, 120, 0.65);
-      background: rgba(18, 22, 30, 0.84);
+      border-color:color-mix(in srgb,var(--leaf) 65%,#0000);
+      background:color-mix(in srgb,var(--night) 84%,#0000);
     }
     #context-pill kbd {
-      display: inline-grid; place-items: center; min-width: 18px; height: 18px;
-      padding: 0 4px; border-radius: 4px;
-      background: rgba(216, 169, 82, 0.28); border: 1px solid rgba(236, 200, 120, 0.68);
-      color: #ffe8b3; font: 600 11px ui-monospace, Consolas, monospace;
+      display:inline-grid; place-items:center; min-width:18px; height:18px;
+      padding:0 4px;
+      background:color-mix(in srgb,var(--leaf) 28%,#0000); border:1px solid color-mix(in srgb,var(--leaf) 68%,#0000);
+      color:var(--leaf); font:600 11px var(--read);
     }
-    #context-pill .meta { color: rgba(241, 233, 218, 0.68); font-size: 11px; }
+    #context-pill .meta { color:color-mix(in srgb,var(--pale) 68%,#0000); font-size:11px; }
     #context-pill .dist {
-      color: rgba(216, 169, 82, 0.85); font: 10.5px ui-monospace, Consolas, monospace;
-      margin-left: 2px;
+      color:color-mix(in srgb,var(--leaf) 85%,#0000); font:10.5px var(--read);
+      margin-left:2px;
     }
 
     /* Subtle Adaptive Bottom-Right Controls Hint (strictly clear of bottom-left #hud!) */
     #walk-hint {
-      position: fixed; right: 14px; bottom: 12px;
-      max-width: calc(100vw - 455px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      background: rgba(11, 16, 24, 0.72); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 244, 214, 0.14);
-      color: rgba(241, 233, 218, 0.86); border-radius: 7px;
-      padding: 6px 10px; font: 11px ui-monospace, Consolas, monospace;
-      pointer-events: none; z-index: 10; display: none;
+      position:fixed; right:14px; bottom:12px;
+      max-width:calc(100vw - 455px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      background:color-mix(in srgb,var(--night) 72%,#0000);
+      border:1px solid color-mix(in srgb,var(--white) 14%,#0000);
+      color:color-mix(in srgb,var(--pale) 86%,#0000);
+      padding:6px 10px; font:11px var(--read);
+      pointer-events:none; z-index:10; display:none;
     }
-    #walk-hint.visible { display: block; }
+    #walk-hint.visible { display:block; }
 
     /* Compact Controls Help Drawer (H) — anchored bottom-right above walk-hint for zero top-bar overlap */
     #help-drawer {
-      position: fixed; right: 14px; bottom: 48px; top: auto; width: 280px;
-      background: rgba(11, 16, 24, 0.86); backdrop-filter: blur(10px);
-      border: 1px solid rgba(235, 198, 118, 0.28);
-      border-radius: 10px; padding: 11px 13px; color: #f1e9da;
-      font-size: 11.5px; line-height: 1.5; z-index: 15; display: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      position:fixed; right:14px; bottom:48px; top:auto; width:280px;
+      background:color-mix(in srgb,var(--night) 86%,#0000);
+      border:1px solid color-mix(in srgb,var(--leaf) 28%,#0000); padding:11px 13px; color:var(--pale);
+      font-size:11.5px; line-height:1.5; z-index:15; display:none;
     }
-    #help-drawer.open { display: block; }
+    #help-drawer.open { display:block; }
     #help-drawer h3 {
-      margin: 0 0 8px 0; font-size: 11.5px; font-weight: 600;
-      letter-spacing: 0.08em; text-transform: uppercase; color: #d8a952;
-      display: flex; justify-content: space-between; align-items: center;
+      margin:0 0 8px 0; font-size:11.5px; font-weight:600;
+      letter-spacing:0.08em; text-transform:uppercase; color:var(--leaf);
+      display:flex; justify-content:space-between; align-items:center;
     }
     .help-grid {
-      display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center;
+      display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center;
     }
     .help-grid kbd {
-      display: inline-block; padding: 1px 5px; border-radius: 4px; text-align: center;
-      background: rgba(255, 244, 214, 0.10); border: 1px solid rgba(255, 244, 214, 0.22);
-      color: #ffe8b3; font: 10.5px ui-monospace, Consolas, monospace;
+      display:inline-block; padding:1px 5px; text-align:center;
+      background:color-mix(in srgb,var(--white) 10%,#0000); border:1px solid color-mix(in srgb,var(--white) 22%,#0000);
+      color:var(--leaf); font:10.5px var(--read);
     }
   </style>
   <link rel="stylesheet" href="/src/ui/athens.css">
@@ -192,15 +191,19 @@
   <script src="/src/preload.js"></script>
 </head>
 <body>
+  <!-- What is carried and sold is drawn as if struck in silver: light on a relief made from the drawing itself (look.css, .struck). -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0"><filter id="struck" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .22 .5 .18 0 .06" result="lum0"/><feComposite in="lum0" in2="SourceAlpha" operator="in" result="lum"/><feGaussianBlur in="lum" stdDeviation=".45" result="lines"/><feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="dome"/><feComposite in="dome" in2="lines" operator="arithmetic" k1="0" k2=".62" k3=".42" k4="0" result="high"/><feDiffuseLighting in="high" surfaceScale="6.5" diffuseConstant="1.16" lighting-color="#dfe6e3" result="lit"><feDistantLight azimuth="232" elevation="52"/></feDiffuseLighting><feSpecularLighting in="high" surfaceScale="6.5" specularConstant=".85" specularExponent="22" lighting-color="#ffffff" result="shine"><feDistantLight azimuth="232" elevation="46"/></feSpecularLighting><feColorMatrix in="SourceGraphic" type="matrix" values="0.444 0.250 0.086 0 0.245  0.196 0.530 0.070 0 0.235  0.120 0.250 0.386 0 0.195  0 0 0 1 0" result="tint"/><feGaussianBlur in="tint" stdDeviation=".35" result="soft"/><feBlend in="lit" in2="soft" mode="multiply" result="body"/><feComposite in="body" in2="shine" operator="arithmetic" k1="0" k2="1.12" k3=".55" k4="0" result="both"/><feComposite in="both" in2="SourceAlpha" operator="in"/></filter><filter id="struck-large" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .22 .5 .18 0 .06" result="lum0"/><feComposite in="lum0" in2="SourceAlpha" operator="in" result="lum"/><feGaussianBlur in="lum" stdDeviation="1.1" result="lines"/><feGaussianBlur in="SourceAlpha" stdDeviation="11" result="dome"/><feComposite in="dome" in2="lines" operator="arithmetic" k1="0" k2=".62" k3=".42" k4="0" result="high"/><feDiffuseLighting in="high" surfaceScale="19" diffuseConstant="1.16" lighting-color="#dfe6e3" result="lit"><feDistantLight azimuth="232" elevation="52"/></feDiffuseLighting><feSpecularLighting in="high" surfaceScale="19" specularConstant=".85" specularExponent="22" lighting-color="#ffffff" result="shine"><feDistantLight azimuth="232" elevation="46"/></feSpecularLighting><feColorMatrix in="SourceGraphic" type="matrix" values="0.444 0.250 0.086 0 0.245  0.196 0.530 0.070 0 0.235  0.120 0.250 0.386 0 0.195  0 0 0 1 0" result="tint"/><feGaussianBlur in="tint" stdDeviation=".7" result="soft"/><feBlend in="lit" in2="soft" mode="multiply" result="body"/><feComposite in="body" in2="shine" operator="arithmetic" k1="0" k2="1.12" k3=".55" k4="0" result="both"/><feComposite in="both" in2="SourceAlpha" operator="in"/></filter></svg>
   <!-- The picture is this city seen from where the visit begins
        (tools/title-picture.sh repeats it), so nothing changes when the live view takes over.
        Notes: Hellanikos FGrH 323a F 25-26 and Aristophanes, Frogs 720 with scholia, on the
        melted Victories; Frogs 33, 190 and 693-4 on the freed rowers; population estimates
        vary widely, see M. H. Hansen, Demography and Democracy (1986). -->
   <div id="loading">
+    <div class="tablet" aria-hidden="true"></div>
+    <div class="owl-coin" aria-hidden="true"><img src="/src/ui/type/owl.webp" alt="" fetchpriority="high"></div>
     <div class="loading-card">
       <div class="loading-sub">Summer 406 BCE</div>
-      <h1 class="loading-title">Athens</h1>
+      <h1 class="loading-title" aria-label="Athens, 406 BCE"><span>ATHENS</span><span>406BCE</span></h1>
       <div class="loading-wait">
         <div class="loading-notes" aria-hidden="true">
           <p>It is the twenty-sixth year of the war with Sparta.</p>
@@ -317,13 +320,19 @@
   </div>
 
   <div id="hud"></div>
-  <script type="module" src="/src/ui/threshold.js" onload="window.__askForCity?.()" onerror="window.__askForCity?.()"></script>
+  <script type="module" src="/src/ui/threshold.js" onload="window.__HOLD||window.__askForCity?.()" onerror="window.__askForCity?.()"></script>
   <script type="module">
     // Import failures occur before boot() can report them. Keep the loading
     // message useful and let a running survey stop at its last good location.
     try {
+      // On a phone the visitor decides first (src/ui/fit.js).
+      await window.__HOLD;
       await import('/src/athens_main.js');
     } catch (error) {
+      // A page kept by the browser may name files of a version that has gone. Ask once for the page of today.
+      try {
+        if (/import|fetch/i.test(error.message) && !sessionStorage['athens.again']) { sessionStorage['athens.again'] = 1; location.reload(); }
+      } catch {}
       document.getElementById('loading-text').textContent = 'Boot error · ' + error.message;
       console.error('[athens] module load failed', error);
     }

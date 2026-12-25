@@ -1,3 +1,5 @@
+import {delivered,patient,whole} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {limestoneLedge} from './limestone-ledge.js';
 import {splitBoulder} from './limestone-talus.js';
 import {standable} from './ground.js';
@@ -68,7 +70,7 @@ const CLIFF_MODEL_SPECS = [
   { id: 'coast_land_rocks_02', tint: 0x9b948a, roughness: 0.92, normalScale: 1.25 },
 ];
 
-const _gltfLoader = new GLTFLoader();
+const _gltfLoader = patient(new GLTFLoader());
 const _cliffAssetCache = new Map();
 let _acropolisAssetsPromise = null;
 
@@ -93,7 +95,7 @@ function loadCliffModelAsset(spec) {
     _cliffAssetCache.set(spec.id, ledge);
     return ledge;
   }
-  const url = `/external_assets/pbr/models/${spec.id}.glb`;
+  const url = addressOf(`/external_assets/pbr/models/${spec.id}.glb`);
   const p = new Promise((resolve) => {
     _gltfLoader.load(
       url,
@@ -429,7 +431,7 @@ export function buildPhotogrammetryAcropolisCliffs() {
     dummy.position.y-=recess;
   }
 
-  _acropolisAssetsPromise = Promise.all(CLIFF_MODEL_SPECS.map((spec) => loadCliffModelAsset(spec)))
+  _acropolisAssetsPromise = delivered(Promise.all(CLIFF_MODEL_SPECS.map((spec) => loadCliffModelAsset(spec))))
     .then((assets) => {
       for (const asset of assets) {
         if (!asset) continue;
@@ -1305,19 +1307,26 @@ function mergeStaticAcropolisDetailMeshes(root) {
 // ---------------------------------------------------------------------------
 // Master Acropolis Look-Dev Builder (called synchronously by src/athens_main.js)
 // ---------------------------------------------------------------------------
-export function buildAcropolisLookDev() {
+export function* summitSteps() {
   const root = new THREE.Group();
   root.name = 'acropolis-lookdev-detail';
   declareRole(root,{front:'own'});
   root.add(buildPhotogrammetryAcropolisCliffs());
+  yield;
   root.add(buildAcropolisSacredCaves());
+  yield;
   if(!fantasy)root.add(buildKlepsydraSpring());
+  yield;
   root.add(buildAcropolisWallMasonryDetail());
+  yield;
   const sculptures=buildAcropolisSculptures();
+  yield;
   root.add(buildAcropolisPavingTerraces());
+  yield;
   const rails = acropolisBalustradeRuns();
   if (rails.length) root.add(buildAcropolisBalustrades(rails));
   root.add(buildAcropolisCliffSeamScreeAndTerraces());
+  yield;
   root.add(buildAcropolisBanners());
   root.add(sculptures);
 
@@ -1325,6 +1334,7 @@ export function buildAcropolisLookDev() {
   mergeStaticAcropolisDetailMeshes(root);
 
   // Round 36: Guarantee valid `uv` attribute on every Acropolis sculpture/relief mesh (zero AttributeNode warnings!)
+  yield;
   const uvSeen = new Set();
   root.traverse((o) => {
     if (!(o.isMesh || o.isInstancedMesh)) return;
@@ -1342,3 +1352,5 @@ export function buildAcropolisLookDev() {
 
   return root;
 }
+/** The same at one go. */
+export function buildAcropolisLookDev(...how){return whole(()=>summitSteps(...how))}

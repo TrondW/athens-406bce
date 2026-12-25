@@ -3,7 +3,7 @@
 // the end the clerk has a number, and so has he.
 import {Craft} from './craft.js';
 import {C,clamp,mix,noise,disc,smooth,word,ease} from './art.js';
-import {RED,shape,strokes,rule,lay} from '../../works-art/brush.js';
+import {SILVER,shape,strokes,rule,lay,trough,framed} from '../../works-art/brush.js';
 import {figure,stride,blend} from '../../works-art/figure.js';
 import {strap,jar,masonry,sea,roundShip,stool,dust} from '../../works-art/things.js';
 const say=['none','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
@@ -45,12 +45,12 @@ export default class Quay extends Craft{
   verdict(s,d){const a=d.right?'The clerk empties the jar and counts. He counts again. “'+cap(say[this.total])+',” he says, as if he had said it all along.':'He empties the jar. It is '+say[this.total]+'. Neither of them had it, or only one, and it was not Lykos.';return a+(s>.8?' He looks at his back, and then at his face.':this.fell?' “And one for the sparrows.”':'')}
   X(){return mix(this.wide?-300:-215,this.wide?196:160,this.at==='walk'?clamp(this.p):this.at==='back'?1-ease(this.in/1.5):1)}
   paint(g){
-    const F=this.bands(g),k=RED,L=this.L,R=this.R,wide=this.wide,y0=430,qy=y0+38,e=-52,show=this.stage==='show';
+    const F=this.bands(g),k=SILVER,L=this.L,R=this.R,wide=this.wide,y0=430,qy=y0+38,e=-52,show=this.stage==='show';
     // the round ship at the quay, her sail gathered up; the plank; the quay of squared stone
     lay(g,'grainship'+wide,L,130,e-L+6,qy-130+50,g=>roundShip(g,-338,qy+34,344,{furled:true}));
     sea(g,L,qy+22,e-L,F-qy-24,{t:this.still?0:this.t,rows:Math.max(3,Math.round((F-qy)/32))});
     masonry(g,e,F,R-e,F-qy,Math.max(30,(F-qy)/Math.round((F-qy)/33)),{long:2.4,key:'quay'});
-    const bend=this.at==='walk'?Math.sin(clamp((this.p-.12)/.5)*Math.PI)*15:0,ph=[[-196,y0-44],[-110,y0-10+bend],[e+30,qy]],deck=y0-8,ground=x=>x<=-250?deck:x<=-196?mix(deck,y0-47,(x+250)/54):x<e+26?at(ph,x):qy;strap(g,ph,9,C.lit,C.ink,2);
+    const bend=this.at==='walk'?Math.sin(clamp((this.p-.12)/.5)*Math.PI)*15:0,ph=[[-196,y0-44],[-110,y0-10+bend],[e+30,qy]],deck=y0-8,ground=x=>x<=-250?deck:x<=-196?mix(deck,y0-47,(x+250)/54):x<e+26?at(ph,x):qy;strap(g,ph,9,C.wood,C.ink,2);
     // the heap, with every sack he has brought
     const hx=wide?405:262;for(let i=0;i<14+this.heap;i++){const row=i<6?0:i<11?1:i<15?2:3,j=i<6?i:i<11?i-6:i<15?i-11:i-15;this._sack(g,hx-84+j*33+row*16,qy-16-row*25,.80,0,i%3?1:2,i<14)}
     // the clerk on his stool, and the jar
@@ -60,18 +60,18 @@ export default class Quay extends Craft{
     // the man
     const x=this.X(),yy=this.at==='walk'||this.at==='back'?ground(x):qy,H=206,a=this.a,q=(this.phase||this.t*8)/(Math.PI*2);
     if(this.at==='walk'){const s=stride(q,'walk','walk2'),m={...s,lean:.10+a*.34,head:-a*.2},tx=x+H*(.10*.34+Math.sin(m.lean)*.30)-10+Math.sin(a)*22,ty=yy-H*1.0+Math.abs(a)*10,r=a*1.15-.06;this._sack(g,tx,ty,1.16,r,this.sacks[this.i]);
-      figure(g,x,yy,H,{...m,high:1,en:-1,ef:1},{dress:'exomis',head:'youth',cloth:C.white,thin:'#a08c6c',handN:'flat',handF:'flat',reach:{near:[tx+30*Math.cos(r),ty+16+30*Math.sin(r)],far:[tx-22*Math.cos(r),ty+17-22*Math.sin(r)]}});
+      figure(g,x,yy,H,{...m,high:1,en:-1,ef:1},{dress:'exomis',head:'youth',cloth:C.white,thin:C.fold,handN:'flat',handF:'flat',reach:{near:[tx+30*Math.cos(r),ty+16+30*Math.sin(r)],far:[tx-22*Math.cos(r),ty+17-22*Math.sin(r)]}});
       // How the sack leans: the hatched part is safe.
       rule(g,x-84,ty-74,168,20,[{to:.27,word:''},{to:.73,word:'',on:true},{to:1,word:''}],.5+clamp(a/.74,-1,1)*.5)}
-    else if(this.at==='back')figure(g,x,yy,H,stride(q,'walk','walk2'),{dir:-1,dress:'exomis',head:'youth',cloth:C.white,thin:'#a08c6c'});
-    else{const drop=this.at==='drop',u=drop&&this.fall?clamp(1-(this.t-this.fall.t)*3):0;figure(g,x,qy,H,blend('stand','give',drop?1:.2),{dir:-1,dress:'exomis',head:'youth',cloth:C.white,thin:'#a08c6c',...(drop?{handN:u?'open':'fist',reach:{near:[jx+16,qy-112+6*u]}}:{})})}
+    else if(this.at==='back')figure(g,x,yy,H,stride(q,'walk','walk2'),{dir:-1,dress:'exomis',head:'youth',cloth:C.white,thin:C.fold});
+    else{const drop=this.at==='drop',u=drop&&this.fall?clamp(1-(this.t-this.fall.t)*3):0;figure(g,x,qy,H,blend('stand','give',drop?1:.2),{dir:-1,dress:'exomis',head:'youth',cloth:C.white,thin:C.fold,...(drop?{handN:u?'open':'fist',reach:{near:[jx+16,qy-112+6*u]}}:{})})}
     if(this.at==='drop')word(g,'a pebble for every line',wide?jx-40:0,qy-250,{size:19});
     if(this.spilt&&this.t-this.spilt.t<6){const sy=ground(this.spilt.x);dust(g,this.spilt.x,sy,46,1-(this.t-this.spilt.t)*1.6);for(let i=0;i<40;i++)disc(g,this.spilt.x+(noise(i)-.5)*96,sy-3-noise(i+3)*5,2.4,i%3?C.gold:C.pale,1.4)}
     if(this.call&&this.t-this.call.t<1.9&&this.at!=='ask')word(g,cap(this.call.text)+'!',wide?276:60,wide?qy-226:this.top+110,{size:34,italic:true});
-    if(this.at==='ask'&&!show){g.fillStyle=C.ink;g.fillRect(-200,140,400,126);g.strokeStyle=C.clay;g.lineWidth=2;g.strokeRect(-200,140,400,126);word(g,'He says:',0,168,{size:18,c:C.dim});this.nums.forEach((n,i)=>{const X=(i-1)*122,on=i===this.pick;if(on){g.fillStyle=C.clay;g.fillRect(X-56,196,112,46)}word(g,cap(say[n]),X,220,{size:on?26:21,c:on?C.ink:C.pale});if(on)shape(g,[[X-8,254,1],[X+8,254,1],[X,245,1]],C.pale)})}
+    if(this.at==='ask'&&!show){trough(g,-200,140,400,126);framed(g,-200,140,400,126);word(g,'He says:',0,168,{size:18,c:C.dim});this.nums.forEach((n,i)=>{const X=(i-1)*122,on=i===this.pick;if(on){g.fillStyle=C.silver;g.fillRect(X-56,196,112,46)}word(g,cap(say[n]),X,220,{size:on?26:21,c:on?C.ink:C.pale});if(on)shape(g,[[X-8,254,1],[X+8,254,1],[X,245,1]],C.pale)})}
     const d=this.at==='ask'||show?0:this.sacks.length-this.i;if(d)word(g,d===1?'the last one':say[d]+' to carry',R-(wide?92:110),this.top+34,{size:18});
   }
-  _sack(g,x,y,s,a,lines,old){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);shape(g,[[-36,-5],[-31,-16],[-12,-20],[14,-18],[29,-13],[35,-8],[44,-15,1],[46,-4],[44,7,1],[35,1],[30,11],[8,17],[-20,17],[-34,9]],old?C.clay:C.white,C.ink,2/s);strokes(g,[[[[34,-9],[37,-3],[34,2]],3],[[[-31,6],[-22,12],[-10,13]],1.6],[[[24,-8],[14,-10]],1.5],[[[25,2],[16,6]],1.5]],old?C.ink:'#8a7858');strokes(g,Array.from({length:lines},(_,i)=>[[[-14+i*16,-18],[-11+i*16,0],[-13+i*16,16]],7,.8,.8]),old?C.deep:C.wine);g.restore()}
+  _sack(g,x,y,s,a,lines,old){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);shape(g,[[-36,-5],[-31,-16],[-12,-20],[14,-18],[29,-13],[35,-8],[44,-15,1],[46,-4],[44,7,1],[35,1],[30,11],[8,17],[-20,17],[-34,9]],old?C.cloth:C.white,C.ink,2/s);strokes(g,[[[[34,-9],[37,-3],[34,2]],3],[[[-31,6],[-22,12],[-10,13]],1.6],[[[24,-8],[14,-10]],1.5],[[[25,2],[16,6]],1.5]],old?C.ink:C.fold);strokes(g,Array.from({length:lines},(_,i)=>[[[-14+i*16,-18],[-11+i*16,0],[-13+i*16,16]],7,.8,.8]),old?C.deep:C.wine);g.restore()}
 }
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const at=(p,x)=>{const q=smooth(p,10);for(let i=1;i<q.length;i++)if(q[i][0]>=x)return mix(q[i-1][1],q[i][1],(x-q[i-1][0])/(q[i][0]-q[i-1][0]||1))-3;return q.at(-1)[1]};

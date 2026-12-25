@@ -86,6 +86,15 @@ export function crossings(height,{approach=24}={}){
       }
       if(turn)line.reverse();
     }
+    // Nobody cuts the corner of a gate: he goes straight through it, whichever way the road came.
+    if(kind==='gate'){
+      const w=walls().find(w=>w.id===over),q=w&&meetings(w.pts,way.pts).map(t=>stretch(w.pts,t-1,t+1)).find(p=>Math.hypot((p[0][0]+p.at(-1)[0])/2-x,(p[0][1]+p.at(-1)[1])/2-z)<2);
+      if(q){
+        const l=Math.hypot(q.at(-1)[0]-q[0][0],q.at(-1)[1]-q[0][1]),n=[-(q.at(-1)[1]-q[0][1])/l,(q.at(-1)[0]-q[0][0])/l],side=Math.sign((line[0][0]-x)*n[0]+(line[0][1]-z)*n[1])||1,DEEP=6;
+        const far=p=>Math.abs((p[0]-x)*n[0]+(p[1]-z)*n[1])>DEEP+1,before=line.filter((p,k)=>far(p)&&((p[0]-x)*n[0]+(p[1]-z)*n[1])*side>0),after=line.filter(p=>far(p)&&((p[0]-x)*n[0]+(p[1]-z)*n[1])*side<0);
+        if(before.length&&after.length)line=[...before,[x+n[0]*side*DEEP,z+n[1]*side*DEEP],[x-n[0]*side*DEEP,z-n[1]*side*DEEP],...after];
+      }
+    }
     // The middle of the Dipylon's inner gate is a pier: people keep to one side. Of the two ways that meet here each takes its own doors.
     const pier=kind==='gate'&&Math.hypot(x-THEMISTOCLEAN_WALL_RING[DIPYLON_AT][0],z-THEMISTOCLEAN_WALL_RING[DIPYLON_AT][1])<2;
     out.push({id:`${kind}:${way.id}/${over}`+(out.some(o=>o.id===`${kind}:${way.id}/${over}`)?'@'+Math.round(at):''),kind,way:way.id,over,x,z,cart:way.cart,half:pier?.3:way.width(x,z)/2,line:pier?throughDipylon(way.id==='panathenaic_way'?1:-1):line});

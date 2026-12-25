@@ -10,7 +10,7 @@ import {lens as lensFor,witness} from './lenses.js';
 import {Steps} from './stone.js';
 import {Lens} from '../sets/lens.js';
 import {loud,laughter,pebble} from '../sets/crowd.js';
-import {C,RED,ground,meander,strokes,shape,pen} from '../works-art/brush.js';
+import {C,SILVER,ground,branch,strokes,shape,pen} from '../works-art/brush.js';
 import {figure} from '../works-art/figure.js';
 import {openJar,pole,stool,strap} from '../works-art/things.js';
 if(globalThis.document?.head&&!document.querySelector('link[data-court]')){const l=document.createElement('link');l.rel='stylesheet';l.dataset.court='';l.href=new URL('./court.css',import.meta.url).href;document.head.append(l)}
@@ -129,20 +129,20 @@ export default class Court{
 // Two clay jars, the upper with a spout at the foot, as found in the Agora.
 // Cut open, so that one sees the water.
 export function drawJar(c,w,h,level,runs,t){
-  const J=h*.40,x=w*.46;openJar(c,x,h*.45,J,'bucket',level,{k:RED,c:'#4d8088',wet:true,wall:J*.15});openJar(c,x,h*.985,J,'bucket',1-level,{k:RED,c:'#4d8088',wet:true,wall:J*.15});
-  pole(c,[x+J*.30,h*.425],[x+J*.52,h*.435],J*.10,J*.08,RED,C.clay,1);if(runs)pen(c,[[x+J*.53,h*.437],[x+J*.60,h*.47],[x+J*.40+Math.sin(t*21)*.6,h*.62]],2.6,'#cfe6e4',.9,.6);
+  const J=h*.40,x=w*.46;openJar(c,x,h*.45,J,'bucket',level,{k:SILVER,c:'#4d8088',wet:true,wall:J*.15});openJar(c,x,h*.985,J,'bucket',1-level,{k:SILVER,c:'#4d8088',wet:true,wall:J*.15});
+  pole(c,[x+J*.30,h*.425],[x+J*.52,h*.435],J*.10,J*.08,SILVER,C.bronze,1);if(runs)pen(c,[[x+J*.53,h*.437],[x+J*.60,h*.47],[x+J*.40+Math.sin(t*21)*.6,h*.62]],2.6,'#cfe6e4',.9,.6);
 }
 // Without a city: three benches of men on black, in the three states; or the
 // one man with his harp.
 function drawYard(c,w,h,p){
-  const k=RED,m=p.still?0:p.t;ground(c,0,0,w,h);
-  if(!p.jury){const H=Math.min(h*.74,w*.9),y=h*.72,x=w*.5;stool(c,x-H*.02,y,H*.26,H*.26);figure(c,x,y,H,'sit',{dress:'cloak',head:'man',wears:'wreath',hem:true,sings:p.mood==='laugh',handN:'open',handF:'open',reach:{near:[x+H*.20,y-H*.50],far:[x+H*.27,y-H*.54]},between:harp});pen(c,[[0,y+2],[w*.5,y+2],[w,y+2]],2.4,C.clay,1,1);meander(c,0,y+7,w,20,k);return}
+  const k=SILVER,m=p.still?0:p.t;ground(c,0,0,w,h);
+  if(!p.jury){const H=Math.min(h*.74,w*.9),y=h*.72,x=w*.5;stool(c,x-H*.02,y,H*.26,H*.26);figure(c,x,y,H,'sit',{dress:'cloak',head:'man',wears:'wreath',hem:true,sings:p.mood==='laugh',handN:'open',handF:'open',reach:{near:[x+H*.20,y-H*.50],far:[x+H*.27,y-H*.54]},between:harp});pen(c,[[0,y+2],[w*.5,y+2],[w,y+2]],2.4,C.silver,1,1);branch(c,0,y+7,w,20,k);return}
   const H=Math.min(h*.31,w*.44),step=H*.40,n=Math.ceil(w/step/2)+1;
   for(let r=0;r<3;r++){const y=h*(.375+.135*r);c.fillStyle=C.ink;c.fillRect(0,y-H*.26,w,H*.26+4);
     for(let q=0;q<n;q++)for(const side of [-1,1]){const i=(r*17+q*5+(side>0?3:0))%11,x=w/2+side*(q+.5+(r%2?.22:-.12))*step,a=grain(i),b=grain(i,2),odd=(q+r)%2,talk=p.mood==='murmur',laugh=p.mood==='laugh';
       const dir=talk&&odd?side:-side,dy=laugh?-Math.abs(Math.sin(m*7+a*6+q))*H*.05:Math.sin(m*.8+a*6)*H*.004;
-      figure(c,x,y+dy,H,laugh&&b<.4?'slump':'sit',{dir,dress:'cloak',head:b<.3?'old':b<.42?'youth':'man',cloth:i%4===1?C.deep:i%5===2?'#a95f34':C.clay,look:talk?.12*(odd?1:-1):0,sings:laugh||talk&&odd===1,shut:laugh&&b>.6})}
-    c.fillStyle=C.clay;c.fillRect(0,y+1,w,2.4);c.fillStyle='#6b3417';c.fillRect(0,y+4,w,H*.035)}
-  meander(c,0,h*(.645)+H*.05,w,20,k);
+      figure(c,x,y+dy,H,laugh&&b<.4?'slump':'sit',{dir,dress:'cloak',head:b<.3?'old':b<.42?'youth':'man',cloth:i%4===1?C.deep:i%5===2?'#b4bfb8':C.cloth,look:talk?.12*(odd?1:-1):0,sings:laugh||talk&&odd===1,shut:laugh&&b>.6})}
+    c.fillStyle=C.silver;c.fillRect(0,y+1,w,2.4);c.fillStyle='#4a5645';c.fillRect(0,y+4,w,H*.035)}
+  branch(c,0,h*(.645)+H*.05,w,20,k);
 }
-const harp=Object.assign((g,J)=>{const x=(J.hn[0]+J.hf[0])/2+1,y=J.hn[1]+10,L=[];strap(g,[[x-6,y-2],[x-9,y-14],[x-7,y-26],[x-10,y-34]],1.7,C.pale,C.ink,.7);strap(g,[[x+6,y-2],[x+9,y-14],[x+7,y-26],[x+10,y-34]],1.7,C.pale,C.ink,.7);strap(g,[[x-11,y-30],[x+11,y-30]],1.7,C.pale,C.ink,.7);for(let i=-3;i<4;i++)L.push([[[x+i*1.1,y+2],[x+i*1.5,y-30]],.5,1,1]);strokes(g,L,C.pale);shape(g,[[x-8,y-1],[x-7,y+7],[x,y+10],[x+7,y+7],[x+8,y-1],[x,y-3]],C.clay,C.ink,.9);strokes(g,[[[[x-5,y+4],[x,y+6],[x+5,y+4]],.8],[[[x,y-1],[x,y+9]],.8]],C.ink)},{still:true});
+const harp=Object.assign((g,J)=>{const x=(J.hn[0]+J.hf[0])/2+1,y=J.hn[1]+10,L=[];strap(g,[[x-6,y-2],[x-9,y-14],[x-7,y-26],[x-10,y-34]],1.7,C.pale,C.ink,.7);strap(g,[[x+6,y-2],[x+9,y-14],[x+7,y-26],[x+10,y-34]],1.7,C.pale,C.ink,.7);strap(g,[[x-11,y-30],[x+11,y-30]],1.7,C.pale,C.ink,.7);for(let i=-3;i<4;i++)L.push([[[x+i*1.1,y+2],[x+i*1.5,y-30]],.5,1,1]);strokes(g,L,C.pale);shape(g,[[x-8,y-1],[x-7,y+7],[x,y+10],[x+7,y+7],[x+8,y-1],[x,y-3]],C.bronze,C.ink,.9);strokes(g,[[[[x-5,y+4],[x,y+6],[x+5,y+4]],.8],[[[x,y-1],[x,y+9]],.8]],C.ink)},{still:true});

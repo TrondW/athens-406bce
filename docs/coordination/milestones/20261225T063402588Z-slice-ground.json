@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T06:34:02.588Z",
+  "task": "slice-ground",
+  "who": "auditor",
+  "title": "Grass keeps off stone",
+  "paragraph": "Grass and herbs no longer grow through paving, kerbs, steps and bare rock. Checked on the streets that were walked; the whole city has not been counted again.",
+  "image": "docs/coordination/visuals/grass-off-stone-after-20261224.jpg",
+  "caption": "Two harbour streets after the change",
+  "source": "docs/coordination/DECISIONS.md",
+  "hash": "5e2afb0e10954745025262a67c5046ca706e5df7df2c239ec0e16e7710b8dacf",
+  "before": "docs/coordination/visuals/grass-off-stone-before-20261224.jpg",
+  "beforeHash": "76b455ad1e70bfdd387eb241db8d2bf2dc11c1553eae322947cca2f8d1141e04"
+}

@@ -7,6 +7,7 @@ self.onmessage=async({data:{files,lanes=6}})=>{
     for(let f;(f=left.shift());)try{
       const r=await fetch(f),from=r.body?.getReader();if(!from)continue;
       while(!(await from.read()).done){}
+      self.postMessage('came');
     }catch{}
   };
   await Promise.all(Array.from({length:lanes},read));

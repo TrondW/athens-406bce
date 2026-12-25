@@ -1,10 +1,15 @@
+import {inTurn} from './gl-laid.js';
+import {at as addressOf} from './address.js';
 import {loadCivicCharts} from '../world/civic-ground.js';
+import {loadSolidGround,groundPlant,rooted} from '../world/solid-ground.js';
 import {rememberUniforms} from './uniform-memory.js';
 import {rememberLights} from './light-memory.js';
 import {sortByProgram} from './by-program.js';
 import {alike} from './alike.js';
 import {shareShaders} from './shared-shaders.js';
-import {keepPrograms} from './shader-store.js';
+import {keepPrograms,slowly} from './shader-store.js';
+import {light} from '../ui/fit.js';
+import {createPictureRest} from './rest-pictures.js';
 import {logDraws} from './pipeline-log.js';
 import {placeSteps} from './still-matrices.js';
 import {plainFields,plainFunctions,plainUniforms} from '../world/plain-layout.js';
@@ -43,7 +48,7 @@ import {createGLFinishes} from '../materials/gl-finish.js';
 import {createFires} from '../materials/gl-fires.js';
 import {wallLight} from '../materials/fire-kit.js';
 import {loadIrradiance} from './gl-irradiance.js';
-import {loadRoomContacts} from './gl-room-contact.js';
+import {roomContactMaps} from './gl-room-contact.js';
 import {createGLOptics} from './gl-optics.js';
 import {createAtticSky,airTint} from './gl-sky.js';
 import {createCloudDome} from './gl-clouds.js';
@@ -63,18 +68,19 @@ import {roomVisibility} from './gl-rooms.js';
 import {createGLWater} from './gl-water.js';
 import {declareFinish} from '../materials/finish.js';
 
-async function plates(){
+// The textures are there at once and `ready` says when their pictures have come.
+function plates(){
   const loader=new T.TextureLoader();
-  const layers=groundArrays();
-  const list=Object.fromEntries(await Promise.all(['earth','marble','plaster','stone'].map(async key=>{
-    const texture=await loader.loadAsync(new URL('../data/finishes/'+key+'.webp',import.meta.url).href);
+  const {ready:layers,...ground}=groundArrays(),coming=[layers];
+  const list=Object.fromEntries(['earth','marble','plaster','stone'].map(key=>{
+    let texture;coming.push(new Promise((yes,no)=>{texture=loader.load(addressOf(new URL('../data/finishes/'+key+'.webp',import.meta.url).href),yes,undefined,no)}));
     texture.name='Athens · '+key;
     texture.colorSpace=T.SRGBColorSpace;
     texture.wrapS=texture.wrapT=T.MirroredRepeatWrapping;
     texture.anisotropy=4;
     return [key,texture];
-  })));
-  return Object.assign(list,await layers);
+  }));
+  return {textures:Object.assign(list,ground),ready:Promise.all(coming)};
 }
 
 // The film page dries the plain to its late-summer colours.
@@ -111,6 +117,9 @@ ${greenFunctions}
       ${groundLayerFunctions}
       ${plainFunctions}
       uniform sampler2D arGravel,arKarst,arPlan,arCliff,arCracks;
+      // The cracks in the photograph of the cliff are black as ink and a hand wide at our size.
+      // They come up to rock in shade; their depth is the relief's business.
+      vec3 arUnink(vec3 c,float mean){float l=dot(c,vec3(.30,.50,.20))/mean;return c+mean*vec3(1.,.93,.84)*max(0.,.74+.15*l-l)*smoothstep(.90,.62,l);}
       uniform vec3 arRoot,arBounds;
       uniform sampler2D arFootfall;
       // The hill has its own AO map. With lighting, shadows and the
@@ -175,14 +184,14 @@ ${greenFunctions}
         float bed=pos.y+.068*p.x-.029*p.y+1.27*(fold-.3);
         vec2 south=vec2(pos.x,bed)*vec2(.092,.114);
         vec2 east=vec2(-pos.z,bed)*vec2(.092,.114);
-        vec3 scan=mix(texture2D(arCliff,south).rgb,texture2D(arCliff,east).rgb,face);
+        float brightness=max(.07,textureLod(arCliff,vec2(.5),14.).g);
+        vec3 scan=arUnink(mix(texture2D(arCliff,south).rgb,texture2D(arCliff,east).rgb,face),brightness);
         vec2 mineral=mix(texture2D(arCracks,south).rg,texture2D(arCracks,east).rg,face);
         float mass=texture2D(arKarst,vec2(pos.x+.51*pos.z,bed)*.022).g;
         float trace=arBroad(arKarst,vec2(pos.x-.63*pos.z,bed)*vec2(.114,.29),3.).g;
         // Stone grain at its own size, the same along the beds and across.
         float grain=mix(texture2D(arKarst,vec2(pos.x,bed)*.71),texture2D(arKarst,vec2(-pos.z,bed)*.71),face).g;
         float joint=clamp(1.-mineral.x,0.,1.);
-        float brightness=max(.07,textureLod(arCliff,vec2(.5),14.).g);
         vec3 weathered=clamp(scan/brightness,vec3(.16),vec3(1.96));
         vec3 rock=mix(vec3(.227,.172,.124),vec3(.484,.433,.378),smoothstep(.11,.53,mass));
         rock*=mix(vec3(1.),weathered,.72)*(.79+.59*trace)*(1.-.49*joint);
@@ -421,6 +430,9 @@ export function terraceSurface(compile,contact){
 const grade={punch:.75,contrast:1.4,bloom:.082};
 
 const shadowPlace=new T.Vector3();
+/** The day goes on by a minute or so every few seconds. Only a leap to another hour is a new picture: to forget the last
+ *  one each time would show a frame full of grain, over and over. */
+export const isLeap=(was,hour)=>Math.abs((hour-was+36)%24-12)>.1;
 export class AthensGLEngine {
   constructor({width,height,canvas,params=new URLSearchParams(location.search)}){
     this.params=params;this.width=width;this.height=height;
@@ -436,8 +448,10 @@ export class AthensGLEngine {
     this.renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',antialias:false,alpha:false});
     if(params.get('uniforms')!=='all'){rememberUniforms(this.renderer.getContext());rememberLights(this.renderer)}
     this.inOrder=params.get('order')==='0'?null:sortByProgram(this.renderer);
-    // One shader for single and grouped things saves 36 switches a picture, but measured no time: only on request.
-    if(params.get('alike')==='1')this.renderer.alike=alike;
+    // One shader for single and grouped things. It draws no faster, but a first visit has fewer to translate.
+    if(params.get('alike')!=='0')this.renderer.alike=alike;
+    // The light version: no picture is wider than 1024 points on the card. three.js draws the larger ones smaller.
+    this.light=light();if(this.light)this.renderer.capabilities.maxTextureSize=1024;
     shareShaders(this.renderer.getContext());
     this.programs=params.get('shaderstore')==='0'?null:keepPrograms(this.renderer.getContext());
     if(this.programs&&params.get('shaderlog')==='1')this.programs.log=logDraws(this.renderer.getContext());
@@ -508,12 +522,13 @@ export class AthensGLEngine {
     this.converted=new WeakMap();this.batched=new WeakSet();this.readyMaterials=new WeakSet();this.streetCells=new WeakSet();
     this.setViewMode('lookout');
   }
-  async init(){
+  /** With {ahead:true} the caller waits for `this.pictures` itself, before the first drawing. */
+  async init({ahead=false}={}){
     const {renderer,scene,camera,sunLight:sun,worldRoot,params}=this;
-    const [textures,sky,gi,roomContacts]=await Promise.all([
-      plates(),params.get('ibl')==='0'?loadPhotographicSkyAssets():{},loadIrradiance(this.origin),
-      params.get('gi')==='0'?null:loadRoomContacts(),loadCivicCharts(),
-    ]);
+    const {textures,ready}=plates(),gi=loadIrradiance(this.origin),roomContacts=params.get('gi')==='0'?null:roomContactMaps();
+    this.pictures=Promise.all([ready,gi.ready,roomContacts?.ready]);
+    this.pictures.catch(()=>{});
+    const [sky]=await Promise.all([params.get('ibl')==='0'?loadPhotographicSkyAssets():{},loadCivicCharts(),loadSolidGround(),ahead?null:this.pictures]);
     this.textures=textures;this.gi=gi;
     textures.footfall=withMeadow(streetImpressions());
     this.atticSky=createAtticSky(createCloudDome(renderer),weather);
@@ -545,26 +560,27 @@ export class AthensGLEngine {
     if(this.film)options.motionBlur=0;
     this.post=createGLOptics({renderer,scene,camera,sun,options});
     this.setSolarHour(this.dateSpec.localSolarHour);
-    this.stats={bakes:gi.stats,water:this.water.stats,visibility:this.batchPass.stats};
+    this.stats={get bakes(){return gi.stats},water:this.water.stats,visibility:this.batchPass.stats};
     if(params.get('profile')==='1')this.stats.stages={};
-    console.info('[Athens] Three r'+T.REVISION+' • WebGL 2, '+gi.stats.reduce((n,r)=>n+r.probes,0)+' directional probes, '+(this.post.hdr?'FP16':'RGBA8'));
+    console.info('[Athens] Three r'+T.REVISION+' • WebGL 2, '+(this.post.hdr?'FP16':'RGBA8'));
   }
   /** Another day: {astronomicalYear,month,day,rise,set}. The hour stays. Null is the late summer of 406. */
   setDate(spec){
     const {localSolarHour}=this.dateSpec;
     Object.assign(this.dateSpec,DEFAULT_DATE_406BCE,{rise:null,set:null},spec,{localSolarHour});
-    this.setSolarHour(localSolarHour);
+    this.skyState=null;this.setSolarHour(localSolarHour); // the same hour of another day is a new picture
   }
   setSolarHour(hour){
+    const leap=!this.skyState||isLeap(this.dateSpec.localSolarHour,hour);
     this.dateSpec.localSolarHour=hour;this.skyState=computeAthensSkyState(this.dateSpec);
     const {dir,altitudeDeg}=this.skyState.sun,cal=updateSkyFromSolarAltitude(dir,altitudeDeg);
     setLight(this,cal);
-    this._shadowsDirty=true;this.post?.reset();this.water?.reset();
+    this._shadowsDirty=true;if(leap){this.post?.reset();this.water?.reset()}
   }
   resize(w,h){
     this.between?.rest();
     this.width=w;this.height=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
-    const limit=this.ultra?8294400:2073600;
+    const limit=this.ultra?8294400:this.light?1296000:2073600;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,Math.sqrt(limit/(w*h))));
     this.renderer.setSize(w,h,false);this.post?.reset();
   }
@@ -595,6 +611,7 @@ export class AthensGLEngine {
     obj.traverse(o=>{
       this.cityShadow?.collect(o);
       if(!o.isMesh)return;
+      if(groundPlant(o))rooted(o);
       const {ground,shadow}=roleOf(o),terrain=ground==='core'||ground==='macro';
       if(!this.batchPass.terrain&&ground==='core'&&this.params.get('horizon')!=='0'){
         this.batchPass.terrain=terrainHorizon(o.geometry.attributes.position,this.worldRoot);
@@ -606,6 +623,11 @@ export class AthensGLEngine {
     });
     this.worldRoot.add(obj);return obj;
   }
+  /** One whole picture in pieces, so that the title goes on answering. */
+  async _oneFrame(){
+    this.between?.rest();const {post}=this,hold=post.hold;post.hold=true;
+    try{await slowly(this.frameSteps(0),20)}finally{post.hold=hold}
+  }
   // Drivers link shader programs on several threads, but only while nobody asks
   // for a result. Hand over every program first, then wait without blocking.
   async linkPrograms({picture=true,after=null}={}){
@@ -614,9 +636,10 @@ export class AthensGLEngine {
       // One empty frame allocates the shadow map and the sky light. The
       // program variants depend on both.
       root.visible=false;this._shadowsDirty=true;
-      try{this.renderFrame(0)}finally{root.visible=seen}
+      try{await this._oneFrame()}finally{root.visible=seen}
       this._shadowsDirty=true;
     }
+    const turn=()=>new Promise(done=>setTimeout(done,0));
     const meshes=[];
     this.scene.traverse(o=>{
       if(!o.isMesh||o===this.atticSky?.mesh||!o.geometry||!o.material)return;
@@ -627,8 +650,10 @@ export class AthensGLEngine {
       }
       if(this.converted.has(o))meshes.push(o);
     });
+    await turn();
     this.water?.warmShaders?.(meshes,{picture});
     this.renderer.getContext().flush();
+    await turn();
     // While the helper draws (shader-worker.js) a question to the card is answered only when it has done, and the page would stand still.
     await after;
     while(this.renderer.info.programs.some(p=>!p.program?.later&&!p.isReady()))await new Promise(done=>setTimeout(done,12));
@@ -650,6 +675,19 @@ export class AthensGLEngine {
     for(const t of list){
       this.renderer.initTexture(t);
       if(performance.now()-start>ms){await next();start=performance.now()}
+    }
+  }
+  /** Lets go of the decoded pictures that the card has (rest-pictures.js). In steps. */
+  *restPictures(){
+    const r=this.renderer,known=r.properties,sent=t=>{const p=known.get(t);return p.__version===t.version?p.__webglTexture:null};
+    this.pictureRest??=createPictureRest(r.getContext(),sent); // `pictures` is the promise of the first ones (init)
+    const list=new Set(),most=r.capabilities.maxTextureSize;let n=0;
+    this.scene.traverse(o=>{for(const m of o.isMesh?[o.material].flat():[])if(m)for(const v of [...Object.values(m),...Object.values(known.get(m).uniforms??{}).map(u=>u?.value)])if(v?.isTexture&&typeof ImageBitmap!=='undefined'&&v.source?.data instanceof ImageBitmap)list.add(v)});yield;
+    // Several textures may show one picture. It rests when all of them have it.
+    const all=new Map();for(const t of list){let a=all.get(t.source);if(!a)all.set(t.source,a=[]);a.push(t)}
+    for(const [source,users] of all)if(users.every(sent)){
+      const {width:w,height:h}=source.data,k=Math.min(1,most/Math.max(w,h));
+      this.pictureRest.rest(users[0],[Math.floor(k*w),Math.floor(k*h)]);if(++n%6===0)yield;
     }
   }
   /** Link the programs of meshes that join a running city, before they show. */
@@ -691,7 +729,7 @@ export class AthensGLEngine {
         camera.quaternion.copy(saved);
         if(title)title(camera);else camera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP,i*Math.PI/2);
         camera.updateMatrixWorld();prepareView?.();
-        this.renderFrame(0);
+        await this._oneFrame();
         await new Promise(done=>requestAnimationFrame(done));
       }
     }finally{
@@ -747,6 +785,7 @@ export class AthensGLEngine {
       }
       o.receiveShadow=o.userData.receiveShadow??ground!=='macro';
     }
+    inTurn(o);
     this.converted.set(o,o.material);
   }
   _prepareMesh(o){

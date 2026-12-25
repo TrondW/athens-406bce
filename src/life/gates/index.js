@@ -165,15 +165,10 @@ class Watch{
   }
 }
 // ---- the sounds: a horn of bronze, an old hinge, a beam that drops into its place ----
-const live=a=>a?.ctx?.state==='running'&&!a.isMuted&&a._masterGain?a:null;
-function tone(a,{at=0,long,hz,to=hz,loud,cut=900,type='sawtooth',rise=.07}){
-  const c=a.ctx,t=c.currentTime+at,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(hz*.97,t);o.frequency.linearRampToValueAtTime(to,t+.09);
-  f.type='lowpass';f.frequency.setValueAtTime(cut*.5,t);f.frequency.linearRampToValueAtTime(cut,t+rise*2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(loud,t+rise);g.gain.setValueAtTime(loud*.8,t+long*.7);g.gain.exponentialRampToValueAtTime(.0001,t+long);
-  o.connect(f).connect(g).connect(a._masterGain);o.start(t);o.stop(t+long+.03);
-}
-function call(audio,k=1){const a=live(audio);if(!a)return;for(const [at,long,hz] of [[0,.9,174],[1.0,2.1,233]])for(const [m,v] of [[1,.055],[1.005,.04],[2,.012]])tone(a,{at,long,hz:hz*m,loud:v*k,cut:500+900*k})}
-function groan(audio,k=1){const a=live(audio);if(!a||k<=0)return;for(let i=0;i<4;i++)tone(a,{at:.2+i*1.15+.2*Math.random(),long:.8,hz:62+9*i%23,to:71+7*i%19,loud:.03*k,cut:420,rise:.2});cue(audio,'wood')}
-function thud(audio,k=1){const a=live(audio);if(!a||k<=0)return;tone(a,{long:.32,hz:88,to:46,loud:.17*k,cut:260,type:'triangle',rise:.006});cue(audio,'wood')}
+const at=k=>20*Math.log10(Math.min(1,k));
+export function call(audio,k=1){if(k>0)audio?.thing?.('horn-call',{group:'voices',db:-25+at(k),tone:700+5200*k,wet:1.5,late:1})}
+export function groan(audio,k=1){if(k>0)audio?.thing?.('gate-groan',{group:'voices',db:-27+at(k),tone:900+9000*k,wet:1.1,late:.6})}
+export function thud(audio,k=1){if(k>0)audio?.thing?.('gate-shut',{group:'voices',db:-25+at(k),tone:900+9000*k,wet:1.2,late:.3})}
 
 let watch=null;
 export const gates={

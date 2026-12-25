@@ -1,8 +1,8 @@
-// Small drawings in thinned slip: the same painter, on a scrap of white clay.
-// The brush (brush.js) draws on a sheet that keeps his strokes as an SVG text
+// Small drawings by the same graver: silver with a dark contour and a few flat tones.
+// The kit (brush.js) draws on a sheet that keeps his strokes as an SVG text
 // instead of colouring pixels, so the journal and the bag can use the same
 // people, jars and ships as the large works, and a drawing is sharp at any size.
-import {C,WHITE,trace,stroke,strokes,pen,shape,dot,ring} from './brush.js';
+import {C,SILVER,trace,stroke,strokes,pen,shape,dot,ring} from './brush.js';
 const r1=v=>{v=Math.round(v*10)/10;return v===0?'0':String(v).replace(/^(-?)0\./,'$1.')},PI=Math.PI;let clips=0;
 const keep=['fillStyle','strokeStyle','lineWidth','lineCap','lineJoin','globalAlpha','dash','within'];
 /** Looks like a canvas to the brush. */
@@ -41,8 +41,8 @@ class Sheet{
 }
 /** A drawing of w by h as SVG text; paint(g) draws it. label: what it is, where no words stand beside it. */
 export function slip(w,h,paint,{label='',cls=''}={}){const g=new Sheet();paint(g);return `<svg viewBox="0 0 ${w} ${h}"${label?` role="img" aria-label="${label}"`:' aria-hidden="true"'}${cls?` class="${cls}"`:''} xmlns="http://www.w3.org/2000/svg">${g.out.join('')}</svg>`}
-/** His few flat colours on white. */
-export const T={line:'#472a17',thin:'#a97850',slip:'#fcf6e6',stone:'#ede1c8',shade:'#d8bf98',clay:'#dd9a68',lit:'#ecb98d',red:'#b34c2f',wine:'#7d3a30',ochre:'#e2b868',wood:'#c4925f',dark:'#74492d',sea:'#a3bfba',deep:'#5b878a',leaf:'#98a16f',green:'#66724a',iron:'#8a837a',glaze:'#2a1a11',grey:'#bfb4a1'};
-/** The white palette with the line of a small brush: things in words of the kit. */
-export const SLIP={...WHITE,body:T.slip,cloth:T.slip,line:T.line,thin:T.thin,hair:T.dark,rim:T.line,wood:T.wood,edge:T.line};
+/** The few flat colours of the small drawings. They lie on silver pages and on dark boards, so every one has a middle tone and a dark contour. */
+export const T={line:'#1c2316',thin:'#6d7972',slip:'#f0f4f2',stone:'#c0cac5',shade:'#8b9892',clay:'#c07a56',lit:'#dba184',red:'#b8473b',wine:'#85303b',ochre:'#dcb44e',wood:'#a29a6c',dark:'#4c4a30',sea:'#93afab',deep:'#54767a',leaf:'#a3b65f',green:'#5f7636',iron:'#86918d',glaze:'#1a1813',grey:'#a9b4b0',cloth:'#a5b19a',dim:'#7f8d7b',sheen:'#73807a'};
+/** The silver palette with the line of a small brush: things in words of the kit. */
+export const SLIP={...SILVER,body:'#e0e7e3',cloth:T.slip,line:T.line,thin:T.thin,hair:T.dark,rim:T.line,wood:T.wood,edge:T.line};
 export {C,trace,stroke,strokes,pen,shape,dot,ring};

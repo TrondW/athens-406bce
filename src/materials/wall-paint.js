@@ -116,7 +116,7 @@ export function paintedWall(){
   m.userData.keepShader=true;m.customProgramCacheKey=()=>'painted-wall-3';
   const fetchSheet=async(is,file,colour,put)=>{
     is.state='coming';
-    try{const {compressed}=await import('../sculpt/gallery.js'),t=await compressed('../paintings/'+file+'.ktx2',colour);t.anisotropy=8;t.needsUpdate=true;put(t);is.texture=t;is.state='here'}
+    try{const {paintedSheet}=await import('../sculpt/gallery.js'),t=await paintedSheet(file,colour);t.anisotropy=8;t.needsUpdate=true;put(t);is.texture=t;is.state='here'}
     catch(e){is.state='lost';console.warn(file,e.message)}
   };
   m.onBeforeRender=(renderer,scene,camera,geometry,object)=>{

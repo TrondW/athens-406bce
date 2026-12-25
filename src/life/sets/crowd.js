@@ -67,14 +67,10 @@ export const jury={
   laugh:(m,r)=>[r<.52?'sitCheer':r<.80?'sitLean':'sitTalk',(r-.5)*.5],
 };
 export const loud={still:.012,murmur:.20,laugh:.42};
-/** Many throats laughing: short breaths of noise, close together, that die away. */
+/** Many throats laughing: a wave of it, and one or two who cannot stop. */
 export function laughter(audio,much=1){
-  const a=audio?.ctx?.state==='running'&&!audio.isMuted?audio:null;if(!a)return;const c=a.ctx,t0=c.currentTime;
-  for(let v=0;v<7;v++){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=a._pinkBuf??a._whiteBuf;s.loop=true;f.type='bandpass';f.frequency.value=420+v*170;f.Q.value=4;g.gain.value=0;s.connect(f).connect(g).connect(a._masterGain);
-    const rate=.17+.012*v,at=t0+.05*v,n=6+v%3;for(let i=0;i<n;i++){const t=at+i*rate,l=.11*much*(1-i/n);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(l,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+rate*.85)}
-    s.start(at,Math.random());s.stop(at+n*rate+.2)}
+  if(!audio?.thing||!(much>0))return;const db=-26+20*Math.log10(much);audio.thing('laugh-crowd',{group:'voices',db,late:.5});
+  for(let i=0;i<2;i++)if(Math.random()<.7)audio.thing('laugh-man',{group:'voices',db:db-9-3*i,side:Math.random()*1.4-.7,delay:.5+i*.7+Math.random()*.6,late:.5});
 }
 /** One pebble into a jar. */
-export function pebble(audio,wood=false){
-  const a=audio?.ctx?.state==='running'&&!audio.isMuted?audio:null;if(!a)return;const c=a.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(wood?620:1240,t);o.frequency.exponentialRampToValueAtTime(wood?380:980,t+.06);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(a._masterGain);o.start(t);o.stop(t+.1);
-}
+export function pebble(audio,wood=false){audio?.thing?.(wood?'pebble-wood':'pebble-bronze',{db:-31})}

@@ -4,12 +4,22 @@
 // Local frame: +z = bow, x = beam (port −x), y up, waterline at y = 0.
 import * as THREE from 'three';
 import { GeoBuilder } from './geobuilder.js';
+import { RNG } from '../core/rng.js';
 import { WOOD_ATTRS, SAIL_ATTRS, WK } from './shipmats.js';
 
 const PI = Math.PI;
 
+/** One section of a hull at t from 0, the stern, to 1: z, the half width w and the height g at the rail, the draught k. */
+function section(spec, t) {
+  const { L, B, D, T, sheerBow, sheerStern, fullness = 0.55 } = spec;
+  const sw = Math.pow(Math.sin(PI * Math.min(0.999, Math.max(0.001, t))), fullness), e = 2 * t - 1;
+  return { z: -L / 2 + t * L, w: (B / 2) * sw * (spec.box ? Math.min(1, sw * 1.6) : 1), g: D - T + (e > 0 ? sheerBow : sheerStern) * Math.pow(Math.abs(e), 2.2),
+    k: T * Math.pow(Math.sin(PI * Math.min(0.999, Math.max(0.02, t))), 0.25) };
+}
+const hullSections = (spec) => Array.from({ length: 13 }, (_, i) => section(spec, i / 12));
+
 function hullGeometry(spec, seed) {
-  const { L, B, D, T, sheerBow, sheerStern, fullness = 0.55, kind = WK.HULL } = spec;
+  const { kind = WK.HULL } = spec;
   // Concentrates cross-section rings near the visible freeboard/waterline while keeping full smooth draft.
   const NT = 12;
   const PHIS = [0, 0.115 * PI, 0.26 * PI, 0.5 * PI, 0.74 * PI, 0.885 * PI, PI];
@@ -17,13 +27,7 @@ function hullGeometry(spec, seed) {
   const pos = [], aW = [];
   const sec = [];
   for (let i = 0; i <= NT; i++) {
-    const t = i / NT;
-    const z = -L / 2 + t * L;
-    const sw = Math.pow(Math.sin(PI * Math.min(0.999, Math.max(0.001, t))), fullness);
-    const w = (B / 2) * sw * (spec.box ? Math.min(1, sw * 1.6) : 1);
-    const k = T * Math.pow(Math.sin(PI * Math.min(0.999, Math.max(0.02, t))), 0.25);
-    const e = 2 * t - 1;
-    const g = D - T + (e > 0 ? sheerBow : sheerStern) * Math.pow(Math.abs(e), 2.2);
+    const { z, w, g, k } = section(spec, i / NT);
     const row = [];
     for (let j = 0; j <= M; j++) {
       const phi = PHIS[j];
@@ -344,13 +348,8 @@ function sail(sb, W, H, yTop, z0, belly, kind, seed, yaw = 0, nx = 8, ny = 7, fo
 }
 
 // ------------------------------------------------------------------ ship types
-/**
- * Build one ship into the wood/sail builders, transformed by `mat` (THREE.Matrix4).
- * o = { type: 'merchant'|'trireme'|'boat'|'tholos', seed, sailState: 'set'|'furled'|'none', sailKind, scale, oarsOut }
- */
-export function buildShip(woodB, sailB, mat, o, rng) {
-  const lw = new GeoBuilder(WOOD_ATTRS), ls = new GeoBuilder(SAIL_ATTRS);
-  const seed = o.seed;
+/** The measures of a hull, drawn in the same order as buildShip() always did. */
+function measures(o, rng) {
   let spec, mastH, yardW, sailH, mastZ = 0;
   if (o.type === 'trireme') {
     spec = { L: rng.range(33, 37), B: 4.0, D: 2.3, T: 1.0, sheerBow: 1.1, sheerStern: 2.2, fullness: 0.32, kind: WK.HULL };
@@ -366,6 +365,30 @@ export function buildShip(woodB, sailB, mat, o, rng) {
     spec.B = spec.L * rng.range(0.26, 0.32);
     mastH = spec.L * 0.62; yardW = spec.L * 0.62; sailH = mastH * 0.62; mastZ = spec.L * 0.04;
   }
+  return { spec, mastH, yardW, sailH, mastZ };
+}
+/**
+ * Where people stand and what they hold on a hull that port-kit.js builds with
+ * the same type and seed, without building it: deck(z) gives the height of the
+ * deck over the water and the half width at the rail, loom the upper end of the
+ * steering oar on the left (+x), foot its lower end. size {L, B}: of a hull that
+ * was drawn from other numbers.
+ */
+export function hullPlan(type, seed, size) {
+  const m = measures({ type }, new RNG('hull/' + type + seed)), spec = { ...m.spec, ...size }, sections = hullSections(spec);
+  const mastZ = type === 'merchant' ? spec.L * 0.04 : m.mastZ;
+  const q = sections[Math.max(1, Math.round(sections.length * 0.14))];
+  return { ...spec, mastZ, zMin: sections[2].z, zMax: sections[sections.length - 3].z, deck: (z) => deckAt(sections, z),
+    loom: [q.w + 0.1, q.g + 0.6, q.z + 0.3], foot: [q.w + 0.5, -spec.T * 0.9, q.z - spec.L * 0.1] };
+}
+/**
+ * Build one ship into the wood/sail builders, transformed by `mat` (THREE.Matrix4).
+ * o = { type: 'merchant'|'trireme'|'boat'|'tholos', seed, sailState: 'set'|'furled'|'none', sailKind, scale, oarsOut }
+ */
+export function buildShip(woodB, sailB, mat, o, rng) {
+  const lw = new GeoBuilder(WOOD_ATTRS), ls = new GeoBuilder(SAIL_ATTRS);
+  const seed = o.seed;
+  const { spec, mastH, yardW, sailH, mastZ } = measures(o, rng);
   const { geo, sec } = hullGeometry(spec, seed);
   lw.addGeometry(geo, new THREE.Matrix4());
   const { L, B } = spec;
@@ -470,6 +493,7 @@ export function buildShip(woodB, sailB, mat, o, rng) {
     const crouching = !guard && rng.chance(0.22);
     const variant = crouching ? 4 : (poseBase + k) % 4;
     const yaw = (k === 0 ? -0.55 : k === nCrew - 1 ? 0.65 : 1.75) + rng.range(-0.55, 0.55);
+    if (o.real) continue; // the men aboard are townspeople (living/boat-crews.js); the numbers are drawn all the same, so that every hull stays as it was
     person(lw, px, py, pz, hgt, yaw, ps, guard, variant);
     // tholos guard: a spear with a bronze tip
     if (guard) spar(lw, [px + 0.22 * f, py, pz], [px + 0.26 * f, py + hgt * 1.35, pz], 0.022, WK.SPAR, seed, 4);

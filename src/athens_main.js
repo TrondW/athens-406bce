@@ -23,7 +23,7 @@ import { fantasy } from './data/period.js';
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {createGroundDressing,terrainSurface} from './world/ground-dressing.js';
-import {inSteps,whole} from './core/in-steps.js';
+import {building,inSteps,whole} from './core/in-steps.js';
 import {portTownSteps} from './world/port-town-model.js';
 import {createCivicGrowth} from './world/civic-growth.js';
 import {createSummitGifts} from './world/summit-gifts.js';
@@ -41,22 +41,24 @@ import {Cast} from './living/cast.js';
 import {createSmallKit} from './world/small-kit.js';
 import {plantingClearance} from './world/house-clearance.js';
 import { loadAthensTerrain, heightAt, SEA_LEVEL } from './world/athens_heightfield.js';
-import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
-import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
+import { terrainSteps } from './world/athens_terrain_mesh.js';
+import { monumentSteps } from './world/athens_monuments.js';
 import { watchStart } from './ui/start-watch.js';
-import { buildAcropolisLookDev, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
+import { summitSteps, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
 import { loadFigures, waitForMuseumScans } from './world/athens_sculptures.js';
 import { waitForFloraModels } from './world/athens_flora.js';
 import {regrow} from './world/green-ground.js';
 import { shadeBoulderSoil,shadeGroveSoil } from './world/street-flora.js';
 import { buildIlissosShore } from './world/ilissos-shore.js';
-import { buildAthensFortifications } from './city/themistoclean_wall.js';
-import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
-import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
-import { buildAthensLivingProps, waitForPropModels } from './city/athens_living_props.js';
+import { wallSteps } from './city/themistoclean_wall.js';
+import { roadSteps } from './city/athens_roads.js';
+import { neighborhoodSteps, planSteps } from './city/athens_neighborhoods.js';
+import { propSteps, waitForPropModels } from './city/athens_living_props.js';
 import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
 import { cityPopulation } from './living/population.js';
+import { light } from './ui/fit.js';
+import { packShapes } from './core/pack-shapes.js';
 import { buildAthensMicroScatterAndDecals } from './world/athens_micro_scatter.js';
 import { StreetWalkerController } from './core/walker_controller.js';
 import { AthensCollisionWorld } from './core/collision_world.js';
@@ -100,6 +102,8 @@ const surveyMode=P.get('survey')==='1';
 // a view, spot or study keep their own defaults.
 const visiting=isVisit(P);
 const population = surveyMode?{people:false,animals:false}:cityPopulation(P,visiting&&loadSettings().people);
+// The light version: no animals and carts, half the passers-by, smaller pictures (gl-engine.js).
+if(visiting&&light()&&!P.has('animals'))population.animals=false;
 const { people, animals } = population;
 document.body.classList.toggle('architecture',!people);
 const loadingEl = document.getElementById('loading');
@@ -196,10 +200,15 @@ async function boot() {
     // gate can see, are built once the visitor has control, the nearest first. It saves two
     // seconds before the first step and costs some long frames after it, so it is off.
     const postpone=staged&&P.get('later')==='1';
-    const rest=[],afterwards=(work,area)=>postpone&&area?rest.push({work,area,done:false}):whole(work);
+    const rest=[],afterwards=(work,area)=>postpone&&area?rest.push({work,area,done:false}):inTurn(work());
     const inSight=({x,z,r})=>{const at=walkerRef?.worldPos;return !at||Math.hypot(at.x-x,at.z-z)<r+(at.y>100?6000:450)};
     // The files and people that have come meanwhile get their turn.
-    const breathe=()=>new Promise(done=>setTimeout(()=>setTimeout(done,0),0));
+    // (By message: timers in a row are held back by 4 ms each.)
+    const post=new MessageChannel(),turns=[];post.port1.onmessage=()=>turns.shift()?.();
+    const breathe=()=>new Promise(done=>{turns.push(done);post.port2.postMessage(0)});
+    // The city is built in stretches of some 25 ms. In between the title page
+    // draws, and answers the visitor who opens the settings or picks a door.
+    const inTurn=steps=>film?whole(()=>steps):building(()=>slowly(steps,25,breathe),breathe);
     const Engine=useGPU?(await import('./core/webgpu_engine.js')).AthensWebGPUEngine:
       (await import('./core/gl-engine.js')).AthensGLEngine;
     // What the graphics card translated last time is handed to it now, and it works while the city is built.
@@ -220,7 +229,8 @@ async function boot() {
       await engine.programs.warm(shadersOld, { first, rest: atMost(help?.far, 150) });
       _mark('shadersHanded');
     }).catch((error) => console.warn('[athens] kept shaders', error));
-    await Promise.all([engine.init(), loadAthensTerrain()]);
+    // The pictures of ground and walls come while the city is built. Building needs the terrain only.
+    await Promise.all([engine.init({ ahead: true }), loadAthensTerrain()]);
     if(P.get('review')?.startsWith('city-')){
       // Device validation failures can invalidate entire frames without
       // throwing a page exception. Capture even those from the first draw.
@@ -245,14 +255,15 @@ async function boot() {
     _mark('engineAndTerrainInit');
 
     setLoading(36, 'Raising the city walls…');
-    const terrainGroup=buildAtticaTerrainGroup();
+    const terrainGroup=await inTurn(terrainSteps());
     engine.addWorld(terrainGroup,{outsideTemple:true});
     const soil=terrainSurface(terrainGroup.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position,heightAt);
     _mark('buildTerrain');
     if(!film)await breathe();
     await figures;
-    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil,await templeSky,
-      {waterBasin:P.get('naos')==='water',reserveSurveyCorridors:surveyMode?reserveSurveyCorridors:undefined});
+    if(!surveyMode)await inTurn(planSteps());
+    const monumentsGroup = await inTurn(monumentSteps(await templeLight,await metopes,await pallas,soil,await templeSky,
+      {waterBasin:P.get('naos')==='water',reserveSurveyCorridors:surveyMode?reserveSurveyCorridors:undefined}));
     engine.addWorld(monumentsGroup);
     const updateTemple=chamberVisibility(monumentsGroup);
     let insideTemple=false;
@@ -263,12 +274,12 @@ async function boot() {
     });
     _mark('buildMonuments');
     if(!film)await breathe();
-    const acropolisGroup = buildAcropolisLookDev();
+    const acropolisGroup = await inTurn(summitSteps());
     engine.addWorld(acropolisGroup,{outsideTemple:true});
     _mark('buildAcropolis');
     if(!film)await breathe();
-    const fortifications=surveyMode?null:engine.addWorld(buildAthensFortifications(soil),{outsideTemple:true});
-    const roadsGroup = surveyMode?buildSurveyFortifications((x,z)=>atticaGround(x,z,soil)):buildAthensRoadsAndWaterworks(await frontLight);
+    const fortifications=surveyMode?null:engine.addWorld(await inTurn(wallSteps(soil)),{outsideTemple:true});
+    const roadsGroup = surveyMode?buildSurveyFortifications((x,z)=>atticaGround(x,z,soil)):await inTurn(roadSteps(await frontLight));
     if(!surveyMode)roadsGroup.add(buildSacredWayExtension(soil,roadsGroup.getObjectByName('road-sacred_way')));
     if(!surveyMode&&P.get('phaleron')==='1'){
       roadsGroup.add(buildPhaleronApproach(soil,roadsGroup.getObjectByName('road-phaleron_road')));
@@ -276,7 +287,7 @@ async function boot() {
     engine.addWorld(roadsGroup,{outsideTemple:true});
     _mark('buildWallsAndRoads');
     if(!film)await breathe();
-    const { group: cityGroup, houseCount } = surveyMode?{group:new THREE.Group(),houseCount:0}:buildAthensNeighborhoods();
+    const { group: cityGroup, houseCount } = surveyMode?{group:new THREE.Group(),houseCount:0}:await inTurn(neighborhoodSteps());
     if(!useGPU){
       shadeGroveSoil();
       regrow();
@@ -287,7 +298,7 @@ async function boot() {
     // Settled below, once it is known whether the townspeople have come.
     const olderPort={loads:false,animals:false};
     if(!surveyMode&&cityGroup.userData.houseKit){
-      afterwards(function*(){
+      await afterwards(function*(){
         const town=engine.addWorld(yield* portTownSteps(cityGroup,atticaGround,olderPort),{outsideTemple:true});
         engine.onUpdate(t=>town.userData.update(engine.camera.position,engine.worldRoot.position,t));
       },{x:-6500,z:3600,r:1500});
@@ -331,11 +342,12 @@ async function boot() {
     if(folk&&animals)population.herds=[];
     const beasts=folk&&population.herds?beastsReady:null;
     olderPort.loads=people&&!folk;olderPort.animals=animals&&!beasts;
-    const livingPropsGroup = surveyMode?new THREE.Group():buildAthensLivingProps(roadsGroup, population);
+    const livingPropsGroup = surveyMode?new THREE.Group():await inTurn(propSteps(roadsGroup, population));
     engine.addWorld(livingPropsGroup,{outsideTemple:true});
     _mark('buildLivingProps');
     if(!film)await breathe();
     const { group: crowdGroup, citizenCount, ground, walkableHeightAt, residents, stepResidents, prepareCrowdView } = buildAthensCrowds(engine, {
+      soil,
       roads: roadsGroup,
       acropolis: acropolisGroup,
       livingProps: livingPropsGroup,
@@ -473,30 +485,35 @@ async function boot() {
         const {growSward}=await import('./plants/sward.js');
         const {growLushStreets}=await import('./city/lush-streets.js');
         window.__LUSH=growLushStreets({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld});
+        await breathe();
         const {growCourtGreen}=await import('./city/court-green.js');
         window.__COURTS=growCourtGreen({engine,ground:walkableHeightAt});
+        await breathe();
         const {growGrandGardens}=await import('./city/grand-garden.js');
         window.__GRAND_GARDENS=growGrandGardens({engine,ground:heightAt,soil:(x,z)=>atticaGround(x,z,soil),collisionWorld});
+        await breathe();
         // Ladders and old olives he may climb.
         const climb=part=>import('./game/hero-places.js').then(m=>m.placesIn(part,(x,z)=>atticaGround(x,z,soil))).catch(e=>console.warn('[hero] places to climb',e));
         const {growGreatGrove}=await import('./world/great-grove.js');
         climb(window.__GROVE=growGreatGrove({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}));
+        await breathe();
         const {growVintage}=await import('./world/vintage.js');
-        afterwards(function*(){climb(window.__VINTAGE=yield* growVintage({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))},{x:-1130,z:-430,r:90});
+        await afterwards(function*(){climb(window.__VINTAGE=yield* growVintage({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))},{x:-1130,z:-430,r:90});
         const {growPasture}=await import('./world/pasture-land.js'),{growKitchenGardens}=await import('./world/kitchen-gardens.js');
-        afterwards(function*(){window.__PASTURE=yield* growPasture({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:670,z:-90,r:150});
+        await afterwards(function*(){window.__PASTURE=yield* growPasture({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:670,z:-90,r:150});
         window.__GARDENS=growKitchenGardens({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld});
+        await breathe();
         const {growFruitGarden}=await import('./world/fruit-garden.js'),{growWayside}=await import('./world/wayside-land.js');
-        afterwards(function*(){climb(window.__FRUIT=yield* growFruitGarden({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))});
-        afterwards(function*(){window.__WAYSIDE=yield* growWayside({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
+        await afterwards(function*(){climb(window.__FRUIT=yield* growFruitGarden({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))});
+        await afterwards(function*(){window.__WAYSIDE=yield* growWayside({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
         const {growLyceum,treadLyceum}=await import('./world/lyceum-land.js');treadLyceum();
-        afterwards(function*(){window.__LYCEUM=yield* growLyceum({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:1473,z:-258,r:200});
+        await afterwards(function*(){window.__LYCEUM=yield* growLyceum({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:1473,z:-258,r:200});
         window.__SWARD=growSward({engine,soil,heightAt,walkableHeightAt,collisionWorld,vacant:plantingClearance()});
         window.__PLAIN=growFarPlain({engine,ground:(x,z)=>atticaGround(x,z,soil),heightAt});
       }
       // The hero's house next to Myrto's. The story (life/home) says how far it stands; without it, it is finished.
       const house=await import('./world/home-plot.js');
-      afterwards(function*(){
+      await afterwards(function*(){
         yield* house.homeSteps({engine,collision:collisionWorld,ground:(x,z)=>atticaGround(x,z,soil),hour:()=>engine.dateSpec?.localSolarHour??12});
       });
     }
@@ -513,6 +530,9 @@ async function boot() {
       engine.coldStore?.open(o => fronts.reads(o) || isLeafy(o));
       engine.onUpdate(() => fronts.update(engine.camera.position.x - engine.worldRoot.position.x,
         engine.camera.position.z - engine.worldRoot.position.z, engine._nightFactor ?? 0));
+      // Jars he can knock over, as soon as he is there to do it.
+      const jars = () => import('./world/jars/jars.js').then(({ createJars }) => { window.__JARS = createJars({ engine, walker: globalThis.__WALKER, fronts }); }).catch(e => console.warn('[jars]', e));
+      if (globalThis.game?.hero?.ready) jars(); else globalThis.addEventListener('athens:hero', jars, { once: true });
     }
     _mark('fronts');
     // Dynamic Mediterranean Weather (Clear / Golden Mist / Rain & Wet Puddles) + Zero-Extra-Shader Night Brazier Lights
@@ -578,7 +598,7 @@ async function boot() {
     });
     walkerRef = walker;
     // The named people of the story. Nothing loads until one of them is placed.
-    window.__CAST=new Cast({ground:(x,z)=>walker._groundYAt(x,z),player:()=>walker.worldPos,facing:()=>walker.yaw,free:(x,z,r)=>{const y=walker._groundYAt(x,z);return Math.abs(y-walker._feetY)<.6&&!collisionWorld.resolveCapsule(x,z,y,r,1.5).hitCount},warm:list=>engine.linkMeshes(list)});
+    window.__CAST=new Cast({ground:(x,z)=>walker._groundYAt(x,z),sea:()=>walker.seaLevel,player:()=>walker.worldPos,facing:()=>walker.yaw,free:(x,z,r)=>{const y=walker._groundYAt(x,z);return Math.abs(y-walker._feetY)<.6&&!collisionWorld.resolveCapsule(x,z,y,r,1.5).hitCount},warm:list=>engine.linkMeshes(list)});
 
     audio.surfaceAt = getSurfaceType;
     audio.world = { collision: collisionWorld, monuments: monumentsGroup, traffic: livingTraffic, folk: () => window.__FOLK,
@@ -1184,6 +1204,7 @@ async function boot() {
     later.catch(() => {});
     await Promise.all([
       timed('surfaces', pbrPromise),
+      timed('pictures', engine.pictures?.then(() => engine.finishes.ready)),
       people && !staged ? timed('citizens', waitForCitizenScans(!!folk)) : null,
       timed('props', waitForPropModels()),
       timed('flora', waitForFloraModels()),
@@ -1232,6 +1253,7 @@ async function boot() {
           await yieldPaint();
         }
       }
+      if (engine.light || P.get('pack') === '1') window.__PACKED = await inTurn(packShapes(engine.scene));
       weather.warming = true;
       // The stars and the lamps too, or the first dusk stands still for them.
       const stars = engine.atticSky?.stars?.points, starsShown = stars?.visible;
@@ -1339,6 +1361,8 @@ async function boot() {
         window.__SHADERS = { stats: engine.programs.stats, pack: () => slowly(packing(engine.programs.log ? engine.programs.drawn(engine.programs.log) : engine.programs.rows())) };
       }
       window.__READY_AT = Math.round(performance.now());
+      // Pictures that lie on the card need not lie in the page as well.
+      if (engine.light || P.get('rest') === '1') { const go = () => slowly(engine.restPictures(), 3); setTimeout(go, 2500); setInterval(go, 45000); }
     };
     if (staged) {
       const dark = () => visit && (visit.cover || (!visit.veil.hidden && !visit.veil.classList.contains('lift')));

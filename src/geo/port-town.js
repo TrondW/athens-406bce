@@ -7,7 +7,7 @@
 //
 // Pure geometry, worked out on first use.
 import {ATTIC_SHORE,PORT_WALL_ENDS,ATTIC_MOLES,coastDistance} from './attic-coast.js';
-import {PORT_FEATURES,PORT_STREETS,grid,layTownStreets} from './port-layout.js';
+import {PORT_FEATURES,PORT_STREETS,grid,layTownStreets,layTownSteps} from './port-layout.js';
 import {inFort,placeObstacles,placeTrees} from './port-places.js';
 
 const lines=(list)=>list.map(([at,width,...old])=>({at,width,old}));
@@ -244,7 +244,21 @@ export function townStreet(x,z){
   if(!here)return toLine(HILL_ROAD.pts,x,z)<HILL_ROAD.width/2?STREET_LIFT:0;
   return here.some(r=>i>=r.i0&&i<=r.i1&&s>=r.s0&&s<=r.s1)?STREET_LIFT:0;
 }
-layTownStreets(townStreet);
+// The paving itself reaches farther than the grid: across the corners, and down the lanes that lead to the wharves and the sheds.
+let runs;
+function onPaving(x,z){
+  const GRID=16,key=(a,b)=>(a+4096)*8192+b+4096;
+  if(!runs){
+    runs=new Map();
+    for(const r of townRuns()){
+      const v=[-r.u[1],r.u[0]],h=r.width/2,xs=[],zs=[];
+      for(const s of [0,r.length])for(const q of [-h,h]){xs.push(r.origin[0]+r.u[0]*s+v[0]*q);zs.push(r.origin[1]+r.u[1]*s+v[1]*q)}
+      for(let i=Math.floor(Math.min(...xs)/GRID);i<=Math.floor(Math.max(...xs)/GRID);i++)for(let j=Math.floor(Math.min(...zs)/GRID);j<=Math.floor(Math.max(...zs)/GRID);j++){const k=key(i,j);if(!runs.has(k))runs.set(k,[]);runs.get(k).push(r)}
+    }
+  }
+  return (runs.get(key(Math.floor(x/GRID),Math.floor(z/GRID)))??[]).some(r=>{const dx=x-r.origin[0],dz=z-r.origin[1],s=dx*r.u[0]+dz*r.u[1];return s>=0&&s<=r.length&&Math.abs(dz*r.u[0]-dx*r.u[1])<=r.width/2});
+}
+layTownStreets((x,z)=>townStreet(x,z)||(onPaving(x,z)?STREET_LIFT:0));
 // Land that no street, house, garden, wharf or public place has a claim to.
 let claims;
 export function unclaimed(x,z,r=0){
@@ -273,6 +287,56 @@ export function circuitSolids(){
   }
   return out;
 }
+// Where the door stands in each type of house, from the middle of its front.
+// SECOND: the other door of a house with a shop beside its gate.
+const DOOR={0:-2.12,1:-2.04,2:-1.92,4:-2.04,5:-1.84,12:-2,13:-1.89,14:2.1,16:-1.73,17:.8},SECOND={14:-4.1};
+export const FLIGHT={tread:.31,width:1.72,landing:1.86,narrow:1.16};
+const levels=new WeakMap();
+/** Floor of every house over its ground, and the n steps up to its door. The
+ *  model draws them and portSurface() lets people walk on them. */
+export function townDoors(ground){
+  let known=levels.get(ground);
+  if(known)return known;
+  levels.set(ground,known={plots:new Map(),near:new Map()});
+  for(const p of portTown().plots){
+    const [x,z]=p.at,c=Math.cos(p.yaw),s=Math.sin(p.yaw),w=p.width/2-.2,d=p.depth/2-.2;
+    const h=(u,v)=>ground(x+c*u+s*v,z-s*u+c*v),corners=[h(-w,-d),h(w,-d),h(-w,d),h(w,d)];
+    const wide=p.width/HOUSES.find(h=>h[0]===p.arch)[1],door=(DOOR[p.arch]??0)*wide,sill=h(door,d+.7);
+    const floor=Math.max(sill+.3,Math.min(Math.max(...corners)+.1,sill+1.25)),flights=[];
+    for(const at of [door,...(p.arch in SECOND?[SECOND[p.arch]*wide]:[])]){
+      let sill=h(at,d+.7),rise=floor-sill,n=Math.max(1,Math.ceil(rise/.19)-1),side=0;if(rise<.2&&at!==door)continue; // the street climbs to it by itself
+      // On a steep street the lower door has a landing, and its flight runs along the wall up the hill, to meet the ground sooner.
+      if(at!==door&&n>6){
+        side=Math.sign(door-at);const most=Math.floor((Math.abs(door-at)-FLIGHT.width/2-.2-FLIGHT.landing/2)/FLIGHT.tread)+1;
+        for(n=2;n<most;n++){sill=h(at+side*(FLIGHT.landing/2+FLIGHT.tread*(n-.5)),d+.7);if((floor-sill)/(n+1)<.2)break}
+        rise=floor-sill;
+      }
+      const o={x,z,c,s,door:at,sill,floor,low:Math.min(...corners),rise,n,front:p.depth/2,flights,side,drop:floor-h(at-side*FLIGHT.landing/2,d+.7)};flights.push(o);
+      const long=FLIGHT.landing+FLIGHT.tread*(n-1),u=side?at+side*(long-FLIGHT.landing)/2:at,reach=o.front+(side?FLIGHT.narrow/2:FLIGHT.tread*n/2),a=x+c*u+s*reach,b=z-s*u+c*reach,r=side?long/2+.4:.9+FLIGHT.tread*n/2;
+      for(let i=Math.floor((a-r)/4);i<=(a+r)/4;i++)for(let j=Math.floor((b-r)/4);j<=(b+r)/4;j++){
+        const key=i*8192+j;if(known.near.has(key))known.near.get(key).push(o);else known.near.set(key,[o]);
+      }
+    }
+    known.plots.set(p,flights[0]);
+  }
+  return known;
+}
+/** Top of step i of a flight, counted from the street. */
+export const treadTop=({sill,rise,n},i)=>sill+rise*(n-i<1?1:(i+1)/(n+1));
+function townStep(x,z,ground){
+  const list=townDoors(ground).near.get(Math.floor(x/4)*8192+Math.floor(z/4));
+  if(list)for(const o of list){
+    const dx=x-o.x,dz=z-o.z,v=dx*o.s+dz*o.c-o.front;
+    if(o.side){
+      const along=(dx*o.c-dz*o.s-o.door)*o.side+FLIGHT.landing/2;if(v<0||v>=FLIGHT.narrow||along<0||along>=FLIGHT.landing+FLIGHT.tread*(o.n-1))continue;
+      return treadTop(o,o.n-1-Math.max(0,1+Math.floor((along-FLIGHT.landing)/FLIGHT.tread)));
+    }
+    if(v<0||v>=FLIGHT.tread*o.n||Math.abs(dx*o.c-dz*o.s-o.door)>FLIGHT.width/2)continue;
+    return treadTop(o,o.n-1-Math.floor(v/FLIGHT.tread));
+  }
+  return null;
+}
+layTownSteps(townStep);
 export function townObstacles(world){
   placeObstacles(world);
   for(const o of circuitSolids())world.addOBB({...o,minY:-5,maxY:96});

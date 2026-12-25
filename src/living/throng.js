@@ -10,6 +10,7 @@ import {makeLook,random} from './folk-wardrobe.js';
 import {COLUMNS} from './folk.js';
 import {declareRole} from '../core/roles.js';
 import {restOf} from './cloth.js';
+import {seemly} from './folk-pose.js';
 import {MeshoptSimplifier} from 'three/addons/libs/meshopt_simplifier.module.js';
 
 // The first columns are folk.js's own; ours follow, so either may grow.
@@ -72,7 +73,7 @@ export function createThrong(folk,people,{seed=7,present=()=>true}={}){
     for(const [k,a] of Object.entries(g.attributes))if(k!=='slot')out.setAttribute(k,a);
     out.setAttribute('slot',new T.InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(T.DynamicDrawUsage));
     out.instanceCount=0;out.boundingSphere=new T.Sphere(new T.Vector3(),1e5);
-    const q=new T.Mesh(out,shadow?mesh.material:ours(mesh.material));q.name='throng:'+mesh.name;declareRole(q,{whole:true});
+    const q=new T.Mesh(out,shadow?mesh.material:ours(mesh.material));q.name='throng:'+mesh.name;declareRole(q,{whole:true,feet:true});
     q.frustumCulled=false;q.receiveShadow=!shadow;q.castShadow=q.userData.castShadow=shadow;q.visible=false;q.userData.n=0;
     if(shadow){
       q.userData.receiveShadow=false;q.customDepthMaterial=ours(depth);q.userData.casters=0;q.userData.hasShadowCaster=()=>q.userData.casters>0;
@@ -99,6 +100,7 @@ export function createThrong(folk,people,{seed=7,present=()=>true}={}){
   function setGaze(p,g){p.g0=gazeOf(p);p.g1=g;p.turned=clock;touch(p)}
   for(const [i,p] of people.entries()){
     const l=p.look,o=i*WIDE*4;p.slot=i;p.shown=true;p.far=2;p.here=false;
+    const suits=(a,k)=>seemly(l,a,i*.37+k*.21,p.things?.[0]);p.act=suits(p.act,0);if(p.pool)p.pool=p.pool.map(suits);
     p.act=p.was=clips[p.act]?p.act:p.pool?.find(a=>clips[a])??'idle';p.off=p.wasOff=roll()*clips[p.act].seconds*2;p.changed=p.turned=-9;p.g0=p.g1=(roll()-.5)*.5;
     p.next=roll()*26;p.glance=roll()*6;p.sit=0;p.walk=p.phase=p.lean=p.twist=p.gaze=p.time=p.wasTime=p.mix=0;p.pitch=(roll()-.6)*.10;p.post={show:true};
     // A slope puts the feet of a sitter lower than his seat.

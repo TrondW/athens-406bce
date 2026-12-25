@@ -10,10 +10,11 @@ import {hallAt} from '../sound/halls.js';
 import {findFires} from './night-lights.js';
 import {rooms} from '../sound/rooms.js';
 import {voices} from '../sound/voices.js';
+import {Bed,piece} from '../sound/weave.js';
 import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {on,off} from '../game/bus.js';
 const h=Math.hypot,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),level=db=>10**(db/20);
-export const LIMIT=32,SHOTS=5,FIRES=4;                          // five are kept back for steps and single sounds
+export const LIMIT=32,SMALL=18,SHOTS=5,FIRES=4;                          // five are kept back for steps and single sounds
 export {placed as emitters};
 const ease=(p,v,t,s)=>p.setTargetAtTime(v,t,s);
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
@@ -32,11 +33,14 @@ export function enclosure(d,{roof=false,temple=false,high=false}={}){
   if(temple)return 'temple';if(roof)return 'room';
   const n=d.length,half=n/2;let lane=0,close=0,mid=0;
   for(let i=0;i<n;i++){if(d[i]<16)close++;if(d[i]<27)mid++;if(i<half&&d[i]+d[i+half]<9)lane++}
-  return close>=n-1?'court':lane>=2?'lane':mid>=n*.4?'square':high?'hill':'open';
+  // Near walls on both sides but not all round: a lane, however near its far ends seem.
+  return lane>=2&&lane<half?'lane':close>=n-1?'court':mid>=n*.4?'square':high?'hill':'open';
 }
 /** The wind of a late summer day: still at dawn, the sea breeze after noon. */
 export const breeze=hour=>.22+.62*Math.exp(-(((hour-15.2)/3.6)**2));
 export function gust(t){const a=Math.sin(t*.21)+.8*Math.sin(t*.093+1.3)+.55*Math.sin(t*.37+4.1)+.35*Math.sin(t*.83+.4)+.2*Math.sin(t*1.9);return clamp(.5+a*.24,0,1)}
+// How a chorus of insects swells and sinks: never on one beat. -1..1
+const sway=(t,k,s)=>Math.sin(t/s*6.283+k*9.1)*.6+Math.sin(t/(s*.37)*6.283+k*3.7)*.4;
 const kinds=[[2,'cypress'],[.76,'plane'],[.5,'olive'],[0,'pine']];
 
 class Channel{
@@ -44,7 +48,7 @@ class Channel{
     const c=s.ctx;this.s=s;this.e=e;this.y=y;this.low=c.createBiquadFilter();this.low.type='lowpass';this.low.frequency.value=9000;this.low.Q.value=.4;
     this.gain=c.createGain();this.gain.gain.value=0;this.pan=c.createPanner();const p=this.pan;p.panningModel=s.simple?'equalpower':'HRTF';p.distanceModel='linear';p.rolloffFactor=0;
     this.send=c.createGain();this.send.gain.value=0;
-    this.low.connect(this.gain);this.gain.connect(p);p.connect(s.audio._bus(e.group));this.gain.connect(this.send);this.send.connect(s.roomIn);
+    this.low.connect(this.gain);this.gain.connect(p);p.connect(s.audio._bus(e.group));this.gain.connect(this.send);this.send.connect(s.audio._send?.(e.group)??s.roomIn);
     this.next=t+(e.way==='loop'?0:rand(.05,Math.min(4,e.every?.[1]??2)*.6));this.wall=0;this.off=0;this.fresh=true;this.sources=new Set();
   }
   place(ahead,right,up,t,quick){
@@ -52,12 +56,14 @@ class Channel{
     this.fresh=false;
   }
   /** One take at `at`. Returns its length, or 0 when nothing is ready yet. */
-  hit(id,at,{db=0,rate=1,only=null,loop=false}={}){
-    const b=this.s.bank.get(id,this.rank??5,only);if(!b)return 0;
-    const c=this.s.ctx,n=c.createBufferSource(),g=c.createGain();n.buffer=b.buffer;n.playbackRate.value=rate;g.gain.value=level(db-b.loud);n.connect(g);g.connect(this.low);
+  hit(id,at,{db=0,rate=1,only=null,long=0,rise=.3,fall=.5}={}){
+    const b=this.s.bank.get(id,this.rank??5,only);if(!b)return 0;const c=this.s.ctx;
+    if(long){
+      const n=piece(c,b.buffer,this.low,{at,long,rise,fall,gain:level(db-b.loud),rate});b.playing=(b.playing??0)+1;this.sources.add(n);n.onended=()=>{b.playing--;this.sources.delete(n);n.off()};this.source=n;return long;
+    }
+    const n=c.createBufferSource(),g=c.createGain();n.buffer=b.buffer;n.playbackRate.value=rate;g.gain.value=level(db-b.loud);n.connect(g);g.connect(this.low);
     b.playing=(b.playing??0)+1;this.sources.add(n);n.onended=()=>{b.playing--;this.sources.delete(n);n.disconnect();g.disconnect()};
-    if(loop){n.loop=true;n.start(at,Math.random()*b.buffer.duration)}else n.start(at);
-    this.source=n;return b.buffer.duration/rate;
+    n.start(at);this.source=n;return b.buffer.duration/rate;
   }
   /** Fade, then let go. */
   leave(t,s=.25){ease(this.gain.gain,0,t,s);this.off=t+s*6;for(const n of this.sources)try{n.stop(this.off)}catch{}}
@@ -93,32 +99,24 @@ const ways={
     const n=c.hit('stroke',t,{db:-4});if(!n||!c.s.bank.get('oars'))return .3;for(let k=0;k<3;k++)c.hit('oars',t+.44+k*2.2,{db:rand(-1.5,.5),rate:rand(.96,1.04)});
     return --c.pulls>0?6.6:6.6+rand(...e.every);
   },
-  loop(c,e,t){return c.hit(pick(e.say),t,{loop:true,rate:rand(.97,1.03)})?1e9:.2},
+  // Goes on for ever: pieces laid over each other (src/sound/weave.js).
+  loop(c,e,t){const long=rand(4.5,9),x=c.source?1.6:.2,n=c.hit(pick(e.say),t,{long,rise:x,fall:1.6,rate:rand(.97,1.03)*(e.rate??1)});return n?long-1.6:.2},
+  // Goes on for a while, then rests: a cicada, a quern, a wheel.
+  spell(c,e,t){const long=rand(...(e.spell??[8,34])),[rise,fall]=e.edge??[.35,.5],n=c.hit(pick(e.say),t,{long,rise,fall,rate:(c.pitch??=rand(.95,1.05))*rand(.99,1.01),db:rand(-2.5,.5)});return n?long+rand(...(e.every??[3,12])):.2},
+  // People who talk with each other take turns; he who has spoken waits for an answer.
+  turn(c,e,t){
+    const all=c.s.circles,o=all.get(e.circle)??all.set(e.circle,{free:0,who:null}).get(e.circle);if(o.free>t+.05)return o.free-t+rand(.05,.5);
+    if(o.who===e.id&&Math.random()<.7){o.who=null;return rand(.5,1.6)}
+    const laugh=e.laugh&&Math.random()<.09,id=laugh?e.laugh:e.say[0],v=voices[id],k=v.persons,m=k?v.n/k:1,turn=k&&!laugh?(c.said=((c.said??Math.floor(Math.random()*m))+1+Math.floor(Math.random()*(m-1)))%m):0,only=k&&!laugh?e.own%k+k*turn:null,n=c.hit(id,t,{db:rand(-3,1),rate:e.pitch*rand(.985,1.015),only});if(!n)return .25;
+    o.free=t+n*rand(.86,1.02)+(Math.random()<.25?rand(.6,2.4):.1);o.who=e.id;return n+rand(.6,4);
+  },
 };
-
-/** A sound that is all round: two readings of one loop, far apart, left and right. */
-class Bed{
-  constructor(s,id,group,{wide=.75,rate=1,rank=4}={}){Object.assign(this,{s,id,group,wide,rate,rank,db:-99})}
-  set(db,t,tc=.35,tone=20000){
-    const s=this.s;
-    if(db<-58){if(this.gain){ease(this.gain.gain,0,t,tc);this.quiet??=t;if(t>this.quiet+Math.max(3,tc*7))this.stop()}this.db=-99;return}
-    if(!this.gain){
-      const b=s.bank.get(this.id,this.rank);if(!b)return;this.take=b;b.playing=(b.playing??0)+1;const c=s.ctx;
-      this.low=c.createBiquadFilter();this.low.type='lowpass';this.low.Q.value=.4;this.low.frequency.value=tone;this.gain=c.createGain();this.gain.gain.value=0;
-      this.nodes=[-1,1].map((side,i)=>{const n=c.createBufferSource(),g=c.createGain(),p=s.audio._createPanner();n.buffer=b.buffer;n.loop=true;n.playbackRate.value=this.rate*(1+side*.013);g.gain.value=level(-b.loud-3);p.pan.value=side*this.wide;
-        n.connect(g);g.connect(p);p.connect(this.low);n.start(t,(i*.47+Math.random()*.2)*b.buffer.duration);return n});
-      this.low.connect(this.gain);this.gain.connect(s.audio._bus(this.group));
-    }
-    this.quiet=null;this.db=db;ease(this.gain.gain,level(db),t,tc);ease(this.low.frequency,tone,t,tc);
-  }
-  stop(){if(!this.gain)return;this.take.playing--;for(const n of this.nodes)try{n.stop();n.disconnect()}catch{}this.gain.disconnect();this.low.disconnect();this.gain=this.take=null;this.quiet=null}
-}
 
 export class Soundscape{
   constructor(audio,ground){
     this.audio=audio;this.ground=ground;this.ctx=audio.ctx;this.bank=audio.bank;this.now=[];this.live=new Map();this.beds={};this.simple=audio.simple;
-    this.roomIn=this.ctx.createGain();this.halls=new Map();this.rays=new Array(10).fill(99);this.ray=0;this.turn=0;this.kind='open';this.want='open';this.held=0;
-    this.trees=[];this.treesAt=null;this.hushed=new Map();this.extra=new Map();this.forced={};this.cells=null;this.last=null;this.speed=0;this.steps=new Map();this.rain=0;this.cost=[];this.crowdAt=0;
+    this.roomIn=audio.desk?.back??this.ctx.createGain();this.halls=new Map();this.rays=new Array(10).fill(99);this.ray=0;this.turn=0;this.kind='open';this.want='open';this.held=0;
+    this.trees=[];this.treesAt=null;this.hushed=new Map();this.extra=new Map();this.forced={};this.cells=null;this.last=null;this.speed=0;this.steps=new Map();this.rain=0;this.cost=[];this.crowdAt=0;this.circles=new Map();this.limit=audio.simple?SMALL:LIMIT;this.waves=0;
     this.act=0;this.offs=[['act',d=>{this.act=d?.n??0}]];for(const [n,f] of this.offs)on(n,f);
   }
   // ---- things others may add: a flock, a burning kiln, a cart ----
@@ -127,7 +125,7 @@ export class Soundscape{
   /** Hold a sound that is all round, e.g. ('assembly',-24). null ends it. */
   hold(id,db){if(db===null)delete this.forced[id];else this.forced[id]=db}
 
-  _bed(id,group,o){return this.beds[id]??=new Bed(this,id,group,o)}
+  _bed(id,group,o){return this.beds[id]??=new Bed(this.audio,id,group,o)}
   /** File every sound under each cell of 64 m that it can reach, a little at a time. */
   *_file(){
     const cells=new Map(),c=64,w=this.audio.world,root=w?.fires?.root;let n=0,list=yield* gather();
@@ -179,16 +177,18 @@ export class Soundscape{
         for(const q of this.trees){if(q.u>.42*heat+.08||q.kind==='cypress')continue;const k='cicada/'+Math.round(q.x*4)+','+Math.round(q.z*4);
           // He falls silent when somebody comes under his tree.
           if(q.d<4.2&&this.speed>.35)this.hushed.set(k,t+rand(11,34));const s=this.hushed.get(k);if(s>t){this.live.get(k)?.leave(t,.012);this.live.get(k)&&this._gone(k);continue}if(s)this.hushed.delete(k);
-          this.steady??=new Map();let e=this.steady.get(k);if(!e){e={id:k,text:'A cicada in the '+(q.kind==='pine'?'pine':q.kind==='plane'?'plane tree':'olive tree'),group:'ambience',at:[q.x,q.z,0],y:q.y,reach:30,db:-37,way:'loop',say:[q.u<.09?'cicada-large':'cicada'],slow:1.6};this.steady.set(k,e)}
+          this.steady??=new Map();let e=this.steady.get(k);if(!e){e={id:k,text:'A cicada in the '+(q.kind==='pine'?'pine':q.kind==='plane'?'plane tree':'olive tree'),group:'ambience',at:[q.x,q.z,0],y:q.y,reach:30,db:-38,way:'spell',spell:[9,46],every:[4,22],edge:[.25,.4],say:[q.u<.09?'cicada-large':'cicada'],slow:1.6};this.steady.set(k,e)}
           out.push(e);if(++n>=5)break}
       }
       if(this.hushed.size>60)for(const [k,s] of this.hushed)if(s<t)this.hushed.delete(k);
       if(this.steady?.size>90)this.steady.clear();
       if(dark(hour)||hour>19.7){let n=0;for(const q of this.trees){if(q.u<.55)continue;const k='night/'+Math.round(q.x*4);if(h(q.x-x,q.z-z)<3&&this.speed>.35){this.hushed.set(k,t+rand(8,25))}if(this.hushed.get(k)>t)continue;
-        out.push({id:k,text:'A tree cricket',group:'ambience',at:[q.x,q.z,0],y:q.y-1.5,reach:26,db:-35,way:'loop',say:[q.u<.8?'tree-cricket':'field-cricket'],slow:.8});if(++n>=3)break}}
+        out.push({id:k,text:'A tree cricket',group:'ambience',at:[q.x,q.z,0],y:q.y-1.5,reach:26,db:-37,way:'spell',spell:[5,24],every:[2,14],say:[q.u<.8?'tree-cricket':'field-cricket'],slow:.8});if(++n>=3)break}}
       // Birds overhead and about the eaves. Each phrase comes from somewhere else.
-      if(hour>5.3&&hour<19.8)for(const [id,text,db,r,up,every] of [['swallows','Swallows',-34,34,13,[1.5,7]],['sparrows','Sparrows',-34,15,4,[1.2,8]],['turtle-dove','A turtle dove',-36,38,6,[14,50]],['bee','A bee',-38,2.4,.2,[25,90]]]){
-        const o=this.rovers??={};let e=o[id];if(!e||t>e.move){const u=Math.random()*6.283,d=r*rand(.5,1.3);e=o[id]={id:'rover/'+id,text,group:'ambience',at:[x+Math.cos(u)*d,z+Math.sin(u)*d,0],y:pos.y+up*rand(.5,1.4),reach:r*2.4,db,way:'once',say:[id],every,move:t+rand(6,16)}}out.push(e)}
+      const near=this.shore!==null&&this.shore<260,rock=pos.y>112&&h(x,z)<260,town=x>-960&&x<820&&z>-1050&&z<720,cool=hour<10||hour>16.5,leaf=this.leaf,bees=hour>7&&hour<18&&!!leaf&&leaf.olive+leaf.pine+leaf.plane>.15;
+      if(hour>5.3&&hour<19.8)for(const [id,text,db,r,up,every] of [['swallows','Swallows',-35,34,13,cool?[2,9]:[6,26]],near?['gull','Gulls',-31,46,16,[4,19]]:['sparrows','Sparrows',-35,15,4,cool?[1.2,8]:[4,20]],town?['turtle-dove','A turtle dove',-37,38,6,[14,50]]:['lark','A crested lark',-35,42,5,[5,24]],
+        rock?['jackdaw','Jackdaws',-33,40,15,[3,16]]:['swifts','Swifts',-37,44,22,hour>17||hour<8?[4,22]:[30,110]],['bee','A bee',bees?-46:-99,2.4,.2,[30,110]]]){
+        if(db<-90)continue;const o=this.rovers??={};let e=o[id];if(!e||t>e.move){const u=Math.random()*6.283,d=r*rand(.5,1.3);e=o[id]={id:'rover/'+id,text,group:'ambience',at:[x+Math.cos(u)*d,z+Math.sin(u)*d,0],y:pos.y+up*rand(.5,1.4),reach:r*2.4,db,way:'once',say:[id],every,move:t+rand(6,16)}}out.push(e)}
       // Scops owls keep time with each other all night from May to September.
       if(dark(hour)&&rain<.1)for(const [i,ang] of [.7,3.9].entries()){const k=Math.round(x/160),m=Math.round(z/160);out.push({id:`scops/${i}/${k},${m}`,text:'A scops owl',group:'ambience',at:[k*160+Math.cos(ang)*70,m*160+Math.sin(ang)*70,0],y:pos.y+7,reach:230,db:-24+i*-2,way:'once',say:['scops-owl'],every:[2.3+i*.4,2.9+i*.4]})}
     }
@@ -202,8 +202,8 @@ export class Soundscape{
         for(const p of folk){const dx=p.x-x,dz=p.z-z,d=dx*dx+dz*dz;if(d>1100)continue;if(d<900)talk++;
           if(p.walker&&p.speed>.25&&d<150)walkers.push([d,p]);
           const w=p.act==='chisel'?['Chiselling stone','chisel','team',-29]:p.act==='wheel'?['A potter’s wheel','wheel','loop',-33]:p.act==='pound'?['Pestle and mortar','mortar','team',-31]:p.act==='sweep'?['Sweeping','sweep','bout',-34]:null;
-          if(w&&p.shown!==false)out.push(p._work??={id:'work/'+p.id,text:w[0],group:'voices',at:[p.x,p.z,0],y:p.y+.8,reach:32,db:w[3],way:w[2],say:[w[1]],team:1,beat:w[1]==='chisel'?[.24,.36]:[.5,.68],bout:[2,5],every:[1,5]});
-          if(p.act==='talk'&&d<400&&speakers<5){speakers++;const child=p.look?.age==='child',woman=p.look?.sex==='women',e=p._voice??={id:'talk/'+p.id,text:'People talking',group:'voices',at:[0,0,0],reach:24,db:-27,way:'once',say:child?['talk-child']:woman?['talk-woman','talk-woman','talk-woman','laugh-woman']:['talk-man','talk-man','talk-man','talk-man','laugh-man'],every:[.1,1.1]};e.at[0]=p.x;e.at[1]=p.z;e.y=p.y+1.5;out.push(e)}
+          if(w&&p.shown!==false)out.push(p._work??={id:'work/'+p.id,text:w[0],group:'voices',at:[p.x,p.z,0],y:p.y+.8,reach:32,db:w[3],way:w[2]==='loop'?'spell':w[2],spell:[14,50],say:[w[1]],team:1,beat:w[1]==='chisel'?[.24,.36]:[.5,.68],bout:[2,5],every:[1,5]});
+          if(p.act==='talk'&&d<520&&speakers<7){speakers++;const child=p.look?.age==='child',woman=p.look?.sex==='women',e=p._voice??={id:'talk/'+p.id,text:'People talking',group:'voices',at:[0,0,0],reach:26,db:-26,near:.1,way:'turn',say:[child?'talk-child':woman?'talk-woman':'talk-man'],laugh:child?null:woman?'laugh-woman':'laugh-man',own:Math.floor(hash(p.x*3.1,p.z*1.7)*997),pitch:.94+.12*hash(p.z,p.x),every:[.1,1.1]};e.circle=Math.round(p.x/4.5)+','+Math.round(p.z/4.5);e.at[0]=p.x;e.at[1]=p.z;e.y=p.y+1.5;out.push(e)}
         }
         this.crowd=talk;walkers.sort((p,q)=>p[0]-q[0]);
         for(const [d,p] of walkers.slice(0,3)){const s=p._steps??={gone:rand(0,.7),side:0};s.gone+=p.speed*dt;if(s.gone>.68){s.gone%=.68;s.side^=1;this.step(p.x,p.y,p.z,{speed:p.speed,bare:p.look?.shod===false,db:-43,own:false,right:!!s.side})}}
@@ -235,13 +235,13 @@ export class Soundscape{
     this.shot(k,x,y,z,{db:db+up+rand(-2,1.2),rate:rand(.94,1.06)*(right?1.012:.99),tone:rand(6500,15000)*(run?1.15:1),group:'steps',side:own?(right?.16:-.16):null,rank:own?0:3});
   }
   /** A single sound at a point, for steps, hooves, landings. */
-  shot(id,x,y,z,{db=-30,rate=1,tone=20000,group='steps',side=null,rank=2,delay=0,only=null}={}){
-    const b=this.bank.get(id,rank,only);if(!b||!this.pos)return false;if((this.shots??0)>=(rank===0?SHOTS:SHOTS-2))return false;
+  shot(id,x,y,z,{db=-30,rate=1,tone=20000,group='steps',side=null,rank=2,delay=0,only=null,free=false}={}){
+    const b=this.bank.get(id,rank,only);if(!b||!this.pos)return false;if(!free&&(this.shots??0)>=(rank===0?SHOTS:SHOTS-2))return false;
     const c=this.ctx,t=c.currentTime+delay,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=this.audio._createPanner(),w=c.createGain(),dx=x-this.pos.x,dz=z-this.pos.z,d=h(dx,dz);
     n.buffer=b.buffer;n.playbackRate.value=rate;f.type='lowpass';f.Q.value=.4;f.frequency.value=Math.min(tone,dull(d));const lev=side===null?db+lost(d):db;g.gain.value=level(lev-b.loud);
     p.pan.value=side??clamp((-dx*this.fz+dz*this.fx)/Math.max(1,d)*.8,-.8,.8);w.gain.value=.6+d/14;
-    n.connect(f);f.connect(g);g.connect(p);p.connect(this.audio._bus(group));g.connect(w);w.connect(this.roomIn);
-    this.shots=(this.shots??0)+1;b.playing=(b.playing??0)+1;n.onended=()=>{this.shots--;b.playing--;n.disconnect();f.disconnect();g.disconnect();p.disconnect();w.disconnect()};n.start(t);return true;
+    n.connect(f);f.connect(g);g.connect(p);p.connect(this.audio._bus(group));g.connect(w);w.connect(this.audio._send?.(group)??this.roomIn);
+    if(!free)this.shots=(this.shots??0)+1;b.playing=(b.playing??0)+1;n.onended=()=>{if(!free)this.shots--;b.playing--;n.disconnect();f.disconnect();g.disconnect();p.disconnect();w.disconnect()};n.start(t);return true;
   }
   _gone(k){const c=this.live.get(k);if(c){this.live.delete(k);(this.fading??=[]).push(c)}}
 
@@ -262,7 +262,7 @@ export class Soundscape{
     this._hall(t);
 
     // What carries here.
-    const list=[],moving=this._moving(pos,t,dt,hour,rain);this._air(pos,t,{inside,temple,hour,coast,rain,high});
+    this.shore=coast;if(this.circles.size>80)this.circles.clear();const list=[],moving=this._moving(pos,t,dt,hour,rain);this._air(pos,t,{inside,temple,hour,coast,rain,high});
     const near=this._near(pos.x,pos.z),consider=(e,isMoving)=>{
       const p=e.where??e.at,dx=p[0]-pos.x,dz=p[1]-pos.z,d=h(dx,dz);if(d>e.reach||!isMoving&&(!e.when(hour)||rain>.55&&e.people&&!e.muffle&&!inside))return;
       const c=this.live.get(e.id),wall=Math.max(e.muffle??0,c?.wall??(inside&&!e.fire?.6:0)),busy=e.busy&&this.crowd!==undefined?clamp((this.crowd-26)*.12,-5,2):0;
@@ -273,10 +273,11 @@ export class Soundscape{
     list.sort((a,b)=>b.loud-a.loud);
     // Of many fires the ear picks out the nearest.
     {let n=0;for(let i=0;i<list.length;i++)if(list[i].e.fire&&++n>FIRES)list.splice(i--,1)}
-    const kept=new Set(),many=Math.min(list.length,LIMIT-SHOTS-2*Object.values(this.beds).filter(b=>b.gain).length-(this.fading?.length??0));
+    const kept=new Set(),room=this.limit-SHOTS-2*Object.values(this.beds).filter(b=>b.gain).length,many=Math.min(list.length,room);
+    // One who fades out keeps a newcomer waiting. He takes no room from those who are heard: else each one that goes pushes out the next.
     let look=null;
     for(let i=0;i<many;i++){
-      const {e,d,dx,dz,real}=list[i];let c=list[i].c;kept.add(e.id);
+      const {e,d,dx,dz,real}=list[i];let c=list[i].c;if(!c&&this.live.size+(this.fading?.length??0)>=room)continue;kept.add(e.id);
       if(!c){const p=e.where??e.at;c=new Channel(this,e,e.y??this.ground(p[0],p[1])+p[2],t);c.rank=clamp(4+d/40-(e.db+27)/6,1,9);c.seen=-1;this.live.set(e.id,c)}
       if(e.y!==undefined)c.y=e.y;const ahead=dx*fx+dz*fz,right=-dx*fz+dz*fx;
       c.place(ahead,right,c.y-pos.y,t);const wall=Math.max(e.muffle??0,c.wall);
@@ -300,20 +301,26 @@ export class Soundscape{
   _air(pos,t,{inside,temple,hour,coast,rain,high}){
     const g=gust(t+pos.x*.004),b=breeze(hour)*(1+rain*.5),blow=clamp(b*(.45+.95*g),0,1.3),in_=inside?1:0,shut=this.kind==='lane'||this.kind==='court'?4:0,tone=inside?750:20000,a=this.audio,near=q=>this.trees.reduce((s,o)=>s+(o.kind===q?1/(1+(h(o.x-pos.x,o.z-pos.z)/7)**2):0),0);
     const lift=clamp((pos.y-85)/85,0,1),fade=clamp(1-(high-90)/380,.25,1);
-    this._bed('wind','ambience',{wide:.6}).set(-47+13*blow+lift*5-shut*.7-in_*11+20*Math.log10(fade),t,.5,inside?420:900+2600*blow);
+    // In a calm there is no wind to hear; a gust comes, passes and leaves quiet behind it.
+    this._bed('wind','ambience',{wide:.6}).set(-60+21*blow+lift*5-shut*.9-in_*16+20*Math.log10(fade),t,.5,inside?700:1100+3200*blow);
     if(!this.leaf||t>this.leafT){this.leafT=t+1;this.leaf={olive:near('olive')+near('cypress')*.4,plane:near('plane'),pine:near('pine')}}
     for(const [k,id,base] of [['olive','olive-leaves',-47],['plane','plane-leaves',-46],['pine','pine-needles',-43]]){const n=this.leaf[k];this._bed(id,'ambience',{wide:.7}).set(n<.06?-99:base+17*blow+10*Math.log10(Math.min(3,n))-in_*13,t,.45,tone)}
     this._bed('reeds','ambience').set(this.water<22?-45+15*blow-this.water*.5-in_*13:-99,t,.45,tone);
     const wild=this.kind==='open'||this.kind==='hill';this._bed('dry-grass','ambience').set(wild&&!inside&&high<20?-52+17*blow:-99,t,.7,tone);
     if(a.animals){
       const warm=clamp((hour-6.6)/3,0,1)*clamp((19.4-hour)/.7,0,1)*(1-clamp(rain*4,0,1)),green=this.leaf.olive+this.leaf.pine*1.5+this.leaf.plane;
-      this._bed('cicadas','ambience',{wide:.85}).set(warm<.03||high>140?-99:-45+20*Math.log10(warm)+Math.min(8,3.2*Math.log2(1+green*2))+(wild?2:0)-shut*.6-in_*12+1.5*Math.sin(t*.11),t,1.2,inside?2600:8500);
-      const night=clamp((hour<12?5.6-hour:hour-19.6)/.8,0,1)*(1-clamp(rain*4,0,1));this._bed('crickets','ambience',{wide:.85}).set(night<.03||high>140?-99:-41+20*Math.log10(night)+(wild?3:0)-shut-in_*12,t,1.4,inside?2400:9000);
+      this._bed('cicadas','ambience',{wide:.85,cross:2.6}).set(warm<.03||high>140?-99:-52+20*Math.log10(warm)+Math.min(8,3.2*Math.log2(1+green*2))+(wild?2:0)-shut*.6-in_*14+5*sway(t,1,47),t,1.2,inside?2200:7600);
+      const night=clamp((hour<12?5.6-hour:hour-19.6)/.8,0,1)*(1-clamp(rain*4,0,1));this._bed('crickets','ambience',{wide:.85,cross:2.6}).set(night<.03||high>140?-99:-48+20*Math.log10(night)+(wild?4:0)-shut-in_*14+4.5*sway(t,2,38),t,1.4,inside?2200:7000);
     }
     const shore=coast===null||coast===undefined?-99:-26+20*Math.log10(clamp(1-coast/330,.001,1))-coast*.045-in_*12-high*.03,harbour=h(pos.x+6890,pos.z-3840)<430||h(pos.x+5850,pos.z-3780)<260||h(pos.x+7760,pos.z-3060)<620;
-    this._bed('sea-pebbles','ambience',{wide:.8}).set(shore-(harbour?9:0),t,.7,Math.max(700,9000-(coast??0)*36)*(inside?.2:1));this._bed('sea-hulls','ambience').set(harbour&&coast<70?-31-coast*.16-in_*10:-99,t,.7,tone);
-    const wet=rain>.02?20*Math.log10(rain):-99;this._bed('rain-earth','ambience',{wide:.85}).set(wet<-40?-99:-27+wet-in_*22,t,.5,inside?500:14000);
-    const roofs=inside||['lane','court','stoa'].includes(this.kind);this._bed('rain-tiles','ambience',{wide:.7}).set(wet<-40||!roofs?-99:(inside?-31:-30)+wet,t,.6,temple?2600:inside?1700:15000);
+    this._bed('surf','ambience',{wide:.8,cross:3}).set(shore-(harbour?17:9),t,.9,Math.max(500,3600-(coast??0)*12)*(inside?.3:1));this._bed('sea-hulls','ambience').set(harbour&&coast<70?-34-coast*.16-in_*12:-99,t,.7,tone);
+    // The waves come one by one. In a harbour they are small and slow.
+    if(shore>-58&&t>this.waves){
+      const small=harbour?1:0,ok=this.shot('wave',pos.x,pos.y,pos.z,{db:shore+(small?-7:-1)+rand(-5,2),rate:rand(.86,1.08)*(small?1.12:1),tone:Math.max(700,(small?5200:11000)-coast*34)*(inside?.25:1),group:'ambience',side:rand(-.62,.62),rank:3,free:true});
+      this.waves=ok?t+rand(2.6,small?8.5:6.2)*(Math.random()<.16?1.7:1):t+.3;
+    }
+    const wet=rain>.02?20*Math.log10(rain):-99;this._bed('rain-earth','ambience',{wide:.85}).set(wet<-40?-99:-29+wet-in_*22,t,.5,inside?500:14000);
+    const roofs=inside||['lane','court','stoa'].includes(this.kind);this._bed('rain-tiles','ambience',{wide:.7}).set(wet<-40||!roofs?-99:(inside?-32:-32)+wet,t,.6,temple?2600:inside?1700:15000);
     this._bed('gutter','ambience',{wide:.4}).set(wet<-12||this.kind!=='lane'&&this.kind!=='court'?-99:-35+wet,t,.8,tone);this._bed('rain-awning','ambience',{wide:.4}).set(wet<-30||h(pos.x+345,pos.z+430)>90?-99:-34+wet,t,.8,tone);
     if(rain>.45){this.bolt??=t+rand(8,30);if(t>this.bolt){const u=Math.random()*6.283;if(this.shot('thunder',pos.x+Math.cos(u)*3,pos.y,pos.z+Math.sin(u)*3,{db:rand(-29,-22)-in_*5,tone:inside?260:900,group:'ambience',rate:rand(.85,1.1)}))this.bolt=t+rand(24,80);this.now.push({text:'Thunder far off',until:t+6,d:0})}}else this.bolt=null;
     // The hill on the day of the Assembly. Story code may also call hold().

@@ -13,6 +13,8 @@
 //   - Organic Vertex Wind Sway (time) proportional to vertex height above ground
 //   - Per-instance color variation across all instanced species
 
+import {delivered,patient,whole} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {lyceumBuilt,lyceumGrove,lyceumLocal,lyceumSiteTrees,toRiver} from '../city/lyceum-plan.js';
 import {declareRole} from '../core/roles.js';
 import {grows} from '../plants/year.js';
@@ -36,7 +38,7 @@ import {cypressSprays,cypressStem,cypressBark,tuckCypressSpray,cypressProfiles,c
 import {gymnasiumPlanting} from './gymnasium-groves.js';
 import {summerMeadows} from './summer-meadow.js';
 import {groveUnderstory} from './grove-understory.js';
-import {cityGardens} from './city-gardens.js';
+import {gardenSteps} from './city-gardens.js';
 import {courtTrees} from '../city/court-green.js';
 import {grandTrees} from '../city/grand-garden-plan.js';
 import {caperBloom,fieldFlowers} from './field-flowers.js';
@@ -52,6 +54,8 @@ import {gardenTrees} from './garden-plan.js';
 import {pastureTrees} from './pasture-plan.js';
 import {fruitTrees} from './fruit-plan.js';
 import {waysideTrees} from './wayside-plan.js';
+import {giveRoom} from './tree-room.js';
+import {townStreet} from '../geo/port-town.js';
 import {treeForms} from '../plants/tree-forms.js';
 import {grandShade} from '../city/grand-plots.js';
 import {hillScrub,kinds as grownKinds,mixCourts,newStands,sortStands} from './shade-planting.js';
@@ -99,11 +103,12 @@ import { insideKiln } from '../city/kerameikos-yard.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
 import {rimDistance} from '../data/summit-survey.js';
 import {clearCampPlants} from '../city/long-wall-camp.js';
+import {solidWithin} from './solid-ground.js';
 
 const TAU = Math.PI * 2;
 
 // Shared async Poly Haven 3D botanical GLB loader & readiness promise (awaited in src/athens_main.js)
-const _floraGltfLoader = new GLTFLoader();
+const _floraGltfLoader = patient(new GLTFLoader());
 const _floraTexLoader = new THREE.TextureLoader();
 const _floraModelPromises = [];
 export function waitForFloraModels() {
@@ -125,8 +130,8 @@ function getPlatanusBarkTextures(kind) {
   // Painted in pipeline/plane_bark.py: the photograph that stood here is of a
   // rough, scaly trunk, and repeated as a field of dots.
   return _platanusBarkTex[kind] = {
-    map: load(`/assets/bark/${kind}-bark.jpg`, true),
-    normalMap: load(`/assets/bark/${kind}-bark-relief.jpg`, false),
+    map: load(addressOf(`/assets/bark/${kind}-bark.jpg`), true),
+    normalMap: load(addressOf(`/assets/bark/${kind}-bark-relief.jpg`), false),
   };
 }
 
@@ -1016,9 +1021,9 @@ function spawnPhotogramSpecies(root, {
   if (totalCount === 0) return;
 
   // The old olive group names are stable keys for placement and distant
-  // bark. Defer growth until the synchronous clearance pass has finished.
+  // bark. Defer growth until the clearance pass has finished.
   const olive=name.startsWith('attica-olives-');
-  const source=olive||grow?Promise.resolve(null):_floraGltfLoader.loadAsync(url);
+  const source=delivered(olive||grow?Promise.resolve(null):_floraGltfLoader.loadAsync(url));
   const p = source
       .then(async (gltf) => {
         const meshes=olive?await buildOliveStand(name,spots,noShadowSpots):
@@ -1729,7 +1734,7 @@ export function clearChannelRoots(spots){
   }
 }
 
-export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
+export function* floraSteps(soil=heightAt,reserveSurveyCorridors) {
   // The visible triangles differ from the bilinear elevation grid. Keep
   // planting decisions deterministic and adjust only the root height.
   let cutBank;
@@ -2132,6 +2137,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   for (let i = 0; i < heroPlaneSpecs.length; i++) {
     const [x, z, sc] = heroPlaneSpecs[i];
     if (isWater(x, z) || reservedAgainstTrees(x, z)) continue;
+    yield;
     const spot = makePlaneSpot(x, z, sc, false);
     if (i % 2 === 0) planesA.push(spot);
     else planesB.push(spot);
@@ -2199,6 +2205,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   };
   // Extend Ilissos & Eridanos riparian ribbons further into outer Attica plain so V7/V8/V9 rivers shine lush green!
   populateRiparianStream(ANCIENT_STREAMS.eridanos.pts, ANCIENT_STREAMS.eridanos.width * 0.5, 19, false);
+  yield;
   populateRiparianStream(ANCIENT_STREAMS.ilissos.pts, ANCIENT_STREAMS.ilissos.width * 0.5, 20, true);
   // Outer Ilissos upper-east & lower-south riparian extensions (V7 & V8!)
   populateRiparianStream([[1680, -80], [1420, 40], [1180, 140]], 4.2, 24, true);
@@ -2257,6 +2264,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     if (slopeAt(x, z) > 0.26) continue;
     if (x > -175 && x < 140 && z > 20 && z < 88 && heightAt(x, z) > 98) continue;
     // Keep Dipylon Gate cobblestone forecourt & all ancient road treads strictly free of blocking cypresses!
+    yield;
     if (x > -728 && x < -655 && z > -828 && z < -752) continue;
     if (queryNearestRoad(x, z).clearance < 2.6) continue;
     if (reservedAgainstTrees(x, z) || isInsideBuildingCore(x, z, 3.2) || isInsideKerameikosFarmOrKilns(x, z, 2.0)) continue;
@@ -2374,6 +2382,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     if (reservedAgainstTrees(x, z) || isInsideBuildingCore(x, z, 2.5) || isInsideKerameikosFarmOrKilns(x, z, 2.0)) continue;
     const sp = makeOliveSpot(x, z, sc);
     // Root V1 karst ledge olives deeper into steep rock so zero trunks float!
+    yield;
     if (x > -215 && x < -105 && z > 8 && z < 66) sp.y -= 0.35;
     olivesA.push(sp);
   }
@@ -2453,6 +2462,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // Named Historic Attica Countryside Olive Groves (V7 Aerial + V8 + V9 — ultra-lean volumetric LODs!)
   // Expanded across the entire Attica plain, Hymettus foothills, Kephissos valley & Phaleron basin
   // so V7 Panorama (24), V8 Olympieion (21) & V9 Dipylon (23) showcase rich Mediterranean greenery!
+  yield;
   const oliveGroves = [
     { cx: -1080, cz: -1140, rx: 440, rz: 380, count: 145 }, // Plato's Academy sacred moriai groves
     { cx: 1020, cz: -140, rx: 450, rz: 420, count: 140 },   // Lyceum & eastern foothills (V1 & V7 backdrop!)
@@ -2486,6 +2496,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       if (tryAddOlive(x, z, { allowInside: false, castShadow: false })) {
         placed++;
         // Mix occasional tall columnar cypress & umbrella stone pine into rural Attica groves for natural silhouette rhythm!
+        yield;
         if (placed % 7 === 0) {
           tryAddCypress(x + rng.range(-12, 12), z + rng.range(-12, 12), 0.90, 1.38, 0.42, 4.5, false);
         } else if (placed % 11 === 0) {
@@ -2663,6 +2674,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   const stepCity = 20.0;
   rng.begin('courtyard trees');
   for (let gx = -940; gx <= 705; gx += stepCity) {
+    yield;
     for (let gz = -875; gz <= 665; gz += stepCity) plantPatch(rng,'courtyard',gx,gz,()=>{
       const x = gx + rng.range(-stepCity * 0.44, stepCity * 0.44);
       const z = gz + rng.range(-stepCity * 0.44, stepCity * 0.44);
@@ -2796,6 +2808,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       const sx = px + Math.cos(a) * r, sz = pz + Math.sin(a) * r;
       if (isWater(sx, sz)) continue;
       addGroundBotanical(hero3DGrassSpots, sx, sz, 1.55, 2.35, -0.05, { maxSlope: 0.45, pad: 0.3, tint: [0.98, 0.90, 0.62] });
+      yield;
       if (k % 5 === 0) addGroundBotanical(shrub02HeroSpots, sx + rng.range(-0.5, 0.5), sz + rng.range(-0.5, 0.5), 1.10, 1.44, -0.08, { maxSlope: 0.45, pad: 0.4 });
     }
   }
@@ -2883,6 +2896,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     const x = -28 + Math.cos(a) * rx;
     const z = -14 + Math.sin(a) * rz;
     if (x < -145 && z > -38 && z < 8) continue;
+    yield;
     addAnyShrub(x, z, 0.84, 1.72, -0.14, 0.90, true);
     if (i < 110) addFern(x + rng.range(-2.6, 2.6), z + rng.range(-2.6, 2.6), 0.85, 1.52, 0.86, true);
     if (i < 140) addWildflower(x + rng.range(-2.4, 2.4), z + rng.range(-2.4, 2.4), 0.86, 1.48, false, true);
@@ -2912,6 +2926,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     const x = rng.range(-498, -250);
     const z = rng.range(-545, -295);
     if (isAgoraMarketFloor(x, z)) continue;
+    yield;
     if (queryNearestRoad(x, z).clearance < 1.8) continue;
     addAnyShrub(x, z, 0.62, 1.28, -0.08, 0.36, true);
     if (i < 65) addFern(x + rng.range(-2, 2), z + rng.range(-2, 2), 0.80, 1.36, 0.36, true);
@@ -3055,6 +3070,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   }
   rng.begin('south slope grass');
   for (let i = 0; i < 240; i++) {
+    yield;
     const x = rng.range(26, 240);
     const z = rng.range(74, 230);
     if (queryNearestRoad(x, z).clearance < 2.2) continue;
@@ -3078,6 +3094,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     const z = rng.range(-1080, -680);
     if (queryNearestRoad(x, z).clearance < 0.9) continue;
     addGroundBotanical(cardGrassSpots, x, z, 0.96, 1.72, -0.04);
+    yield;
     if (i < 150) addWildflower(x + rng.range(-2.0, 2.0), z + rng.range(-2.0, 2.0), 0.86, 1.42, false, true);
   }
 
@@ -3101,6 +3118,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       if (queryNearestRoad(wx, wz).clearance < 2.2) continue;
       addAnyShrub(wx, wz, 0.78, 1.46, -0.08);
       addGroundBotanical(cardGrassSpots, wx + rng.range(-2.5, 2.5), wz + rng.range(-2.5, 2.5), 0.96, 1.62, -0.04);
+      yield;
       if (rng.chance(0.48)) addWildflower(wx + rng.range(-2.2, 2.2), wz + rng.range(-2.2, 2.2), 0.84, 1.38);
     }
   }
@@ -3451,6 +3469,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   ];
   rng.begin('hillside parks');
   for (const gr of hillsideParkGroves) {
+    yield;
     plantPatch(rng,'grove',gr.cx,gr.cz,()=>plantMediterraneanGroveCluster(gr));
   }
 
@@ -3492,6 +3511,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // Seed these approaches independently, keeping the pre-existing
   // distribution elsewhere in Attica unchanged.
   const approaches=gymnasiumPlanting(plantHeight);
+  yield;
   const stands={oliveA:[olivesANoShadow,olivesA],oliveB:[olivesBNoShadow,olivesB],
     plane:[planesANoShadow,planesA]};
   for(const spot of approaches.trees)stands[spot.kind][Number(spot.shade)].push(spot);
@@ -3574,6 +3594,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         continue;
       }
       if((x < -663 && z < -768) || x > 700){
+        yield;
         if(approachPaths.some(r=>distToPolylineWithTangent(x,z,r.pts).dist<r.width/2+1.6))arr.splice(i,1);
       }
     }
@@ -3581,6 +3602,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   spaceTrees(allTreeArrays);
   for (const arr of [cypresses, cypressesNoShadow]) {
     for (let i = arr.length - 1; i >= 0; i--) {
+      yield;
       const t = arr[i];
       if (Math.hypot(t.x - 64, t.z - 124) < 5.5 || Math.hypot(t.x - 70, t.z - 136) < 5.5 || Math.hypot(t.x - 64, t.z - 130) < 5.5) {
         arr.splice(i, 1);
@@ -3590,12 +3612,13 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   clearStoaRoots(allTreeArrays);
   // The orchard on the Academy road has its own old trees.
   for(const arr of allTreeArrays)for(let i=arr.length-1;i>=0;i--)if(onTilledLand(arr[i].x,arr[i].z,3))arr.splice(i,1);
+  yield;
   for(const spots of allTreeArrays){
     clearSacredWayPlants(spots);
     clearCampPlants(spots,1.76);
   }
   clearAreopagusRoofs(cypressesNoShadow,olivesBNoShadow,plantHeight);
-  const gardens=cityGardens(plantHeight,(x,z)=>isAcropolisCliffOrSummit(x,z)||
+  const gardens=yield* gardenSteps(plantHeight,(x,z)=>isAcropolisCliffOrSummit(x,z)||
     isInsideMonumentFootprint(x,z,5)||isInsideDionysusPavedCourt(x,z)||reservedAgainstTrees(x,z));
   // The geographic comparison changes the gates, roads and curtain.
   // Transplant mature roots using the existing terrain-aware search
@@ -3607,6 +3630,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   const reserve=(x,z,r,tree)=>slopeReserve(x,z,r)||
     (reserveSurveyCorridors?reserveSurveyCorridors(x,z,r):tree&&paths?.(x,z));
   for(let i=gardens.trees.length-1;i>=0;i--){
+    yield;
     const t=gardens.trees[i];
     if(reserve(t.x,t.z,.88,true))gardens.trees.splice(i,1);
   }
@@ -3615,6 +3639,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     isAcropolisCliffOrSummit(x,z)||isTooCloseToWallOrRoad(x,z,2.8,11)||
     isInsideDionysusPavedCourt(x,z),reserve,gardens.trees);
   // Nor against the walls of the larger houses, whose crowns would come in.
+  yield;
   for(const arr of allTreeArrays)for(let i=arr.length-1;i>=0;i--)if(grandShade(arr[i].x,arr[i].z))arr.splice(i,1);
   // No trunk at the very kerb inside the gate of Diochares: transplanting
   // from the house plots had set a pine there. Nor may one land in the orchard.
@@ -3625,7 +3650,9 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   sortStands([[planesA,11.4,true],[planesB,10.4,true],[planesANoShadow,11.4,false],[planesBNoShadow,10.4,false]],grown);
   // The survey draws no houses. A court tree of theirs that stands in one of its
   // roads or walls is left out there; the city keeps them all.
+  yield;
   for(const spot of courtTrees())if(!reserveSurveyCorridors?.(spot.x,spot.z,.88))grown[spot.kind][1].push(spot);
+  yield;
   for(const spot of grandTrees(plantHeight))(stands[spot.kind]?.[0]??grown[spot.kind][1]).push(spot);
   for(const spot of gardens.trees)(stands[spot.kind]?.[0]??grown[spot.kind][1]).push(spot);
   mixCourts([olivesANoShadow,olivesBNoShadow],grown);
@@ -3638,20 +3665,23 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       const t=arr[i];if(Math.hypot(t.x-1530,t.z+300)>240)continue;
       if((lyceumBuilt(t.x,t.z,1.2)||toRiver(...lyceumLocal(t.x,t.z))<4)&&!own.some(o=>Math.hypot(o.x-t.x,o.z-t.z)<.05))arr.splice(i,1);else near.push(t);
     }
+    yield;
     for(const {x,z,kind,scale:s} of lyceumGrove()){
       if(near.some(t=>Math.hypot(t.x-x,t.z-z)<4.4)||isTooCloseToWallOrRoad(x,z,1.6,11))continue;
       const olive=/^olive/.test(kind),spot={kind,x,z,yaw:x+z,scale:s,sx:s,sy:s,sz:s,y:plantHeight(x,z)-(olive?.14:kind==='plane'?.28:.04),cr:1,cg:olive?1.3:1.02,cb:.95};
       if(olive)spot.detailReach=60;
-      (stands[kind]?.[0]??grown[kind][1]).push(spot);near.push(spot);
+      (stands[kind]?.[0]??grown[kind][1]).push(spot);yield; near.push(spot);
     }
   }
   const scrubGround=plantingClearance();
   for(const spot of hillScrub((x,z)=>atticaGround(x,z,soil),(x,z)=>scrubGround(x,z,1.5)&&!reserve(x,z,1.5,true)&&!lyceumBuilt(x,z,.6)&&!groveRoots.some(t=>Math.hypot(t.x-x,t.z-z)<3.6)&&
     !isInsideMonumentFootprint(x,z,4)&&!reservedAgainstTrees(x,z)&&!isAcropolisCliffOrSummit(x,z)&&!isInStreamBed(x,z,3)&&
     !isInsideDionysusPavedCourt(x,z)&&!isTooCloseToWallOrRoad(x,z,3.2,6)&&!isInsideKerameikosFarmOrKilns(x,z,3)))grown[spot.kind][1].push(spot);
+  yield;
   for(const kind of grownKinds)for(const list of grown[kind])clearYardWalls(list,treeForms[kind],[...allTreeArrays,...grownKinds.flatMap(k=>grown[k])]);
   // A stall may stand in the shade of a tall crown. No trunk comes up through
   // its table, and no fruit tree hangs in its awning.
+  yield;
   const booths=marketPitches().stalls;
   const inBooth=(t,tall)=>booths.some(b=>{
     const dx=t.x-b.x,dz=t.z-b.z,c=Math.cos(b.rotY),s=Math.sin(b.rotY),[w,d]=stallBearings[b.type];
@@ -3662,6 +3692,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // Pines and planes were sunk by a third of a metre and more on slopes, for
   // scans with short roots. The grown forms reach a metre down and spread below
   // the collar, so they stand with the collar at the soil and show their roots.
+  yield;
   for(const list of new Set([stonePines,stonePinesNoShadow,planesA,planesB,planesANoShadow,planesBNoShadow,...grownKinds.flatMap(k=>grown[k])]))
     for(const t of list){const y=plantHeight(t.x,t.z);if(t.y<y-.12&&t.y>y-1.6)t.y=y-.07}
   // The spreading roots of an old olive reach a metre out. On a slope or a hump
@@ -3671,18 +3702,28 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     for(let i=0;i<8;i++)low=Math.min(low,plantHeight(t.x+r*Math.cos(i*Math.PI/4),t.z+r*Math.sin(i*Math.PI/4)));
     if(y-low>.25&&t.sy>.75)t.y=Math.min(t.y,Math.max(y-.75*t.sy,low-.12)); // a young one keeps its crown clear
   }
+  yield;
+  // The last word belongs to the walls: no trunk, bough or leaf in what is built.
+  yield;
+  const stood=giveRoom('trees',[['stone-pine',stonePines],['stone-pine',stonePinesNoShadow],['plane-a',planesA],['plane-a',planesANoShadow],['plane-b',planesB],['plane-b',planesBNoShadow],
+    ['olive-a',olivesA],['olive-a',olivesANoShadow],['olive-b',olivesB],['olive-b',olivesBNoShadow],['cypress',cypresses],['cypress',cypressesNoShadow],...grownKinds.flatMap(k=>grown[k].map(l=>[k,l]))],
+    (x,z)=>clearGround.open(x,z)&&!townStreet(x,z)&&!grandShade(x,z)&&!onTilledLand(x,z,3)&&!lyceumBuilt(x,z,1.2)&&!inBooth({x,z},false),plantHeight);
+  root.userData.treeRoom=stood;
+  yield;
   for(const kind of grownKinds)spawnPhotogramSpecies(root,{...scans[kind],name:'attica-'+kind,spots:grown[kind][0],noShadowSpots:grown[kind][1]});
   if(paths)root.userData.oliveAccess=fitOliveWalks([
     ['attica-olives-searsia',[...olivesA,...olivesANoShadow]],
     ['attica-olives-island',[...olivesB,...olivesBNoShadow]]
   ],plantHeight,plantingClearance());
   // The drawn head and root of a flower patch need one even slope under them.
+  yield;
   for (let i = cardFlowerSpots.length - 1; i >= 0; i--) {
     const {x,z,sx} = cardFlowerSpots[i], h = plantHeight(x,z), r = .5*sx;
     if ([[r,0],[-r,0],[0,r],[0,-r]].some(([a,b]) => Math.abs(plantHeight(x+a,z+b)-h) > .55*r)) cardFlowerSpots.splice(i,1);
   }
   // 3) Clear stray dots in T04 open sand, T10 left lawn margin, T12 bare scree & T12 upper Theatre retaining wall foot (`x=65..130, z=60..88`)
   for (const arr of [flowerHeroSpots, cardFlowerSpots, cardMaquisSpots, cardLavenderSpots, shrub02HeroSpots, shrub03HeroSpots, lavender03HeroSpots]) {
+    yield;
     for (let i = arr.length - 1; i >= 0; i--) {
       const s = arr[i];
       if ((s.x > 65 && s.x < 130 && s.z > 60 && s.z < 88)
@@ -3694,6 +3735,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     }
   }
   for (const arr of [flowerHeroSpots, cardFlowerSpots, cardMaquisSpots, cardLavenderSpots]) {
+    yield;
     for (let i = arr.length - 1; i >= 0; i--) {
       const s = arr[i];
       if (s.x > 580 && s.x < 725 && s.z > 350 && s.z < 445) arr.splice(i, 1);
@@ -3978,6 +4020,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         const [fx, fz] = localToWorldTh(lx, lz);
         if (isInsideKoilonSeatsOrSkene(fx, fz)) continue;
         if (isInsideBuildingCore(fx, fz, 0.8)) continue;
+        yield;
         const sl = slopeAt(fx, fz);
         const fy = heightAt(fx, fz) - 0.12 - sl * 0.42;
         const sG = rng.range(1.30, 2.25);
@@ -4023,6 +4066,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         const tx = rng.range(tz.x0, tz.x1);
         const tzp = rng.range(tz.z0, tz.z1);
         if (isWater(tx, tzp) || isInsideBuildingCore(tx, tzp, 2.0) || isInsideDionysusPavedCourt(tx, tzp)) continue;
+        yield;
         const rd = queryNearestRoad(tx, tzp);
         // Strictly off road cobbles, curbstones & stair aprons — tucked cleanly against outer hillside stone/terrace bases!
         if (rd.clearance < 2.35 || rd.clearance > 4.8) continue;
@@ -4113,6 +4157,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
           yaw: rng.range(0, TAU), tiltX: rng.range(-0.14, 0.14), tiltZ: rng.range(-0.14, 0.14),
           sx: sW, sy: sH, cr, cg, cb,
         });
+        yield;
         placedG++;
       }
       // 2) Wild rosemary, myrtle & lavender maquis shrubs
@@ -4122,6 +4167,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         const mx = rng.range(lz.x0, lz.x1);
         const mz = rng.range(lz.z0, lz.z1);
         if (isWater(mx, mz) || isInsideBuildingCore(mx, mz, lz.bldgPad + 0.3) || isInsideMonumentFootprint(mx, mz, 2.4) || isInsideDionysusPavedCourt(mx, mz)) continue;
+        yield;
         if (Math.hypot(mx - 285, mz - 210) < 26.5) continue;
         const rd = queryNearestRoad(mx, mz);
         if (rd.clearance < lz.minClear + 0.35 || rd.clearance > lz.maxClear) continue;
@@ -4156,6 +4202,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         addGroundBotanical(cardFlowerSpots, fx, fz, 0.68, 1.18, 0.08, {
           maxSlope: lz.maxSlope, pad: 0.3, tint,
         });
+        yield;
         placedF++;
       }
     }
@@ -4182,6 +4229,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       };
       const flatPool = [];
       for (let gx = -18; gx <= 132; gx += 1.8) {
+        yield;
         for (let gz = 22; gz <= 76; gz += 1.5) {
           const fp = sampleCliffFlat(gx, gz);
           if (fp) flatPool.push(fp);
@@ -4212,6 +4260,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         [0.42, 0.42, 0.32], // Shadowed crevice thyme-grey
       ];
       const ledge=cliffPlanting(southCliffSurface());
+      yield;
       let cliffCards = 0;
       for (let ci = 0; ci < colonySeeds.length && cliffCards < 78; ci++) {
         const seed = colonySeeds[ci];
@@ -4332,6 +4381,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     // Round 43 [07]: Break up the smooth dark-green east Acropolis hillside behind the Odeion (x=134..206, z=32..96)
     // with pale Attic limestone bedrock outcrops (castShadow=false) + lean 6-tri dry straw-ochre scrub & grass cards
     // (total < 14k tris -> keeps V6 GPU comfortably <= 140ms!)
+    yield;
     const eastSlopeOutcrops = [
       [142, 58, 1.38], [150, 52, 1.52], [158, 64, 1.32], [166, 48, 1.48], [174, 58, 1.42],
       [182, 66, 1.35], [148, 70, 1.24], [160, 70.4, 1.30], [178, 44, 1.46], [190, 56, 1.38],
@@ -4384,6 +4434,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     clearSacredWayPlants(rocks);
     clearGround(rocks,.58,false);
     // Slivers of buried stone showed on the swept ground south and east of the Parthenon.
+    yield;
     for(let i=rocks.length;i--;){const {x,z}=rocks[i];if(x>-40&&x<126&&z>-20&&z<44&&rimDistance(x,z).d<-1)rocks.splice(i,1)}
   }
   // Spawn real CC0 Poly Haven photogrammetry pale Attic limestone rocks (`stone_01.glb` + `sand_rocks_small_01.glb` — clean uniform limestone!)
@@ -4408,7 +4459,9 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   for(const spots of [streetGrass02Spots,cardGrassSpots,cardMaquisSpots,
     cardLavenderSpots,cardFlowerSpots,streetShrub01Spots,shrub02HeroSpots,
     shrub03HeroSpots,lavender03HeroSpots,flowerHeroSpots,hero3DGrassSpots]){
+    yield;
     clearSacredWayPlants(spots);
+    yield;
     clearCampPlants(spots,.74);
     for(let i=spots.length-1;i>=0;i--){
       const {x,z}=spots[i];
@@ -4417,8 +4470,10 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   }
   for(const batch of [shrub02HeroSpots,shrub03HeroSpots,streetShrub01Spots,lavender03HeroSpots,
     fern02HeroSpots,cardMaquisSpots,cardLavenderSpots])clearGround(batch,.51);
+  yield;
   for(const batch of [streetGrass02Spots,hero3DGrassSpots,cardGrassSpots,flowerHeroSpots,
     cardFlowerSpots])clearGround(batch,.22);
+  yield;
   clearSacredWayPlants(fern02HeroSpots);
   clearSacredWayPlants(hero3DGrassSpots);
   plantOats(root, 'street-edge-grass-02', streetGrass02Spots, false, 21.3);
@@ -4432,7 +4487,9 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   const shadeTrees=[...allTreeArrays,...grownKinds.filter(k=>treeForms[k].height>3).flatMap(k=>grown[k])];
   const understory=groveUnderstory(shadeTrees,[maquis.spots,lavender.spots,
     shrub02HeroSpots,shrub03HeroSpots,lavender03HeroSpots],plantHeight,clearGround);
+  yield;
   const beds=gardens.understory(shadeTrees,clearGround,understory.fields);
+  yield;
   maquis.spots.push(...[...understory.brush,...beds.brush].filter(p=>!inTheWay(p.x,p.z)));
   lavender.spots.push(...beds.lavender);
   // Keep established close flower sites but replace the African scan
@@ -4445,6 +4502,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // elevation sampler even when the visible cliff face is metres away.
   // Require real support across the entire root at this low height.
   for(let i=beds.capers.length-1;i>=0;i--){
+    yield;
     const {x,z,y}=beds.capers[i];
     if(![[-.08,0],[.08,0],[0,-.08],[0,.08]].every(([u,v])=>
       Math.abs(atticaGround(x+u,z+v,soil)-y)<.035))beds.capers.splice(i,1);
@@ -4471,13 +4529,23 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     for(const field of understory.fields.values())trimRoots(field);
   }
   // No wild shrub on a tended plot, nor on the ways and gateways that lead to it.
+  yield;
   for(const spots of [maquis.spots,lavender.spots,cardMaquisSpots,cardLavenderSpots,shrub02HeroSpots,shrub03HeroSpots,
     streetShrub01Spots,lavender03HeroSpots,beds.capers]){
+    yield;
     const kept=spots.filter(t=>!onTilledLand(t.x,t.z,.8));
     if(kept.length<spots.length)spots.splice(0,spots.length,...kept);
     clearFieldWays(spots);
   }
+  // A plant that would come up through a slab, a step or a rock goes as a whole: leaves, wood and its far picture.
+  for(const spots of [maquis.spots,lavender.spots,shrub02HeroSpots,shrub03HeroSpots,streetShrub01Spots,lavender03HeroSpots,
+    fern02HeroSpots,hero3DGrassSpots,cardFlowerSpots,cardGrassSpots,beds.capers,...understory.fields.values()]){
+    yield;
+    let n=0;for(const t of spots)if(!solidWithin(t.x,t.z,.05))spots[n++]=t;
+    spots.length=n;
+  }
   const meadows=summerMeadows(plantHeight,clearGround,understory.fields,beds.capers);
+  yield;
   const capers=meadows.getObjectByName('meadow-caper');
   if(capers){
     const select=capers.onBeforeRender;
@@ -4487,6 +4555,10 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     };
   }
   root.add(meadows);
+  // The shrubs obey the same walls.
+  yield;
+  giveRoom('shrubs',[maquis.spots,shrub02HeroSpots,shrub03HeroSpots,streetShrub01Spots].map(l=>['shrub',l]),(x,z)=>clearGround.open(x,z,.45)&&!onTilledLand(x,z,.8),plantHeight,{gap:1.1});
+  yield;
   // Use the same rooted maquis on verges. shrub_01 contains an 8 m row of sample plants.
   spawnPhotogramSpecies(root, {
     ...scans['maquis'],
@@ -4537,6 +4609,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     swayAmp: 0.045,
     swaySeed: 15.1,
   });
+  yield;
   spawnCrossedCardSpecies(root, {
     name: 'attica-lavender-cards',
     kind: 'lavender',
@@ -4600,6 +4673,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // =========================================================================
   // 7. DELICATE EMERALD HEDERA IVY CURTAINS (2.5x Richer across V1, V2, V6, V9!)
   // =========================================================================
+  yield;
   const ivyCurtains = [];
   const pushIvy = (x, y, z, outX, outZ, sx = 1.0, sy = 1.0, sz = sx, supported = true) => {
     const len = Math.hypot(outX, outZ) || 1;
@@ -4702,6 +4776,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       isTreeCanopy: false,
     });
     const vineGeo = buildVineCurtainGeo();
+    yield;
     const vineIM = new THREE.InstancedMesh(vineGeo, vineMat, vineSpots.length);
     vineIM.name = 'attica-climbing-grapevines';
     vineIM.castShadow = false;
@@ -5066,6 +5141,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     const wTex = makeBotanicalCardTexture('weeds');
     const fTex = makeBotanicalCardTexture('wildflowers');
     spawnTuftIM('ground-life:golden-attic-grass', buildStarTuftGeo(0.34, 0.25), makeTuftMat('r34-golden-grass-mat', gTex, 0.92), grassSpotsR33);
+    yield;
     spawnTuftIM('ground-life:attic-weeds-thyme', buildStarTuftGeo(0.28, 0.18), makeTuftMat('r34-weeds-thyme-mat', wTex, 0.90), weedSpotsR33);
     spawnTuftIM('ground-life:attic-wildflowers', buildStarTuftGeo(0.30, 0.22), makeTuftMat('r34-wildflowers-mat', fTex, 0.88), flowerSpotsR33);
 
@@ -5244,12 +5320,13 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   ]);
 
   // Export solid tree trunk cylinders for citywide capsule collision (olives, cypresses, planes, pines)
+  yield;
   const treeColliders = [];
   // Preserve the original crown envelope before near / far culling changes
   // the instance buffers. Height and width are independent, especially for
   // the umbrella pines and the much narrower columnar cypresses.
   const crowns = [];
-  const pushTrees = (arr, baseR, width, top, bottom) => {
+  const pushTrees = (kind, arr, baseR, width, top, bottom) => {
     for (let i = 0; i < arr.length; i++) {
       const t = arr[i];
       if (!t || !Number.isFinite(t.x) || !Number.isFinite(t.z)) continue;
@@ -5262,21 +5339,25 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         y,
         z: t.z,
         r: Math.max(0.28, Math.min(maxTrunkRadius, baseR * sc)),
+        // The drawn trunk and its forks, for whoever walks against them (collision_world.js).
+        kind, yaw: t.yaw ?? 0, sx: t.sx, sz: t.sz ?? t.sx,
       });
     }
   };
-  for(const arr of [olivesA,olivesANoShadow])pushTrees(arr,.38,2.85,5.8,2.03);
-  for(const arr of [olivesB,olivesBNoShadow])pushTrees(arr,.36,3.14,6.4,2.1);
-  for(const arr of [cypresses,cypressesNoShadow])pushTrees(arr,.34,1.22,12.8,1.3);
-  for(const arr of [planesA,planesANoShadow])pushTrees(arr,.50,4.45,11.2,3.55);
-  for(const arr of [planesB,planesBNoShadow])pushTrees(arr,.48,4.06,10.2,3.38);
-  for(const arr of [stonePines,stonePinesNoShadow])pushTrees(arr,.46,5.13,12.6,8.75);
+  for(const arr of [olivesA,olivesANoShadow])pushTrees('olive-a',arr,.38,2.85,5.8,2.03);
+  for(const arr of [olivesB,olivesBNoShadow])pushTrees('olive-b',arr,.36,3.14,6.4,2.1);
+  for(const arr of [cypresses,cypressesNoShadow])pushTrees('cypress',arr,.34,1.22,12.8,1.3);
+  for(const arr of [planesA,planesANoShadow])pushTrees('plane-a',arr,.50,4.45,11.2,3.55);
+  for(const arr of [planesB,planesBNoShadow])pushTrees('plane-b',arr,.48,4.06,10.2,3.38);
+  for(const arr of [stonePines,stonePinesNoShadow])pushTrees('stone-pine',arr,.46,5.13,12.6,8.75);
   for(const kind of grownKinds){
     const f=treeForms[kind],solid=f.height>3,wide=Math.max(...f.masses.map(m=>Math.hypot(m[0],m[2])+m[3]))*.86;
-    if(solid)for(const list of grown[kind])pushTrees(list,f.trunk*(f.stems?1.7:1.15),wide,f.height,Math.min(...f.masses.map(m=>m[1]-m[4])));
+    if(solid)for(const list of grown[kind])pushTrees(kind,list,f.trunk*(f.stems?1.7:1.15),wide,f.height,Math.min(...f.masses.map(m=>m[1]-m[4])));
   }
   root.userData.crowns=new Float32Array(crowns);
   root.userData.treeColliders = treeColliders;
 
   return root;
 }
+/** The same at one go. */
+export function buildAtticaFlora(...how){return whole(()=>floraSteps(...how))}

@@ -2,6 +2,7 @@
 // All assets live in gitignored `/external_assets/pbr/` (fetched via `pipeline/fetch_pbr_assets.py`).
 // Initializes every texture with a valid 4x4 canvas placeholder so Three.js r186 WebGPU never sees
 // a null image on frame 0, then swaps in the 4K/2K photographic ImageBitmap/Image on load.
+import {at as addressOf} from '../core/address.js';
 import * as THREE from 'three/webgpu';
 import {
   texture, uv, vec2, vec3, float, pow, abs, max, min, dot, normalize, mix, clamp,
@@ -49,13 +50,13 @@ export const PBR_ASSET_NAMES = [
 export const SKY_ASSETS = {
   primary: {
     id: 'kloofendal_48d_partly_cloudy_puresky',
-    hdr: `${PBR_BASE}/sky/sky_2k.hdr`,
-    jpg: `${PBR_BASE}/sky/sky_4k.jpg`,
+    hdr: addressOf(`${PBR_BASE}/sky/sky_2k.hdr`),
+    jpg: addressOf(`${PBR_BASE}/sky/sky_4k.jpg`),
   },
   golden: {
     id: 'citrus_orchard_puresky',
-    hdr: `${PBR_BASE}/sky/citrus_sky_2k.hdr`,
-    jpg: `${PBR_BASE}/sky/citrus_sky_4k.jpg`,
+    hdr: addressOf(`${PBR_BASE}/sky/citrus_sky_2k.hdr`),
+    jpg: addressOf(`${PBR_BASE}/sky/citrus_sky_4k.jpg`),
   },
 };
 
@@ -154,8 +155,9 @@ export async function fetchPicture(url, get = fetch, pause = 700) {
   }
 }
 
-/** Waits for `ask()`. If nothing has come after `limit` ms it asks once more, and the first answer counts. */
-export function patient(ask, limit = 12000) {
+/** Waits for `ask()`. If nothing has come after `limit` ms it asks once more, and the first answer counts.
+ * While `moving()` says that other files are coming, the line is only slow, and asking twice would make it slower. */
+export function patient(ask, limit = 12000, moving = () => false) {
   return new Promise((resolve, reject) => {
     let open = 0, timer;
     const go = again => {
@@ -163,12 +165,16 @@ export function patient(ask, limit = 12000) {
       ask(again).then(v => { clearTimeout(timer); resolve(v); }, e => { if (!--open) { clearTimeout(timer); reject(e); } });
     };
     go(false);
-    timer = setTimeout(go, limit, true);
+    let turns = 0;
+    const look = () => { if (moving() && ++turns < 8) timer = setTimeout(look, limit); else go(true); };
+    timer = setTimeout(look, limit);
   });
 }
 // A request can also hang without an end. Then the city goes on with the
 // stand-in, and the picture takes its place whenever it comes.
 const PATIENCE = 12000;
+let came = 0;
+const moving = () => performance.now() - Math.max(came, globalThis.__CAME ?? 0) < PATIENCE;
 
 async function decodeMap(url, kind, late) {
   if (activeMaps < maxActiveMaps) activeMaps++;
@@ -188,10 +194,11 @@ async function decodeMap(url, kind, late) {
     // Copies already at the sampled size. A blob decodes off the main thread
     // and the upload copies it. An image element was decoded a second time by
     // its first upload, up to a quarter of a second each.
-    if (url.startsWith(WEB_BASE) && typeof createImageBitmap === 'function') {
+    if (url.includes(WEB_BASE) && typeof createImageBitmap === 'function') {
       const plain = (file, options) => fetch(file, { ...options, cache: 'no-store' });
       const source = await patient(async again => createImageBitmap(await fetchPicture(url, again ? plain : undefined),
-        { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), PATIENCE);
+        { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), PATIENCE, moving);
+      came = performance.now();
       return { source, flipY: false };
     }
     const img = new Image();
@@ -217,9 +224,9 @@ async function decodeMap(url, kind, late) {
 // Copies at the sampled size, made by pipeline/web_surfaces.py. Ultra keeps
 // the originals, and so does a checkout where the copies are not built.
 export function mapUrls(name, file, full = ultra) {
-  const original = `${PBR_BASE}/${name}/${file}.jpg`;
+  const original = addressOf(`${PBR_BASE}/${name}/${file}.jpg`);
   if (full || !webSurfaces.has(name)) return [original];
-  return [`${WEB_BASE}/${name}/${file}.${file === 'diff' ? 'webp' : 'jpg'}`, original];
+  return [addressOf(`${WEB_BASE}/${name}/${file}.${file === 'diff' ? 'webp' : 'jpg'}`), original];
 }
 
 function loadTexTracked([url, original], kind, isColor) {

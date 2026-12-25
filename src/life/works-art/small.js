@@ -1,6 +1,6 @@
 // What stands in the small drawings: people with a line heavy enough for a
 // drawing as large as a thumb, animals, letters cut in stone, an owl. Each at
-// x,y, its feet or its foot there. The palette is that of the white clay.
+// x,y, its feet or its foot there.
 import {T,SLIP,C,shape,strokes,pen,dot,ring,trace} from './slip.js';
 import {figure,lying} from './figure.js';
 import {strap} from './things.js';
@@ -20,8 +20,8 @@ export function mass(g,p,fill,dim,{c=T.shade,a=.6,w=1.3,line=T.line}={}){
 }
 /** The ground he stands on: one stroke of thin slip. */
 export const soil=(g,y,a=6,b=114,c=T.thin)=>L(g,[[[[a,y],[a+(b-a)*.4,y+.5],[b,y-.2]],1.9,.4,.3]],c);
-// The folds in a deeper tone of the cloth itself, as on the white flasks; in brown they would close up at this size.
-const FOLD={[T.red]:'#7c2f1d',[T.ochre]:'#9c6f2c',[T.sea]:'#587d7f',[T.slip]:'#9a6b45',[T.leaf]:'#5d693f',[T.clay]:'#97552d',[T.stone]:'#9a7a55'};
+// The folds in a deeper tone of the cloth itself; in the colour of the contour they would close up at this size.
+const FOLD={[T.red]:'#6d2420',[T.ochre]:'#8a6f22',[T.sea]:'#4a6765',[T.slip]:'#75827b',[T.leaf]:'#56682a',[T.clay]:'#7a4830',[T.stone]:'#66736c',[T.cloth]:'#5c6b56',[T.dim]:'#3f4b3d'};
 /** Somebody, H high. z: how much heavier the line is than in a large picture. */
 export function who(g,x,y,H,pose,o={},z=1.75){g.save();g.translate(x,y);g.scale(z,z);const r=o.reach,R=p=>p&&[(p[0]-x)/z,(p[1]-y)/z];figure(g,0,0,H/z,pose,{k:SLIP,line:FOLD[o.cloth??T.slip],...o,...(r?{reach:{near:R(r.near),far:R(r.far)}}:{})});g.restore()}
 /** Only what is above a line of him: a head on a pillar, a rider, a centaur. */

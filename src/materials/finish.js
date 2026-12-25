@@ -46,7 +46,7 @@ export const IRON=Object.freeze({kind:'bronze',color:0x403935,wear:'iron'});
 export const WARES=Object.freeze({
   'ashlar-poros':{kind:'stone',walling:true},poros:{kind:'stone'},'poros-bedding':{kind:'stone'},pebble:{kind:'stone'},
   'stone:quay':{kind:'stone'},'stone:slip':{kind:'stone'},'stone:square':{kind:'stone'},'stone:stoa':{kind:'stone'},
-  marble:{kind:'marble'},'flagstone-road-earth':{kind:'paving'},
+  marble:{kind:'marble'},'flagstone-road-earth':{kind:'paving'},'trodden-road-earth':{kind:'street',variant:'gravel'},
   fieldstone:{kind:'rubble'},'fieldstone-steps':{kind:'rubble'},'wet-fieldstone':{kind:'rubble'},
   limestone:{kind:'rubble'},'blue-limestone':{kind:'rubble'},
   'mudbrick-plaster':{kind:'plaster'},'earth-plaster':{kind:'plaster'},'white-plaster':{kind:'plaster'},plaster:{kind:'plaster'},

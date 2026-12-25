@@ -301,7 +301,7 @@ export function buildLongWallShelters(){
       roughness:kind==='pottery'?.77:.94,side:DoubleSide,vertexColors:true});
     if(kind==='linen'){
       mat.map=mat.bumpMap=shelterCloth();
-      mat.bumpScale=.007;
+      mat.bumpScale=.007;mat.userData.partsBefore='cloth';
     }
     mat.name='long-walls:'+kind;if(kind==='pottery')declareFinish(mat,{kind:'pottery'});
     const mesh=new Mesh(g,mat);

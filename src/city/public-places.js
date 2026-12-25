@@ -32,6 +32,7 @@ import {fires} from '../materials/fire-kit.js';
 import {workYards,yardSolids} from './work-yards.js';
 import {areopagusRock,rockAt,rockSolids} from '../world/areopagus-rock.js';
 import {openGroundSolids,openPlaces} from './open-ground.js';
+import {placeSolids,placeTreads} from '../data/place-solids.js';
 
 // Shrine images that have a detailed cast in the gallery of statues: figure, finish, height.
 const casts={hero:['elder','bronze',1.9],heroBronze:['young','bronze',1.9],kore:['maiden','saffron',1.3],koreRed:['maiden','white',1.1],
@@ -290,9 +291,50 @@ export function siteThings(){
 export const siteFigures=()=>cityPlan().sites.flatMap(s=>s.things.filter(([what])=>/^(image|vases):/.test(what)).map(([what,u,v,turn=0,lift=0])=>{
   const [x,z]=sitePoint(s,u,v),[kind,name]=what.split(':');return {x,z,yaw:s.yaw+turn,lift,lean:0,site:s.id,...kind==='image'?{statue:name,near:150}:{set:name,near:52}};
 }));
-// Solid parts, for collisions, plants and footpaths.
+// What stands in a man's way is read off the drawn models (tools/place-solids.mjs). Left out are floors one walks on, and what
+// has its walls and columns listed by hand (gymnasiumWalls, the halls, the stoa of the Herms).
+const byHand=/^(wall|solid|hall|shrine|gateway|scene|parapet|hermStoa|wrestling|training|court|shadedWalk|yardPaving|trackLane|channel|skamma|apodyterion|xystos|bankShade|siteBench|stand|skiff|spring)/;
+const doorThings=[0,1,2,3,4,5].map(i=>'trade/door'+i+'/0');
+const fromModel=o=>!o.hidden&&!byHand.test(o.trade);
+export const solidKinds=()=>{const {stalls,crafts}=publicPlaces();return [...new Set([...stalls.map((o,i)=>'booth/'+o.trade+'/'+i%clothes),...crafts.filter(fromModel).map(o=>'trade/'+o.trade+'/'+o.seed),...siteThings().filter(fromModel).map(o=>'trade/'+o.trade+'/0'),...doorThings])].sort()};
+// How far a piece follows the slope it stands on: 0 stands upright, 1 lies along it.
+const leanOf=o=>o.trade==='shrine'?0:.6,siteLean=o=>['court','trackLane','trackStart','channel'].includes(o.trade)?1:o.trade==='skiff'||o.near?0:.2;
+// Floors one stands on: raised by a step or three, and drawn as part of the model. Not the ones under water.
+const wet=/^(tanks|spring|channel)$/,carries=o=>!o.hidden&&!wet.test(o.trade);
+export const floorKinds=()=>[...new Set([...publicPlaces().crafts.filter(carries).map(o=>'trade/'+o.trade+'/'+o.seed),...siteThings().filter(carries).map(o=>'trade/'+o.trade+'/0')])].sort();
+/** The least floor of such a model in square metres. A speaker's stone in a court is small, yet a man stands on it. */
+export const floorRoom=kind=>kind==='trade/jury/0'?1.5:3;
+/** Height of the raised floor or step of a small building at a point, or null: shrines, halls, fountain houses, altars. */
+export function pieceFloors(ground){
+  const GRID=8,cells=new Map(),up=(o,lean)=>{const g=(u,v)=>ground(o.x+u,o.z+v);return [(g(-1.5,0)-g(1.5,0))*lean/3,(g(0,-1.5)-g(0,1.5))*lean/3]};
+  const {crafts}=publicPlaces(),all=[...crafts.map(o=>({...o,lean:leanOf(o),kind:'trade/'+o.trade+'/'+o.seed})),...siteThings().map(o=>({...o,lean:siteLean(o),kind:'trade/'+o.trade+'/0'}))].filter(o=>carries(o)&&placeTreads[o.kind]);
+  for(const o of all){
+    const rows=placeTreads[o.kind],r=Math.max(...rows.map(([u,v,w,d])=>Math.hypot(Math.abs(u)+w,Math.abs(v)+d)));
+    const piece={x:o.x,z:o.z,c:Math.cos(o.yaw),s:Math.sin(o.yaw),y:null,o,rows};
+    for(let i=Math.floor((o.x-r)/GRID);i<=Math.floor((o.x+r)/GRID);i++)for(let j=Math.floor((o.z-r)/GRID);j<=Math.floor((o.z+r)/GRID);j++){const k=i+'|'+j;cells.set(k,[...cells.get(k)??[],piece])}
+  }
+  return (x,z)=>{
+    const near=cells.get(Math.floor(x/GRID)+'|'+Math.floor(z/GRID));if(!near)return null;let best=null;
+    for(const p of near){
+      const dx=x-p.x,dz=z-p.z,u=dx*p.c-dz*p.s,v=dx*p.s+dz*p.c;let top=-1;
+      for(const [a,b,w,d,t] of p.rows)if(t>top&&Math.abs(u-a)<=w+.02&&Math.abs(v-b)<=d+.02)top=t;
+      if(top<0)continue;if(p.y===null){p.y=ground(p.x,p.z);p.tilt=up(p.o,p.o.lean)}
+      best=Math.max(best??-Infinity,p.y+top-dx*p.tilt[0]-dz*p.tilt[1]);
+    }
+    return best;
+  };
+}
+/** The solid parts of one of these things where it stands, or null. */
+function partsOf(kind,o,y){
+  const c=Math.cos(o.yaw),s=Math.sin(o.yaw);
+  return placeSolids[kind]?.map(([u,v,w,d,from,to])=>({cx:o.x+c*u+s*v,cz:o.z-s*u+c*v,halfW:w,halfD:d,rotY:o.yaw,minY:from?y+from:y-.3,maxY:y+to}))??null;
+}
+// Solid parts, for collisions, plants and footpaths. The outline (cx, halfW ...) is for plants and paths; where there are collisionParts, only they stop him.
 export function placeBases(ground){
-  const {stalls,benches,crafts}=publicPlaces(),box=(o,id,h)=>{
+  const {stalls,benches,crafts,doors}=publicPlaces(),fitted=(b,kind,o)=>{const parts=partsOf(kind,o,ground(o.x,o.z));return parts?.length?{...b,collisionParts:parts}:b};
+  // What plants and paths have never minded: only its parts count.
+  const open=(o,kind,id)=>{const parts=partsOf(kind,o,ground(o.x,o.z));return parts?.length?[{id,cx:o.x,cz:o.z,halfW:0,halfD:0,rotY:o.yaw,minY:parts[0].minY,maxY:parts[0].maxY,collisionParts:parts}]:[]};
+  const box=(o,id,h)=>{
     const y=ground(o.x,o.z);
     return {id,cx:o.x,cz:o.z,halfW:o.w,halfD:o.d,rotY:o.yaw,minY:y-.3,maxY:y+h};
   };
@@ -301,7 +343,8 @@ export function placeBases(ground){
   const halls=siteThings().filter(o=>o.trade.startsWith('hall')).flatMap((o,i)=>[[0,-o.d+.3,o.w,.42],[-o.w+.22,0,.24,o.d],[o.w-.22,0,.24,o.d]].map(([u,v,w,d],j)=>box({...o,x:o.x+Math.cos(o.yaw)*u+Math.sin(o.yaw)*v,z:o.z-Math.sin(o.yaw)*u+Math.cos(o.yaw)*v,w,d},'lost-hall-'+i+'-'+j,4)));
   const lost=cityPlan().sites.flatMap(s=>footprint(sitePlan(s)).map((b,i)=>{
     const y=ground(b.cx,b.cz);return {...b,id:s.id+'-'+i,findId:s.id,minY:y-.4,maxY:y+(i<s.wings.length?4:2.2)};
-  })).concat(siteThings().filter(o=>!through(o)).map((o,i)=>box(o,'lost-thing-'+i,o.trade==='parapet'?1.1:o.trade==='siteBench'||o.trade==='stand'?.46:/^(solid|shrine|scene)/.test(o.trade)?5:/^wall/.test(o.trade)?2.4:1.4)));
+  })).concat(siteThings().filter(o=>!through(o)).map((o,i)=>(b=>fromModel(o)?fitted(b,'trade/'+o.trade+'/0',o):b)(box(o,'lost-thing-'+i,o.trade==='parapet'?1.1:o.trade==='siteBench'||o.trade==='stand'?.46:/^(solid|shrine|scene)/.test(o.trade)?5:/^wall/.test(o.trade)?2.4:1.4))),
+    siteThings().filter(o=>through(o)&&fromModel(o)).flatMap((o,i)=>open(o,'trade/'+o.trade+'/0','lost-open-'+i)),doors.flatMap((o,i)=>open(o,'trade/'+o.trade+'/0','door-thing-'+i)));
   // Walls, columns and seats of the gymnasium, which one walks into.
   siteThings().filter(o=>gymnasiumWalls[o.trade]).forEach((o,i)=>gymnasiumWalls[o.trade].forEach(([u,v,w,d,h],j)=>{
     const c=Math.cos(o.yaw),n=Math.sin(o.yaw);lost.push({...box({x:o.x+c*u+n*v,z:o.z-n*u+c*v,yaw:o.yaw,w,d},'lost-gym-'+i+'-'+j,h),findId:o.site});
@@ -313,7 +356,9 @@ export function placeBases(ground){
   // The altar of Athena Areia and the two unwrought stones on the Areopagus.
   const datum=ground(...rockAt),hill=rockSolids.map(([x,z,w,d,y,h],i)=>({id:'lost-areopagus-'+i,cx:rockAt[0]+x,cz:rockAt[1]+z,halfW:w,halfD:d,rotY:0,minY:datum+y-.2,maxY:datum+y+h}));
   const strips=openGroundSolids().map(o=>box(o,o.id,o.h));
-  return [...beds,...lost,...halls,...court,...yards,...hill,...strips,...stalls.map((s,i)=>box(s,'local-stall-'+i,2.3)),...benches.map((b,i)=>box(b,'local-bench-'+i,.46)),...crafts.filter(b=>b.trade!=='wrestling'&&b.trade!=='shadedWalk').map((b,i)=>box(b,'local-craft-'+i,{pigs:.75,wrestling:.1,training:.4,shadedWalk:3}[b.trade]??1.6))];
+  // Three flower pots in a row beside a house door. As high as the other goods there, so that he goes round them and not onto them.
+  const pots=blossoms().filter(o=>o.what==='pots').map((o,i)=>{const b=box({...o,w:.6,d:.17},'door-pots-'+i,.9);return {...b,halfW:0,halfD:0,collisionParts:[b]}}); // only the part counts: plants and paths have never minded them
+  return [...beds,...lost,...halls,...court,...yards,...hill,...strips,...pots,...stalls.map((s,i)=>fitted(box(s,'local-stall-'+i,2.3),'booth/'+s.trade+'/'+i%clothes,s)),...benches.map((b,i)=>box(b,'local-bench-'+i,.46)),...crafts.filter(b=>b.trade!=='wrestling'&&b.trade!=='shadedWalk').map((b,i)=>(c=>fromModel(b)?fitted(c,'trade/'+b.trade+'/'+b.seed,b):c)(box(b,'local-craft-'+i,{pigs:.75,wrestling:.1,training:.4,shadedWalk:3}[b.trade]??1.6)))];
 }
 
 // The rock of the Areopagus stands at all distances, for it is seen from the Agora.
@@ -410,8 +455,8 @@ export function buildPublicPlaces(ground){
   const sites=[
     ...stalls.map((o,i)=>({...o,kind:'booth/'+o.trade+'/'+i%clothes,lean:.25})),
     ...benches.map(o=>({...o,kind:'bench',lean:1})),
-    ...crafts.map(o=>({...o,kind:'trade/'+o.trade+'/'+o.seed,lean:o.trade==='shrine'?0:.6})),
-    ...siteThings().filter(o=>!o.hidden).map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:o.trade==='court'?1:['trackLane','trackStart','channel'].includes(o.trade)?1:o.trade==='skiff'||o.near?0:.2,...o.trade==='skiff'&&{y:0}})),
+    ...crafts.map(o=>({...o,kind:'trade/'+o.trade+'/'+o.seed,lean:leanOf(o)})),
+    ...siteThings().filter(o=>!o.hidden).map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:siteLean(o),...o.trade==='skiff'&&{y:0}})),
     ...siteFigures().filter(o=>o.statue&&!cast(o,ground)).map(o=>({...o,kind:'statue/'+o.statue})),
     ...yardThings(ground).filter(o=>!o.statue||!cast(o,ground)).map(o=>({...o,kind:o.statue?'statue/'+o.statue:'trade/'+o.trade+'/0',lean:0})),
     ...siteFigures().filter(o=>o.set).map(o=>({...o,kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),

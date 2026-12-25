@@ -8,7 +8,7 @@
 //   say    voices from voices.js          every  seconds of rest between phrases
 //   when   hour → may it sound            muffle 0..1, already behind a wall
 //   way    how it is played, see soundscape.js: once (default), loop, team, bout,
-//          crew, call
+//          crew, call, spell (for a while, then rest), turn (people in talk)
 import {publicPlaces} from '../city/public-places.js';
 import {cityPlan} from '../city/city-plan.js';
 import {ATTIC_PORTS} from '../geo/attic-coast.js';
@@ -30,7 +30,7 @@ const known=[
   {id:'ship-saw',text:'A saw in ship’s timber',...people,at:[-6690,3822,1.4],reach:80,db:-30,when:day,say:['saw'],every:[2,11]},
   {id:'seller',text:'A stallholder calling',...people,at:[-331,-441,1.6],reach:85,db:-25,when:day,say:['hawker'],every:[8,22]},
   {id:'seller-2',text:'A stallholder calling',...people,at:[-309,-409,1.6],reach:85,db:-26,when:day,say:['hawker'],every:[11,30]},
-  {id:'agora-crowd',text:'The crowd in the square',...people,at:[-345,-440,1.6],reach:210,db:-30,near:26,when:day,say:['market'],way:'loop',busy:true},
+  {id:'agora-crowd',text:'The crowd in the square',...people,at:[-345,-440,1.6],reach:210,db:-31,near:26,when:day,say:['market'],way:'loop',busy:true},
   {id:'tripods-talk',text:'People talking',...people,at:[214,54,1.5],reach:40,db:-28,when:day,say:['talk-man','talk-woman'],every:[1,5]},
   {id:'money',text:'Coins on a table',...people,at:[-338,-452,1],reach:16,db:-33,when:day,say:['coins'],every:[3,14]},
   {id:'aulos',text:'A double pipe, rehearsing',...people,at:[165,128,3],reach:170,db:-28,when:x=>x>8&&x<18.5,say:['piper'],every:[9,30]},
@@ -90,8 +90,8 @@ export function* gather(){
     out.push({id:'well-'+i,text:'Drawing water at the well',...people,at:[x,z,1],reach:42,db:-30,when:cool,say:['windlass','pour'],every:[3,14]},
       {id:'well-talk-'+i,text:'Women talking at the well',...people,at:[x+1.5,z+1,1.5],reach:34,db:-29,when:cool,say:['talk-woman','talk-woman','laugh-woman'],every:[1.5,8]});
   });
-  p.stables.forEach((s,i)=>out.push({id:'stable-'+i,text:'A donkey braying',...beasts,at:[s.x,s.z,1.2],reach:240,db:-22,when:x=>x>5&&x<20,say:['donkey'],every:[60,190]},
-    {id:'stable-ox-'+i,text:'An ox lowing',...beasts,at:[s.x+2,s.z,1.2],reach:120,db:-26,when:x=>x>5&&x<20,say:['ox','snort'],every:[25,80]},
+  p.stables.forEach((s,i)=>out.push({id:'stable-'+i,text:'A donkey braying',...beasts,at:[s.x,s.z,1.2],reach:240,db:-26,when:x=>x>5&&x<20,say:['donkey'],every:[60,190]},
+    {id:'stable-ox-'+i,text:'An ox lowing',...beasts,at:[s.x+2,s.z,1.2],reach:120,db:-29,when:x=>x>5&&x<20,say:['ox','snort'],every:[25,80]},
     {id:'stable-hens-'+i,text:'Hens',...beasts,at:[s.x-2,s.z,.4],reach:38,db:-32,when:light,say:['hens'],every:[2,10]}));
   for(const c of p.crafts){const id=`${c.trade}-${c.x|0}-${c.z|0}`;
     if(c.trade==='pigs')out.push({id,text:'Pigs',...beasts,at:[c.x,c.z,.5],reach:36,db:-30,when:light,say:['pigs'],every:[2,11]});
@@ -103,7 +103,7 @@ export function* gather(){
     if(i%60===0)yield;
     const r=dice('door/'+i),back=2.6,x=d.x-Math.sin(d.yaw)*back,z=d.z-Math.cos(d.yaw)*back,put=(id,text,o)=>out.push({id:id+'-'+i,text,at:[x,z,2],muffle:.45,...o});
     const k=oneOf(r,[[.030,'quern'],[.036,'loom'],[.016,'baby'],[.020,'song'],[.032,'hens'],[.026,'pots'],[.026,'talk'],[.018,'children'],[.018,'fire'],[.018,'dog'],[.013,'cock'],[.010,'mortar']])?.[1];
-    if(k==='quern')put(k,'Grain on the quern',{...people,reach:24,db:-32,when:x=>x>4.6&&x<9||x>15.5&&x<18.5,say:['quern'],way:'loop'});
+    if(k==='quern')put(k,'Grain on the quern',{...people,reach:24,db:-32,when:x=>x>4.6&&x<9||x>15.5&&x<18.5,say:['quern'],way:'spell',spell:[12,45],every:[4,20],edge:[.05,.25]});
     else if(k==='loom')put(k,'A loom',{...people,reach:24,db:-32,when:x=>x>8&&x<18.5,say:['loom'],every:[.3,1.6]});
     else if(k==='baby')put(k,'A baby crying',{...people,reach:44,db:-28,when:()=>true,say:['baby'],every:[9,70]});
     else if(k==='song')put(k,'A woman humming',{...people,reach:26,db:-32,when:x=>x>7&&x<20.5,say:['work-song'],every:[3,20]});
@@ -114,7 +114,7 @@ export function* gather(){
     else if(k==='fire')put(k,'An oven burning',{...people,fire:true,reach:15,db:-35,when:x=>x>4&&x<8||x>16&&x<19.5,say:['fire'],way:'loop'});
     else if(k==='mortar')put(k,'Pestle and mortar',{...people,reach:24,db:-31,when:x=>x>9&&x<12||x>16&&x<19,say:['mortar'],way:'team',team:1,beat:[.5,.7],every:[2,9]});
     else if(k==='dog')put(k,'A dog barking',{...beasts,muffle:.2,reach:240,db:-24,when:dark,say:['dog'],way:'call',tribe:'dogs',bout:[2,6],every:[35,160]});
-    else if(k==='cock')put(k,'A cock crowing',{...beasts,muffle:.1,reach:300,db:-22,when:x=>x>3.9&&x<7.6,say:['cock'],way:'call',tribe:'cocks',bout:[1,1],every:[18,75]});
+    else if(k==='cock')put(k,'A cock crowing',{...beasts,muffle:.1,reach:300,db:-25,when:x=>x>3.9&&x<7.6,say:['cock'],way:'call',tribe:'cocks',bout:[1,1],every:[18,75]});
   }
   // Galleys at practice: strokes and the piper who keeps them, then rest.
   const oars=(id,x,z,text)=>out.push({id,text,...people,at:[x,z,1.5],reach:460,near:10,db:-24,when:x=>x>6.5&&x<18.8,say:['stroke','oars'],way:'crew',every:[70,200]});

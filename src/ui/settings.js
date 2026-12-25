@@ -16,6 +16,7 @@ export const defaults=Object.freeze({
   smallMap:false,    // a small round map beside the picture
   volume:.8, ambience:1, voices:1, steps:1, music:1,
   people:true,
+  light:false,       // the city with fewer things in it, for little memory (fit.js)
   view:'third',      // third · first: behind Lykos, or through his eyes
   run:'hold',        // hold · toggle
   rumble:true,
@@ -24,6 +25,7 @@ export const defaults=Object.freeze({
   pressure:'full',   // full · gentle · off: gates, debts and hunger
   font:'book',       // book · plain
   guide:false,       // a line of marks on the ground to what is wanted next
+  signs:true,        // a sign over whoever he has to see now, and over what he has to do
   compass:false,     // the compass always, not only when it is asked for
   holds:'hold',      // hold · toggle: keys that are held down
   hand:'both',       // both · left · right

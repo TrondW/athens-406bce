@@ -7,15 +7,16 @@
 import {tray} from '../coins.js';
 import {keycap} from '../../inputs.js';
 import {svg} from '../marks.js';
+import {T} from '../../works-art/slip.js';
 import {small,close,ahead} from '../coin-view.js';
 import {pic,ring,wave,said} from '../parts.js';
 const right={good:'keep',bad:'cut',foreign:'back'};
 // The scales as a vase has them: a hand from above holds them by a ring, the good
-// coin lies on the right, his on the left, and a light one goes up. Brown contours, as on the white flasks.
+// coin lies on the right, his on the left, and a light one goes up. Silver and bronze with a dark contour, like the rest of the pictures.
 const scales=(tilt,owlSize)=>{
-  const ink='#3a2014',clay='#cf8150',bronze='#b98a4c',line=(d,w=1.8,c=ink)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fill=(d,c,w=1.8)=>`<path d="${d}" fill="${c}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/>`,a=-tilt,r=a*Math.PI/180,Y=52;
-  const pan=k=>{const x=100-66*k*Math.cos(r),y=Y-Math.sin(r)*66*k,b=y+62;return line(`M${x} ${y}L${x-23} ${b}M${x} ${y}L${x+23} ${b}M${x} ${y}L${x-3} ${b-1}`,1.4)+`<ellipse cx="${x}" cy="${b-2}" rx="${owlSize}" ry="${owlSize*.36}" fill="#e4e2d8" stroke="${ink}" stroke-width="1.6"/>`+line(`M${x-owlSize*.55} ${b-2.4}C${x-owlSize*.2} ${b-2-owlSize*.22} ${x+owlSize*.3} ${b-2-owlSize*.2} ${x+owlSize*.6} ${b-2.6}`,1,'#8a857a')+fill(`M${x-27} ${b}C${x-20} ${b+15} ${x+20} ${b+15} ${x+27} ${b}C${x+14} ${b+4} ${x-14} ${b+4} ${x-27} ${b}Z`,bronze)+line(`M${x-15} ${b+7}C${x-6} ${b+10} ${x+6} ${b+10} ${x+13} ${b+7.5}`,1,'#7a5426')};
-  return svg(fill('M112-4C108 8 110 16 107 23L93 22C92 14 86 6 82-6Z',clay)+fill('M91 20C87 23 87 32 92 35C97 38 106 37 108 33C111 28 110 22 107 21C102 18 96 18 91 20Z',clay)+line('M97 25C96 29 97 32 98 35M103 24C102 28 103 32 104 35M99 4L98 14',1.1)+fill('M76-6L84 3L92 0L100 4L107 0L114 3L120-6Z','#fbf4e0')
+  const ink=T.line,skin='#dfe6e2',bronze='#c19c49',line=(d,w=1.8,c=ink)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fill=(d,c,w=1.8)=>`<path d="${d}" fill="${c}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/>`,a=-tilt,r=a*Math.PI/180,Y=52;
+  const pan=k=>{const x=100-66*k*Math.cos(r),y=Y-Math.sin(r)*66*k,b=y+62;return line(`M${x} ${y}L${x-23} ${b}M${x} ${y}L${x+23} ${b}M${x} ${y}L${x-3} ${b-1}`,1.4)+`<ellipse cx="${x}" cy="${b-2}" rx="${owlSize}" ry="${owlSize*.36}" fill="#e9edec" stroke="${ink}" stroke-width="1.6"/>`+line(`M${x-owlSize*.55} ${b-2.4}C${x-owlSize*.2} ${b-2-owlSize*.22} ${x+owlSize*.3} ${b-2-owlSize*.2} ${x+owlSize*.6} ${b-2.6}`,1,'#76817c')+fill(`M${x-27} ${b}C${x-20} ${b+15} ${x+20} ${b+15} ${x+27} ${b}C${x+14} ${b+4} ${x-14} ${b+4} ${x-27} ${b}Z`,bronze)+line(`M${x-15} ${b+7}C${x-6} ${b+10} ${x+6} ${b+10} ${x+13} ${b+7.5}`,1,'#7a5f24')};
+  return svg(fill('M112-4C108 8 110 16 107 23L93 22C92 14 86 6 82-6Z',skin)+fill('M91 20C87 23 87 32 92 35C97 38 106 37 108 33C111 28 110 22 107 21C102 18 96 18 91 20Z',skin)+line('M97 25C96 29 97 32 98 35M103 24C102 28 103 32 104 35M99 4L98 14',1.1)+fill('M76-6L84 3L92 0L100 4L107 0L114 3L120-6Z',T.cloth)
     +line(`M100 34V${Y}M100 ${Y}V${Y+19}`,2.2)+fill(`M97 ${Y+17}H103L101.5 ${Y+25}H98.5Z`,bronze,1.4)+`<g transform="rotate(${a} 100 ${Y})">`+fill(`M32 ${Y-1.6}C60 ${Y-4} 86 ${Y-5} 100 ${Y-5}C114 ${Y-5} 140 ${Y-4} 168 ${Y-1.6}V${Y+1.6}C140 ${Y+2.6} 60 ${Y+2.6} 32 ${Y+1.6}Z`,bronze)+line(`M66 ${Y-3.6}V${Y+2}M134 ${Y-3.6}V${Y+2}`,1.2)+`</g>`+pan(1)+pan(-1));
 };
 /** How well a tray was done: rights out of n, and a little for quick hands. */

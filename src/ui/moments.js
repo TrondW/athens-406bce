@@ -106,11 +106,11 @@ export class Moments{
     // Pressed a moment too early: it counts now.
     if(this.early!=null&&this.near){const ok=xp.t-this.early<=.12;this.early=null;if(ok)return void this.press()}
     if(xp.touch.on&&this.prompt.parentNode!==xp.touch.pad)xp.touch.pad.append(this.prompt);
-    const n=screen.lull?null:this.near,dev=w.activeInputDevice==='gamepad'?'g':'k',key=n?n.id+n.text+n.name+dev+xp.touch.on:null;
+    const n=screen.lull?null:this.near,dev=w.activeInputDevice==='gamepad'?'g':'k',key=n?n.id+n.text+n.name+(n.title??'')+dev+xp.touch.on:null;
     if(key===this.key)return;const other=this.key===null;this.key=key;
     if(!n){this.prompt.classList.add('gone');return}
     this.prompt.hidden=false;this.prompt.classList.remove('gone');
-    this.prompt.replaceChildren(...[!xp.touch.on&&h('kbd',null,keyName(dev==='g'?'X':'E')),n.sign&&h('i.sign.'+n.sign,{'aria-hidden':'true'}),h('strong',null,n.text+(n.name?' '+n.name:'')),n.title&&h('span',null,n.title),n.more?.length&&h('i.more',{'aria-label':'Hold for more'})].filter(Boolean));
+    this.prompt.replaceChildren(...[!xp.touch.on&&h('kbd',null,keyName(dev==='g'?'X':'E')),n.sign&&h('i.sign.'+n.sign,{'aria-hidden':'true'}),h('strong',null,n.text+(n.name?' '+n.name:'')),n.title&&h(n.kind==='label'?'span.place':'span',null,n.title),n.more?.length&&h('i.more',{'aria-label':'Hold for more'})].filter(Boolean));
     if(other&&!document.body.classList.contains('still')){this.prompt.classList.remove('in');void this.prompt.offsetWidth;this.prompt.classList.add('in')}
   }
   /** E went down. Things with more to them wait to see whether it is held. */

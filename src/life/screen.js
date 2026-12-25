@@ -6,16 +6,19 @@
 import {keycap} from './inputs.js';
 export function open(life,{title='',small='',kind='',body=[],foot=[],onKey=null,onPad=null,update=null,closed=null,first=null}={}){
   const h=life.host.h,close=()=>life.close();
-  const inner=h('div.leaf-body',null,...body);
+  // What ends a page (a footer.leaf-foot among its parts) stands under the part that rolls and is always in sight.
+  let foots=[];const ends=k=>k?.classList?.contains?.('leaf-foot')===true,real=l=>l.flat().filter(k=>k!=null&&k!==false);
+  const part=l=>{const all=real(l);foots=all.filter(ends);return all.filter(k=>!ends(k))};
+  const inner=h('div.leaf-body',null,...part(body)),below=foots;
   const el=h('section.leaf'+(kind?'.'+kind:''),{role:'dialog','aria-modal':'true','aria-label':title},
-    h('div.leaf-in',null,h('header.leaf-head',null,small&&h('small',null,small),h('h2',null,title),h('button.leaf-close',{onclick:close,'aria-label':'Close'},keycap(life.host,'Esc'),'Close')),inner,foot.length?h('footer.leaf-foot',null,...foot):null));
+    h('div.leaf-in',null,h('header.leaf-head',null,small&&h('small',null,small),h('h2',null,title),h('button.leaf-close',{onclick:close,'aria-label':'Close'},keycap(life.host,'Esc'),'Close')),inner,...below,foot.length?h('footer.leaf-foot',null,...foot):null));
   el.addEventListener('pointerdown',e=>{if(e.target===el)close()});
   const all=()=>[...el.querySelectorAll('button,a,input,select,summary')].filter(b=>!b.disabled&&b.getClientRects().length);
   const born=globalThis.performance?.now?.()??0,page={
     el,inner,update,closed,
     /** Put something else on the page; the place in the list is kept. */
-    fill(...kids){const i=all().indexOf(document.activeElement);inner.replaceChildren(...kids.flat().filter(k=>k!=null&&k!==false));if(i>=0)(all()[Math.min(i,all().length-1)]??inner).focus?.({preventScroll:true})},
-    shown(){const f=first?.()??inner.querySelector('button,input')??el.querySelector('button');f?.focus({preventScroll:true})},
+    fill(...kids){const i=all().indexOf(document.activeElement);for(const f of foots)f.remove?.();inner.replaceChildren(...part(kids));if(foots.length)inner.after(...foots);if(i>=0)(all()[Math.min(i,all().length-1)]??inner).focus?.({preventScroll:true})},
+    shown(){const f=first?.()??inner.querySelector('button,input')??foots[0]?.querySelector?.('button')??el.querySelector('button');f?.focus({preventScroll:true})},
     go(dx,dy){
       const f=all(),now=document.activeElement;if(!f.includes(now))return f[0]?.focus();
       const a=now.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2;let best=null,score=1e9;

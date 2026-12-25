@@ -3,6 +3,7 @@
 //
 // A garment file holds the cloth on the resting body at many moments: standing, sixteen of a walk, a few of
 // sitting and crouching. The game's own joints carry it, so it goes wherever the body goes.
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 
 const kinds={u1:Uint8Array,i1:Int8Array,u2:Uint16Array,u4:Uint32Array};
@@ -38,7 +39,7 @@ export async function parseCloth(buffer,pause=async()=>{}){
   return {...meta,position,normal,uv:Float32Array.from(a.uv,v=>v/meta.unit),joints:a.joints,weights:a.weights,trim:a.trim,still:a.still,going:a.going,lists,lo,hi,rows,moment:{position:p,normal:q}};
 }
 export const loadCloth=async(name,pause,base='/assets/dress/')=>{
-  const r=await fetch(`${base}${name}.cloth`);if(!r.ok)throw Error('No garment '+name);
+  const r=await fetch(addressOf(`${base}${name}.cloth`));if(!r.ok)throw Error('No garment '+name);
   return parseCloth(await r.arrayBuffer(),pause);
 };
 /** The other moments as two textures. A row of points is WIDTH wide; one moment takes `rows` of them. */
@@ -49,7 +50,7 @@ export function clothUniforms(d){
 
 // ---------------------------------------------------------------- which moment
 // A load on the head: the sleeve of the raised arm hangs from it, standing or walking.
-const RESTS=[[/^carry$|^balance/,'balance'],[/^sit|^wheel$|^lyre$/,'sit'],[/^squat/,'squat'],[/^ground/,'ground'],[/^ride/,'ride'],[/^turnOver/,'turnOver']];
+const RESTS=[[/^carry$|^balance/,'balance'],[/^sit|^wheel$|^lyre$|^(row|mend|helmSit)$/,'sit'],[/^squat/,'squat'],[/^ground/,'ground'],[/^ride/,'ride'],[/^turnOver/,'turnOver']];
 // A sitter who speaks or claps keeps the legs of the seat he took.
 const SEATED={groundTalk:'groundCross',groundTalkLeft:'groundCrossLeft',groundCheer:'groundKnees'};
 /** Row of the moment a garment takes for a movement, 0 where it simply hangs. */

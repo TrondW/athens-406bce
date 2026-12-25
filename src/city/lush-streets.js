@@ -21,6 +21,7 @@ import {atHerm} from '../data/reserved-ground.js';
 import {contains} from './city-plan.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {restingTrees} from '../world/city-gardens.js';
+import {treeIn} from '../world/tree-room.js';
 import {COPING,climberMaterial,climberShape} from '../plants/climbers.js';
 import {bankClimbers} from '../world/hill-banks.js';
 import {gateAt,wallTop,yardWalls} from './planned-quarter.js';
@@ -101,16 +102,18 @@ export function lushSites(ground,fronts=climbableFronts){
 // A plain slab on two blocks in the shade of a tree by a well or a gate.
 export function shadeBenches(trees,clear){
   const out=[];
-  for(const t of trees)for(let i=0;i<8;i++){
-    const a=t.yaw+i*Math.PI/4,x=t.x+1.75*Math.cos(a),z=t.z+1.75*Math.sin(a);
-    if(!clear(x,z))continue;
-    out.push({x,z,yaw:Math.PI/2-a});break;
+  // An old plane spreads its roots: there the bench stands a step farther out.
+  for(const t of trees)for(let i=0;i<16;i++){
+    const a=t.yaw+i*Math.PI/4,d=i<8?1.75:2.2,x=t.x+d*Math.cos(a),z=t.z+d*Math.sin(a),yaw=Math.PI/2-a;
+    if(!clear(x,z,yaw))continue;
+    out.push({x,z,yaw});break;
   }
   return out;
 }
 function placeBenches(root,ground,collisionWorld){
   const flat=(x,z)=>[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>Math.abs(ground(x+a,z+b)-ground(x,z))<.14);
-  const spots=shadeBenches(restingTrees,(x,z)=>flat(x,z)&&kerbDistance(x,z)>1.1&&!collisionWorld?.resolveCapsule(x,z,ground(x,z),.85,.5)?.hitCount);
+  const free=(x,z,yaw)=>!treeIn({cx:x,cz:z,halfW:.95,halfD:.3,rotY:yaw,minY:ground(x,z)+.05,maxY:ground(x,z)+1.5});
+  const spots=shadeBenches(restingTrees,(x,z,yaw)=>free(x,z,yaw)&&flat(x,z)&&kerbDistance(x,z)>1.1&&!collisionWorld?.resolveCapsule(x,z,ground(x,z),.85,.5)?.hitCount);
   if(!spots.length)return spots;
   const box=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0),shape=mergeGeometries([box(1.7,.13,.44,0,.385),box(.22,.62,.36,-.58,.02),box(.22,.62,.36,.58,.02)]);
   const material=new T.MeshStandardMaterial({color:0xc9c2b0,roughness:.9});material.name='poros-bench';

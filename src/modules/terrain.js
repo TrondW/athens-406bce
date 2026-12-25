@@ -4,6 +4,7 @@
 //    exact heightAt() on flat ground; cell size per region driven by the shot cameras.
 //  - eroded far field (mountains) baked to generated/terrain-far-*.bin, else analytic.
 //  - one world-space procedural ground material (src/terrain/material.js).
+import {at as addressOf} from '../core/address.js';
 import * as THREE from 'three';
 import { planChunks } from '../terrain/lod.js';
 import { meshInputsHash, meshBakeName, groupResults, packGroups, unpackGroups } from '../terrain/meshpack.js';
@@ -35,7 +36,7 @@ export async function buildTerrain(engine, { shots = SHOTS } = {}) {
   try {
     const hash = await meshInputsHash((p) => fetch('/' + p, { cache: 'no-store' }).then((r) => r.text()), qname, planOpts);
     name = meshBakeName(qname, hash);
-    const res = await fetch(`/generated/${name}.bin`, { cache: 'no-store' });
+    const res = await fetch(addressOf(`/generated/${name}.bin`), { cache: 'no-store' });
     if (res.ok) packed = geometryToPacked(deserializeGeometry(await res.arrayBuffer()));
   } catch (e) { /* fall through to runtime meshing */ }
   let nChunks = 0;

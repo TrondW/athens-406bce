@@ -3,6 +3,7 @@
 // ONE draw call, whatever they are: the corners lie in a texture and every piece reads its own. The large ones
 // (herms and the like) are drawn kind by kind, so that they throw a shadow.
 // Which type each follows, and how sure it is, stands in src/data/small-types.js. Nothing here is ever mirrored.
+import {at as addressOf} from '../core/address.js';
 import {BufferAttribute,BufferGeometry,DataTexture,DynamicDrawUsage,Group,InstancedBufferAttribute,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,NearestFilter,Quaternion,RGBAIntegerFormat,Sphere,UnsignedIntType,UnsignedShortType,Vector3} from 'three';
 import {readWalk,readPlace,readChannel,unfold} from './mesh-code.js';
 import {declareRole} from '../core/roles.js';
@@ -130,7 +131,7 @@ export function mountSmall(engine){
   async function open(){
     state='opening';
     try{
-      const r=await fetch(base+'small.bin');if(!r.ok)throw Error(r.status);buffer=await r.arrayBuffer();stats.bytes=buffer.byteLength;
+      const r=await fetch(addressOf(base+'small.bin'));if(!r.ok)throw Error(r.status);buffer=await r.arrayBuffer();stats.bytes=buffer.byteLength;
       const {list,from}=await readList(buffer);let v=0,i=0;
       for(const e of list){const k={...e,large:e.tall>LARGE,ready:false,from:[]};kinds.set(e.name,k);if(!k.large)for(const l of e.levels){k.from.push([i,v,l.index]);v+=l.verts;i+=l.index+3&~3}}
       const verts=new Uint32Array(Math.ceil(v/WIDE)*WIDE*4),index=new Uint16Array(Math.ceil(i/4/WIDE)*WIDE*4);

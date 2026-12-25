@@ -6,12 +6,12 @@
 // (arch/erechtheion-image.js); that Athena stands and holds out her bowl, too.
 import {Craft} from './craft.js';
 import {C,TAU,clamp,mix,blend,ease,ring,disc} from './art.js';
-import {RED,shape,strokes} from '../../works-art/brush.js';
+import {SILVER,shape,strokes} from '../../works-art/brush.js';
 import {figure,reachIn} from '../../works-art/figure.js';
 import {jar,strap,fire,glow} from '../../works-art/things.js';
 /** Where the oil stands before he begins, from where on the lamp is full, and where it runs over. */
 export const START=.62,FULL=.925,BRIM=1;
-const SWALLOW=1.05,GOLD='#dba63f',DULL='#6d4a22',BRONZE='#a9763a';
+const SWALLOW=1.05,GOLD=C.gold,DULL='#66552a',BRONZE='#ab8b43';
 // Half the outline of the lamp, from the foot up: x, and height above its foot.
 const BOWL=[[30,0],[34,7],[20,14],[46,28],[92,58],[112,92],[110,118],[104,138]],DEEP=16,RIM=132;
 const half=h=>{for(let i=1;i<BOWL.length;i++)if(BOWL[i][1]>=h){const [a,b]=[BOWL[i-1],BOWL[i]];return mix(a[0],b[0],(h-a[1])/(b[1]-a[1]||1))}return BOWL.at(-1)[0]};
@@ -62,7 +62,7 @@ export default class Oil extends Craft{
   }
   /** The bronze palm over the flame: a bell for the smoke, the scarred trunk, the leaves at the top of the picture. */
   palm(g,x,rim,F){
-    const top=this.top+(this.wide?60:92),bell=rim-152,c=blend('#5d4122',BRONZE,.35+.65*ease((this.flame-.24)/.70)),ink=C.ink,L=[],M=[];
+    const top=this.top+(this.wide?60:92),bell=rim-152,c=blend('#454226',BRONZE,.35+.65*ease((this.flame-.24)/.70)),ink=C.ink,L=[],M=[];
     for(let i=0;i<9;i++){const a=-Math.PI*(.02+.96*i/8),r=this.wide?150:122,e=[x+Math.cos(a)*r,top+18+Math.sin(a)*r*.42+Math.abs(Math.cos(a))**2*64],m=[x+Math.cos(a)*r*.52,top+4+Math.sin(a)*r*.62];
       strokes(g,[[[[x,top+14],m,e],6,.9,.2]],c);for(let j=1;j<8;j++){const u=j/8,q=[mix(mix(x,m[0],u),mix(m[0],e[0],u),u),mix(mix(top+14,m[1],u),mix(m[1],e[1],u),u)];for(const s of [-1,1])L.push([[q,[q[0]+Math.cos(a)*9+s*5,q[1]+17-6*u]],3.2,.8,.1])}}
     strokes(g,L,c);
@@ -72,7 +72,7 @@ export default class Oil extends Craft{
   }
   /** The lamp cut open: gold, black inside, and the oil. */
   lamp(g,x,foot,F,wick,t){
-    const gold=this.gilt(),ink=C.ink,dark=blend(gold,'#3a1c0b',.55),top=foot-RIM,y=foot-mix(DEEP,RIM,clamp(this.oil,0,1.02)),wall=9;
+    const gold=this.gilt(),ink=C.ink,dark=blend(gold,'#241d0a',.55),top=foot-RIM,y=foot-mix(DEEP,RIM,clamp(this.oil,0,1.02)),wall=9;
     // its stand, with three feet out of the picture
     shape(g,[[x-8,foot-2,1],[x+8,foot-2,1],[x+11,F+4,1],[x-11,F+4,1]],BRONZE,ink,2);shape(g,[[x-42,foot+2],[x+42,foot+2],[x+30,foot+13],[x-30,foot+13]],BRONZE,ink,2);
     for(const s of [-1,1])ring(g,x+s*126,foot-100,16,7,ink),ring(g,x+s*126,foot-100,16,4,gold);
@@ -86,7 +86,7 @@ export default class Oil extends Craft{
     const A=[];for(let i=0;i<9;i++)for(const s of [-1,1]){const h=22+i*12.5,r=half(h);A.push([[[x+s*(r-1),foot-h],[x+s*(r-wall+1),foot-h-5]],1.7])}strokes(g,A,dark);
     for(const s of [-1,1])shape(g,[[x+s*(half(RIM)-wall-3),top-4,1],[x+s*(half(RIM)+6),top-4,1],[x+s*(half(RIM)+6),top+5,1],[x+s*(half(RIM)-wall-3),top+5,1]],this.gilt(2),ink,2);
     // the wick of flax that does not burn away, in its neck on the inner wall
-    strokes(g,[[[[wick[0],wick[1]-4],[wick[0]-2,foot-62],[wick[0]-24,foot-30],[wick[0]-44,foot-24]],6,.9,.6]],'#efe5cd');shape(g,[[wick[0]-11,wick[1]+13,1],[wick[0]-7,wick[1]-7,1],[wick[0]+7,wick[1]-7,1],[wick[0]+11,wick[1]+13,1]],gold,ink,2);strap(g,[[wick[0]+9,wick[1]+9],[wick[0]+20,wick[1]+9],[x+half(RIM)-6,wick[1]+3]],5,gold,ink,1.6);
+    strokes(g,[[[[wick[0],wick[1]-4],[wick[0]-2,foot-62],[wick[0]-24,foot-30],[wick[0]-44,foot-24]],6,.9,.6]],C.white);shape(g,[[wick[0]-11,wick[1]+13,1],[wick[0]-7,wick[1]-7,1],[wick[0]+7,wick[1]-7,1],[wick[0]+11,wick[1]+13,1]],gold,ink,2);strap(g,[[wick[0]+9,wick[1]+9],[wick[0]+20,wick[1]+9],[x+half(RIM)-6,wick[1]+3]],5,gold,ink,1.6);
     const h=mix(30,166,this.flame)*(this.ran>0?.8+.2*Math.sin(t*21):1);fire(g,wick[0],wick[1]-6,h,t,{wide:.36,n:1});
     // Over the rim: it runs down the side away from the flame.
     if(this.ran>0){const u=clamp((this.t-this.spilt)/.9),p=[[x-half(RIM)-2,top-4],[x-half(110)-5,foot-108],[x-half(76)-5,foot-74],[x-half(48)-5,foot-46],[x-half(24)-3,foot-20],[x-36,foot-2],[x-44,foot+6],[x-31,foot+15],[x-13,foot+24],[x-12,mix(foot,F,.6)],[x-13,F]],n=Math.max(2,Math.ceil(u*p.length));for(const [d,c] of [[13,ink],[9,C.oil]])strokes(g,[[p.slice(0,n),d,.9,.7]],c);disc(g,p[n-1][0],p[n-1][1],6,C.oil)}
@@ -100,13 +100,13 @@ export default class Oil extends Craft{
       strokes(g,[-1,1].map(q=>[[[to+q*9,y-1],[to+q*(20+7*Math.sin(t*13)),y-3-5*this.flow]],2.6,.3,.3]),'#f6dd8c');
     }
     const e=this.wide?5:4.5,under=at(-.02*h,-.20*h),grip=at(-.215*h,-.86*h);
-    reachIn(g,under[0]-14,under[1]+30,e,'cup',-.30-.22*this.tilt,{cloth:C.white,long:70});
+    reachIn(g,under[0]-14,under[1]+30,e,'cup',-.30-.22*this.tilt,{cloth:C.sleeve,long:70});
     jar(g,p[0],p[1],h,'amphora',{turn:a});
-    reachIn(g,grip[0],grip[1],e,'fist',.34+.20*this.tilt,{cloth:C.white,long:80});
+    reachIn(g,grip[0],grip[1],e,'fist',.34+.20*this.tilt,{cloth:C.sleeve,long:80});
   }
   /** The old image: she stands stiff and small under her robe, and holds out the gold bowl. */
   athena(g,x,y,H){
-    const gold=this.gilt(),bright=this.gilt(2),lit=ease((this.flame-.24)/.70),body=blend('#7c4526',RED.body,.30+.70*lit),cloth=blend('#8d7f68',C.white,.25+.75*lit),k={...RED,body,cloth,rim:body},ink=C.ink,z=H/100;
+    const gold=this.gilt(),bright=this.gilt(2),lit=ease((this.flame-.24)/.70),body=blend('#5f6b60',SILVER.body,.30+.70*lit),cloth=blend('#6b775f',C.silver,.25+.75*lit),k={...SILVER,body,cloth,rim:body},ink=C.ink,z=H/100;
     const on=(g,J)=>{const m=(p,q,u)=>[mix(p[0],q[0],u),mix(p[1],q[1],u)],n=J.neck,b=J.sh;
       // the aegis over the breast, scales and a hem of snakes, and the Gorgon's face on it
       const A=[[n[0]+4.4,n[1]+.6],[b[0]+9.6,b[1]+5],[b[0]+10.4,b[1]+12],[b[0]+6,b[1]+17.5],[b[0]-2,b[1]+18.4],[b[0]-7.6,b[1]+13],[b[0]-7.8,b[1]+5],[n[0]-4,n[1]+1]];shape(g,A,gold,ink,.5);
@@ -115,9 +115,9 @@ export default class Oil extends Craft{
       // the Gorgon: snakes for hair, round eyes, a mouth from ear to ear, tusks, and the tongue out
       const f=[b[0]+2.2,b[1]+9.8],q=(u,v)=>[f[0]+u,f[1]+v],G=[];for(let i=0;i<11;i++){const a=-Math.PI*(-.12+1.24*i/10),c=Math.cos(a),d=Math.sin(a);G.push([[q(c*3.9,d*3.7),q(c*4.9-d*.6,d*4.7+c*.6),q(c*5.7+d*.5,d*5.5-c*.5)],1.25,.9,.6])}
       strokes(g,G.map(([p])=>[p,1.9,.9,.7]),ink);strokes(g,G,bright);disc(g,f[0],f[1],4.3,bright,4.1);ring(g,f[0],f[1],4.3,.45,ink,4.1);
-      for(const d of [-1,1]){disc(g,f[0]+d*1.65,f[1]-1.1,1.12,'#fff3d2',.95);ring(g,f[0]+d*1.65,f[1]-1.1,1.12,.32,ink,.95);disc(g,f[0]+d*1.5,f[1]-1.05,.5,ink)}
-      shape(g,[q(-2.9,1.5),q(0,1.15),q(2.9,1.5),q(2.3,2.6),q(0,2.95),q(-2.3,2.6)],ink);shape(g,[q(-.85,1.9),q(.85,1.9),q(.75,3.7),q(0,4.3),q(-.75,3.7)],'#b4482c',ink,.3);
-      strokes(g,[[[q(-3,-2.5),q(-1.7,-2.9),q(-.5,-2.0)],.6],[[q(.5,-2.0),q(1.7,-2.9),q(3,-2.5)],.6],[[q(-.7,.5),q(0,.8),q(.7,.5)],.6]],ink);strokes(g,[-2.1,-1.35,1.35,2.1].map(u=>[[q(u,1.55),q(u,2.35)],.55,.9,.2]),'#fff3d2');
+      for(const d of [-1,1]){disc(g,f[0]+d*1.65,f[1]-1.1,1.12,C.white,.95);ring(g,f[0]+d*1.65,f[1]-1.1,1.12,.32,ink,.95);disc(g,f[0]+d*1.5,f[1]-1.05,.5,ink)}
+      shape(g,[q(-2.9,1.5),q(0,1.15),q(2.9,1.5),q(2.3,2.6),q(0,2.95),q(-2.3,2.6)],ink);shape(g,[q(-.85,1.9),q(.85,1.9),q(.75,3.7),q(0,4.3),q(-.75,3.7)],C.red,ink,.3);
+      strokes(g,[[[q(-3,-2.5),q(-1.7,-2.9),q(-.5,-2.0)],.6],[[q(.5,-2.0),q(1.7,-2.9),q(3,-2.5)],.6],[[q(-.7,.5),q(0,.8),q(.7,.5)],.6]],ink);strokes(g,[-2.1,-1.35,1.35,2.1].map(u=>[[q(u,1.55),q(u,2.35)],.55,.9,.2]),C.white);
       // the band on the neck, and her necklaces
       for(const [u,w] of [[.0,1.5],[.45,.9],[.8,.9]]){const q=m(n,[b[0],b[1]+3.4],u);strokes(g,[[[[q[0]-3.8-u*1.6,q[1]-.5],[q[0]+.4,q[1]+1.1+u],[q[0]+4.0+u*2.2,q[1]-.4]],w+.5,.9,.9]],ink);strokes(g,[[[[q[0]-3.7-u*1.6,q[1]-.5],[q[0]+.4,q[1]+1.1+u],[q[0]+3.9+u*2.2,q[1]-.4]],w,.9,.9]],bright)}
       // diadem and earring, on the head as it is tilted

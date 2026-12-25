@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T06:34:00.989Z",
+  "task": "vegetation",
+  "who": "auditor",
+  "title": "Trees keep off the walls",
+  "paragraph": "2,574 trees grew into walls or roofs. Each now has the room it needs: some moved, some were trained back or replanted, and one or two are left. A test keeps count.",
+  "image": "docs/coordination/visuals/trees-off-walls-after-20261224.jpg",
+  "caption": "Two courts after the change",
+  "source": "tools/tree-room.mjs",
+  "hash": "2b2e7621147fa92051a3b8d5cb76e6ed9a771ffc112704ae003d777f54b413db",
+  "before": "docs/coordination/visuals/trees-off-walls-before-20261224.jpg",
+  "beforeHash": "d04b869f929eba15ebaef3ba101067232a334d46c01671b86815fe173719f0bf"
+}

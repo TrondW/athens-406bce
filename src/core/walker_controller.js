@@ -23,6 +23,7 @@ import { heightAt } from '../world/athens_heightfield.js';
 import { ATTIC_WALK_LIMITS } from '../geo/attic-coast.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { WalkingCamera, stepLength } from './walking-camera.js';
+import {LOW,depthFor,roomOver} from '../game/headroom.js';
 
 const LOOK_CONE_COS = Math.cos((14 * Math.PI) / 180);
 const LOOK_MAX_DIST = 180.0;
@@ -141,6 +142,7 @@ export class StreetWalkerController {
     this.airAccel = 11.0;
     this.playerRadius = 0.42;
     this.playerHeight = 1.72;
+    this.duck = 0; // 0 to 1: how far he goes down under what hangs over his way (game/headroom.js)
 
     // Jump feel: Coyote Time (0.13s) + Jump Input Buffer (0.13s)
     this.jumpVelocity = 4.9;
@@ -1253,11 +1255,15 @@ export class StreetWalkerController {
     this.velocity.set(meanVx, 0, meanVz);
 
     // Smooth crouch eye-height lerp & landing settle spring
-    const targetEye = this.isCrouching ? this.crouchEyeHeight : this.standEyeHeight;
+    const targetEye = THREE.MathUtils.lerp(this.standEyeHeight, this.crouchEyeHeight, this.isCrouching ? 1 : this.duck);
     this.eyeHeight += (targetEye - this.eyeHeight) * dampAlpha(13.0, clampedDt);
     this._landDip += (0 - this._landDip) * dampAlpha(14.0, clampedDt);
 
     const horizSpeed = this.meant = Math.hypot(this.velocity.x, this.velocity.z);
+    // A rider cannot duck; a man on foot can.
+    const tall = this.hero?.horse?.ridden ? this.playerHeight : LOW;
+    this.duck = tall === LOW ? depthFor(roomOver(this.collisionWorld, this.worldPos.x, this.worldPos.z, this._feetY, this.velocity.x, this.velocity.z)) : 0;
+    if (this.duck > .05) this._jumpBufferTimer = 0;
 
     // 3. Sub-Stepped Horizontal Movement + Solid Wall Collision + Angle-Independent Tangential Sliding!
     let curX = this.worldPos.x;
@@ -1306,7 +1312,7 @@ export class StreetWalkerController {
         // First resolve solid wall, house, closed-door, monument, tree & ox-cart collisions!
         if (this.collisionWorld) {
           const res = this.collisionWorld.resolveCapsule(
-            nextX, nextZ, this._feetY, this.playerRadius, this.playerHeight, this.velocity
+            nextX, nextZ, this._feetY, this.playerRadius, tall, this.velocity
           );
           nextX = res.x;
           nextZ = res.z;
@@ -1357,7 +1363,7 @@ export class StreetWalkerController {
               let candZ = curZ + tDz + nz * 0.035;
               if (this.collisionWorld) {
                 const cRes = this.collisionWorld.resolveCapsule(
-                  candX, candZ, this._feetY, this.playerRadius, this.playerHeight, null
+                  candX, candZ, this._feetY, this.playerRadius, tall, null
                 );
                 candX = cRes.x;
                 candZ = cRes.z;
@@ -1393,7 +1399,7 @@ export class StreetWalkerController {
               let candZ = curZ + rz;
               if (this.collisionWorld) {
                 const cRes = this.collisionWorld.resolveCapsule(
-                  candX, candZ, this._feetY, this.playerRadius, this.playerHeight, null
+                  candX, candZ, this._feetY, this.playerRadius, tall, null
                 );
                 candX = cRes.x;
                 candZ = cRes.z;
@@ -1440,7 +1446,7 @@ export class StreetWalkerController {
     } else if (this.collisionWorld) {
       // Even when idle, gently push player out if a rolling ox-cart or closing door overlaps!
       const res = this.collisionWorld.resolveCapsule(
-        curX, curZ, this._feetY, this.playerRadius, this.playerHeight, null
+        curX, curZ, this._feetY, this.playerRadius, tall, null
       );
       if (res.hitCount > 0) {
         this.worldPos.x = res.x;
@@ -1471,7 +1477,7 @@ export class StreetWalkerController {
       this._coyoteTimer = Math.max(0, this._coyoteTimer - clampedDt);
     }
 
-    if (this.seaLevel - groundY > .72) this._jumpBufferTimer = 0;
+    if (this.seaLevel - groundY > .72 && !this.hero?.swim?.on) this._jumpBufferTimer = 0;
     if (this._jumpBufferTimer > 0) {
       this._jumpBufferTimer = Math.max(0, this._jumpBufferTimer - clampedDt);
       if (this.hero?.leap()) {

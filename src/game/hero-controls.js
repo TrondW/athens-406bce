@@ -118,7 +118,9 @@ export function attachControls(xp){
   const told=w._onInputDeviceChange;
   w.onInputDeviceChange((dev,name)=>{
     device=dev;sony=/dualsense|dualshock|054c|playstation/i.test(name??'');
-    document.body.classList.toggle('touch',dev==='touch');xp.touch.on=dev==='touch';
+    document.body.classList.toggle('touch',dev==='touch');
+    // On a telephone this comes while the touch controls are still being made.
+    if(xp.touch)xp.touch.on=dev==='touch';
     told?.(dev,name);bar();xp.coach?.show();if(xp.tour)xp._card();
   });
 

@@ -35,4 +35,4 @@ export class Bench{
 }
 /** A number that is always the same for the same place: for the grain of drawn things. */
 export const grain=(i,k=1)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
-export function box(c,x,y,w,h,fill,edge='#5b46323d',r=3){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();c.strokeStyle=edge;c.lineWidth=1.2;c.stroke()}
+export function box(c,x,y,w,h,fill,edge='#4c574a3d',r=3){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();c.strokeStyle=edge;c.lineWidth=1.2;c.stroke()}

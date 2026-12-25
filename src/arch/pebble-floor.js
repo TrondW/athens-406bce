@@ -9,6 +9,7 @@
 // Load on approach: a floor asks for its stones the first time it is drawn
 // within `reach` metres, builds its tables in slices of a few milliseconds, and
 // gives them back when many others have been visited since.
+import {at as addressOf} from '../core/address.js';
 import {declareFinish} from '../materials/finish.js';
 import {pebbleSizes} from '../data/pebbles/index.js';
 import {BufferAttribute,DataTexture,LinearFilter,LinearMipmapLinearFilter,Mesh,MeshStandardMaterial,NearestFilter,
@@ -88,7 +89,7 @@ export function* stoneTables(s,tile=false){
 const breathe=()=>new Promise(done=>setTimeout(done,0));
 const files=new Map();
 async function load(file,tile){
-  const r=await fetch(new URL(`../data/pebbles/${file}.bin`,import.meta.url));
+  const r=await fetch(addressOf(new URL(`../data/pebbles/${file}.bin`,import.meta.url)));
   if(!r.ok)throw Error(`pebble floor ${file}: ${r.status}`);
   const raw=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   await breathe();

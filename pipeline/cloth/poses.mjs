@@ -26,7 +26,11 @@ const V = (...a) => new T.Vector3(...a);
 const TEMPO = {run: .72};
 // Every way to sit on the bare ground lays the knees elsewhere, so each has its own cloth (ground-seat.js).
 const SEATS = ['Hug', 'Knees', 'Fold', 'Chin', 'Cross', 'Lean'].flatMap(n => [`ground${n}`, `ground${n}Left`]);
-const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance', ...SEATS], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground', 'folded', 'chin', 'clasp']};
+// Standing gestures of a man in a mantle. His left arm lies under the cloth, so it goes first; the right one, which is
+// bare, follows. Both at once would pinch the cloth between them. Where the right arm comes to lie upon the left one,
+// the cloth does not see it at all (`off` in garments.py), and they may go together.
+const UPON = ['folded', 'chin'], MANTLE = ['folded', 'chin', 'clasp', 'behind', 'write'];
+const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance', ...MANTLE, ...SEATS], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground', 'folded', 'chin', 'clasp']};
 
 mkdirSync(new URL('out/cloth/', root), {recursive: true});
 for (const [sex, name] of [['men', 'man_a'], ['women', 'woman_a']]) {
@@ -95,11 +99,13 @@ for (const [sex, name] of [['men', 'man_a'], ['women', 'woman_a']]) {
     const clip = clips[w[0]], loops = w[0] === 'walk';
     rig.play(clip); rig.at(loops ? 0 : clip.duration * .5 - Math.min(clip.duration * .4, w[1] * .25)); w[3](rig, 0); return snap();
   };
-  const between = (id, a, b, n) => {
+  const between = (id, a, b, n, turns = false) => {
     const A = take(a), B = take(b), rows = [];
     for (let k = 0; k <= n; k++) {
-      const t = T.MathUtils.smoothstep(k / n, 0, 1);
-      A.forEach(([o, p, q], i) => { o.position.lerpVectors(p, B[i][1], t); o.quaternion.slerpQuaternions(q, B[i][2], t); });
+      A.forEach(([o, p, q], i) => {
+        const [from, to] = turns ? /R_(Clavicle|UpperArm|Forearm|Hand|Finger)/.test(o.name) ? [.5, 1] : [0, .6] : [0, 1], t = T.MathUtils.smoothstep(k / n, from, to);
+        o.position.lerpVectors(p, B[i][1], t); o.quaternion.slerpQuaternions(q, B[i][2], t);
+      });
       rig.root.updateMatrixWorld(true); for (const m of rig.tools) m.identity();
       const out = new Float32Array(stride); rig.write(out, 0); rows.push(out);
     }
@@ -112,7 +118,7 @@ for (const [sex, name] of [['men', 'man_a'], ['women', 'woman_a']]) {
   between('toWalk', 'idle', 'walk', 12);
   between('toRun', 'idle', 'run', 12);
   if (POSES[sex].includes('carry')) between('toCarry', 'idle', 'carry', 24);
-  for (const id of POSES[sex]) if (!['idle', 'walk', 'run', 'carry'].includes(id)) between('to:' + id, 'idle', id, 30);
+  for (const id of POSES[sex]) if (!['idle', 'walk', 'run', 'carry'].includes(id)) between('to:' + id, 'idle', id, 30, sex === 'men' && MANTLE.includes(id) && !UPON.includes(id));
   const arrays = {position: Float32Array.from(P), normal: Float32Array.from(N), bw: Float32Array.from(BW), bi: Uint32Array.from(BI), index: Uint32Array.from(IX), part: Uint32Array.from(part),
     pose: Float32Array.from({length: frames.length * J * 12}, (_, i) => frames[Math.floor(i / (J * 12))][i % (J * 12)])};
   const joints = rig.rest.slice(0, J).map(m => [m.elements[12], m.elements[13], m.elements[14]]), head = {sex, bones: rig.names, joints, poses, arrays: {}}; let at = 0;

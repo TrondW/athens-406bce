@@ -11,7 +11,7 @@ import {Prices,tag} from './state.js';
 import {pic,thing,both,owl} from './parts.js';
 import {sellers} from './sellers.js';
 const quest={...mainThings,...all.things},figures={...mainDrawings,...all.drawings};
-export const strap=(w,limit)=>{const f=w/limit;return f<=.02?'Nothing in it but the smell of the last man’s cheese.':f<.35?'It hangs as if it were not there.':f<.65?'He knows that he is carrying it.':f<.9?'The strap has found the bone.':'He walks like a man with a wet sheep.'};
+export const strap=(w,limit,empty=!w)=>{const f=w/limit;return empty?'Nothing in it but the smell of the last man’s cheese.':f<.35?'It hangs as if it were not there.':f<.65?'He knows that he is carrying it.':f<.9?'The strap has found the bone.':'He walks like a man with a wet sheep.'};
 /** Who is standing near enough to be given something. */
 export function near(life){
   const p=life.host.at(),out=[],M=life.market;
@@ -26,7 +26,8 @@ export function satchel(life){
   const own=()=>life.host.state.items?.filter(id=>quest[id]||figures[id])??[];
   const again=focus=>{page.fill(...draw());(page.el.querySelector?.(focus??'.on')??page.el.querySelector?.('.leaf-body button'))?.focus?.({preventScroll:true})};
   const does=()=>{
-    if(!pick)return h('div.about',null,h('p.strap',null,line||strap(life.satchel.weight,life.canCarry)),h('p.soft',null,Object.keys(life.satchel.all).length||own().length?'Take something up.':'The cloth is empty. There is a market for that.'));
+    const holds=Object.keys(life.satchel.all).length||own().length;
+    if(!pick)return h('div.about',null,h('p.strap',null,line||strap(life.satchel.weight,life.canCarry,!holds)),h('p.soft',null,holds?'Take something up.':'The cloth is empty. There is a market for that.'));
     if(pick[0]==='='){const q=quest[pick.slice(1)]??{};return h('div.about',null,h('h3',null,q.name??'Something'),q.of?h('p.soft',null,q.of):null,h('p',null,q.text??''),h('p.soft',null,'Not for sale.'))}
     const g=goods[pick],n=life.satchel.count(pick),people=near(life),buy=M.buyers(pick).filter(b=>b.sum>0||M.give(b.s,pick,3)>0);
     const act=(text,f,cls='')=>h('button.do'+cls,{onclick:f},text);

@@ -25,7 +25,7 @@ export function room(id,sr){
     const e=dice('echo/'+id);                                   // the same echoes in both ears, a little apart
     for(let j=0;j<s.first;j++){const t=s.near+s.size/343*(.25+e()*2.4),g=(e()<.5?-1:1)*Math.exp(-t*4/s.t60)*.55/(1+j*.12),pan=e()*2-1,at=(t+(c?1:-1)*pan*.0003)*sr|0;if(at+2<n){o[at]+=g*(c?1+pan*.6:1-pan*.6);o[at+1]+=g*.45}}
     if(s.flutter)for(let j=1;j<14;j++){const at=j*s.flutter/343*sr|0;if(at<n)o[at]+=.42*Math.pow(.72,j)*((j+c)%2?1:.6)}
-    chans.push(lp(o,sr,9000));
+    chans.push(hp(lp(o,sr,9000),sr,120));
   }
   let e=0;for(const c of chans)for(const v of c)e+=v*v;const g=1/Math.sqrt(e/2);for(const c of chans)for(let i=0;i<n;i++)c[i]*=g;   // unit energy: `wet` alone sets the level
   return {sr,chans,loud:0};

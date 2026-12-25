@@ -6,7 +6,8 @@
 // Bodies, heads and recordings: Microsoft Rocketbox (MIT). Clothes, hair and
 // sandals: pipeline/greek_dress.py, greek_hair.py, greek_kit.py. See
 // docs/PEOPLE.md for what is attested and what is invented.
-import {lens,thinVertex,thinFragment} from '../game/hero-fade.js';
+import {at as addressOf} from '../core/address.js';
+import {lens,thinVertex,thinFragment,thinFor} from '../game/hero-fade.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -18,7 +19,7 @@ import {lighter as lod,lodReady} from './people-lod.js';
 import {MeshoptSimplifier} from 'three/addons/libs/meshopt_simplifier.module.js';
 import {Rig,bake,RUN} from './folk-clips.js';
 import {soles,ease} from './folk-feet.js';
-import {bodyOf,LIVE} from './folk-pose.js';
+import {bodyOf,LIVE,wraps} from './folk-pose.js';
 import {goodsMaterial} from '../world/house-fronts.js';
 import {props} from './folk-props.js';
 import {plumePose} from './helmet.js';
@@ -90,6 +91,7 @@ const pose=/* glsl */`
   varying vec2 vWear; // border pattern, one bare shoulder
   varying vec4 vSoil; // colour of dust or clay, where (1 forearms, 2 all over) + how much
   vec3 fp,fn,ft;
+  float sunk; // metres this skin is drawn further from the eye, because the mantle lies over it, or nearer, because it rests on the mantle
   float alive; // the row of a pose solved for this picture, plus one; see folk-pose.js
   vec4 folk(int k){return texelFetch(folkData,ivec2(k,int(slot+.5)),0);}
   mat3x4 boneAt(float row,int b){
@@ -170,6 +172,28 @@ const pose=/* glsl */`
     #ifdef FOLK_CLOTH
       fb=n;fopen=1.;if(vid>=0.)dressNow(act,lean.x,p,n);
     #endif
+    // A mantle lies over the left arm that hangs under it, and under the right forearm that is laid across it, whatever the wearer's build
+    // and movement make of the cloth: only the depth of the skin is moved, not its place in the picture.
+    sunk=0.;bool nohand=false;
+    #if !defined(FOLK_HANG)&&!defined(FOLK_TOOL)&&!defined(FOLK_HAIR)&&(!defined(FOLK_CLOTH)||defined(FOLK_MERGED))
+      #ifdef FOLK_MERGED
+      if(vid<0.)
+      #endif
+      {
+        float over=folk(11).w,under=floor(over)/99.,upon=fract(over)/.99,along=smoothstep(.17,.22,position.x);
+        sunk=.12*under*along-.11*upon*smoothstep(.29,.35,-position.x);
+        p-=n*.012*under*along*(1.-smoothstep(.54,.60,position.x));
+        // An arm that is folded away in the mantle, hand and all, shrinks to its own middle line and is not drawn; so does every covered
+        // arm where only its shadow counts, or an elbow that touches the wool leaves a dark spot on it.
+        float gone=under*upon;
+        #if defined(FOLK_SHADE)||defined(NEAR_CAST)
+          gone=max(gone,under*(1.-smoothstep(.55,.60,position.x)));
+        #endif
+        vec3 bone=p.x<ARM1.x?mix(ARM0,ARM1,(p.x-ARM0.x)/(ARM1.x-ARM0.x)):mix(ARM1,ARM2,(p.x-ARM1.x)/(ARM2.x-ARM1.x));
+        p.yz=mix(p.yz,bone.yz,gone*smoothstep(.22,.27,position.x));
+        nohand=under*upon>.5&&position.x>ARM2.x-.02;if(nohand)p=ARM2; // all of the hand in one point, the wrist
+      }
+    #endif
     // Skin that the wool covers draws back a finger's breadth, so that it never comes through in a
     // movement the cloth was not made for. It fades out before any edge where it can be seen.
     #if !defined(FOLK_HANG)&&!defined(FOLK_TOOL)&&(!defined(FOLK_CLOTH)||defined(FOLK_MERGED))
@@ -206,10 +230,14 @@ const pose=/* glsl */`
       mat3x4 m=boneNow(act,int(bi.x));
       p=vec4(folkAnchor,1.)*m+p;
     #else
-      mat3x4 m=bw.x*boneNow(act,int(bi.x));
-      if(bw.y>0.)m+=bw.y*boneNow(act,int(bi.y));
-      if(bw.z>0.)m+=bw.z*boneNow(act,int(bi.z));
-      if(bw.w>0.)m+=bw.w*boneNow(act,int(bi.w));
+      mat3x4 m;
+      if(nohand)m=boneNow(act,FOREARM);
+      else{
+        m=bw.x*boneNow(act,int(bi.x));
+        if(bw.y>0.)m+=bw.y*boneNow(act,int(bi.y));
+        if(bw.z>0.)m+=bw.z*boneNow(act,int(bi.z));
+        if(bw.w>0.)m+=bw.w*boneNow(act,int(bi.w));
+      }
       p=vec4(p,1.)*m;n=vec4(n,0.)*m;ft=vec4(ft,0.)*m;
     #endif
     #ifdef FOLK_PLUME
@@ -281,10 +309,12 @@ function posed(m,uniforms,defines,key){
       #ifdef USE_TANGENT
         vec3 objectTangent=ft;
       #endif`);
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',(lit?'':'folkPose();\n')+'vec3 transformed=fp;'+(lit?'\nvThin=thin((modelMatrix*vec4(folk(0).xyz,1.)).xyz);nearPlace(fp,normalize(fn));':defines.FOLK_HAIR!==undefined?'vMapUv=hairUv;':''));
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',(lit?'':'folkPose();\n')+'vec3 transformed=fp;'+(lit?'\nvThin=mix(1.,folk(10).w,lensOn.w);nearPlace(fp,normalize(fn));':defines.FOLK_HAIR!==undefined?'vMapUv=hairUv;':''));
     // What is worn over another garment is drawn a finger's breadth nearer to the eye, and more from afar, where both are coarse.
     if(lit&&defines.FOLK_OVER!==undefined)shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       gl_Position=projectionMatrix*vec4(mvPosition.xyz*(1.-min(.4,(.007+.0011*-mvPosition.z)/max(.05,-mvPosition.z))),1.);`);
+    else if(lit&&defines.FOLK_HANG===undefined&&defines.FOLK_HAIR===undefined)shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      if(sunk!=0.)gl_Position=projectionMatrix*vec4(mvPosition.xyz*(1.+sunk/max(.3,length(mvPosition.xyz))),1.);`);
     if(defines.NEAR_CAST!==undefined){
       shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nnearCast(fp);');
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vNearCut;').replace('void main() {','void main() {\nif(max(abs(vNearCut.x),abs(vNearCut.y))>1.)discard;');
@@ -537,10 +567,10 @@ function underDress(g){
 }
 export async function loadTownsfolk({onStep}={}){
   const pause=()=>new Promise(done=>setTimeout(done));
-  const loader=new GLTFLoader(),get=n=>loader.loadAsync(`${base}${n}.glb`);
+  const loader=new GLTFLoader(),get=n=>loader.loadAsync(addressOf(`${base}${n}.glb`));
   const textures=new T.TextureLoader();
   const kit={},robes={},body={},recorded={};
-  const answer=await fetch(base+'people.json');
+  const answer=await fetch(addressOf(base+'people.json'));
   if(!answer.ok)throw Error('The people files are not here');
   const report=await answer.json();
   // The woman's reference was read from a shaded cheek of her photograph, a third darker than her arms and
@@ -571,7 +601,7 @@ export async function loadTownsfolk({onStep}={}){
     const eye=new T.Vector3().setFromMatrixPosition(rig.rest[rig.index.LEye]);
     const v=q=>`vec3(${q.toArray().map(n=>n.toFixed(5)).join(',')})`;
     const S=sexes[sex]={rig,...table,feet:soles(rig,table,report[`${sex}/walk`].speed),speed:report[`${sex}/walk`].speed,stroll:report[`${sex}/stroll`]?.speed,runSpeed:RUN.span/table.clips.run.seconds,
-      defines:{...(sex==='women'?{FOLK_GOWN:''}:{}),NECK:v(neck),NECK_BONE:rig.index.Neck,HIP:v(hip),SKULL:v(new T.Vector3().setFromMatrixPosition(rig.rest[rig.index.Head]).add(new T.Vector3(0,.160,.028))),EYE_X:Math.abs(eye.x).toFixed(5),EYE_Y:eye.y.toFixed(5),EYE_Z:(eye.z).toFixed(5),...K.defines}};
+      defines:{...(sex==='women'?{FOLK_GOWN:''}:{}),NECK:v(neck),NECK_BONE:rig.index.Neck,FOREARM:rig.index.L_Forearm,HIP:v(hip),...Object.fromEntries(['L_UpperArm','L_Forearm','L_Hand'].map((b,i)=>['ARM'+i,v(new T.Vector3().setFromMatrixPosition(rig.rest[rig.index[b]]))])),SKULL:v(new T.Vector3().setFromMatrixPosition(rig.rest[rig.index.Head]).add(new T.Vector3(0,.160,.028))),EYE_X:Math.abs(eye.x).toFixed(5),EYE_Y:eye.y.toFixed(5),EYE_Z:(eye.z).toFixed(5),...K.defines}};
     S.body=bodyOf(rig,S);
   }
   onStep?.('baked');
@@ -589,7 +619,7 @@ export async function loadTownsfolk({onStep}={}){
     const levels=geometries.map((g,i)=>{
       if(!g)return null;
       const mesh=new T.Mesh(instanced(g),material);
-      mesh.name=`folk:${key}:${i}`;declareRole(mesh,{whole:true});mesh.frustumCulled=false;mesh.receiveShadow=true;
+      mesh.name=`folk:${key}:${i}`;declareRole(mesh,{whole:true,feet:true});mesh.frustumCulled=false;mesh.receiveShadow=true;
       mesh.castShadow=mesh.userData.castShadow=!!shadow;
       if(shadow){mesh.customDepthMaterial=shadow;mesh.userData.hasShadowCaster=()=>mesh.geometry.instanceCount>0}
       mesh.visible=false;group.add(mesh);return mesh;
@@ -900,6 +930,7 @@ export async function loadTownsfolk({onStep}={}){
       const d=posed(new T.MeshDepthMaterial({side:T.DoubleSide}),u,{...defines,...extra},'shade-'+key);
       goods[`${name}|${sex}`]=part(`prop:${name}|${sex}`,shapes,m,{shadow:spec.small?null:d,far:spec.far??42});
       goods[`${name}|${sex}`].head=spec.bone==='Head'&&!spec.small;
+      goods[`${name}|${sex}`].palm=spec.hang==='palm'&&spec.bone==='R_Hand'; // the fingers close on its handle: folk-pose.js
     }
   }
   onStep?.('built');
@@ -921,7 +952,7 @@ export async function loadTownsfolk({onStep}={}){
   };
 
   // -------------------------------------------------------------- each frame
-  const view=new T.Frustum(),clip=new T.Matrix4(),ball=new T.Sphere(),eye=new T.Vector3();
+  const view=new T.Frustum(),clip=new T.Matrix4(),ball=new T.Sphere(),eye=new T.Vector3(),heroAt=new T.Vector3();
   const stats={people:0,drawn:0,draws:0,triangles:0,shadow:0};
   function push(p,level,slot){
     const m=p.levels[level];if(!m)return;
@@ -959,12 +990,12 @@ export async function loadTownsfolk({onStep}={}){
   /** wind: metres a second over the ground, {x, y} as the clouds have it or {x, z}. */
   function draw(list,camera,height,more={}){
     let {dt=null,wind=null}=typeof more==='number'?{dt:more}:more;
-    const now=performance.now();dt??=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+    const now=performance.now();dt??=Math.min(.05,(now-last)/1000);last=now;clock+=dt;for(const k in sexes)sexes[k].now=clock;
     // A street is sheltered: a fraction of what drives the clouds (gl-clouds.js).
     const air={x:Math.max(-3,Math.min(3,(wind?.x??-5.2)*.22)),z:Math.max(-3,Math.min(3,(wind?.z??wind?.y??3.1)*.22))};
     clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(group.matrixWorld);
     view.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
-    camera.getWorldPosition(eye);group.worldToLocal(eye);
+    camera.getWorldPosition(eye);group.worldToLocal(eye);group.worldToLocal(heroAt.copy(lens.lensOn.value));
     const focal=height*camera.zoom/(2*Math.tan(T.MathUtils.degToRad(camera.fov)/2));
     for(const p of parts.values())p.n.fill(0);
     const casters={};for(const n in GARMENTS)casters[n]=[0,0];
@@ -982,6 +1013,8 @@ export async function loadTownsfolk({onStep}={}){
       data[o+12]=p.phase;data[o+13]=look.stoop+p.lean+(p.breath??0);data[o+14]=p.twist;data[o+15]=p.gaze+(p.aim??0);
       data.set(look.row,o+16);data[o+39]=p.sit;
       for(let i=0;i<2;i++){const f=p.planted?p.feet?.[i]:null;data[o+40+4*i]=f?f.ox:0;data[o+41+4*i]=f?f.oy+f.lift:0;data[o+42+4*i]=f?f.oz:0}
+      data[o+43]=thinFor(p,p,eye,heroAt,dt);
+      {const a=wraps(look,p.act),b=p.mix>.001?wraps(look,p.was):a,m=data[o+10];data[o+47]=Math.round(99*(a%2*(1-m)+b%2*m))+((a>>1)*(1-m)+(b>>1)*m)*.99}
       if(p.face)data.set(p.face,o+48);else{data.fill(0,o+48,o+56);if((p.level??2)<2)crowdEyes(p,look.row[15],clock,o+48,data)}
       if(look.over)data.set(look.over,o+80);
       if(look.soil)data.set(look.soil,o+56);else data.fill(0,o+56,o+60);

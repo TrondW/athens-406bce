@@ -3,9 +3,10 @@
 // the city is still being built is kept, and the opening words are read over
 // the still. Experience.start() then goes straight on. Loaded before the city
 // and independent of it: if this fails, the ordinary loading screen remains.
-import {isVisit,loadVisit,loadSettings} from './settings.js';
+import {isVisit,loadVisit,loadSettings,saveSettings} from './settings.js';
 import {load as loadGame} from '../game/save.js';
 import {where,yearOf} from './saves.js';
+import {advice,card,fell,light,thisDevice,trying} from './fit.js';
 export const openingWords=['Late summer, 406 BCE. The war with Sparta is in its twenty-sixth year, and the temples on the rock are only just finished.',
   'You come in by the road from the north-west, past the tombs, with everyone else.'];
 export const seasons={summer:'Late summer, 406 BCE',autumn:'Late autumn, 406 BCE',winter:'Midwinter, 405 BCE',spring:'Early spring, 405 BCE'};
@@ -23,6 +24,37 @@ export function tale(){
 }
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(Boolean));return e};
 const small=t=>el('small','',t);
+
+/** What there is to say about this device, and what can be done about it. The city waits when it is a phone, and after a fall. */
+function noteFor(button,actions,front){
+  let gl='';try{gl=card()}catch{}
+  const say=advice({kind:thisDevice(),gl,fallen:fell(),light:light()});
+  if(!say)return null;
+  const [first,then]=say.words,note=el('div',say.held?'fit':'fit aside',el('p','',first),el('p','',then)),row=el('div','fit-row');
+  let go=null;
+  if(say.held)window.__HOLD=new Promise(done=>go=done);
+  const start=whole=>{
+    const settings=loadSettings(),was=light();settings.light=!whole;saveSettings(settings);
+    // What has been asked for already was asked for in the other size.
+    if(was===whole&&(!say.held||/[?&]light=/.test(location.search))){const to=new URL(location.href);to.searchParams.delete('light');return location.replace(to)}
+    delete window.__HOLD;document.body.classList.remove('undecided');note.remove();actions.classList.remove('held');front();trying();window.__askForCity?.();go?.();
+    actions.querySelector('button')?.focus({preventScroll:true});
+  };
+  const address=location.origin+location.pathname,told=t=>e=>{e.textContent=t;setTimeout(()=>e.textContent=send,2600)},send=navigator.share&&say.touch?'Send the address to a computer':'Copy the address';
+  const share=button(send,'',async()=>{
+    try{if(navigator.share&&say.touch)await navigator.share({title:'Athens, 406 BCE',url:address});else{await navigator.clipboard.writeText(address);told('Copied')(share)}}
+    catch(e){if(e.name!=='AbortError'){share.replaceWith(el('p','fit-address',address))}}
+  },say.touch);
+  if(say.key==='none')row.append(share);
+  else{
+    if(say.touch)row.append(share);
+    if(!(say.key==='slow'&&light())&&say.key!=='light')row.append(button('Open the light version',say.held?'Fewer people, no animals, softer pictures. It sends some 100 MB':'',()=>start(false),say.held&&!say.touch));
+    if(say.held)row.append(button(say.key==='light'?'Try again':'Open the whole city',say.touch?'At your own risk':'',()=>start(say.key!=='light')));
+  }
+  note.append(row);
+  if(say.held){actions.classList.add('held');document.body.classList.add('undecided')}
+  return note;
+}
 
 function build(){
   const loading=document.getElementById('loading'),wait=loading.querySelector('.loading-wait'),settings=loadSettings(),at=loadVisit().at;
@@ -59,9 +91,12 @@ function build(){
     actions.querySelector('button').focus({preventScroll:true});
   };
   front();
-  root.append(el('section','title',actions,status));
+  // First of all, whether this device can carry it.
+  const note=noteFor(button,actions,front);
+  if(!window.__HOLD)trying();
+  root.append(el('section','title',note,actions,status));
   document.body.append(root);loading.append(wait);loading.classList.add('early');
-  actions.querySelector('button').focus({preventScroll:true});
+  (window.__HOLD?note:actions).querySelector('button')?.focus({preventScroll:true});
   performance.mark('athens-title');
   return state;
 }

@@ -1,3 +1,4 @@
+import {at as addressOf} from '../core/address.js';
 import {indoorWares} from './indoor-wares.js';
 import {layCourses} from './wall-courses.js';
 import {finishOf} from './finish.js';
@@ -51,13 +52,14 @@ const profiles = {
 // stay with rubble, clay, cloth and timber, whose drawing was fitted to them,
 // and stand in until the new ones have loaded.
 const STAND_IN={poros:'stone',slab:'stone',lime:'plaster'};
-function dressedPlates(textures){
+function dressedPlates(textures,coming){
   if(typeof Image==='undefined'||!textures.stone)return Object.fromEntries(Object.entries(STAND_IN).map(([k,v])=>[k,textures[k]??textures[v]]));
   return Object.fromEntries(Object.entries(STAND_IN).map(([name,first])=>{
     const t=textures[first].clone(),image=new Image();image.crossOrigin='anonymous';
     t.name='Athens · '+name;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
-    image.onload=()=>{t.dispose();t.source=new T.Source(image);t.needsUpdate=true};
-    image.src=new URL('../data/finishes/'+name+'.webp',import.meta.url).href;
+    // If it does not come, the stand-in stays. Its picture may have come after it was copied.
+    coming.push(new Promise(done=>{image.onload=()=>{t.dispose();t.source=new T.Source(image);t.needsUpdate=true;done()};image.onerror=()=>{t.needsUpdate=true;done()}}));
+    image.src=addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href);
     return [name,t];
   }));
 }
@@ -219,7 +221,8 @@ export function createGLFinishes({
   pbr=typeof Image==='undefined'?null:getPbrSet, reaches=()=>true,
 }={}) {
   const cache=new Map(),windDepth=new Map();
-  textures={...textures,...dressedPlates(textures)};
+  const coming=[];
+  textures={...textures,...dressedPlates(textures,coming)};
   let footfall,field;
   const shared={afWet:wetness, afOrigin:origin, afTime:clock, afNight:night, afPaint:polychromy};
   function convert(source,mesh,context=''){
@@ -265,7 +268,8 @@ export function createGLFinishes({
     // Mounts may reuse an existing material with a newly built floor.
     const floor=mesh.userData?.roomContact?floorContact(roomContacts,mesh):marketContact(roomContacts,mesh);
     const wardrobe=kind==='citizen'?Object.keys(mesh.geometry.attributes).sort().join(','):'';
-    if(source.userData?.partsBefore||kind==='leaf'&&!source.userData?.groundFlora)leafy(mesh);
+    // `true` for plants, whose leaves draw in one by one; 'cloth' for a sheet that thins as a whole.
+    if(source.userData?.partsBefore===true||kind==='leaf'&&!source.userData?.groundFlora)leafy(mesh);
     const lit=kind==='citizen'||reaches(mesh);
     // three.js looks the program up anew each time a material passes from a
     // single mesh to an instanced one, several times a frame. Each has its own.
@@ -344,7 +348,7 @@ export function createGLFinishes({
     if(species||kind==='leaf')installYear(target,species??'none',{painted});
     if(receiver)installFirelight(target,shared,receiver);
     // Vines, crowns and awnings part before the hero and his camera.
-    if(target.isMeshStandardMaterial&&(source.userData?.partsBefore||kind==='cloth'||kind==='olive'||kind==='leaf'&&!source.userData?.groundFlora))partBefore(target,kind!=='cloth');
+    if(target.isMeshStandardMaterial&&(source.userData?.partsBefore||kind==='cloth'||kind==='olive'||kind==='leaf'&&!source.userData?.groundFlora))partBefore(target,kind!=='cloth'&&source.userData?.partsBefore!=='cloth');
     if(source.userData?.indoor)indoorWares(target,source.userData.indoor);
     source.userData?.late?.push(target);
     if(source.userData?.fruit)hangFruit(target,source.userData.fruit);
@@ -364,5 +368,5 @@ export function createGLFinishes({
   }
   // For tools/render-roles.js: each source with the first mesh that wore it.
   const sources=()=>[...cache].map(([source,{example}])=>({source,...example}));
-  return {convert,sources,dispose};
+  return {convert,sources,dispose,ready:Promise.all(coming)};
 }

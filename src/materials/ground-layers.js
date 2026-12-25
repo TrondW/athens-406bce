@@ -4,12 +4,13 @@
 // slope, wear, shade and shelter. The pattern is conjectural: nobody recorded
 // the open ground of 406 BCE. The rock is the hard grey Acropolis limestone
 // (Higgins & Higgins, A Geological Companion to Greece and the Aegean, 1996).
+import {at as addressOf} from '../core/address.js';
 import {DataArrayTexture,InstancedBufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,RGBAFormat,RGFormat,SRGBColorSpace} from 'three';
 
 const size=1024,count=6;
 async function pixels(name){
   const image=new Image();image.crossOrigin='anonymous'; // as src/preload.js asks for it, or it comes twice
-  image.src=new URL('../data/finishes/'+name+'.webp',import.meta.url).href;
+  image.src=addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href);
   await image.decode();
   const canvas=typeof OffscreenCanvas==='undefined'?Object.assign(document.createElement('canvas'),{width:size,height:size*count}):new OffscreenCanvas(size,size*count);
   const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -19,16 +20,20 @@ async function pixels(name){
 function array(data,format,name){
   const t=new DataArrayTexture(data,size,size,count);
   Object.assign(t,{name,format,wrapS:RepeatWrapping,wrapT:RepeatWrapping,magFilter:LinearFilter,
-    minFilter:LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:8,unpackAlignment:1,needsUpdate:true});
+    minFilter:LinearMipmapLinearFilter,generateMipmaps:true,anisotropy:8,unpackAlignment:1});
   return t;
 }
-export async function groundArrays(){
+/** Both arrays, still empty, and `ready` for when they are filled. */
+export function groundArrays(){
+  const ground=array(null,RGBAFormat,'Attica · ground colour and height'),relief=array(null,RGFormat,'Attica · ground slopes');
+  ground.colorSpace=SRGBColorSpace;
+  return {ground,relief,ready:layers().then(([colour,slope])=>{ground.image.data=colour;relief.image.data=slope;ground.needsUpdate=relief.needsUpdate=true})};
+}
+async function layers(){
   const [rgb,relief]=await Promise.all([pixels('ground-colour'),pixels('ground-relief')]);
   const colour=new Uint8Array(rgb.buffer),slope=new Uint8Array(size*size*count*2);
   for(let i=0,j=0;i<colour.length;i+=4,j+=2){colour[i+3]=relief[i+2];slope[j]=relief[i];slope[j+1]=relief[i+1]}
-  const ground=array(colour,RGBAFormat,'Attica · ground colour and height');
-  ground.colorSpace=SRGBColorSpace;
-  return {ground,relief:array(slope,RGFormat,'Attica · ground slopes')};
+  return [colour,slope];
 }
 
 export const groundLayerFunctions=/* glsl */`
@@ -182,7 +187,7 @@ export const groundLayers=/* glsl */`
     // Two sizes of the same picture, the larger one 2.4 m wide: drawn eight metres wide its hairlines
     // became the veins of polished marble, its stains sheets of colour.
     vec2 brWide=p*.41+.06*pos.y,brFine2=mat2(.8,.6,-.6,.8)*p*1.17+.37;
-    vec3 brScan=.55*texture2D(arCliff,brWide).rgb+.45*texture2D(arCliff,brFine2).rgb;float brCrack=min(1.,.60*texture2D(arCracks,brWide).r+.40*texture2D(arCracks,brFine2).r);
+    vec3 brScan=.55*arUnink(texture2D(arCliff,brWide).rgb,brightness)+.45*arUnink(texture2D(arCliff,brFine2).rgb,brightness);float brCrack=min(1.,.60*texture2D(arCracks,brWide).r+.40*texture2D(arCracks,brFine2).r);
     brScan=mix(vec3(dot(brScan,vec3(.30,.50,.20))),brScan,.35);
     // Rain has eaten pits the size of a thumb into it, and its skin is rough to the hand.
     vec2 brAcross=vec2(p.x+.6*pos.y,p.y-.5*pos.y);float brPits=texture2D(arKarst,brAcross*.77).g,brRough=texture2D(arKarst,mat2(.7,.7,-.7,.7)*brAcross*2.3).g;
@@ -364,7 +369,7 @@ export const groundLayers=/* glsl */`
     // Drawn five metres wide its hairlines are a hand across. Keep the heart of
     // each, let it open and close, and fill it with earth rather than shade.
     float split=smoothstep(.50,.95,1.-textureGrad(arCracks,joints,jx,jy).r)*smoothstep(.42,.70,ahNoise(p*.83+vec2(.6*pos.y,5.)));
-    float bare=clamp(textureGrad(arCliff,joints,jx,jy).g/brightness,.3,1.6);
+    float bare=clamp(arUnink(textureGrad(arCliff,joints,jx,jy).rgb,brightness).g/brightness,.3,1.6);
     lime.rgb*=mix(1.,bare,.60)*(1.-.26*split);
     lime.rgb=mix(lime.rgb,gdTop.rgb*.8,.55*smoothstep(.25,.7,split));
     lime.a=clamp(lime.a+.35*(bare-1.)-.8*split,0.,1.);

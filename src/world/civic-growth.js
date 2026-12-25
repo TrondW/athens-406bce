@@ -2,6 +2,7 @@
 // the soil. Tiles are planned when the walker comes near, then all plants in
 // sight share one instanced draw per species.
 import {greenness} from './green-ground.js';
+import {solidWithin} from './solid-ground.js';
 import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {declareRole} from '../core/roles.js';
@@ -134,7 +135,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
   const tiles=new Map(),queue=[],shaded=new Set();
   function seated(p){
     // Nothing grows on the floors of roofed rooms.
-    if(underRoof(p.x,p.z)||Math.max(southTread(p.x,p.z),terraceTread(p.x,p.z))>.6)return false;
+    if(underRoof(p.x,p.z)||p.kind!=='litter'&&solidWithin(p.x,p.z,.06)||Math.max(southTread(p.x,p.z),terraceTread(p.x,p.z))>.6)return false;
     const [, ,foot]=species[p.kind],radius=foot*p.size,y=soil(p.x,p.z),ground=heightAt(p.x,p.z);
     // Refuse stairs, paving and anything built above the bare soil.
     const floor=walkableHeightAt(p.x,p.z,'wheel');

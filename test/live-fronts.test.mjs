@@ -32,6 +32,13 @@ test('goods stand against the wall and leave both doorways clear',()=>{
   for(const c of cylinders)for(const x of [118,141])assert.ok(Math.hypot(c.cx-x,c.cz-100.4)>c.radius+.62,'blocks the door at '+x);
 });
 
+test('what hangs on a peg hangs from it, and what stands at a wall stands on the ground',async()=>{
+  const {standing,hung}=await import('../src/world/house-front-kit.js'),{modelBook}=await import('../src/world/house-fronts.js'),model=modelBook();
+  assert.deepEqual(Object.keys(hung).filter(n=>n in standing),[],'a name on both lists gives the standing thing at the height of the peg');
+  for(const [list,low,high] of [[standing,-.12,.02],[hung,-1.4,-.10]])for(const n in list)for(let seed=0;seed<3;seed++){
+    const g=model(n,seed);g.computeBoundingBox();const y=g.boundingBox.min.y;assert.ok(y>=low&&y<=high,`${n} ${seed}: its lowest point lies at ${y.toFixed(2)}`)}
+  for(const n in hung){const g=model(n,0);assert.ok(g.boundingBox.max.y<.35,`${n} reaches ${g.boundingBox.max.y.toFixed(2)} above its peg`)}
+});
 test('the same walk lays out the same street',()=>{
   assert.deepEqual(walk([[130,106]]).at,walk([[130,106]]).at);
 });

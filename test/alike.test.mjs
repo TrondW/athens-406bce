@@ -14,5 +14,7 @@ test('things share a shader only where it does not ask whether it draws one or m
   assert.equal(alike(m('stone'),one),true);assert.equal(alike(m('stone'),many),true);assert.equal(alike(m('stone',{side:T.DoubleSide}),one),true);
   assert.equal(alike(m('wall/#ifdef USE_INSTANCING'),one),false);assert.equal(alike(m('ground/defined(USE_COLOR)'),one),false);
   assert.equal(alike(new T.MeshBasicMaterial(),one),false);
+  const face=new T.BufferGeometry();for(let i=0;i<12;i++)face.setAttribute('a'+i,new T.BufferAttribute(new Float32Array(3),1));
+  assert.equal(alike(m('face'),new T.Mesh(face)),false,'no room for the place and the colour of one among many');
   const bones=new T.SkinnedMesh(g,one.material);assert.equal(alike(m('stone'),bones),false);
 });

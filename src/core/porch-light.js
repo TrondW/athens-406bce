@@ -129,7 +129,7 @@ export function createPorchLight(ground){
     }};
 }
 
-// Needs agAround of gl-irradiance.js and ecQuad, ecPane, ecShare of cella-light.js.
+// Needs agAround of gl-irradiance.js and ecQuad, ecShare of cella-light.js.
 export const porchFunctions=/* glsl */`
 #define PL_MOST ${PORCHES}
 uniform int plCount;
@@ -147,11 +147,6 @@ vec4 plLand(vec2 p){
   ivec2 i=ivec2(min(floor(q),vec2(${SIDE-2}.)));vec2 f=q-vec2(i);
   float a=plNode(i),b=plNode(i+ivec2(1,0)),c=plNode(i+ivec2(0,1)),d=plNode(i+1);
   return vec4(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(b-a,d-c,f.y)/${STEP}.,mix(c-a,d-b,f.x)/${STEP}.,sure);
-}
-// Light on a face from a level strip of floor between two distances from the wall.
-float plFloor(vec3 q,vec3 m,vec2 x,float near,float far){
-  if(far<=near+.01)return 0.;
-  return ecShare(ecQuad(vec3(x.x,0.,near)-q,vec3(x.y,0.,near)-q,vec3(x.y,0.,far)-q,vec3(x.x,0.,far)-q),m);
 }
 // light: what falls on n at p, in units of the baked field. Returns the share of the mirrored ray r that still meets the sky.
 float plLight(vec3 p,vec3 n,vec3 r,float rough,vec3 sun,vec3 sunColour,vec3 day,inout vec3 light,out float outside){
@@ -188,17 +183,22 @@ float plLight(vec3 p,vec3 n,vec3 r,float rough,vec3 sun,vec3 sunColour,vec3 day,
     // High up under the ceiling the beam hides the far ground.
     float far=q.y>h.y+.02?min(e.w+20.,q.z+(e.w-q.z)*q.y/(q.y-h.y)):e.w+20.;
     vec2 wide=e.xy+vec2(-9.,9.);
-    float up=ecShare(ecPane(q,vec4(e.x,e.w,e.y,e.w),vec2(y,h.y)),m);
-    float down=y>.01?ecShare(ecPane(q,vec4(e.x,e.w,e.y,e.w),vec2(0.,y)),m):0.;
     // A level face lying on the floor sees none of the floor.
     float above0=1.-smoothstep(.55,.9,m.y);
-    float field=plFloor(q,m,wide,max(edge,e.w),far)*above0;
-    float strip=plFloor(q,m,e.xy,clamp(edge,e.z,e.w),e.w)*above0;
-    vec3 sum=open*(above*up+shade*down+sunlit*field)+sunlit*strip*(1.-cover);
-    // The ends, where they are open.
-    vec3 side=.5*(above+shade+sunlit*.5);
-    if(more.x>.01)sum+=more.x*side*ecShare(ecPane(q,vec4(e.x,e.z,e.x,e.w),vec2(0.,h.y)),m);
-    if(more.y>.01)sum+=more.y*side*ecShare(ecPane(q,vec4(e.y,e.z,e.y,e.w),vec2(0.,h.y)),m);
+    vec3 side=.5*(above+shade+sunlit*.5),sum=vec3(0.);
+    float field0=max(edge,e.w),strip0=clamp(edge,e.z,e.w);
+    // Six bright pieces: the sky and the ground between the columns, the sun on the ground outside and on the floor
+    // inside, and the ends where they are open. One loop, so that the program holds the sum over a quadrangle once.
+    for(int i=0;i<6;i++){
+      vec3 a=vec3(e.x,0.,e.w),b=vec3(e.y,0.,e.w),rise=vec3(0.),glow;
+      if(i==0){a.y=b.y=y;rise.y=h.y-y;glow=open*above;}
+      else if(i==1){if(y<=.01)continue;rise.y=y;glow=open*shade;}
+      else if(i==2){if(far<=field0+.01)continue;a=vec3(wide.x,0.,field0);b=vec3(wide.y,0.,field0);rise.z=far-field0;glow=open*sunlit*above0;}
+      else if(i==3){if(e.w<=strip0+.01)continue;a.z=b.z=strip0;rise.z=e.w-strip0;glow=sunlit*above0*(1.-cover);}
+      else if(i==4){if(more.x<=.01)continue;a.z=e.z;b=vec3(e.x,0.,e.w);rise.y=h.y;glow=more.x*side;}
+      else{if(more.y<=.01)continue;a=vec3(e.y,0.,e.z);rise.y=h.y;glow=more.y*side;}
+      sum+=glow*ecShare(ecQuad(a-q,b-q,b+rise-q,a+rise-q),m);
+    }
     // To and fro between floor, wall and ceiling: what comes in, over what the space swallows.
     float skin=2.*depth+h.z,lit=clamp((e.w-edge)/depth,0.,1.);
     vec3 enter=(1.-cover)*h.y*(.5*above+.5*(shade+sunlit*step(edge,e.w+12.)*.8))+(1.-cover)*sunlit*lit*depth*.8;

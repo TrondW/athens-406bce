@@ -30,6 +30,11 @@ export function decodeRoomContacts(bytes){
   return maps;
 }
 
+/** The maps, filled when `ready` says so. */
+export function roomContactMaps(){
+  const maps=new Map();
+  return Object.assign(maps,{ready:loadRoomContacts().then(come=>{for(const [name,entry] of come)maps.set(name,entry)})});
+}
 export async function loadRoomContacts(){
   const layers=await Promise.all([
     new URL('../data/irradiance/rooms.bin',import.meta.url),

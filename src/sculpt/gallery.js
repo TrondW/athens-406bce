@@ -2,6 +2,7 @@
 // triangles (pipeline/statues): full relief in a normal map close by, a small
 // mesh with coloured corners far away. Files load as the walker comes near.
 // Sites are asked for while the city is built; mountGallery draws them later.
+import {at as addressOf} from '../core/address.js';
 import {BufferAttribute,BufferGeometry,Color,DataTexture,Group,InstancedBufferAttribute,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,ObjectSpaceNormalMap,ShaderChunk,SRGBColorSpace,Vector3} from 'three';
 import {createSunDepth,sunDepthGLSL,sunValues} from './sun-depth.js';
 
@@ -11,7 +12,9 @@ const sites=[];
 let gallery=null;
 // Other modules may read a compressed picture from the same folder. It waits for the renderer.
 let reader;const opened=new Promise(done=>{reader=done});
-export const compressed=(file,srgb)=>opened.then(read=>read(file,srgb));
+export const compressed=(file,srgb)=>opened.then(read=>read(base+file,srgb));
+/** A sheet of the painted walls (assets/paintings). */
+export const paintedSheet=(name,srgb)=>opened.then(read=>read(new URL('../../assets/paintings/'+name+'.ktx2',import.meta.url).href,srgb));
 
 // figure: a name in pipeline/statues/figures.py. finish: one of its finishes.
 // scale 1 is the cast as modelled (mostly two metres with its plinth); size is less for a
@@ -186,16 +189,17 @@ export function mountGallery(engine){
     return farMaterials.get(metal);
   };
   let loader,farCasts=null,dirty=true,tick=0;
-  const texture=async(file,srgb)=>{
+  const texture=(file,srgb)=>picture(base+file,srgb);
+  const picture=async(url,srgb)=>{
     loader??=import('three/addons/loaders/KTX2Loader.js').then(({KTX2Loader})=>new KTX2Loader().setTranscoderPath('/node_modules/three/examples/jsm/libs/basis/').setWorkerLimit(2).detectSupport(engine.renderer));
-    const t=await (await loader).loadAsync(base+file);
+    const t=await (await loader).loadAsync(addressOf(url));
     t.colorSpace=srgb?SRGBColorSpace:'';t.anisotropy=4;stats.files++;
     // Hand one picture a frame to the card.
     await new Promise(done=>queue.push(()=>{engine.renderer.initTexture(t);done()}));
     return t;
   };
-  reader(texture);
-  const bytes=async f=>{const r=await fetch(base+f);if(!r.ok)throw Error(f+' '+r.status);const b=await r.arrayBuffer();stats.bytes+=b.byteLength;return b};
+  reader(picture);
+  const bytes=async f=>{const r=await fetch(addressOf(base+f));if(!r.ok)throw Error(f+' '+r.status);const b=await r.arrayBuffer();stats.bytes+=b.byteLength;return b};
   const cast=f=>{if(!casts.has(f))casts.set(f,bytes(f+'.bin').then(readCast));return casts.get(f)};
   function skin(f,finish,n){
     const key=[f,finish,n].join();

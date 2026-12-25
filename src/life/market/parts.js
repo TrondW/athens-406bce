@@ -29,11 +29,7 @@ export const purse=(h,life)=>h('div.purse',null,h('b',null,life.purse.obols?say(
 /** Silver, and beside it the coppers that everybody would like to be rid of. */
 export function both(h,life,o={}){const c=life.market?.copper??0,s=life.purse.obols-c;return h('span.both',null,s?row(h,s,o):null,c?row(h,c,{...o,copper:true}):null,c?h('span.soft',null,say(c)+' of it is copper'):null)}
 /** Silver on stone. dull: bronze under the skin. */
-export function ring(life,how='long'){
-  const a=life.host.audio,c=a?.ctx;if(c?.state!=='running'||a.isMuted||!a._masterGain)return;
-  const t=c.currentTime,parts=how==='dull'?[[610,.16,.09],[1330,.05,.05]]:how==='short'?[[2650,.05,.25],[4310,.03,.16]]:[[3120,.055,1.1],[5210,.035,.8],[7930,.016,.5]];
-  for(const [f,g,l] of parts){const o=c.createOscillator(),v=c.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(v).connect(a._masterGain);o.start(t);o.stop(t+l+.05)}
-}
+export function ring(life,how='long'){life.host.audio?.thing?.('ring-'+how,{db:how==='dull'?-30:-31})}
 /** The same thing for the eye: a line that swings for as long as the coin does. */
 export function wave(h,how='long'){
   const n=how==='long'?7:how==='short'?3:1;let d='M6 20';for(let i=0;i<n;i++){const a=how==='dull'?5:15*(1-i/9),x=6+i*26;d+=`C${x+6} ${20-a} ${x+9} ${20-a} ${x+13} 20C${x+17} ${20+a} ${x+20} ${20+a} ${x+26} 20`}

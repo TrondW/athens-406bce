@@ -10,6 +10,9 @@ import {say} from '../life/money.js';
 import {moonOf,dayLine} from '../life/hud/moon.js';
 import {touch} from '../life/hud/priority.js';
 import {cue} from '../life/hud/cues.js';
+import {night,oliveUp} from './look.js';
+import {shown} from './papyrus.js';
+import {distance} from './errand-map.js';
 const HOLD=.22,PLACES=9,PEOPLE=5;
 /** The parts of the day as people named them: nobody in the city counted hours. */
 export const hourWords=x=>x<3.5?'Deep night':x<5?'Cock-crow':x<6.6?'First light':x<9?'Early':x<11.2?'When the market is full':x<12?'Before noon':x<13?'Noon':x<15.2?'After noon':x<17.4?'Late in the day':x<19?'Toward sunset':x<20.6?'Lamp-lighting':'Night';
@@ -78,10 +81,10 @@ export class LookAbout{
     for(const o of idle)if(o.p){o.p=null;o.el.hidden=true;o.lift=null}
     const hour=xp.getHour(),sun=sunAt(hour),date=life?.open?life.date:null;
     this.sun.className='sun'+(sun.day?'':' moon');this.sun.style.left=(sun.u*100).toFixed(1)+'%';this.sun.style.bottom=(sun.v*100).toFixed(1)+'%';
-    if(!sun.day){const m=moonOf(date?.day??12),off=(m.grows?1:-1)*(1-m.lit)*15;this.sun.style.boxShadow=`inset ${(-off).toFixed(1)}px 0 #46565c,0 0 0 1.5px #0c1719`}else this.sun.style.boxShadow='';
+    if(!sun.day){const m=moonOf(date?.day??12),off=(m.grows?1:-1)*(1-m.lit)*15;this.sun.style.boxShadow=`inset ${(-off).toFixed(1)}px 0 ${oliveUp},0 0 0 1.5px ${night}`}else this.sun.style.boxShadow='';
     this.when.textContent=hourWords(hour);this.day.textContent=date?dayLine(date):'Late summer, 406 BCE';
-    const q=g?.quests.tracked,s=q&&g.quests.step(q),purse=life&&(life.open||life.purse.obols>0)?life.purse.obols:null;
-    this.doing.replaceChildren(...[s&&h('small',null,q.title),s&&h('p',null,s.task),s?.where&&h('span',null,s.where),
+    const q=g?.quests.tracked,s=q&&g.quests.step(q),now=g?.mark,purse=life&&(life.open||life.purse.obols>0)?life.purse.obols:null;
+    this.doing.replaceChildren(...[s&&h('small',null,q.title),(s||now)&&h('p',null,s?.task??now.name),now&&h('span.far',null,distance(now,w.worldPos)),s?.where&&h('span',null,s.where),
       purse!==null&&h('div.purse',null,purse?pile(h,purse,7):'',h('span',null,purse?say(purse):'The purse is empty.')),
       life?.open&&life.s.fed<.5&&h('span',null,'He is hungry.')].filter(Boolean));
     const pad=w.activeInputDevice==='gamepad',can=xp.moments?.reachable()??[];
@@ -95,8 +98,8 @@ export class LookAbout{
   }
   // How wide the words are, measured once each and without asking the page.
   _wide(p){
-    const k=this.xp.settings.text,key=p.name+'|'+p.far+'|'+k+this.xp.settings.font,m=this.widths??=new Map();let w=m.get(key);
-    if(w==null){const g=this.pen??=document.createElement('canvas').getContext('2d');g.font=(p.person?16:20)*k+'px "Iowan Old Style",Palatino,Georgia,serif';w=g.measureText(p.name).width*1.06;g.font=16*k+'px Optima,"Gill Sans",sans-serif';w=Math.max(w,g.measureText(p.far).width*1.06);if(m.size>300)m.clear();m.set(key,w)}
+    const k=this.xp.settings.text,key=p.name+'|'+p.far+'|'+k+this.xp.settings.font+shown().tall,m=this.widths??=new Map();let w=m.get(key);
+    if(w==null){const g=this.pen??=document.createElement('canvas').getContext('2d');const T=shown(),read=16*k*T.tall+'px '+T.read;g.font=p.person?read:'600 '+18*k+'px '+T.name;w=g.measureText(p.name).width*1.02+(p.person?16:20);g.font=read;if(p.far)w=Math.max(w,g.measureText(p.far).width*1.02+20);if(m.size>300)m.clear();m.set(key,w)}
     return w;
   }
   // Every frame: where they stand in the picture. Names that would lie on each

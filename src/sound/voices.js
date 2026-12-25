@@ -6,11 +6,14 @@
 //   text   what a visitor would call it          kind  heading on the listening page
 //   n      how many different takes              loop  plays round without a seam
 //   make   (r, sr, i) → one take. r: dice, sr: samples a second, i: take number
+//   persons  how many people speak: take i belongs to person i % persons
 //
 // All sounds are conjectural. Where a detail follows evidence it says so.
 import {TAU,buf,white,pink,filter,lp,hp,bp,add,wrap,gain,shape,hit,ring,grains,bubble,drift,seam,speed,soft,fade,lerp,clamp,dice} from './dsp.js';
-import {sing,talk,laugh,melody} from './throat.js';
+import {sing} from './throat.js';
+import {people,forgetPhrases} from './people.js';
 import {music} from './music-voices.js';
+import {things} from './things.js';
 
 const V={};
 const voice=(id,text,kind,spec)=>{V[id]={id,text,kind,n:1,sr:32000,...spec}};
@@ -22,14 +25,14 @@ export const voices=V;
 const surfaces={
   stone(o,sr,r,{run,bare}){
     const gap=run?r.in(.028,.045):r.in(.085,.125),heel=(at,g,k)=>{
-      ring(o,sr,[[r.in(105,150),.55,.05],[r.in(210,280),.32,.035]],at,g);
+      ring(o,sr,[[r.in(118,160),.13,.035],[r.in(230,310),.26,.03]],at,g);
       if(bare)add(o,hit(lp(white(r,sr*.05|0),sr,r.in(1200,2100)),sr,.0012,.03),at*sr,g*1.5);
       else{ // a leather sole on limestone: short, dry, a little woody
-        add(o,hit(bp(white(r,sr*.05|0),sr,r.in(1200,1900)*k,1.1),sr,.0006,.022),at*sr,g*.95);
+        add(o,hit(bp(white(r,sr*.05|0),sr,r.in(1100,2000)*k,.8),sr,.0006,.026),at*sr,g*1.45);
         ring(o,sr,[[r.in(560,760)*k,.3,.016],[r.in(1350,1900)*k,.22,.011],[r.in(2600,3500),.12,.007]],at,g);
       }};
     heel(.008,1,1);heel(.008+gap,run?.7:.45,1.22);
-    grains(o,sr,r,{from:.01,to:.02+gap*1.6,count:bare?14:46,f:[2200,8200],t:[.0008,.0025],g:bare?.05:.13,env:u=>(.35+Math.sin(Math.PI*u)*.65)*(1-u**4)});
+    grains(o,sr,r,{from:.01,to:.02+gap*1.6,count:bare?14:r.int(40,90),f:[2000,8200],t:[.0008,.0028],g:bare?.05:r.in(.14,.30),env:u=>(.35+Math.sin(Math.PI*u)*.65)*(1-u**4)});
     if(!bare&&r()<.5)add(o,shape(bp(white(r,sr*.07|0),sr,r.in(2600,3800),.9),sr,[[0,0],[.03,1],[.07,0]]),(.03+gap)*sr,.10);  // the sole drags
   },
   gravel(o,sr,r,{run}){
@@ -41,7 +44,7 @@ const surfaces={
     const gap=run?.04:r.in(.09,.13),k=bare?.8:1;
     for(const [at,g] of [[.006,1],[.006+gap,run?.6:.42]]){
       add(o,hit(lp(white(r,sr*.09|0),sr,r.in(260,380),.9),sr,.004,.06),at*sr,1.25*g);
-      ring(o,sr,[[r.in(72,100),.6,.06],[r.in(170,240),.5,.035]],at,g*.7);
+      ring(o,sr,[[r.in(84,112),.38,.05],[r.in(170,240),.5,.035]],at,g*.7);
       add(o,hit(bp(white(r,sr*.07|0),sr,r.in(900,1400)*k,.8),sr,.004,.035),at*sr,(bare?.75:1.05)*g);
       if(!bare)add(o,shape(bp(white(r,sr*.08|0),sr,r.in(2100,3300),.7),sr,[[0,0],[.02,1],[.08,0]]),at*sr,.34*g);   // grit under the sole
     }
@@ -61,7 +64,7 @@ const surfaces={
   wood(o,sr,r,{run,bare}){
     const gap=run?.035:r.in(.085,.12),f=r.in(118,142);
     for(const [at,g] of [[.006,1],[.006+gap,run?.7:.45]]){
-      ring(o,sr,[[f,1,.13],[f*1.93,.55,.09],[f*r.in(2.9,3.3),r.in(.3,.6),.05],[f*r.in(4.4,5),r.in(.25,.5),.03],[f*r.in(6.9,7.7),r.in(.1,.35),.018]],at,g*r.in(.7,1),bare?.0012:.0004);
+      ring(o,sr,[[f*r.in(.94,1.06),.5,.085],[f*r.in(1.8,2.05),.6,.07],[f*r.in(2.5,3.3),r.in(.45,.8),.045],[f*r.in(4.2,5),r.in(.35,.6),.03],[f*r.in(6.6,7.7),r.in(.2,.45),.018]],at,g*r.in(.7,1),bare?.0012:.0003);
       add(o,hit(bp(white(r,sr*.04|0),sr,bare?700:1500,.9),sr,.0008,.018),at*sr,(bare?.6:1.1)*g);
     }
     if(r()<.3)add(o,creak(sr,r,.16,r.in(240,330),.5),.05*sr,.12);
@@ -80,8 +83,8 @@ const surfaces={
 };
 const surfaceNames={stone:'paving',gravel:'gravel',dirt:'dry earth',grass:'grass',stubble:'stubble',wood:'planks',sand:'sand',water:'shallow water'};
 for(const s of Object.keys(surfaces))for(const how of ['walk','run'])
-  voice(`step-${s}-${how}`,`${how==='run'?'Running':'Walking'} on ${surfaceNames[s]}, sandals`,'Hero',{n:how==='run'?5:7,
-    make(r,sr){const o=buf(sr,s==='water'?.55:.42);surfaces[s](o,sr,r,{run:how==='run'});return fade(hp(o,sr,45),sr,.0008,.04)}});
+  voice(`step-${s}-${how}`,`${how==='run'?'Running':'Walking'} on ${surfaceNames[s]}, sandals`,'Hero',{n:8,
+    make(r,sr){const o=buf(sr,s==='water'?.55:.42);surfaces[s](o,sr,r,{run:how==='run'});return fade(hp(hp(o,sr,95),sr,60),sr,.0008,.04)}});
 for(const s of ['stone','dirt','wood'])voice(`step-${s}-bare`,`Bare feet on ${surfaceNames[s]}`,'Hero',{n:5,
   make(r,sr){const o=buf(sr,.36);surfaces[s](o,sr,r,{run:r()<.4,bare:true});return fade(hp(o,sr,45),sr,.0008,.04)}});
 voice('cloth','Tunic and bag as he moves','Hero',{n:6,make(r,sr){
@@ -101,6 +104,9 @@ voice('vault','Hand on the wall, over','Hero',{n:3,make(r,sr){
   add(o,V.cloth.make(r,sr),.05*sr,.9);add(o,breathOut(sr,r,.26,.9),.09*sr,.5);
   add(o,shape(bp(white(r,sr*.2|0),sr,2300,.8),sr,[[0,0],[.08,1],[.2,0]]),.2*sr,.16);return fade(o,sr,.001,.05)}});
 voice('breath','Out of breath','Hero',{n:4,make(r,sr){const o=buf(sr,1.15);add(o,breathOut(sr,r,.36,.55,true),0,.55);add(o,breathOut(sr,r,.5,.7),.46*sr,.8);return fade(o,sr,.02,.1)}});
+voice('breath-run','Breath in step, running','Hero',{n:7,make(r,sr,i){const inn=i%2===1,l=inn?r.in(.24,.32):r.in(.3,.42),o=buf(sr,l+.05);add(o,breathOut(sr,r,l,inn?.6:.8,inn),0,1);return fade(o,sr,.02,.06)}});
+voice('satchel','The satchel knocks against his hip','Hero',{n:7,make(r,sr){const o=buf(sr,.3);add(o,hit(lp(white(r,sr*.1|0),sr,r.in(420,680)),sr,.004,.05),.004*sr,1);ring(o,sr,[[r.in(130,170),.35,.04]],.005);
+  add(o,shape(bp(white(r,sr*.16|0),sr,r.in(1300,2100),.7),sr,[[0,0],[.04,1],[.16,0]]),r.in(.01,.05)*sr,.3);if(r()<.5)add(o,creak(sr,r,.12,r.in(380,560),.35),.05*sr,.16);if(r()<.35)ring(o,sr,[[r.in(2900,4100),.06,.05]],r.in(.02,.06));return fade(o,sr,.001,.05)}});
 function breathOut(sr,r,len,open,inward){
   const n=len*sr|0,w=white(r,n),x=buf(sr,len);
   for(const [f,q,g] of inward?[[1500,2.2,.8],[2700,3,.5],[4300,2,.3]]:[[650,2,1],[1250,2.5,.8],[2500,3,.35]])add(x,bp(w,sr,f*r.in(.92,1.08)*(.8+open*.3),q),0,g);
@@ -123,7 +129,7 @@ const hoof=(o,sr,r,at,g,hard)=>{
   grains(o,sr,r,{from:at,to:at+.09,count:hard?34:110,f:[1100,5000],t:[.001,.003],g:hard?.2:.5,skew:3,env:u=>1-u});
 };
 for(const [s,t] of [['stone','paving'],['earth','earth']])voice('hoof-'+s,'One hoof on '+t+', unshod','Horse',{n:8,make(r,sr){const o=buf(sr,.3);hoof(o,sr,r,.005,1,s==='stone');
-  if(s==='stone')hoof(o,sr,r,.005+r.in(.018,.035),.3,true);return fade(o,sr,.0008,.05)}});
+  if(s==='stone')hoof(o,sr,r,.005+r.in(.018,.035),.3,true);return fade(hp(o,sr,s==='stone'?110:85),sr,.0008,.05)}});
 voice('snort','The horse blows','Horse',{n:3,make(r,sr){
   const len=r.in(.6,.95),n=len*sr|0,w=white(r,n),x=add(add(bp(w,sr,620,1.3),bp(w,sr,1500,1.4),0,.6),bp(w,sr,3600,1),0,.3),f=r.in(21,27);let p=0;
   for(let i=0;i<n;i++){const u=i/n;p+=f*(1-.35*u)*(1+.1*Math.sin(i*.0007))/sr;const flap=Math.pow(.5+.5*Math.cos(TAU*p),2.2);x[i]*=(u<.12?u/.12:Math.pow(1-(u-.12)/.88,1.3))*lerp(1,flap,clamp((u-.1)*5,0,.88))}
@@ -158,9 +164,9 @@ function bigCicada(sr,r,seconds){
 }
 voice('cicada','Cicada, ash (one male)','Insects',{n:4,loop:true,make:(r,sr,i)=>cicada(sr,r,r.in(4.2,5.4),{per:r.in(4.6,5.9),fc:r.in(4450,4950),on:r.in(.4,.5),ribs:r.in(380,460)})});
 voice('cicada-large','Large cicada (one male)','Insects',{n:2,loop:true,make:(r,sr)=>bigCicada(sr,r,r.in(6,7))});
-voice('cicadas','Many cicadas farther off','Insects',{loop:true,seconds:11,make(r,sr){
-  const len=11,o=buf(sr,len);for(let i=0;i<17;i++){const own=i%5===4?bigCicada(sr,r,5.5):cicada(sr,r,5.5,{per:r.in(4.5,6),fc:r.in(4350,5050),on:r.in(.38,.52),ribs:r.in(370,470)}),far=r()**1.2;
-    const y=fade(lp(own,sr,lerp(9500,4600,far)),sr,.5,.5);wrap(o,y,r()*len*sr,lerp(.5,.11,far));wrap(o,y,r()*len*sr,lerp(.4,.1,far))}
+voice('cicadas','Many cicadas farther off','Insects',{loop:true,n:2,make(r,sr){
+  const len=11,o=buf(sr,len);for(let i=0;i<13;i++){const own=i%5===4?bigCicada(sr,r,5.5):cicada(sr,r,5.5,{per:r.in(4.4,6.2),fc:r.in(4150,5100),on:r.in(.36,.5),ribs:r.in(370,470)}),far=r()**1.1,l=r.in(2.2,5.4),
+    y=shape(lp(own,sr,lerp(8200,3400,far)).slice(0,l*sr|0),sr,[[0,0],[l*.3,1],[l*.7,.9],[l,0]]);wrap(o,y,r()*len*sr,lerp(.55,.12,far));if(r()<.6)wrap(o,y,r()*len*sr,lerp(.4,.1,far))}
   return o}});
 // Tree cricket (Oecanthus): a soft pure trill about once a second at 2.8 kHz.
 voice('tree-cricket','Tree cricket','Insects',{n:3,loop:true,make(r,sr){
@@ -175,8 +181,9 @@ voice('field-cricket','Field cricket','Insects',{n:3,loop:true,make(r,sr){
   for(let b=0;b<count;b++){const at=(b+.1+r.g()*.04)*per,syl=r()<.7?3:4,lev=r.in(.85,1);
     for(let i=0;i<syl;i++){const m=sr*.0155|0,s=(at+i*.0275)*sr|0,g=lev*(.55+.45*i/(syl-1));let ph=0;for(let j=0;j<m;j++){ph+=TAU*f*(1.015-.03*j/m)/sr;const u=j/m;o[(s+j)%o.length]+=Math.sin(ph)*Math.sin(Math.PI*u**.7)**2*g}}}
   return o}});
-voice('crickets','The night field','Insects',{loop:true,make(r,sr){
-  const len=9,o=buf(sr,len);for(let i=0;i<15;i++){const y=V[i%3?'tree-cricket':'field-cricket'].make(r,sr),far=r(),z=lp(y,sr,lerp(8000,3300,far)),g=lerp(.4,.08,far);for(let k=0,at=r()*len;k<3;k++)wrap(o,z,(at+k*y.length/sr)*sr,g)}return o}});
+voice('crickets','The night field','Insects',{loop:true,n:2,make(r,sr){
+  const len=11,o=buf(sr,len);for(let i=0;i<11;i++){const y=V[i%5<3?'tree-cricket':'field-cricket'].make(r,sr),far=r()**.8,z=lp(y,sr,lerp(7000,2700,far)),g=lerp(.42,.07,far),l=Math.min(z.length/sr,r.in(2.4,6));
+    wrap(o,shape(z.slice(0,l*sr|0),sr,[[0,0],[.5,1],[l-.5,1],[l,0]]),r()*len*sr,g)}return o}});
 function wings(sr,r,seconds,f){ // bee: a buzz with strong overtones
   const n=seconds*sr|0,o=new Float32Array(n),w=drift(r,n,sr*.12);let p=0;
   for(let i=0;i<n;i++){p+=f*(1+.035*w[i])/sr;const u=p%1,s=u<.5?4*u-1:3-4*u;o[i]=Math.sin(TAU*p)*.6+Math.sin(TAU*2*p+.6)*.5+Math.sin(TAU*3*p+1.1)*.28+s*s*s*.5+(r()*2-1)*.02}
@@ -218,6 +225,18 @@ voice('doves','Rock doves','Birds',{n:4,make(r,sr){
   return bp(add(o.slice(),lp(o,sr,900)),sr,420,.5)}});
 voice('turtle-dove','Turtle dove','Birds',{n:3,make(r,sr){
   const f=r.in(505,560),o=buf(sr,2.6);let t=.02;for(let i=0,k=r.int(2,3);i<k;i++){const len=r.in(.62,.75);add(o,whistle(sr,r,len,u=>f*(1-.06*u),u=>Math.sin(Math.PI*u)**.5*Math.pow(.5+.5*Math.sin(TAU*u*len*27),1.4),{h2:.2,h3:.08,air:.012}),t*sr);t+=len+.1}return o}});
+// Swifts scream in parties round the roofs until they leave in early autumn.
+voice('swifts','Swifts scream past','Birds',{n:5,make(r,sr){const o=buf(sr,2.2);for(let i=0;i<r.int(2,5);i++){const f=r.in(4300,5400),l=r.in(.35,.7),at=r()*1.2,g=r.in(.4,1);
+  add(o,whistle(sr,r,l,u=>f*(1+.06*Math.sin(Math.PI*u)-.05*u),u=>Math.sin(Math.PI*u)**.7*(.62+.38*Math.sin(u*l*TAU*58)),{h2:.22,h3:.05,air:.05,flutter:.012,frate:58}),at*sr,g)}return fade(o,sr,.01,.1)}});
+// Jackdaws, the birds of walls and rocks.
+voice('jackdaw','Jackdaws about the rock','Birds',{n:6,make(r,sr){const o=buf(sr,1.7);let t=.02;for(let i=0;i<r.int(1,4)&&t<1.3;i++){const f=r.in(720,860),l=r.in(.11,.17);
+  add(o,sing(sr,r,l+.06,[{t:0,f:f*.9,v:[1300,2300,3500,4600],amp:0},{t:.015,f:f*1.22,v:[1500,2600,3700,4800],amp:1},{t:l*.6,f:f*.95,v:[1250,2300,3500,4600],amp:.7},{t:l,f:f*.7,v:[1100,2100,3300,4500],amp:0}],{tense:1,rough:.05,noise:.16,q:.7}),t*sr,r.in(.6,1));t+=l+r.in(.1,.34)}return fade(o,sr,.002,.05)}});
+// Yellow-legged gulls: a long laughing call, or a few short mews.
+voice('gull','Gulls over the harbour','Birds',{n:7,make(r,sr,i){const long=i%3===0,o=buf(sr,long?3.4:1.7),f0=r.in(860,1000);let t=.03;const cry=(l,a,b,g)=>{const f=f0*r.in(.96,1.04);
+    add(o,sing(sr,r,l+.08,[{t:0,f:f*a*.75,v:[1150,2300,3400,4700],amp:0},{t:.05,f:f*a,v:[1450,2700,3700,4900],amp:.9},{t:l*.5,f:f*b,v:[1650,2900,3900,5000],amp:1},{t:l,f:f*b*.66,v:[1050,2100,3300,4600],amp:0,breath:.15}],{tense:1,rough:.018,noise:.07,q:.6}),t*sr,g);t+=l};
+  if(long){cry(.55,.8,1.05,.7);t+=.08;for(let k=0,n=r.int(6,9);k<n&&t<3;k++){cry(r.in(.19,.24),1.15,1.3-.03*k,1-.06*k);t+=.05}}else for(let k=0,n=r.int(1,3);k<n;k++){cry(r.in(.28,.45),1,1.25,r.in(.6,1));t+=r.in(.08,.2)}return fade(o,sr,.004,.08)}});
+// The crested lark sits on walls and waysides all the year.
+voice('lark','A crested lark','Birds',{n:6,make(r,sr){const o=buf(sr,1.5);let t=.02;const n=r.int(3,5);for(let i=0;i<n;i++){const f=r.in(2200,3500),l=r.in(.1,.24),a=r.in(.88,1.15),b=r.in(.86,1.2);add(o,whistle(sr,r,l,u=>f*(u<.5?lerp(a,1,u*2):lerp(1,b,u*2-1)),u=>Math.sin(Math.PI*u)**.7,{h2:.09,air:.006}),t*sr,r.in(.6,1));t+=l+r.in(.04,.12)}return o}});
 voice('wings','Doves take off','Birds',{n:3,make(r,sr){
   const o=buf(sr,1.6);for(let b=0;b<3;b++){let t=r.in(0,.12);const rate=r.in(8.5,11);for(let i=0;i<13;i++){const g=Math.exp(-i*.13);add(o,hit(bp(white(r,sr*.05|0),sr,r.in(900,1900),.7),sr,.006,.045),t*sr,g);if(i<4)ring(o,sr,[[r.in(700,1100),.25,.02]],t,g);t+=1/rate*(1+r.g()*.05)}}return o}});
 voice('cock','A cock crows','Birds',{n:3,make(r,sr){
@@ -265,9 +284,9 @@ voice('bell','Goat bell','Beasts',{n:8,make(r,sr){
 
 // ------------------------------------------------------------------ wind and leaves
 // The gusts themselves are made while playing, so all trees bend together.
-voice('wind','Wind over open ground','Wind',{loop:true,sr:16000,make(r,sr){
-  const len=16,x=pink(r,(len+2)*sr),d=drift(r,x.length,sr*1.1,false),y=filter(x,sr,'lp',i=>430*(1+.45*d[Math.min(i,d.length-1)]),.7);
-  const low=bp(x,sr,120,.8),z=add(y,low,0,.22),airy=filter(x,sr,'bp',i=>1150*(1+.3*d[Math.min(i,d.length-1)]),.5),howl=filter(x,sr,'bp',i=>620*(1+.18*d[Math.min(i,d.length-1)]),5);add(z,howl,0,.16);add(z,airy,0,.42);return hp(seam(z,sr,len),sr,38)}});
+voice('wind','Wind over open ground','Wind',{loop:true,sr:16000,n:2,make(r,sr){
+  const len=14,n=(len+2)*sr|0,x=pink(r,n),d=drift(r,n,sr*1.1,false),e=drift(r,n,sr*.16,false),k=i=>d[Math.min(i,n-1)],y=filter(x,sr,'bp',i=>360*(1+.5*k(i)),.55),airy=filter(x,sr,'bp',i=>1250*(1+.35*k(i)),.5),howl=filter(x,sr,'bp',i=>610*(1+.2*k(i)),4.5);
+  for(let i=0;i<n;i++)y[i]=(y[i]*.8+airy[i]*(.75+.3*d[i])+howl[i]*.16)*(1+.42*d[i]+.12*e[i]);return hp(hp(seam(y,sr,len),sr,125),sr,95)}});
 function leaves(sr,r,len,{lo,hi,rate,ticks,tick,hiss,smooth=.05}){
   const n=(len+1)*sr|0,w=add(filter(white(r,n),sr,'bp',lo,.6),filter(white(r,n),sr,'bp',hi,.7),0,.8),d=drift(r,n,sr*smooth,false),s=drift(r,n,sr*.6,false);
   for(let i=0;i<n;i++)w[i]*=hiss*(.6+.35*Math.abs(d[i])+.35*s[i]);
@@ -287,19 +306,22 @@ voice('awning','An awning stirs','Wind',{n:4,make(r,sr){
   const o=buf(sr,1.1);let t=.02;for(let i=0,k=r.int(1,4);i<k;i++){add(o,hit(lp(white(r,sr*.2|0),sr,r.in(420,800),1.2),sr,.012,r.in(.08,.16)),t*sr,r.in(.5,1.2));add(o,hit(bp(white(r,sr*.12|0),sr,2100,.7),sr,.01,.06),t*sr,.18);t+=r.in(.1,.24)}return fade(o,sr,.002,.05)}});
 
 // ------------------------------------------------------------------ water and weather
-voice('sea-pebbles','Waves on pebbles','Water',{loop:true,make(r,sr){
-  const len=19,o=buf(sr,len),n=5;
-  for(let w=0;w<n;w++){
-    const at=(w+r.in(-.12,.12))*len/n,big=r.in(.6,1),up=r.in(1.1,1.5),back=r.in(2.2,2.9),m=(up+back+.6)*sr|0,x=white(r,m),b=filter(x,sr,'lp',i=>{const t=i/sr;return t<up?400+4200*(t/up)**2*big:4600*Math.exp(-(t-up)*1.1)+500},.6);
-    for(let i=0;i<m;i++){const t=i/sr;b[i]*=t<up?(t/up)**2.4:Math.exp(-(t-up)*1.35)}wrap(o,b,at*sr,big*.8);
-    const drag=buf(sr,back);grains(drag,sr,r,{from:.05,to:back,count:1500,f:[1100,5200],t:[.002,.007],g:.3,skew:3.6,env:u=>Math.sin(Math.PI*Math.sqrt(u))**1.3});wrap(o,drag,(at+up*.95)*sr,big);
-  }
-  wrap(o,seam(lp(pink(r,(len+1)*sr|0),sr,520),sr,len),0,.34);return o}});
+// Each wave is a sound of its own: it draws up, topples, runs out in foam and
+// drags the shingle back. No two follow at the same distance.
+voice('wave','A wave on the shingle','Water',{n:8,make(r,sr,i){
+  const big=r.in(.55,1),up=r.in(.9,1.6),run=r.in(.8,1.4),back=r.in(1.8,2.8),len=up+run+back+.4,m=len*sr|0,w=white(r,m),o=buf(sr,len),d=drift(r,m,sr*.05,false),top=lerp(1500,5200,big);
+  const body=filter(w,sr,'lp',j=>{const t=j/sr;return t<up?260+600*(t/up)**2:t<up+.12?lerp(860,top,(t-up)/.12):Math.max(500,top*Math.exp(-(t-up)*.85))},.6);
+  for(let j=0;j<m;j++){const t=j/sr;o[j]=body[j]*(t<up?.34*(t/up)**2.2:t<up+.1?lerp(.34,1,(t-up)/.1):Math.exp(-(t-up-.1)*(1.5/run)))*(1+.3*d[j])}
+  if(big>.7){const c=filter(w,sr,'bp',240,.8);for(let j=0;j<m;j++){const t=j/sr-up;o[j]+=c[j]*(t<0?0:Math.exp(-t*5)*Math.min(1,t*40))*1.6*big}}
+  for(let k=0,n=30+60*big|0;k<n;k++)bubble(o,sr,{at:up+run*r()**.7+r.in(0,1),f:r.in(500,3400),rise:r.in(.05,.5),t:r.in(.01,.05),g:r.in(.01,.07)});
+  grains(o,sr,r,{from:up+run*.55,to:len-.1,count:2300*big|0,f:[1300,6200],t:[.0015,.006],g:.30,skew:3.8,env:u=>Math.sin(Math.PI*Math.min(1,u*1.05)**.6)**1.4*(.7+.3*Math.sin(u*31+i))});
+  return fade(hp(o,sr,60),sr,.05,.4)}});
+voice('surf','Surf along the shore, far off','Water',{loop:true,n:2,sr:16000,make(r,sr){const len=15,o=buf(sr,len);for(let i=0;i<15;i++){const l=r.in(3,6),x=lp(white(r,l*sr|0),sr,r.in(420,1500),.5);shape(x,sr,[[0,0],[l*r.in(.25,.45),1],[l*.6,.5],[l,0]]);wrap(o,x,(i+r.in(-.4,.4))*len/15*sr,r.in(.25,1))}return hp(o,sr,90)}});
 function lap(sr,r){const o=buf(sr,1);add(o,shape(lp(white(r,sr*.5|0),sr,r.in(500,1100)),sr,[[0,0],[.06,1],[.5,0]]),0,.5);
   for(let i=0;i<r.int(5,14);i++)bubble(o,sr,{at:r.in(0,.55),f:r.in(210,900),rise:r.in(.1,.7),t:r.in(.04,.13),g:r.in(.08,.34)});return o}
-voice('sea-hulls','Water under hulls','Water',{loop:true,make(r,sr){const len=11,o=buf(sr,len);for(let i=0;i<26;i++)wrap(o,lap(sr,r),r()*len*sr,r.in(.2,1));
+voice('sea-hulls','Water under hulls','Water',{loop:true,n:2,make(r,sr){const len=11,o=buf(sr,len);for(let i=0;i<26;i++)wrap(o,lap(sr,r),r()*len*sr,r.in(.2,1));
   for(let i=0;i<4;i++){const g=buf(sr,.5),f=r.in(82,120);ring(g,sr,[[f,1,.2],[f*2.2,.4,.1]],0,.5);wrap(o,g,r()*len*sr,r.in(.3,.8))}
-  wrap(o,seam(lp(pink(r,(len+1)*sr|0),sr,380),sr,len),0,.22);return o}});
+  wrap(o,seam(bp(pink(r,(len+1)*sr|0),sr,420,.6),sr,len),0,.14);return hp(o,sr,60)}});
 voice('rope','Rope and timber creak','Water',{n:4,make(r,sr){const len=r.in(.6,1.2);return fade(lp(creak(sr,r,len,r.in(120,190),.5),sr,2600),sr,.01,.05)}});
 function flow(sr,r,len,{rate,f,t,hiss,hf,g=1}){const o=seam(gain(bp(white(r,(len+.6)*sr|0),sr,hf,.5),hiss),sr,len);for(let i=0,k=rate*len|0;i<k;i++){const a=r()**2.6;bubble(o,sr,{at:r()*len,f:f[0]*Math.pow(f[1]/f[0],r()),rise:r.in(-.05,.5),t:r.in(...t),g:a*g*.5,loop:true})}return o}
 voice('stream','A shallow stream','Water',{loop:true,make:(r,sr)=>flow(sr,r,9,{rate:210,f:[330,2600],t:[.015,.07],hiss:.09,hf:1300})});
@@ -319,38 +341,6 @@ voice('thunder','Thunder far off','Weather',{n:3,sr:12000,make(r,sr){
   const len=r.in(8,10.5),o=buf(sr,len);for(let i=0;i<r.int(9,15);i++){const at=len*.62*r()**1.5,l=r.in(.7,2.4),x=lp(pink(r,l*sr|0),sr,r.in(70,230)*(1-at/len*.6),.8);shape(x,sr,[[0,0],[l*r.in(.05,.3),1],[l,0]]);add(o,x,at*sr,r.in(.4,1.2)*(1-at/len*.7))}
   return fade(hp(o,sr,24),sr,.05,.9)}});
 
-// ------------------------------------------------------------------ people
-const cache=new Map(),phrase=(sr,kind,i)=>{const k=kind+i+'@'+sr;if(!cache.has(k)){const r=dice('phrase'+k);cache.set(k,kind==='m'?talk(sr,r,{f0:r.in(98,142),size:r.in(.96,1.05),syllables:r.int(6,15),rate:r.in(5,6.6),effort:r.in(.35,.7)}):
-  kind==='f'?talk(sr,r,{f0:r.in(190,235),size:r.in(1.13,1.2),syllables:r.int(6,14),rate:r.in(5.2,6.8),effort:r.in(.35,.6)}):talk(sr,r,{f0:r.in(275,350),size:r.in(1.32,1.45),syllables:r.int(4,10),rate:r.in(4.8,6.4),effort:r.in(.5,.8),range:.24}))}return cache.get(k)};
-export const forget=()=>cache.clear();
-voice('talk-man','A man talking (no words)','People',{n:7,sr:24000,make:(r,sr,i)=>phrase(sr,'m',i).slice()});
-voice('talk-woman','A woman talking (no words)','People',{n:6,sr:24000,make:(r,sr,i)=>phrase(sr,'f',i).slice()});
-voice('talk-child','A child talking (no words)','People',{n:4,sr:24000,make:(r,sr,i)=>phrase(sr,'c',i).slice()});
-voice('laugh-man','A man laughs','People',{n:3,sr:24000,make:(r,sr)=>laugh(sr,r,{f0:r.in(125,160),count:r.int(4,8)})});
-voice('laugh-woman','A woman laughs','People',{n:3,sr:24000,make:(r,sr)=>laugh(sr,r,{f0:r.in(230,280),size:1.17,count:r.int(5,9)})});
-voice('children','Children at play','People',{n:4,sr:24000,make(r,sr){const o=buf(sr,4.6);for(let i=0;i<4;i++)add(o,r()<.45?laugh(sr,r,{f0:r.in(320,400),size:1.38,count:r.int(4,8)}):talk(sr,r,{f0:r.in(330,430),size:1.38,syllables:r.int(2,5),rate:5,effort:.9,range:.35}),r.in(0,3)*sr,r.in(.4,1));return fade(o,sr,.005,.3)}});
-// Sellers called their goods in the streets (Aristophanes, Acharnians 33-36).
-voice('hawker','A seller’s call (no words)','People',{n:5,sr:24000,make(r,sr,i){
-  const woman=i%3===2,f=woman?r.in(270,310):r.in(172,205),up=r.of([4/3,1.5,9/8*4/3]),v=()=>r.of(['a','e','o','a']),shapes=[[[1,.22],[up,.5],[up,.2],[1,.8]],[[up,.7],[up*9/8,.18],[up,.22],[1,.65]],[[1,.18],[1,.18],[up,.95],[9/8,.5]]];
-  return melody(sr,r,r.of(shapes).map(([k,l])=>[f*k,l*r.in(.9,1.1),v(),1]),{size:woman?1.17:1,tense:.95,vibrato:.012,glide:.09})}});
-function crowd(sr,r,len,{men,women,kids,loud=1,laughs=2}){
-  const o=buf(sr,len),spots=[...Array(men).fill('m'),...Array(women).fill('f'),...Array(kids).fill('c')];
-  for(const s of spots){let t=r()*len;const far=r(),end=t+len*r.in(.5,.85),cut=lerp(5200,1100,far),g=lerp(.6,.13,far)*loud;while(t<end){const p=phrase(sr,s,r.int(0,s==='c'?3:5)),y=lp(speed(p,r.in(.9,1.12)),sr,cut);wrap(o,y,t*sr,g*r.in(.7,1.1));t+=y.length/sr+r.in(.2,1.6)}}
-  for(let i=0;i<laughs;i++)wrap(o,lp(laugh(sr,r,{f0:r.in(130,260),size:r.in(1,1.17),count:r.int(4,8)}),sr,2600),r()*len*sr,.25);
-  return o;
-}
-voice('murmur','A few groups talking','People',{loop:true,sr:24000,make:(r,sr)=>crowd(sr,r,13,{men:7,women:4,kids:1,laughs:1})});
-voice('market','The market crowd','People',{loop:true,sr:24000,make:(r,sr)=>crowd(sr,r,15,{men:20,women:9,kids:4,laughs:4})});
-voice('assembly','Thousands on the hill','People',{loop:true,sr:24000,make(r,sr){const len=12,o=crowd(sr,r,len,{men:30,women:0,kids:0,laughs:0}),x=seam(add(bp(pink(r,13*sr),sr,430,.7),bp(pink(r,13*sr),sr,1050,.9),0,.5),sr,len),d=drift(r,x.length,sr*.35);return add(o,gain(x,i=>.8*(1+.25*d[i])))}});
-voice('roar','The crowd roars','People',{n:2,sr:24000,make(r,sr){const len=6,o=buf(sr,len);for(let i=0;i<34;i++){const f=r.in(140,250),t=r.in(0,.8),l=r.in(1.3,3.6),v=r.of(['a','o','a','ou']);add(o,lp(sing(sr,r,l+.2,[{t:0,f:f*.8,v,amp:0},{t:.2,f:f*1.2,v,amp:1},{t:l*.6,f:f*1.1,v,amp:.8},{t:l,f:f*.8,v,amp:0}],{tense:1,rough:.03,noise:.2}),sr,r.in(1400,4000)),t*sr,r.in(.2,.7))}
-  const x=add(bp(pink(r,len*sr),sr,620,.6),bp(pink(r,len*sr),sr,1400,.7),0,.6);shape(x,sr,[[0,0],[.7,1],[2.4,.8],[len,0]]);return fade(add(o,x,0,.9),sr,.05,.5)}});
-voice('baby','A baby cries','People',{n:3,sr:24000,make(r,sr){const track=[{t:0,f:380,v:'a',amp:0}],k=r.int(3,4);let t=.05;const v=[[1050,1900,3400,4600],[1150,2300,3600,4700]];
-  for(let i=0;i<k;i++){const l=r.in(.65,1.1),f=r.in(410,470);track.push({t,f:f*.85,v:v[0],amp:0,breath:.3},{t:t+.1,f:f*1.12,v:v[1],amp:.9},{t:t+l*.45,f:f*1.2,v:v[1],amp:1},{t:t+l*.85,f:f*.95,v:v[0],amp:.6},{t:t+l,f:f*.8,v:v[0],amp:0,breath:.4},{t:t+l+.12,f:f*1.3,v:v[0],amp:.1,breath:1.2},{t:t+l+.26,f:f,v:v[0],amp:0,breath:.6});t+=l+r.in(.3,.45)}
-  return sing(sr,r,t+.1,track,{tense:.85,rough:.018,vibrato:.02,vrate:7,noise:.1,q:.8})}});
-// A women’s song at the loom or the quern: grinding songs are attested
-// (Plutarch, Dinner of the Seven Sages 14). The tune is ours.
-voice('work-song','A woman hums at work','People',{n:3,sr:24000,make(r,sr){const T=[220,234.7,264,293.3,330],k=[];let i=r.int(1,3);for(let n=0;n<r.int(6,9);n++){k.push([T[i],r.of([.34,.34,.68]),[300,900,2300,3100],r.in(.7,1)]);i=clamp(i+r.of([-1,-1,1,1,-2,2]),0,4)}k.push([T[0],1.1,[300,900,2300,3100],.8]);return melody(sr,r,k,{size:1.17,tense:.25,noise:.1})}});
-
 // ------------------------------------------------------------------ work
 const metal=(sr,r,f,g,soft)=>{const o=buf(sr,1);ring(o,sr,[[f,1,.32],[f*1.51,.5,.22],[f*2.74,.75,.2],[f*4.1,.4,.12],[f*5.38,.45,.1],[f*8.9,.25,.05]].map(([a,b,c])=>[a*r.in(.995,1.005),b*r.in(.7,1.2),c]),.001,g,soft);add(o,hit(bp(white(r,sr*.02|0),sr,3900,.8),sr,.0003,.007),.001*sr,g*.8);return o};
 voice('bronze','Hammer on bronze sheet','Work',{n:8,make(r,sr){const o=metal(sr,r,r.in(560,700),.7,.00003);ring(o,sr,[[r.in(150,190),1,.05]],.001,.5);return fade(o,sr,.0003,.1)}});
@@ -369,8 +359,13 @@ voice('quern','Grinding grain on a quern','Work',{loop:true,n:2,make(r,sr){const
   grains(o,sr,r,{from:0,to:len-.01,count:900,f:[1300,4200],t:[.001,.0035],g:.3,skew:3.4,env:u=>Math.sin(Math.PI*((u*8)%1))});for(let i=0;i<8;i++)ring(o,sr,[[r.in(140,170),.4,.05]],Math.min(len-.1,i*per+.01),r.in(.3,.6));return o}});
 voice('wheel','A potter’s wheel','Work',{loop:true,make(r,sr){const per=.62,len=per*10,x=pink(r,(len+.4)*sr|0),o=seam(add(gain(lp(x,sr,260),.6),bp(white(r,x.length),sr,1500,.9),0,.24),sr,len);
   gain(o,i=>.75+.25*Math.sin(TAU*i/sr/per));for(let i=0;i<10;i++){const g=buf(sr,.1);ring(g,sr,[[r.in(95,125),1,.05],[r.in(300,380),.4,.03]],0,r.in(.1,.22));wrap(o,g,(i*per+.2)*sr)}for(let i=0;i<9;i++)wrap(o,shape(bp(white(r,sr*.5|0),sr,r.in(700,1300),1.6),sr,[[0,0],[.2,1],[.5,0]]),r()*len*sr,.09);return o}});
-voice('fire','An oven or kiln burning','Work',{loop:true,make(r,sr){const len=8,x=pink(r,(len+1)*sr|0),d=drift(r,x.length,sr*.09,false),o=seam(gain(add(gain(lp(x,sr,240),.45),bp(x,sr,900,.6),0,.45),i=>.8+.45*d[i]),sr,len);
+voice('fire','An oven or kiln burning','Work',{loop:true,make(r,sr){const len=8,x=pink(r,(len+1)*sr|0),d=drift(r,x.length,sr*.09,false),o=seam(gain(add(gain(bp(x,sr,210,.7),.34),bp(x,sr,900,.6),0,.45),i=>.8+.45*d[i]),sr,len);
   for(let i=0;i<150;i++){const g=buf(sr,.03),f=r.in(900,4800);ring(g,sr,[[f,1,r.in(.002,.008)],[f*1.7,.5,.003]],0,r()**3*3);add(g,hit(white(r,g.length),sr,.0003,.003),0,r()**4*1.4);wrap(o,g,r()*len*sr)}return o}});
+// What goes on under the hands in the workshops.
+voice('kiln','A kiln draws','Work',{loop:true,n:2,make(r,sr){const len=9,m=(len+1.5)*sr|0,x=pink(r,m),d=drift(r,m,sr*.09,false),e=drift(r,m,sr*.6,false),y=filter(x,sr,'lp',i=>420*(1+.5*Math.max(-.8,d[i])),.6);for(let i=0;i<m;i++)y[i]*=1+.5*d[i]+.25*e[i];const o=hp(hp(seam(y,sr,len),sr,125),sr,80);
+  for(let i=0;i<34;i++){const k=buf(sr,.05),a=r()**2.2;ring(k,sr,[[r.in(700,2600),1,r.in(.003,.012)],[r.in(3000,6500),.5,.003]],.001,.2+a);wrap(o,k,r()*len*sr,.5)}return o}});
+voice('slip','A wet hand on turning clay','Work',{loop:true,n:2,make(r,sr){const len=7,m=(len+1.2)*sr|0,x=white(r,m),d=drift(r,m,sr*.05,false),y=filter(x,sr,'bp',i=>1500*(1+.25*d[i]),1.1);for(let i=0;i<m;i++)y[i]*=.7+.3*Math.sin(TAU*1.55*i/sr)+.4*d[i];const o=seam(y,sr,len);for(let i=0;i<70;i++){const k=buf(sr,.08);bubble(k,sr,{at:.002,f:r.in(500,1500),rise:.4,t:r.in(.006,.02),g:r.in(.05,.25)});wrap(o,k,r()*len*sr,1)}return o}});
+voice('trickle','A thin stream into a jar','Work',{loop:true,n:2,make(r,sr){const len=8,o=buf(sr,len);for(let i=0;i<620;i++){const k=buf(sr,.09);bubble(k,sr,{at:.002,f:r.in(420,2100)*(1+.2*r.g()),rise:r.in(.1,.6),t:r.in(.008,.035),g:r()**2*.5+.03});wrap(o,k,r()*len*sr,1)}wrap(o,seam(bp(white(r,(len+1)*sr|0),sr,1700,.7),sr,len),0,.05);return hp(o,sr,200)}});
 voice('sweep','A broom','Work',{n:4,make(r,sr){const len=r.in(.38,.55),o=buf(sr,len);const x=add(bp(white(r,o.length),sr,2300,.6),bp(white(r,o.length),sr,5200,.7),0,.6),d=drift(r,o.length,sr*.006,false);for(let i=0;i<o.length;i++)o[i]=x[i]*Math.sin(Math.PI*(i/o.length)**.7)*(.6+.5*Math.abs(d[i]));return o}});
 voice('mortar','Pestle in a mortar','Work',{n:5,make(r,sr){const o=buf(sr,.35),f=r.in(260,330);ring(o,sr,[[f,1,.05],[f*2.1,.5,.03],[f*4.2,.3,.016]],.002,.8);add(o,hit(bp(white(r,sr*.05|0),sr,1200,.7),sr,.001,.025),.002*sr,.8);grains(o,sr,r,{from:.03,to:.25,count:40,f:[1400,4800],t:[.001,.003],g:.2,skew:3,env:u=>1-u});return fade(o,sr,.0005,.03)}});
 voice('pots','Pottery set down','Work',{n:5,make(r,sr){const o=buf(sr,.6);for(let i=0,at=.004,k=r.int(1,3);i<k;i++){const f=r.in(620,1350);ring(o,sr,[[f,1,.07],[f*1.6,.6,.05],[f*2.7,.4,.03],[f*4.3,.2,.015]],at,r.in(.35,.8));at+=r.in(.09,.24)}add(o,hit(lp(white(r,sr*.06|0),sr,600),sr,.002,.04),.004*sr,.6);return fade(o,sr,.0005,.05)}});
@@ -388,4 +383,6 @@ voice('oars','A stroke of many oars','Roads and ships',{n:4,make(r,sr){const o=b
 voice('door-open','A house door opens','Roads and ships',{n:2,make(r,sr){const o=buf(sr,1.1);ring(o,sr,[[640,.5,.03],[1480,.4,.03],[2350,.3,.025]],.01,.6);ring(o,sr,[[210,.8,.05]],.03,.6);add(o,creak(sr,r,.55,r.in(130,165),.35),.12*sr,.42);add(o,shape(lp(white(r,sr*.6|0),sr,420),sr,[[0,0],[.25,1],[.6,0]]),.12*sr,.35);return fade(o,sr)}});
 voice('door-close','A house door closes','Roads and ships',{n:2,make(r,sr){const o=buf(sr,1.2);add(o,creak(sr,r,.4,r.in(140,175),.35),.02*sr,.35);add(o,shape(lp(white(r,sr*.4|0),sr,420),sr,[[0,0],[.2,1],[.4,0]]),.02*sr,.3);ring(o,sr,[[92,1.2,.16],[188,.7,.1],[330,.4,.05]],.46,1);add(o,hit(lp(white(r,sr*.1|0),sr,900),sr,.002,.05),.46*sr,1);ring(o,sr,[[720,.4,.03],[1560,.3,.025]],.53,.5);return fade(o,sr)}});
 
-Object.assign(V,music(voice));
+music(voice);things(voice);people(voice);
+/** Let go of what was kept while the crowds were being built. */
+export const forget=forgetPhrases;

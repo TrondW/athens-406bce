@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parseCloth, restOf, gaitOf, turnOf, swing} from '../src/living/cloth.js';
 import {helmet} from '../src/living/helmet.js';
+import {ways} from '../src/living/folk-life.js';
+import {DRAPED, seemly, wraps} from '../src/living/folk-pose.js';
+import {sexOf, person, reader} from './support/folk-rig.mjs';
+import {crossed, sunk} from './support/sunk.mjs';
 
 const names = ['tunic', 'exomis', 'peplos', 'chiton', 'himation', 'scythian', 'chlamys'];
 const files = new Map(await Promise.all(names.map(async n => {
@@ -50,6 +54,60 @@ test('each movement finds its cloth', () => {
     assert.equal(restOf(g, 'carry'), 0, 'and she walks on under her load');
   }
   assert.equal(gaitOf('stroll'), 'walk'); assert.equal(gaitOf('run'), 'run'); assert.equal(gaitOf('idle'), null);
+});
+
+// How men in mantles stand about in the city: of themselves (folk-life.js), and where a post, a story or a neighbour says so.
+// Who prays lifts both arms to the face. His mantle was tried for that too and came out in rags, so it still hangs as at rest and the arm
+// comes bare out of it: not good yet. Take 'pray' off this list when it has a drape of its own.
+// With a hand on the hip, or holding the edge at the breast, the new cloth tore at the hand and let the inner layer through (seen side by
+// side, 24 December 2026): there the resting cloth is the better picture.
+const BARE = ['pray', 'cloak', 'hip', 'peer'];   // nobody in a mantle is left standing in `cloak` or `hip`: see seemly()
+const mantled = [...new Set([...ways.robe, ...ways.laden, 'cloak', 'idle', 'talk', 'listen', 'lean', 'standStaff', 'point', 'shout', 'handUp', 'hold', 'peer', 'pray', 'write'])];
+test('a man in a mantle never stands in a way that leaves his elbow bare', () => {
+  const himation = {garment: 'himation'}, tunic = {garment: 'tunic'};
+  for (const act of ['cloak', 'hip']) {
+    assert.ok(!ways.robe.includes(act), act);
+    for (let u = 0; u < 1; u += .1) assert.ok(DRAPED.test(seemly(himation, act, u)), act);
+    assert.equal(seemly(tunic, act, .3), act, 'a tunic has no such trouble');
+    assert.equal(seemly(himation, act, .3, 'staff'), 'standStaff');
+    assert.equal(seemly(himation, act, .3, 'hand-basket'), 'standR');
+  }
+  assert.equal(seemly(himation, 'talk', .3), 'talk');
+  // Which arm lies under the mantle and which upon it; the shader draws it that much deeper, or nearer.
+  for (const act of [...ways.robe, 'talk', 'listen', 'idle', 'walk']) if (act !== 'behind') assert.ok(wraps(himation, act) > 0, act);
+  // Who sits has the left arm close under the wool, and the hand comes out of it on his knee: half as deep, or the forearm shows through.
+  for (const act of ['sit', 'sitTalk', 'sitEat', 'sitPoint', 'sitChin', 'sitCheer']) assert.equal(wraps(himation, act), .5, act);
+  assert.equal(wraps(tunic, 'sit'), 0);
+  assert.equal(wraps(tunic, 'talk'), 0);
+});
+test('a man in a mantle who lifts his left arm has cloth hung over that arm', async () => {
+  const S = await sexOf('men'), r = reader(S), d = files.get('himation');
+  const elbow = (act, u) => { r.solve(person({sex: 'men', dress: 'himation'}, {act, was: act, time: u * S.clips[act].seconds, walk: 0, planted: false})); return r.on('Pelvis', r.joint('L_Forearm')); };   // the hips carry the rest of the mantle
+  const calm = elbow('idle', 0);
+  for (const act of mantled) {
+    let far = 0;
+    for (let k = 0; k < 25; k++) far = Math.max(far, Math.hypot(...elbow(act, k / 25).map((v, i) => v - calm[i])));
+    if (BARE.includes(act)) assert.ok(far > .10 && !restOf(d, act), `${act} has its drape now: take it off the list`);
+    else if (far > .10) assert.ok(restOf(d, act) > 0, `${act}: the left elbow goes ${(far * 100).toFixed(0)} cm from where the mantle was hung, and no moment of its cloth goes with it`);
+    // folk-pose.js leaves the arm alone in just those ways to stand that have a drape of their own.
+    assert.equal(DRAPED.test(act), restOf(d, act) > 0, act);
+  }
+});
+
+test('in no way a man stands does his left arm pass through his mantle, wherever he looks', async () => {
+  for (const act of mantled) for (const twist of [0, -.2, .2]) {
+    // Folded away in the mantle the arm is not drawn (folk.js); the ply beneath, put back under the one above, may lie where it was.
+    // What was thrown over it last is seen, and must stay clear of it all the more.
+    const away = wraps({garment: 'himation'}, act) === 3, n = await sunk('himation', act, 'men', twist, away ? 1.4 : 0);
+    assert.ok(n < (away ? 40 : 100), `${act}, chest turned ${twist}: ${n} points of the mantle lie in his left arm`);
+  }
+});
+
+test('where a mantle lies double on the shoulder, the end thrown over it stays on top', async () => {
+  for (const act of mantled) {
+    const n = await crossed(act);
+    assert.ok(n < .05, `${act}: ${(100 * n).toFixed(0)} % of the lower cloth has come up through the upper`);
+  }
 });
 
 test('what is worn over a garment moves by the same moments as the garment', () => {
@@ -114,5 +172,29 @@ test('a helmet is rich in the hand and light down the street', () => {
     assert.ok(out / all > .97, `${out} of ${all}`);
     // Only hair gives to the wind.
     for (let i = 0; i < p.count; i++) if (g.attributes.plume.getX(i) > 0) assert.ok([3, 5].includes(w.getX(i)));
+  }
+});
+
+test('no spot of the ply beneath shows through the mantle at the shoulder and the elbow', () => {
+  // Seen from his left, straight on: whatever lies in front there is the end thrown over last (pipeline/cloth/plies.py).
+  // The lighter forms of the same cloth throw the shadows: a ply that pokes out of one of them leaves dark dabs on the elbow in low sun.
+  const d = files.get('himation');
+  for (const [level, list] of d.lists.slice(0, 4).entries()) {
+    const x = d.position, step = .004, size = 160, front = new Float32Array(size * size).fill(-9), which = new Float32Array(size * size).fill(-1);
+    // y from 0.95 up to 1.42, z from -0.10 to 0.08; the outermost of all triangles at each place.
+    for (let i = 0; i < list.length; i += 3) {
+      const [a, b, c] = [list[i], list[i + 1], list[i + 2]], ay = x[3 * a + 1], az = x[3 * a + 2], by = x[3 * b + 1] - ay, bz = x[3 * b + 2] - az, cy = x[3 * c + 1] - ay, cz = x[3 * c + 2] - az, area = by * cz - cy * bz;
+      if (Math.abs(area) < 1e-10) continue;
+      const near = k => [Math.min(x[3 * a + k], x[3 * b + k], x[3 * c + k]), Math.max(x[3 * a + k], x[3 * b + k], x[3 * c + k])], [y0, y1] = near(1), [z0, z1] = near(2);
+      for (let p = Math.max(0, Math.ceil((y0 - .95) / step)); p <= Math.min(117, (y1 - .95) / step); p++) for (let q = Math.max(0, Math.ceil((z0 + .10) / step)); q <= Math.min(45, (z1 + .10) / step); q++) {
+        const y = .95 + p * step - ay, z = -.10 + q * step - az, s = (y * cz - cy * z) / area, t = (by * z - y * bz) / area;
+        if (s < 0 || t < 0 || s + t > 1) continue;
+        const deep = x[3 * a] + s * (x[3 * b] - x[3 * a]) + t * (x[3 * c] - x[3 * a]);
+        if (deep > front[p * size + q]) { front[p * size + q] = deep; which[p * size + q] = d.uv[2 * a]; }
+      }
+    }
+    let beneath = 0, all = 0;
+    for (let p = 0; p <= 117; p++) for (let q = 5; q <= 40; q++) { const u = which[p * size + q]; if (u < 0) continue; all++; beneath += u < 1.2; }
+    assert.ok(all > 3000 && beneath < (level ? 450 : 6), `form ${level}: ${beneath} of ${all} places`);
   }
 });

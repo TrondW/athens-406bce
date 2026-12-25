@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T06:34:09.373Z",
+  "task": "inhabited-life",
+  "who": "auditor",
+  "title": "The game has a look of its own",
+  "paragraph": "Olive green and struck silver, letters cut for this game after Attic inscriptions, the owl coin as the mark of a goal, olive sprigs and square corners. It replaces the cream and terracotta look on every screen. DESIGN.md holds the rules and a test keeps the colours in one place.",
+  "image": "docs/coordination/visuals/owl-look-after-20261224.jpg",
+  "caption": "The title in the new look",
+  "source": "test/look.test.mjs",
+  "hash": "0f31999f244a273e76aaa09016abe7c1d7c838e4ce48882047062b39e59d5e2c",
+  "before": "docs/coordination/visuals/owl-look-before-20261224.jpg",
+  "beforeHash": "98e627ae72ad3eb7b9d67a36cb2c55465df9be7caa682321c81b53d1a09963dc"
+}

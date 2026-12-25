@@ -26,7 +26,7 @@ export function rootShade(){
   function roots(mesh,emit){
     const a=mesh.instanceMatrix.array;
     for(let i=0;i<mesh.count*16;i+=16)
-      emit(mesh.position.x+a[i+12],mesh.position.z+a[i+14],.16+.21*Math.hypot(a[i],a[i+2]));
+      if(a[i+5])emit(mesh.position.x+a[i+12],mesh.position.z+a[i+14],.16+.21*Math.hypot(a[i],a[i+2]));
   }
   function collect(group){
     for(const mesh of group?.children??[]){

@@ -28,7 +28,7 @@ export const spots={
   quay:[-7262,2985],nauson:[-7281,3030],seam:[-7279,3033],archias:[-7265,2965],kteson:[-7259,2990],heap:[-7257,2993],chrysis:[-7245,3000],sotades:[-7250,2975],
   slip:[-6652,3862],rope:[-6655,3866],lists:[-6652,3844.5],shed:[-6637,3852],keel:[-6659,3872],barber:[-6964,3281],stool:[-6966,3283],mole:[-7284,3024],
   portGate:[-6560,2745],road:[-2700,1158],bend:[-2590,1112],hut:hutAt(.15,.9),fire:hutAt(-1.0,2.3),runner:[-2440,1050],old:[-2255,973],well:[-1960,700],last:[-1700,490],gate:[-1190,418],mend:place(104,-3.0),
-  crying:[-7225,2968],crew:[-7276,3018],helm:[-7281,3024],door:p(0,1.6),hers:[-615.2,-788.5],lane:p(1.9,1.5),lane2:p(3.1,1.9),lane3:p(-1.7,1.7),agora:[-395.5,-522],
+  crying:[-7225,2968],crew:[-7276,3018],helm:[-7281,3024],door:p(0,1.6),hers:[-615.6,-788.5],lane:p(1.9,1.5),lane2:p(3.1,1.9),lane3:p(-1.7,1.7),agora:[-395.5,-522],
 };
 const S=spots;
 // Which way a man stands (toward b), and which way the player looks who is set down at a.

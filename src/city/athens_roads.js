@@ -1,3 +1,4 @@
+import {whole} from '../core/in-steps.js';
 import {roadParts,isLevel,shoulderAt,vergeAt,stoneAt} from '../data/road-parts.js';
 import {standable,openBelow,HIGH} from '../world/ground.js';
 import {declareRole} from '../core/roles.js';
@@ -4066,7 +4067,7 @@ function plannedLanes(material){
   return group;
 }
 
-export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOnly=false}={}) {
+export function* roadSteps(frontLight=null, {tripodsSurfaceOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-roads-and-waterworks';
 
@@ -4090,6 +4091,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     const step=districtStreets.includes(road)?1.45:parts.mesh ?? (isLongWallHwy ? 2.8 : 4.2);
     const ribbon = buildDrapedRibbonGeometry(pts,road.width,yOff,step,true,road);
     const geo = cut ? koileSurface(ribbon,road,heightAt) : westernClimb(ribbon,road);
+    yield;
     if(parts.northBank)northBank=retainNorthRim(geo,road);
     // Ceremonial width does not imply paving. Reserve cut stone for
     // separately modelled precincts, steps, kerbs and thresholds.
@@ -4210,12 +4212,19 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   const vergeMat = createRoadVergeMaterial();
   const earthPlazaMat = agoraPlazaEarthMaterial();
   root.add(buildRoadCurbs(kerbMat));
+  yield;
   root.add(suburbanVerge(heightAt));
+  yield;
   root.add(buildRoadVergeStrips(vergeMat));
+  yield;
   root.add(buildTripodsAndPeripatosCurbBlocks(kerbMat));
+  yield;
   root.add(buildAgoraPerimeterPaving(mats.ceremonial, kerbMat, earthPlazaMat));
+  yield;
   const peripatosTerrace = buildSouthSlopePeripatosTerrace(mats.ceremonial, kerbMat);
+  yield;
   const steepRoadStairs = buildSteepRoadStairs(root);
+  yield;
   root.add(peripatosTerrace);
   root.add(steepRoadStairs);
   addNorthBank(root,northBank,kerbMat,peripatosTerrace.userData.stoneObstacles);
@@ -4223,10 +4232,12 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain with REAL-TIME GPU PLANAR REFLECTIONS (distance-gated!)
 
   // Use the same two covered reaches as the masonry banks.
+  yield;
   {
     const s = ANCIENT_STREAMS.eridanos;
     const eriEastOrigin = [-434.0, heightAt(-434.0, -553.0) + 0.36, -553.0];
     const { material: eriEastMat, reflectorTarget: eriEastRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'eridanos', reflOrigin: eriEastOrigin });
+    yield;
     eriEastRefl.position.set(eriEastOrigin[0], eriEastOrigin[1], eriEastOrigin[2]);
     eriEastRefl.rotation.x = -Math.PI * 0.5;
     root.add(eriEastRefl);
@@ -4264,6 +4275,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   // Silt, pebbles and steps along the low stream, in the stone they share with the sanctuaries.
   for(const {geometry,at} of eridanosLowWater().chunks){
+    yield;
     const bank=new THREE.Mesh(geometry,kitMaterial());bank.position.set(...at);bank.name='eridanos:low-water banks';
     bank.castShadow=bank.userData.castShadow=false;bank.receiveShadow=true;
     Object.assign(bank.userData,{walkable:false,streetDetailMaxDist:170,noMerge:true,interpretation:'Late-summer banks and drawing steps: conjectural.'});
@@ -4308,17 +4320,22 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   const river=root.getObjectByName('stream-ilissos').geometry;
   const banks=buildStreamEmbankments(river);
+  yield;
   root.add(banks);
   const shingle=addIlissosMargins(root,river.attributes.position,atticaGround);
+  yield;
   addRiverBars(root,atticaGround,shingle,banks.getObjectByName('athens-riparian-reeds'));
   root.add(buildStreetOfTheTripods(frontLight));
+  yield;
   const crossings=buildStreamBridges(mats.street,vergeMat);
+  yield;
   const agrai=buildAgraiBridge(heightAt);
   crossings.add(agrai.walk,ilissosFord(root.getObjectByName('stream-ilissos'),heightAt));
   root.add(crossings,agrai.frame);
   if (fantasy) root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat, vergeMat));
   root.add(buildAgoraStonePathsAndRunnels(mats.ceremonial, kerbMat));
 
+  yield;
   root.userData.roadStairAudit = {
     streetStairs: steepRoadStairs.userData.stairAudit,
     peripatosStairs: peripatosTerrace.getObjectByName('peripatos-south-slope-stairs')?.userData?.stairAudit || null,
@@ -4349,5 +4366,8 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   // These freestanding shafts cast over the carriageway. Add them after
   // the ground strips have opted out of the directional depth pass.
   root.add(buildRoadMilestones());
+  yield;
   return root;
 }
+/** The same at one go. */
+export function buildAthensRoadsAndWaterworks(...how){return whole(()=>roadSteps(...how))}

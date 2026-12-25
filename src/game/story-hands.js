@@ -161,7 +161,7 @@ export class Bow{
     this.hand.forEach((v,i)=>{
       const g=this.goal.set(v.x+this.at[0]-r.position.x,v.y+this.y-r.position.y,v.z+this.at[1]-r.position.z).applyAxisAngle(up,-r.rotation.y).multiplyScalar(s),side=i?'L':'R',from=p.hold(side).clone();
       // He faces north, so that his right hand is east of the stone.
-      p.reach(side,from.lerp(g,keep),{elbow:this.elbow[i?0:1],...(keep>.5?{fingers:this.fingers.set(i?-.35:.35,.05,1),thumb:this.thumb}:{})});p.grip(side,.55*keep);
+      p.reach(side,from.lerp(g,keep),{elbow:this.elbow[i?0:1],fingers:this.fingers.set(i?-.35:.35,.05,1),thumb:this.thumb,turn:keep});if(keep>.05)p.grip(side,keep>.5?'pinch':.3);
     });
   }
   update(dt){

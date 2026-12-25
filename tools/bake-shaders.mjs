@@ -35,6 +35,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
       await page.waitForFunction('window.__SHADERS&&window.__VISIT?.mode===null&&!window.__VISIT.cover',{timeout:400000,polling:500}).finally(()=>clearInterval(keys));
       // The first look round, and what comes near in it.
       await new Promise(done=>setTimeout(done,12000));
+      // A program that the card refuses leaves its thing out of the picture without a word.
+      const refused=await page.evaluate(()=>{const {renderer}=window.__ATHENS,gl=renderer.getContext();return renderer.info.programs.filter(p=>p.program&&!gl.getProgramParameter(p.program,gl.LINK_STATUS)).map(p=>(p.name||'?')+': '+gl.getProgramInfoLog(p.program).trim())});
+      if(refused.length)throw Error(refused.length+' shaders do not link. '+refused.slice(0,4).join(' · '));
       const text=await page.evaluate(async()=>{const b=new Uint8Array(await window.__SHADERS.pack());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)});
       const b=Buffer.from(text,'base64');starts.push(unpack(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)));
       console.log(name+': '+starts.at(-1).length+' programs, '+starts.at(-1).draws.draws.length+' ways of drawing');await context.close();

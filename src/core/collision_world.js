@@ -8,6 +8,7 @@ import {airingSite,airingTable,benchSite,bench} from '../city/kydathenaion.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
 import {burialSolids} from '../city/kerameikos-plots.js';
 import {atticaGround} from '../world/attica-ground.js';
+import {treeStems} from '../data/tree-reach.js';
 import {tripodsObstacles} from '../living/market-stock.js';
 import {doorStands,leafSolids} from '../city/gate-leaves.js';
 import {gateYard,shelterObstacles} from '../city/gate-shelter.js';
@@ -79,7 +80,7 @@ import {portObstacles} from '../geo/port-layout.js';
 import {townObstacles} from '../geo/port-town.js';
 import {fleetObstacles} from '../geo/port-fleet.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan, gateCourt, gateClosure } from '../city/athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gateFoot, gatePlan, gateCourt, gateClosure } from '../city/athens_master_plan.js';
 import {dryWallSpans} from '../geo/wall-channels.js';
 import { bearingToRotY } from '../geo/enu.js';
 
@@ -149,6 +150,11 @@ function rayCircle2D(ox, oz, dx, dz, cx, cz, r) {
   if (t2 >= 0.0 && t2 <= 1.0 && c < 0) return 0.0;
   return null;
 }
+
+// A house on a slope stands on its socle, and on the downhill side that reaches metres below its floor. Its solid goes
+// down with it, or he walks in under the house. What hangs in it, a lintel or an upper floor, keeps its lower edge.
+const SOCLE = 6;
+const footOf = (box, id, low = box.minY) => box.overhead || id || box.minY > low + .05 ? box.minY : box.minY - SOCLE;
 
 export class AthensCollisionWorld {
   constructor() {
@@ -264,7 +270,8 @@ export class AthensCollisionWorld {
       // Irregular plots may reserve a larger area for terrain and planting
       // than the fitted faces beside a staircase or passage actually enclose.
       if (h.collisionParts?.length) {
-        for (const part of h.collisionParts) this.addOBB({ ...part, tag: 'house', name: part.id ?? h.id });
+        const low = Math.min(...h.collisionParts.filter(part => !part.overhead).map(part => part.minY));
+        for (const part of h.collisionParts) this.addOBB({ ...part, minY: footOf(part, h.id, low), tag: 'house', name: part.id ?? h.id });
       } else {
         this.addOBB({
           cx: h.cx,
@@ -272,7 +279,7 @@ export class AthensCollisionWorld {
           halfW: h.halfW,
           halfD: h.halfD,
           rotY: h.rotY,
-          minY: h.minY,
+          minY: footOf(h, h.id),
           maxY: h.maxY,
           tag: 'house',
           name: h.id, // yard walls, altars and stalls come with the houses; this tells them apart
@@ -961,6 +968,10 @@ export class AthensCollisionWorld {
             this._addLocalOBB(spec,side*offset,0,tw/2,td/2,y-3,y+13,'gate:'+gate.id);
             if(gate.id==='sacred'||gate.id==='dipylon')
               this._addLocalOBB(spec,side*offset,0,tw/2+.81,td/2+.81,y-3,y+1.56,'gate:'+gate.id);
+            else{
+              const c=Math.cos(spec.rotY),s=Math.sin(spec.rotY),foot=gateFoot(gate,side,(u,v)=>heightAt(x+u*c+v*s,z-u*s+v*c)-y);
+              for(const [w,d,top] of foot.steps)this._addLocalOBB(spec,foot.x,0,w,d,y-3,y+top,'gate:'+gate.id);
+            }
           }
           const closure=gateClosure(gate);
           if(closure){
@@ -1091,11 +1102,13 @@ export class AthensCollisionWorld {
   populateTreeTrunks(treeColliders) {
     if (!Array.isArray(treeColliders)) return;
     for (let i = 0; i < treeColliders.length; i++) {
-      const t = treeColliders[i];
-      this.addCylinder({
-        cx: t.x,
-        cz: t.z,
-        radius: t.r,
+      const t = treeColliders[i], c = Math.cos(t.yaw ?? 0), s = Math.sin(t.yaw ?? 0);
+      // An old olive forks at the knee and leans away from its root: each stem
+      // is met where it is drawn. A tree without such a list is one round trunk.
+      for (const [u, v, r] of treeStems[t.kind] ?? [[0, 0, 0]]) this.addCylinder({
+        cx: t.x + c * u * t.sx + s * v * t.sz || t.x,
+        cz: t.z - s * u * t.sx + c * v * t.sz || t.z,
+        radius: r ? r * Math.max(t.sx, t.sz) : t.r,
         minY: t.y - 1.5,
         maxY: t.y + 4.5,
         tag: 'tree',

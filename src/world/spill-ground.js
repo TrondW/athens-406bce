@@ -70,11 +70,14 @@ export function strawAt({x,z,rotY},ground,seed){
   }
   return out;
 }
+/** Wet earth. Everybody who spills something uses this one program. */
+export function wetEarth(){
+  const wet=new MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:.72,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
+  wet.name='wet-earth';declareFinish(wet,{kind:'earth'});wet.userData.keepShader=true;return wet;
+}
 export function createSpillGround({root,ground,floor=ground,stables=publicPlaces().stables}){
   const group=new Group();group.name='spill-ground';root.add(group);
-  const wet=new MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:.72,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
-  wet.name='wet-earth';declareFinish(wet,{kind:'earth'});wet.userData.keepShader=true;
-  const places=wetPlaces(),water=new Mesh(puddles(places,ground,floor),wet);
+  const wet=wetEarth(),places=wetPlaces(),water=new Mesh(puddles(places,ground,floor),wet);
   water.name='fountain-spill';water.receiveShadow=true;water.userData.castShadow=false;water.renderOrder=1;group.add(water);
   const dry=new MeshStandardMaterial({vertexColors:true,roughness:.95,side:DoubleSide});dry.name='trodden-straw';dry.userData.keepShader=true;
   const straw=new InstancedMesh(stalks(),dry,STRAW*2);straw.name='stable-straw';declareRole(straw,{front:'none'});straw.receiveShadow=true;straw.userData.castShadow=false;straw.frustumCulled=false;straw.count=0;straw.visible=false;group.add(straw);

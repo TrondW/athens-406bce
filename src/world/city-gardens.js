@@ -1,5 +1,6 @@
 // Patches of open earth between the houses. Use the solved roof, stair,
 // wall and lane envelopes, including those over otherwise level soil.
+import {whole} from '../core/in-steps.js';
 import {RNG} from '../core/rng.js';
 import {ANCIENT_ROADS,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent,roadTrace,roadWidthAt,
   isCivicOrWaterExcluded,isInsideThemistocleanWall} from '../city/athens_master_plan.js';
@@ -50,9 +51,11 @@ export function hidesFront(){
     return false;
   };
 }
-export function cityGardens(soil,excluded){
+export function* gardenSteps(soil,excluded){
+  yield;
   restingTrees.length=0;
   const blocked=hidesFront();
+  yield;
   const vacant=plantingClearance(),trees=[],sites=[];
   // Allow for the spread of the whole patch around protected ground.
   // Individual stems are checked against the small plots again below.
@@ -64,9 +67,11 @@ export function cityGardens(soil,excluded){
       distToPolylineWithTangent(x,z,THEMISTOCLEAN_WALL_RING,true).dist>10;
   }
   // Walled orchards in rows, and shade trees on the small squares.
+  yield;
   for(const [i,p] of publicPlaces().trees.entries()){
     const {x,z}=p,rng=new RNG('orchard/'+i),size=p.young?.62:1,width=size*rng.range(.42,.56),height=size*rng.range(.62,.86);
     // Leave the view from the Mouseion open, as below.
+    yield;
     if(excluded(x,z)||grandShade(x,z)||gardenAt(x,z,2)||!vacant(x,z,1.1,true)||blocked(x,z)||distToPolylineWithTangent(x,z,mouseionView).dist<16)continue;
     const olive=rng.chance(.3)?'oliveB':'oliveA',kind=orchardKind(p,i);
     if(kind!=='olive'){
@@ -83,6 +88,7 @@ export function cityGardens(soil,excluded){
   for(const {x,z,kind,id,scale:s} of waitingTrees([...publicWells,...prepareNeighborhoodPlan().placements[11]],(x,z)=>
     !excluded(x,z)&&!grandShade(x,z)&&vacant(x,z,1.3,true)&&!blocked(x,z,.5)&&!insideWorkshop(x,z,3)&&!overlapsStoa(x,z,3)&&!isCivicOrWaterExcluded(x,z,1)&&slopeAt(x,z)<.3&&
     distToPolylineWithTangent(x,z,THEMISTOCLEAN_WALL_RING,true).dist>7&&!trees.some(t=>Math.hypot(t.x-x,t.z-z)<5))){
+    yield;
     const rng=new RNG('waiting/'+id);
     trees.push({kind,x,z,y:soil(x,z)-.12-slopeAt(x,z)*.45,yaw:rng.random()*turn,scale:s,sx:s*rng.range(.92,1.06),sy:s,sz:s*rng.range(.9,1.06),
       cr:rng.range(.94,1.06),cg:rng.range(.97,1.05),cb:rng.range(.9,1.02)});
@@ -108,6 +114,7 @@ export function cityGardens(soil,excluded){
   }
   // Figs and pomegranates behind the low walls on the open strips. They come
   // after every older tree and draw from their own numbers, so none of those moves.
+  yield;
   for(const {x,z,kind,seed} of openGroundTrees()){
     const rng=new RNG(seed),s=kind==='fig'?rng.range(.86,1.08):rng.range(.92,1.16);if(excluded(x,z))continue;
     trees.push({kind,x,z,y:soil(x,z)-.12-slopeAt(x,z)*.45,yaw:rng.random()*turn,scale:s,sx:s*rng.range(.92,1.06),sy:s,sz:s*rng.range(.9,1.06),
@@ -123,6 +130,7 @@ export function cityGardens(soil,excluded){
     if(!strips(x,z))sites.push({x,z,seed});
     const rng=new RNG(seed+'/olive');
     if(grade>.19||!rng.chance(.31))continue;
+    yield;
     if(distToPolylineWithTangent(x,z,mouseionDescent).dist<4.5)continue;
     // Keep the older clearance for the second planted olive habit.
     const island=rng.chance(.32),width=rng.range(.41,island?.52:.67);
@@ -216,3 +224,5 @@ export function cityGardens(soil,excluded){
   }
   return {trees,understory};
 }
+/** The same at one go. */
+export function cityGardens(...how){return whole(()=>gardenSteps(...how))}

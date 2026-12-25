@@ -6,9 +6,11 @@ import {roleOf} from '../core/roles.js';
 import {sight} from '../core/sight.js';
 import {SWAY} from '../core/steady-view.js';
 import {viewPlanes} from '../core/view-planes.js';
+import {groundPlant,rooted} from './solid-ground.js';
 import {InstancedBufferAttribute,InstancedMesh,Matrix4,Vector3,Color,Frustum,Sphere,StreamDrawUsage} from 'three/webgpu';
 
 export function treeBatches(source,pad=2,placements) {
+  if(groundPlant(source))rooted(source);
   const geo=source.geometry;
   const triangles=(geo.index?.count??geo.attributes.position.count)/3;
   const {count,boundingSphere:parent}=source;
@@ -105,6 +107,8 @@ export const allPlacements=new WeakMap();
 export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistance=Infinity,prefix=false,placements) {
   const prefixCasters=prefix===true;
   if((mesh.castShadow&&!includeShadows)||!mesh.isInstancedMesh||selections.has(mesh))return;
+  // Before the list is copied: no grass or herb stands in a slab or a step.
+  if(groundPlant(mesh))rooted(mesh);
   if(!mesh.boundingSphere)mesh.computeBoundingSphere();
   const {geometry,instanceMatrix,instanceColor,count}=mesh;
   // Placements are fixed, but these visibility buffers change on turns.
@@ -374,6 +378,8 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     }
     if(eyeFirst)return head;
   };
+  /** Another place for copy i. A matrix of noughts takes it out of the picture (jars/jars.js). */
+  allPlacements.get(mesh).colors=colors;allPlacements.get(mesh).put=(i,m)=>{m.toArray(matrices,16*i);ids.fill(0xffffffff);previous.elements[0]=NaN;lastReady=undefined;if(own){own.ids.fill(0);own.seen.elements[0]=NaN}};
   registerGLSelection(mesh,select);mesh._stands=true;
   mesh.onBeforeRender=(renderer,_scene,camera)=>{
     // WebGL uploads matrices while projecting the scene, before the mesh

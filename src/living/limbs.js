@@ -4,6 +4,7 @@
 // and feet are cut off where the new ones begin.
 //
 // Shapes and skin: MakeHuman (CC0), prepared by pipeline/build_hands.py.
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 
 const base='/generated/people/',kinds={i1:Int8Array,u1:Uint8Array,u2:Uint16Array,i2:Int16Array,f4:Float32Array};
@@ -14,11 +15,11 @@ export function readLimbs(b){
   return {...meta,a};
 }
 export async function loadLimbs(name){
-  const r=await fetch(`${base}limbs-${name}.bin`);if(!r.ok)throw Error(`limbs-${name}.bin ${r.status}`);
+  const r=await fetch(addressOf(`${base}limbs-${name}.bin`));if(!r.ok)throw Error(`limbs-${name}.bin ${r.status}`);
   return readLimbs(await r.arrayBuffer());
 }
 /** Light skin in the upper half of the picture, dark skin with its pale palms in the lower. */
-export const limbPicture=()=>new T.TextureLoader().loadAsync(base+'limbs.jpg').then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t});
+export const limbPicture=()=>new T.TextureLoader().loadAsync(addressOf(base+'limbs.jpg')).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t});
 
 /** photo and own read the body's skin picture and the limbs' one, 0 to 1 as stored. */
 export function limbs(data,rig,photo,own){

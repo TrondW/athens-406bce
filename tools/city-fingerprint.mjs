@@ -2,6 +2,8 @@
 // leaves the city alone, or changes only what it meant to.
 //   node tools/city-fingerprint.mjs out.json      write
 //   node tools/city-fingerprint.mjs a.json b.json compare two
+// It does not see everything: outside a browser some 4,200 of the 10,800 trees are planted, because the house plots are
+// not laid out for it. When the order of building changes, compare the line `[flora] … trees` of the page's console too.
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 
@@ -22,11 +24,11 @@ if(b){
 const quiet=console.log;console.log=()=>{};
 const n=v=>typeof v==='number'?+v.toFixed(3):v;
 // A geometry stands in the list as its size only; its id is new in every run.
-const flat=o=>JSON.stringify(o,(k,v)=>typeof v==='function'||k==='uuid'?undefined:v?.metadata?.type==='BufferGeometry'?v.data.attributes.position.array.length:ArrayBuffer.isView(v)?[...v].map(n):n(v));
+const flat=o=>JSON.stringify(o,(k,v)=>typeof v==='function'||k==='uuid'||['id','own','flight','old'].includes(k)&&typeof v==='object'?undefined:v?.metadata?.type==='BufferGeometry'?v.data.attributes.position.array.length:ArrayBuffer.isView(v)?[...v].map(n):n(v));
 const out={};
 function part(name,list){
   const rows=[...list].map(flat);
-  out[name]={count:rows.length,hash:createHash('sha256').update(rows.join('\n')).digest('hex').slice(0,16),rows};
+  out[name]={count:rows.length,hash:rows.reduce((h,r,i)=>h.update(i?'\n'+r:r),createHash('sha256')).digest('hex').slice(0,16),rows:rows.map(r=>r.length>400?r.slice(0,200)+'… '+createHash('sha256').update(r).digest('hex').slice(0,12):r)};
 }
 const {prepareWorld}=await import('./city-geometry.mjs');
 const {world}=await prepareWorld();

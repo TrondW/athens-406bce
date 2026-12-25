@@ -107,7 +107,7 @@ test('beside a fire it crackles, a street away it does not; a cella rings and it
   const {Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshBasicMaterial}=await import('three'),{Soundscape,FIRES}=await import('../src/core/soundscape.js');
   const root=new Group(),flame=(x,z)=>{const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));g.setAttribute('fireSeat',new Float32BufferAttribute([0,1,0,.8,0,1,0,.8,0,1,0,.8],4));const m=new Mesh(g,new MeshBasicMaterial());m.position.set(x,0,z);root.add(m)};
   flame(-464,-454);for(let i=0;i<8;i++)flame(3000+4*i,-3000);
-  const param=()=>({value:0,setTargetAtTime(v){this.value=v}}),made=[],node=()=>{const n={gain:param(),frequency:param(),Q:param(),pan:param(),playbackRate:param(),positionX:param(),positionY:param(),positionZ:param(),connect(){},disconnect(){},start(){n.on=true},stop(){n.on=false}};made.push(n);return n};
+  const param=()=>({value:0,setTargetAtTime(v){this.value=v},setValueCurveAtTime(c){this.value=Math.max(...c)}}),made=[],node=()=>{const n={gain:param(),frequency:param(),Q:param(),pan:param(),playbackRate:param(),positionX:param(),positionY:param(),positionZ:param(),connect(){},disconnect(){},start(){n.on=true},stop(t){if(!(t>ctx.currentTime))n.on=false}};made.push(n);return n};
   const ctx={currentTime:0};for(const k of ['Gain','BiquadFilter','Panner','BufferSource','Convolver'])ctx['create'+k]=node;
   const buffer={duration:8},steps=[],audio={ctx,people:false,animals:false,offline:true,bank:{get:id=>({buffer,loud:-25,id}),room:(id,go)=>go(buffer)},_bus:node,_masterGain:node(),_createPanner:node,surfaceAt:()=>'stone',
     world:{fires:{root,skip:[]},rooms:()=>[{spec:{name:'smithy'},fire:{x:3500,y:1,z:-3000}},{spec:{name:'dark'},fire:null}]}};
@@ -118,4 +118,92 @@ test('beside a fire it crackles, a street away it does not; a cella rings and it
   for(let i=0;i<20;i++){ctx.currentTime+=.1;s.update({x:-464.7,y:40,z:-457},{x:0,z:-1},{hour:17,high:35})}assert.equal(s.temple,false,'over the roof is not indoors');
   assert.equal(stand(3014,-3003).length,FIRES);assert.deepEqual(stand(3502,-3001).map(c=>c.e.id),['room-hearth/smithy']);
   s.shot=id=>steps.push(id);s.step(0,0,0,{});assert.match(steps[0],/^step-stone/);s.close();
+});
+
+// ---- the desk, the player, the cues ----
+const param=(v=0)=>({value:v,setTargetAtTime(x){this.value=x},setValueAtTime(x){this.value=x},setValueCurveAtTime(c){this.curve=c}});
+function studio(){
+  const made=[],node=kind=>()=>{const n={kind,gain:param(1),frequency:param(),Q:param(),pan:param(),playbackRate:param(1),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),to:[],connect(x){this.to.push(x);return x},disconnect(){},start(t,o){n.at=t;n.from=o},stop(t){n.end=t},addEventListener(){}};made.push(n);return n};
+  const ctx={currentTime:10,state:'running',destination:{}};for(const k of ['Gain','BiquadFilter','StereoPanner','BufferSource','DynamicsCompressor','WaveShaper'])ctx['create'+k]=node(k);return {ctx,made};
+}
+test('the desk: each slider moves its group and that group\'s echo; under talk the city steps back; nothing clips at the end',async()=>{
+  const {Desk,DUCK,ceiling}=await import('../src/sound/desk.js'),{ctx,made}=studio(),mix={ambience:1,voices:1,steps:1,music:1},d=new Desk(ctx,{},mix),v=n=>[d.bus(n).gain.value,d.send(n).gain.value];
+  for(const n of ['ambience','voices','steps','things','music','interface'])assert.deepEqual(v(n),[1,1],n);
+  d.duck('talk',true);const db=n=>20*Math.log10(v(n)[0]);for(const n of ['ambience','voices','steps','things'])assert.ok(Math.abs(db(n)-DUCK.talk[n])<.01,n);assert.ok(db('voices')<=-6&&db('ambience')<=-4,'the crowd makes room for words');assert.deepEqual(v('interface'),[1,1]);
+  d.duck('talk',false);assert.deepEqual(v('voices'),[1,1]);mix.voices=0;mix.ambience=.5;d.set();assert.deepEqual(v('voices'),[0,0]);assert.deepEqual(v('things'),[0,0]);assert.deepEqual(v('ambience'),[.5,.5]);assert.deepEqual(v('steps'),[1,1]);assert.deepEqual(v('interface'),[1,1]);
+  ceiling(ctx,ctx.createGain(),ctx.destination);const curve=made.find(n=>n.kind==='WaveShaper').curve;assert.ok(Math.max(...curve)<=.931&&Math.min(...curve)>=-.931);for(let i=1;i<curve.length;i++)assert.ok(curve[i]>=curve[i-1]);
+});
+test('every cue, every scene sound and every sound of the trades exists; an unknown name is silence',async()=>{
+  const {cue,names,count}=await import('../src/life/hud/cues.js'),story=await import('../src/game/story-sounds.js'),works=await import('../src/life/trades/works/sound.js'),sets=await import('../src/life/sets/sound.js'),{readFileSync}=await import('node:fs');
+  const heard=[],on=[],audio={ready:true,ctx:{currentTime:0},thing(id,o){heard.push([id,o]);return true},sustain(id,o){on.push(id);return {set(){},stop(){}}},again(id){on.push(id);return {stop(){}}}};
+  const all=(f,list,what)=>{for(const n of list){heard.length=0;f(n);assert.ok(heard.length>0,what+' '+n+' is silent');for(const [id,o] of heard){assert.ok(voices[id],what+' '+n+' wants '+id);assert.ok(Number.isFinite(o.db)&&o.db<=-19&&o.db>=-60,what+' '+n+' '+o.db)}}};
+  all(n=>assert.equal(cue(audio,n),true),names,'cue');
+  for(const n of ['splash','wade','stroke','jostle','jar-rock','jar-fall','jar-break-small','jar-break-large','jar-roll','coin-found','touch','coin','cloth','papyrus','pen','wood','clay','metal','bell','water','leaves','pebble','creak','door','fire'])assert.ok(names.includes(n),n);
+  heard.length=0;for(const n of ['nothing','constructor','__proto__',undefined])assert.equal(cue(audio,n),false);assert.equal(heard.length,0);assert.equal(cue(null,'touch'),false);assert.equal(cue({},'touch'),false);
+  cue(audio,'splash',{at:[1,2,3],hard:.5});assert.deepEqual(heard.at(-1)[1].at,[1,2,3]);cue(audio,'coin',{at:.3,big:2.4});assert.equal(heard.at(-1)[0],'coin-big');assert.equal(heard.at(-1)[1].delay,.3);
+  const used=(file,re)=>[...new Set([...readFileSync(new URL('../src/'+file,import.meta.url),'utf8').matchAll(re)].map(m=>m[1]))];
+  all(n=>story.play(audio,n),used('game/story-sounds.js',/^\s+(?:.*,)?([a-z0-9]+):\['[a-z0-9-]+',-/gm).concat(['oar','breath','knock','hinge0','hinge1','hinge2','hand','handdeep','wood','toss','gust','dip','pourin','slop','squelch','snap','vent']),'scene');
+  all(n=>works.play(audio,n,.4),['tick','chip','bronze','dull','hiss','oar','off','step','sack','pebble','spill','wood','green','vent','crack','creak','drip','dip','cut','brush','loaf','peel','good','end'],'work');all(n=>works.play(audio,n,3),['pipe','shed'],'work');
+  all(n=>sets.sound(audio,n,{hz:220}),['pipe','voice','stamp','clap','drink','trumpet'],'set');for(const id of ['pipe-note','sung-note','salpinx','warp-note'])assert.ok(voices[id].note>0,id);
+  story.sea(audio);story.crowd(audio).level(.5);story.singing(audio);for(const o of [{low:420,q:.8},{low:240},{low:190},{low:1500,q:2.4,pink:false},{low:900},{low:1300,q:2.3,pink:false}])works.going(audio,o);const l=story.firstLight(audio);heard.length=0;for(let t=0;t<40;t+=.1)l.update(.1,.7);for(const [id] of heard)assert.ok(voices[id],id);for(const n of ['wave','gull','axe','caller'])assert.ok(heard.some(h=>h[0]===n),n);for(const id of on)assert.ok(voices[id],id);
+  assert.equal(count(audio,{owl:1,obol:3},()=>{},()=>{}).length,4);
+});
+test('nothing in the game goes past the mixing desk',async()=>{
+  const {readdirSync,readFileSync}=await import('node:fs'),root=new URL('../src/',import.meta.url),bad=[];
+  const walk=d=>{for(const e of readdirSync(new URL(d,root),{withFileTypes:true})){const f=d+e.name;if(e.isDirectory())walk(f+'/');else if(/\.js$/.test(e.name)&&!/^(core\/(athens_audio|soundscape)|game\/music|sound\/)/.test(f)&&/createOscillator|createBufferSource|_masterGain/.test(readFileSync(new URL(f,root),'utf8')))bad.push(f)}};
+  walk('');assert.deepEqual(bad,[]);
+});
+test('a small sound plays its own voice at the asked loudness, and one that comes too late is dropped',async()=>{
+  const {window}=globalThis;try{globalThis.window={};
+    const {AthensAudioEngine}=await import('../src/core/athens_audio.js'),{Desk}=await import('../src/sound/desk.js'),{ctx,made}=studio(),a=new AthensAudioEngine();
+    let have=true;const late=[];Object.assign(a,{initialized:true,ctx,desk:new Desk(ctx,{},a.mix),bank:{get:id=>have?{buffer:{duration:1},loud:-23}:null,when:(id,go)=>late.push(go)}});
+    const sources=()=>made.filter(n=>n.kind==='BufferSource');assert.equal(a.thing('no-such-thing'),false);assert.equal(a.thing('constructor'),false);assert.equal(sources().length,0);
+    assert.equal(a.thing('clay',{db:-29}),true);assert.equal(sources().length,1);const g=sources()[0].to[0];assert.ok(Math.abs(20*Math.log10(g.gain.value)+6)<.01);
+    a.thing('pipe-note',{hz:392*1.5,long:.3});assert.equal(sources()[1].playbackRate.value,1.5);assert.ok(sources()[1].end>10.3);
+    for(let i=0;i<60;i++)a.thing('coin');assert.ok(sources().length<=24,'no pile-up: '+sources().length);
+    have=false;a._small=0;assert.equal(a.thing('wood'),true);assert.equal(late.length,1);a.muted=true;assert.equal(a.thing('wood'),false);
+  }finally{if(window===undefined)delete globalThis.window;else globalThis.window=window}
+});
+test('what goes on for minutes is woven, not looped: no second returns within two minutes, and the seams keep the loudness',async()=>{
+  const {Weave}=await import('../src/sound/weave.js'),HZ=50,LONG=130;
+  // The loudness of the sound in three bands, fifty times a second.
+  const bands=id=>{const {chans,sr}=take(id,0),x=chans[0],n=Math.floor(x.length/sr*HZ),out=[];for(const [a,b] of [[.02,.12],[.2,.5]]){let p=0,q=0;const e=new Float32Array(n);for(let i=0;i<x.length;i++){p+=(x[i]-p)*b;q+=(x[i]-q)*a;const j=Math.floor(i/sr*HZ);if(j<n)e[j]+=(p-q)**2}out.push(e.map(v=>v/(sr/HZ)))}return out};
+  const again=e=>{const m=e.reduce((a,b)=>a+b)/e.length,x=e.map(v=>v-m),v=x.reduce((a,b)=>a+b*b,0)/x.length;let top=0,at=0;for(let lag=2*HZ;lag<75*HZ;lag+=2){let c=0;const k=x.length-lag;for(let i=0;i<k;i++)c+=x[i]*x[i+lag];c/=k*v;if(c>top){top=c;at=lag/HZ}}return [top,at]};
+  let seed=7;const random=Math.random;Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  try{for(const id of ['wind','market','cicadas','rain-earth','surf','assembly']){
+    const b=bands(id),dur=b[0].length/HZ,{ctx,made}=studio(),w=new Weave({get:()=>({buffer:{duration:dur},loud:-23})},ctx,id,{});ctx.currentTime=0;for(let t=0;t<LONG;t+=.1){ctx.currentTime=t;w.tick(t)}
+    const pieces=made.filter(n=>n.kind==='BufferSource');assert.ok(pieces.length>12,id);let sum=new Float32Array(LONG*HZ),power=new Float32Array(LONG*HZ),loop=new Float32Array(LONG*HZ);
+    for(const n of pieces){assert.ok(n.loop);const g=n.to[0].gain;void g}
+    // Play the plan: each piece with its ends, over each other.
+    for(const n of pieces){const {at,from,end}=n,long=end-at-.03,x=Math.min(2,long*.4),r=n.playbackRate.value;for(let i=Math.ceil(at*HZ);i<Math.min(sum.length,(at+long)*HZ);i++){const t=i/HZ-at,k=Math.min(1,t/x,(long-t)/x),amp=Math.sin(Math.max(0,k)*Math.PI/2)**2,j=Math.floor(((from+t*r)%dur)*HZ);sum[i]+=amp*(b[0][j]+b[1][j]);power[i]+=amp}}
+    for(let i=0;i<loop.length;i++){const j=i%b[0].length;loop[i]=b[0][j]+b[1][j]}
+    const cut=sum.slice(3*HZ,-3*HZ),[plain]=again(loop),[top,at]=again(cut);assert.ok(plain>.95,id+': the test would find a loop '+plain);assert.ok(top<.6,id+' returns after '+at+' s: '+top.toFixed(2));
+    const p=power.slice(3*HZ,-12*HZ);assert.ok(Math.min(...p)>.6&&Math.max(...p)<1.5,id+' has holes or lumps '+Math.min(...p).toFixed(2)+' '+Math.max(...p).toFixed(2));
+  }}finally{Math.random=random}
+});
+test('a lane is a lane though its ends are not far; the sound of a step begins with the foot',()=>{
+  assert.equal(enclosure([1.6,1.98,5.2,5.2,1.98,1.6,1.98,5.2,5.2,1.98]),'lane');assert.equal(enclosure([2.5,3.1,8.1,8.1,3.1,2.5,3.1,8.1,8.1,3.1]),'lane');
+  for(const v of Object.values(voices))if(/^step-/.test(v.id))for(let i=0;i<v.n;i++){const {chans,sr}=take(v.id,i),x=chans[0];let p=0;for(const s of x)p=Math.max(p,Math.abs(s));let at=0;while(Math.abs(x[at])<p*.2)at++;assert.ok(at/sr<.03,v.id+'/'+i+' comes '+(at/sr*1000).toFixed(0)+' ms late')}
+});
+test('in a crowd, one who falls silent does not drag the others with him: the square never goes quiet',async()=>{
+  const {Soundscape,LIMIT}=await import('../src/core/soundscape.js');
+  const param=()=>({value:0,setTargetAtTime(v){this.value=v},setValueAtTime(v){this.value=v},setValueCurveAtTime(){}}),node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),playbackRate:param(),positionX:param(),positionY:param(),positionZ:param(),connect(){},disconnect(){},start(){},stop(){}});
+  const ctx={currentTime:0};for(const k of ['Gain','BiquadFilter','Panner','BufferSource','Convolver'])ctx['create'+k]=node;
+  const buffer={duration:3},audio={ctx,people:false,animals:false,offline:true,bank:{get:id=>({buffer,loud:-25,id}),room:(id,go)=>go(buffer)},_bus:node,_masterGain:node(),_createPanner:node,surfaceAt:()=>'stone'};
+  const s=new Soundscape(audio,()=>0),crowd=Array.from({length:60},(_,i)=>({id:'p'+i,text:'A man',group:'voices',at:[0,0,1.6],reach:60,db:-26,way:'once',say:['talk-man'],every:[1,3]}));
+  // Sixty people wander, so that now this one and now that one is among the nearest.
+  s._moving=(pos,t)=>{crowd.forEach((e,i)=>{const r=6+5*Math.sin(t*.5+i*2.4),u=i*.7;e.at[0]=Math.cos(u)*r;e.at[1]=Math.sin(u)*r});return crowd};
+  let least=99,most=0;for(let i=0;i<600;i++){ctx.currentTime+=.1;s.update({x:0,y:1.7,z:0},{x:0,z:-1},{hour:11});if(i>30){least=Math.min(least,s.live.size);most=Math.max(most,s.count())}}
+  assert.ok(least>=8,'only '+least+' are left at the worst moment');assert.ok(most<=LIMIT,'channels '+most);s.close();
+});
+test('music: silence under talk, one piece at a time, moments that ask for their own piece, nightfall once',async()=>{
+  const {Music}=await import('../src/game/music.js'),{emit}=await import('../src/game/bus.js'),{ctx,made}=studio(),played=[];ctx.currentTime=0;
+  const node=()=>ctx.createGain(),a={ctx,bank:{ask(){},get:id=>(played.push(id),{buffer:{duration:9},loud:-23})},_bus:node,_send:node,desk:{duck(){}}},m=new Music(a),go=(t0,t1,hour)=>{for(let t=t0;t<t1;t+=.5){ctx.currentTime=t;m.update(t,{hour:typeof hour==='function'?hour(t):hour})}};
+  try{
+    emit('quest',{id:'bier',state:'begin'});go(0,12,10);assert.deepEqual(played,['sorrow']);m.stop();emit('life:home',{kind:'stands'});go(12,20,10);assert.equal(played.at(-1),'house');m.stop();
+    emit('quest',{id:'h-ruin',state:'done'});emit('talk',{on:true});go(20,40,10);assert.equal(played.length,2,'not under talk');emit('talk',{on:false});
+    go(100,160,t=>20.4+(t-100)/100);assert.equal(played.at(-1),'night');const n=played.length;m.stop();go(160,200,t=>20.4+(t-160)/100);assert.equal(played.length,n,'once a night');
+    m.rare=1e9;go(200,230,12);go(230,260,23);assert.equal(played.length,n,'not when the clock is only set');for(const id of played)assert.ok(voices[id]);
+    const gaps=[];for(let i=0;i<40;i++){m.rare=null;m.playing=m.due=null;m.update(1000,{hour:12});gaps.push(m.rare-1000)}assert.ok(Math.min(...gaps)>=240,'long silences');
+  }finally{m.close()}
 });

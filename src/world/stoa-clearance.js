@@ -21,6 +21,12 @@ const halls=[sites.south_stoa_i,sites.stoa_poikile,sites.royal_stoa,sites.stoa_z
     return {x,z,c:Math.cos(yaw),s:Math.sin(yaw),bounds};
   });
 
+/** The halls as plain boxes, eaves included, for the crowns round them (tree-room.js). */
+export const stoaBoxes=(eave=.45)=>halls.flatMap(({x,z,c,s,bounds})=>bounds.map(([x0,x1,z0,z1])=>{
+  const u=(x0+x1)/2,v=(z0+z1)/2;
+  return {x,z,cx:x+c*u+s*v,cz:z-s*u+c*v,halfW:(x1-x0)/2+eave,halfD:(z1-z0)/2+eave,rotY:Math.atan2(s,c)};
+}));
+
 export function overlapsStoa(x,z,pad){
   for(const hall of halls){
     const dx=x-hall.x,dz=z-hall.z;

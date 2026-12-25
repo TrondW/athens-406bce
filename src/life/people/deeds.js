@@ -67,6 +67,8 @@ export const deeds=[
   say:['We’ve got doors in this street. I only mention it. They’re the flat things.','I’ve put a pot on top of my wall. It isn’t against you. It’s against anybody who does what you do.','You came over a wall, they say. With your legs, I’m not surprised. But the women of the house, man.']},
  {id:'yard-mended',good:0,when:()=>false,by:[],tell:'came over {somebody’s wall|a roof}, and {went back and said that he was sorry|went back for his sandal}',
   say:['[kin] You went back and said that you were sorry about that wall. My brother’s been coming over ours for ten years.']},
+ {id:'shoves',good:-1,when:()=>false,by:[],tell:'walks {into people|through people|over children}, and {doesn’t turn round|laughs|asks an obol for it}',
+  say:['I’ll step aside, if it’s all the same to you. I’ve heard how you come down a street.','You’re the one who walks into people. My cousin showed me. The place is quite green.','There’s a wall on this side, and there’s you. I’ll take the wall.']},
 ];
 export const deedOf=new Map(deeds.map(d=>[d.id,d]));
 /** Every deed that has come about and is not on his record yet. */

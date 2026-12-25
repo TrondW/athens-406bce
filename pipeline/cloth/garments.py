@@ -632,9 +632,9 @@ def simulate(name, quick=False):
             t.cycle(gait, 7 if gait == 'run' else 4, True, g.get('calm', 1.), w)
         for pose in g['rests']:
             t.back()
-            t.free = False
+            t.free = pose in g.get('off', {})
             t.barrel = 1. if pose == 'ride' and g.get('horse') else 0.
-            t.move('to:' + pose, .9, 1.5)
+            t.move('to:' + pose, g.get('ease', .9), 1.5)
             t.hold('to:' + pose, 1.2, 2.)
             t.hold('to:' + pose, .4, 6.)
             t.snap(pose)
@@ -655,12 +655,17 @@ def simulate(name, quick=False):
             grown[f] = min(1., grown[f - 1] + 1 / 50) if t.horse[f] else 0.
         arrays |= dict(barrel=grown * .29, barrelTop=np.array([seat - .005]))
     if any(t.hands):
-        hand = np.array(['Hand' in n or 'Finger' in n for n in body.names])
+        sides = 'R' if g.get('off') else 'LR'
+        hand = np.array([('Hand' in n or 'Finger' in n) and n[0] in sides for n in body.names])
         away = np.where(hand[body.bi], body.bw, 0).sum(1) > .5
-        for side in '' if g.get('buttons') else 'LR':   # and the forearm that carries it, unless a sleeve hangs on it
+        for side in '' if g.get('buttons') else sides:   # and the forearm that carries it, unless a sleeve hangs on it
             a, b = body.joint[side + '_Forearm'], body.joint[side + '_Hand']
             along = ((body.P - a) * (b - a)).sum(1) / ((b - a) ** 2).sum()
             away |= (along > .2) & (np.abs(body.P[:, 0]) > .3)
+        if g.get('off'):                        # the whole arm that lies upon the cloth, from the middle of the upper arm
+            a, b = body.joint['R_UpperArm'], body.joint['R_Forearm']
+            arm = np.array([n in ('R_UpperArm', 'R_Forearm') for n in body.names])
+            away |= (np.where(arm[body.bi], body.bw, 0).sum(1) > .5) & (((body.P - a) * (b - a)).sum(1) / ((b - a) ** 2).sum() > .45)
         far = away[body.T].any(1)
         arrays |= dict(bodyTri=np.r_[body.T[~far], body.T[far]], handTris=np.array([int(far.sum())]), handsOff=np.array(t.hands))
     if hold:

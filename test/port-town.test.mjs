@@ -9,7 +9,7 @@ import {portTown,townObstacles,townRuns,toGrid,PORT_CIRCUIT} from '../src/geo/po
 import {quayPlan} from '../src/geo/port-quay.js';
 import {portFleet,fleetObstacles} from '../src/geo/port-fleet.js';
 import {portPeople,PORT_DISTRICTS} from '../src/geo/port-people.js';
-import {circuitPlan} from '../src/world/port-town-model.js';
+import {circuitPlan,doorGoods} from '../src/world/port-town-model.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {portBeasts} from '../src/world/port-animals.js';
 import {porterPosts,portStreets} from '../src/living/folk-stages.js';
@@ -44,6 +44,11 @@ test('the grid of Hippodamos has dry plots on one bearing, and nothing stands in
   assert.ok(steps>10000&&streets.length>500);
 });
 
+test('no jar or bench by a harbour door stands in the steps up to it',()=>{
+  const goods=doorGoods(basinSurface),kinds=new Set(goods.map(g=>g.kind));
+  assert.ok(goods.length>600&&kinds.size>=14,`${goods.length} sets of ${kinds.size} kinds`);
+  for(const g of goods)for(const [a,b] of g.flights)assert.ok(g.u+g.half<=a||g.u-g.half>=b,`${g.kind} at ${g.x.toFixed(1)}, ${g.z.toFixed(1)}`);
+});
 test('ship-sheds number over two hundred and their ships ride clear of the fairways',()=>{
   const slips=port=>PORT_FEATURES.filter(f=>f.kind==='shipsheds'&&f.port===port).reduce((n,f)=>n+f.count,0);
   // No more than the dockyard lists of the following century.

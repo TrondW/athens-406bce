@@ -105,9 +105,9 @@ export function gutter(parts,random,stage){
 // slope of melted clay with broken brick and tile. keep: [along, half, height,
 // half] of a piece of the coat on the street side that is still whole.
 export function ruinWall(parts,random,{at:[x,z,u,v],h,keep=null}){
-  const L=Math.hypot(u-x,v-z),n=h.length-1,T=mudbrickWidth,m=parts.joinery,yaw=Math.atan2(z-v,u-x),inner=L<4.2;
+  const L=Math.hypot(u-x,v-z),n=h.length-1,T=mudbrickWidth,m=parts.joinery,coat=parts['mudbrick-plaster'],mud=parts['beaten-earth'],raw=k=>[.84*k,0,0,0],yaw=Math.atan2(z-v,u-x),inner=L<4.2;
   const top=s=>{const t=Math.max(0,Math.min(n-1e-6,s/L*n)),j=Math.floor(t),q=t-j;return h[j]+(h[j+1]-h[j])*(q*q*(3-2*q))};
-  frame([m,parts.fieldstone],x,z,yaw,()=>{
+  frame([m,mud,coat,parts.fieldstone],x,z,yaw,()=>{
     const s=parts.fieldstone,SEAT=.36;
     for(const side of [-1,1])for(let a=0;a<L-.05;){
       const w=Math.min(L-a,.24+.26*random());for(let y=0,k=0;k<2;k++){const t=.16+.05*random();if(top(a+w/2)>y+.12)boxC(s,a+w/2,y+t/2-.02,side*(T/2-.10+.02*random()),w-.012,t,.22+.03*random(),.035,[.80+.32*random(),0,0,0]);y+=t}
@@ -120,14 +120,14 @@ export function ruinWall(parts,random,{at:[x,z,u,v],h,keep=null}){
         const a=Math.max(0,i*w+shift),b=Math.min(L,(i+1)*w+shift);if(b-a<.06)continue;
         const left=top((a+b)/2)-y+.10*(random()-.5);if(left<0)continue;
         // The higher and the more alone a brick lies, the rounder it is.
-        const worn=1-ease(0,.35,left),k=.78+.34*random(),e=.03+.07*worn,H=brickCourse-.010-.02*worn*random(),d=T/2-.012*random()-.06*worn,cc=c('brick',k),lit=c('brick',k*1.12);
+        const worn=1-ease(0,.35,left),k=.78+.34*random(),e=.03+.07*worn,H=brickCourse-.010-.02*worn*random(),d=T/2-.012*random()-.06*worn,cc=raw(k),lit=raw(k*1.12);
         const p=[[a+.004,-d],[b-.004,-d],[b-.004,d],[a+.004,d]],q=[[a+e,-d+e],[b-e,-d+e],[b-e,d-e],[a+e,d-e]],lo=y-H/2,hi=y+H/2,md=y+H/2-.02-.03*worn;
-        for(let j=0;j<4;j++){const g=p[j],f=p[(j+1)%4],g2=q[j],f2=q[(j+1)%4];m.quadP([f[0],lo,f[1]],[g[0],lo,g[1]],[g[0],md,g[1]],[f[0],md,f[1]],cc);m.quadP([f[0],md,f[1]],[g[0],md,g[1]],[g2[0],hi,g2[1]],[f2[0],hi,f2[1]],lit)}
-        m.quadP(...[3,2,1,0].map(j=>[q[j][0],hi,q[j][1]]),lit);
+        for(let j=0;j<4;j++){const g=p[j],f=p[(j+1)%4],g2=q[j],f2=q[(j+1)%4];mud.quadP([f[0],lo,f[1]],[g[0],lo,g[1]],[g[0],md,g[1]],[f[0],md,f[1]],cc);mud.quadP([f[0],md,f[1]],[g[0],md,g[1]],[g2[0],hi,g2[1]],[f2[0],hi,f2[1]],lit)}
+        mud.quadP(...[3,2,1,0].map(j=>[q[j][0],hi,q[j][1]]),lit);
       }
     }
     // Dark mortar in the joints.
-    for(let i=0;i<bricks*2;i++){const a=i*w/2,b=a+w/2,y=Math.min(top(a),top(b))-.10;if(y>SEAT+.05)block(m,(a+b)/2,(SEAT+y)/2,0,w/2,y-SEAT,T-.035,c('brick',.42))}
+    for(let i=0;i<bricks*2;i++){const a=i*w/2,b=a+w/2,y=Math.min(top(a),top(b))-.10;if(y>SEAT+.05)block(mud,(a+b)/2,(SEAT+y)/2,0,w/2,y-SEAT,T-.035,raw(.42))}
     // The coat of lime and clay that still holds: a finger thick, whole in the
     // middle of the wall, eaten back from the top and from the wet foot. Its
     // edge stands proud, and behind it one sees the courses.
@@ -145,8 +145,11 @@ export function ruinWall(parts,random,{at:[x,z,u,v],h,keep=null}){
         const Q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],p=[],cut=[];
         for(let e=0;e<4;e++){const [a,b]=Q[e],[u1,v1]=Q[(e+1)%4],f=on(a,b),g=on(u1,v1);if(f>0)p.push([a*G,b*G]);if(f>0!==g>0){const t=f/(f-g);const q=[(a+(u1-a)*t)*G,(b+(v1-b)*t)*G];cut.push([p.length,f>0]);p.push(q)}}
         if(p.length<3)continue;
-        const mid=[(i+.5)*G,(j+.5)*G],edge=Math.min(1,Math.max(0,field(...mid))/.22),wet=ease(.95,.30,mid[1])*.45+.25*(1-edge)+.18*n1(...mid,2.6,9),col=mix(c('lime',.80+.14*n1(...mid,3.4,2)),c('brick',1.05),Math.min(.75,wet));
-        const P=p.map(([a,b])=>[a,b,out]);for(let k=2;k<P.length;k++)side>0?m.triP(P[0],P[k-1],P[k],col):m.triP(P[0],P[k],P[k-1],col);
+        // White above, where the lime still holds; towards the wet foot and the broken edge the clay shows through.
+        const P=p.map(([a,b])=>{
+          const edge=Math.min(1,Math.max(0,field(a,b))/.22),wet=Math.min(.95,ease(.95,.30,b)*.55+.30*(1-edge)+.30*n1(a,b,2.6,9));
+          return coat.v(a,b,out,0,0,side,[(.72+.16*n1(a,b,3.4,2))*(1-.18*wet),2+wet,0,0]);
+        });for(let k=2;k<P.length;k++)side>0?coat.t(P[0],P[k-1],P[k]):coat.t(P[0],P[k],P[k-1]);
         // The broken edge, back to the brick: rough and in its own shade.
         if(cut.length===2){const a=p[cut[0][0]],b=p[cut[1][0]],[A,B]=cut[0][1]?[a,b]:[b,a],rim=c('straw',.52+.2*random());const q=[[A[0],A[1],out],[A[0],A[1],o-side*.004],[B[0],B[1],o-side*.004],[B[0],B[1],out]];if(side<0)q.reverse();m.quadP(...q,rim)}
       }
@@ -155,18 +158,18 @@ export function ruinWall(parts,random,{at:[x,z,u,v],h,keep=null}){
     for(const side of [-1,1]){
       const k=Math.max(3,Math.round(L/.34)),prof=i=>{const s=i/k*L,q=noise(s*1.3+x*7,side*5+z)*.7+noise(s*4,side*9+x)*.3,wide=(.18+.75*q)*(side>0&&z>-1&&yaw===0?.45:1),high=(.05+.42*q)*Math.min(1,top(s)),z0=side*(T/2-.04);
         return [[s,high,z0],[s,high*.62,z0+side*wide*.30],[s,high*.22,z0+side*wide*.68],[s,-.02,z0+side*wide]]};
-      let last=prof(0);for(let i=1;i<=k;i++){const next=prof(i);for(let j=0;j<3;j++){const q=[last[j],next[j],next[j+1],last[j+1]];if(side>0)q.reverse();m.quadP(...q.reverse(),c('brick',.66+.10*j+.10*random()))}last=next}
+      let last=prof(0);for(let i=1;i<=k;i++){const next=prof(i);for(let j=0;j<3;j++){const q=[last[j],next[j],next[j+1],last[j+1]];if(side>0)q.reverse();mud.quadP(...q.reverse(),raw(.66+.10*j+.10*random()))}last=next}
     }
     // What fell: brick broken in two and three, and here and there a tile. Most
     // of it lies where the wall is lowest.
     for(const side of [-1,1])for(let i=0,N=Math.round(L*(inner?3:5));i<N;i++){
       const a=.15+random()*(L-.3),low=1-Math.min(1,top(a)/1.9);if(random()>.30+low*.9)continue;
       const lane=side>0&&z>-1&&yaw===0,r=random(),off=(.06+(lane?.30:.62)*r*r)*side,y=.05+Math.max(0,.24*(1-r*1.5))*(.4+low),tile=random()<.2;
-      m.push().translate(a,y,side*T/2+off).rotateY(random()*6.28).rotateZ((random()-.5)*.8).rotateX((random()-.5)*.6);
+      const at=tile?m:mud;at.push().translate(a,y,side*T/2+off).rotateY(random()*6.28).rotateZ((random()-.5)*.8).rotateX((random()-.5)*.6);
       if(tile){const w=.13+.10*random(),d=.12+.10*random(),k=c('clay',.75+.4*random());block(m,0,0,0,w,.022,d,k);block(m,w/2-.012,.018,0,.024,.034,d,k)}
-      else{const w=.13+.20*random(),h=brickCourse*(.75+.2*random()),d=.12+.16*random();const k=.72+.40*random(),lit=c('brick',k*1.1),e=.02+.02*random(),P=(q,y)=>[[-w/2+q,y,-d/2+q],[-w/2+q,y,d/2-q],[w/2-q,y,d/2-q],[w/2-q,y,-d/2+q]],A=P(.006,-h/2),B=P(0,h/2-e),D=P(e,h/2); // worn round on top
-        for(let j=0;j<4;j++){const n=(j+1)%4;m.quadP(A[j],A[n],B[n],B[j],c('brick',k));m.quadP(B[j],B[n],D[n],D[j],lit)}m.quadP(...D,lit)}
-      m.pop();
+      else{const w=.13+.20*random(),h=brickCourse*(.75+.2*random()),d=.12+.16*random();const k=.72+.40*random(),lit=raw(k*1.1),e=.02+.02*random(),P=(q,y)=>[[-w/2+q,y,-d/2+q],[-w/2+q,y,d/2-q],[w/2-q,y,d/2-q],[w/2-q,y,-d/2+q]],A=P(.006,-h/2),B=P(0,h/2-e),D=P(e,h/2); // worn round on top
+        for(let j=0;j<4;j++){const n=(j+1)%4;mud.quadP(A[j],A[n],B[n],B[j],raw(k));mud.quadP(B[j],B[n],D[n],D[j],lit)}mud.quadP(...D,lit)}
+      at.pop();
     }
   });
 }

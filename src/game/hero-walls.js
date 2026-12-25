@@ -2,17 +2,19 @@
 // which way it faces. With that he is slower in time and goes along it, as a
 // man does who sees it, instead of being stopped by it from one picture to the next.
 
+import {LOW} from './headroom.js';
+
 const HIT={far:0,nx:0,nz:0,high:0,tag:null};
 /**
  * The next upright thing a man of half width r, standing at height y, would
  * touch on the way (dx,dz), at most `range` metres off, or null. People are
  * left out: he goes round them. The answer is used again by the next call.
  */
-export function wallAhead(world,x,z,y,dx,dz,range,r,tall=1.72){
+export function wallAhead(world,x,z,y,dx,dz,range,r,tall=LOW){
   if(!world)return null;
   const pad=r+.1,ex=x+dx*range,ez=z+dz*range,list=world._collect(Math.min(x,ex)-pad,Math.max(x,ex)+pad,Math.min(z,ez)-pad,Math.max(z,ez)+pad);let best=null;HIT.far=range;
   for(const c of list){
-    if(y>=c.maxY-.20||y+tall<=c.minY+.12||c.tag==='person'||c.isPassable?.())continue;
+    if(y>=c.maxY-.20||y+tall<=c.minY+.12||c.tag?.startsWith('person')||c.isPassable?.())continue;
     let s=0;
     for(let i=0;i<14;i++){
       const px=x+dx*s-c.cx,pz=z+dz*s-c.cz;let nx,nz,d;

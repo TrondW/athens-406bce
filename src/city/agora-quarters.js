@@ -168,8 +168,9 @@ export function finish(group,parts,random){
       const k=(aux.getX(i)||1)*strength;
       // Washes are stored one higher than their index: boxC marks every
       // chamfer with 1 in this channel, which must not read as whitewash.
-      const wash=washes[Math.max(0,(aux.getY(i)|0)-1)]??washes[0];
-      tint[3*i]=wash[0]*k;tint[3*i+1]=wash[1]*k;tint[3*i+2]=wash[2]*k;
+      // What is over the whole number says how far the wash has gone from the clay.
+      const y=aux.getY(i),wash=washes[Math.max(0,(y|0)-1)]??washes[0],bare=y-(y|0);
+      for(let c=0;c<3;c++)tint[3*i+c]=(wash[c]+(washes[0][c]-wash[c])*bare)*k;
     }
     g.setAttribute('color',new BufferAttribute(tint,3));
     g.deleteAttribute('aux');

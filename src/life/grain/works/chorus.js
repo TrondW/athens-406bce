@@ -1,7 +1,7 @@
 // The frogs' dance: the one in front shows the steps, and one does them after
 // him, in time. Four rounds, each a little longer than the last.
 import {Bench,grain} from '../../home/works/bench.js';
-import {C,RED,frieze,plate,tally} from '../../works-art/brush.js';
+import {C,SILVER,frieze,plate,tally} from '../../works-art/brush.js';
 import {figure,blend} from '../../works-art/figure.js';
 import {pipes,stone} from '../../works-art/things.js';
 const WAYS=['left','right','up','down'],NAME={left:'Left',right:'Right',up:'Jump',down:'Down'},LENGTH=[3,4,5,6],PACE=.62;
@@ -33,9 +33,9 @@ export default class Chorus extends Bench{
   draw(c,w,h){
     const floor=frieze(c,w,h),p=this.pose,on=p.t>0,small=w<620,H=small?Math.min((floor-104)*.44,w*.56):Math.min((floor-104)*.86,w*.27),n=small||w>=1100?small?3:5:4,step=small?0:H*.17,lx=small?w*.5:Math.max(H*.5,w*.12),up=small?floor-H*1.10:floor-step,x0=small?H*.28:lx+H*.66,x1=w-(small?H*.28:w>900?H*.78:H*.34);
     // The one in front stands on a step and shows it; the others look at him. On a narrow pot he has a row to himself.
-    if(small){c.fillStyle=C.clay;c.fillRect(w*.08,up,w*.84,2)}else stone(c,lx-H*.34,floor,H*.68,step,1);
-    if(!small&&w>900)figure(c,w-H*.26,floor,H*.98,'pipe',{dir:-1,dress:'long',head:'youth',wears:'band',hem:true,over:pipes(RED)});
-    const me=n>>1;for(let i=0;i<n;i++){const x=n>1?x0+(x1-x0)*i/(n-1):x0,late=i===n-1?.07:0;this.frog(c,x,floor,H*(i===me?1:.95),on&&p.who===1?p.way:null,p.t+(p.t>0?late:0),-1,i===me?{i,wears:'frog',cloth:C.white,thin:'#a08c6c'}:{i,wears:i%3===1?'frogUp':'frog',head:i===1?'man':'youth'})}
+    if(small){c.fillStyle=C.silver;c.fillRect(w*.08,up,w*.84,2)}else stone(c,lx-H*.34,floor,H*.68,step,1);
+    if(!small&&w>900)figure(c,w-H*.26,floor,H*.98,'pipe',{dir:-1,dress:'long',head:'youth',wears:'band',hem:true,over:pipes(SILVER)});
+    const me=n>>1;for(let i=0;i<n;i++){const x=n>1?x0+(x1-x0)*i/(n-1):x0,late=i===n-1?.07:0;this.frog(c,x,floor,H*(i===me?1:.95),on&&p.who===1?p.way:null,p.t+(p.t>0?late:0),-1,i===me?{i,wears:'frog',cloth:C.white,thin:C.fold}:{i,wears:i%3===1?'frogUp':'frog',head:i===1?'man':'youth'})}
     this.frog(c,lx,up,H*.95,on&&p.who===0?p.way:null,p.t,1,{i:0,wears:'frog',hem:true});
     // The step in words, while it is shown; and how far he is.
     const word=on?NAME[p.way]:this.mine&&!(this.rest>0)?'Now you':'';if(word)plate(c,word,w/2,38);

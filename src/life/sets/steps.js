@@ -6,7 +6,7 @@
 // score is a plain list (see notes()), so that a test can dance it.
 import {Bench,grain} from '../home/works/bench.js';
 import {Lens} from './lens.js';
-import {C,RED,frieze,ground,say,shape,strokes,ring,dot,tally,clamp} from '../works-art/brush.js';
+import {C,SILVER,frieze,ground,say,shape,strokes,ring,dot,tally,clamp,wrong} from '../works-art/brush.js';
 import {figure,blend,poses,handAt} from '../works-art/figure.js';
 import {bird,pipes,pipesDown} from '../works-art/things.js';
 import {sound} from './sound.js';
@@ -81,34 +81,34 @@ export default class Steps extends Bench{
   update(dt){super.update(dt);if(this.lens?.on){if(this.done&&this.home!==undefined&&(this.home-=dt)<0){this.lens.back(1.0);this.home=undefined}this.lens.update(dt)}}
   // ---- what one sees ----
   draw(c,w,h){
-    if(this.mode==='echo')return this._drawEcho(c,w,h);const k=RED,small=w<620,low=this.city?h*.74:h*.70;if(this.city)c.clearRect(0,0,w,h);
+    if(this.mode==='echo')return this._drawEcho(c,w,h);const k=SILVER,small=w<620,low=this.city?h*.74:h*.70;if(this.city)c.clearRect(0,0,w,h);
     if(!this.city){
       ground(c,0,0,w,h);const g=frieze(c,w,low+h*.02),H=Math.min(h*.52,w*(small?.52:.36)),n=small?3:5,b=clamp((this.beat??1)*4),up=Math.sin(Math.PI*b)*.7,now=this.list[Math.max(0,this.pipeAt-1)],dark=now?.dark,span=small?w*.94:Math.min(w*.80,H*3.6),x0=(small?w*.5:w*.44)-span/2,on=this.mode==='perform',look=this.life.flags?.['b3:look'];
       const wool={sail:C.white,blue:'#4a7c93',bare:C.deep}[look];
       for(let i=0;i<n;i++){const me=i===(n>>1),x=x0+span*(i+.5)/n,L=me?this.foot[0]:dark?0:this.side?up:0,R=me?this.foot[1]:dark?0:this.side?0:up,cl=me?this.clap:now?.key==='act'?1-b:0,z=this.still?.5:1;
         const p=blend(L>=R?'stamp':OTHER,'clap',clamp(cl*1.4)),pose=blend('stand',p,Math.max(cl,clamp((L>=R?L:R)*1.2)*z));
-        figure(c,x,g,H*(me?1.03:.97),pose,{dress:'exomis',head:on?'man':['man','youth','man','old','youth'][(i+(small?1:0))%5],...(on?{mask:1,wears:'blade'}:{}),cloth:me?C.white:on&&wool&&look!=='sail'?wool:undefined,thin:me?'#a08c6c':undefined,handN:cl>.4?'flat':'fist',handF:cl>.4?'flat':'fist'})}
+        figure(c,x,g,H*(me?1.03:.97),pose,{dress:'exomis',head:on?'man':['man','youth','man','old','youth'][(i+(small?1:0))%5],...(on?{mask:1,wears:'blade'}:{}),cloth:me?C.white:on&&wool&&look!=='sail'?wool:undefined,thin:me?C.fold:undefined,handN:cl>.4?'flat':'fist',handF:cl>.4?'flat':'fist'})}
       if(!small)figure(c,x0+span+H*.36,g,H*.97,'pipe',{dir:-1,dress:'long',head:'youth',wears:'band',hem:true,over:dark?pipesDown:pipes(k),reach:dark?{near:[x0+span+H*.30,g-H*.46],far:[x0+span+H*.27,g-H*.44]}:null});
     }
     // the lane: three lines, one for each foot and one for the hands
     const y0=low+h*.045,room=h-y0-h*.02,row=room/3,hx=w*(small?.24:.28),speed=w*(small?.36:.26),keys=['left','act','right'],name=['Left','Clap','Right'];
-    c.fillStyle=this.city?'#120c09e0':C.ink;c.fillRect(0,y0-10,w,h-y0+10);if(this.city){c.fillStyle=C.clay;c.fillRect(0,y0-10,w,2)}
+    c.fillStyle=this.city?'#10160be0':C.ink;c.fillRect(0,y0-10,w,h-y0+10);if(this.city){c.fillStyle=C.fold;c.fillRect(0,y0-10,w,2)}
     keys.forEach((q,i)=>{const y=y0+row*(i+.5),p=q==='act'?this.clap:this.foot[i?1:0];strokes(c,[[[[0,y],[w*.5,y],[w,y]],1.4,1,1]],C.thin);say(c,name[i],16,y-1,{size:small?17:19,align:'left',base:'middle'});dot(c,hx,y,row*.40,C.ink);ring(c,hx,y,row*.40,2.5+3*p,C.pale)});
     for(const o of this.list){const x=hx+(o.t-this.at)*speed;if(x<hx*.62)continue;if(x>w+40)break;if(o.done==='hit'&&x<hx)continue;const y=y0+row*(keys.indexOf(o.key)+.5);if(o.dark&&!this.calm){const q=1-(x-hx)/(w*.5);if(q<0)continue;c.globalAlpha=.10+.12*q}else c.globalAlpha=o.done==='miss'?.25:1;
       if(o.key==='act'){for(const d of [-1,1])handAt(c,x+d*row*.05,y+row*.22,row*.058,'flat',-Math.PI/2+d*.12,{k:{...k,body:C.gold},dir:d})}else sole(c,x,y,Math.min(row*.46,w*.04),o.key==='left'?-1:1,o.long)}c.globalAlpha=1;
-    if(this.flash){c.globalAlpha=1-this.flash.t/.4;say(c,this.flash.ok?'In time':'Off',hx+row*.62,y0+row*.5,{size:19,c:this.flash.ok?C.pale:C.lit,base:'middle',align:'left',how:'600'});c.globalAlpha=1}
+    if(this.flash){c.globalAlpha=1-this.flash.t/.4;say(c,this.flash.ok?'In time':'Off',hx+row*.62,y0+row*.5,{size:19,c:this.flash.ok?C.right:wrong(),base:'middle',align:'left',how:'600'});c.globalAlpha=1}
   }
   // The boy sings, the other sings it back: birds on four lines between them.
   _drawEcho(c,w,h){
-    const k=RED,small=w<620,g=frieze(c,w,h),H=Math.min(h*.66,w*.50),L=lines[Math.min(this.i,lines.length-1)],he=this.phase==='he',you=this.phase==='you',bx=w*(small?.17:.15),mx=w*(small?.84:.86);
-    figure(c,bx,g,H*.72,he?'talk':'stand',{dress:'tunic',head:'boy',big:1.12,look:he?-.12:0,sings:he&&this.now&&this.t-(this.nowAt??0)<.34,handN:he?'open':'fist'});figure(c,mx,g,H,you?'talk':'stand',{dir:-1,dress:'cloak',head:'man',cloth:C.white,thin:'#a08c6c',look:you?-.08:.10,sings:you&&this.pop<.34,handN:you?'open':'fist'});
-    const x0=w*(small?.10:.29),x1=w*(small?.90:.70),top=h*(small?.13:.17),step=((small?g-H*1.12:g-H*.22)-top)/4,line=['High','Higher','Lower','Low'],S=[];for(let i=0;i<4;i++){const y=top+step*(i+.5);S.push([[[x0,y],[(x0+x1)/2,y+1],[x1,y]],2.2,.8,.8]);if(!small)say(c,line[i],x0-12,y,{size:19,align:'right',base:'middle'});else say(c,line[i],x0,y-6,{size:16,align:'left',c:C.lit})}strokes(c,S,C.clay);
+    const k=SILVER,small=w<620,g=frieze(c,w,h),H=Math.min(h*.66,w*.50),L=lines[Math.min(this.i,lines.length-1)],he=this.phase==='he',you=this.phase==='you',bx=w*(small?.17:.15),mx=w*(small?.84:.86);
+    figure(c,bx,g,H*.72,he?'talk':'stand',{dress:'tunic',head:'boy',big:1.12,look:he?-.12:0,sings:he&&this.now&&this.t-(this.nowAt??0)<.34,handN:he?'open':'fist'});figure(c,mx,g,H,you?'talk':'stand',{dir:-1,dress:'cloak',head:'man',cloth:C.white,thin:C.fold,look:you?-.08:.10,sings:you&&this.pop<.34,handN:you?'open':'fist'});
+    const x0=w*(small?.10:.29),x1=w*(small?.90:.70),top=h*(small?.13:.17),step=((small?g-H*1.12:g-H*.22)-top)/4,line=['High','Higher','Lower','Low'],S=[];for(let i=0;i<4;i++){const y=top+step*(i+.5);S.push([[[x0,y],[(x0+x1)/2,y+1],[x1,y]],2.2,.8,.8]);if(!small)say(c,line[i],x0-12,y,{size:19,align:'right',base:'middle'});else say(c,line[i],x0,y-6,{size:16,align:'left',c:C.rope})}strokes(c,S,C.fold);
     // His are red like the clay and look at the other; the ones sung back are white and look at him.
-    const put=(n,i,own,big)=>{const x=x0+(x1-x0)*(i+(small?1.15:.7))/(L.length+(small?.7:.4)),y=top+step*(3-high[n]+.5);bird(c,x,y,Math.min(step*.40,small?17:27)*(big?1.25:1),{k,tone:own?C.white:C.clay,dir:own?-1:1})};
+    const put=(n,i,own,big)=>{const x=x0+(x1-x0)*(i+(small?1.15:.7))/(L.length+(small?.7:.4)),y=top+step*(3-high[n]+.5);bird(c,x,y,Math.min(step*.40,small?17:27)*(big?1.25:1),{k,tone:own?C.white:C.gold,dir:own?-1:1})};
     if(he||this.phase==='oops')L.slice(0,this.phase==='oops'?L.length:this.j).forEach((n,i)=>put(n,i,false,i===this.j-1&&this.t-(this.nowAt??0)<.3));this.sung.forEach((n,i)=>put(n,i,true,i===this.sung.length-1&&this.pop<.2));
     tally(c,w/2,Math.max(24,h*.055),this.i,lines.length,13,k);
   }
 }
 const OTHER={...poses.stamp,fn:poses.stamp.ff,ff:poses.stamp.fn};
 /** The print of a sandal: long for a long step, short for a short one; the hollow of the foot tells left from right. */
-function sole(c,x,y,s,side,long){const l=long?1.75:1.0;c.save();c.translate(x,y);shape(c,[[-s*l,0],[-s*.86*l,-s*.44*side],[-s*.3*l,-s*.40*side],[s*.2*l,-s*.60*side],[s*.78*l,-s*.58*side],[s*l,-s*.1*side],[s*.82*l,s*.34*side],[s*.25*l,s*.42*side],[-s*.3*l,s*.16*side],[-s*.84*l,s*.38*side]],C.clay,C.ink,1.6);strokes(c,[[[[-s*.62*l,-s*.22*side],[-s*.62*l,s*.18*side]],2,.9,.9],[[[s*.18*l,-s*.42*side],[s*.62*l,-s*.06*side],[s*.18*l,s*.22*side]],2.2,.8,.8]],C.ink);c.restore()}
+function sole(c,x,y,s,side,long){const l=long?1.75:1.0;c.save();c.translate(x,y);shape(c,[[-s*l,0],[-s*.86*l,-s*.44*side],[-s*.3*l,-s*.40*side],[s*.2*l,-s*.60*side],[s*.78*l,-s*.58*side],[s*l,-s*.1*side],[s*.82*l,s*.34*side],[s*.25*l,s*.42*side],[-s*.3*l,s*.16*side],[-s*.84*l,s*.38*side]],C.silver,C.ink,1.6);strokes(c,[[[[-s*.62*l,-s*.22*side],[-s*.62*l,s*.18*side]],2,.9,.9],[[[s*.18*l,-s*.42*side],[s*.62*l,-s*.06*side],[s*.18*l,s*.22*side]],2.2,.8,.8]],C.ink);c.restore()}

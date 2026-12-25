@@ -59,6 +59,14 @@ export function gatePlan(gate) {
   const offset=gate.width*.5+(sacred?tw*.5+.15:tw*.45);
   return {tw,td,offset,cut:sacred?23.1:cut,incoming:cut};
 }
+// The limestone foot of a road gate's tower stands out in two steps. `rel` is the ground against the middle of the gate.
+// What is drawn and what is solid both ask here.
+export function gateFoot(gate,side,rel){
+  const {tw,td,offset}=gatePlan(gate),x=side*offset;let low=rel(x,0),high=low;
+  for(const a of [-1,1])for(const b of [-1,1]){const h=rel(x+a*(tw/2+.82),b*(td/2+.82));low=Math.min(low,h);high=Math.max(high,h)}
+  const lower=Math.max(1.08,high+.42);
+  return {x,low,lower,upper:lower+.72,steps:[[tw/2+.81,td/2+.81,lower],[tw/2+.42,td/2+.42,lower+.72]]};
+}
 
 // The two Piraeus curtains are fitted to excavated sections in Tavros
 // and Moschato. The earlier Phaleric alignment and state are conjectural.

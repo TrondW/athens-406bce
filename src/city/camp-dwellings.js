@@ -5,19 +5,24 @@
 import {DoubleSide,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {campDwelling,campFar,campKinds} from '../world/camp-kit.js';
-import {kitMaterial,surfaced} from '../world/sanctuary-surface.js';
+import {freshKit,surfaced} from '../world/sanctuary-surface.js';
 import {campSites} from './long-wall-camp.js';
 import {shelterCloth} from './long-wall-shelters.js';
+import {partBefore} from '../game/hero-fade.js';
 
 // Sailcloth and hair tents, reed huts, and huts of old house timber.
 const share=[.34,.58,.80,1],block=300,near=40,gone=new Matrix4().makeScale(0,0,0);
 let group=null,linen=null;
 const full=new Map();
+// Boards, reeds and poles of the huts part before the camera as the cloth does, for it may stand behind them.
+let timber=null;
+const campTimber=()=>timber??=partBefore(freshKit());
 
 export function campLinen(){
   if(linen)return linen;
   linen=new MeshStandardMaterial({color:0xffffff,roughness:.94,side:DoubleSide,vertexColors:true});
   linen.name='refugee-weathered-canvas';linen.map=linen.bumpMap=shelterCloth();linen.bumpScale=.007;
+  linen.userData.partsBefore='cloth'; // it parts between him and the camera, as an awning does
   return linen;
 }
 export function campDwellings(){
@@ -46,7 +51,7 @@ export function campNearSites(){
   return (group?.userData.sites??[]).map(o=>({kind:'dwelling:'+o.kind,x:o.x,z:o.z,far:near,show(){
     const made=!full.has(o.kind);if(made){const d=campDwelling(o.kind);full.set(o.kind,{...d,things:surfaced(d.things)})}
     const {cloth,things}=full.get(o.kind),mesh=new Group();mesh.name='camp-dwelling:'+o.kind;
-    for(const [g,m] of [[cloth,campLinen()],[things,kitMaterial()]]){
+    for(const [g,m] of [[cloth,campLinen()],[things,campTimber()]]){
       const part=new Mesh(g,m);part.castShadow=part.receiveShadow=part.userData.castShadow=true;part.name=mesh.name;mesh.add(part);
     }
     mesh.matrixAutoUpdate=false;mesh.matrix.copy(o.tent.matrix);

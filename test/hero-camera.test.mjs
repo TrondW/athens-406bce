@@ -56,3 +56,19 @@ test('along a wall the lens is never at his neck for a frame',()=>{
   for(const out of [.24,.26,.30])for(let a=-.06;a<=.061;a+=.01){const c=new FollowCamera(),x=X+900.2+out;
     for(let i=0;i<20;i++){c.update(1/60,{x,y:0,z:Z+6-i*.03,yaw:a,pitch:-.1,vx:0,vz:-1.8,speed:1.8,crouch:0,height:1.7,world,ground:()=>0,ceiling:null,looked:0,baseFov:56,ramp:0});assert(c.dist>1.2,out+' '+a.toFixed(2)+': '+c.dist.toFixed(2))}}
 });
+test('who walks straight ahead goes straight, whatever stands beside him',()=>{
+  // The view once looked for the free side of a wall and took his course along: 2.8 m aside in ten.
+  world.addOBB({cx:X+1300,cz:Z,halfW:.2,halfD:16,rotY:0,minY:-1,maxY:5,tag:'house'});
+  world.addOBB({cx:X+1400,cz:Z+13,halfW:2,halfD:2,rotY:0,minY:-1,maxY:5,tag:'house'});
+  // Herms along his way, so near that he brushes each with a shoulder. The view may not take that for a new direction.
+  for(let k=0;k<6;k++)world.addOBB({cx:X+1500+(k%2?.5:-.5),cz:Z+11.6-3*k,halfW:.16,halfD:.16,rotY:0,minY:-1,maxY:2.4,tag:'herm'});
+  for(const [what,x,yaw] of [['open ground',X+1200,.4],['a wall on the left',X+1300.9,0],['a wall on the right',X+1299.1,0],['a house just behind',X+1400,0],['herms on both sides',X+1500,0],['a lane',X+60,0]]){
+    w.enterAt(x,Z+9.5,yaw,-.1);w.setThirdPerson(true);hero.looked=9;for(let i=0;i<180;i++)w.update(1/60);
+    rig.down('KeyW');for(let i=0;i<60;i++)w.update(1/60);
+    const from=[w.worldPos.x,w.worldPos.z,w.yaw];let aside=0,turn=0;
+    for(let i=0;i<60*8;i++){w.update(1/60);const dx=w.worldPos.x-from[0],dz=w.worldPos.z-from[1];aside=Math.max(aside,Math.abs(dx*Math.cos(from[2])-dz*Math.sin(from[2])));turn=Math.max(turn,Math.abs(w.yaw-from[2]))}
+    rig.up('KeyW');for(let i=0;i<30;i++)w.update(1/60);
+    assert(Math.hypot(w.worldPos.x-from[0],w.worldPos.z-from[1])>8,what+': he does not get on');
+    assert(aside<(/herms/.test(what)?.4:.05)&&turn<.01,`${what}: ${aside.toFixed(2)} m aside, the view turned ${turn.toFixed(2)}`);
+  }
+});

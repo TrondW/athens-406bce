@@ -12,7 +12,7 @@ export class Notices{
   }
   push(n){this.queue.push(n)}
   _show(n){
-    const {h,audio}=this.host;this.el.className='notice '+n.kind;this.el.hidden=false;void this.el.offsetWidth;
+    const {h,audio}=this.host;this.el.className='notice '+n.kind+(n.danger?' danger':'');this.el.hidden=false;void this.el.offsetWidth;
     if(n.kind==='coin'){
       const sum=Math.abs(n.by);
       this.el.replaceChildren(pile(h,sum),h('p',null,(n.by>0?'':'Paid ')+say(sum)),n.why?h('small',null,n.why):'');

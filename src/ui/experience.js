@@ -172,7 +172,7 @@ export class Experience{
   resized(){this._fit?.();this._w=null}
   set(k,v){
     this.settings[k]=v;saveSettings(this.settings);
-    if(k==='people'){this.save();location.reload();return}
+    if(k==='people'||k==='light'){this.save();const to=new URL(location.href);to.searchParams.delete('light');if(to.href===location.href)location.reload();else location.replace(to);return}
     if(k==='year')return void this._year();
     this.applySettings();
     if(k==='fov'&&this.mode!=='photo'){this.engine.camera.fov=v;this.engine.camera.updateProjectionMatrix()}
@@ -353,7 +353,7 @@ export class Experience{
     if(this.mode==='opening')return this._openingCamera(dt);
     if(this.mode==='photo')return this.photo.update(dt);
     if(this.mode==='view')return this.moments.update(dt);
-    if(this.game?.on){this.game.update(dt);if(this.mode==='game')return;this.game.search()}
+    if(this.game?.on){this.game.update(dt);this.game.signs?.update(dt);if(this.mode==='game')return;this.game.search()}
     this.touch.update(dt);
     this._search();
     if(this.strolling)this._stroll(dt);
@@ -469,7 +469,7 @@ export class Experience{
       if(at!==null)p.el.style.transform='translateX('+at+'px) translateX(-50%)';
     };
     for(const p of this.points)put(p,p.angle);
-    const g=this.game?.on?this.game.way:this.target;
+    const m=this.game?.on&&!this.game.way?this.game.mark:null,g=m?(this._to??={x:0,z:0}):this.game?.on?this.game.way:this.target;if(m){g.x=m.at[0];g.z=m.at[1]}
     if(g){
       // Beside or behind him the mark waits at the end of the band, as an arrow to the side he has to turn to.
       const p=this.walker.worldPos,q=this.compassGoal,a=Math.atan2(g.x-p.x,-(g.z-p.z)),off=wrap(a-heading),side=Math.abs(off)<.94?0:q.side&&Math.abs(off)>2.8?q.side:Math.sign(off);
@@ -817,7 +817,8 @@ export class Experience{
       pick('day','A day lasts',[['short','Short'],['normal','Normal'],['long','Long'],['still','The hour stands still']],'Normal is about half an hour of walking'),
       pick('pressure','What presses',[['full','As it was'],['gentle','Gentle'],['off','Nothing']],'Gates, debts and hunger'),
       pick('calm','Works of the hands',[[false,'As they are'],[true,'Calmer']],'More time and wider marks'),
-      pick('guide','A line to the next errand',onoff,'Marks on the ground and a sign at the goal'),
+      pick('signs','A sign over whoever he has to see',onoff,'And over what he has to put his hand to'),
+      pick('guide','A line to the next errand',onoff,'Marks on the ground, all the way'),
       pick('compass','Compass always',onoff,'Otherwise it comes when he asks the way')]:[]),
       h('h3',null,'Hands'),
       pick('holds','Keys that are held',[['hold','Hold'],['toggle','Press on, press off']]),
@@ -827,6 +828,7 @@ export class Experience{
       pick('quality','Sharpness',[['high','High'],['balanced','Balanced'],['fast','Fast']],'Lower this if walking is not smooth'),
       slide('fov','Field of view',45,80,1,v=>v+'°'),
       pick('people','People and animals',onoff,'Opens the city again'),
+      pick('light','City',[[false,'Whole'],[true,'Light']],'Light: fewer people, no animals, softer pictures. For computers with little memory. Opens the city again'),
       h('h3',null,'Comfort'),
       pick('motion','Head movement',[['off','None'],['subtle','Slight'],['full','Full']]),
       slide('look','Mouse speed',.3,2.5,.05),

@@ -14,6 +14,7 @@ import {kinds} from './lines-kinds.js';
 import {city} from './lines-city.js';
 import {him} from './lines-him.js';
 import {deeds} from './deeds.js';
+import {bump} from './lines-bump.js';
 
 export const WEIGHT={again:80,did:64,has:32,carries:32,with:16,fest:9,due:8,sky:7,him:6,war:5,at:4,q:4,stand:3,known:3,hr:2,season:2};
 /** Lived days before a line may come back. */
@@ -51,7 +52,7 @@ export function parse(text){
   }
   return out;
 }
-export const lines=[...parse(kinds),...parse(city),...parse(him),
+export const lines=[...parse(kinds),...parse(city),...parse(him),...parse(bump),
   ...deeds.flatMap(d=>d.say.map(text=>line({topic:'greet',who:null,when:{did:[d.id]},score:WEIGHT.did,sort:'did'},text)))];
 const byTopic=new Map();for(const l of lines)(byTopic.get(l.topic)??byTopic.set(l.topic,[]).get(l.topic)).push(l);
 /** What each key means in the moment. A value may be one word, a list or a set. */

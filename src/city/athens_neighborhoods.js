@@ -1,3 +1,4 @@
+import {whole} from '../core/in-steps.js';
 import {addHouseholdLife} from './household-life.js';
 import {addHouseholdWater} from './household-water.js';
 import {addFrontageLife} from './frontage-life.js';
@@ -39,6 +40,7 @@ import {courtId,courtBlocks,dressCourt,fitRearWing,openLeaves} from './kollytos-
 import {skambonidaiPlot} from './skambonidai.js';
 import {approachTexture, layApproaches,treadGround, showApproaches} from './house-approaches.js';
 import {fitSteps,meetsGround,groundBoxes,freeBefore,buildDoorSteps} from './door-steps.js';
+import {houseSolids} from '../data/house-solids.js';
 import {accessBases,buildAccessDoors,joinAccessDoors} from './access-doors.js';
 import {stairBedding} from './stair-bedding.js';
 import {benchSite,householdGround} from './kydathenaion.js';
@@ -2971,7 +2973,7 @@ function buildLCompoundArchetype() {
     x: gateX, y: 0.6 + 3.36, z: L * 0.5 - 0.20, rotY: Math.PI / 2, overhang: 0.26,
   });
   recesses.push(faceQuadZ(gateX, 0.72 + 1.32, L * 0.5 - 0.16, gateW - 0.15, 2.64, 1));
-  wood.push(boxGeo(gateW - 0.26, 2.52, 0.10, gateX, 0.72 + 1.28, L * 0.5 - 0.12));
+  wood.push(boxGeo(gateW - 0.26, 2.56, 0.10, gateX, 0.72 + 1.26, L * 0.5 - 0.12)); // down into the sill, or daylight shows under the leaves
 
   // Vine arbor inside the L-shaped court.
   addRooftopVinePergola(wood, roofs, vines, { w: 4.2, d: 3.4, x: 2.2, y: 0.69, z: westZ - 0.6 });
@@ -4001,6 +4003,31 @@ function broadCourt(rearPassage=false){
   });
 }
 
+/** Boxes that only touch leave pinholes along the joint, and daylight comes through them as a row of dots. Every wall whose
+ *  end, head or foot stands wholly against another block goes a finger's breadth into it. Works on the merged pieces. */
+function knit(arch){
+  const boxes=g=>{
+    const p=g?.attributes.position,out=[];if(!p||g.index)return out;const a=p.array;
+    for(let i=0;i+36<=p.count;){
+      const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];let ok=true;
+      for(let k=3*i;k<3*i+108;k++){const c=k%3;if(a[k]<lo[c])lo[c]=a[k];if(a[k]>hi[c])hi[c]=a[k]}
+      for(let k=3*i;k<3*i+108&&ok;k++){const c=k%3;ok=a[k]-lo[c]<1e-5||hi[c]-a[k]<1e-5}
+      if(ok&&hi.every((v,c)=>v-lo[c]>.02)){out.push({i,lo,hi,a});i+=36}else i+=3;
+    }
+    return out;
+  };
+  arch.wall.computeBoundingBox();const {min,max}=arch.wall.boundingBox,ends=[min.toArray(),max.toArray()]; // the outline stays: plots and colliders go by it
+  const mine=boxes(arch.wall),all=[...mine,...boxes(arch.roof),...boxes(arch.wood),...boxes(arch.socle)];
+  for(const b of mine)for(let c=0;c<3;c++)for(const way of [-1,1]){
+    const at=way<0?b.lo[c]:b.hi[c],[u,v]=[(c+1)%3,(c+2)%3];
+    if(Math.abs(at-ends[way<0?0:1][c])<1e-5)continue;
+    if(!all.some(o=>o!==b&&Math.abs((way<0?o.hi[c]:o.lo[c])-at)<.004&&o.hi[c]-o.lo[c]>.03&&[u,v].every(k=>o.lo[k]<=b.lo[k]+1e-4&&o.hi[k]>=b.hi[k]-1e-4)))continue;
+    for(let k=3*b.i+c;k<3*b.i+108;k+=3)if(Math.abs(b.a[k]-at)<1e-5)b.a[k]+=way*.012;
+    b.knit=(b.knit??0)+1;
+  }
+  arch.wall.userData.knit=[mine.length,mine.reduce((n,b)=>n+(b.knit??0),0)];
+  return arch;
+}
 export function buildHouseArchetypes() {
   // Conjectural infill. See docs/DOMESTIC_MATERIALS.md for the evidence boundary.
   return [
@@ -4058,10 +4085,10 @@ export function buildHouseArchetypes() {
     // 17: Round 41 2-Level Stepped Flat-Roof Terrace & Wide Open Courtyard Oikia (dramatic flat roofs + voids in 12!)
     buildSteppedFlatTerraceCourtArchetype(),
   ];
-
 }
 
-export function appendHouseColliders(houseColliders,wb,list,fixtures,streetBay){
+/** `porch` is what data/house-solids.js knows of a type with an open porch, arcade or forecourt. The outline stays for plants and paths. */
+export function appendHouseColliders(houseColliders,wb,list,fixtures,streetBay,porch){
   const footW = Math.max(2.0, wb.max.x - wb.min.x);
   const footD = Math.max(2.0, wb.max.z - wb.min.z);
   const wallBot = Math.min(0.0, wb.min.y - 1.2);
@@ -4093,8 +4120,16 @@ export function appendHouseColliders(houseColliders,wb,list,fixtures,streetBay){
       full.collisionParts=[
         {...full,cx:full.cx-shift*sinR,cz:full.cz-shift*cosR,
           halfD:full.halfD-shift,maxY:soffit+.4},
-        {...full,minY:soffit}
+        {...full,minY:soffit,overhead:true}
       ];
+    }
+    if(porch){
+      const full=houseColliders.at(-1),floor=p.y+porch.top*p.scaleY,at=(u,v)=>({cx:p.x+u*p.scaleX*cosR+v*p.scaleZ*sinR,cz:p.z-u*p.scaleX*sinR+v*p.scaleZ*cosR});
+      full.floor={y:floor,...at(porch.floor[0],porch.floor[1]),halfW:porch.floor[2]*p.scaleX,halfD:porch.floor[3]*p.scaleZ};
+      const parts=porch.parts.map(([u,v,w,d,from,to])=>({...full,...at(u,v),halfW:w*p.scaleX,halfD:d*p.scaleZ,
+        minY:from?floor+from*p.scaleY:full.minY,maxY:to===null?full.maxY:floor+to*p.scaleY}));
+      if(porch.lid)parts.push({...full,minY:floor+porch.lid*p.scaleY,overhead:true});
+      full.collisionParts=parts;
     }
     if(fixtures){
       // The open forecourt extends past the rear building collider.
@@ -4132,25 +4167,36 @@ function koileSetback(x,z,yaw,sx,sz,box,road) {
 let pending,solved;
 // The layout the city was built from, for later questions about open ground.
 export const solvedLayout=()=>solved?.terrain===getCoreGrid().data?solved.layout:prepareNeighborhoodPlan();
-export function prepareNeighborhoodPlan(){
+/** The layout, a stretch at a time. A question that comes too early solves it at one go. */
+export function* planSteps(){
   const terrain=getCoreGrid().data;
   if(!pending||pending.terrain!==terrain){
-    const build=neighborhoods();
-    pending={terrain,build,layout:build.next().value};
+    const build=neighborhoods();let layout;
+    while(!(layout=build.next().value))yield;
+    if(!pending||pending.terrain!==terrain)pending={terrain,build,layout};
   }
   return pending.layout;
 }
+export const prepareNeighborhoodPlan=()=>pending&&pending.terrain===getCoreGrid().data?pending.layout:whole(planSteps);
 
 // `untrodden` leaves out the wear between the paths, so that a test can tell the paths.
 let untrodden=false;
 export function buildAthensNeighborhoods({layoutOnly=false,pathsOnly=false}={}) {
   untrodden=pathsOnly;
-  if(layoutOnly)return neighborhoods().next().value;
+  if(layoutOnly){const build=neighborhoods();for(;;){const {value}=build.next();if(value)return value}}
   prepareNeighborhoodPlan();
   const {build}=pending;
   solved={terrain:pending.terrain,layout:pending.layout};
   pending=undefined;
-  return build.next().value;
+  return whole(()=>build);
+}
+
+/** The city itself, a stretch at a time. */
+export function* neighborhoodSteps(){
+  untrodden=false;prepareNeighborhoodPlan();
+  const {build}=pending;
+  solved={terrain:pending.terrain,layout:pending.layout};pending=undefined;
+  return yield* build;
 }
 
 function* neighborhoods(){
@@ -4166,6 +4212,7 @@ function* neighborhoods(){
   const koile = {...ANCIENT_ROADS.find(road=>road.id==='koile_road'),pts:formerLines.koile_road};
   const agoraEntry=ANCIENT_ROADS.find(road=>road.id==='panathenaic_way').pts;
   houseCharts(archetypes);
+  archetypes.forEach(knit); // after the charts, so that the baked wall light keeps its places
 
   // Exact local footprint & architectural anchor metadata (incl. ALL front & rear doorways!) for all 18 archetypes
   const ARCH_SPECS = [
@@ -5107,7 +5154,7 @@ function* neighborhoods(){
   // Every door of a planned house, once all the houses and walls stand. The
   // first fit knew the front of one house only. Here the ground is the one the
   // visitor sees and walks on, and no flight crosses a wall or another door.
-  function settleDoors(){
+  function* settleDoors(){
     const solids=groundBoxes(),flights=groundBoxes(),doors=groundBoxes(),ways=groundBoxes(),byHouse=new Map();
     const footprint=(n,p)=>{const run=getStairRunLength(n)*p.scaleZ;return {cx:p.x+Math.sin(p.rotY)*run/2,cz:p.z+Math.cos(p.rotY)*run/2,rotY:p.rotY,halfW:p.scaleX*(STAIR_BASE_WIDTH/2+STAIR_CHEEK_W),halfD:run/2+.05}};
     let k=0;for(const list of placements)for(const h of list){const c=houseColliders[k++];byHouse.set(h,c);solids.add(c)}
@@ -5149,7 +5196,9 @@ function* neighborhoods(){
       for(const d of pair)if(d.landing)Object.assign(d.landing,flight.end);
     }
     // The street doors choose first.
+    let n=0;
     for(const d of plannedDoors.filter(d=>!d.ok).sort((a,b)=>!!a.rear-!!b.rear)){
+      if(!(++n%40))yield;
       const free=freeBefore(d,solids);
       // Between two back walls nobody passes, and some doors have no room for
       // steps. The lower half of such a leaf is boarded up: a shuttered window.
@@ -5179,11 +5228,14 @@ function* neighborhoods(){
   archetypes.forEach((arch, idx) => {
     if (!arch.wall.boundingBox) arch.wall.computeBoundingBox();
     appendHouseColliders(houseColliders,arch.wall.boundingBox,placements[idx],
-      arch.socle.userData.fixtures,arch.wall.userData.streetBay);
+      arch.socle.userData.fixtures,arch.wall.userData.streetBay,houseSolids[idx]);
   });
+  yield;
   if(!fantasy)keepDoorsClear([...landings,...plannedDoors.map(d=>({x:d.x,z:d.z,rotY:d.yaw}))]);
   const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),triangleColliders(heightAt),hillBases(heightAt),wallBases(atticaGround),placeBases(atticaGround),grandBases(heightAt));
-  settleDoors();
+  yield;
+  yield* settleDoors();
+  yield;
   const stairBases=doorPads.map(p=>({cx:p.x,cz:p.z,rotY:p.yaw,halfW:p.w/2,halfD:p.d/2}));
   entryStairBuckets.forEach((bucket,i) => {
     for (const stair of bucket) {
@@ -5207,6 +5259,7 @@ function* neighborhoods(){
     if(!socle.boundingBox)socle.computeBoundingBox();
     appendHouseColliders(socles,socle.boundingBox,placements[i]);
   });
+  yield;
   const contours=planHillsideContours(houseColliders.concat(socles,siteBases,fantasy?[]:hillPathReserves),basementSpots,stairBases,houseColliders.concat(socles),plannedDoors);
   const stairsAndContours=stairBases.concat(contours.bases);
   const cellarDoorSpots=fitCellars(cellarCandidates,socles,basementSpots,stairsAndContours,atticaGround);
@@ -5230,6 +5283,7 @@ function* neighborhoods(){
     if(market.length)stairTiers.push({nSteps,sideAccess,placements:market,
       geometry:()=>buildEntryStairTierGeo(nSteps,sideAccess,true)});
   });
+  yield;
   const yards=farmCourts(farmyardSpots,atticaGround);
   const yardBases=farmCourtBases(yards);
   const lots=householdPlan(placements,ARCH_SPECS);
@@ -5245,14 +5299,18 @@ function* neighborhoods(){
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
   if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(atticaGround,{stream:typeof window!=='undefined'}),buildGrandHouses(heightAt,{stream:typeof window!=='undefined'}));
+  yield;
   root.userData.siteBases=siteBases;
   if(!fantasy){
     const context={archetypes,houseColliders,doorsteps,stairBases,basementSpots,siteBases,atticaGround,hillsideBases,yardBases};
     addHouseholdLife(root,lots,context);
+    yield;
     addHouseholdWater(root,lots,context);
     addFrontageLife(root,lots,context);
   }
+  yield;
   const surveys=archetypes.map(roofSites),occupied=new Map();
+  yield;
   const clearUpper=upperClearance(placements,houseColliders,basementSpots);
   for(const {kind,list,spot,archIdx,house} of roofCandidates){
     if(!occupied.has(house))occupied.set(house,[]);
@@ -5260,6 +5318,7 @@ function* neighborhoods(){
     if(fitted)list.push(fitted);
   }
   addDoorsteps(root,fantasy?screened:[...screened,...counterJars(placements)]);
+  yield;
   const emptyBays=new Map();
   // Fittings, ironwork, shadow recesses and close joinery all read the
   // open variant. Keep the original placement order for tints and LODs.
@@ -5276,14 +5335,21 @@ function* neighborhoods(){
     dressCourt(root,resident);
   }
   const doorFrames=addMeliteFrontages(root,drawings,batches,emptyBays);
+  yield;
   const piers=frontagePiers(archetypes,placements);
+  yield;
   addHouseTrim(root,drawings,batches,doorFrames);
+  yield;
   addWindowTextiles(root,archetypes,placements,emptyBays,clearUpper);
+  yield;
   const fittings=addHouseWork(root,archetypes,placements,piers,clearUpper,screened,stairsAndContours);
+  yield;
   const stepped=groundBoxes();for(const b of stairsAndContours)stepped.add({...b,halfW:b.halfW+.4,halfD:b.halfD+.3});
+  yield;
   addHouseIvy(root,archetypes,placements,piers,fittings,fantasy?{}:{ground:atticaGround,taken:(x,z)=>stepped.hit(x,z)});
 
   // Photographic 4K/2K Poly Haven CC0 WebGPU TSL PBR materials
+  yield;
   const socleMat = createStoneSocleMaterial();
   const plasterMat = createAtticPlasterMaterial();
   const roofMat = createTerracottaRoofMaterial();
@@ -5545,11 +5611,13 @@ function* neighborhoods(){
   });
 
   // Consolidate the recesses in four spatial tiles.
+  yield;
   for (let qi = 0; qi < 4; qi++) {
     const qTag = `q${qi % 2}_${(qi / 2) | 0}`;
     if (mergedRecessBuckets[qi].length > 0) {
       const g = mergeGeometries(mergedRecessBuckets[qi], false);
       g.computeBoundingBox();
+      yield;
       g.computeBoundingSphere();
       const m = new THREE.Mesh(g, recessMat);
       m.name = `neighborhoods:recess-merged:${qTag}`;
@@ -5587,6 +5655,7 @@ function* neighborhoods(){
       lodRoofIM.setMatrixAt(i, h.roofM);
       lodRoofIM.setColorAt(i, h.rCol);
     }
+    yield;
     root.add(
       finalizeTileInstancedMesh(lodWallIM, 2.0),
       finalizeTileInstancedMesh(lodRoofIM, 2.0),
@@ -5621,6 +5690,7 @@ function* neighborhoods(){
 
   // Continuous Hillside Contour Retaining Walls & Stone Connecting Stair Flights (82m, 90m, 98m, 106m, 114m)
   const contourTerraces = buildHillsideContourTerraces(socleMat,contours);
+  yield;
   tileStats.contourMeshes = contourTerraces.tileMeshes || 0;
   root.add(contourTerraces.group);
 
@@ -5690,9 +5760,11 @@ function* neighborhoods(){
     }
   });
 
+  yield;
   root.add(buildDoorSteps({pads:doorPads,galleries:doorGalleries,boards:doorBoards},socleMat,SPATIAL_TILE_DETAIL_DIST,finishStreetStone));
 
   // Composable Modular Add-On Layers (~30k tris combined across all 6 layers -> tagged streetDetailMaxDist=165!)
+  yield;
   if (addonPergolaSpots.length > 0) {
     const pg = buildAddonRooftopPergolaGeo();
     for (const { tag, entries } of singleTileEntries(addonPergolaSpots)) {
@@ -5872,8 +5944,10 @@ function* neighborhoods(){
 
   tileStats.farmyardMeshes=addFarmCourts(root,yards,socleMat);
   root.add(buildArtisanKilns(atticaGround));
+  yield;
   root.add(buildKerameikosTombs());
 
+  yield;
   const groundAudit = {
     totalHouses,
     totalDoorsAudited,
@@ -5916,27 +5990,34 @@ function* neighborhoods(){
     }
     root.userData.approaches = layApproaches(bases,fantasy?landings:joinAccessDoors(landings),lanes,fantasy||oldPlan?[]:cityPlan().streets);
 
+    yield;
     const bedding=stairBedding(stairBases,atticaGround);
+    yield;
     if(bedding)root.add(bedding);
     const margins=terraceMargins(basementSpots,socles,stairBases,approachTexture().image,atticaGround,
       hillsideBases.concat(yardBases,houseColliders,...kilnFootprints(),...burialFootprints()));
+    yield;
     root.userData.footings=margins.bases;
     {
       const clumps=marginClumps('neighborhoods:terrace-margins',margins,37);
+      yield;
       for(const mesh of clumps.children)declareRole(mesh,{mirrored:false});
       root.add(clumps);
     }
     const bank=eridanosMargins(bases,approachTexture().image,atticaGround);
+    yield;
     root.add(marginClumps('neighborhoods:eridanos-verge',bank,58));
     // Weed on the silt of the low stream: the herb of the bank, one batch inside the walls.
     if(!fantasy)root.add(marginClumps('neighborhoods:eridanos-weed',{grass:[],stone:[],herb:eridanosLowWater().weed},44));
     addRiparianGrowth(root,bases,approachTexture().image,atticaGround);
     // Herbs hold on at the foot of a wall and on a bank, whoever walks past, so
     // the ground is trodden thin only after they have found their places.
+    yield;
     if(!fantasy&&!untrodden)treadGround(bases,lanes,[...kilnPlots.flatMap(({x,z,k,c,s})=>[[x,z,4.6*k],[x+4*k*s,z+4*k*c,3.8*k]]),
       // People stand and sit in the shade of the trees on a square. It is swept there, not green.
       ...publicPlaces().trees.map(({x,z})=>[x,z,5.2]),...openGroundWear()],oldPlan?[]:cityPlan().streets,oldPlan?[]:footways());
   }
+  yield;
   root.userData.sills = sills;
   root.userData.houseColliders = houseColliders;
   // The platforms under the houses stop a walker too. Their tops carry him.

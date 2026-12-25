@@ -3,6 +3,7 @@
 //      with independent wheel rotation, crossfall and braking for pedestrians.
 //   2. 48 Reactive Mediterranean Pigeons / Rock Doves pecking across Agora, Tripods & Acropolis
 //      that startle into flapping flight and scatter away when the walking player approaches!
+import {patient} from '../core/in-steps.js';
 import {declareRole} from '../core/roles.js';
 import {declareFinish} from '../materials/finish.js';
 import * as THREE from 'three/webgpu';
@@ -239,7 +240,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
 
   // Swap primitive draft ox with the real sculpted PBR `/external_assets/pbr/models/animals/ox_draft.glb`
   // once loaded (already cached in browser memory by `athens_living_props.js` -> near-instant & zero extra VRAM!)
-  const trafficGltfLoader = new GLTFLoader();
+  const trafficGltfLoader = patient(new GLTFLoader());
   const swapCartToSculptedOx = (cart,template,soleMap) => {
     if (!template || !cart?.root) return;
     const oxClone = template.clone(true);

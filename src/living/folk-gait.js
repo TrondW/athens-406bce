@@ -147,7 +147,7 @@ export function stick(phi,on,k,span){
 /** From the side of a basket, where the drawn movement puts the hand, to where this load is held. */
 export function graspOf(names){
   const n=(names??[]).find(n=>typeof n==='string'&&n.startsWith('head-'));
-  return /ydria/.test(n??'')?[.052,.012,-.012]:/brushwood/.test(n??'')?[-.030,-.095,.062]:null;
+  return /ydria/.test(n??'')?[.051,.004,-.022]:/brushwood/.test(n??'')?[-.030,-.095,.062]:null;
 }
 
 /** How long a stride is against the recorded one at speed v, in metres a second. S: one body with speed and clips. */

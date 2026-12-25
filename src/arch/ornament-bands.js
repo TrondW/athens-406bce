@@ -6,6 +6,7 @@
 // Penrose, Principles of Athenian Architecture (1888). Paint: conjectural.
 // Hollows that the sheet cannot know of (the depth of a coffer, the shade
 // under an abacus) are held in the corner colours.
+import {at as addressOf} from '../core/address.js';
 import {BufferGeometry,Float32BufferAttribute,Matrix3,Mesh,MeshStandardMaterial,RepeatWrapping,
   SRGBColorSpace,TextureLoader,Uint8BufferAttribute,Vector2,Vector3} from 'three';
 
@@ -43,7 +44,7 @@ export function ornamentMaterial(){
   if(!globalThis.document?.createElementNS)return m;
   const loader=new TextureLoader();
   const load=(key,srgb)=>{
-    const t=loader.load(new URL('../data/finishes/ornament-'+key+'.webp',import.meta.url).href);
+    const t=loader.load(addressOf(new URL('../data/finishes/ornament-'+key+'.webp',import.meta.url).href));
     t.wrapS=RepeatWrapping;t.anisotropy=8;
     if(srgb)t.colorSpace=SRGBColorSpace;
     return t;

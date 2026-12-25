@@ -8,6 +8,7 @@ import {declareFinish} from '../materials/finish.js';
 import {hearthSmoke} from '../world/hearth-smoke.js';
 import {FIRES} from '../geo/zea-beach.js';
 import {landing} from '../living/beach-folk.js';
+import {aboard} from '../world/boats-afloat.js';
 import {buildCart} from './story-ride.js';
 import {spots} from './story-acts.js';
 import {firstLight} from './story-sounds.js';
@@ -30,6 +31,9 @@ const fleet=[ // from, to, seconds of the approach already gone
 
 // Mist that the night has left on the harbour: a few long veils standing on
 // the water, thin at both ends, gone when the sun is well up.
+const sheets=[[-6694,3870,70,3.2],[-6716,3862,120,4.4],[-6746,3872,170,5.6],[-6790,3860,240,7.5],[-6850,3872,320,10],[-6930,3866,380,13]],SLANT=Math.PI/2-.12;
+/** Who swims into a veil finds none: it has sunk to the water before him, and stands again behind him. Metres of height of the i-th for a swimmer there. */
+export const veil=(i,at)=>{const [x,z,,h]=sheets[i],d=Math.abs((at.x-x)*Math.sin(SLANT)+(at.z-z)*Math.cos(SLANT)),k=Math.max(0,Math.min(1,(d-7)/15));return h*k*k*(3-2*k)};
 function mist(){
   const m=new THREE.MeshBasicMaterial({name:'Zea mist',color:0xffffff,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false});
   declareFinish(m,{kind:'plain'});m.userData.keepShader=true;const u=m.userData.u={time:{value:0},thick:{value:0},tone:{value:new THREE.Color(.62,.60,.62)}};
@@ -46,8 +50,7 @@ function mist(){
         float high=vMistUv.y,a=smoothstep(.0,.05,high)*pow(1.-high,1.6)*smoothstep(.0,.16,vMistUv.x)*smoothstep(1.,.84,vMistUv.x);
         diffuseColor=vec4(mTone,a*smoothstep(.16,.78,roll+.22*(1.-high))*mThick);`);
   };
-  const sheets=[[-6694,3870,70,3.2],[-6716,3862,120,4.4],[-6746,3872,170,5.6],[-6790,3860,240,7.5],[-6850,3872,320,10],[-6930,3866,380,13]];
-  const o=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),m,sheets.length),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2-.12);
+  const o=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),m,sheets.length),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),SLANT);
   sheets.forEach(([x,z,w,h],i)=>o.setMatrixAt(i,new THREE.Matrix4().compose(new THREE.Vector3(x,-.05,z),q,new THREE.Vector3(w,h,1))));
   o.computeBoundingSphere();o.name='story mist';o.castShadow=o.userData.castShadow=o.receiveShadow=false;o.renderOrder=30;return o;
 }
@@ -56,11 +59,11 @@ export class Shore{
   constructor(story){
     this.story=story;this.t=0;landing.on=true;
     const engine=story.xp.engine,cast=story.cast,root=this.root=new THREE.Group();root.name='story shore';
-    const parts=ship('trireme',{crew:14,oars:true,seed:.62});
-    this.ships=fleet.map(f=>{
+    const parts=ship('trireme',{oars:true,seed:.62});
+    this.ships=fleet.map((f,i)=>{
       const g=new THREE.Group(),d=Math.hypot(f.to[0]-f.from[0],f.to[1]-f.from[1]);
       for(const p of parts){const m=new THREE.Mesh(p.geometry,p.material);m.castShadow=m.userData.castShadow=false;m.receiveShadow=true;g.add(m)}
-      g.rotation.y=Math.atan2(f.to[0]-f.from[0],f.to[1]-f.from[1]);root.add(g);return {...f,g,d,s:Math.min(d*.8,f.gone*f.pace)};
+      g.rotation.y=Math.atan2(f.to[0]-f.from[0],f.to[1]-f.from[1]);root.add(g);return {...f,g,d,s:Math.min(d*.8,f.gone*f.pace),way:1,men:aboard('trireme',.62,9+i)};
     });
     this.mist=mist();root.add(this.mist);
     // Breakfast on the beach, and the first hearths of the houses behind it.
@@ -81,10 +84,13 @@ export class Shore{
     this.t+=dt;const story=this.story,cast=story.cast,w=story.xp.walker.worldPos,hour=story.xp.getHour(),u=this.mist.material.userData.u;
     if(story.quests.done('ashore')||Math.hypot(w.x-spots.shore[0],w.z-spots.shore[1])>420)return this.stop();
     for(const s of this.ships){
-      const left=s.d-s.s;s.s+=Math.min(1,left/22)*s.pace*dt;const k=s.s/s.d,x=s.from[0]+(s.to[0]-s.from[0])*k,z=s.from[1]+(s.to[1]-s.from[1])*k;
+      const left=s.d-s.s;s.way+=((s.men.free(w)?1:0)-s.way)*(1-Math.exp(-1.2*dt));s.s+=Math.min(1,left/22)*s.pace*s.way*dt; // for a man in the water they hold water
+      const k=s.s/s.d,x=s.from[0]+(s.to[0]-s.from[0])*k,z=s.from[1]+(s.to[1]-s.from[1])*k;
       s.g.position.set(x,.02+.05*Math.sin(this.t*.7+x),z);s.g.rotation.z=.012*Math.sin(this.t*.6+z);
+      s.men.go({x,y:s.g.position.y,z,yaw:s.g.rotation.y,pitch:0,roll:s.g.rotation.z},this.t);s.men.board(cast.life);
     }
     u.time.value=this.t;u.thick.value=.62*Math.max(0,Math.min(1,(7.4-hour)/1.3));this.mist.visible=u.thick.value>.01;
+    if(this.mist.visible)for(let i=0,a=this.mist.instanceMatrix;i<sheets.length;i++){const h=veil(i,w);if(Math.abs(a.array[16*i+5]-h)>.004){a.array[16*i+5]=h;a.needsUpdate=true}}
     this.smoke.update(this.t);
     if(dark)return;
     (this.sound??=firstLight(story.xp.audio)).update(dt,Math.max(0,Math.min(1,1-(w.x+6664)/34)));
@@ -102,6 +108,7 @@ export class Shore{
   stop(){
     if(this.gone)return;this.gone=true;landing.on=false;this.sound?.stop();const cast=this.story.cast;
     for(const c of crews)cast.remove(c.id);for(const l of line)cast.remove(l[0]);for(const o of others)cast.remove(o.id);cast.remove('line-child');
+    for(const s of this.ships)s.men.leave();
     this.root.removeFromParent();if(this.story.shore===this)this.story.shore=null;
   }
 }

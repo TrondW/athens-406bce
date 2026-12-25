@@ -1,3 +1,5 @@
+import {delivered,whole} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import { session } from '../core/session.js';
 import {createCityGround} from '../world/city-ground.js';
 import {reservedBy,nearestFree} from '../data/reserved-ground.js';
@@ -168,7 +170,7 @@ function _canonicalSlotName(rawName) {
  * unified assembly strictly at min.y === 0.000m.
  */
 export function loadCitizenPbrParts(url) {
-  if (_citizenPartsCache.has(url)) return _citizenPartsCache.get(url);
+  if (_citizenPartsCache.has(url)) return delivered(_citizenPartsCache.get(url));
   const p = new Promise((resolve) => {
     _gltfLoader.load(
       url,
@@ -263,7 +265,7 @@ export function loadCitizenPbrParts(url) {
         const light = url.includes('/hero_') ? loadPortraitLight() : Promise.resolve(null);
         const actor = url.endsWith('/hero_demosthenes.glb') ? 'copyist'
           : url.endsWith('/hero_woman_hebe.glb') ? 'myrto' : null;
-        const detail = suffix => actor ? fetch('/src/data/'+actor+suffix+'.bin')
+        const detail = suffix => actor ? fetch(addressOf('/src/data/'+actor+suffix+'.bin'))
           .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)))
           .catch(e => { console.warn('Missing portrait detail',actor,suffix,e); return null; }) : null;
         resolve(Promise.all([light,detail(''),detail('_contact'),detail('_hand')]).then(([visibility,hairData,contact,grip]) => {
@@ -276,7 +278,7 @@ export function loadCitizenPbrParts(url) {
     );
   });
   _citizenPartsCache.set(url, p);
-  return p;
+  return delivered(p);
 }
 
 export function loadCitizenScanGeometry(url) {
@@ -1689,15 +1691,16 @@ const HAIR_PALETTE_ELDER = [0x3c3028, 0x4c4038, 0x5c524a, 0x473d36, 0x675e56, 0x
 
 // A hoplite stands guard and is drawn like any still figure.
 const citizenRole = (mesh, { id }, moves) => declareRole(mesh, {
-  whole: true,
+  whole: true, feet: true,
   ...(id.startsWith('hoplite') ? {} : { moves, ...(id.includes('elder_staff') ? { staff: true } : {}) }),
 });
 
-export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, animals=true, film=false, folk=false} = {}) {
+export function* crowdSteps(engine, walkableRoots = {}, {people=true, animals=true, film=false, folk=false} = {}) {
   const group = new THREE.Group();
   group.name = 'athens-406bce-living-citizens';
   const rnd = mulberry32(40603991);
   const ground = walkableRoots.ground ?? createCityGround(walkableRoots);
+  yield;
   const walkableHeightAt = (x, z, by) => ground.support(x, z, by), candidateCount = ground.meshes.length;
 
   // Sync living-prop animals (01 Tripods chickens/cat/dogs, Agora/Melite/Ilissos flocks) onto exact walkableHeightAt
@@ -4452,3 +4455,5 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   };
   return { group, citizenCount: totalCitizens, ground, walkableHeightAt, residents, stepResidents, prepareCrowdView };
 }
+/** The same at one go. */
+export function buildAthensCrowds(...how){return whole(()=>crowdSteps(...how))}

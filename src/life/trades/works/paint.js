@@ -3,9 +3,11 @@
 // in black round it, and the figure is what was left alone.
 import {Craft} from './craft.js';
 import {C,TAU,clamp,mix,line,disc,ring,smooth,word,noise} from './art.js';
-import {RED,shape,strokes,lay} from '../../works-art/brush.js';
+import {RED,SILVER,shape,strokes,lay,leafCut} from '../../works-art/brush.js';
 import {reachIn} from '../../works-art/figure.js';
 import {strap,pole,openJar,stool} from '../../works-art/things.js';
+// The cup itself is the one red-figure thing in the game: here the painting is the work.
+const CUP=RED.body;
 // Closed outlines in a box from -100 to 100, in strokes that share their ends,
 // and the thin lines inside that are drawn when the edge is dry. Our own drawings.
 export const subjects={
@@ -65,16 +67,16 @@ export default class Paint extends Craft{
   // ---- the picture ----
   figure(){const p=this.mine.flatMap(m=>m.pts);return p}
   paint(g){
-    const show=this.stage==='show',k=show?1:clamp(this.done_),R=276,ink=C.ink,at=l=>l.map(([x,y])=>[x*S,Y+y*S]);
+    const show=this.stage==='show',k=show?1:clamp(this.done_),R=276,ink=RED.line,at=l=>l.map(([x,y])=>[x*S,Y+y*S]);
     // the cup from above, with its two handles; the wide brush has gone round in it
-    for(const s of [-1,1]){const p=[[-14,-48],[40,-46],[64,-30],[60,0],[64,30],[40,46],[-14,48]].map(([x,y])=>[s*(R+x),Y+y]);strap(g,p,13,k>.5?C.ink:C.clay,k>.5?C.clay:ink,2)}
-    lay(g,'tondo',-R-2,Y-R-2,R*2+4,R*2+4,g=>{disc(g,0,Y,R,C.clay);g.save();g.beginPath();g.arc(0,Y,R,0,TAU);g.clip();for(let i=0;i<90;i++){const r=R*Math.sqrt(noise(i)),a=noise(i+.3)*TAU,l=.25+noise(i+.6)*.9,p=[];for(let j=0;j<6;j++)p.push([Math.cos(a+l*j/5)*r,Y+Math.sin(a+l*j/5)*r]);g.globalAlpha=.10;strokes(g,[[p,1.5+noise(i+.8)*4,.4,.2]],i%2?'#a95c30':'#f0b889')}g.restore();g.globalAlpha=1;ring(g,0,Y,R-1,2,ink)});
+    for(const s of [-1,1]){const p=[[-14,-48],[40,-46],[64,-30],[60,0],[64,30],[40,46],[-14,48]].map(([x,y])=>[s*(R+x),Y+y]);strap(g,p,13,k>.5?RED.line:CUP,k>.5?CUP:ink,2)}
+    lay(g,'tondo',-R-2,Y-R-2,R*2+4,R*2+4,g=>{disc(g,0,Y,R,CUP);g.save();g.beginPath();g.arc(0,Y,R,0,TAU);g.clip();for(let i=0;i<90;i++){const r=R*Math.sqrt(noise(i)),a=noise(i+.3)*TAU,l=.25+noise(i+.6)*.9,p=[];for(let j=0;j<6;j++)p.push([Math.cos(a+l*j/5)*r,Y+Math.sin(a+l*j/5)*r]);g.globalAlpha=.10;strokes(g,[[p,1.5+noise(i+.8)*4,.4,.2]],i%2?'#a95c30':'#f0b889')}g.restore();g.globalAlpha=1;ring(g,0,Y,R-1,2,ink)});
     g.save();g.beginPath();g.arc(0,Y,R-3,0,TAU);g.clip();
     if(k>0){ // black runs round the figure from the edge inwards
       g.fillStyle=C.glaze;if(k<1&&!show){g.save();g.beginPath();for(let i=0;i<=46;i++){const a=-1.57+TAU*clamp(k*1.5)*i/46;g.lineTo(Math.cos(a)*R*1.2,Y+Math.sin(a)*R*1.2)}g.lineTo(0,Y);g.closePath();g.clip()}
       g.beginPath();g.arc(0,Y,R,0,TAU);this.figure().forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill('evenodd');
       const L=[];for(let i=0;i<34;i++){const a=noise(i)*TAU,r=noise(i+.4)*R*.5+R*.48,p=[];for(let j=0;j<5;j++)p.push([Math.cos(a+j*.16)*r,Y+Math.sin(a+j*.16)*r]);L.push([p,1+noise(i+.7)*3,.4,.2])}g.globalAlpha=.5;strokes(g,L,C.streak);g.globalAlpha=1;if(k<1&&!show)g.restore();
-      const v=show?1:clamp((k-.68)/.3);if(v>0){g.globalAlpha=v;strokes(g,this.sub.inner.map((l,i)=>[at(l),i%3===2?3.2:4.6,.35,.15]),ink);strokes(g,this._dilute(),C.thin);this._eyes(g);g.globalAlpha=1;ring(g,0,Y,R-20,2.4,C.clay);ring(g,0,Y,R-46,2.4,C.clay);this._key(g,R-33)}
+      const v=show?1:clamp((k-.68)/.3);if(v>0){g.globalAlpha=v;strokes(g,this.sub.inner.map((l,i)=>[at(l),i%3===2?3.2:4.6,.35,.15]),ink);strokes(g,this._dilute(),RED.thin);this._eyes(g);g.globalAlpha=1;ring(g,0,Y,R-20,2.4,CUP);ring(g,0,Y,R-46,2.4,CUP);this._wreath(g,R-33)}
     }
     if(k<=0){
       // The sketch, scratched in with a point of wood; the stroke that is next is the darkest.
@@ -83,16 +85,17 @@ export default class Paint extends Craft{
     }
     for(const m of this.mine)line(g,m.pts,mix(5,8.4,m.load),ink);
     if(this.now)line(g,this.now.pts,mix(5,8.4,this.now.load),ink);
-    if(!this.now&&!this.choosing&&this.n<this.path.length&&!show){const [x,y]=this.path[this.n][0],q=this.path[this.n][4],a=Math.atan2(q[1]-y,q[0]-x),b=this.still?0:Math.sin(this.t*4)*3,e=(r,t=0)=>[x+Math.cos(a+t)*r,y+Math.sin(a+t)*r];for(const [w,c] of [[7,ink],[3.2,'#fffaf0']]){ring(g,x,y,13+b,w,c);line(g,[e(20),e(40)],w,c);line(g,[e(31,-.45),e(40),e(31,.45)],w,c)}}
+    if(!this.now&&!this.choosing&&this.n<this.path.length&&!show){const [x,y]=this.path[this.n][0],q=this.path[this.n][4],a=Math.atan2(q[1]-y,q[0]-x),b=this.still?0:Math.sin(this.t*4)*3,e=(r,t=0)=>[x+Math.cos(a+t)*r,y+Math.sin(a+t)*r];for(const [w,c] of [[7,ink],[3.2,'#ffffff']]){ring(g,x,y,13+b,w,c);line(g,[e(20),e(40)],w,c);line(g,[e(31,-.45),e(40),e(31,.45)],w,c)}}
     g.restore();
-    if(!show&&!this.choosing&&this.stage==='play'){const s=this.now??(k<=0&&this.n<this.path.length?{x:this.path[this.n][0][0]+16,y:this.path[this.n][0][1]+18}:null);if(s){const X=s.x+44,E=s.y+28;pole(g,[s.x+92,s.y+58],[s.x+12,s.y+8],7,4.4,RED,C.pale,1.4);shape(g,[[s.x,s.y],[s.x+7,s.y+9],[s.x+15,s.y+12],[s.x+16,s.y+6],[s.x+8,s.y+2]],ink,C.pale,1);reachIn(g,X,E,4.3,'fist',Math.PI+.62,{flip:-1,cloth:C.white,long:150})}}
+    if(!show&&!this.choosing&&this.stage==='play'){const s=this.now??(k<=0&&this.n<this.path.length?{x:this.path[this.n][0][0]+16,y:this.path[this.n][0][1]+18}:null);if(s){const X=s.x+44,E=s.y+28;pole(g,[s.x+92,s.y+58],[s.x+12,s.y+8],7,4.4,SILVER,C.wood,1.4);shape(g,[[s.x,s.y],[s.x+7,s.y+9],[s.x+15,s.y+12],[s.x+16,s.y+6],[s.x+8,s.y+2]],ink,C.silver,1);reachIn(g,X,E,4.3,'fist',Math.PI+.62,{flip:-1,cloth:C.sleeve,long:150})}}
     if(this.wide){const x=-424,F=this.B-24;if(!show){stool(g,x,F,104,84);openJar(g,x,F-84,40,'bowl',.7,{wet:true,c:this.wetness>.7?'#7a4526':'#3a2014',wall:6});word(g,this.wetness>.7?'slip, thin':'slip, thick',x,F-146,{size:17,c:C.dim})}if(this.wish&&!show){word(g,'Asked for:',420,110,{size:17,c:C.dim});word(g,subjects[this.wish].name.toLowerCase(),420,138,{size:21})}}
     if(this.choosing)word(g,'‹  '+this.sub.name+'  ›',0,Y+R-52,{size:26,c:ink});
   }
   /** Diluted glaze: the small lines that one sees only from near. */
   _dilute(){return this.sub.inner.slice(0,4).map(l=>[l.map(([x,y])=>[x*S+7,Y+y*S+9]),1.8,.4,.2])}
-  _eyes(g){const e=this.sub.eye,put=(x,y,r)=>{ring(g,x*S,Y+y*S,r*S,2.6,C.ink);disc(g,x*S,Y+y*S,r*S*.42,C.ink)};if(e)put(...e,5);for(const v of this.sub.eyes??[])put(...v)}
-_key(g,r){const n=48;lay(g,'keyring',-r-14,Y-r-14,r*2+28,r*2+28,g=>{for(let i=0;i<n;i++){const a=i/n*TAU;g.save();g.translate(Math.cos(a)*r,Y+Math.sin(a)*r);g.rotate(a+Math.PI/2);if(i%6===5){for(const w of [[-8,-8,8,8],[8,-8,-8,8]])line(g,[[w[0],w[1]],[w[2],w[3]]],2.2,C.clay);line(g,[[-9,-9],[9,-9],[9,9],[-9,9]],2,C.clay,true)}else line(g,[[-r*TAU/n/2,9],[-10,9],[-10,-9],[11,-9],[11,4],[-2,4],[-2,-2],[4,-2]],2.2,C.clay);g.restore()}})}
+  _eyes(g){const e=this.sub.eye,put=(x,y,r)=>{ring(g,x*S,Y+y*S,r*S,2.6,RED.line);disc(g,x*S,Y+y*S,r*S*.42,RED.line)};if(e)put(...e,5);for(const v of this.sub.eyes??[])put(...v)}
+/** The border inside the lip, left in the colour of the clay like the figure: a wreath of olive that closes at the top. */
+  _wreath(g,r){lay(g,'wreath',-r-16,Y-r-16,r*2+32,r*2+32,g=>{const n=30,at=t=>[Math.cos(t)*r,Y+Math.sin(t)*r];for(const s of [-1,1]){strokes(g,[[Array.from({length:19},(_,i)=>at(Math.PI/2+s*(i/18)*(Math.PI-.10))),2,.9,.5]],CUP);for(let i=0;i<n;i++){const t=Math.PI/2+s*(.05+i/n*(Math.PI-.16)),[x,y]=at(t),d=t+s*Math.PI/2;leafCut(g,x,y,d+(i%2?.5:-.5),25,CUP,CUP,.2)}}for(const a of [-.05,0,.05]){const [x,y]=at(-Math.PI/2+a);disc(g,x,y,3,CUP)}})}
 }
 const mix2=(a,b)=>Math.atan2(Math.sin(a)+Math.sin(b)*1.2,Math.cos(a)+Math.cos(b)*1.2);
 const thin=p=>p.filter((_,i)=>i%3===0||i===p.length-1);

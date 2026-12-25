@@ -18,6 +18,7 @@ import {flowerContainer} from './flower-dressing.js';
 import {solvedLayout} from './athens_neighborhoods.js';
 import {promenadeReserves} from './road-sections.js';
 import {distToPolylineWithTangent} from './athens_master_plan.js';
+import {answers,train,training} from '../world/tree-room.js';
 
 // The part of each house type that lies open to the sky, in its own metres:
 // west, east, back, front. test/court-green.test.mjs holds them to the walls.
@@ -34,12 +35,33 @@ export const ROOF={16:[[-4.25,3,2.75,4.75,3.92],[-4.25,-1.25,-4.75,-2.5,4.92]],1
 // swept edge of the way. Nothing is planted there.
 const swept=(x,z)=>promenadeReserves.some(w=>distToPolylineWithTangent(x,z,w.pts).dist<w.width/2+.6);
 
+// Slender kinds for a court where the first choice would grow into the walls.
+const SLIM={fig:['pomegranate','laurel'],laurel:['pomegranate'],quince:['pomegranate','laurel'],pomegranate:['laurel']};
+const PLACES=20,placeOf=(n,w,d)=>[.5+(w-1)*(n>>2)/5,.5+(d-1)*(n&3)/3];
+/** Finds the place, the training and the kind that keep a tree inside its court: `at(u,v)` counts from the back corner. */
+function settleIn(tree,[w,d],at,kept){
+  const kinds=[tree.kind,...SLIM[tree.kind]];
+  const way=kept.next(...at(w/2,d/2),()=>{
+    let best=null;const first=[.95,Math.min(.95,d/2)];
+    for(const [n,kind] of kinds.entries()){
+      if(best?.worth>=.84-.12*n)break;
+      for(let i=0;i<PLACES;i++){
+        const [u,v]=placeOf(i,w,d),[x,z]=at(u,v),next=training(kind,tree,x,z,tree.y,.4);if(!next)continue;
+        const worth=next.score-.12*n-.03*Math.hypot(u-first[0],v-first[1]);if(!best||worth>best.worth)best={...next,worth,n,i};
+      }
+    }
+    return best?1|best.n<<1|best.i<<4|best.size<<9|best.flat<<13|best.turn<<16:0;
+  });
+  if(!way)return false;
+  tree.kind=kinds[way>>1&7];[tree.x,tree.z]=at(...placeOf(way>>4&31,w,d));train(tree,{size:way>>9&15,flat:way>>13&7,turn:way>>16});return true;
+}
+
 let made=null;
 /** Trees, arbours and pots of all courts, from the solved houses. */
 export function courtSites(){
   const layout=solvedLayout();
   if(made?.layout===layout)return made;
-  const trees=[],arbors=[],pots=[],taken=new Set(layout.lots.filter(l=>l.water||l.activity).map(l=>l.house));
+  const kept=answers('court'),trees=[],arbors=[],pots=[],taken=new Set(layout.lots.filter(l=>l.water||l.activity).map(l=>l.house));
   for(const [arch,rect] of Object.entries(OPEN))for(const h of layout.placements[arch]){
     const rng=new RNG('court green/'+h.x.toFixed(1)+'/'+h.z.toFixed(1)),[x0,x1,z0,z1]=rect.map((v,k)=>v*(k<2?h.scaleX:h.scaleZ));
     const c=Math.cos(h.rotY),s=Math.sin(h.rotY),y=h.y+COURT_FLOOR*h.scaleY,at=(u,v)=>[h.x+c*u+s*v,h.z-s*u+c*v],w=x1-x0,d=z1-z0;
@@ -52,7 +74,8 @@ export function courtSites(){
     if(!working&&pick<.27&&Math.min(w,d)>1.9){
       const kind=pick<.17?'fig':pick<.205?'pomegranate':pick<.24?'laurel':'quince',size=kind==='fig'?rng.range(.82,1.12):rng.range(.85,1.1);
       const [x,z]=trunk,girth=kind==='fig'?.62:.86;
-      trees.push({kind,x,z,y:y-.06,yaw:rng.range(0,6.28),scale:size,sx:size*girth,sy:size,sz:size*girth,cr:rng.range(.95,1.05),cg:rng.range(.98,1.06),cb:rng.range(.92,1.02),court:h.id});
+      const tree={kind,x,z,y:y-.06,yaw:rng.range(0,6.28),scale:size,sx:size*girth,sy:size,sz:size*girth,cr:rng.range(.95,1.05),cg:rng.range(.98,1.06),cb:rng.range(.92,1.02),court:h.id};
+      if(settleIn(tree,[w,d],(u,v)=>at(mid+side*(w/2-u),z0+v),kept))trees.push(tree);else pot(mid+side*(w/2-.4),z0+.4);
       if(rng.chance(.5))pot(mid-side*(w/2-.3),z0+.3);
     }else if(pick<(working?.40:.78)&&w>1.9){
       // Shade over the back of the court, or over all of a narrow one.
@@ -83,6 +106,7 @@ export function courtSites(){
     const side=rng.sign()*(l.width/2-.20),x=l.x+Math.cos(l.rotY)*side,z=l.z-Math.sin(l.rotY)*side;
     pots.push({x,z,step:true,yaw:rng.range(0,6.28),scale:rng.range(.62,.82),kind:rng.random()<.7?'myrtle':'mallow'});
   }
+  kept.done();
   return made={layout,trees,arbors,pots};
 }
 export const courtTrees=()=>courtSites().trees;

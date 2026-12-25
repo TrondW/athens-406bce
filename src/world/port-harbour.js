@@ -9,6 +9,7 @@ import {cargo} from './port-cargo.js';
 import {portFleet,boatStrand,shoreRocks} from '../geo/port-fleet.js';
 import {at,boxC,cylinder,kit,lathe,scatter,ship,spread,tower} from './port-kit.js';
 import {finish,pigment,portMaterial,ropeCoil} from './port-model.js';
+import {afloat,hullSeed,stillAt} from './boats-afloat.js';
 
 const rail=(b,x0,y0,z0,x1,y1,z1,r)=>{
   const dx=x1-x0,dy=y1-y0,dz=z1-z0,len=Math.hypot(dx,dy,dz);
@@ -101,14 +102,15 @@ function gulls(close){
 const pitch=[0xffffff,0xf4dcc0,0xd8d4d0,0xffe6c4,0xc9c0b8,0xf2e8dc].map(c=>new Color(c));
 /** Yields after each part. */
 export function* harbourWorks(root,close,craft,ground){
-  for(const [type,sail] of [['merchant','furled'],['merchant','set'],['trireme','none'],['boat','none'],['boat','set']]){
+  // The people aboard are townspeople (boats-afloat.js); the small boats move with the water.
+  for(const m of afloat().draw(sail=>ship('boat',{sail,seed:hullSeed(sail)}),pitch))craft.add(m);
+  for(const [type,sail] of [['merchant','furled'],['merchant','set'],['trireme','none']]){
     const list=portFleet().filter(v=>v.type===type&&v.sail===sail);
     if(!list.length)continue;
     yield;
-    const places=list.map(({at:[x,z],yaw},i)=>at(x,.02*Math.sin(i),z,yaw,{roll:.012*Math.sin(i*3)}));
-    const boat=type==='boat';
+    const places=list.map((v,i)=>{const p=stillAt(v,i);return at(p.x,p.y,p.z,p.yaw,{roll:p.roll})});
     if(type==='trireme')places.forEach(setPalladion);
-    for(const m of spread(`port:${type}-${sail}`,ship(type,{crew:3,sail,oars:type==='trireme',seed:sail==='set'?.7:.3}),places,{max:boat?700:2600,cast:!boat,colors:list.map((v,i)=>pitch[(i*7)%pitch.length])}))(boat?craft:root).add(m);
+    for(const m of spread(`port:${type}-${sail}`,ship(type,{sail,oars:type==='trireme',seed:hullSeed(sail)}),places,{max:2600,cast:true,colors:list.map((v,i)=>pitch[(i*7)%pitch.length])}))root.add(m);
   }
   yield;
   for(const m of spread('port:crane',kit(makers.crane),quayPlan().filter(g=>g.kind==='crane').map(g=>at(g.x,g.y,g.z,g.yaw)),{max:420,cast:true}))close.add(m);

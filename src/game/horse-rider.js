@@ -13,6 +13,7 @@ import {Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
 import {clamp,mix,smooth} from './hero-gait.js';
 
+const ROPE=.0075; // half as thick as the reins in his hand
 const {X,Y,Z}=axes,ease=(k,dt)=>1-Math.exp(-k*dt),V=(...a)=>new Vector3(...a);
 const q=new Quaternion(),q2=new Quaternion(),lay=new Quaternion(),v=V(),w=V(),u3=V();
 
@@ -77,7 +78,7 @@ export function ride(m,dt,horse,look){
   for(const [s,x] of [['L',1],['R',-1]]){
     leaned(goal.set(x*.05+gx,r.y-seat.y+.324+gy+high*.5+.05*check-.05*wG,.345+gz+.17*wG+.05*drive-.15*check)).add(seat);const fore=x===side,grip=V(mane.x+side*(fore?.03:.01),mane.y+(fore?.06:.05),mane.z+(fore?.12:-.20));
     if(u<1){const h=V(side*.62/k+x*.22,.95,.25);h.lerp(grip,g(.0,.13));goal.lerpVectors(h,goal.clone(),rein)}
-    pose.reach(s,goal,{fingers:v.set(-x*.42,-.12,.9).clone(),thumb:w.set(0,1,.1).clone(),elbow:u3.set(x*.7,-1,-.3).clone()});pose.grip(s,.92);
+    pose.reach(s,goal,{fingers:v.set(-x*.42,-.12,.9).clone(),thumb:w.set(0,1,.1).clone(),elbow:u3.set(x*.7,-1,-.3).clone()});pose.clasp(s,ROPE);
   }
   m._gaze(dt,{look});
 }

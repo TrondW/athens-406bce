@@ -116,3 +116,17 @@ test('what is told never shares a place with the prompt, at any size of letters'
     const line=Math.max(vh*H/100,least),prompt=16*words+21*1.3*words+4,over=line+step*words;assert.ok(over-(line+prompt)>=12,H+' '+words);
   }
 });
+test('what he looks at is named above the prompt, never across the screen, and not at all under a thumb',()=>{
+  const css=readFileSync(new URL('../src/ui/experience.css',import.meta.url),'utf8'),rule=s=>css.match(new RegExp('(?:^|\\n|\\})'+s+'\\{([^}]*)\\}'))?.[1]??'';
+  assert.match(rule('\\.visiting #context-pill'),/top:[^;]+;bottom:auto/,'one edge only, or the box is drawn out between the two');
+  assert.match(rule('\\.visiting #context-pill\\.tps'),/top:auto;bottom:calc/);
+  assert.match(css,/\.visiting\.touch #context-pill,[^{]*\.voice[^{]*\{display:none/,'on a telephone the button says it, and while someone speaks or a place is announced the small line waits');
+});
+test('the prompt says the new name when only the place has changed',async()=>{
+  globalThis.location??={search:'',hostname:'localhost'};const {Moments}=await import('../src/ui/moments.js');const said=[],classes={add(){},remove(){},contains:()=>false,toggle(){}};
+  const m=Object.create(Moments.prototype),near={id:'label',kind:'label',text:'Read the label',name:'',title:'Dipylon Gate'};
+  Object.assign(m,{xp:{t:1,touch:{on:false},walker:{activeInputDevice:'keyboard',velocity:null}},still:0,key:null,early:null,chooser:{now:null,pick:()=>near},_gather(){},prompt:{hidden:true,classList:classes,replaceChildren(...k){said.push(near.title)},offsetWidth:0}});
+  const was=globalThis.document;globalThis.document={body:{classList:classes},createElement:()=>({append(){},setAttribute(){},style:{},classList:classes,dataset:{}})};
+  try{m.notice();m.notice();near.title='Royal Stoa';m.notice()}finally{globalThis.document=was}
+  assert.deepEqual(said,['Dipylon Gate','Royal Stoa']);
+});

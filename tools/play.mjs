@@ -1,8 +1,10 @@
 // Plays the game with real keys and the mouse, a command at a time, in one page.
-//   node tools/play.mjs serve COPY DIR [--q '&k=v'] [--size 1280x720] [--minutes 9]
+//   node tools/play.mjs serve COPY DIR [--q '&k=v'] [--size 1280x720] [--minutes 9] [--phone]
+//       --phone: a touch screen from the first moment, as on a telephone (size:… ,touch comes too late for the start)
 //   node tools/play.mjs do DIR 'command' ['command' …]     sends commands and prints what came of them
 // Commands:
 //   key:CODE  hold:CODE,s  wait:s  click:SELECTOR  shot:NAME  js:EXPR  state
+//   size:390x844[,touch]  another window size, as on a telephone
 //   look:x,z            turn with the mouse towards a point
 //   go:x,z[,r[,run]]    walk there with W and the mouse along the visitor's own route
 //   straight:x,z[,r]    the same without a route
@@ -22,6 +24,7 @@ if(mode==='do'){
   while(!existsSync(out)){if(!existsSync(join(dir,'up'))){console.log('no player is running');process.exit(1)}await sleep(.2)}
   await sleep(.05);console.log(readFileSync(out,'utf8'));rmSync(out);process.exit(0);
 }
+const phone=a.includes('--phone');if(phone)a.splice(a.indexOf('--phone'),1);
 const q=opt('q',''),size=opt('size','1280x720').split('x').map(Number),minutes=+opt('minutes',9),root=resolve(a.shift()),dir=resolve(a.shift());mkdirSync(dir,{recursive:true});
 for(const f of readdirSync(dir))if(/^(in|out)-/.test(f)||f==='up')rmSync(join(dir,f),{force:true});writeFileSync(join(dir,'up'),'waiting');
 const L=process.env.ATHENS_LOCKS??'/Volumes/Loadstar/Code/athens-work/locks';let slot,b,p;
@@ -47,7 +50,7 @@ appendFileSync(join(dir,'log.txt'),'==== '+new Date().toISOString()+'\n');
 const pp=(await import('puppeteer-core')).default;
 const {startServer}=await import(join(root,'tools/serve.mjs')),server=await startServer(0,root),port=server.port??server.address?.().port??server.server?.address().port;
 b=await pp.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',protocolTimeout:6e5,timeout:18e4,args:['--use-angle=metal','--ignore-gpu-blocklist','--hide-scrollbars','--mute-audio','--autoplay-policy=no-user-gesture-required']});
-p=await (await b.createBrowserContext()).newPage();await p.setViewport({width:size[0],height:size[1]});
+p=await (await b.createBrowserContext()).newPage();await p.setViewport({width:size[0],height:size[1],...(phone?{isMobile:true,hasTouch:true}:{})});
 p.on('pageerror',e=>note('PAGE ERROR '+(e.stack??e.message).slice(0,700)));
 p.on('console',m=>{if(m.type()==='error'||/GL_INV|WebGL:|\[story\]/.test(m.text()))note('CONSOLE '+m.text().slice(0,400))});
 const old=existsSync(saveFile)?readFileSync(saveFile,'utf8'):null;
@@ -140,6 +143,7 @@ const act=async step=>{const i=step.indexOf(':'),k=i<0?step:step.slice(0,i),v=i<
   if(k==='key')return void await p.keyboard.press(v);
   if(k==='hold'){const [c,s=1]=v.split(',');await p.keyboard.down(c);await sleep(+s);await p.keyboard.up(c);return}
   if(k==='click'){const r=await p.evaluate(s=>{const m=s.match(/^(.*)\|(.*)$/),e=[...document.querySelectorAll(m?m[1]:s)].find(e=>e.getClientRects().length&&(!m||e.innerText.includes(m[2])));if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]},v);if(!r)return 'nothing visible matches '+v;await p.mouse.click(...r);return}
+  if(k==='size'){const [,w,h,t]=v.match(/^(\d+)x(\d+)(,touch)?$/);await p.setViewport({width:+w,height:+h,deviceScaleFactor:1,...(phone?{isMobile:true,hasTouch:true}:{})});const c=await p.createCDPSession();await c.send('Emulation.setTouchEmulationEnabled',{enabled:!!t,maxTouchPoints:t?5:1});await sleep(.6);return w+'x'+h}
   if(k==='shot'){await p.screenshot({path:join(dir,v+'.jpg'),type:'jpeg',quality:86});return}
   // trace:NAME starts a recording of what the browser and its graphics process do, trace: ends it. Big: a minute at most.
   if(k==='trace'){if(v){await p.tracing.start({path:join(dir,v+'.json'),categories:['gpu','gpu.angle','viz','toplevel','blink.user_timing','disabled-by-default-gpu.service','disabled-by-default-gpu.angle']});return}await p.tracing.stop();return}

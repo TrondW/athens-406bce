@@ -4,8 +4,8 @@
 import {voices} from './voices.js';
 import {recordings} from './recordings.js';
 export class Bank{
-  constructor(ctx,{budget=30e6,sync=null}={}){
-    Object.assign(this,{ctx,budget,sync});this.have=new Map();this.asked=new Map();this.bytes=0;this.clock=0;this.last=new Map();
+  constructor(ctx,{budget=32e6,sync=null}={}){
+    Object.assign(this,{ctx,budget,sync});this.have=new Map();this.asked=new Map();this.bytes=0;this.clock=0;this.last=new Map();this.waiting=[];
     this.stats={takes:0,ms:0,slowest:0,freed:0,errors:[]};
   }
   _worker(){
@@ -24,7 +24,10 @@ export class Bank{
     chans.forEach((c,i)=>b.copyToChannel?b.copyToChannel(c,i):b.getChannelData(i).set(c));
     const bytes=chans.length*chans[0].length*4;this.have.set(key,{buffer:b,loud,bytes,used:++this.clock,keep:job.keep});this.bytes+=bytes;
     this.stats.takes++;this.stats.ms+=ms;this.stats.slowest=Math.max(this.stats.slowest,ms);if(this.bytes>this.budget)this._free();
+    if(this.waiting.length){const now=performance.now(),id=key.slice(0,key.lastIndexOf('/')),mine=this.waiting.filter(w=>w.id===id&&now<=w.until);this.waiting=this.waiting.filter(w=>w.id!==id&&now<=w.until);for(const w of mine)w.go(this.have.get(key)??{buffer:b,loud})}
   }
+  /** Call `go` with the first take that comes in, if it comes soon enough to belong to what was done. */
+  when(id,go,late=.16){this.waiting.push({id,go,until:performance.now()+late*1000})}
   _free(){
     for(const [k,h] of [...this.have].filter(([,h])=>!h.keep&&!(h.playing>0)).sort((a,b)=>a[1].used-b[1].used)){
       if(this.bytes<this.budget*.8)break;this.have.delete(k);this.bytes-=h.bytes;this.stats.freed++}
@@ -62,5 +65,5 @@ export class Bank{
     if(this.sync){this._take({key,...this.sync(null,0,id,this.ctx.sampleRate)});return then(this.have.get(key).buffer)}
     this._send({key,room:id,rank:0,sr:this.ctx.sampleRate});
   }
-  close(){this.worker?.terminate();this.worker=null;this.have.clear();this.asked.clear();this.bytes=0}
+  close(){this.worker?.terminate();this.worker=null;this.have.clear();this.asked.clear();this.waiting.length=0;this.bytes=0}
 }

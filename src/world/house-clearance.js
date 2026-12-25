@@ -291,7 +291,7 @@ export function clearHouseRoots(batches,ground,excluded,reserve,saplings){
   // Understorey and rock placement runs after the tree layout. Reuse
   // both spatial indices, leaving cliff ledges and clear gardens intact.
   const planted=trunkIndex();
-  return function clearGround(spots,r,transplant=true){
+  const clearGround=(spots,r,transplant=true)=>{
     for(let i=spots.length-1;i>=0;i--){
       const t=spots[i],gap=.58+r*.5;
       if(available(t.x,t.z,r)&&!trunks.nearby(t.x,t.z,gap)){
@@ -312,4 +312,7 @@ export function clearHouseRoots(batches,ground,excluded,reserve,saplings){
       if(!moved)spots.splice(i,1);
     }
   };
+  // Where another trunk may be set, its neighbours aside.
+  clearGround.open=(x,z,r=.88)=>clearSite(x,z,r,0,true);
+  return clearGround;
 }

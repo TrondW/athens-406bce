@@ -12,6 +12,7 @@ import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {nearFieldPath} from '../city/field-paths.js';
 import {atticaGround} from './attica-ground.js';
 import {filterStaticInstances} from './tree-batches.js';
+import {layStone} from './solid-ground.js';
 
 const span=156,reach=163;
 const walls=Object.values(LONG_WALLS);
@@ -228,6 +229,7 @@ export function basinFields(layer,core,vacant){
         a+=rng.range(.44,2.98);
       }
     }
+    for(const p of stones)layStone(p.u,p.v,.95*p.sx,.85*p.sz,p.yaw);
     const meshes=[];
     function batch(name,geo,mat,spots){
       const mesh=new InstancedMesh(geo,mat,spots.length);

@@ -1,6 +1,7 @@
 // Sample actual shell faces against the roof, sill, door frame and steps.
 // Only subdivide rectangular faces at the street front. Keep UVs in the
 // original chart so the joint, weathering and rubbing masks stay aligned.
+import {at as addressOf} from '../core/address.js';
 import {BufferGeometry,Float32BufferAttribute,Uint8BufferAttribute,Vector3} from 'three/webgpu';
 import {attribute,float,vec3,materialColor} from 'three/tsl';
 
@@ -64,7 +65,7 @@ export function surfaceKey(geo) {
 
 async function loadSurface(name){
   try{
-    const response=await fetch('/src/data/'+name+'.bin');
+    const response=await fetch(addressOf('/src/data/'+name+'.bin'));
     if(!response.ok)throw Error('Front light HTTP '+response.status);
     const buffer=await response.arrayBuffer();
     return readFrontLight(buffer);

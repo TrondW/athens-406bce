@@ -41,7 +41,7 @@ if(opt('at')==='body'){
   window.__pose=(speed,phase,turn=0,extra={})=>{
     motion.place(0,0,0,0,()=>0);body.reset();let z=0;const dt=1/120;
     for(let i=0;i<2400;i++){z+=speed*dt;motion.update(dt,{x:0,y:0,z,vx:0,vz:speed,grounded:true,vy:0,ground:()=>0,look:[0,0],...extra});body.follow(dt,motion);if(i>400&&(!speed||Math.abs(motion.phase-phase)<.012))break}
-    body.pose.write();body.root.position.set(0,0,0);body.root.rotation.y=turn;
+    motion.hands(1);body.pose.write();body.root.position.set(0,0,0);body.root.rotation.y=turn;
   };
   window.__see=(p,t,fov=30)=>{camera.fov=fov;camera.updateProjectionMatrix();camera.position.set(...p);camera.lookAt(...t);renderer.render(scene,camera)};
   window.__body=body;window.__motion=motion;window.__READY=true;

@@ -1,3 +1,4 @@
+import {at as addressOf} from '../core/address.js';
 import { session } from '../core/session.js';
 import {householdPebbles} from './household-pebbles.js';
 import {greekTable} from '../world/greek-table.js';
@@ -123,7 +124,7 @@ const CORE_INTERIOR_GLBS = [
 
 function loadPropManifest() {
   if (_manifestPromise) return _manifestPromise;
-  _manifestPromise = fetch(`${PROP_BASE_URL}manifest.json`)
+  _manifestPromise = fetch(addressOf(`${PROP_BASE_URL}manifest.json`))
     .then((r) => (r.ok ? r.json() : null))
     .then((json) => {
       _manifestData = json || {};
@@ -241,7 +242,7 @@ function loadGlbTemplate(modelId) {
     if (!entry || !entry.glb) {
       return null; // Never issue a 404 request!
     }
-    const url = `${PROP_BASE_URL}${entry.glb}`;
+    const url = addressOf(`${PROP_BASE_URL}${entry.glb}`);
     return runGlbQueued(() => new Promise((resolve) => {
       let settled = false;
       const done = (val) => {

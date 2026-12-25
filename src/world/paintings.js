@@ -6,7 +6,7 @@
 import {BufferAttribute,BufferGeometry,Color,DataTexture,Group,Mesh,MeshStandardMaterial,Quaternion,SRGBColorSpace,Euler,Sphere,Vector3} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import list from '../data/paintings.js';
-import {compressed} from '../sculpt/gallery.js';
+import {paintedSheet} from '../sculpt/gallery.js';
 import {declareFinish} from '../materials/finish.js';
 import {kit,kitMaterial} from './sanctuary-surface.js';
 
@@ -130,14 +130,14 @@ export function mountPaintings(engine){
   const away=s=>{if(s.state!=='here')return;s.state='away';turnTo(s);s.texture.dispose();s.texture=null;stats.bytes-=s.bytes;stats.sheets--};
   async function fetchSheet(s){
     s.state='coming';busy++;stats.asked++;
-    try{s.texture=await compressed('../paintings/'+s.sheet+'.ktx2',true);s.state='here';turnTo(s);stats.bytes+=s.bytes;stats.sheets++;stats.most=Math.max(stats.most,stats.bytes)}
+    try{s.texture=await paintedSheet(s.sheet,true);s.state='here';turnTo(s);stats.bytes+=s.bytes;stats.sheets++;stats.most=Math.max(stats.most,stats.bytes)}
     catch(e){s.state='lost';console.warn('painting',s.sheet,e.message)}
     finally{busy--}
   }
   let asked=false;
   async function fetchSmall(){
     asked=true;
-    try{little=await compressed('../paintings/small.ktx2',true);stats.bytes+=list.small.bytes;for(const s of skins.values())if(s.state!=='here')turnTo(s)}
+    try{little=await paintedSheet('small',true);stats.bytes+=list.small.bytes;for(const s of skins.values())if(s.state!=='here')turnTo(s)}
     catch(e){console.warn('painting small',e.message)}
   }
   engine.onUpdate(()=>{

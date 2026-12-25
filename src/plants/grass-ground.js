@@ -1,6 +1,7 @@
 // Where grass can stand, how thick and how damp, for the moving chart in
 // grass-field.js. Every rule reads the city plan, so a new street, court or
-// field clears its own ground.
+// field clears its own ground. What is really built there cuts the grass off
+// more exactly in the shader (../world/solid-ground.js).
 import {ANCIENT_ROADS,ANCIENT_STREAMS,CIVIC_EXCLUSIONS,LONG_WALLS,distToPolylineWithTangent,isInsideThemistocleanWall,roadWidthAt} from '../city/athens_master_plan.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
 import {nearFieldPath} from '../city/field-paths.js';
@@ -20,6 +21,7 @@ import {tilledSward} from '../world/tilled-land.js';
 import {publicWells} from '../city/civic-fixtures.js';
 import {greenness,dampness} from '../world/green-ground.js';
 import {onCrown} from '../materials/ground-layers.js';
+import {noise} from '../world/loose-stones.js';
 
 const step=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const patch=(x,z)=>.5+.25*Math.sin(x*1.7+2.1*Math.sin(z*.8))+.25*Math.sin(z*2.3-1.4*Math.sin(x*1.1));
@@ -76,6 +78,8 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
       cover*=1-edge+edge*Math.max(turf,.62*step(.35,.9,growth)*(1-.6*second));
       tall*=1-.62*edge;civic=true;
       if(name!=='summit')lawn=edge*(1-step(.45,.95,growth));
+      // Where ground-layers.js lays the bare rock of the crest open, nothing roots.
+      else cover*=1-step(.32,.46,second+.30*(noise(x*.41+23,z*.41+23)-.5)-.22*(noise(x*.083+11,z*.083+11)-.5));
     }
     // Carts and feet keep a road bare to its kerb. Single tufts hold on in the
     // half metre beside it, in the clumps that street-surface.js paints green.

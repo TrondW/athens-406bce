@@ -60,6 +60,10 @@ test('somebody is the same person tomorrow',()=>{
   const names=new Set(),kinds=new Set();for(let i=0;i<400;i++){const w=identity({id:i,look:{sex:i%3?'men':'women',age:i%7?i%5?'adult':'elder':'youth',dress:i%2?'tunic':'himation'},walker:true},{port:i%4===0,agora:i%4===1});names.add(w.name+w.from);kinds.add(w.kind);ok(plate(w,true),'name');ok(plate(w,false),'call')}
   assert.ok(names.size>250&&kinds.size>=9,names.size+' names, '+[...kinds]);
   assert.equal(kindOf({look:{sex:'women',age:'child'}}),'child');assert.equal(kindOf({look:{sex:'men',age:'adult'},kind:'archer'}),'archer');
+  // The drawn things have keys, not names, and the same movement kneads dough, clay and washing.
+  const holds=(sex,act,...n)=>kindOf({id:9,look:{sex,age:'adult',dress:'tunic'},act,base:act,things:n.map(k=>({key:`prop:${k}|${sex}`}))});
+  assert.equal(holds('women','knead','trough','dough'),'baker');assert.equal(holds('women','knead'),'maid');assert.equal(holds('men','knead'),'potter');assert.equal(holds('men','knead','dough'),'metic');assert.equal(holds('women','walk','head-hydria'),'water');
+  for(const [k,call] of Object.entries(calls))for(let id=0;id<40;id++)if(/woman|maid/.test(call))assert.notEqual(kindOf({id,look:{sex:'men',age:'elder',dress:'tunic'},act:'knead',base:'knead',things:[]}),k);
   assert.match(plate(identity({id:5,look:{sex:'women',age:'adult',dress:'peplos'}},{}),false),/^an? /);
 });
 test('forty neighbours: a place for every hour, two ties, one matter each',()=>{

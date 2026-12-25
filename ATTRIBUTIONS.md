@@ -116,3 +116,15 @@ To keep everything else MIT-licensed while supporting the highest possible archa
 ## Athens material studies and lighting
 
 Four plates in `src/data/finishes/` (`marble`, `plaster`, `stone`, `earth`) come from an original AI-generated material study made for Athens: white marble, lime plaster, rough stone and compacted soil. The two ground strips are listed above under Poly Haven. All others are drawn by the project's own scripts without a photograph: `lime`, `poros` and `slab` (`pipeline/surface_plates.py`), `ornament-*` (`pipeline/ornament_bands.py`). So are the bark of plane and poplar in `assets/bark/` (`pipeline/plane_bark.py`), the pebble floors in `src/data/pebbles/` (`pipeline/pebbles/`) and the cloths in `src/data/textiles/` (`pipeline/weaves.py`, `pipeline/owl.py`, `pipeline/limner/`). The shader supplies lighting, joint relief, weathering and rain response. The half-float fields in `src/data/irradiance/` are outputs of the Athens C++ bake. See [Lighting and rendering](docs/REALISM.md) for scene inputs and effective resolution.
+
+## Lettering, owl coin and olive branch of the interface
+
+Made for this project; nothing in them was taken from another font, drawing or
+photograph.
+
+- `src/ui/type/attic.ttf`, `attic-strong.ttf`, `stoichedon.ttf`: letters drawn
+  as strokes in `tools/typeface.mjs`, after the general habits of Attic
+  inscriptions of the later fifth century BCE. MIT, like the code.
+- `src/ui/type/owl*.png`, `owl.webp`: struck by `tools/coin.mjs` from the same
+  dies as the coins at the money changer's table (`src/life/market/metal.js`).
+- The olive branch along the edges: drawn by `tools/branch.py`.

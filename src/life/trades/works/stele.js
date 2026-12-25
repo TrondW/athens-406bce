@@ -5,7 +5,7 @@
 // a long o, XS for Ionic X). The formula is that of the city's decrees.
 import {Craft} from './craft.js';
 import {C,clamp,mix,noise,line,disc,word,ease,under} from './art.js';
-import {RED,shape,strokes,lay} from '../../works-art/brush.js';
+import {SILVER,shape,strokes,lay,boxed} from '../../works-art/brush.js';
 import {reachIn} from '../../works-art/figure.js';
 import {pole} from '../../works-art/things.js';
 const arc=(a,b)=>Array.from({length:9},(_,i)=>{const t=mix(a,b,i/8);return [.5+.40*Math.cos(t),.5+.42*Math.sin(t)]});
@@ -75,29 +75,29 @@ export default class Stele extends Craft{
   verdict(s){return (this.sunk?'“In two hundred years somebody will put a hand in that hollow and know that we made a mistake.” ':this.asked?'“The one who paints is my brother-in-law. I shall tell him who found it.” ':'')+(s>.84?'He tilts the stone to the light, and then does not say anything, which is a lot.':s>.6?'“It can be read. From the road, on a horse.”':s>.35?'“It can be read by somebody who already knows it.”':'“We shall say that it is old.”')}
   point(s,p){const l=Stele.len(s)*p;let g=0;for(let i=1;i<s.length;i++){const d=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);if(g+d>=l||i===s.length-1){const t=(l-g)/d;return [mix(s[i-1][0],s[i][0],t),mix(s[i-1][1],s[i][1],t)]}g+=d}return s[0]}
   at(s,p,i=this.li,r=this.txt.rows.length){const [x,y,w,h]=this.cell(i,r),q=this.point(s,p);return [x+q[0]*w,y+q[1]*h]}
-  _cut(g,i,r,s,p,w=6){const n=8,pts=[];for(let k=0;k<=n;k++)pts.push(this.at(s,p*k/n,i,r));line(g,pts.map(([x,y])=>[x+1.4,y+1.6]),w+1,'#ffffffcc');line(g,pts,w,'#8d8470');line(g,pts.map(([x,y])=>[x-.8,y-.9]),w*.45,'#4c4539')}
+  _cut(g,i,r,s,p,w=6){const n=8,pts=[];for(let k=0;k<=n;k++)pts.push(this.at(s,p*k/n,i,r));line(g,pts.map(([x,y])=>[x+1.4,y+1.6]),w+1,'#ffffffcc');line(g,pts,w,'#79867f');line(g,pts.map(([x,y])=>[x-.8,y-.9]),w*.45,'#2f3a33')}
   paint(g){
-    const F=this.bands(g),G=this.geo(),T=this.txt,k=T.rows.length,w=Math.min(this.W-16,G.c*this.n+76),x0=-w/2,red='#b04428';
+    const F=this.bands(g),G=this.geo(),T=this.txt,k=T.rows.length,w=Math.min(this.W-16,G.c*this.n+76),x0=-w/2,red='#ad3f34';
     // the slab, white marble, with its small moulding; the veins in it are hardly more than a thought
-    lay(g,'slab',x0-16,this.top-6,w+32,F-this.top+8,g=>{const t=this.top-4;shape(g,[[x0,t,1],[x0+w,t,1],[x0+w,F,1],[x0,F,1]],'#f3ebd9',C.ink,2.4);const V=[];for(let i=0;i<26;i++){const y=t+noise(i)*(F-t),x=x0+noise(i*1.7)*w*.7,l=40+noise(i*2)*130;V.push([[[x,y],[x+l*.4,y+5+noise(i*3)*6],[x+l,y+3+noise(i*4)*12]],1.4+noise(i*5)*1.6,.3,.1])}g.globalAlpha=.55;strokes(g,V,'#cfc2a4');g.globalAlpha=1;strokes(g,[[[[x0+w-9,t+8],[x0+w-9,F-10]],4,.6,.6],[[[x0+12,F-8],[x0+w-12,F-8]],4,.6,.6]],'#c9b996')});
-    word(g,T.head,0,this.top+40,{within:Math.min(this.W,w)-28,size:this.wide?21:19,c:'#7c2d27'});word(g,T.means,0,this.top+40+under(28),{within:Math.min(this.W,w)-28,size:17,c:'#4a3a28',italic:true});
+    lay(g,'slab',x0-16,this.top-6,w+32,F-this.top+8,g=>{const t=this.top-4;shape(g,[[x0,t,1],[x0+w,t,1],[x0+w,F,1],[x0,F,1]],boxed(g,x0-w*.3,t-60,w*1.9,(F-t)*1.7,'#ccd5d0'),C.ink,2.4);const V=[];for(let i=0;i<26;i++){const y=t+noise(i)*(F-t),x=x0+noise(i*1.7)*w*.7,l=40+noise(i*2)*130;V.push([[[x,y],[x+l*.4,y+5+noise(i*3)*6],[x+l,y+3+noise(i*4)*12]],1.4+noise(i*5)*1.6,.3,.1])}g.globalAlpha=.55;strokes(g,V,'#9aa7a1');g.globalAlpha=1;strokes(g,[[[[x0+w-9,t+8],[x0+w-9,F-10]],4,.6,.6],[[[x0+12,F-8],[x0+w-12,F-8]],4,.6,.6]],'#8d9a94')});
+    word(g,T.head,0,this.top+40,{within:Math.min(this.W,w)-28,size:this.wide?21:19,c:'#7a2127'});word(g,T.means,0,this.top+40+under(28),{within:Math.min(this.W,w)-28,size:17,c:'#2c3827',italic:true});
     // the grid the painter has ruled, fine as a hair
-    for(let i=0;i<=this.n;i++)line(g,[[G.x+i*G.c,G.y-6],[G.x+i*G.c,G.y+G.h*(k+2)+4]],.9,'#a5452e66');for(let r=0;r<=k+2;r++)line(g,[[G.x-6,G.y+r*G.h],[G.x+G.c*this.n+6,G.y+r*G.h]],.9,'#a5452e66');
-    if(this.sunk){const [x,y,,h]=this.cell(T.out,k);g.fillStyle='#cfc2a4';g.fillRect(x-8,y-6,G.c*(this.n-T.out)-6,h+12)}
+    for(let i=0;i<=this.n;i++)line(g,[[G.x+i*G.c,G.y-6],[G.x+i*G.c,G.y+G.h*(k+2)+4]],.9,'#a03c3466');for(let r=0;r<=k+2;r++)line(g,[[G.x-6,G.y+r*G.h],[G.x+G.c*this.n+6,G.y+r*G.h]],.9,'#a03c3466');
+    if(this.sunk){const [x,y,,h]=this.cell(T.out,k);g.fillStyle='#a9b5af';g.fillRect(x-8,y-6,G.c*(this.n-T.out)-6,h+12)}
     T.rows.forEach((row,r)=>[...row].forEach((c,i)=>letters[c]?.forEach(s=>this._cut(g,i,r,s,1))));
-    if(!this.sunk||this.t-this.erased>1)[...this.row].forEach((c,i)=>{if(i<this.li||!letters[c])return;const f=this.flash?ease((this.t-this.flash)/.8):1;letters[c].forEach((s,j)=>{if(i===this.li&&j<this.si)return;g.globalAlpha=f;line(g,Array.from({length:9},(_,z)=>this.at(s,z/8,i)),i===this.li&&j===this.si?5.4:4,i===this.li&&j===this.si?red:'#bd674c');g.globalAlpha=1})});
-    [...T.next].forEach((c,i)=>letters[c]?.forEach(s=>line(g,Array.from({length:9},(_,z)=>this.at(s,z/8,i,k+1)),3,'#d9a18c')));
+    if(!this.sunk||this.t-this.erased>1)[...this.row].forEach((c,i)=>{if(i<this.li||!letters[c])return;const f=this.flash?ease((this.t-this.flash)/.8):1;letters[c].forEach((s,j)=>{if(i===this.li&&j<this.si)return;g.globalAlpha=f;line(g,Array.from({length:9},(_,z)=>this.at(s,z/8,i)),i===this.li&&j===this.si?5.4:4,i===this.li&&j===this.si?red:'#b9564c');g.globalAlpha=1})});
+    [...T.next].forEach((c,i)=>letters[c]?.forEach(s=>line(g,Array.from({length:9},(_,z)=>this.at(s,z/8,i,k+1)),3,'#b98a84')));
     for(const [i,j,p,c] of this.done_)this._cut(g,i,k,letters[c][j],p);
     const s=this.stage==='play'&&!(this.rest>.2)?this.stroke():null;
     if(s){
       if(this.p>0)this._cut(g,this.li,k,s,this.p);const a=this.at(s,Math.min(1.17,this.p)),b=this.at(s,1),d=Math.atan2(this.at(s,.3)[1]-this.at(s,0)[1],this.at(s,.3)[0]-this.at(s,0)[0]);
       disc(g,...b,6,red);if(!this.cutting){const z=this.still?0:Math.sin(this.t*5)*3,e=[a[0]+Math.cos(d)*(28+z),a[1]+Math.sin(d)*(28+z)];line(g,[a,e],3.6,C.ink);line(g,[[e[0]+Math.cos(d+2.6)*11,e[1]+Math.sin(d+2.6)*11],e,[e[0]+Math.cos(d-2.6)*11,e[1]+Math.sin(d-2.6)*11]],3.6,C.ink)}
       // He holds the chisel from below, and strikes from below: what is to be cut, and counted, stays in sight.
-      const hit=this.cutting?clamp(this.tap/.13):.55,ux=.78,uy=.626,P=(k,o=0)=>[a[0]+ux*k-uy*o,a[1]+uy*k+ux*o],iron='#8b8780',far=(q,t)=>(F+90-q[1])/Math.sin(t)/4.4;
-      pole(g,P(12),P(112),9,11,RED,iron,2);shape(g,[[...P(0),1],[...P(16,-4.5),1],[...P(16,4.5),1]],iron,C.ink,2);strokes(g,[[[P(16,-1.6),P(108,-2)],2,.8,.6]],'#ded8c8');const f=P(60,2);reachIn(g,f[0]-4,f[1]+8,4.4,'fist',-1.12,{cloth:C.white,long:far(f,1.12)});
+      const hit=this.cutting?clamp(this.tap/.13):.55,ux=.78,uy=.626,P=(k,o=0)=>[a[0]+ux*k-uy*o,a[1]+uy*k+ux*o],iron=C.iron,far=(q,t)=>(F+90-q[1])/Math.sin(t)/4.4;
+      pole(g,P(12),P(112),9,11,SILVER,iron,2);shape(g,[[...P(0),1],[...P(16,-4.5),1],[...P(16,4.5),1]],iron,C.ink,2);strokes(g,[[[P(16,-1.6),P(108,-2)],2,.8,.6]],C.white);const f=P(60,2);reachIn(g,f[0]-4,f[1]+8,4.4,'fist',-1.12,{cloth:C.sleeve,long:far(f,1.12)});
       // the mallet falls along the line of the chisel
-      const m=P(122+hit*34),r=Math.atan2(uy,ux)+hit*.16,q=(x,y)=>[m[0]+x*Math.cos(r)-y*Math.sin(r),m[1]+x*Math.sin(r)+y*Math.cos(r)];pole(g,q(4,20),q(4,150),11,10,RED,C.clay,2);shape(g,[[...q(-16,-25),1],[...q(23,-31),1],[...q(23,31),1],[...q(-16,25),1]],C.lit,C.ink,2.4);strokes(g,[-13,0,13].map(v=>[[q(-12,v),q(4,v*1.1),q(19,v*1.2)],1.8]),C.thin);const h=q(4,122);reachIn(g,h[0]+6,h[1]+5,4.4,'fist',Math.PI+.98,{flip:-1,cloth:C.white,long:far(h,.98)});
+      const m=P(122+hit*34),r=Math.atan2(uy,ux)+hit*.16,q=(x,y)=>[m[0]+x*Math.cos(r)-y*Math.sin(r),m[1]+x*Math.sin(r)+y*Math.cos(r)];pole(g,q(4,20),q(4,150),11,10,SILVER,C.wood,2);shape(g,[[...q(-16,-25),1],[...q(23,-31),1],[...q(23,31),1],[...q(-16,25),1]],C.wood,C.ink,2.4);strokes(g,[-13,0,13].map(v=>[[q(-12,v),q(4,v*1.1),q(19,v*1.2)],1.8]),C.thin);const h=q(4,122);reachIn(g,h[0]+6,h[1]+5,4.4,'fist',Math.PI+.98,{flip:-1,cloth:C.sleeve,long:far(h,.98)});
     }
-    for(const p of this.dust){p.l-=this.dt*1.67;p.x+=p.vx*this.dt;p.y+=p.vy*this.dt;p.vy+=360*this.dt;if(p.l>0){disc(g,p.x,p.y,3.1*p.l,'#6b6252');disc(g,p.x,p.y,2.2*p.l,'#fffaf0')}}this.dust=this.dust.filter(p=>p.l>0);
+    for(const p of this.dust){p.l-=this.dt*1.67;p.x+=p.vx*this.dt;p.y+=p.vy*this.dt;p.vy+=360*this.dt;if(p.l>0){disc(g,p.x,p.y,3.1*p.l,C.ink);disc(g,p.x,p.y,2.2*p.l,C.white)}}this.dust=this.dust.filter(p=>p.l>0);
   }
 }

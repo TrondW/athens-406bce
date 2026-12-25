@@ -101,7 +101,7 @@ export const dues={
   /** The date of what is due, for dates.js. */
   date(life){const x=mine(life).now;if(!x||x.missed)return null;const o=owed(life),t=byId.get(x.id);return {slot:x.due,text:'By {d}: '+(t.silver?say(x.n)+' for '+t.name+'.':t.food?'food for '+t.name+'.':'a jug for '+t.name+'.'),at:o.at}},
   /** For the line "Somebody" on the page Now. */
-  strand(life){const x=mine(life).now,t=byId.get(x?.id);if(!t||life.pressure==='off')return null;const o=owed(life);return {title:t.name+' is waiting for '+(t.silver?say(x.n):t.food?'food for '+x.n+' days':'a jug'),text:(x.missed?'The day has gone by, but there is still a way back. ':'By '+theDay(x.due,life.s.slot)+'. ')+t.where,at:o.at}},
+  strand(life){const x=mine(life).now,t=byId.get(x?.id);if(!t||life.pressure==='off')return null;const o=owed(life);return {title:t.name+' is waiting for '+(t.silver?say(x.n):t.food?'food for '+x.n+' days':'a jug'),text:(x.missed?'The day has gone by, but there is still a way back. ':'By '+theDay(x.due,life.s.slot)+'. ')+t.where,at:o.at,who:t.who}},
   table:(need,life,mouths,days)=>winter.table(life,mine(life).winter,mouths,days),
   finds:winter.toBuy,
   shares:(short,life,report)=>winter.bowl(life,mine(life).winter,short,report),

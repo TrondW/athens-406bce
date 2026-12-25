@@ -3,6 +3,8 @@
 // a texel, follows the eye and holds the height of the drawn soil, how densely
 // grass can stand there and how damp it is. Three rings of tufts read it in the
 // vertex shader and grow out of it, so nothing is placed or uploaded per plant.
+// A second chart says to an eighth of a metre what is built or bare rock there:
+// no blade roots in a step, kerb, slab or boulder, however close the grass comes.
 //
 // Attica in late August is dry grass with green on the watercourses
 // (docs/coordination/verdure77-plants.md). The exact stands are conjectural.
@@ -10,6 +12,7 @@ import {declareRole} from '../core/roles.js';
 import {frameShare} from '../core/frame-share.js';
 import {hillFunctions} from '../world/hill-relief.js';
 import {greenFunctions} from '../world/green-ground.js';
+import {solidBits,onStone} from '../world/solid-ground.js';
 import {land} from './year.js';
 import * as T from 'three';
 
@@ -26,14 +29,20 @@ const spiral=(()=>{
   return out;
 })();
 
-/** `sample(x,z,out)` writes height, cover 0–1, damp 0–1 and stature 0–1. */
-export function grassChart(sample){
+/** `sample(x,z,out)` writes height, cover 0–1, damp 0–1 and stature 0–1. `solid(x,z)` gives
+ *  the half metre from there as 4×4 bits, set where nothing can root. */
+export function grassChart(sample,solid=solidBits){
   const data=new Float32Array(N*N*4),owner=new Float64Array(N*N).fill(NaN),age=new Uint16Array(N*N),out=[0,0,0,0],read=new Float32Array(4);
   const map=new T.DataTexture(data,N,N,T.RGBAFormat,T.FloatType);
   map.name='Attica · living sward';
   map.needsUpdate=true;
+  const stone=new T.DataTexture(new Uint16Array(N*N),N,N,T.RedIntegerFormat,T.UnsignedShortType),built=stone.image.data;
+  stone.name='Attica · solid ground';stone.internalFormat='R16UI';stone.unpackAlignment=2;stone.needsUpdate=true;
   let ci=Infinity,cj=Infinity,next=0,epoch=0,dirty=false,wait=0,rush=0;
-  return {map,data,
+  // A field stone was laid where the grass had been read already.
+  const forget=onStone((a,b)=>{const k=(b&mask)*N+(a&mask);if(owner[k]===a*65536+b&&data[4*k]>DEAD){built[k]=solid(a*CELL,b*CELL);dirty=true}});
+  return {map,data,stone,
+    dispose(){forget();map.dispose();stone.dispose()},
     get settled(){return next>=spiral.length},
     /** Read the ground again. The old grass stands until its cell is renewed. */
     refresh(){epoch=(epoch+1)&65535;next=0},
@@ -70,10 +79,11 @@ export function grassChart(sample){
         out[0]=DEAD;out[1]=out[2]=out[3]=0;
         sample((a+.5)*CELL,(b+.5)*CELL,out);
         data[4*k]=out[0];data[4*k+1]=out[1];data[4*k+2]=out[2];data[4*k+3]=out[3];
+        built[k]=out[0]>DEAD?solid(a*CELL,b*CELL):0;
         dirty=true;
         if((++work&15)===0&&performance.now()>end)break;
       }},true);
-      if(dirty&&(++wait>=5||next>=spiral.length)){map.needsUpdate=true;dirty=false;wait=0}
+      if(dirty&&(++wait>=5||next>=spiral.length)){map.needsUpdate=stone.needsUpdate=true;dirty=false;wait=0}
     },
   };
 }
@@ -117,12 +127,18 @@ function patch(blades,joints,tile,perMetre){
 const vertex=/* glsl */`
 attribute vec4 aRoot;
 uniform sampler2D gMap;
+uniform highp usampler2D gStone;
 uniform vec3 gOrigin,gWind;   // gWind: time, strength, blades per tuft
 uniform vec4 gRing;           // fade in from, to, fade out from, to (metres)
 uniform float gCount;         // blades per tuft of the turf
 uniform vec2 gTile;           // tile, blade width factor
 varying vec4 vGrass;          // colour, transmission
 vec4 gTexel(ivec2 q){return texelFetch(gMap,q&${mask},0);}
+// Whether p lies on something solid: one bit for each eighth of a metre.
+bool gSolid(vec2 p){
+  ivec2 s=ivec2(floor(p*${(4/CELL).toFixed(1)}));
+  return (texelFetch(gStone,(s>>2)&${mask},0).r>>uint((s.y&3)*4+(s.x&3))&1u)==1u;
+}
 // Whether anything within r metres of p can be in the picture. Most tufts of a
 // tile stand behind the eye or outside their ring; they stop here.
 bool gSeen(vec3 p,float r){
@@ -205,7 +221,7 @@ vGrass=vec4(0.);
     vec3 at=vec3(foot.x,y,foot.y);
     at.xz+=bend+across*side*wide;
     at.y+=max(height*t-drop,0.);
-    transformed=at-chunk;
+    transformed=gSolid(foot)?vec3(0.,-9.,0.):at-chunk;
     vec3 ground=normalize(vec3(-g.x,1.,-g.y));
     // The clump catches light like a low dome, each blade turned a little.
     gNormal=normalize(ground*1.25+vec3(out2.x,0.,out2.y)*(.42+.35*t)+vec3(across.x,0.,across.y)*side*.38);
@@ -248,7 +264,7 @@ vGrass=vec4(0.);
       else if(daisy)at2=vec3(stem.x,up,stem.y)+(t<.5?-.9:t<.9?0.:.9)*vec3(dir.x,.12,dir.y)*size+vec3(side2.x,0.,side2.y)*side*size*(t<.5?.06:1.05);
       else at2=vec3(stem.x,up,stem.y)+vec3(dir.x,.26-.22*t,dir.y)*size*(t<.5?.18:t<.9?1.05:1.55)+vec3(side2.x,0.,side2.y)*side*size*(t<.5?.10:.66);
       at2.y+=m.x+dot(clamp(g,-1.2,1.2),stem-root)-.004;
-      transformed=at2-chunk;
+      transformed=gSolid(stem)?vec3(0.,-9.,0.):at2-chunk;
       gNormal=normalize(ground+.30*vec3(dir.x,0.,dir.y));
       vec3 deep=mix(vec3(.080,.120,.042),vec3(.125,.165,.062),s.y);
       vec3 petal=vec3(.76,.74,.70);
@@ -304,7 +320,7 @@ vGrass=vec4(0.);
     float y=m.x+dot(clamp(g,-1.2,1.2),foot-root)-.006;
     transformed=vec3(foot.x,y+height*t*(1.-.25*r.z),foot.y);
     transformed.xz+=bend+across*side*wide*(1.-t);
-    transformed-=chunk;
+    transformed=gSolid(foot)?vec3(0.,-9.,0.):transformed-chunk;
     gNormal=normalize(vec3(-g.x,1.,-g.y)*1.5+vec3(out2.x,0.,out2.y)*.40*t+vec3(across.x,0.,across.y)*side*.25);
     float live=m.z;
     vec3 tone=turfTone(root,live,smoothstep(.86,1.,m.z));
@@ -369,7 +385,7 @@ export function tiled(mesh,tiles){
 export function createGrassField({root,origin,clock,wind,sample}){
   const chart=grassChart(sample),group=new T.Group();group.name='attic-sward';
   declareRole(group,{mirrored:false});
-  const uniforms={gMap:{value:chart.map},gOrigin:origin,arYear:land};
+  const uniforms={gMap:{value:chart.map},gStone:{value:chart.stone},gOrigin:origin,arYear:land};
   // [blades, joints, tile, tufts per m², chunks each way, ring, widening]
   const rings=[
     {blades:11,joints:3,tile:5,density:20,reach:2,ring:[-1,0,7.5,11],widen:.05},
@@ -389,7 +405,7 @@ export function createGrassField({root,origin,clock,wind,sample}){
     m.userData.keepShader=true;m.userData.outdoors=true;
     const own={gRing:{value:new T.Vector4(...r.ring)},gTile:{value:new T.Vector2(r.tile,r.widen)},gWind:{value:new T.Vector3(0,1,r.turf?.78/Math.sqrt(r.density)/r.tile:r.blades)},gCount:{value:r.blades}};
     r.wind=own.gWind.value;
-    m.customProgramCacheKey=()=>r.turf?'attic-turf-1':'attic-sward-1';
+    m.customProgramCacheKey=()=>r.turf?'attic-turf-2':'attic-sward-2';
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,uniforms,own);
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(r.turf?hillFunctions+greenFunctions:'uniform vec4 arYear;\n')+vertex)
@@ -455,6 +471,6 @@ export function createGrassField({root,origin,clock,wind,sample}){
       }
       for(const {mesh,r} of meshes)mesh.visible=r.tiles.some(c=>c.on);
     },
-    dispose(){root.remove(group);chart.map.dispose();for(const {mesh} of meshes){mesh.geometry.dispose();mesh.material.dispose()}},
+    dispose(){root.remove(group);chart.dispose();for(const {mesh} of meshes){mesh.geometry.dispose();mesh.material.dispose()}},
   };
 }

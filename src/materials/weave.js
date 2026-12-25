@@ -1,6 +1,7 @@
 // Household cloth from one shared sheet (pipeline/weaves.py): the ribs of the
 // weft close by, a soft nap against the light, a slow stir where it hangs free.
 // Geometry carries `cloth`: metres along weft and warp, coarseness, sway 0..1.
+import {at as addressOf} from '../core/address.js';
 import {DoubleSide,MeshStandardMaterial,SRGBColorSpace,TextureLoader} from 'three';
 import {weaveSheet} from '../data/textiles/household-weaves.js';
 import {woolClock,woolOrigin} from './wool.js';
@@ -11,7 +12,7 @@ export function weaveMaterial(){
   if(made)return made;
   const m=made=declareFinish(new MeshStandardMaterial({name:'household weave',roughness:.94,metalness:0,vertexColors:true,side:DoubleSide}),{kind:'cloth'});
   if(typeof document!=='undefined'&&document.createElementNS){
-    const t=m.map=new TextureLoader().load(new URL(`../data/textiles/${weaveSheet.file}`,import.meta.url).href);t.colorSpace=SRGBColorSpace;t.anisotropy=8;
+    const t=m.map=new TextureLoader().load(addressOf(new URL(`../data/textiles/${weaveSheet.file}`,import.meta.url).href));t.colorSpace=SRGBColorSpace;t.anisotropy=8;
   }
   m.userData.keepShader=true;m.customProgramCacheKey=()=>'household-weave-2';
   m.onBeforeCompile=s=>{

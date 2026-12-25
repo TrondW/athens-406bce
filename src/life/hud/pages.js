@@ -73,8 +73,8 @@ export function accounts(life){
 // moon, so the day of the month says how much of it is lit.
 const moon=(h,day,today)=>{
   const {lit,grows:waxing}=moonOf(day),r=15,k=(1-2*lit)*r,el=h('span.moon'+(today?'.today':''));
-  const path=lit<.02?'':`<path d="M20 5A15 15 0 0 ${waxing?1:0} 20 35A${Math.abs(k).toFixed(1)} 15 0 0 ${(k>0)===waxing?0:1} 20 5z" fill="#efe6cc"/>`;
-  el.innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#3a4448" stroke="#22282a" stroke-width="1.3"/>${path}</svg>`;return el;
+  const path=lit<.02?'':`<path d="M20 5A15 15 0 0 ${waxing?1:0} 20 35A${Math.abs(k).toFixed(1)} 15 0 0 ${(k>0)===waxing?0:1} 20 5z" fill="var(--white)"/>`;
+  el.innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="var(--olive-up)" stroke="var(--steel)" stroke-width="1.3"/>${path}</svg>`;return el;
 };
 export function calendar(life){
   const {h}=life.host,slot=life.s.slot,out=[],m=Math.floor(slot/PER);

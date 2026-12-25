@@ -1,3 +1,5 @@
+import {whole} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {tread} from '../city/trodden.js';
 import {hill} from '../game/hill-frame.js';
 import {standable,HIGH} from './ground.js';
@@ -104,7 +106,7 @@ import { getNodePbrSet, sampleAntiTilePlanarPbr, perturbWorldNormal } from '../m
 import { bronzeMaterial, goldMaterial, patinaBronzeMaterial } from '../materials/metal.js';
 import { drawBanner } from '../props/bannerArt.js';
 import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
-import { buildAtticaFlora } from './athens_flora.js';
+import { floraSteps } from './athens_flora.js';
 import { getSculptedFigureGeometry, getSculptedCaryatidMaterial, caryatidPair, loadMuseumScanGeometry } from './athens_sculptures.js';
 import { placeStatue } from '../sculpt/gallery.js';
 import { erechtheionOrder, pinFigures } from '../sculpt/friezes.js';
@@ -5535,7 +5537,7 @@ export function buildAgoraTholos() {
   const picture=(name,repeat)=>{
     const m=new THREE.MeshStandardMaterial({name:'Tholos pattern '+name,color:0xffffff,roughness:.84,metalness:0});
     if(typeof document!=='undefined'&&document.createElementNS){
-      m.map=new THREE.TextureLoader().load(new URL('../data/paintings/'+name+'.webp',import.meta.url).href);
+      m.map=new THREE.TextureLoader().load(addressOf(new URL('../data/paintings/'+name+'.webp',import.meta.url).href));
       m.map.colorSpace=THREE.SRGBColorSpace;m.map.anisotropy=8;if(repeat)m.map.wrapS=THREE.RepeatWrapping;
     }
     return m;
@@ -7846,7 +7848,7 @@ export function buildNikeBastion(figures=null){
 }
 
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
-export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null, {waterBasin=false,reserveSurveyCorridors}={}) {
+export function* monumentSteps(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null, {waterBasin=false,reserveSurveyCorridors}={}) {
   resetMonumentGroundAudit();
   const root = new THREE.Group();
   root.name = 'athens-406bce-monuments';
@@ -7855,13 +7857,16 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   root.add(buildAcropolisWalls());
 
   // Parthenon (8 x 17 Doric, 69.51 x 30.86m @ 77.06° ENE, Pentelic marble + 2023 Verri polychromy)
+  yield;
   {
     const s = MONUMENTS_406BCE.parthenon;
     const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.8, s.L + 2.8, 0.6);
     const y = Math.max(fp.hC + 1.55, fp.hMax + 0.45);
     root.userData.parthenon = approaches(y, heightAt);
     const B = buildParthenon(root.userData.parthenon);
+    yield;
     const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+    yield;
     if (parthenonLight) applyParthenonLight(grp,parthenonLight,marbleMaterial({variant:'pentelic',vertexColors:true}),soil);
     lightChambers(grp);
     grp.userData.siteTerrain = { ...fp, y, W: s.W + 2.8, L: s.L + 2.8, enu: s.enu, bearingDeg: s.bearingDeg };
@@ -7871,10 +7876,13 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     addDoricPolychromyBands(grp, s.W, s.L, s.colH, 8, 17, 13.5, { emblems: fantasy, figures, outer: sanctuaryPlan.outer });
     if (figures) buildParthenonIonicFrieze(grp, sanctuaryPlan, figures);
     buildParthenonInterior(grp);
+    yield;
     const beamStone=marbleMaterial({ variant:'pentelic' });
     grp.add(parthenonCeiling(sanctuaryPlan,beamStone,levels));
+    yield;
     const goddess = cast ? new THREE.Mesh(templeCast(cast,figures),castMaterial(templeSky)) :
       new THREE.Mesh(getSculptedFigureGeometry('athenaMini'),goldMaterial());
+    yield;
     goddess.name='Parthenon:east-Athena';
     goddess.position.set(...castPosition);
     if(!cast)goddess.scale.setScalar(3.9);
@@ -7908,7 +7916,9 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   }
 
   root.add(buildErechtheion());
+  yield;
   const gateway=buildPropylaea();
+  yield;
   root.userData.gatewayStairs=gateway.userData.gatewayStairs;
   root.add(gateway);
 
@@ -7917,12 +7927,18 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   // Athena Promachos sculpted version in src/world/athens_sculptures.js
 
   // Brauroneion with two enclosed wings, opening north.
+  yield;
   root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion, wings: true, variant: 'pentelic', wallTint: 0xd4c4a8 }));
+  yield;
   root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion_east, variant: 'pentelic', wallTint: 0xd4c4a8 }));
+  yield;
   root.add(buildCourtGateway());
+  yield;
   if (MONUMENTS_406BCE.chalkotheke) root.add(buildChalkotheke());
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.arrephorion, H: 4.8, variant: 'pentelic' }));
+  yield;
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.zeus_polieus, ...courtProfiles.zeus_polieus }));
+  yield;
   {
     const a = MONUMENTS_406BCE.great_altar_athena;
     const g = makeSiteGroup('GreatAltarOfAthena', a.enu, a.bearingDeg, 0.15, { W: a.W + 1.4, L: a.L + 1.4, clearY: 0.35 });
@@ -7965,9 +7981,13 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
 
   // ---- 2. ACROPOLIS SLOPES ----
   root.add(buildPericleanTheatreOfDionysus());
+  yield;
   root.add(buildOdeionOfPericles());
+  yield;
   root.add(buildAsclepieion());
+  yield;
   const archaicTemple=buildArchaicDionysus(heightAt);
+  yield;
   root.add(archaicTemple);
   const {rise}=archaicTemple.userData.approach;
   recordApproachFlightTelemetry(rise,rise);
@@ -7975,27 +7995,43 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
 
   // ---- 3. CLASSICAL AGORA (OPEN 406 BCE SQUARE) ----
   root.add(buildHephaisteionTerrace(figures));
+  yield;
   root.add(buildRoyalStoa());
+  yield;
   root.add(buildZeusStoa());
+  yield;
   root.add(buildPaintedStoa());
+  yield;
   root.add(buildCouncilHall(MONUMENTS_406BCE.old_bouleuterion_metroon));
+  yield;
   root.add(buildCouncilHall(MONUMENTS_406BCE.new_bouleuterion));
+  yield;
   root.add(buildForecourtFlight(heightAt,marbleMaterial({variant:'poros',tint:0xc4ae91})));
   root.add(buildKolonosBenches(atticaGround,marbleMaterial({variant:'poros',tint:0xb5aa98}),MONUMENTS_406BCE.hephaisteion));
   root.add(buildAgoraTholos());
+  yield;
   root.add(buildTwelveGodsAltar());
+  yield;
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.aiakeion, ...courtProfiles.aiakeion }));
+  yield;
   root.add(buildSouthStoa());
+  yield;
   if(!oldPlan)root.add(buildEleusinionTemple());
+  yield;
   root.add(buildSoutheastFountain());
+  yield;
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.mint, ...courtProfiles.mint }));
+  yield;
   root.add(buildPorosBuilding());
   // Simon's shop and yard are built with the excavated houses (city/agora-simon.js).
 
   // ---- 4. CIVIC HILLS & ILISSOS ----
+  yield;
   root.add(buildPnyxPhase1());
+  yield;
   {
     const oly = buildUnfinishedOlympieion();
+    yield;
     if(fantasy)disableShadowCast(oly);
     root.add(oly);
   }
@@ -8015,9 +8051,11 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
       detail: 0.55,
       name: 'ApolloDelphinios',
     });
+    yield;
     const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.0, s.L + 2.0, 0.6);
     const y = Math.max(fp.hC + 1.0, fp.hMax + 0.50);
     const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+    yield;
     grp.userData.siteTerrain = { ...fp, y, W: s.W + 2.0, L: s.L + 2.0, enu: s.enu, bearingDeg: s.bearingDeg };
     addFoundationPodium(grp, s.W + 2, s.L + 2, 8.0, -0.8, null, {
       copingGaps: [{ side: '+Z', center: 0, width: 6.8 }],
@@ -8036,6 +8074,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   root.add(buildIlissosTemple());
 
   // ---- 5. V6 EPIC GOLDEN ROTUNDAS, ARCHED AQUEDUCTS, NYMPHAEUM PLAZAS & ACADEMY GYMNASIUM ----
+  yield;
   if (fantasy) root.add(buildGoldenRotundas());
   if (fantasy) root.add(buildClassicalAqueducts());
   if (fantasy) root.add(buildNymphaeumPlazas());
@@ -8043,7 +8082,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
 
   // ---- 6. CARVED MONUMENT PLANTER BOXES & MEDITERRANEAN ATTICA FLORA ----
   root.add(buildCarvedMonumentPlanterBoxes());
-  root.add(buildAtticaFlora(soil,reserveSurveyCorridors));
+  root.add(yield* floraSteps(soil,reserveSurveyCorridors));
 
 /**
  * Round 54/55: Macro-Zone Static Monument Mesh Consolidation (`2,132 -> ~300` plain meshes!).
@@ -8387,9 +8426,11 @@ function mergeStaticMonumentMeshes(root) {
   mergeStaticMonumentMeshes(root);
 
   // Include instanced columns omitted by the static batching pass.
+  yield;
   root.traverse(o=>{if(o.isMesh && o.geometry)ensureStoneUV(o.geometry)});
 
   // Round 51: Export Mathematical Monument Ground-Audit Telemetry for audit-ground-stairs.mjs!
+  yield;
   root.userData.monumentGroundAudit = {
     monumentsAudited: _monumentAudit.monumentsAudited,
     approachFlightsAdded: _monumentAudit.approachFlightsAdded,
@@ -8400,3 +8441,5 @@ function mergeStaticMonumentMeshes(root) {
 
   return root;
 }
+/** The same at one go. */
+export function buildAthens406BCEMonuments(...how){return whole(()=>monumentSteps(...how))}

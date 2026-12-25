@@ -1,42 +1,28 @@
-// What the hands hear. Short sounds are made by the small instruments of
-// src/game/story-sounds.js; a wheel, a fire or a stream goes on until it stops.
-import {out,noise,tone} from '../../../game/story-sounds.js';
-const R=Math.random;
+// What the hands hear at work. The sounds are made in src/sound; a wheel, a
+// fire or a stream goes on until it stops.
+// name: [voice, loudness, more(k)]
 const recipes={
-  tick:(a,k=1)=>{tone(a,{from:1900+300*k,to:1300,length:.05,gain:.05,type:'triangle'});noise(a,{length:.04,gain:.07,low:4200,high:1800})},
-  chip:a=>{noise(a,{length:.12,gain:.13,low:3200});tone(a,{from:520,to:210,length:.12,gain:.07,type:'triangle'})},
+  tick:['tick',-32,k=>({rate:.9+.2*(k??.5)})],chip:['chip',-27],
   // A hammer on bronze: the harder the metal has become, the higher it sings.
-  bronze:(a,k=0)=>{const f=430+520*k;for(const [m,g,l] of [[1,.10,.9],[2.41,.05,.55],[3.9,.03,.3]])tone(a,{from:f*m,to:f*m*.995,length:l*(.5+.6*k),gain:g});noise(a,{length:.03,gain:.10,low:3000})},
-  dull:a=>{tone(a,{from:190,to:120,length:.12,gain:.14,type:'triangle'});noise(a,{length:.06,gain:.06,low:900})},
-  hiss:a=>noise(a,{length:1.1,gain:.10,low:6000,high:2200,attack:.02}),
-  oar:a=>{tone(a,{from:150,to:92,length:.14,gain:.16,type:'triangle'});noise(a,{at:.05,length:.7,gain:.07,low:620,glide:300,attack:.12})},
-  off:a=>{tone(a,{from:240,to:120,length:.16,gain:.15,type:'triangle'});noise(a,{length:.4,gain:.09,low:1500,glide:600})},
-  // The piper gives the stroke: two reeds, a little apart.
-  pipe:(a,k=0)=>{const f=[392,440,349,523][k%4];for(const m of [1,1.006])tone(a,{from:f*m,to:f*m*.99,length:.26,gain:.022,type:'sawtooth',wobble:5});tone(a,{from:f/2,to:f/2,length:.24,gain:.02,type:'square'})},
-  step:a=>{tone(a,{from:120,to:72,length:.08,gain:.10,type:'triangle'});noise(a,{length:.05,gain:.03,low:800})},
-  sack:a=>{noise(a,{length:.32,gain:.13,low:700,glide:260,attack:.01});tone(a,{from:96,to:58,length:.2,gain:.14})},
-  pebble:a=>{for(const t of [0,.07,.12])tone(a,{at:t,from:1250+R()*300,to:900,length:.04,gain:.05*(1-t*4),type:'triangle'})},
-  spill:a=>noise(a,{length:.9,gain:.09,low:4600,high:900,attack:.05}),
-  wood:a=>{for(let i=0;i<4;i++)noise(a,{at:.04+i*.08,length:.05,gain:.10,low:1500});noise(a,{at:.3,length:1.4,gain:.05,low:620,attack:.4})},
-  green:a=>{noise(a,{length:1.7,gain:.08,low:3800,high:1100,attack:.2});for(let i=0;i<3;i++)noise(a,{at:.3+i*.28,length:.04,gain:.10,low:2400})},
-  vent:a=>{tone(a,{from:104,to:70,length:.2,gain:.18,type:'triangle'});noise(a,{at:.06,length:.7,gain:.04,low:360,attack:.2})},
-  crack:a=>{noise(a,{length:.05,gain:.2,low:4200});tone(a,{from:900,to:300,length:.07,gain:.09,type:'triangle'})},
-  creak:a=>{noise(a,{length:.8,gain:.05,low:300,q:5,glide:200,attack:.1});tone(a,{from:150,to:122,length:.7,gain:.03,type:'sawtooth',wobble:22})},
-  drip:a=>tone(a,{from:620+R()*200,to:980,length:.07,gain:.04}),
-  dip:a=>noise(a,{length:.35,gain:.07,low:1300,glide:600,attack:.03}),
-  cut:a=>noise(a,{length:.5,gain:.06,low:2300,q:3,glide:900,attack:.05}),
-  brush:a=>noise(a,{length:.35,gain:.035,low:3300,q:2.4,glide:2100,attack:.1}),
+  bronze:['beaten-bronze',-26,(k=0)=>({rate:(430+520*k)/560})],
+  dull:['dull',-28],hiss:['quench',-27],oar:['oar',-27],off:['oar-off',-26],
+  // The piper gives the stroke.
+  pipe:['pipe-note',-31,(k=0)=>({hz:[392,440,349,523][k%4],long:.24})],
+  step:['step-wood-walk',-31],sack:['sack',-26],pebble:['pebble',-31],spill:['grain',-28],wood:['logs',-27],green:['green-wood',-28],vent:['vent',-27],crack:['crack',-26],creak:['creak',-31],
+  drip:['drip',-34],dip:['slop',-31],cut:['cut-clay',-32],brush:['brush',-36],
   // Four sheds of the loom, four notes, and the sword that beats the weft up.
-  shed:(a,k=0)=>{const f=[196,247,294,370][k%4]*(k>3?2:1);tone(a,{from:f,to:f,length:.5,gain:.09,type:'triangle'});tone(a,{from:f*2,to:f*2,length:.25,gain:.03});tone(a,{at:.14,from:130,to:88,length:.1,gain:.10,type:'triangle'});noise(a,{at:.14,length:.09,gain:.07,low:1100})},
-  loaf:a=>{for(let i=0;i<3;i++)noise(a,{at:i*.05,length:.04,gain:.07,low:2600,high:700})},
-  peel:a=>noise(a,{length:.25,gain:.06,low:900,glide:1600,attack:.04}),
-  good:a=>{tone(a,{from:294,to:294,length:.9,gain:.05,type:'triangle'});tone(a,{at:.16,from:440,to:440,length:1.1,gain:.045,type:'triangle'})},
-  end:a=>tone(a,{from:220,to:220,length:.8,gain:.05,type:'triangle'}),
+  shed:['warp-note',-29,(k=0)=>({hz:[196,247,294,370][k%4]*(k>3?2:1)})],
+  loaf:['loaf',-30],peel:['peel',-31],good:['string-4',-30],end:['string-1',-31],
 };
-export function play(audio,name,k){const a=out(audio);if(!a)return;try{recipes[name]?.(a,k)}catch{}}
-/** A sound that goes on: a wheel, a fire, a stream. set(gain, frequency) at any time. */
-export function going(audio,{low=600,q=.8,pink=true}={}){
-  const a=out(audio);if(!a)return {set(){},stop(){}};
-  const c=a.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=pink?a._pinkBuf:a._whiteBuf;s.loop=true;f.type=q>2?'bandpass':'lowpass';f.Q.value=q;f.frequency.value=low;g.gain.value=0;s.connect(f).connect(g).connect(a._masterGain);s.start();
-  return {set(k,hz=low){g.gain.setTargetAtTime(k,c.currentTime,.12);f.frequency.setTargetAtTime(hz,c.currentTime,.12)},stop(){try{g.gain.setTargetAtTime(0,c.currentTime,.15);s.stop(c.currentTime+1)}catch{}}};
+export function play(audio,name,k){
+  const r=Object.hasOwn(recipes,name)?recipes[name]:null;if(!r||!audio?.thing)return;audio.thing(r[0],{db:r[1],...r[2]?.(k)});
+  if(name==='shed')audio.thing('weft',{db:-30,delay:.14});if(name==='good')audio.thing('string-7',{db:-31,delay:.17});
+}
+// What goes on, by what it is; `low` only tells the old kinds apart.
+const kinds={kiln:[-15,9],wheel:[-13,20],slip:[-9,3.4],trickle:[-9,4]};
+/** A sound that goes on: a wheel, a fire, a stream. set(strength 0 to about .2, brightness in hertz) at any time. */
+export function going(audio,{low=600,pink=true,id=!pink?low===1500?'slip':'trickle':low<220?'wheel':low<600?'kiln':'trickle'}={}){
+  if(!audio?.sustain)return {set(){},stop(){}};
+  const [db,open]=kinds[id]??[-13,8],s=audio.sustain(id,{group:'things',wide:.3,wet:.5});
+  return {set(k,hz=low){s.set(k>.0012?db+20*Math.log10(k):-99,{tone:Math.min(16000,hz*open),tc:.12})},stop(){s.stop(.2)}};
 }

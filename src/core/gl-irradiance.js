@@ -1,5 +1,6 @@
 // Five nested volumes (city, summit, tripods, theatre, agora). Pack the four signed
 // polynomial coefficients along Y to use just two sampler slots for all fields.
+import {at as addressOf} from './address.js';
 import {Color,Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector2,Vector3,Vector4} from 'three';
 import {decodeRegion} from './irradiance-data.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
@@ -149,15 +150,12 @@ vec3 agBounce(vec3 p,vec3 n){
   vec2 slope=clamp(-face.xz*sign(face.y)/max(abs(face.y),1e-12),vec2(-1.),vec2(1.));
   float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz),theatre=agEdge(agGrid[3],p.xz),agora=agEdge(agGrid[4],p.xz);
   vec3 ambient=vec3(.27,.31,.38)*(.76+.24*n.y);
-  if(summit<1. && street<1. && theatre<1. && agora<1.){
-    float city=agEdge(agGrid[0],p.xz);
-    if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n,slope),city);
-  }
-  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],agUnder(p),n,slope),summit);
-  if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
-  if(theatre>0.)ambient=mix(ambient,agLight(agGrid[3],p,n,slope),theatre);
+  // One loop, not five calls: each call puts the whole of agLight into the program again, and the card translates it again.
+  float share[5];
+  share[0]=summit<1. && street<1. && theatre<1. && agora<1.?agEdge(agGrid[0],p.xz):0.;
+  share[1]=summit;share[2]=street;share[3]=theatre;share[4]=agora;
+  for(int k=0;k<5;k++)if(share[k]>0.)ambient=mix(ambient,agLight(agGrid[k],k==1?agUnder(p):p,n,slope),share[k]);
   if(agora>0.){
-    ambient=mix(ambient,agLight(agGrid[4],p,n,slope),agora);
     // The field was traced with these two rooms closed and holds no light at all in them. By day it comes from the
     // windows and the door, falls on the floor and the benches and goes from clay to limewash to timber: warm,
     // strongest low down, weakest under the ceiling. The amounts are judged by eye, not traced.
@@ -240,7 +238,7 @@ export function layPorches(region,bytes){
   return region;
 }
 
-export async function loadIrradiance(origin) {
+async function readFields(){
   const specs=[
     ['city',768,5],
     // The bias keeps probes inside the Parthenon's masonry from darkening its
@@ -251,9 +249,9 @@ export async function loadIrradiance(origin) {
     ['theatre',3072,6,1.5],
     ['agora-bounce',768,5,1.5],
   ];
-  const porches=fetch(new URL('../data/irradiance/porches.bin',import.meta.url));
+  const porches=fetch(addressOf(new URL('../data/irradiance/porches.bin',import.meta.url)));
   const regions=await Promise.all(specs.map(async ([name,spp,bounces,bias=0])=>{
-    const response=await fetch(new URL('../data/irradiance/'+name+'.bin',import.meta.url));
+    const response=await fetch(addressOf(new URL('../data/irradiance/'+name+'.bin',import.meta.url)));
     if(!response.ok)throw Error('Cannot load '+name+' irradiance. Run npm run bake:gi.');
     const r=decodeRegion(await response.arrayBuffer());
     if(r.samples!==spp||r.bounces!==bounces)throw Error('Unexpected lighting quality for '+name);
@@ -262,17 +260,23 @@ export async function loadIrradiance(origin) {
   const porch=await porches;
   if(!porch.ok)throw Error('Cannot load the light of the porches. Run node pipeline/bake-porch-light.mjs.');
   layPorches(regions[4],await porch.arrayBuffer());
-  const {field,surface,meta}=packFields(regions);
+  return {...packFields(regions),stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces}))};
+}
+// The light is there at once, dark, and `ready` says when the files have come. Everything read
+// from them is asked for at the first drawing, not before.
+export function loadIrradiance(origin) {
+  let come=null;
+  const ready=readFields().then(fields=>{come=fields});
   // The terrain loads alongside this file. Read the floor at the first draw.
   let room;
-  const fromRoom=key=>({get value(){return (room??=chamberLight(heightAt,meta[4].spacing))[key]}});
+  const fromRoom=key=>({get value(){return (room??=chamberLight(heightAt,come.meta[4].spacing))[key]}});
   let aisle,fifty;
   const fromAisle=key=>({get value(){return (aisle??=colonnade(heightAt))[key]}});
   const porchLight=createPorchLight(heightAt);
   const uniforms={...cellaUniforms(heightAt),...porchLight.uniforms,agRoom:fromRoom('place'),agRoomHalf:fromRoom('half'),agRoomInset:fromRoom('inset'),
-    agAisle:fromAisle('place'),agAisleHalf:fromAisle('half'),agAisleTop:fromAisle('height'),agRound:{get value(){return fifty??=hallOfFifty(heightAt)}},agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
+    agAisle:fromAisle('place'),agAisleHalf:fromAisle('half'),agAisleTop:fromAisle('height'),agRound:{get value(){return fifty??=hallOfFifty(heightAt)}},agVolume:{get value(){return come?.field??null}},agFloor:{get value(){return come?.surface??null}},agGrid:{get value(){return come?.meta}},
     agDay:{value:new Color(1,1,1)},agRoot:origin};
-  return {uniforms,stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces})),
+  return {uniforms,ready,get stats(){return come?.stats??[]},
     attach:material=>attachBouncedLight(material,uniforms),porchLight,
-    dispose(){field.dispose();surface.dispose()}};
+    dispose(){come?.field.dispose();come?.surface.dispose()}};
 }

@@ -3,7 +3,7 @@
 // is right, put the next one in its place, and people will wait in the street.
 import {Craft} from './craft.js';
 import {C,TAU,clamp,mix,blend,noise,disc,ring,word,ease,legible} from './art.js';
-import {RED,shape,strokes,lay,plate} from '../../works-art/brush.js';
+import {SILVER,shape,strokes,lay,plate} from '../../works-art/brush.js';
 import {figure,blend as pose} from '../../works-art/figure.js';
 import {pole,strap,fire} from '../../works-art/things.js';
 const HOT=[1.25,1.42,1.20,.88,1.0,.84];
@@ -40,19 +40,19 @@ export default class Bread extends Craft{
     // coals round the baking floor, the lid raised above it
     for(let i=0;i<9;i++){const a=.16+i/8*2.82,x=Math.cos(a)*256,y=cy-Math.sin(a)*160;fire(g,x,y+4,38+16*noise(i),this.still?i:this.t+i*1.7,{wide:.7,n:1})}
     for(let i=0;i<58;i++){const a=i/58*TAU+noise(i)*.05,r=1+noise(i+2)*.09,x=Math.cos(a)*262*r,y=cy+Math.sin(a)*172*r,q=10+noise(i+5)*8;shape(g,[[x-q,y+2],[x-q*.5,y-q*.6],[x+q*.4,y-q*.6],[x+q,y],[x+q*.4,y+q*.6],[x-q*.6,y+q*.6]],blend('#3a160c','#ff7a2e',.12+.8*noise(i+Math.floor((this.still?0:this.t)*2.5)*.17)),ink,1.6)}
-    lay(g,'ovenfloor',-246,cy-160,492,320,g=>{disc(g,0,cy+4,240,'#8a4a28',152);ring(g,0,cy+4,240,2.4,ink,152);disc(g,0,cy-4,234,'#b96a3c',146);ring(g,0,cy-4,234,2,ink,146);const S=[];for(let i=0;i<46;i++){const a=noise(i)*TAU,r=Math.sqrt(noise(i+.3))*.9,x=Math.cos(a)*r*226,y=cy-4+Math.sin(a)*r*138;S.push([[[x-12,y],[x,y-2],[x+10+18*noise(i+.6),y+1]],2])}strokes(g,S,'#94512b')});
-    g.save();g.translate(0,15);lay(g,'ovenlid',-222,-14,444,172,g=>{shape(g,[[-214,132],[-204,86],[-150,42],[-70,20],[0,14],[70,20],[150,42],[204,86],[214,132],[120,150],[0,154],[-120,150]],C.clay,ink,2.4);disc(g,0,134,204,'#2a130b',18);ring(g,0,134,204,2,ink,18);strokes(g,[[[[-196,102],[-100,122],[0,126],[100,122],[196,102]],3.4,.5,.5],[[[-188,92],[-96,112],[0,116],[96,112],[188,92]],1.8,.5,.5],[[[-60,42],[-20,34],[30,34]],2]],ink);strokes(g,[[[[60,60],[110,72],[148,90]],2.4],[[[-120,66],[-70,54]],2.4],[[[-20,70],[40,72]],2.2]],C.thin);strap(g,[[-36,20],[-30,-6],[30,-6],[36,20]],13,C.clay,ink,2.2)});g.restore();
+    lay(g,'ovenfloor',-246,cy-160,492,320,g=>{disc(g,0,cy+4,240,C.earth,152);ring(g,0,cy+4,240,2.4,ink,152);disc(g,0,cy-4,234,'#a9684a',146);ring(g,0,cy-4,234,2,ink,146);const S=[];for(let i=0;i<46;i++){const a=noise(i)*TAU,r=Math.sqrt(noise(i+.3))*.9,x=Math.cos(a)*r*226,y=cy-4+Math.sin(a)*r*138;S.push([[[x-12,y],[x,y-2],[x+10+18*noise(i+.6),y+1]],2])}strokes(g,S,'#86492f')});
+    g.save();g.translate(0,15);lay(g,'ovenlid',-222,-14,444,172,g=>{shape(g,[[-214,132],[-204,86],[-150,42],[-70,20],[0,14],[70,20],[150,42],[204,86],[214,132],[120,150],[0,154],[-120,150]],C.clay,ink,2.4);disc(g,0,134,204,'#2a130b',18);ring(g,0,134,204,2,ink,18);strokes(g,[[[[-196,102],[-100,122],[0,126],[100,122],[196,102]],3.4,.5,.5],[[[-188,92],[-96,112],[0,116],[96,112],[188,92]],1.8,.5,.5],[[[-60,42],[-20,34],[30,34]],2]],ink);strokes(g,[[[[60,60],[110,72],[148,90]],2.4],[[[-120,66],[-70,54]],2.4],[[[-20,70],[40,72]],2.2]],C.earth);strap(g,[[-36,20],[-30,-6],[30,-6],[36,20]],13,C.clay,ink,2.2)});g.restore();
     this.place.forEach((p,i)=>{const [x,y]=this.pos(i),s=i<3?.90:1.04;if(p.on)this._loaf(g,x,y,s,p.b,i);else if(!show){g.setLineDash([8,7]);ring(g,x,y,44*s,2.6,ink,30*s);g.setLineDash([])}});
     if(!show){const x=this.px??0,y=this.py??268,p=this.place[this.at];
       // the peel that goes under it
-      pole(g,[x+34,y+27],[x+206,y+(this.at<3?222:176)],11,13,RED,C.lit,2);shape(g,[[x-40,y+22,1],[x+34,y+18,1],[x+50,y+34],[x+30,y+40],[x-28,y+38,1]],C.lit,ink,2);
-      ring(g,x,y,60,8,ink,43);ring(g,x,y,60,4,'#fffaf0',43);const size=legible(20);if(p.on)plate(g,{pale:'dough',nearly:'nearly',right:'golden',dark:'dark',black:'burnt'}[state(p.b)],x,y+66,{size});else if(this.left)plate(g,'put one in',x,y,{size})}
+      pole(g,[x+34,y+27],[x+206,y+(this.at<3?222:176)],11,13,SILVER,C.wood,2);shape(g,[[x-40,y+22,1],[x+34,y+18,1],[x+50,y+34],[x+30,y+40],[x-28,y+38,1]],C.wood,ink,2);
+      ring(g,x,y,60,8,ink,43);ring(g,x,y,60,4,C.white,43);const size=legible(20);if(p.on)plate(g,{pale:'dough',nearly:'nearly',right:'golden',dark:'dark',black:'burnt'}[state(p.b)],x,y+66,{size});else if(this.left)plate(g,'put one in',x,y,{size})}
     // board: what has been sold, and what is still dough
-    const by=wide?500:548;if(wide){for(const s of [-1,1]){pole(g,[s*372-116,by+6],[s*372+116,by+6],12,12,RED,C.clay,1.8);for(const d of [-96,96])pole(g,[s*372+d,by+12],[s*372+d*1.05,F],9,8,RED,C.clay,1.6)}
+    const by=wide?500:548;if(wide){for(const s of [-1,1]){pole(g,[s*372-116,by+6],[s*372+116,by+6],12,12,SILVER,C.wood,1.8);for(const d of [-96,96])pole(g,[s*372+d,by+12],[s*372+d*1.05,F],9,8,SILVER,C.wood,1.6)}
       for(let i=0;i<this.left;i++)this._loaf(g,-462+(i%6)*36,by-13-Math.floor(i/6)*25,.37,0,9);word(g,this.left?'dough':'no more dough',-372,by+34,{size:18,c:C.dim});
       this.out.slice(-12).forEach((q,i)=>this._loaf(g,282+(i%6)*36,by-13-Math.floor(i/6)*25,.37,q>=1?1:q>.7?.8:q>.5?1.3:q>.1?.4:1.7,9));word(g,'on the board',372,by+34,{size:18,c:C.dim});
       // people waiting
-      const n=Math.min(3,Math.floor(this.sold/2)+1),fy=by-108;g.fillStyle=C.clay;g.fillRect(284,fy,216,2.4);for(let i=0;i<n;i++)figure(g,330+i*62,fy,[196,176,190][i],pose('stand',i===1?'talk':'give',[.45,.6,.2][i]),{dir:-1,dress:['cloak','peplos','tunic'][i],head:['old','woman','youth'][i],hem:i===1,wears:i===1?'veil':undefined,handN:'open'})}
+      const n=Math.min(3,Math.floor(this.sold/2)+1),fy=by-108;g.fillStyle=C.silver;g.fillRect(284,fy,216,2.4);for(let i=0;i<n;i++)figure(g,330+i*62,fy,[196,176,190][i],pose('stand',i===1?'talk':'give',[.45,.6,.2][i]),{dir:-1,dress:['cloak','peplos','tunic'][i],head:['old','woman','youth'][i],hem:i===1,wears:i===1?'veil':undefined,handN:'open'})}
     else word(g,this.left+' still to bake, '+this.out.length+' out',0,F-22,{size:19});
     for(const v of this.fly){const k=ease(v.t),x=mix(v.from[0],wide?372:0,k),y=mix(v.from[1],wide?by-20:this.B,k)-Math.sin(k*Math.PI)*120;this._loaf(g,x,y,mix(1,.4,k),v.b,9)}
   }
@@ -61,6 +61,6 @@ export default class Bread extends Craft{
     disc(g,x,y,r,c,h);if(s>.5){const p=[];for(let j=0;j<6;j++){const a=.25+j*.42;p.push([x+Math.cos(a)*r*.88,y+Math.sin(a)*h*.86])}strokes(g,[[p,4*s,.2,.2]],blend(c,'#5a2a10',.45))}
     const w=(2+2.8*clamp(b))*s,L=[];for(let k=0;k<2;k++){const a=k*Math.PI/2+.62,o=(noise(i*5+k)-.5)*4*s;L.push([[[x+Math.cos(a)*r*.80,y+Math.sin(a)*h*.80],[x+o,y+o],[x-Math.cos(a)*r*.80,y-Math.sin(a)*h*.80]],w,.4,.4])}strokes(g,L,b>.72&&b<=1.3?'#7a4218':u);
     ring(g,x,y,r,2.4*Math.max(.7,s),b>1.3?C.clay:C.ink,h);if(b>1.16&&s>.5)for(let k=0;k<4;k++)disc(g,x+(noise(i*7+k)-.5)*r*1.3,y+(noise(i*5+k)-.5)*h*1.2,4.6*s,'#170c07');
-    if(state(b)==='right'&&s>.5)strokes(g,[-1,0,1].map(k=>{const o=this.still?0:Math.sin(this.t*3+k)*4;return [[[x+k*16,y-h*.7],[x+k*16+6+o,y-h*.7-14],[x+k*16-4-o,y-h*.7-28],[x+k*16+3,y-h*.7-44]],5,.3,.1]}),'#fffaf0');
+    if(state(b)==='right'&&s>.5)strokes(g,[-1,0,1].map(k=>{const o=this.still?0:Math.sin(this.t*3+k)*4;return [[[x+k*16,y-h*.7],[x+k*16+6+o,y-h*.7-14],[x+k*16-4-o,y-h*.7-28],[x+k*16+3,y-h*.7-44]],5,.3,.1]}),C.white);
   }
 }

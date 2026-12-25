@@ -6,6 +6,7 @@
 //
 // What each of the two dozen looks like is our choice; which peoples lived in
 // the city is attested. Sources stand in the pipeline file.
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 import {loadHair} from './hair.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
@@ -34,7 +35,7 @@ async function skins(url){
   try{const t=await loader.loadAsync(url);t.anisotropy=8;t.needsUpdate=true;return t}finally{gl.getExtension('WEBGL_lose_context')?.loseContext();loader.dispose()}
 }
 export async function loadKin(){
-  const [r,skin,hair]=await Promise.all([fetch(base+'kin.bin'),skins(base+'kin-skin.ktx2'),loadHair()]);if(!r.ok)throw Error('kin.bin '+r.status);
+  const [r,skin,hair]=await Promise.all([fetch(addressOf(base+'kin.bin')),skins(addressOf(base+'kin-skin.ktx2')),loadHair()]);if(!r.ok)throw Error('kin.bin '+r.status);
   const K=readKin(await r.arrayBuffer()),{a,people,points}=K;K.skin=skin;K.index=Object.fromEntries(people.map((p,i)=>[p.id,i]));
   // Light eyes are grey first and blue second.
   const facts=new Float32Array(8*4*people.length),iris=hex=>{const c=new T.Color(hex).toArray(),g=(c[0]+c[1]+c[2])/3,pale=c[2]>c[0]?.45:0;return c.map(v=>.62*(v+(g-v)*pale))};
@@ -169,7 +170,9 @@ export function kinMaterial(K,{woman,own,grain,swapUniforms}){
         if(kind==${INNER})diffuseColor.rgb=hue*vec3(.85,.52,.42);
         // Hair stands in the skin, darker towards its middle and thin at its edge.
         float speck=slNoise(vRestAt*vec3(1500.,700.,1100.)),fleck=slNoise(vRestAt*vec3(2600.));
-        kinHair=max(${woman?'smoothstep(.01,.19,vZone.x*(.55+.9*speck))':'smoothstep(.16,.70,vZone.x+.42*(speck-.5))'},.93*smoothstep(.16,.76,vZone.y+.50*(fleck-.5)))*(1.-.96*lip);
+        // On a woman's forehead the paint stays back under the locks: a tuft of it below them looks like a smudge.
+        float back=smoothstep(-.060,-.020,e.z)*smoothstep(.030,.050,e.y);
+        kinHair=max(${woman?'smoothstep(.01+.42*back,.19+.45*back,vZone.x*(.55+.9*speck))':'smoothstep(.16,.70,vZone.x+.42*(speck-.5))'},.93*smoothstep(.16,.76,vZone.y+.50*(fleck-.5)))*(1.-.96*lip);
         brow=photo.a*(1.-smoothstep(.030,.045,abs(e.y-.022)));brow=smoothstep(.05,.80,brow+.30*brow*(1.-brow)*(2.*fleck-1.));
         diffuseColor.rgb=mix(diffuseColor.rgb,strand*(.52+.42*speck),kinHair);
         diffuseColor.rgb=mix(diffuseColor.rgb,strand*(.70+.75*speck)+.05*hue,mix(.90,.66,vAge.z)*brow);kinHair=max(kinHair,.75*brow);

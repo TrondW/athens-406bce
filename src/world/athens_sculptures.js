@@ -1,3 +1,5 @@
+import {delivered,patient} from '../core/in-steps.js';
+import {at as addressOf} from '../core/address.js';
 import {session} from '../core/session.js';
 import {declareRole} from '../core/roles.js';
 import {declareFinish} from '../materials/finish.js';
@@ -246,7 +248,7 @@ function makeMuseumMarbleMaterial(name = 'smk-museum-marble', baseHex = 0xdacbb2
 // ---------------------------------------------------------------------------
 // Real Public Domain SMK Royal Cast Collection 3D Museum Scans (GLTFLoader)
 // ---------------------------------------------------------------------------
-const _gltfLoader = new GLTFLoader();
+const _gltfLoader = patient(new GLTFLoader());
 const _scanGeoCache = new Map();
 
 // All six supports must fit the same two planes. The three figures on the
@@ -273,7 +275,7 @@ export function waitForMuseumScans() {
 }
 
 export function loadMuseumScanGeometry(url) {
-  if (_scanGeoCache.has(url)) return _scanGeoCache.get(url);
+  if (_scanGeoCache.has(url)) return delivered(_scanGeoCache.get(url));
   const p = new Promise((resolve) => {
     _gltfLoader.load(
       url,
@@ -322,7 +324,7 @@ export function loadMuseumScanGeometry(url) {
     );
   });
   _scanGeoCache.set(url, p);
-  return p;
+  return delivered(p);
 }
 
 function makeAthenaShieldMaterial(emblemTex) {
@@ -514,7 +516,7 @@ export const bakedFigures = [...['athenaMini', 'koreStraps', 'oratorScroll', 'wa
 export const bakeFigures = () => Object.fromEntries(bakedFigures.map(([id, detail]) => [detail == null ? id : id + '@' + detail, buildCachedStatueGeo(id, detail)]));
 export async function loadFigures() {
   try {
-    const res = await fetch(`/generated/${FIGURES}.bin`);
+    const res = await fetch(addressOf(`/generated/${FIGURES}.bin`));
     if (!res.ok) return;
     for (const [key, geo] of Object.entries(unpackGeometries(await res.arrayBuffer()))) if (!_statueCache.has(key)) _statueCache.set(key, geo);
   } catch (error) { console.warn('[figures] meshing at load instead', error); }
@@ -833,7 +835,7 @@ export function buildParthenonPediments(materials) {
           ?? mat;
       };
       if(materials)install(materials.scans?.[typeId]);
-      else loadMuseumScanGeometry('/external_assets/scans/'+cast+'.glb').then(install);
+      else loadMuseumScanGeometry(addressOf('/external_assets/scans/'+cast+'.glb')).then(install);
     }
     im.name = `parthenon-ped:${key}`;
     pGrp.add(im);
@@ -2397,7 +2399,7 @@ export function buildHephaisteionPediments() {
     im.userData.noMerge = true;
     const cast=pedimentCasts[id];
     if(cast && typeof window !== 'undefined'){
-      loadMuseumScanGeometry('/external_assets/scans/'+cast+'.glb').then(raw=>{
+      loadMuseumScanGeometry(addressOf('/external_assets/scans/'+cast+'.glb')).then(raw=>{
         if(!raw)return;
         const g=id==='pedRecline'?recliningCast(raw,true).rotateY(Math.PI*0.5):raw;
         fit(orient(g));

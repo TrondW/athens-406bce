@@ -6,11 +6,14 @@
 // Donkeys and mules carried the city's goods and few people owned a horse
 // (Aristophanes, Clouds 12-32). Sheep and goats were white, brown and black.
 // How many stood where is conjecture.
+import {createShyness} from './shy.js';
+import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {lighter as lod,lodReady} from './people-lod.js';
 import {eyeGL,lidGL,flowGL,hairGL,sheenGL,wetGL} from './hair-coat.js';
 import {soften,level} from './soften.js';
+import {seedOf} from './folk-feet.js';
 
 const base='/external_assets/pbr/models/animals/';
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -293,7 +296,7 @@ export async function loadBeasts(){
   const group=new T.Group();group.name='beasts';const time={value:0},loader=new GLTFLoader(),species={};
   const nothing=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide});nothing.userData.keepShader=true;
   await Promise.all(Object.entries(kinds).map(async([id,k])=>{
-    const file=await loader.loadAsync(base+id+'.glb').catch(()=>null);if(!file)return;
+    const file=await loader.loadAsync(addressOf(base+id+'.glb')).catch(()=>null);if(!file)return;
     file.scene.updateMatrixWorld(true);
     const uniforms={beastTime:time,beastLeg:{value:new T.Vector4(k.swing??0,k.lift??0,k.duty??.6,k.pivot??0)},beastNeck:{value:new T.Vector4(k.neck[0],k.neck[1],k.tailTop??0,k.hind??0)},
       beastLie:{value:new T.Vector4(...(k.lie??[1,0,0,1]))},beastFold:{value:new T.Vector4(k.fore??0,...(k.fold??[0,0]),0)}};
@@ -347,7 +350,7 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
     if(more.lies&&id==='dog_standing')id='dog_resting'; // there is a scan of a dog that lies
     const k=kinds[id],hen=id==='chicken_stand'&&more.hen;
     return {id,k,x,y:null,z,yaw,seed:Math.abs(Math.sin(seed*12.9898)*43758.5453)%1,size:k.size,coat:pick(hen?'hen':id==='chicken_stand'?'cock':id,seed),
-      phase:Math.abs(Math.sin(seed*7.7))%1,go:0,speed:0,pitch:0,turn:0,wantPitch:0,wantTurn:0,rest:2*Math.abs(Math.sin(seed*3.1)),slope:0,wx:x,wz:z,home:[x,z],...more,hen};
+      phase:Math.abs(Math.sin(seed*7.7))%1,go:0,speed:0,pitch:0,turn:0,wantPitch:0,wantTurn:0,rest:2*Math.abs(Math.sin(seed*3.1)),slope:0,wx:x,wz:z,home:[x,z],haste:0,fright:0,...more,hen};
   }
   const swap={chicken_peck:'chicken_stand',pigeon_pecking:'pigeon_perched'};
   for(const {id,instances} of placed)for(const [i,a] of instances.entries()){
@@ -358,11 +361,11 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
   /** Animals that go with a walker: ridden, led or driven. */
   function join(p){
     const all=[];
-    if(p.mount){const b=beast('horse_standing',p.x,p.z,p.yaw,p.id*3.3+1,{owner:p,ridden:true});b.speed=p.speed;b.go=1;all.push(b)}
+    if(p.mount){const b=beast('horse_standing',p.x,p.z,p.yaw,seedOf(p)*3.3+1,{owner:p,ridden:true});b.speed=p.speed;b.go=1;all.push(b)}
     let last=null;
     for(const [i,kind] of (p.herd??[]).entries()){
       const mule=kind==='mule',id=kind==='pack'||mule?(mule?'donkey_standing':'donkey_laden'):kind==='goat'?(i%2?'goat_standing':'goat_grazing'):i%2?'sheep_alert':'sheep_grazing';
-      const small=/goat|sheep/.test(id),b=beast(id,p.x,p.z,p.yaw,p.id*5.7+i*2.9,{owner:p,led:!small,ahead:small?null:last,back:small?1.7+.75*Math.floor(i/2)+.4*(i%2):2.15+2.45*i,side:small?(i%2?.5:-.5)+.2*Math.sin(p.id+i):0});
+      const small=/goat|sheep/.test(id),b=beast(id,p.x,p.z,p.yaw,seedOf(p)*5.7+i*2.9,{owner:p,led:!small,ahead:small?null:last,back:small?1.7+.75*Math.floor(i/2)+.4*(i%2):2.15+2.45*i,side:small?(i%2?.5:-.5)+.2*Math.sin(seedOf(p)+i):0});
       if(mule){b.size=kinds[id].size*1.18;b.coat=coats.donkey_standing[3]}
       b.x=p.x-Math.sin(p.yaw)*b.back;b.z=p.z-Math.cos(p.yaw)*b.back;b.speed=p.speed;b.go=1;all.push(b);if(!small)last=b;
     }
@@ -370,7 +373,7 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
     led.push(...all);
   }
   function pace(b,want,dt){
-    b.speed+=clamp(want-b.speed,-3*dt,1.6*dt);if(want===0&&b.speed<.06)b.speed=0;
+    b.speed+=clamp(want-b.speed,-3*dt,(b.haste?7:1.6)*dt);if(want===0&&b.speed<.06)b.speed=0;
     b.phase=(b.phase+b.speed*dt/stride(b))%1;
     b.go+=clamp((b.speed>.05?1:0)-b.go,-dt/.45,dt/.3);
   }
@@ -403,9 +406,9 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
     }
     if(b.peck>0){b.peck-=dt;b.pitchNow=b.id==='pigeon_perched'?.95:1.05;b.pitchNow*=.75+.25*Math.sin(b.peck*26)}else b.pitchNow=null;
     if(b.goal){
-      const dx=b.goal[0]-b.x,dz=b.goal[1]-b.z,n=Math.hypot(dx,dz),a=wrap(Math.atan2(dx,dz)-b.yaw),most=b.k.birds?5:b.k.graze?.9:2.2;
-      const v=b.k.birds?.28:b.k.graze?.30:.95;
-      if(n<.12||(b.walked+=dt)>12){b.goal=null;return pace(b,0,dt)}
+      const dx=b.goal[0]-b.x,dz=b.goal[1]-b.z,n=Math.hypot(dx,dz),a=wrap(Math.atan2(dx,dz)-b.yaw),most=b.haste?b.k.birds?11:3.4:b.k.birds?5:b.k.graze?.9:2.2;
+      const v=b.haste||(b.k.birds?.28:b.k.graze?.30:.95);
+      if(n<.12+.06*(b.haste??0)||(b.walked+=dt)>(b.haste?2.5:12)){b.goal=null;b.haste=0;return pace(b,0,dt)}
       b.yaw=wrap(b.yaw+clamp(a*3,-most,most)*dt);
       pace(b,Math.abs(a)>.9?(b.k.birds?0:v*.45):Math.min(v,.15+n*1.4),dt);
       b.x+=Math.sin(b.yaw)*b.speed*dt;b.z+=Math.cos(b.yaw)*b.speed*dt;
@@ -455,11 +458,12 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
     }
     rope.visible=n>0;rope.geometry.setDrawRange(0,n*SEG*18);a.needsUpdate=n>0;
   }
-  const near=[];
+  const near=[],shy=createShyness({ground,hit,avoid,roll}); // who comes at them: shy.js
   function update(dt,eye){
     time.value=(time.value+dt)%3600;dt=Math.min(dt,.1);near.length=0;solid.length=0;
     for(let i=led.length-1;i>=0;i--)if(led[i].owner.gone)led.splice(i,1);
-    for(const b of herd){const d=Math.hypot(b.x-eye.x,b.z-eye.z);b.d=d;if(d>170)continue;near.push(b);if(d<60)idle(b,dt,eye,d);lay(b,dt)}
+    shy.move(eye,dt||1/60);
+    for(const b of herd){const d=Math.hypot(b.x-eye.x,b.z-eye.z);b.d=d;if(d>170)continue;near.push(b);if(d<60){if(d<4)shy.mind(b,eye,d,dt);idle(b,dt,eye,d)}lay(b,dt)}
     const done=new Set();
     for(const b of led){
       const p=b.owner;

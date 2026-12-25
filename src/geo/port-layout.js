@@ -148,6 +148,9 @@ const stations=PORT_FEATURES.filter(f=>f.shore);
 // port-town.js, which needs the gates and wharves above, supplies its streets.
 let townStreet=()=>0;
 export const layTownStreets=lift=>{townStreet=lift};
+// And the steps before its doors.
+let townStep=()=>null;
+export const layTownSteps=step=>{townStep=step};
 // Floors of the square and its halls, from port-places.js.
 let townFloor=()=>null;
 export const layTownFloors=floor=>{townFloor=floor};
@@ -160,8 +163,10 @@ export const quayBay=(f,i)=>(i+.5-f.count/2)*6;
 export const quayJetties=f=>Array.from({length:Math.ceil((f.count-2)/5)},(_,k)=>quayBay(f,2+5*k)+4.9);
 export const quayLandings=f=>[0,5,10].filter(i=>i<f.count).map(i=>quayBay(f,i)-(i?0:-.4));
 
+/** The harbour town with its northern streets begins here. */
+export const PORT_NORTH=2390;
 export function portSurface(x,z,ground){
-  if(x> -2780||x< -8500||z<2630||z>4450)return null;
+  if(x> -2780||x< -8500||z<PORT_NORTH||z>4450)return null;
   for(const f of stations){
     const dx=x-f.shore[0],dz=z-f.shore[1];
     if(Math.abs(dx)>75||Math.abs(dz)>75)continue;
@@ -200,7 +205,8 @@ export function portSurface(x,z,ground){
   if(floor!==null)return floor;
   const shore=beachSurface(x,z,ground);
   if(shore!==null)return shore;
-  const lift=townStreet(x,z);
+  const lift=townStreet(x,z),step=townStep(x,z,ground);
+  if(step!==null)return Math.max(step,ground(x,z)+lift);
   if(lift)return ground(x,z)+lift;
   for(const m of moles){
     const dx=x-m.x,dz=z-m.z,c=Math.cos(m.yaw),s=Math.sin(m.yaw);

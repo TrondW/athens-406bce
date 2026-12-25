@@ -20,6 +20,8 @@ import {quests as list,acts,cast as mainCast,spots,evidence,later} from './story
 import {people as mainPeople,things as mainThings,asides,hinges,slab} from './story-text.js';
 import {hillScenes} from './story-speech.js';
 import * as side from './story-side.js';
+import {current,stepMark} from './story-marks.js';
+import {Signs} from '../ui/signs.js';
 import {all,stepAside} from './packs.js';
 import {Life} from '../life/life.js';
 import {plugins,works} from '../life/plugins.js';
@@ -29,6 +31,7 @@ import {actDay,rests,lived,between,allowed,tooLight,SETTLE} from './story-rest.j
 import {voices} from './story-voices.js';
 import {Props} from './story-props.js';
 import {play as soundOf,sea,singing} from './story-sounds.js';
+import {cue} from '../life/hud/cues.js';
 import {drawings} from './story-drawings.js';
 import {ColdKiln,Kindling,fired} from './story-kiln.js';
 import {Trailing} from './story-trail.js';
@@ -56,7 +59,7 @@ export class Story{
     this.xp=xp;this.names=names;this.things=things;this.pictures=pictures;this.on=false;this.state=load();this.holds=new Set();this.t=0;this.saveIn=5;this.clockIn=0;this.asideFor=0;
     const w=xp.walker;
     this.cast=globalThis.__CAST??new StoryCast({ground:(x,z)=>w._groundYAt(x,z),player:()=>w.worldPos,facing:()=>w.yaw});
-    this.props=new Props(this);
+    this.props=new Props(this);this.signs=new Signs(xp);
     this.css=document.querySelector('link[data-story]')??document.head.appendChild(Object.assign(document.createElement('link'),{rel:'stylesheet',href:new URL('../ui/story.css',import.meta.url).href}));
     this.css.dataset.story='';
     this.asideEl=h('p.aside',{hidden:true,role:'status'});
@@ -67,6 +70,8 @@ export class Story{
     this.life=new Life(storyHost(this),{plugins,works,lessons:all.lessons});
     // His hand on an altar or a grave: he takes it back, and once a day he says why.
     on('barred',e=>{const says=this.on&&!this.holds.size&&(scruple(e.holy,this.life.s?.slot??0,this.state.flags)??behind(e.why,this.state.flags));if(says)this.aside(says,3.5)});
+    // In the sea: each of these once in a life.
+    on('swim',e=>{if(!this.on||this.holds.size)return;const boy=this.cast.people?.get('mikon');if(e.what==='in'){this.swam=this.t;this._once('swims',asides.swims,5)}else if(e.what==='far')this._once('far',asides.far,5);else if(e.what==='tired')this._once('arms',asides.arms,5);else if(e.what==='out'&&boy?.follow&&boy.water&&this.t-(this.swam??1e9)>12)this._once('goat',asides.goat,6)});
     // He has slept, and it is another day.
     on('life:day',d=>{if(this.on&&this.state.flags.rest&&!d.quiet&&this.life.s.slept)this.onward=true});
     this._engine();
@@ -94,6 +99,7 @@ export class Story{
     this._date(acts.find(a=>a.n===s.act));if(s.hour!=null)this.xp.setTime(s.hour);
     this.xp.travel(a?[a.x,a.z,a.yaw,0]:this.arrive);
     if(!this.state.flags.rest)this.closing=between(list,this.state);
+    if(s.act===1&&!this.quests.done('ashore'))this._bringShore();// the ships and the mist of the first morning belong to every return to it
     this.showTask(true);
   }
   get arrive(){return [...spots.arrive,Math.atan2(spots.arrive[0]-spots.gate[0],spots.arrive[1]-spots.gate[1]),.03]}
@@ -102,7 +108,7 @@ export class Story{
     this.life.stop();this.life.start();this.kiln??=new ColdKiln(xp.engine,xp.audio);
     this._people();
   }
-  leave(){this.save();this.life.stop();this.on=false;this.cast.clear();this.shore?.stop();this.shore=this.unseen=null;this.sideLife?.clear();this.sideLife=null;this._stage(true);this._date();this.xp.setTime(this.xp.getHour());this.embers?.();this.kiln?.update(0,false);this.props.clear();this.way=null;document.body.classList.remove('in-story')}
+  leave(){this.save();this.life.stop();this.on=false;this.signs?.hide();this.cast.clear();this.shore?.stop();this.shore=this.unseen=null;this.sideLife?.clear();this.sideLife=null;this._stage(true);this._date();this.xp.setTime(this.xp.getHour());this.embers?.();this.kiln?.update(0,false);this.props.clear();this.way=null;document.body.classList.remove('in-story')}
   save(){
     if(!this.on||this.holds.size)return;const w=this.xp.walker,s=this.state;
     s.at={x:+w.worldPos.x.toFixed(2),z:+w.worldPos.z.toFixed(2),yaw:+wrap(w.yaw).toFixed(3)};s.hour=+this.xp.getHour().toFixed(3);save(s);
@@ -167,7 +173,7 @@ export class Story{
     this.dirty=true;
   }
   met(id){if(id!=='lykos'&&!/^(searcher|rower|sosias|theodoros|timon|sannion|boat|big)/.test(id)&&!this.state.met.includes(id))this.state.met.push(id)}
-  sound(kind){const n={next:0,choose:2,note:4,act:1}[kind];if(n)this.xp.audio?.pluck?.(n)}
+  sound(kind){cue(this.xp.audio,kind)}
 
   // ---- an act opens: dark, a few lines, then the place ----
   _act(act,{read=0,start,before=[],slept}){
@@ -625,6 +631,10 @@ export class Story{
     const n=this.state.flags.rest,r=!this.restIn&&!this.quests.tracked?rests[n]:null;if(!r)return null;
     const m=r.ask&&this.cast.has('myrto')?this.cast.head('myrto'):null;return {...r,at:n===1?spots.porch:m?[m.x,m.z]:null};
   }
+  /** The first thing he has to do now, with its place and its person (story-marks.js), or null. */
+  get mark(){const m=current(this)[0];return m?.now?m:null}
+  /** All that is open, the first thing first. */
+  marks(){return current(this)}
   /** Where the person or thing of the errand he follows is, or null. */
   errandAt(){
     const q=this.quests.tracked,s=q&&this.quests.step(q);if(!s)return null;
@@ -668,7 +678,7 @@ export class Story{
   /** Whom a step of a story leads him to: {name, look}, or nothing. */
   facing(s){const w=scenes[s?.scene]?.who?.find(n=>n!=='lykos'&&names[n]);return w?{name:this._called(w),look:names[w].who}:null}
   _called(id){return this.state.met.includes(id)?names[id].name.replace(/,.*/,'').replace(/^(A|His|Somebody|The|Clerk|Carter|Guard|Doorkeeper)\b/,m=>m==='A'?'a':'the '+m.toLowerCase()):
-    {'zea-woman':'the woman',clerk:'the clerk',mikon:'the boy',carter:'the carter',guard:'the guard',myrto:'the woman at the door',doorkeeper:'the doorkeeper',pamphilos:'the old man',philinna:'the ribbon-seller',simias:'the man counting',kerdon:'the mason',baker:'the woman with the loaves',bencher:'the man on the bench',shipwatch:'the man by the rope',runner:'the boy under the trees','cloak-1':'the man in the good cloak',friend:'the tired man',eukles:'the pilot',samian:'the Samian',manes:'the oarsman',nikarete:'the woman with the jar','black-1':'the woman in black',hired:'the man at the end',server:'the man at the door',sokrates:'the old man',neighbour:'the man who made room'}[id]??names[id]?.called??'them'}
+    {'zea-woman':'the woman',clerk:'the clerk',mikon:'the boy',carter:'the carter',guard:'the guard',myrto:'the woman at the door',doorkeeper:'the doorkeeper',pamphilos:'the old man',philinna:'the ribbon-seller',simias:'the man counting',kerdon:'the mason',baker:'the woman with the loaves',bencher:'the man on the bench',shipwatch:'the man by the rope',runner:'the boy under the trees','cloak-1':'the man in the good cloak',friend:'the tired man',eukles:'the pilot',samian:'the Samian',manes:'the oarsman',nikarete:'the woman with the jar','black-1':'the woman in black',hired:'the man at the end',server:'the man at the door',sokrates:'the old man',neighbour:'the man who made room','cloak-2':'his friend',sneerer:'the man in the good cloak',stick:'the man with the stick',herald:'the herald',stranger:'the stranger',passer:'the woman on her way home',euryptolemos:'the man on the platform',menekles:'the other speaker',diomedon:'the general'}[id]??names[id]?.called??'them'}
   // Whoever is to speak is there. Talking to nobody would put him, and the camera, nowhere.
   _present(sc){
     const p=this.xp.walker.worldPos,y=this.xp.walker.yaw,first=sc.partner!==undefined?sc.partner:sc.who.find(n=>n!=='lykos');
@@ -821,7 +831,7 @@ export class Story{
   // Ask whoever is nearest. With nobody about, he goes by what he remembers.
   ask(){
     if(!this.on||this.holds.size)return false;
-    const q=this.quests.tracked,s=q&&this.quests.step(q);if(!s){const r=this.resting;if(r?.at&&!this.near(r.at,9))this.wayTo(r.at,r.where);else if(r)this.aside(r.where,6);return !!r}if(!s.at){this.aside(s.where??s.task,5);return true}
+    const q=this.quests.tracked,s=q&&this.quests.step(q);if(!s){const r=this.resting;if(r?.at&&!this.near(r.at,9))this.wayTo(r.at,r.where);else if(r)this.aside(r.where,6);return !!r}if(!s.at){const a=stepMark(this,q,s).at;if(a&&!this.near(a,9))this.wayTo(a,s.where??s.task,s);else this.aside(s.where??s.task,5);return true}
     // Asked once is asked: an impatient second time does not begin again.
     if(this.asked?.s===s&&(this.searching||this.t-this.asked.t<3))return true;
     const w=this.xp.walker,me=w.worldPos;
@@ -869,7 +879,7 @@ export class Story{
   }
   _way(){
     // With the guide line on, the way to what is wanted next is always known.
-    if(this.xp.settings.guide&&!this.asked){const q=this.quests.tracked,s=q&&this.quests.step(q);if(s?.at&&s.do!=='trail'){this.asked={who:null,said:true,s,t:this.t,until:this.t+1e6};this.searchFor(s.at)}}
+    if(this.xp.settings.guide&&!this.asked){const q=this.quests.tracked,s=q&&this.quests.step(q),at=s&&(s.at??stepMark(this,q,s).at);if(at&&s.do!=='trail'){this.asked={who:null,said:true,s,t:this.t,until:this.t+1e6};this.searchFor(at)}}
     const a=this.asked;if(!a||this.t>a.until){this.way=this.trail=null;this.asked=null;return}
     // The boy with the bag is where he is, not where the chase ends.
     if(this.chase){const h=this.cast.head('mikon');if(h.x!=null){this.way={x:h.x,z:h.z};return}}
