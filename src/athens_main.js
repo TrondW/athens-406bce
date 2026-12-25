@@ -524,7 +524,8 @@ async function boot() {
       const { createLiveFronts } = await import('./world/live-fronts.js');
       const { loadDoorwayHerm } = await import('./streaming/doorway-herm.js');
       const hermHead = (await loadDoorwayHerm().catch(() => null))?.geometry;
-      const fronts = window.__FRONTS = createLiveFronts({ hermHead, houses: cityGroup.userData?.houseColliders, doors: cityGroup.userData?.streetDoors, root: engine.worldRoot, heightAt, walkableHeightAt, collisionWorld });
+      const { greenWalls } = await import('./city/lush-streets.js');
+      const fronts = window.__FRONTS = createLiveFronts({ hermHead, covered: greenWalls(window.__LUSH?.sites ?? []), houses: cityGroup.userData?.houseColliders, doors: cityGroup.userData?.streetDoors, root: engine.worldRoot, heightAt, walkableHeightAt, collisionWorld });
       fronts.finishSurvey();
       const { isLeafy } = await import('./game/hero-fade.js');
       engine.coldStore?.open(o => fronts.reads(o) || isLeafy(o));

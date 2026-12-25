@@ -67,6 +67,9 @@ function builder(){
 
 export const COPING=2.2; // height of the tiles in `spill` and `lean`
 export const SWAG=1; // a swag is one metre wide and is stretched to its lane
+// What stands off its cane hangs on a side shoot: no tuft floats on the plaster.
+// Low down, where the wall shows between the leaves, every spray has one.
+const shootTo=(stem,from,to,t)=>{const d=to.distanceTo(from);if(d>(t<.55?.06:.27))stem(t<.55&&d>.2?[from,from.clone().lerp(to,.55).add(new V(0,.03,0)),to.clone()]:[from,to.clone()],.008,3)};
 const plans={
   wall(r,c,put,stem){
     const wide=.95,high=2.9;
@@ -78,16 +81,19 @@ const plans={
         // Growth thickens toward the light under the eaves.
         const t=.10+.90*Math.pow(r.random(),.66),q=at(t),w=.20+.34*t;
         q.x+=r.range(-w,w);q.y+=r.range(-.16,.16);q.z+=c.loose*Math.pow(r.random(),1.6);
+        shootTo(stem,at(t),q,t);
         put(q,new V(r.range(-.8,.8),r.range(-.35,.9),r.range(.15,.7)),new V(r.range(-.3,.3),.35,1),(q.z-.03)/c.loose,.55+.5*t);
       }
     }
   },
   slim(r,c,put,stem){
-    const at=(s,t)=>new V((s?.16:-.12)*Math.sin(t*7+s*2)+(s-.5)*.12,2.7*t*(s?1:.86),.06);
+    // Both canes rise from one stock.
+    const at=(s,t)=>new V(((s?.16:-.12)*Math.sin(t*7+s*2)+(s-.5)*.12)*Math.min(1,.12+t*3.5),2.7*t*(s?1:.86),.06);
     for(const s of [0,1]){
-      stem([0,.25,.5,.75,1].map(t=>at(s,t)),.019);
+      stem([0,.08,.18,.3,.42,.56,.7,.85,1].map(t=>at(s,t)),.019);
       for(let i=0;i<42;i++){
         const t=.12+.88*Math.pow(r.random(),.72),q=at(s,t);q.x+=r.range(-.30,.30);q.z+=c.loose*Math.pow(r.random(),1.6);
+        shootTo(stem,at(s,t),q,t);
         put(q,new V(r.range(-.7,.7),r.range(-.3,.9),r.range(.1,.6)),new V(r.range(-.3,.3),.35,1),q.z/c.loose,.6+.45*t);
       }
     }
@@ -263,7 +269,7 @@ export function closeVine(shape,seed=0,plain=false){
       if(!plain)m.stalk(put(...q.from),foot,.0036*size,petiole,canopy,1);
       m.leaf(q.name,foot,dir,look,q.len*size,{fine:false,plain:true,bare:plain,droop:.30,cup:-.22,fold:.16,wave:.035,turn:q.turn*9,color:[q.light,q.light,q.light],canopy});
     }
-  },(points,w,sides)=>{if(!plain)stems.stem(points,w,sides);else if(w>.02)stems.stem(points,w,5)});
+  },(points,w,sides)=>{stems.stem(points,w,plain?3:sides)});
   // Old wood comes over as a coloured part.
   const g=stems.done(),n=g.attributes.position.count,color=new Float32Array(3*n),b=g.attributes.uv;for(let i=0;i<n;i++)for(let k=0;k<3;k++)color[3*i+k]=wood[k]*(1+.45*Math.sin(b.getX(i)*260)*Math.cos(b.getY(i)*31));
   g.setAttribute('color',new T.BufferAttribute(color,3));m.add(g);g.dispose();

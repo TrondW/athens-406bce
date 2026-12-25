@@ -45,9 +45,9 @@ export function doorHerm(head,face=true){
   return out;
 }
 
-export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,collisionWorld,houses=[],doors:streetDoors=[]}){
+export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,collisionWorld,houses=[],doors:streetDoors=[],covered=[]}){
   const group=new T.Group();group.name='front:live';
-  const doorstep=hermHead&&doorHerm(hermHead),headless=hermHead&&doorHerm(hermHead,false),model=modelBook(),yards=new Map(),index=new Map(),taken=[],used=[];
+  const doorstep=hermHead&&doorHerm(hermHead),headless=hermHead&&doorHerm(hermHead,false),model=modelBook(),yards=new Map(),index=new Map(),taken=[...covered],used=[];
   const goods=new T.BatchedMesh(MAX,CORNERS,0,partBefore(goodsMaterial(REACH)));
   goods.name='front:goods';goods.frustumCulled=false;goods.sortObjects=false;
   goods.castShadow=goods.receiveShadow=goods.userData.castShadow=true;

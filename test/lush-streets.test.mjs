@@ -32,6 +32,12 @@ test('street planting is plentiful, repeatable and leaves the way open',()=>{
   }
 });
 
+test('a climber on a house front grows out of the ground, not out of the masonry (B209, B211)',()=>{
+  const fronts=sites.filter(s=>s.shape==='wall'||s.shape==='slim');
+  for(const s of fronts)assert.ok(s.drop<=1.75&&Math.abs(s.y-s.drop-heightAt(s.x+.36*Math.sin(s.yaw),s.z+.36*Math.cos(s.yaw)))<1e-6);
+  assert.ok(fronts.filter(s=>s.drop>.05).length>.9*fronts.length);
+});
+
 test('growth does not stand in the older planting',()=>{
   const old=blossoms();
   for(const s of sites.filter((s,i)=>i%7===0&&!s.shape.endsWith('swag')))assert.ok(!old.some(f=>Math.hypot(f.x-s.x,f.z-s.z)<1));
@@ -40,7 +46,7 @@ test('growth does not stand in the older planting',()=>{
 test('each climber is cheap and the distant form keeps its outline',()=>{
   for(const id of new Set(sites.map(s=>[s.kind,s.shape,s.seed].join()))){
     const [kind,shape,seed]=id.split(','),{near,far}=climberShape(kind,shape,+seed),count=near.index.count/3;
-    assert.ok(count<1150&&far.index.count/3<=count*.16,id+' '+count);
+    assert.ok(count<2400&&far.index.count/3<=184,id+' '+count);
     for(const k of ['x','y'])assert.ok(Math.abs(far.boundingBox.max[k]-near.boundingBox.max[k])<.8,id);
   }
 });

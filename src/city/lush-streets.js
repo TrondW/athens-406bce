@@ -14,7 +14,7 @@ import * as T from 'three';
 import {RNG} from '../core/rng.js';
 import {cityPlan,lowWall} from './city-plan.js';
 import {blossoms,kerbDistance,publicPlaces} from './public-places.js';
-import {climbableFronts} from './house-ivy.js';
+import {climbableFronts,FEET,footOf,ivyRoot} from './house-ivy.js';
 import {placeAt} from './place-index.js';
 import {onPlot} from '../world/home-site.js';
 import {atHerm} from '../data/reserved-ground.js';
@@ -48,7 +48,11 @@ export function lushSites(ground,fronts=climbableFronts){
     const rng=new RNG(`front/${f.x.toFixed(2)}/${f.z.toFixed(2)}`);
     if(rng.random()>(f.slim?.78:.92)||near(f.x,f.z,f.slim?1.3:1.9))continue;
     const kind=rng.pick(wallKinds),high=f.slim?2.75:3.1;
-    add({x:f.x,y:f.y,z:f.z,yaw:f.yaw,kind,shape:f.slim?'slim':'wall',seed:rng.int(0,1),high:Math.min(1.12,f.height/high)},rng);
+    // It takes root in the ground before the stone foot of the wall. Where that
+    // is out of reach, or a stair lies there, the wall stays bare.
+    const drop=f.y-ground(f.x+.36*Math.sin(f.yaw),f.z+.36*Math.cos(f.yaw)),bare=f.bare||drop>1.75,seed=rng.int(0,1);
+    if(bare){note(f.x,f.z);continue}
+    add({x:f.x,y:f.y,z:f.z,yaw:f.yaw,kind,shape:f.slim?'slim':'wall',seed,high:Math.min(1.12,f.height/high),drop},rng);
   }
   // Yard walls, over the top from the garden behind.
   const drawn=new Map(yardWalls().map(w=>[w.a.join()+'/'+w.c.join(),w]));
@@ -126,6 +130,14 @@ function placeBenches(root,ground,collisionWorld){
   root.add(mesh);return spots;
 }
 
+let stockWood;
+const footWood=()=>{
+  if(stockWood)return stockWood;
+  stockWood=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide});stockWood.name='climber-foot';
+  return declareFinish(stockWood,{kind:'bark'});
+};
+/** Where a climber covers a house wall: [x, z, reach, true]. Nothing is hung there. */
+export const greenWalls=sites=>sites.filter(s=>s.shape==='wall'||s.shape==='slim').flatMap(s=>[[s.x,s.z,s.shape==='slim'?.5:1.05,true],[s.x+.33*Math.sin(s.yaw),s.z+.33*Math.cos(s.yaw),.36,false]]);
 export function growLushStreets({engine,ground,collisionWorld}){
   const root=engine.worldRoot,sites=lushSites(ground).concat(bankClimbers()),cells=new Map(),kinds=new Map(),group=new T.Group();group.name='lush-streets';
   const m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),s=new T.Vector3(),tint=new T.Color(),looks={};
@@ -136,11 +148,17 @@ export function growLushStreets({engine,ground,collisionWorld}){
     o.matrix=m.compose(p.set(o.x,o.y,o.z),q.setFromAxisAngle(up,o.yaw),s.set(wide,o.high*(o.wide?1:o.shape==='lean'?Math.max(1,o.scale):o.scale),o.wide?1:o.scale)).toArray();
     // What lies on a yard wall falls with it down the slope.
     if(o.fall)o.matrix[1]=o.fall*wide;
+    if(!(o.drop>.05))continue;
+    // The old wood from its ring of stones up over the foot of the wall.
+    const size=footOf(o.drop),foot='foot/'+size,twin={x:o.x,z:o.z,id:foot,tone:o.tone,matrix:m.compose(p,q,s.set(1,o.drop/FEET[size],1)).toArray()};
+    if(!kinds.has(foot))kinds.set(foot,{foot:size,near:[],far:[]});
+    cells.get(Math.floor(o.x/32)+','+Math.floor(o.z/32)).push(twin);
   }
   for(const [id,k] of kinds){
-    const shape=climberShape(k.o.kind,k.o.shape,k.o.seed),material=looks[k.o.kind]??=climberMaterial(k.o.kind);
-    for(const tier of ['near','far']){
-      const cap=tier==='near'?40:160,mesh=new T.InstancedMesh(shape[tier],material,cap);
+    const stock=k.foot!==undefined,shape=stock?{near:ivyRoot(733+k.foot,FEET[k.foot],{wood:0x745a41,thick:1.7,leafy:false})}:climberShape(k.o.kind,k.o.shape,k.o.seed);
+    const material=stock?footWood():looks[k.o.kind]??=climberMaterial(k.o.kind);
+    for(const tier of stock?['near']:['near','far']){
+      const cap=stock?120:tier==='near'?40:160,mesh=new T.InstancedMesh(shape[tier],material,cap);
       mesh.name=`lush-${id}:${tier}`;mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;
       mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);
       mesh.castShadow=mesh.userData.castShadow=tier==='near';mesh.receiveShadow=true;
@@ -170,7 +188,7 @@ export function growLushStreets({engine,ground,collisionWorld}){
       if(d<NEAR){if(d<16||dx*aim.x+dz*aim.z>-.2*d)k.near.push(o)}
       else if(dx*aim.x+dz*aim.z>.30*d)k.far.push(o);
     }
-    for(const k of kinds.values()){pack(k.nearMesh,k.near);pack(k.farMesh,k.far)}
+    for(const k of kinds.values()){pack(k.nearMesh,k.near);if(k.farMesh)pack(k.farMesh,k.far)}
   };
   engine.onUpdate(update);
   return {group,sites,benches,update};
