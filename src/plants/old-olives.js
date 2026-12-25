@@ -58,7 +58,10 @@ function tube(out,line,{sides,form,trunk,rng,burrs=[],cut=false,tone}){
       }
       const nx=u.x*Math.cos(a)+v.x*Math.sin(a),ny=u.y*Math.cos(a)+v.y*Math.sin(a),nz=u.z*Math.cos(a)+v.z*Math.sin(a);
       out.pos.push(p.x+nx*R,p.y+ny*R,p.z+nz*R);
-      out.uv.push(s/sides*Math.max(1,Math.round(r*TAU/.8)),run/.95);
+      // The bark goes round as often as the girth asks, not in whole numbers: where the number
+      // dropped by one, the whole picture was squeezed sideways between two rings and showed as
+      // a pale smeared strap (B179). What is left is one upright joint among the upright cracks.
+      out.uv.push((s/sides-.5)*Math.max(1,r*TAU/.8),run/.95);
       const k=shade*tone*(trunk?.92+.12*S(0,2,p.y):1);out.col.push(1.02*k,k,.95*k);
       if(j&&s){const q=first+j*(sides+1)+s,o=q-sides-1;out.index.push(o-1,o,q-1,o,q,q-1)}
     }
