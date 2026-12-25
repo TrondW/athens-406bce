@@ -19,6 +19,8 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
   '.hdr': 'application/octet-stream',
   '.exr': 'application/octet-stream',
   '.bin': 'application/octet-stream',

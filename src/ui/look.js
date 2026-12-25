@@ -10,7 +10,7 @@ export const NAME='"Attic 406","Gill Sans",Optima,Candara,sans-serif',GRID='"Sto
 export const veil=(c,a)=>c+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
 /** Struck metal across a box, lit from the upper left. */
 export function metal(g,x,y,w,h){const m=g.createLinearGradient(x,y,x+w*.6,y+h);m.addColorStop(0,'#fafcfb');m.addColorStop(.36,'#d6dcda');m.addColorStop(.6,'#a5aeac');m.addColorStop(1,'#e4e9e7');return m}
-/** A canvas takes the cut letters only once they are there. */
-export const letters=()=>typeof document==='undefined'||!document.fonts?.load?Promise.resolve():Promise.all([`400 20px "Attic 406"`,`600 20px "Attic 406"`,`20px "Stoichedon 406"`].map(f=>document.fonts.load(f))).catch(()=>{});
+/** A canvas takes our letters only once they are there. The text face lies in parts: Latin, Greek, Greek with accents. */
+export const letters=()=>typeof document==='undefined'||!document.fonts?.load?Promise.resolve():Promise.all([`400 20px "Attic 406"`,`600 20px "Attic 406"`,`20px "Stoichedon 406"`,`20px "GFS Neohellenic"`,`italic 20px "GFS Neohellenic"`].map(f=>document.fonts.load(f,'Aα\u1f08'))).catch(()=>{});
 /** One leaf of the olive on a canvas, from (x,y) in direction a, length l. */
 export function leafAt(g,x,y,a,l,c=leaf){const w=l*.19;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(l*.28,-w,l*.68,-w*.95,l,0);g.bezierCurveTo(l*.7,w*.8,l*.3,w*.85,0,0);g.fillStyle=c;g.fill();g.restore()}

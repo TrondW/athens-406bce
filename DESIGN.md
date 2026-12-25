@@ -26,7 +26,8 @@ Small text keeps 4.5:1. On `--olive-mid` only white; on `--silver-3` only ink an
   buttons and keys. No accents, as on the stones. Written by `tools/typeface.mjs`.
 - **Stoichedon 406** (`--grid`): the same letters, each in an equal cell, line under line, as public inscriptions were set.
   Only for the title.
-- **The text face** (`--read`): everything one reads. Sentences are never set in capitals.
+- **The text face** (`--read`): GFS Neohellenic of the Greek Font Society, for everything one reads. Sentences are never set in
+  capitals. Bold has no accented Greek; Greek names stand in the regular.
 - Sizes 16, 18, 21, 26, 34, titles 44 to 92, all times `var(--words)`. A second line under a name is smaller and comes below it, never above.
 
 ## Shapes

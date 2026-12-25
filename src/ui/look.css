@@ -7,6 +7,15 @@
 @font-face{font-family:"Attic 406";src:url(./type/attic.ttf) format("truetype");font-weight:400;font-display:block}
 @font-face{font-family:"Attic 406";src:url(./type/attic-strong.ttf) format("truetype");font-weight:600 700;font-display:block}
 @font-face{font-family:"Stoichedon 406";src:url(./type/stoichedon.ttf) format("truetype");font-display:block}
+/* The text face, by the Greek Font Society (type/neohellenic-OFL.txt). Its letters stand low for their size, hence the 125%. */
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-latin.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:125%;unicode-range:U+0-2FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-greek.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:125%;unicode-range:U+370-3FF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-accents.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:125%;unicode-range:U+1F00-1FFF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-italic-latin.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap;size-adjust:125%;unicode-range:U+0-2FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-italic-greek.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap;size-adjust:125%;unicode-range:U+370-3FF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-italic-accents.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap;size-adjust:125%;unicode-range:U+1F00-1FFF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-bold-latin.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap;size-adjust:125%;unicode-range:U+0-2FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF}
+@font-face{font-family:"GFS Neohellenic";src:url(./type/neohellenic-bold-greek.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap;size-adjust:125%;unicode-range:U+370-3FF}
 :root{
   /* grounds, dark to light */
   --night:#151b10;--olive:#252e1b;--olive-up:#36432a;--olive-mid:#5b6d2f;

@@ -128,3 +128,11 @@ photograph.
 - `src/ui/type/owl*.png`, `owl.webp`: struck by `tools/coin.mjs` from the same
   dies as the coins at the money changer's table (`src/life/market/metal.js`).
 - The olive branch along the edges: drawn by `tools/branch.py`.
+
+## Text face of the interface
+
+- **GFS Neohellenic** · Greek Font Society, copyright 2007, [SIL Open Font
+  License 1.1](src/ui/type/neohellenic-OFL.txt). After the New Hellenic of 1927.
+  Eight unchanged web files (`src/ui/type/neohellenic-*.woff2`, version 27 of
+  [Google Fonts](https://fonts.google.com/specimen/GFS+Neohellenic)): regular
+  and italic with Latin, Greek and accented Greek, bold with Latin and Greek.
