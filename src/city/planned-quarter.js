@@ -37,7 +37,7 @@ export function gateAt(p,q,low){
 }
 const GATE=1.18,PIER=.42;
 // One stretch without a gate, from s=a to s=b along the wall.
-function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
+function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low,under=[0,0]}){
   const clay=parts['mudbrick-plaster'],stone=parts.fieldstone,cap=parts.terracotta,tile=parts.tiles,L=b-a;
   if(L<.05)return;
   // Rubble courses follow the ground, so no step shows at the foot.
@@ -64,7 +64,9 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
     for(let j=0;j<9;j++)clay.quadP(last[j],next[j],next[j+1],last[j+1],j===0||j===8?band:paint);
     last=next;
   }
-  for(const [r,out] of [[ring(a),-1],[last,1]])for(let j=1;j<9;j++)out>0?clay.triP(r[0],r[j+1],r[j],paint):clay.triP(r[0],r[j],r[j+1],paint);
+  // The short end carries the painted band as well as the faces beside it (B254).
+  for(const [r,out] of [[ring(a),-1],[last,1]])for(const [o,j,k] of [[0,1,8],[0,8,9],...[2,3,4,5,6,7].map(j=>[1,j,j+1])])
+    out>0?clay.triP(r[o],r[k],r[j],o?paint:band):clay.triP(r[o],r[j],r[k],o?paint:band);
   if(low)return;
   // One plain ridge seen from afar, with single tiles over it near the walker.
   for(let i=0;i<n;i++){
@@ -78,7 +80,8 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
   // Fired cover tiles laid across the wall. Each is bent a little over the
   // ridge, tucks one edge under its neighbour and shows the thick other one.
   const HALF=[[1,-.028],[.55,.036],[0,.078]];
-  for(let s=a+.02;s<b-.12;s+=.27){
+  // At a corner the last ones tuck under the hipped tile instead of crossing those of the other wall.
+  for(let s=a+.02+under[0];s<b-.12-under[1];s+=.27){
     const y=line(s+.13)+top(s+.13)+.004,lift=line(s+.26)+top(s+.26)-line(s)-top(s),tone=.78+.36*random(),k=[tone,0,0,0],dark=[tone*.62,0,0,0],o=.010*random(),w=T/2+.075+.02*random(),skew=.016*(random()-.5);
     const p=(u,z,v)=>[s+u+skew*z/w,y+(u-.13)*lift/.26+v+o+(u>.2?.013:-.004),z];
     for(const q of [1,-1]){
@@ -93,7 +96,7 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
       // The eave seen from below, back to the plaster. Without it the lip hangs in the air.
       const r=q*(T/2-.06);
       quad(tile,dark,p(-.012,r,-.044),p(.283,r,-.044),p(.283,z,v-.024),p(-.012,z,v-.024));
-      if(s<a+.03)quad(tile,k,p(-.012,0,-.05),p(-.012,z,-.052),p(-.012,z,v),p(-.012,0,.078));
+      if(s<a+.03+under[0])quad(tile,k,p(-.012,0,-.05),p(-.012,z,-.052),p(-.012,z,v),p(-.012,0,.078));
     }
   }
 }
@@ -125,14 +128,15 @@ function groundLine(grade,[x,z,u,v],length){
   }
   return line;
 }
-function yardWall(parts,grade,random,[x,z,u,v],{length,low,gate,grow,...options}){
+function yardWall(parts,grade,random,[x,z,u,v],{length,low,gate,grow,hip=[1,1],...options}){
   const line=groundLine(grade,[x,z,u,v],length);
   const T=low?.42:.43,[from,to]=[-grow[0],length+grow[1]];
   const run=(a,b)=>{
     for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(Math.atan2(z-v,u-x));
-    stretch(parts,line,random,a,b,{T,low,...options});
+    const under=[[from,a,0],[to,b,1]].map(([end,s,k])=>end===s&&grow[k]>.05&&grow[k]<.27?grow[k]+.17:0);
+    stretch(parts,line,random,a,b,{T,low,under,...options});
     // `grow` is longer than .05 only where another wall is met.
-    if(!low)for(const [end,s,g] of [[from,0,grow[0]],[to,length,grow[1]]])if(g>.05&&(end===a||end===b))cornerTile(parts,line,random,s,{T,...options});
+    if(!low)for(const [end,s,g,own] of [[from,0,grow[0],hip[0]],[to,length,grow[1],hip[1]]])if(own&&g>.05&&(end===a||end===b))cornerTile(parts,line,random,s,{T,...options});
     for(const m of Object.values(parts))m.pop();
   };
   if(gate===null)return run(from,to);
@@ -211,12 +215,15 @@ export function yardWalls(){
       w.paint=mate?.paint??Math.round(w.a[0]*10)*7919+Math.round(w.a[1]*10);
       w.gate=gateAt(w.a,w.c,w.low);
       // At a corner each wall runs on into the other, so that no notch stays open.
-      w.grow=[[w.a,-1],[w.c,1]].map(([p,out])=>{
+      w.hip=[1,1];
+      w.grow=[[w.a,-1],[w.c,1]].map(([p,out],k)=>{
         const d=[u[0]*out,u[1]*out];
         return list.reduce((g,o)=>{
           if(o===w||bend(o)>.94)return g;
           const f=[(o.c[0]-o.a[0])/o.length,(o.c[1]-o.a[1])/o.length],e=[o.a,o.c].find(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.7);
           if(!e)return g;
+          // One hipped tile for each corner: the first of the two walls lays it.
+          if(!w.low&&!o.low&&list.indexOf(o)<i)w.hip[k]=0;
           const turn=d[0]*f[1]-d[1]*f[0],t=((e[0]-p[0])*f[1]-(e[1]-p[1])*f[0])/turn;
           return Math.max(g,Math.min(.9,t+.18/Math.abs(turn)));
         },.05);
@@ -275,9 +282,9 @@ export function buildPlannedQuarters(ground,{stream=false}={}){
     const group=new Group(),seed=4060+list.length*31+cells.size,random=mulberry32(seed);
     const [ox,oz]=list[0].a,base=ground(ox,oz),grade=(x,z)=>ground(x+ox,z+oz)-base;
     group.name='yard-walls:'+key;group.position.set(ox,base,oz);
-    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low,paint,gone,gate,grow})=>{
+    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low,paint,gone,gate,grow,hip})=>{
       const ends=[a[0]-ox,a[1]-oz,c[0]-ox,c[1]-oz];
-      const look={length,gate,grow,...wallLook({low,paint})};
+      const look={length,gate,grow,hip,...wallLook({low,paint})};
       if(!gone)farWall(far,grade,ends,look);
       return {ends,look,gone};
     });
