@@ -195,10 +195,17 @@ export const plainFields=/* glsl */`
         crop=mix(crop,vec3(.115,.080,.048),.45*row*(1.-smoothstep(.5,1.3,px)));
       }else if(k<olives){
         crop=mix(vec3(.150,.166,.062),vec3(.235,.190,.088),.2+.6*tone);
-        // Crowns nine metres apart, with their shade on the ground.
-        vec2 c=(fract(inside/9.)-.5)*9.;
-        float crown=1.-smoothstep(2.7-px,3.0+px,length(c));
-        crop=mix(crop,vec3(.060,.082,.038),.90*mix(crown,mix(.34,.78,hide),smoothstep(2.5,7.,px))*far);
+        // The trees themselves stand in far-plain.js, from 930 to 2500 m round the town. The
+        // ground carries only the worn earth and thin shade under them, in uneven spots; a
+        // painted crown without its tree is a dark coin on the grass. Beyond the last tree
+        // the spots stand for the crowns.
+        vec2 tree=floor(inside/9.),sway=vec2(plHash(tree+id*13.),plHash(tree+id*7.+31.));
+        float stand=length(p-vec2(-100.,-160.)),spread=mix(1.5,2.9,sway.x)*step(.16,fract(7.*sway.x+3.*sway.y));
+        vec2 c=(fract(inside/9.)-.5)*9.+2.4*(sway-.5);
+        float crown=1.-smoothstep(spread*.35-px,spread*1.35+px,length(c)*(1.+.35*(ahNoise(p*.9)-.5)));
+        float beyond=smoothstep(2300.,2600.,stand);
+        crown*=mix(.26,.62,beyond);
+        crop=mix(crop,mix(vec3(.105,.112,.056),vec3(.070,.092,.042),beyond),mix(crown,mix(.34,.78,hide)*mix(.6,1.,beyond),smoothstep(2.5,7.,px))*far);
       }else if(k<olives+vines){
         crop=vec3(.200,.140,.076);
         float row=1.-smoothstep(.62-px,.74+px,abs(fract(inside.y/2.6)-.5)*2.6);
