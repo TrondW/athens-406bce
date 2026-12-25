@@ -251,11 +251,12 @@ export const groundLayers=/* glsl */`
       rock*=1.-brNear*(.38*brGap+.24*brHair);
       // The beds end in ledges: a lip that takes the light, below it the shade of
       // the overhang. They break off and start again a hand higher.
-      float brRow=bed*.83+.55*brVeil(pos*.31+17.)+.16*brVeil(pos*1.9)+.30*brBig.x,brIn=fract(brRow),brBedPx=fwidth(brRow);
-      float brLedge=smoothstep(.40,.58,ahNoise(vec2(brAlong.x*.42,5.3*floor(brRow))+31.))*(1.-smoothstep(.62,.86,n.y))*(1.-smoothstep(.10,.34,brBedPx));
-      float brUnder=smoothstep(.66,.95,brIn)*(1.-smoothstep(.97-brBedPx,1.,brIn))*brLedge,brLip=(1.-smoothstep(.03,.17,brIn))*smoothstep(0.,.02+brBedPx,brIn)*brLedge;
-      rock*=1.-brNear*(.50*brUnder-.13*brLip);
-      brTilt=brNear*(vec3(0.,.62*brLip-.55*brUnder,0.)+.52*brBig.xyz+.22*brFine*brSmall.xyz);
+      // Thick beds with a blunt shoulder: thin ones with a sharp edge looked like torn paper lying on the hill.
+      float brRow=bed*.40+.42*brVeil(pos*.27+17.)+.07*brVeil(pos*1.9)+.10*brBig.x,brIn=fract(brRow),brBedPx=fwidth(brRow);
+      float brLedge=smoothstep(.42,.74,ahNoise(vec2(brAlong.x*.23,5.3*floor(brRow))+31.))*(1.-smoothstep(.62,.86,n.y))*(1.-smoothstep(.10,.34,brBedPx));
+      float brUnder=smoothstep(.58,.86,brIn)*(1.-smoothstep(.88-brBedPx,1.,brIn))*brLedge,brLip=(1.-smoothstep(.10,.32,brIn))*smoothstep(0.,.10+brBedPx,brIn)*brLedge;
+      rock*=1.-brNear*(.30*brUnder-.08*brLip);
+      brTilt=brNear*(vec3(0.,.40*brLip-.36*brUnder,0.)+.52*brBig.xyz+.22*brFine*brSmall.xyz);
       brSkin=1.-.86*brNear;
     }
   #endif
