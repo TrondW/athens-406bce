@@ -31,7 +31,7 @@ import {createSoutheast} from './arch/summit-southeast.js';
 import {createAgoraGround} from './world/agora-ground.js';
 import {createSpillGround} from './world/spill-ground.js';
 import {createLooseStones} from './world/loose-stones.js';
-import {buildStoneStreets} from './city/stone-streets.js';
+import {buildStoneStreets,keepSteps} from './city/stone-streets.js';
 import {buildPublicPlaces} from './city/public-places.js';
 import {cityPictures} from './city/pictures.js';
 import {createAthenaFestival} from './world/athena-festival.js';
@@ -52,7 +52,7 @@ import { shadeBoulderSoil,shadeGroveSoil } from './world/street-flora.js';
 import { buildIlissosShore } from './world/ilissos-shore.js';
 import { wallSteps } from './city/themistoclean_wall.js';
 import { roadSteps } from './city/athens_roads.js';
-import { neighborhoodSteps, planSteps } from './city/athens_neighborhoods.js';
+import { neighborhoodSteps, planSteps, solvedLayout } from './city/athens_neighborhoods.js';
 import { propSteps, waitForPropModels } from './city/athens_living_props.js';
 import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
@@ -305,6 +305,7 @@ async function boot() {
     }
     const makers=surveyMode?null:createPlaceModels();
     if(!surveyMode){
+      keepSteps(()=>solvedLayout().stairBases);
       const paving=engine.addWorld(buildStoneStreets(soil),{outsideTemple:true});
       const places=engine.addWorld(buildPublicPlaces((x,z)=>atticaGround(x,z,soil)),{outsideTemple:true});
       engine.addWorld(cityPictures((x,z)=>atticaGround(x,z,soil)),{outsideTemple:true});

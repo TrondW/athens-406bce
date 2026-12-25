@@ -81,6 +81,28 @@ function cells(x0,x1,y0,y1,size,rng){
   return out;
 }
 
+// The steps of the house doors stand on the street, and the paving is cut to them: no stone lies over a
+// step or comes out through it. `keepSteps` gets the boxes of all flights, or a function that returns them.
+let steps=null,stepsAt=null;
+export function keepSteps(boxes){steps=boxes;stepsAt=null}
+export function besideSteps(poly,place){
+  if(!steps)return poly;
+  stepsAt??=placeAt((typeof steps==='function'?steps():steps).map(b=>({x:b.cx,z:b.cz,yaw:b.rotY,w:b.halfW+.015,d:b.halfD+.015})));
+  const seen=new Set();
+  for(const q of [...poly,[poly.reduce((s,p)=>s+p[0],0)/poly.length,poly.reduce((s,p)=>s+p[1],0)/poly.length]])for(const b of stepsAt(...place(...q)))seen.add(b);
+  for(const b of seen){
+    if(poly.length<3)break;
+    // Each side of the box as a line in the measure of the stone; the stone keeps the side it mostly lies on.
+    const c=Math.cos(b.yaw),s=Math.sin(b.yaw),mid=[0,1].map(k=>poly.reduce((n,p)=>n+p[k],0)/poly.length);
+    const sides=[[c,-s,b.w],[-c,s,b.w],[s,c,b.d],[-s,-c,b.d]].map(([X,Z,r])=>{
+      const f=(u,v)=>{const [x,z]=place(u,v);return X*(x-b.x)+Z*(z-b.z)-r},o=f(0,0),a=f(1,0)-o,d=f(0,1)-o;return {a,d,o,out:o+a*mid[0]+d*mid[1]};
+    }).sort((p,q)=>q.out-p.out)[0];
+    if(sides.out<=0)return null;
+    poly=clip(poly,-sides.a,-sides.d,sides.o);
+  }
+  return poly.length>2&&Math.abs(area(poly))>.004?poly:null;
+}
+
 // Shared, compact buffers. A cobble costs twelve corners and sixteen faces.
 function layer(){
   let position=[],normal=[],color=[],uv=[];const index=[];
@@ -88,6 +110,7 @@ function layer(){
   const vertex=([x,y,z],[a,b,c],k,wear=.35,crown=1)=>{uv.push(wear,crown);position.push(x,y,z);normal.push(a*127,b*127,c*127);color.push(...k.map(v=>Math.min(255,v*255)));return position.length/3-1};
   // One stone: a worn top with its arris rounded down into the bed.
   function slab(poly,place,height,rng,{gap=.012,round=.034,tone=1,flat=false,sink=0,yellow=0,skirt=0,wear=.35}={}){
+    if(!skirt&&!(poly=besideSteps(poly,place)))return;
     let cx=0,cy=0;for(const [x,y] of poly){cx+=x/poly.length;cy+=y/poly.length}
     const shrink=d=>poly.map(([x,y])=>{const l=Math.hypot(x-cx,y-cy)||1,k=Math.max(.3,1-d*1.35/l);return [cx+(x-cx)*k,cy+(y-cy)*k]});
     const tilt=()=>flat?0:rng.range(-.03,.03),rise=rng.range(-.008,.008)-sink,tx=tilt(),ty=tilt();

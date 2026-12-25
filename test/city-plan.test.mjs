@@ -153,3 +153,16 @@ test('streets can be walked, and most can be driven',()=>{
   // The steepest are flights: 17 cm risers on 33 cm treads climb .52.
   assert.ok(share(grade,g=>g>.18)<.06&&Math.max(...grade)<.52);
 });
+test('the paving is cut to the door steps: no stone lies on one (B246)',async()=>{
+  const {besideSteps,keepSteps}=await import('../src/city/stone-streets.js'),box={cx:10,cz:4,rotY:.6,halfW:1.1,halfD:.7};
+  keepSteps([box]);
+  try{
+    const turn=.3,place=(s,t)=>[Math.cos(turn)*s-Math.sin(turn)*t,Math.sin(turn)*s+Math.cos(turn)*t],c=Math.cos(.6),z=Math.sin(.6);let cut=0,whole=0;
+    for(let s=6;s<16;s+=.4)for(let t=-4;t<6;t+=.4){
+      const stone=[[s,t],[s+.4,t],[s+.4,t+.4],[s,t+.4]],left=besideSteps(stone,place);
+      if(left===stone){whole++;continue}
+      cut++;for(const p of left??[]){const [x,y]=place(...p),u=x-10,v=y-4;assert.ok(Math.abs(u*c-v*z)>=1.1-1e-6||Math.abs(u*z+v*c)>=.7-1e-6)}
+    }
+    assert.ok(cut>15&&whole>400,cut+' '+whole);
+  }finally{keepSteps(null)}
+});
