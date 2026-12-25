@@ -4582,6 +4582,11 @@ function* neighborhoods(){
   const soclePalette = [
     0xd8d4c8,0xd4c7b0,0xb8c2ca,0xabbbc7,0xcac2b8,0xbeb5aa,0xddd9d1,0xcccaca,
   ];
+  // The tone of a house's stone foot. The platform below it on a slope takes the same.
+  const socleTone = (p, col) => {
+    const [a, b, c] = [[12.9898, 78.233, 43758.5453], [39.3468, -11.135, 24634.6345], [73.156, 52.235, 19532.4213]].map(([u, v, w]) => Math.abs(Math.sin(p.x * u + p.z * v) * w) % 1);
+    return col.setHex(pickSocleHex(p.x, p.z)).offsetHSL((b - 0.5) * 0.015, (c - 0.5) * 0.05, (a - 0.5) * 0.06);
+  };
   const pickSocleHex = (px, pz) => soclePalette[Math.abs(Math.floor(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453)) % soclePalette.length];
 
   let maxDoorBurial = 0;
@@ -5539,8 +5544,7 @@ function* neighborhoods(){
                 col.setHex(p.woodHex);
                 col.offsetHSL((hHash3 - 0.5) * 0.024, (hHash1 - 0.5) * 0.07, (hHash2 - 0.5) * 0.07);
               } else if (colorMode === 'socle') {
-                col.setHex(pickSocleHex(p.x, p.z));
-                col.offsetHSL((hHash2 - 0.5) * 0.015, (hHash3 - 0.5) * 0.05, (hHash1 - 0.5) * 0.06);
+                socleTone(p, col);
               }
               im.setColorAt(i, col);
             }
@@ -5691,6 +5695,7 @@ function* neighborhoods(){
         dummy.scale.set(b.scaleX, b.scaleY, b.scaleZ);
         dummy.updateMatrix();
         basementIM.setMatrixAt(i, dummy.matrix);
+        basementIM.setColorAt(i, socleTone(b, new THREE.Color()));
       });
       root.add(finishStreetStone(basementIM));
       tileStats.terraceMeshes++;
