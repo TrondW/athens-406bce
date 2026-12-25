@@ -102,7 +102,18 @@ const plans={
   // The wood comes up out of the earth behind it, lies along the tiles and hangs down its face.
   spill(r,c,put,stem){
     const lobes=Array.from({length:5},(_,i)=>({x:(i-2)*.52+r.range(-.15,.15),h:r.range(.10,.24),fall:r.range(.35,1.25)}));
-    for(const [i,l] of lobes.entries())if(i%2===0)stem([new V(l.x*.34,-.70,-.45),new V(l.x*.46+.05*Math.sin(i*3+1),.62,-.47),new V(l.x*.62,COPING-.9,-.42),new V(l.x*.8,COPING-.06,-.36),new V(l.x,COPING+.10,-.06),new V(l.x+.04,COPING+.01,.30),new V(l.x-.03,COPING-l.fall*.7,.33)],.019,3);
+    for(const [i,l] of lobes.entries())if(i%2===0){
+      // Old wood winds up behind the wall, no two alike, and rounds the tiles in a bow.
+      const k=i/2,bend=t=>new V(l.x*(.34+.5*t)+.075*Math.sin(5.1*t+2.3*k)*Math.min(1,3*t)+.028*Math.sin(13*t+k*4),-.70+(COPING+.52)*t,-.45-.035*Math.sin(6.5*t+1.7*k)-.012*Math.sin(17*t+k));
+      const low=Array.from({length:9},(_,j)=>bend(j/8)),top=low.at(-1);
+      stem([...low,new V(l.x*.88,COPING+.03,-.37),new V(l.x*.95,COPING+.12,-.22),new V(l.x,COPING+.13,-.04),new V(l.x+.03,COPING+.09,.17),new V(l.x+.04,COPING-.05,.31),new V(l.x-.03,COPING-l.fall*.7,.33)],[.026,.018,.022][k],4);
+      // Side shoots with leaves on the garden side: few near the ground, more towards the light.
+      for(let j=0;j<9;j++){
+        const t=.26+.70*Math.sqrt((j+.6)/9),a=bend(t),side=(j%2?1:-1)*r.range(.10,.27),tip=new V(a.x+side,a.y+r.range(.05,.20),a.z-r.range(.02,.10));
+        stem([a,a.clone().lerp(tip,.55).add(new V(0,-.02,-.02)),tip],.006,3);
+        put(tip,new V(Math.sign(side)*.6,r.range(-.35,.5),-.35),new V(r.range(-.3,.3),.35,-1),.5+.4*t,.62+.3*t,r.range(.6,.9));
+      }
+    }
     stem([-1.2,-.4,.4,1.2].map((x,i)=>new V(x,COPING+.06+.02*(i%2),-.05+.05*(i%2))),.016,3);
     for(let i=0;i<160;i++){
       const l=r.pick(lobes),t=r.random();
