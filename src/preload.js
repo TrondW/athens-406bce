@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='f2d18e0d31a56c21';
+window.__SHADERS_VERSION='1a73e3a2fd1e3940';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
