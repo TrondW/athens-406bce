@@ -7,6 +7,7 @@ import {fantasy} from '../data/period.js';
 import {directPoints} from '../city/residential-paths.js';
 import {residentialReserves} from '../city/residential-reserves.js';
 import {phaleronApproach} from '../city/phaleron-approach.js';
+import {sacredWayExtension} from '../city/survey-fortifications.js';
 // Root positions feed both the visible tree and the contact/collision
 // maps. Resolve overlaps once, before any of the model loads complete.
 import {solvedLayout} from '../city/athens_neighborhoods.js';
@@ -50,7 +51,7 @@ export function residentialTreeReserve(){
       for(let j=cell(Math.min(z,b)-r);j<=cell(Math.max(z,b)+r);j++)insert(grid,key(i,j),segment);
     }
   }
-  for(const {pts,width} of [...residentialReserves(),phaleronApproach]){
+  for(const {pts,width} of [...residentialReserves(),phaleronApproach,sacredWayExtension]){
     for(let i=1;i<pts.length;i++)add(pts[i-1],pts[i],width);
   }
   for(const p of directPoints)add(p,p);
