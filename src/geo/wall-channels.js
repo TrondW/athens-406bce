@@ -50,3 +50,27 @@ export function* dryWallSpans(pts,gates,overhang=0){
     if(stop>cursor)yield span(cursor,stop);
   }
 }
+
+// Where the Eridanos comes in from the east the wall is carried over the water on
+// two low openings, barred with timber, as it is at the Sacred Gate. No remains of
+// this inlet are known: conjectural.
+export function* carriedSpans(pts,gates,overhang=0){
+  let before=null;
+  for(const s of dryWallSpans(pts,gates,overhang)){
+    const inlet=before&&before.i===s.i&&before.endBank&&s.startBank&&pts===THEMISTOCLEAN_WALL_RING&&pts[s.i][0]>0;
+    if(inlet){
+      before.endBank=false;yield before;
+      const [x,z]=pts[s.i],[u,v]=pts[(s.i+1)%pts.length],l=Math.hypot(u-x,v-z),tx=(u-x)/l,tz=(v-z)/l;
+      const cut=channelCuts([x,z],tx,tz,l,5.6).find(c=>c.start>=before.stop-.01&&c.end<=s.start+.01);
+      const stream=streams.find(b=>b.reach.river===cut.river&&Math.abs((b.x-cut.point[0])*b.dz-(b.z-cut.point[1])*b.dx)<.01*b.length&&(cut.point[0]-b.x)*(cut.point[0]-b.x-b.dx)<=0);
+      // How far the axis of the water runs along the wall for each metre through it.
+      const along=stream.dx*tx+stream.dz*tz,across=stream.dz*tx-stream.dx*tz;
+      yield {i:s.i,start:before.stop,stop:s.start,startBank:false,endBank:false,gate0:null,gate1:null,towers:[],
+        water:{at:(before.stop+s.start)/2,point:cut.point,skew:along/across,half:stream.reach.width/2*stream.length/Math.abs(across)}};
+      before={...s,startBank:false};continue;
+    }
+    if(before)yield before;
+    before=s;
+  }
+  if(before)yield before;
+}

@@ -63,6 +63,19 @@ for(const [id,river,x0,z0,x1=x0,z1=z0] of controls){
       const point=(u,v)=>[x+u*tx+v*dx,z+u*tz+v*dz];
       const solid=([a,b])=>world.resolveCapsule(a,b,ground(a,b),.4,1.72).hitTag;
       const down=([a,b])=>new Raycaster(new Vector3(a,ground(a,b)+30,b),new Vector3(0,-1,0),0,31).intersectObjects(walls,true);
+      if(i===0&&id==='city'&&x>0){
+        // The wall is carried over the inlet (B236): closed above and to walkers,
+        // open to the water on both sides of the pier, and joined to both banks.
+        assert.ok(down([x,z]).length,'no gap in the wall');
+        for(let u=-6;u<=6;u+=.5)assert.ok(solid(point(u,0)),'a man walks through at '+u);
+        const y=eridanosBed().stage(x);let free=0;
+        for(let u=-half/sin+.3;u<half/sin-.3;u+=.05){
+          const [p,q]=point(u,-3/sin);
+          if(!new Raycaster(new Vector3(p,y,q),new Vector3(dx,0,dz),0,6/sin).intersectObjects(walls,true).length)free++;
+        }
+        assert.ok(free>25,'the water runs through, '+free);
+        continue;
+      }
       assert.equal(down([x,z]).length,0);
       // Sample the whole bed, at most 25 cm apart on the river normal.
       // Traverse obliquely through both wall faces out to 3 m either side.
