@@ -70,7 +70,8 @@ function landWork(ground){
     const line=(s,d0,d1)=>{const o=[],n=Math.ceil(Math.abs(d1-d0)/8);for(let i=1;i<n;i++)o.push(on(d0+(d1-d0)*i/n,s));return o},stop=(d,s,e)=>{const [x,z]=on(d,s),[X,Z]=on(d+e,s);return {x,z,yaw:Math.atan2(X-x,Z-z)}};
     return [{...stop(b,-side,-1),via:[...line(-side,b,a),on(a-2,0)]},{...stop(a,side,1),via:[...line(side,a,b),on(b+2,0)]}];
   };
-  const travel=(id,who,herd,a,b,pace,more={})=>{const w=way(id,more.mount?.9:.5,a,b);if(w)out.push(going(who,w.map((s,k)=>({...s,act:more.mount?'ride':'standR',things:[],wait:more.mount?[12,30]:[10,24]})),pace,{from:1,...(herd?{herd}:{}),...more}))};
+  // A man on foot rests his beasts at the end of the way. A horseman has nothing to stop for in the middle of a road: he turns and rides back (B282).
+  const travel=(id,who,herd,a,b,pace,more={})=>{const w=way(id,more.mount?.9:.5,a,b);if(w)out.push(going(who,w.map((s,k)=>({...s,act:more.mount?'ride':'standR',things:[],wait:more.mount?[0,.4]:[10,24]})),pace,{from:1,...(herd?{herd}:{}),...more}))};
   travel('phaleron_road',{...slave,...hat,age:'adult',cloth:wool[1]},['pack','mule'],12,96,.84);
   travel('south_gate_road',{...slave,...felt,age:'elder',cloth:wool[3]},['pack'],14,90,.78);
   travel('melitides_road',{...slave,...hat,age:'youth',cloth:wool[4]},['goat','goat','goat','goat','goat','goat'],20,96,.6);

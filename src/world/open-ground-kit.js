@@ -14,6 +14,7 @@
 import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,LatheGeometry,RingGeometry,Vector2} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kit} from './sanctuary-surface.js';
+import {blockStone} from './block-stone.js';
 import {hungCloth,jar,stackWood,stool} from './trade-parts.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],poros=[.50,.42,.30],lime=[.72,.70,.65],
@@ -336,11 +337,11 @@ const make={
     k.as('clay',()=>k.turn([[0,0],[.10,0],[.13,.05],[.11,.05],[0,.02]],buff,[1.2,0,.45],[],12));
   },
   play(k,v){
-    // A squared log to sit on, a ring scratched in the dust, five knucklebones.
+    // A squared log to sit on, three field stones a third in the earth, a ring scratched in the dust, five knucklebones.
     k.as('wood',()=>{k.box(2.1,.24,.30,bark,[0,.29,-1.1],[.03,.02,0]);for(const x of [-.75,.75])k.box(.3,.2,.34,wood,[x,.08,-1.1])});
     k.as('earth',()=>{for(let i=0;i<30;i++){const a=i/30*TAU;k.box(.13,.012,.022,[.18,.125,.080],[Math.sin(a)*.62,.004,Math.cos(a)*.62+.1],[0,a,0])}});
     k.as('plaster',()=>{for(let i=0;i<5;i++)k.ball(.017,[.72,.64,.50],[.17*Math.sin(i*2.4),.018,.1+.15*Math.cos(i*1.7)],[1.5,.8,.9],[0,i,0],1)});
-    k.as('rock',()=>{for(const [x,z,s] of [[-1.35,.55,.20],[1.4,.35,.23],[.95,1.15,.16]])k.ball(s,[.41,.325,.255],[x,s*.45,z],[1.3,.75,1],[0,x,0],1)});
+    k.as('rock',()=>{for(const [x,z,s] of [[-1.35,.55,.20],[1.4,.35,.23],[.95,1.15,.16]])k.add(blockStone(k.rng,2),[.41,.345,.27],[x,s*.22,z],[0,x*3,0],[s*2.5,s*1.45,s*2],.10,.05)});
   },
   dump(k,v){
     const high=(x,z)=>Math.max(0,tipHeight(x,z,v));
