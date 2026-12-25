@@ -19,6 +19,7 @@ import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {publicWells,fountainHouses} from '../city/civic-fixtures.js';
 import {gardens} from './garden-plan.js';
 import {fields as wayside} from './wayside-plan.js';
+import {plotLocal as innerLocal,plots as innerPlots} from './inner-fields-plan.js';
 import {orchard as fruit} from './fruit-plan.js';
 import {orchard,vineyard,pointOf} from '../data/farm-plots.js';
 import {tilledSward} from './tilled-land.js';
@@ -165,11 +166,17 @@ function lay(){
     const x=LEFT+(k%COLS+.5)*CELL,z=TOP+(Math.floor(k/COLS)+.5)*CELL,t=tilledSward(x,z);
     if(t!==undefined)out[2*k]=Math.round(out[2*k]*(t<=0?.10:.62+.38*t));
   });
+  // Hurdled grazing inside the wall stays green after the harvest: the flock is
+  // moved on before it is bare, and its dung feeds the turf.
+  for(const f of innerPlots)if(f.use==='pasture')stamp(f.x,f.z,f.w+f.d,f.w+f.d,k=>{
+    const [u,v]=innerLocal(f,LEFT+(k%COLS+.5)*CELL,TOP+(Math.floor(k/COLS)+.5)*CELL),e=Math.min(f.w-Math.abs(u),f.d-Math.abs(v));
+    if(e>-1)out[2*k]=Math.max(out[2*k],Math.round(255*(.50+.22*noise(u*.3+f.i,v*.3))));
+  });
   return out;
 }
 // Rough boxes round the farms; tilledSward says what lies in them.
 const worked=[[...pointOf(orchard,105,50),165,165],[...pointOf(vineyard,100,72),165,165],[680,-100,190,190],
-  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58])];
+  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58]),...innerPlots.filter(f=>f.use!=='pasture').map(f=>[f.x,f.z,f.w+f.d,f.w+f.d])];
 
 function chart(){return field??=lay()}
 const at=(x,z,c)=>{

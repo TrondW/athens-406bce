@@ -9,6 +9,7 @@ import {drape,leanTo,willow} from './farm-kit.js';
 import {blockStone,LONG,look,shade,strip,tones,stoneWall} from './great-grove.js';
 import {hydria} from './kerameikos-kit.js';
 import {at,scatter} from './port-kit.js';
+import {innerFences} from './inner-fields-plan.js';
 import {kit} from './small-kit.js';
 import {fieldPoint,fields,waysideTufts} from './wayside-plan.js';
 
@@ -56,6 +57,12 @@ export function* growWayside({engine,ground,collisionWorld}){
       const m=new T.Mesh(drape(k.done(),ground,p,yaw),small);m.name='wayside:shelter-'+f.id;m.position.set(p[0],ground(...p)+.02,p[1]);m.rotation.y=yaw;m.castShadow=m.userData.castShadow=m.receiveShadow=true;m.userData.streetDetailMaxDist=170;group.add(m);
       collisionWorld?.addOBB({cx:p[0],cz:p[1],halfW:1.6,halfD:.25,rotY:yaw,minY:ground(...p)-1,maxY:ground(...p)+1.6,tag:'field-shelter',blocksCamera:false});
     }
+  }
+  // The walls between the plots inside the city wall are of the same three pieces.
+  for(const {from:p,to:q} of innerFences().filter(f=>f.kind==='wall')){
+    const L=Math.hypot(q[0]-p[0],q[1]-p[1]),y0=ground(...p),y1=ground(...q),x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,yaw=Math.atan2(p[1]-q[1],q[0]-p[0]),stand=.78+.12*Math.sin(w*1.7),k=w++%3;
+    walls[k].push(at(x,(y0+y1)/2-.03,z,yaw,{roll:Math.atan2(y1-y0,L),sx:L/LONG*1.01,sy:stand}));tones3[k].push(new T.Color().setScalar(.86+.16*Math.sin(w*2.3)));
+    collisionWorld?.addOBB({cx:x,cz:z,halfW:L/2+.03,halfD:.33,rotY:yaw,minY:Math.min(y0,y1)-.5,maxY:Math.max(y0,y1)+stand,tag:'field-wall',blocksCamera:false});
   }
   for(const [k,list] of walls.entries()){yield;stoneWall(group,'wayside',k,list,masonry,{colors:tones3[k]})}
   yield;

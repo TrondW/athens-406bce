@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='7350fbbdff6af183';
+window.__SHADERS_VERSION='7b2e2450f9e1759a';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
@@ -222,6 +222,7 @@ const city=["/src/athens_main.js",
 "/src/city/open-ground.js",
 "/src/living/field-work.js",
 "/src/living/lyceum-folk.js",
+"/src/living/inner-folk.js",
 "/src/living/land-folk.js",
 "/src/living/assembly.js",
 "/src/living/square-life.js",
@@ -287,6 +288,7 @@ const city=["/src/athens_main.js",
 "/src/plants/grape-bunch.js",
 "/src/plants/trees.js",
 "/src/plants/species.js",
+"/src/world/inner-fields-plan.js",
 "/src/world/vintage-plan.js",
 "/src/world/civic-plants.js",
 "/src/world/farm-kit.js",
@@ -839,6 +841,7 @@ const city=["/src/athens_main.js",
 "/src/city/geobuilder.js",
 "/src/city/shipmats.js",
 "/src/city/picture-rooms.js",
+"/src/data/inner-fields.js",
 "/src/data/wild-oats.js",
 "/src/data/pebbles/index.js",
 "/src/city/banquet.js",

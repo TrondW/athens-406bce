@@ -1,5 +1,6 @@
 // No trunk stands in a wall and no crown grows through one, wherever a planter
 // put the tree; and whoever walks against a trunk is held where it is drawn.
+import {innerTrees} from '../src/world/inner-fields-plan.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -29,7 +30,9 @@ test('no drawn tree grows through a house or a yard wall, and none is lost',t=>{
   measure(plants,{built:built(),ground,three});
   const wrong=plants.filter(caught),tell=t=>`${t.kind} ${t.x.toFixed(1)},${t.z.toFixed(1)} ${JSON.stringify(t.hits)} ${JSON.stringify(t.roofs??{})}`;
   t.diagnostic(`${trees.length} trees, ${plants.length-trees.length} shrubs, ${wrong.length} against a wall`);
-  assert.ok(trees.length>14150&&trees.length<14730,`${trees.length} trees: 14439 stood here before the rule, two in a hundred more or fewer are allowed`);
+  // The orchards on the open land inside the wall were planted later and count for themselves.
+  const old=trees.length-innerTrees().length;
+  assert.ok(old>14150&&old<14730,`${old} trees: 14439 stood here before the rule, two in a hundred more or fewer are allowed`);
   assert.deepEqual(wrong.map(tell),[]);
 });
 

@@ -498,7 +498,7 @@ async function boot() {
         climb(window.__GROVE=growGreatGrove({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}));
         await breathe();
         const {growVintage}=await import('./world/vintage.js');
-        await afterwards(function*(){climb(window.__VINTAGE=yield* growVintage({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))},{x:-1130,z:-430,r:90});
+        await afterwards(function*(){climb(window.__VINTAGE=yield* growVintage({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))},{x:-1110,z:-20,r:620}); // with the vines inside the wall
         const {growPasture}=await import('./world/pasture-land.js'),{growKitchenGardens}=await import('./world/kitchen-gardens.js');
         await afterwards(function*(){window.__PASTURE=yield* growPasture({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:670,z:-90,r:150});
         window.__GARDENS=growKitchenGardens({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld});
@@ -506,6 +506,8 @@ async function boot() {
         const {growFruitGarden}=await import('./world/fruit-garden.js'),{growWayside}=await import('./world/wayside-land.js');
         await afterwards(function*(){climb(window.__FRUIT=yield* growFruitGarden({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))});
         await afterwards(function*(){window.__WAYSIDE=yield* growWayside({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
+        const {growInnerFields}=await import('./world/inner-fields.js');
+        await afterwards(function*(){window.__INNER=yield* growInnerFields({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
         const {growLyceum,treadLyceum}=await import('./world/lyceum-land.js');treadLyceum();
         await afterwards(function*(){window.__LYCEUM=yield* growLyceum({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:1473,z:-258,r:200});
         window.__SWARD=growSward({engine,soil,heightAt,walkableHeightAt,collisionWorld,vacant:plantingClearance()});

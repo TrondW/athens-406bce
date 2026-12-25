@@ -53,6 +53,7 @@ import {fieldEdgeTrees} from './vintage-plan.js';
 import {gardenTrees} from './garden-plan.js';
 import {pastureTrees} from './pasture-plan.js';
 import {fruitTrees} from './fruit-plan.js';
+import {innerTrees} from './inner-fields-plan.js';
 import {waysideTrees} from './wayside-plan.js';
 import {giveRoom} from './tree-room.js';
 import {townStreet} from '../geo/port-town.js';
@@ -3656,7 +3657,7 @@ export function* floraSteps(soil=heightAt,reserveSurveyCorridors) {
   for(const spot of grandTrees(plantHeight))(stands[spot.kind]?.[0]??grown[spot.kind][1]).push(spot);
   for(const spot of gardens.trees)(stands[spot.kind]?.[0]??grown[spot.kind][1]).push(spot);
   mixCourts([olivesANoShadow,olivesBNoShadow],grown);
-  for(const {x,z,kind,scale:s} of [...fieldEdgeTrees(),...gardenTrees(),...pastureTrees(),...fruitTrees(),...waysideTrees()])grown[kind][1].push({x,z,y:plantHeight(x,z)-.04,sx:s,sy:s,sz:s,yaw:x+z,kind,cr:1,cg:1,cb:.95});
+  for(const {x,z,kind,scale:s} of [...fieldEdgeTrees(),...gardenTrees(),...pastureTrees(),...fruitTrees(),...waysideTrees(),...innerTrees()])(stands[kind]?.[0]??grown[kind][1]).push({x,z,y:plantHeight(x,z)-.04,sx:s,sy:s,sz:s,yaw:x+z,kind,cr:1,cg:1,cb:.95});
   // At the Lyceum the country's own trees give way to its buildings, tracks and walks.
   const groveRoots=[];
   {
