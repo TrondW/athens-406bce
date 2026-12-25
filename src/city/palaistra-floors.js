@@ -6,7 +6,7 @@ import {BufferGeometry,Color,Float32BufferAttribute,Mesh} from 'three';
 import {layPebbles} from '../arch/pebble-floor.js';
 import {mortarFloorMaterial} from '../materials/mortar.js';
 
-const W=6.22,BACK=-1.60,FRONT=1.80,LIP=.16,R=.03,lime=new Color(0xb9a585),edge=new Color(0xa8977c),red=new Color(0x8a4433);
+const W=6.22,BACK=-1.60,FRONT=1.80,LIP=.16,R=.03,lime=new Color(0xb9a585),edge=new Color(0xa8977c),rim=new Color(0x9c7f5c);
 // The platform in the frame of the walk: x along it, z to the front, y=0 its top.
 export function walkPlatform(deep){
   const at=[],norm=[],rgb=[],coat=[];
@@ -15,7 +15,7 @@ export function walkPlatform(deep){
   const up=[0,1,0],flat=(l,n,r,s,c,k,w)=>quad([[l,0,n],[r,0,n],[r,0,s],[l,0,s]],[up,up,up,up],c,k,w);
   // Mortar within, a painted margin round the three open sides.
   const l=W-R,f=FRONT-R,b=BACK;
-  flat(-l+LIP,b,l-LIP,f-LIP,lime,1,0);flat(-l,b,-l+LIP,f,red,2,.06);flat(l-LIP,b,l,f,red,2,.06);flat(-l+LIP,f-LIP,l-LIP,f,red,2,.06);
+  flat(-l+LIP,b,l-LIP,f-LIP,lime,1,0);flat(-l,b,-l+LIP,f,rim,1,.35);flat(l-LIP,b,l,f,rim,1,.35);flat(-l+LIP,f-LIP,l-LIP,f,rim,1,.35);
   // A quarter round and an upright face, mitred at the corners.
   const prof=[];for(let k=0;k<=4;k++){const a=k*Math.PI/8;prof.push([-R+R*Math.sin(a),-R+R*Math.cos(a),Math.sin(a),Math.cos(a)])}prof.push([0,-deep,1,0]);
   const run=[[-W,b,-1,0],[-W,FRONT,-1,1],[W,FRONT,1,1],[W,b,1,0]],out=[[-1,0],[0,1],[1,0]];

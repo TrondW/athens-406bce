@@ -102,7 +102,9 @@ function stoa(k,{door=0,end=false,row=0}={}){
 /** The walk along a practice court in the town: a lean-to on six plain Doric posts, a plastered wall with a painted foot, a seat and the gear on its pegs. */
 export function shadedWalk(k){
   const W=12.5,back=-1.7,t=.35,face=back+t/2;
-  k.box(W+.04,.92,t+.05,poros,[0,.02,back]);k.box(W,2.95,t,plaster,[0,1.95,back]);
+  k.box(W+.04,.92,t+.05,poros,[0,.02,back]);
+  // Under its roof: no rain has ever run down this coat.
+  k.as('coat',()=>k.box(W,2.95,t,plaster,[0,1.95,back]));
   // Ochre to the height of a seated man's head, a dark red line and a white one over it.
   k.box(W+.008,.80,t+.010,[.42,.265,.085],[0,.88,back]);k.box(W+.012,.055,t+.016,red,[0,1.305,back]);k.box(W+.010,.022,t+.013,white,[0,1.365,back]);
   for(let i=0;i<7;i++)doric(k,-6+2*i,1.6,2.78,.135,marble,.0);

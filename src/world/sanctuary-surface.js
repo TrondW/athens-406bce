@@ -269,7 +269,7 @@ export function freshKit(){
         float run=kf(vec2(wall.x*11.+kSeed*5.,wall.y*.5)),stain=side*smoothstep(.50,.80,run)*(.35+.65*smoothstep(.2,1.4,vKp.y));
         float foot=side*(1.-smoothstep(.02,.34+.34*(cloud-.3),vKp.y));
         float dust=smoothstep(.6,.95,up)*smoothstep(.40,.72,cloud);
-        diffuseColor.rgb*=mix(vec3(1.),kk==0?vec3(.72,.66,.56):vec3(.66,.58,.48),.45*stain);
+        diffuseColor.rgb*=mix(vec3(1.),kk==0?vec3(.72,.66,.56):vec3(.66,.58,.48),kk==15?0.:.45*stain);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.180,.110),.50*foot);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.325,.225),.42*dust);
         diffuseColor.rgb*=.90+.22*cloud;
