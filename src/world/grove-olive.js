@@ -3,7 +3,7 @@
 // The low split and the two leaders follow the sections used by distantTrunk.
 // Each later axis starts inside an earlier one and grows into a cluster of
 // leaf sprays. Coordinates include the radius at each bend, in metres.
-import {BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Quaternion,Vector3} from 'three/webgpu';
+import {Box3,BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Quaternion,Vector3} from 'three/webgpu';
 
 const searsia=[
   [[0,-1.25,0,.49],[-.03,.22,-.03,.42],[-.13,.85,-.23,.304],[-.26,1.32,.04,.255],
@@ -62,28 +62,24 @@ export function oliveScaffold(species){
 // The bark scans have thousands of separate islands and many open faces.
 // Loft each curved limb as a closed surface. A single longitudinal chart
 // follows the transported frame around a bend. UV seams share normals.
+//
+// Where two limbs meet they are one wood: both surfaces swell into a common
+// fillet with common normals, and the younger limb takes up the bark of the
+// older one where it leaves it, at the same height and the same grain.
+const {cos,sin,PI,min,max}=Math,TAU=2*PI;
 export function groveOliveWood(species,age='bearing'){
   const large=species==='attica-olives-island';
   const axes=large?island:searsia;
-  const shoots=[];
-  const positions=[],uv=[],shade=[],triangles=[],seams=[];
-  const {cos,sin,PI}=Math;
-  function limb(points,sides,subdiv,seed,branch=false){
+  const limbs=[],reliefs=age==='young'?.43:age==='veteran'?1.18:1;
+  const ridgeAt=(l,a,run)=>reliefs*(.084*sin(a*3+run*1.6+l.grain)+.054*cos(a*5-run*1.31-l.grain)+.043*sin(a*7+run*2.04+l.grain));
+  function limb(points,sides,subdiv,grain,branch=false){
     const curve=new CatmullRomCurve3(points.map(p=>new Vector3().fromArray(p)));
-    const count=(points.length-1)*subdiv,start=positions.length/3;
+    // Leaves and the clearance solver know every `fine`th ring.
+    const fine=branch&&limbs.length>0&&limbs.length<6?2:1,count=(points.length-1)*subdiv*fine,rings=[];
     let last,axis,run=0;
-    const rotate=new Quaternion(),u=new Vector3(1,0,0),v=new Vector3(),at=new Vector3();
-    const repeats=Math.max(1,Math.round(2*PI*points[0][3]/1.39));
-    const vertex=(point,s,t,value)=>{
-      positions.push(point.x,point.y,point.z);
-      uv.push(s,t);
-      shade.push(value,value,value);
-    };
-    const foot=curve.getPoint(0);
-    const centres=[];
+    const rotate=new Quaternion(),u=new Vector3(1,0,0),v=new Vector3();
     for(let i=0;i<=count;i++){
       const t=i/count,centre=curve.getPoint(t),dir=curve.getTangent(t);
-      if(branch)centres.push(centre);
       if(i){
         run+=centre.distanceTo(last);
         u.applyQuaternion(rotate.setFromUnitVectors(axis,dir));
@@ -92,35 +88,15 @@ export function groveOliveWood(species,age='bearing'){
       u.crossVectors(v,dir).normalize();
       axis=dir;
       last=centre;
-      const j=Math.min(Math.floor(i/subdiv),points.length-2),f=i/subdiv-j;
+      const s=i/(subdiv*fine),j=min(Math.floor(s),points.length-2),f=s-j;
       const size=(1-f)*points[j][3]+f*points[j+1][3];
       // Younger wood has a smoother skin and lighter upper scaffolding.
       // Keep the foot and fork sizes stable for the paired distant model.
-      const radius=size*(age==='young'?1-.22*Math.min(1,Math.max(0,centre.y-1.4)):1);
-      const ring=positions.length/3;
-      const occlusion=.69+.31*Math.min(1,Math.max(0,(centre.y-.2)*1.36));
-      for(let k=0;k<=sides;k++){
-        const a=2*PI*(k%sides)/sides;
-        const relief=age==='young'?.43:age==='veteran'?1.18:1;
-        const ridge=relief*(.084*sin(a*3+run*1.6+seed)+.054*cos(a*5-run*1.31-seed)+.043*sin(a*7+run*2.04+seed));
-        const r=radius*(1+ridge*Math.min(1,radius*6));
-        at.copy(centre).addScaledVector(u,r*cos(a)).addScaledVector(v,r*sin(a));
-        vertex(at,seed+k*repeats/sides,seed*.3+run*.71,occlusion*(1+ridge*.89));
-        if(i&&k){
-          const a=ring+k-1,b=a-sides-1;
-          triangles.push(b,b+1,a,b+1,a+1,a);
-        }
-      }
-      seams.push(ring,ring+sides);
+      const radius=size*(age==='young'?1-.22*min(1,max(0,centre.y-1.4)):1);
+      rings.push({centre,run,radius,u:u.clone(),v:v.clone()});
     }
-    if(branch)shoots.push(centres);
-    const tip=positions.length/3;
-    vertex(last,.5,1,1);
-    vertex(foot,.5,0,.72);
-    for(let k=0;k<sides;k++){
-      const end=tip-sides-1+k;
-      triangles.push(tip,end,end+1,tip+1,start+k+1,start+k);
-    }
+    limbs.push({rings,sides,grain,branch,fine,across:grain,along:grain*.3,seams:[],repeats:max(1,Math.round(TAU*points[0][3]/1.39)),
+      box:new Box3().setFromPoints(rings.map(r=>r.centre)).expandByScalar(max(...rings.map(r=>r.radius))*1.25)});
   }
   axes.forEach((axis,i)=>limb(axis,i===0?24:i===1?16:i<6?11:7,subdivisions(i),i*.716,true));
   // Bury the heel in the trunk at this height. The first species leans
@@ -133,20 +109,112 @@ export function groveOliveWood(species,age='bearing'){
     limb([root(.042,hy,width*.72,0,1),root(.235,.5+.056*cos(i*4),width*1.21,0,.48),
       root(.51,.26+.04*sin(i),width,-.14),root(len*.81,.062,.058,.07),root(len,-.43,.022,.16)],8,2,i*2.61);
   }
+
+  // Where does a point lie beside a limb? Distance to its bark, the way out
+  // of it, and the place on its chart.
+  const seg=new Vector3(),rel=new Vector3(),mid=new Vector3();
+  function beside(l,q){
+    let best=null,near=1e9;
+    for(let i=1;i<l.rings.length;i++){
+      const a=l.rings[i-1],b=l.rings[i];
+      seg.subVectors(b.centre,a.centre);rel.subVectors(q,a.centre);
+      const f=min(1,max(0,rel.dot(seg)/seg.lengthSq())),d=rel.addScaledVector(seg,-f).length()-(a.radius+f*(b.radius-a.radius));
+      if(d<near){near=d;best=[a,b,f]}
+    }
+    const [a,b,f]=best,mix=(m,n)=>m+f*(n-m);
+    mid.lerpVectors(a.centre,b.centre,f);
+    const out=new Vector3().subVectors(q,mid),length=out.length();
+    const side=out.x*mix(a.u.x,b.u.x)+out.y*mix(a.u.y,b.u.y)+out.z*mix(a.u.z,b.u.z),face=out.x*mix(a.v.x,b.v.x)+out.y*mix(a.v.y,b.v.y)+out.z*mix(a.v.z,b.v.z);
+    const angle=Math.atan2(face,side),run=mix(a.run,b.run),radius=mix(a.radius,b.radius);
+    return {out:out.divideScalar(length||1),angle,run,radius,gap:length-radius*(1+ridgeAt(l,angle,run)*min(1,radius*6))};
+  }
+  for(const [k,l] of limbs.entries()){
+    if(!k)continue;
+    // Follow the limb out of the older wood and take over its chart there.
+    let host=null,leave=null;
+    for(const r of l.rings){
+      let deepest=null;
+      for(const h of limbs.slice(0,l.branch?k:1)){
+        if(!h.box.containsPoint(r.centre))continue;
+        const b=beside(h,r.centre);if(b.gap<0&&(!deepest||b.gap<deepest.gap))deepest={...b,h};
+      }
+      if(!deepest)break;
+      host=deepest;leave=r;
+    }
+    if(!host)continue;
+    const mine=Math.atan2(host.out.dot(leave.v),host.out.dot(leave.u));
+    l.across=host.h.across+host.angle/TAU*host.h.repeats-mine/TAU*l.repeats;
+    l.along=host.h.along+(host.run-leave.run)*.71;
+  }
+
+  const positions=[],uv=[],shade=[],triangles=[],bent=[];
+  const at=new Vector3(),skin=new Vector3(),wide=new Box3();
+  const vertex=(point,s,t,value,way=null)=>{
+    positions.push(point.x,point.y,point.z);
+    uv.push(s,t);
+    shade.push(value,value,value);
+    bent.push(way);
+  };
+  for(const l of limbs){
+    const {rings,sides}=l,start=positions.length/3,others=limbs.filter(o=>o!==l&&o.box.intersectsBox(l.box));
+    for(const [i,{centre,run,radius,u,v}] of rings.entries()){
+      const ring=positions.length/3;
+      const occlusion=.69+.31*min(1,max(0,(centre.y-.2)*1.36));
+      for(let k=0;k<=sides;k++){
+        const a=TAU*(k%sides)/sides;
+        const ridge=ridgeAt(l,a,run),r=radius*(1+ridge*min(1,radius*6));
+        skin.set(0,0,0).addScaledVector(u,cos(a)).addScaledVector(v,sin(a));
+        at.copy(centre).addScaledVector(skin,r);
+        // The end rings keep their size: there the leaf sprays sit.
+        let swell=0,way=null,crease=1;
+        if(i&&i<rings.length-1)for(const o of others){
+          if(!wide.copy(o.box).expandByScalar(.12).containsPoint(at))continue;
+          const b=beside(o,at),reach=min(.17,.72*min(radius,b.radius));
+          if(!(Math.abs(b.gap)<reach))continue;
+          const h=b.gap>0?(1-b.gap/reach)**2:1+b.gap/reach,grown=reach*h/4;
+          if(grown>swell){swell=grown;way=[b.out,.5*h];crease=1-.24*h}
+        }
+        if(way){
+          skin.multiplyScalar(1-way[1]).addScaledVector(way[0],way[1]).normalize();
+          at.addScaledVector(skin,swell*(1.25+.28*sin(a*5+run*23+l.grain)));
+        }
+        vertex(at,l.across+k*l.repeats/sides,l.along+run*.71,occlusion*(1+ridge*.89)*crease,way&&[skin.clone(),1.4*way[1]]);
+        if(i&&k){
+          const a=ring+k-1,b=a-sides-1;
+          triangles.push(b,b+1,a,b+1,a+1,a);
+        }
+      }
+      l.seams.push(ring,ring+sides);
+    }
+    const tip=positions.length/3;
+    vertex(rings.at(-1).centre,l.across+.5/sides,1,1);
+    vertex(rings[0].centre,l.across+.5/sides,0,.72);
+    for(let k=0;k<sides;k++){
+      const end=tip-sides-1+k;
+      triangles.push(tip,end,end+1,tip+1,start+k+1,start+k);
+    }
+  }
   const g=new BufferGeometry();
   g.userData.longitudinalBark=true;
-  g.userData.oliveAxes=shoots;
+  g.userData.oliveAxes=limbs.filter(l=>l.branch).map(l=>l.rings.filter((_,i)=>i%l.fine===0).map(r=>r.centre));
   g.userData.oliveAge=age;
   for(const [name,values,size] of [['position',positions,3],['uv',uv,2],['color',shade,3]])
     g.setAttribute(name,new Float32BufferAttribute(values,size));
   g.setIndex(triangles);
   g.computeVertexNormals();
   const n=g.attributes.normal,avg=new Vector3(),other=new Vector3();
+  const seams=limbs.flatMap(l=>l.seams);
   for(let i=0;i<seams.length;i+=2){
     const a=seams[i],b=seams[i+1];
     avg.fromBufferAttribute(n,a).add(other.fromBufferAttribute(n,b)).normalize();
     n.setXYZ(a,avg.x,avg.y,avg.z);
     n.setXYZ(b,avg.x,avg.y,avg.z);
+  }
+  // In the fillet both limbs show the same face to the light.
+  for(const [i,q] of bent.entries()){
+    if(!q)continue;
+    avg.fromBufferAttribute(n,i).lerp(q[0],q[1]).normalize();
+    n.setXYZ(i,avg.x,avg.y,avg.z);
   }
   g.computeBoundingBox();
   g.computeBoundingSphere();

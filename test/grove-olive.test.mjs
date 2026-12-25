@@ -9,7 +9,7 @@ for(const species of ['attica-olives-searsia','attica-olives-island']){
   test(species+' has closed, outward-facing wood at both near detail levels',async()=>{
     const source=groveOliveWood(species);
     const secondary=await secondaryBark(source);
-    assert.ok(source.index.count/3<4800);
+    assert.ok(source.index.count/3<6300);
     for(const geo of [source,secondary]){
       const {position:p,normal:n,uv,color}=geo.attributes;
       assert.equal(uv.count,p.count);
