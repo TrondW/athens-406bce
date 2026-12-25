@@ -3,6 +3,7 @@
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {species} from '../plants/species.js';
+import {blades} from '../plants/leaf-blades.js';
 import {hashString,mulberry32} from '../core/rng.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {streetSide} from './house-margins.js';
@@ -53,30 +54,57 @@ export function ivyPiers({wall,recess,socle},margin=.9){
   return points;
 }
 
-// A single small linear pigment chart is shared by both stands. The
-// five veins radiate from the petiole, with finer ribs along the midrib.
-function ivyPigment(){
-  const n=96,data=new Uint8Array(n*n*4),rng=mulberry32(341);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const u=((x+.5)/n-.5)/.75,v=(y+.5)/n,a=Math.abs(u);
-    const mid=Math.abs(u+.005*Math.sin(13*v));
-    const side=Math.min(Math.abs(v-.02-.39*a),Math.abs(v-.043-1.08*a));
-    const rib=Math.abs((v-.68*a+.064)%.128-.064);
-    const veins=Math.max(0,1-mid/(.006+.017*(1-v)),
-      1-side/.016,.61-rib/.018-1.2*a);
-    const pulp=.69+.081*Math.sin(42*u+24*v)*Math.cos(v*58-23*u)+.16*(rng()-.5);
-    const k=(x+n*y)*4;
-    data[k]=Math.min(255,255*(pulp+.65*veins));
-    data[k+1]=Math.min(255,255*(pulp+.34*veins));
-    data[k+2]=Math.min(255,255*(pulp+.43*veins));
-    data[k+3]=255;
+// Both stands share one small linear chart. Its left half is a leaf cut out
+// along its lobes, with pale veins from the petiole; its right half is plain,
+// for stems, soil and the kites of the distant plant.
+const CHART=128,LEAF={x:-.80,y:-.36,span:1.60};
+const leafUV=(u,v)=>[(u-LEAF.x)/LEAF.span/2,(v-LEAF.y)/LEAF.span];
+const plainUV=(u,v)=>[.53+.44*Math.min(1,Math.max(0,u)),Math.min(.97,Math.max(.03,v))];
+// Five lobes as on a creeping shoot: pointed, with shallow bays between them.
+const HALF=[[0,1],[.055,.86],[.13,.68],[.195,.50],[.225,.44],[.31,.455],[.47,.455],[.68,.385],[.60,.25],[.47,.12],[.375,.035],[.385,-.03],[.43,-.13],[.47,-.27],[.35,-.285],[.21,-.235],[.09,-.14],[0,-.06]];
+const EDGE=[...HALF,...HALF.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+// Metres of the chart inside the margin of the leaf, negative outside it.
+function inside(x,y){
+  let d=9,within=false;
+  for(let i=0,j=EDGE.length-1;i<EDGE.length;j=i++){
+    const [a,b]=EDGE[j],[c,e]=EDGE[i],s=Math.min(1,Math.max(0,((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2)));
+    d=Math.min(d,Math.hypot(x-a-s*(c-a),y-b-s*(e-b)));
+    if((b>y)!==(e>y)&&x<(c-a)*(y-b)/(e-b)+a)within=!within;
   }
-  const map=new T.DataTexture(data,n,n);
+  return within?d:-d;
+}
+function ivyPigment(){
+  const n=CHART,data=new Uint8Array(2*n*n*4),rng=mulberry32(341),{veins}=blades.ivy.shape(),rib=new Float32Array(n*n);
+  const px=LEAF.span/n,at=i=>(i+.5)*px;
+  for(const {w,p} of veins)for(let i=1;i<p.length;i++){
+    const [a,b]=p[i-1],[c,d]=p[i],l=(c-a)**2+(d-b)**2||1,r=.030*(w<.5?.62:1)*(1-.5*(i-1)/p.length)+px*.6;
+    const x0=Math.floor((Math.min(a,c)-r-LEAF.x)/px),x1=Math.ceil((Math.max(a,c)+r-LEAF.x)/px),y0=Math.floor((Math.min(b,d)-r-LEAF.y)/px),y1=Math.ceil((Math.max(b,d)+r-LEAF.y)/px);
+    for(let y=Math.max(0,y0);y<Math.min(n,y1);y++)for(let x=Math.max(0,x0);x<Math.min(n,x1);x++){
+      const X=LEAF.x+at(x),Y=LEAF.y+at(y),s=Math.min(1,Math.max(0,((X-a)*(c-a)+(Y-b)*(d-b))/l)),k=(w<.5?.5:1)*Math.max(0,1-Math.hypot(X-a-s*(c-a),Y-b-s*(d-b))/r);
+      if(k>rib[y*n+x])rib[y*n+x]=k;
+    }
+  }
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const X=LEAF.x+at(x),Y=LEAF.y+at(y),edge=inside(X,Y),v=rib[y*n+x];
+    // Darker beside the veins, a little lighter toward the margin.
+    const pulp=.60+.07*Math.sin(9*X+5*Y)*Math.cos(11*Y-4*X)+.09*(rng()-.5)+.10*Math.exp(-Math.max(0,edge)/.07);
+    const set=(k,rgb,a)=>{for(let c=0;c<3;c++)data[k+c]=Math.min(255,255*rgb[c]);data[k+3]=a};
+    set((y*2*n+x)*4,[pulp+.60*v,pulp+.36*v,pulp+.40*v],255*Math.min(1,Math.max(0,.5+edge/px/1.6)));
+    const q=.69+.16*(rng()-.5);set((y*2*n+n+x)*4,[q,q,q],255);
+  }
+  const map=new T.DataTexture(data,2*n,n);
+  map.name='ivy leaf';
   map.magFilter=T.LinearFilter;
   map.minFilter=T.LinearMipmapLinearFilter;
-  map.generateMipmaps=true;
+  map.generateMipmaps=true;map.anisotropy=4;
   map.needsUpdate=true;
   return map;
+}
+// A blade in the hand: folded along its midrib, its tip bent down.
+const GRID=[-.76,0,.76].flatMap(u=>[-.34,.36,1.04].map(v=>[u,v]));
+function layLeaf(put,faces,curl,shade,mirrored=false){
+  const k=GRID.map(([u,v])=>put(u,v,-curl*v*Math.abs(v)-.16*Math.abs(u)+(v<0?.03:0),shade(u,v),...leafUV(u,v)));
+  for(const i of [0,1,3,4])mirrored?faces.push(k[i],k[i+4],k[i+3],k[i],k[i+1],k[i+4]):faces.push(k[i],k[i+3],k[i+4],k[i],k[i+4],k[i+1]);
 }
 
 // A forked, tapering runner with overlapping sprays. Fold each blade
@@ -89,7 +117,7 @@ export const LOBES=[1,4,8,12,15],PALM=.045;
 const KITE=[[0,0],[-.56,.34],[0,1],[.56,.36]];
 export function wallIvy(seed,far=false){
   const random=mulberry32(seed),pos=[],rgb=[],uv=[],faces=[];
-  const {leaf,...ivy}=species.ivy,outline=far?KITE:LOBES.map(i=>ivy.outline[i]),palette=leaf.map(x=>new T.Color(x));
+  const {leaf,...ivy}=species.ivy,palette=leaf.map(x=>new T.Color(x));
   const young=new T.Color(ivy.young),yellow=new T.Color(ivy.autumn);
   function point(x,y,z,c,k,u,v){
     pos.push(x,y,z);rgb.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);
@@ -106,23 +134,34 @@ export function wallIvy(seed,far=false){
     if(y<1.6&&random()<.095)c.lerp(yellow,.72);
     const a=Math.cos(angle),b=Math.sin(angle);
     const tilt=.09+random()*.83,side=(random()-.5)*.63,gain=.57+random()*.61;
-    const p=(u,v,h,k)=>point(x+len*(u*a+v*b),y+len*(u*b-v*a),
-      z+len*(h+v*tilt+u*side),c,k*gain,.5+.75*u,v);
+    const p=(u,v,h,k,s,t)=>point(x+len*(u*a+v*b),y+len*(u*b-v*a),
+      z+len*(h+v*tilt+u*side),c,k*gain,s,t);
     const hub=pos.length/3-1;
     const curl=.08+.22*random();
-    for(const [u,v] of outline)p(u*(.9+.16*random()),v,-curl*v*v-.091*Math.abs(u),.42+.61*v+.28*random());
-    if(far)faces.push(hub+1,hub+2,hub+3,hub+1,hub+3,hub+4);
-    else for(let i=2;i<outline.length;i++)faces.push(hub+1,hub+i,hub+i+1);
+    if(!far)return layLeaf(p,faces,curl,(u,v)=>.50+.42*Math.max(0,v)+.22*random(),true);
+    for(const [u,v] of KITE)p(u*(.9+.16*random()),v,-curl*v*v-.091*Math.abs(u),.42+.61*v+.28*random(),...plainUV(.5+.75*u,v));
+    faces.push(hub+1,hub+2,hub+3,hub+1,hub+3,hub+4);
   }
   const bark=new T.Color(ivy.wood),runners=[];
   function stem(x,y,u,v,r,size,growing=false){
     const angle=Math.atan2(u-x,y-v),w=r*Math.cos(angle),d=r*Math.sin(angle);
     const z=.066+.011*Math.sin(37*x+9*y),tip=.066+.011*Math.sin(37*u+9*v);
-    const s=point(x-w,y-d,z,bark,.56,0,0);
-    point(x+w,y+d,z,bark,.86,1,0);
-    point(u+.55*w,v+.55*d,tip,bark,.9,1,1);
-    point(u-.55*w,v-.55*d,tip,bark,.62,0,1);
-    faces.push(s,s+1,s+2,s,s+2,s+3);
+    if(far){
+      const s=point(x-w,y-d,z,bark,.56,...plainUV(0,0));
+      point(x+w,y+d,z,bark,.86,...plainUV(1,0));
+      point(u+.55*w,v+.55*d,tip,bark,.9,...plainUV(1,1));
+      point(u-.55*w,v-.55*d,tip,bark,.62,...plainUV(0,1));
+      faces.push(s,s+1,s+2,s,s+2,s+3);
+    }else{
+      // It creeps: no length of it is straight, and it is round to the light.
+      const n=5,sway=Math.min(.016,.07*Math.hypot(u-x,v-y)),turn=23*x+31*y;
+      for(let i=0;i<=n;i++){
+        const t=i/n,k=1-.45*t,off=sway*Math.sin(Math.PI*t)*Math.sin(turn+7*t),X=x+(u-x)*t+off*Math.cos(angle),Y=y+(v-y)*t+off*Math.sin(angle),Z=z+(tip-z)*t;
+        const s=point(X-w*k,Y-d*k,Z-r*.5,bark,.50,...plainUV(0,t));
+        point(X,Y,Z+r*.7,bark,.98,...plainUV(.5,t));point(X+w*k,Y+d*k,Z-r*.5,bark,.66,...plainUV(1,t));
+        if(i)faces.push(s-3,s-2,s+1,s-3,s+1,s,s-2,s-1,s+2,s-2,s+2,s+1);
+      }
+    }
     runners.push({x,y,u,v,z,tip,angle,size,growing,length:Math.hypot(u-x,v-y)});
   }
   // One plant fans out near the base. The other has an upright leader
@@ -170,8 +209,8 @@ export function wallIvy(seed,far=false){
       for(let k=0;k<5;k++){
         const r=.004-.0006*k;
         const head=angle+side*(.49*k+.08*k*k),c=Math.cos(head),s=Math.sin(head);
-        const i=point(a-c*r,b-s*r,tip+.013*k,young,.36,.5,.28);
-        point(a+c*r,b+s*r,tip+.013*k,young,.51,.5,.28);
+        const i=point(a-c*r,b-s*r,tip+.013*k,young,.36,...plainUV(.5,.28));
+        point(a+c*r,b+s*r,tip+.013*k,young,.51,...plainUV(.5,.28));
         if(k)faces.push(i-2,i-1,i,i-1,i+1,i);
         a+=s*(.077-.011*k);
         b-=c*(.077-.011*k);
@@ -184,9 +223,9 @@ export function wallIvy(seed,far=false){
   const crest=[[-.26,-.065],[-.19,.018],[-.09,.036],[-.04,.022],
     [.011,.049],[.09,.042],[.158,.013],[.24,-.065]];
   for(const [j,[u,h]] of crest.entries()){
-    const k=point(u,-.065,.012,loam,.47,.1,.1);
-    point(u,h,.049+.011*random(),j%3===1?loam:moss,.71+.36*random(),.22,.38);
-    point(u,-.065,.108,loam,.52,.8,.6);
+    const k=point(u,-.065,.012,loam,.47,...plainUV(.1,.1));
+    point(u,h,.049+.011*random(),j%3===1?loam:moss,.71+.36*random(),...plainUV(.22,.38));
+    point(u,-.065,.108,loam,.52,...plainUV(.8,.6));
     if(j)for(const i of [k,k+1])faces.push(i-3,i-2,i,i-2,i+1,i);
   }
   const g=new T.BufferGeometry();
@@ -204,7 +243,7 @@ export function wallIvy(seed,far=false){
 export function ivyRoot(seed,h){
   const random=mulberry32(seed),pos=[],rgb=[],uv=[],faces=[],{leaf,...ivy}=species.ivy;
   const bark=new T.Color(ivy.wood),palette=leaf.map(x=>new T.Color(x)),earth=new T.Color(0x473221),stone=new T.Color(0x9a8d78);
-  const point=(x,y,z,c,k,u=.5,v=.28)=>{pos.push(x,y,z);rgb.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);return pos.length/3-1};
+  const point=(x,y,z,c,k,u=.75,v=.28)=>{pos.push(x,y,z);rgb.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);return pos.length/3-1};
   for(let s=0;s<3;s++){
     const foot=(s-1)*.10+.03*random(),head=(s-1)*.045,r0=.017-.003*s,path=[];
     for(let i=0;i<=8;i++){
@@ -219,8 +258,8 @@ export function ivyRoot(seed,h){
       if(i<2)continue;
       for(let q=0;q<3;q++){
         const side=random()<.5?-1:1,len=.055+.045*random(),a=x+side*(.02+.10*random()),b=y+(random()-.5)*h*.12,c=z+.012+.03*random(),turn=side*(.5+random()*1.2),co=Math.cos(turn),si=Math.sin(turn);
-        const tone=palette[Math.floor(random()*palette.length)],k=.7+.5*random(),at=(u,v,w)=>point(a+len*(u*co+v*si),b+len*(v*co-u*si),c+len*w,tone,k,.5+.75*u,v);
-        const n=KITE.map(([u,v])=>at(u,v,-.12*v+(u?-.10:.06)));faces.push(n[0],n[1],n[2],n[0],n[2],n[3]);
+        const tone=palette[Math.floor(random()*palette.length)],k=.7+.5*random(),at=(u,v,w,q,s,t)=>point(a+.72*len*(u*co+v*si),b+.72*len*(v*co-u*si),c+.72*len*w,tone,k*q,s,t);
+        layLeaf(at,faces,.16,(u,v)=>.72+.35*Math.max(0,v));
       }
     }
   }
@@ -320,7 +359,7 @@ export function addHouseIvy(root,archetypes,placements,frontage=frontagePiers(ar
       climbableFronts.push({x:p.x+c*u+s*v,y:p.y+b.y*p.scaleY,z:p.z-s*u+c*v,yaw:p.rotY+b.a,height:b.height*p.scaleY,slim});
     }
   }
-  const mat=declareFinish(new T.MeshStandardMaterial({name:'Household hedera',map:ivyPigment(),vertexColors:true,roughness:.83,side:T.DoubleSide}),{kind:'leaf'});
+  const mat=declareFinish(new T.MeshStandardMaterial({name:'Household hedera',map:ivyPigment(),alphaTest:.45,vertexColors:true,roughness:.62,side:T.DoubleSide}),{kind:'leaf'});
   mat.addEventListener('dispose',()=>mat.map.dispose());
   for(const [k,h] of ground?[.3,.55,.95,1.5].entries():[]){
     const list=groups.flat().filter(({drop})=>k===(drop<.41?0:drop<.72?1:drop<1.2?2:3));if(!list.length)continue;

@@ -95,7 +95,7 @@ test('the street batches are repeatable, nondegenerate and culled beyond the str
     if(plant)assert.equal(classifyFinish(mesh.material,mesh),'leaf');
     assert.ok(color.count===p.count&&color.array.every(Number.isFinite));
     // Leaves of natural size close by, a light form past fifteen metres.
-    assert.ok(index.count/3<(!plant?600:mesh.userData.treeTier==='far'?2000:3800),mesh.name+" "+index.count/3);
+    assert.ok(index.count/3<(!plant?600:mesh.userData.treeTier==='far'?2000:11500),mesh.name+" "+index.count/3);
     for(let i=0;i<index.count;i+=3){
       triangle.setFromAttributeAndIndices(p,index.getX(i),index.getX(i+1),index.getX(i+2));
       assert.ok(triangle.getArea()>1e-8,mesh.name+' triangle '+i/3);

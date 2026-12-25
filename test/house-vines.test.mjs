@@ -80,29 +80,32 @@ test('two culled ivy plants, near and far, serve the residential districts and p
   for(const m of root.children.filter(m=>m.name.endsWith('-far')))assert.ok(m.geometry.index.count/3<450);
   const {map}=root.children[0].material;
   assert.equal(map,root.children[1].material.map);
-  assert.ok(map.generateMipmaps&&map.image.width<=128);
+  assert.ok(map.generateMipmaps&&map.image.width<=256);
   const {width,height,data}=map.image;
-  let midrib=0,blade=0;
-  for(let y=0;y<height;y++){
-    midrib+=data[(y*width+width/2)*4];
-    blade+=data[(y*width+width/2+8)*4];
+  // The left half is a lobed leaf cut out of clear ground, with a pale midrib.
+  // The right half is solid, for stems and soil. No leaf is a paper kite (B203).
+  let midrib=0,blade=0,solid=0,inner=0;
+  for(let y=height/4|0;y<height*3/4;y++){
+    midrib+=data[(y*width+width/4)*4];
+    blade+=data[(y*width+width/4+8)*4];
   }
+  for(let y=0;y<height;y++)for(let x=0;x<width/2;x++){inner+=data[(y*width+x)*4+3]>128;solid+=data[(y*width+x+width/2)*4+3]===255}
   assert.ok(midrib>blade*1.12);
+  assert.equal(solid,width/2*height);
+  assert.ok(inner>.25*solid&&inner<.7*solid&&root.children[0].material.alphaTest>0,'share of the leaf '+inner/solid);
   for(const mesh of root.children){
-    assert.ok(mesh.userData.filteredTrees&&mesh.geometry.index.count/3<(mesh.name.endsWith('-far')?450:3700),mesh.name+" "+mesh.geometry.index.count/3);
+    assert.ok(mesh.userData.filteredTrees&&mesh.geometry.index.count/3<(mesh.name.endsWith('-far')?450:11500),mesh.name+" "+mesh.geometry.index.count/3);
     mesh.geometry.computeBoundingBox();
     const {min,max}=mesh.geometry.boundingBox;
     assert.ok(min.x>-.78&&max.x<.78&&min.z>.01&&max.z<.26&&max.y<=2.88);
-    // Follow the stem and the two basal shoots down to the soil.
-    // The pocket must cover all three and extend into the stone joint.
+    // Follow the stem and the two basal shoots down to the soil. The round
+    // stem itself may be struck first; the pocket must lie under all three
+    // and extend into the stone joint.
     const plant=new T.Mesh(mesh.geometry,mesh.material),p=mesh.geometry.attributes.position;
     const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.065);
     for(const x of [-.09,0,.09]){
       ray.ray.origin.set(x,.065,x?.053:.064);
-      const [soil]=ray.intersectObject(plant);
-      assert.ok(soil&&soil.point.y>.02&&soil.point.y<.05);
-      const {a,b,c}=soil.face;
-      assert.ok(Math.min(p.getY(a),p.getY(b),p.getY(c))<-.06);
+      assert.ok(ray.intersectObject(plant).some(({point,face:{a,b,c}})=>point.y>.02&&point.y<.05&&Math.min(p.getY(a),p.getY(b),p.getY(c))<-.06),mesh.name+' '+x);
     }
   }
 });
