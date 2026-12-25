@@ -12,7 +12,7 @@ const jobs={
 export function innerPosts(){
   const out=[];
   for(const f of plots){
-    const r=new RNG('inner folk/'+f.i),list=jobs[f.use];if(!list||!r.chance(f.use==='pasture'?.7:f.use==='beds'?.6:.3))continue;
+    const r=new RNG('inner folk/'+f.i),list=jobs[f.use];if(!list||f.outer&&f.i%3||!r.chance(f.use==='pasture'?.7:f.use==='beds'?.6:.3))continue;
     const people=[],n=f.use==='beds'&&r.chance(.4)?2:1;
     for(let i=0;i<n;i++){
       const [act,things]=list[r.int(0,list.length-1)],u=r.range(-.5,.5)*f.w,v=f.use==='beds'?(Math.round(r.range(-.4,.4)*f.d/PITCH)+.5*(Math.floor((2*f.d-1)/PITCH)%2))*PITCH:r.range(-.4,.4)*f.d,[x,z]=plotPoint(f,u,v),[a,b]=plotPoint(f,u+.2,v+(r.chance(.5)?1:-1)),woman=act!=='hoe'&&act!=='lean'&&r.chance(.5);

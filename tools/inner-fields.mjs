@@ -16,7 +16,10 @@ const kept=[
   [-680,-700,95,'the space between the great gates, where processions form'],
 ];
 const f=v=>+v.toFixed(2);
-export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPath,master,src,RNG}){
+export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPath,master,src,RNG,beyond}){
+  // Outside the wall the same rules hold, but only some neighbourhoods are worked, nobody
+  // has a hut there, and the track at the foot of the wall runs on past the rest.
+
   const {onCrown}=await src('materials/ground-layers.js'),{distToPolylineWithTangent:toLine}=master;
   const pos=k=>[X0+k%N+.5,Z0+Math.floor(k/N)+.5],wall=(x,z)=>toLine(x,z,ring,true).dist;
   const grade=(x,z,e=4)=>[(heightAt(x+e,z)-heightAt(x-e,z))/(2*e),(heightAt(x,z+e)-heightAt(x,z-e))/(2*e)];
@@ -25,7 +28,7 @@ export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPa
     for(let k=N+1;k<N*N;k++)if(d[k])d[k]=Math.min(d[k],d[k-1]+1,d[k-N]+1,d[k-N-1]+q,d[k-N+1]+q);
     for(let k=N*N-N-2;k>=0;k--)if(d[k])d[k]=Math.min(d[k],d[k+1]+1,d[k+N]+1,d[k+N+1]+q,d[k+N-1]+q);return d};
   const usable=new Uint8Array(N*N);
-  for(let k=0;k<N*N;k++)if(free[k]){const [x,z]=pos(k);if(kept.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||onCrown(x,z)>.35)continue;if(Math.hypot(...grade(x,z))<.27&&wall(x,z)>14.4)usable[k]=1}
+  for(let k=0;k<N*N;k++)if(free[k]){const [x,z]=pos(k);if(!beyond&&kept.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||onCrown(x,z)>.35)continue;if(Math.hypot(...grade(x,z))<.27&&wall(x,z)>14.4)usable[k]=1}
   const inner=reach(k=>!usable[k]),core=reach(k=>inner[k]>=ROOM),land=new Uint8Array(N*N);
   for(let k=0;k<N*N;k++)land[k]=usable[k]&&core[k]<ROOM?1:0;
   // Connected pieces of a useful size.
@@ -56,6 +59,9 @@ export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPa
       patches.push({x,z,yaw,cells:mine[i],id:base+i,r:new RNG('inner patch/'+Math.round(x)+','+Math.round(z))});
     }
   }
+  // Between the worked neighbourhoods some lie open, never two side by side, so every lane leads somewhere.
+  if(beyond){const pick=new RNG('outer land'),open=[];for(let i=patches.length-1;i>=0;i--){const {x,z}=patches[i];if(open.some(o=>Math.hypot(o.x-x,o.z-z)<125)||!pick.chance(.9))continue;open.push(patches[i]);patches.splice(i,1)}
+    for(let i=ways.length-1;i>=0;i--){const [x,z]=ways[i].pts[ways[i].pts.length>>1];if(!patches.some(o=>Math.hypot(o.x-x,o.z-z)<62))ways.splice(i,1)}}
   // Plots: split the box round a neighbourhood until a piece is a day or two of work.
   for(const p of patches){
     const c=Math.cos(p.yaw),s=Math.sin(p.yaw),{r}=p,local=k=>{const [x,z]=pos(k),a=x-p.x,b=z-p.z;return [c*a-s*b,s*a+c*b]};
@@ -85,7 +91,7 @@ export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPa
   for(const q of [...fields].filter(q=>q.w>8&&q.d>7.6&&q.steep<.09).sort((a,b)=>a.steep-b.steep))if(of('floor').length<3&&gap(q,of('floor'))>170)q.use='floor';
   const huts=[];
   for(const q of [...fields].sort((a,b)=>a.wall-b.wall)){
-    if(q.use||q.steep>.13||q.w<4.9||q.d<4.9||gap(q,of('camp'))<44||q.wall>95&&q.house>40)continue;
+    if(beyond||q.use||q.steep>.13||q.w<4.9||q.d<4.9||gap(q,of('camp'))<44||q.wall>95&&q.house>40)continue;
     const nu=Math.max(1,Math.floor(2*q.w/9.4)),nv=Math.max(1,Math.floor(2*q.d/9.6)),c=Math.cos(q.yaw),s=Math.sin(q.yaw);q.use='camp';
     for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
       if(nu*nv>3&&r.chance(.16))continue;
@@ -104,10 +110,11 @@ export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPa
   // One well serves the gardens of a neighbourhood.
   const wells=[];for(const q of of('beds'))if(gap(q,wells)>46&&q.w>6.5){q.well=1;wells.push(q)}
   // The way of the guard along the wall: nothing may bar the men who run to the towers.
-  const isFree=(x,z,p=1)=>{for(let i=-p;i<=p;i++)for(let j=-p;j<=p;j++)if(!free[at(x+i,z+j)])return false;return true},beside=(x,z)=>{for(let q=0;q<6.3;q+=.6)for(const d of [6,10])if(land[at(x+d*Math.cos(q),z+d*Math.sin(q))])return true;return false};
+  const isFree=(x,z,p=1)=>{for(let i=-p;i<=p;i++)for(let j=-p;j<=p;j++)if(!free[at(x+i,z+j)])return false;return true},beside=(x,z)=>{if(beyond)return true;for(let q=0;q<6.3;q+=.6)for(const d of [6,10])if(land[at(x+d*Math.cos(q),z+d*Math.sin(q))])return true;return false};
+  const side=beyond?-1:1;
   {let run=[];const end=()=>{if(run.length>4)ways.push({w:2.0,pts:run.filter((_,i)=>i%2===0||i===run.length-1),guard:true});run=[]};
     for(let i=0;i<ring.length;i++){const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],l=Math.hypot(u-x,v-z),tx=(u-x)/l,tz=(v-z)/l;
-      for(let q=2;q<l;q+=4){const a=x+tx*q-tz*GUARD,b=z+tz*q+tx*GUARD;if(wall(a,b)<GUARD-1.2)continue;if(isFree(a,b)&&beside(a,b))run.push([a,b]);else end()}}end()}
+      for(let q=2;q<l;q+=4){const a=x+tx*q-tz*GUARD*side,b=z+tz*q+tx*GUARD*side;if(wall(a,b)<GUARD-1.2)continue;if(isFree(a,b)&&beside(a,b))run.push([a,b]);else end()}}end()}
   // Lanes go on to the guard's way at one end and to a street or a trodden path at the other.
   const street=(x,z)=>onPath(x,z,false)||roads.some(o=>toLine(x,z,o.pts).dist<o.half+.4),ends=[],lanes=ways.filter(w=>w.lane);
   for(const w of lanes)for(const last of [false,true]){
@@ -127,6 +134,12 @@ export async function layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPa
   fields.sort((a,b)=>a.x-b.x||a.z-b.z);
   const count={};for(const q of fields){const c=count[q.use]??=[0,0];c[0]++;c[1]+=Math.round(4*q.w*q.d)}
   console.log(pieces.map(p=>{const [x,z]=pos(p[p.length>>1]);return `${p.length} m2 at ${Math.round(x)},${Math.round(z)}`}).join('\n'));console.log(fields.length,'plots',JSON.stringify(count),huts.length,'huts',ways.length,'ways');
+  if(beyond)return `// Written by tools/open-ground.mjs --outside (rules in tools/inner-fields.mjs). The strip
+// at the outer foot of the city wall: a trodden track, plots and lanes, all conjectural.
+// Rows as in data/inner-fields.js.
+export const outerFields=[\n${fields.map(q=>'  '+JSON.stringify([q.use,f(q.x),f(q.z),f(q.yaw),f(q.w),f(q.d),...q.well?[1]:[]])).join(',\n')}\n];
+export const outerWays=[\n${ways.map(w=>'  '+JSON.stringify([w.w,w.pts.map(p=>p.map(f))])).join(',\n')}\n];
+`;
   return `// Written by tools/open-ground.mjs --wide (rules in tools/inner-fields.mjs). The land
 // inside the city wall behind the last houses. Every plot, lane, well and hut is conjectural.
 // Plots: [use, x, z, turn, half length, half depth, 1 with a well]. Ways: [width, line].

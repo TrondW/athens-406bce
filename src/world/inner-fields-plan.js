@@ -11,9 +11,15 @@
 // Conjectural: every plot here, its use, its crop and every hut.
 import {placeAt} from '../city/place-index.js';
 import {RNG} from '../core/rng.js';
-import {innerFields,innerWays} from '../data/inner-fields.js';
+import {innerFields,innerWays as townWays} from '../data/inner-fields.js';
+import {outerFields,outerWays} from '../data/outer-fields.js';
 
-export const plots=innerFields.map(([use,x,z,yaw,w,d,well],i)=>({use,x,z,yaw,w,d,well:Boolean(well),i,c:Math.cos(yaw),s:Math.sin(yaw)}));
+// The strip at the outer foot of the wall (tools/open-ground.mjs --outside) is worked in the
+// same way: a trodden track, plots in some places, field walls of cleared stones, grazing.
+// People had land up to the wall when the enemy was away; which plots, is conjectural.
+export const innerWays=[...townWays,...outerWays];
+
+export const plots=[...innerFields,...outerFields].map(([use,x,z,yaw,w,d,well],i)=>({outer:i>=innerFields.length,use,x,z,yaw,w,d,well:Boolean(well),i,c:Math.cos(yaw),s:Math.sin(yaw)}));
 export const plotPoint=(f,u,v)=>[f.x+f.c*u+f.s*v,f.z-f.s*u+f.c*v];
 export const plotLocal=(f,x,z)=>[f.c*(x-f.x)-f.s*(z-f.z),f.s*(x-f.x)+f.c*(z-f.z)];
 const seams=innerWays.flatMap(([width,pts])=>pts.slice(1).map(([c,d],i)=>{const [a,b]=pts[i];return {x:(a+c)/2,z:(b+d)/2,yaw:Math.atan2(b-d,c-a),w:Math.hypot(c-a,d-b)/2+width*.3,d:width/2}}));
@@ -107,7 +113,7 @@ export const innerFences=once(()=>{
   for(const f of plots){
     const r=new RNG('inner fence/'+f.i),{w,d}=f;
     if(f.use==='pasture'){const g=r.range(.3,.7);for(const [k,[a,b]] of [[[-w,-d],[w,-d]],[[w,-d],[w,d]],[[w,d],[-w,d]],[[-w,d],[-w,-d]]].entries())put('hurdle',f,a,b,k===0?g:undefined)}
-    else if(['orchard','vines','olives','beds'].includes(f.use)&&r.chance(f.use==='olives'?.3:.5)){
+    else if(['orchard','vines','olives','beds'].includes(f.use)&&(r.chance(f.use==='olives'?.3:.5)||f.outer)){
       put('wall',f,[-w,d+.25],[w,d+.25],r.range(.2,.8));if(r.chance(.45))put('wall',f,[w+.25,-d],[w+.25,d]);
     }
   }

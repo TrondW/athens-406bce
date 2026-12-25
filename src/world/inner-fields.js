@@ -4,13 +4,12 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
-import {innerWays} from '../data/inner-fields.js';
 import {declareFinish} from '../materials/finish.js';
 import {drape,dung,mattock,painted,straw,strawStack,wellHead,wellSweep,willow} from './farm-kit.js';
 import {blockStone,look,shade,strip,tones} from './great-grove.js';
 import {at,scatter,scatterSteps} from './port-kit.js';
 import {kit} from './small-kit.js';
-import {bedAt,innerFloors,innerTrees,innerWells,plotPoint,plots,tilth} from './inner-fields-plan.js';
+import {bedAt,innerFloors,innerTrees,innerWays,innerWells,plotPoint,plots,tilth} from './inner-fields-plan.js';
 
 const {reed,stone}=tones;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),S=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};

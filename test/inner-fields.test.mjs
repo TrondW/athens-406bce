@@ -46,7 +46,7 @@ test('plots leave the wall, the houses and the lanes free',()=>{
   const lots=cityPlan().lots;
   for(const f of P.plots)for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]]){
     const [x,z]=P.plotPoint(f,a*f.w,b*f.d);
-    assert.ok(inside(x,z)&&distToPolylineWithTangent(x,z,ring,true).dist>13,`${f.use} ${x},${z}`);
+    assert.ok(inside(x,z)!==f.outer&&distToPolylineWithTangent(x,z,ring,true).dist>13,`${f.use} ${x},${z}`);
     for(const h of lots){const c=Math.cos(h.yaw),s=Math.sin(h.yaw),u=x-h.x,v=z-h.z;assert.ok(Math.abs(c*u-s*v)>h.w||Math.abs(s*u+c*v)>h.d,`${f.use} in a house at ${x},${z}`)}
   }
   for(const {from,to} of P.innerFences())assert.ok(!P.onInnerWay((from[0]+to[0])/2,(from[1]+to[1])/2,.5));

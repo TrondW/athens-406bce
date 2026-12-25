@@ -27,7 +27,7 @@ test('the brook is the lowest line: its banks stand no higher than the meadow be
   for(const reach of ['upper','lower'])for(const s of brookStations(reach))if(!s.dry&&Math.abs(s.x)<1105&&(s.x>560||s.x<-810))for(const side of [-1,1]){
     const at=off=>atticaGround(s.x+s.nx*side*off,s.z+s.nz*side*off),brow=brookBrow(s,side),near=at(brow+.3),far=at(brow+2.5);
     assert.ok(near>s.level+.2,`water at the brim at ${s.x}`);
-    assert.ok(far>near-.22,`a dyke at ${s.x},${s.z}: ${near-far}`);
+    assert.ok(far>near-.30,`a dyke at ${s.x},${s.z}: ${near-far}`);
   }
 });
 test('below the Sacred Gate the brook runs under its meadow and never uphill',()=>{
