@@ -188,6 +188,61 @@ export function burialPlinth(){
   return [core,faces].map(agedStone);
 }
 
+/** Three ways of building a family terrace, all of one outline so that solids, gifts and stones fit each:
+ * coursed ashlar, fitted many-sided limestone, and plastered brick on a stone foot. All three are known from the
+ * Attic roads; which plot had which is our conjecture (B264). */
+export const terraceKinds=['ashlar','polygonal','plastered'];
+export const terraceKind=({x,z})=>terraceKinds[[0,1,2,0,1,0,2,1][Math.floor((Math.sin(Math.round(x)*12.9898+Math.round(z)*78.233)*.5+.5)*7.999)]];
+export function terraceGeometry(kind){
+  if(kind==='ashlar')return burialPlinth();
+  const core=new MeshBuilder(),faces=new MeshBuilder(),rnd=mulberry32(kind==='polygonal'?7127:9343);
+  boxC(core,0,-.34,0,6.33,1.52,4.33,0,[.72,0,0,0]);
+  boxC(core,0,.97,0,5.73,1.22,3.78,0,[.72,0,0,0]);
+  boxC(core,0,1.659,0,6.1,.214,4.14,0,[.86,0,0,0]);
+  // Stones of many sides: every row has slanting joints, and the bed between two rows bends at each of them.
+  function fitted(w,d,y0,y1,rows,n){
+    const z=d/2,joints=[],bed=[];
+    for(let j=0;j<rows;j++){
+      const cut=[];for(let i=1;i<n;i++){const at=w*((i+(j%2?.24:-.24))/n-.5)+w/n*.34*(rnd()-.5),lean=.34*w/n*(rnd()-.5);cut.push([at-lean,at+lean])}
+      joints.push([[-w/2,-w/2],...cut,[w/2,w/2]]);
+    }
+    for(let j=0;j<=rows;j++){
+      const y=y0+(y1-y0)*j/rows,xs=new Set([-w/2,w/2]);
+      if(j)for(const c of joints[j-1])xs.add(c[1]);
+      if(j<rows)for(const c of joints[j])xs.add(c[0]);
+      bed.push([...xs].sort((a,b)=>a-b).map(x=>[x,y+(j&&j<rows&&Math.abs(x)<w/2-.01?(y1-y0)/rows*.42*(rnd()-.5):0)]));
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
+      const [b0,t0]=joints[j][i],[b1,t1]=joints[j][i+1],E=1e-6;
+      const ring=[...bed[j].filter(p=>p[0]>=b0-E&&p[0]<=b1+E),...bed[j+1].filter(p=>p[0]>=t0-E&&p[0]<=t1+E).reverse()];
+      const cx=ring.reduce((s,p)=>s+p[0],0)/ring.length,cy=ring.reduce((s,p)=>s+p[1],0)/ring.length,tone=[.80+.24*rnd(),0,0,0],dark=[.62,0,0,0];
+      const at=(p,k,back)=>[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k,z-back];
+      const swell=.002+.004*rnd();
+      ring.forEach((p,k)=>{const q=ring[(k+1)%ring.length];
+        faces.triP([cx,cy,z],at(p,.90,swell),at(q,.90,swell),tone);
+        faces.quadP(at(p,.90,swell),at(p,.985,.034),at(q,.985,.034),at(q,.90,swell),dark)});
+    }
+  }
+  for(let i=0;i<4;i++){
+    faces.push().rotateY(i*Math.PI*.5);const side=i%2;
+    if(kind==='polygonal'){
+      fitted(side?4.4:6.4,side?6.4:4.4,-1.10,.42,2,side?3:5);
+      fitted(side?3.85:5.8,side?5.8:3.85,.414,1.573,2,side?4:6);
+    }else fitted(side?4.4:6.4,side?6.4:4.4,-1.10,.42,2,side?4:6);
+    faces.pop();
+  }
+  // Brick under lime: soft edges, and a foot that the rain has washed thinner.
+  if(kind==='plastered'){
+    boxC(faces,0,.56,0,5.76,.30,3.81,.03,[.80,0,0,0]);
+    boxC(faces,0,1.135,0,5.80,.876,3.85,.045,[1.03,0,0,0]);
+  }
+  const slabs=kind==='polygonal'?2:4;
+  for(const side of [-1,1])for(let i=0;i<slabs;i++){
+    const w=6.17/slabs;boxC(faces,(i+.5)*w-3.085,1.66+.006*(rnd()-.5),side*1.055,w-.008,.24,2.104,.014,[.90+.13*rnd(),0,0,0]);
+  }
+  return [core,faces].map(agedStone);
+}
+
 function agedStone(builder){
   const g=builder.geometry();
   ensureStoneUV(g);

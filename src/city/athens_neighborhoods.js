@@ -30,7 +30,7 @@ import {mountReliefs} from './kerameikos-reliefs.js';
 import {buildArtisanKilns} from './kerameikos-yard.js';
 import {bakeryChamber} from './bread-oven.js';
 import {kilnFootprints,kilnPlots} from './kiln-plots.js';
-import {burialFootprints,burialPlots,burialPlinth,burialSeat,generateCemetery} from './kerameikos-plots.js';
+import {burialFootprints,burialPlots,burialSeat,terraceKind,terraceKinds,terraceGeometry,generateCemetery} from './kerameikos-plots.js';
 import {steleScale} from './kerameikos-life.js';
 import {gravePlan} from '../data/grave-reliefs.js';
 import {familyGraves,mountGraves} from '../world/grave-reliefs.js';
@@ -1992,12 +1992,14 @@ export function buildKerameikosTombs() {
   const {spots,rnd}=generateCemetery();
   const reliefs=[],pictures=gravePlan(spots),stones=[];
 
-  const [peribolosGeo,ashlar]=burialPlinth();
-  const facing=new THREE.InstancedMesh(ashlar,poros,spots.length);
-  facing.name='neighborhoods:kerameikos-courses:all';declareRole(facing,{cull:'standing'});
-  facing.receiveShadow=true;
-  facing.userData.castShadow=false;
-  facing.userData.streetDetailMaxDist=65;
+  // Terraces of three makes, each with its own stone; ashlar in three quarries' colours.
+  const makes=new Map(terraceKinds.map(kind=>{
+    const [core,faces]=terraceGeometry(kind),mat=kind==='ashlar'?poros:marbleMaterial({variant:kind==='polygonal'?'limestone':'spallingPlaster',vertexColors:true,coursing:0});
+    const facing=new THREE.InstancedMesh(faces,mat,Math.max(1,spots.filter(s=>terraceKind(s)===kind).length));
+    facing.name='neighborhoods:kerameikos-courses:'+kind;declareRole(facing,{cull:'standing'});
+    facing.receiveShadow=true;facing.userData.castShadow=false;facing.userData.streetDetailMaxDist=65;
+    return [kind,{core,mat,facing,n:0}];
+  }));
   const stelePack = buildPedimentSteleGeo();
   const naiskosGeo = buildMarbleNaiskosGeo();
   const lekythosPack = buildMarbleLekythosGeo();
@@ -2017,7 +2019,11 @@ export function buildKerameikosTombs() {
     const tLekythos = entries.filter((e) => e.item.hasLekythos);
     const tLoutro = entries.filter((e) => e.item.hasLoutrophoros);
 
-    const peribIM = new THREE.InstancedMesh(peribolosGeo, poros, entries.length);
+    const bases=new Map([...makes].map(([kind,{core,mat}])=>{
+      const n=entries.filter(e=>terraceKind(e.item)===kind).length;if(!n)return [kind,null];
+      const im=new THREE.InstancedMesh(core,mat,n);im.name=`neighborhoods:kerameikos-perib:${kind}:${tag}`;
+      im.castShadow=false;im.userData.castShadow=false;im.receiveShadow=true;im.userData.next=0;return [kind,im];
+    })),baseMeshes=[...bases.values()].filter(Boolean);
     const steleIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.marble, marble, tStele.length) : null;
     const steleRecessIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.recess, nicheShadowMat, tStele.length) : null;
     const naiskosIM = tNaiskos.length > 0 ? new THREE.InstancedMesh(naiskosGeo, marble, tNaiskos.length) : null;
@@ -2025,16 +2031,14 @@ export function buildKerameikosTombs() {
     const lekythosTrimIM = tLekythos.length > 0 ? new THREE.InstancedMesh(lekythosPack.trim, filletOchreMat, tLekythos.length) : null;
     const loutroIM = tLoutro.length > 0 ? new THREE.InstancedMesh(loutroGeo, marble, tLoutro.length) : null;
 
-    peribIM.name = `neighborhoods:kerameikos-perib:${tag}`;
     if (steleIM) steleIM.name = `neighborhoods:kerameikos-stele:${tag}`;
     if (steleRecessIM) steleRecessIM.name = `neighborhoods:kerameikos-stele-recess:${tag}`;
     if (naiskosIM) naiskosIM.name = `neighborhoods:kerameikos-naiskos:${tag}`;
     if (lekythosIM) lekythosIM.name = `neighborhoods:kerameikos-lekythos:${tag}`;
     if (lekythosTrimIM) lekythosTrimIM.name = `neighborhoods:kerameikos-lekythos-trim:${tag}`;
     if (loutroIM) loutroIM.name = `neighborhoods:kerameikos-loutro:${tag}`;
-    for (const im of [peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) if (im) declareRole(im, { cull: 'standing' });
+    for (const im of [...baseMeshes, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) if (im) declareRole(im, { cull: 'standing' });
 
-    peribIM.castShadow = false; peribIM.userData.castShadow = false; peribIM.receiveShadow = true;
     if (steleIM) { steleIM.castShadow = true; steleIM.receiveShadow = true; }
     if (steleRecessIM) { steleRecessIM.castShadow = false; steleRecessIM.userData.castShadow = false; steleRecessIM.receiveShadow = true; }
     if (naiskosIM) { naiskosIM.castShadow = true; naiskosIM.receiveShadow = true; }
@@ -2043,7 +2047,7 @@ export function buildKerameikosTombs() {
     if (loutroIM) { loutroIM.castShadow = false; loutroIM.userData.castShadow = false; }
 
     let stIdx = 0, nIdx = 0, lIdx = 0, loIdx = 0;
-    entries.forEach(({ item: s, origIdx: idx }, i) => {
+    entries.forEach(({ item: s, origIdx: idx }) => {
       const {sx,sy,sz}=s;
       // Follow the visible terrain at the centre and both ends of each
       // buried course. Preserve the upper reveal on the uphill side.
@@ -2053,11 +2057,16 @@ export function buildKerameikosTombs() {
       dummy.rotation.set(0, s.rotY, 0);
       dummy.scale.set(sx, sy, sz);
       dummy.updateMatrix();
-      peribIM.setMatrixAt(i, dummy.matrix);
+      const kind=terraceKind(s),make=makes.get(kind),base=bases.get(kind),at=base.userData.next++;
+      base.setMatrixAt(at,dummy.matrix);
       const variation=Math.sin(s.x*7.37+s.z*.88);
-      peribIM.setColorAt(i,quarry.setRGB(.84+.13*variation,.81+.14*variation,.79+.16*variation));
-      facing.setMatrixAt(idx,dummy.matrix);
-      facing.setColorAt(idx,quarry);
+      // Yellow, grey and pale stone from different quarries; limestone cool, lime wash pale or yellowed.
+      if(kind==='ashlar')quarry.setRGB(...[[.98,.98,.98],[1.02,1.06,1.13],[1.10,1.12,1.14]][Math.abs(Math.round(s.x*3+s.z))%3]).multiplyScalar(.93+.07*variation);
+      else if(kind==='polygonal')quarry.setRGB(1.06,1.22,1.48).multiplyScalar(.94+.10*variation);
+      else quarry.setRGB(1.07+.04*variation,1.06,1.05-.07*variation);
+      base.setColorAt(at,quarry);
+      make.facing.setMatrixAt(make.n,dummy.matrix);
+      make.facing.setColorAt(make.n++,quarry);
       quarry.setRGB(.88+.105*variation,.86+.10*variation,.83+.14*variation);
 
       const topY = y + 1.76 * sy;
@@ -2113,8 +2122,8 @@ export function buildKerameikosTombs() {
     });
     // Share the parent tile's streaming range with the stelae. A
     // separate distance cut on the bases would leave floating memorials.
-    filterStaticInstances(peribIM,.2);
-    for (const im of [peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) {
+    for(const im of baseMeshes){delete im.userData.next;filterStaticInstances(im,.2)}
+    for (const im of [...baseMeshes, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) {
       if (im) {
         im.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
         g.add(finalizeTileInstancedMesh(im, 1.5));
@@ -2122,8 +2131,7 @@ export function buildKerameikosTombs() {
     }
   }
 
-  filterStaticInstances(facing,.14,false,65);
-  g.add(facing);
+  for(const {facing,n} of makes.values()){facing.count=n;filterStaticInstances(facing,.14,false,65);g.add(facing)}
   mountReliefs(g,reliefs);
   mountGraves(g,[...stones,...familyGraves(heightAt)],marble);
 
