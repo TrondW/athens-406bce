@@ -1275,6 +1275,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   float film=clamp(water*(.93-.51*wash+.28*cavity),0.,1.);
   roughnessFactor=clamp(roughnessFactor-.15*grain-gloss,.12,.98);
   roughnessFactor=mix(roughnessFactor,.155+.091*afGrain.w,film);
+  if(afStyle==9)roughnessFactor=max(roughnessFactor,mix(.78,.24,film)); // planed boards never glitter when dry
   diffuseColor.rgb*=max(colorScale,vec3(.08))*(1.-film*.37*afGrain.w);
   #ifdef AF_FORT
     vec2 slope=vec2(dFdx(relief),dFdy(relief))-jointSlope;
@@ -1294,7 +1295,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     normal=afSlope(normal,slope*(1.-.55*film)*detail,.13+.22*smoothstep(.08,.44,facing));
   #elif defined(AF_SCAN)
     vec2 slope=vec2(dFdx(relief),dFdy(relief))+scan;
-    normal=afSlope(normal,slope*(1.-.55*film)*detail,.49);
+    // The grain of a board is a few tenths of a millimetre deep. Any steeper and a low
+    // sun turns every fibre into a white fleck.
+    if(afStyle==9)normal=afSlope(normal,slope*(.34-.17*film)*detail,.17);
+    else normal=afSlope(normal,slope*(1.-.55*film)*detail,.49);
   #elif defined(AF_STREET_JAR) || defined(AF_SLIP)
     vec2 slope=vec2(dFdx(relief),dFdy(relief))+.000084*resolveRib*vec2(dFdx(rib),dFdy(rib));
     normal=afSlope(normal,slope*(1.-.55*film)*detail,.19);
