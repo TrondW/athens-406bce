@@ -96,10 +96,22 @@ function hurdle(k,[x0,z0],[x1,z1],high=.85){
 const round=(draw,k,w,d,m,g,high)=>{for(const [a,b] of [[[-w,-d],[w,-d]],[[-w,-d],[-w,d]],[[w,-d],[w,d]],[[-w,d],[m-g/2,d]],[[m+g/2,d],[w,d]]])if(Math.hypot(b[0]-a[0],b[1]-a[1])>.4)draw(k,a,b,high)};
 // Loose stuff lying in a low heap.
 function heap(k,x,z,r,h,n,draw){if(far)n=n/5|0;for(let i=0;i<n;i++){const a=i*2.4,q=Math.sqrt((i+.3)/n);draw(x+Math.cos(a)*q*r,h*(1-q*q)*k.rng.range(.72,1),z+Math.sin(a)*q*r*.86,a,q)}}
-function mound(k,made,c,x,z,r,h,sides=13){
-  const g=new CylinderGeometry(.16*r,r,h,sides,3),p=g.attributes.position;
-  for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1+.13*Math.sin(3*a+x)+.08*Math.sin(5*a+2*z);p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)}
-  g.computeVertexNormals();k.as(made,()=>k.add(g,c,[x,h/2-.05,z],[0,0,0],1,.05));
+// What was shovelled out here: a rounded top, lumps and runnels, a foot that has
+// slumped and lies thin and dusty on the soil, with some that rolled farther.
+function mound(k,made,c,x,z,r,h){
+  const rings=far?4:16,sides=far?12:44,p=[],index=[],dust=c.map((v,i)=>v*.45+[.33,.26,.17][i]*.55),seed=x*3.7+z*1.9+20;
+  const lie=(u,v)=>{const a=Math.atan2(v,u),q=Math.hypot(u,v)/(r*(1.06+.24*(lump(1.4*Math.cos(a)+seed,1.4*Math.sin(a)+seed)-.5))),run=.5+.5*Math.sin(9*a+5*lump(u*2+seed,v*2));
+    return h*(1.02*Math.exp(-3.4*q*q)-.034)*(1-.10*run*ease(.1,.5,q))+h*.13*(lump(u*5+seed,v*5)-.5)*ease(1.1,.5,q)+.030*(lump(u*17+seed,v*17)-.5)*ease(1.15,.8,q)-.010};
+  for(let j=0;j<=rings;j++)for(let i=0;i<sides;i++){const a=(i+.5*(j%2))/sides*TAU,q=1.32*r*Math.max(.004,(j/rings)**.9),u=Math.cos(a)*q,v=Math.sin(a)*q;p.push(u,lie(u,v)-(j===rings?.10:0),v)}
+  for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const n=(i+1)%sides,a=j*sides+i,b=j*sides+n,d=a+sides,e=b+sides;index.push(...(j%2?[a,b,e,a,e,d]:[a,b,d,b,e,d]))}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();
+  const local=index.flatMap(i=>p.slice(3*i,3*i+3));
+  k.as(made==='plaster'?'earth':made,()=>paintOver(k.add(g,c,[x,0,z],[],1,0),local,(u,y,v)=>{
+    const n=.55*lump(u*6+seed,v*6+9*y)+.45*lump(u*21,v*21+30*y);
+    return blend(c.map(q=>q*(.72+.42*n)),dust,(1-ease(0,.13*h+.03,y+.05*(n-.5)))*.95);
+  }));
+  if(!far)k.as(made==='plaster'?'earth':made,()=>{for(let i=0;i<70;i++){const a=i*2.4,q=r*(i%3?k.rng.range(.72,1.35):k.rng.range(.2,.9)),u=Math.cos(a)*q,v=Math.sin(a)*q,s=k.rng.range(.008,.030)*(i%9?1:1.7);
+    k.ball(s,blend(c.map(o=>o*k.rng.range(.75,1.05)),dust,.3),[x+u,Math.max(0,lie(u,v))+.3*s,z+v],[k.rng.range(.8,1.4),k.rng.range(.5,.85),1],[a,2*a,0],0)}});
 }
 // A low bank of hoed earth, drawn up round a trunk to hold the water: uneven in
 // width and height, damp within, a few clods left on it.
@@ -270,7 +282,7 @@ const make={
     k.as('clay',()=>{for(let i=0;i<5;i++)k.box(.60,.034,.48,clay.map(q=>q*(.86+.05*i)),[-.7,.02+.036*i,-.72],[0,.05*i,0])});
     bricks(k,2.2,-1.35,4,3,6);
     // Slaked lime in its pit, trodden mud beside it, a hoe left standing.
-    mound(k,'plaster',lime,-2.3,.7,.82,.50);k.as('wood',()=>{for(const [x,z,W,D] of [[-1.05,.35,.05,1.1],[-1.05,1.45,1.3,.05]])k.box(W,.18,D,pale,[x+(W>1?-.65:0),.08,z+(W>1?.0:.5)]);k.rod([-2.0,.32,.95],[-1.55,1.45,1.25],.017,pale,6)});
+    mound(k,'plaster',lime.map(v=>v*.70),-2.3,.7,.82,.50);k.as('wood',()=>{for(const [x,z,W,D] of [[-1.05,.35,.05,1.1],[-1.05,1.45,1.3,.05]])k.box(W,.18,D,pale,[x+(W>1?-.65:0),.08,z+(W>1?.0:.5)]);k.rod([-2.0,.32,.95],[-1.55,1.45,1.25],.017,pale,6)});
     k.as('plaster',()=>{for(let i=0;i<20;i++){const a=i*2.4,q=1.25*Math.sqrt(i/20);k.ball(k.rng.range(.015,.05),lime,[-2.1+Math.cos(a)*q,.01,.9+Math.sin(a)*q],[1.4,.5,1.2],[],0)}});
     k.as('poros',()=>{k.box(1.15,.44,.62,poros,[.35,.22,.55],[0,.12,0]);k.box(.72,.38,.55,poros,[-.05,.60,.52],[0,-.2,0])});for(let i=0;i<34;i++){const a=i*2.4,q=1.1*Math.sqrt(i/34),r=k.rng.range(.02,.055);k.as('poros',()=>k.box(r*1.7,r*.6,r,poros,[.5+Math.cos(a)*q,.012,.8+Math.sin(a)*q],[0,a,0]))}
     k.as('wood',()=>{for(let i=0;i<4;i++)k.rod([1.2+.17*(i%3),.09+.15*(i>2),1.95+.02*i],[3.35+.05*i,.09+.15*(i>2),1.65+.16*(i%3)],.08,i%2?wood:pale,8);k.basket(.24,.20,rush,[2.35,0,.75],{fill:mud,lump:.05});k.basket(.24,.20,rush,[1.85,0,1.1])});
@@ -309,7 +321,7 @@ const make={
       k.as('wood',()=>{for(const e of [-1,1])k.box(3.0,.035,.22,pale,[x,.36,z+e*.14]);for(const u of [-1.2,0,1.2])k.box(.12,.34,.5,wood,[x+u,.17,z])});
       const p=pots[(r+v)%pots.length];k.as('clay',()=>{for(let i=0;i<13;i++)for(const e of [-1,1])if(k.rng.random()>.12)far?slab(k,.15,.15,.15,clay,[x-1.38+.23*i,.45,z+e*.13]):k.turn(p,i%5?[.50,.33,.18]:clay,[x-1.38+.23*i,.378,z+e*.13],[],10)});
     }
-    mound(k,'earth',[.46,.30,.17],2.2,.7,.95,.55,22);k.as('wood',()=>{k.box(1.1,.015,.7,[.34,.27,.13],[2.12,.50,.72],[.10,.3,.04]);k.rod([3.05,.1,1.3],[2.75,1.25,.9],.017,pale,6)});
+    mound(k,'earth',[.46,.30,.17],2.2,.7,.95,.55);k.as('wood',()=>{k.box(1.1,.015,.7,[.34,.27,.13],[2.12,.50,.72],[.10,.3,.04]);k.rod([3.05,.1,1.3],[2.75,1.25,.9],.017,pale,6)});
     k.as('clay',()=>{sherds(k,30,-2.6,1.55,.55,.4,()=>0)});
     stool(k,.4,1.15);jar(k,.95,.55,.48,buff);
   },
