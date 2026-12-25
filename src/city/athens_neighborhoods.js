@@ -4236,6 +4236,9 @@ function* neighborhoods(){
     { W: 11.0, L: 11.6, doorX: 0.80,  doorLocalY: 0.72, roofY: 6.6, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false, frontDoors: [{ x: 0.80, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.42, y: 0.72, w: 1.72 }] }, // 17
   ];
 
+  // The timber gate in the court wall of the houses with an open side (buildOikiaArchetype, openSideWing).
+  for(const i of [0,4,5])ARCH_SPECS[i].sideDoors=[{x:ARCH_SPECS[i].W/2+.06,z:.225,y:.74,w:1.45}];
+
   // Deterministic organic contour-warped parcel planner across the 215-hectare walled city + suburbs
   const placements = Array.from({ length: archetypes.length }, () => []);
   const basementSpots = [];
@@ -5106,6 +5109,10 @@ function* neighborhoods(){
       const [X,Z]=terrain.toW(back.x*sx,-d-(back.zOff||0)*sz-.06);
       plannedDoors.push({rear:true,house:placements[arch].at(-1),x:X,z:Z,yaw:rotY+Math.PI,sill:y+back.y*sy,width:Math.max(1.6,Math.min(2.2,(back.w||1.72)*Math.min(1.08,sx)))});
     }
+    for(const side of spec.sideDoors??[]){
+      const [X,Z]=terrain.toW(side.x*sx,side.z*sz);
+      plannedDoors.push({rear:true,side:true,house:placements[arch].at(-1),x:X,z:Z,yaw:rotY+Math.PI/2,sill:y+side.y*sy,width:side.w*Math.min(1.08,sz)});
+    }
   }
 
   function fitDetachedPlot(index,x,z,rotY,sx,sy,sz,palette,farm=false){
@@ -5195,14 +5202,16 @@ function* neighborhoods(){
       build(flight,a);b.flight=flight;
       for(const d of pair)if(d.landing)Object.assign(d.landing,flight.end);
     }
-    // The street doors choose first.
+    // The street doors choose first, then the back doors, last the gates in the court walls.
     let n=0;
-    for(const d of plannedDoors.filter(d=>!d.ok).sort((a,b)=>!!a.rear-!!b.rear)){
+    for(const d of plannedDoors.filter(d=>!d.ok).sort((a,b)=>(!!a.rear+!!a.side)-(!!b.rear+!!b.side))){
       if(!(++n%40))yield;
       const free=freeBefore(d,solids);
       // Between two back walls nobody passes, and some doors have no room for
       // steps. The lower half of such a leaf is boarded up: a shuttered window.
-      const board=()=>{d.boarded=true;doorBoards.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:1.28*Math.min(1.08,d.house.scaleX)})};
+      const board=()=>{d.boarded=true;doorBoards.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:d.side?1.17*d.house.scaleZ:1.28*Math.min(1.08,d.house.scaleX)})};
+      // A gate against the neighbour's wall is seen by nobody.
+      if(d.side&&free<.5&&solids.hit(d.x+.45*Math.sin(d.yaw),d.z+.45*Math.cos(d.yaw),d.own,d.sill+.25,d.sill+1.6)?.maxY>d.sill+1.5)continue;
       if(d.rear&&free<.9){board();continue}
       if(free<.9){d.unserved=true;continue}
       const room=d.rear?Math.max(.95,Math.min(4.6,free-.9)):Math.min(d.room,free-.5);
@@ -5218,7 +5227,7 @@ function* neighborhoods(){
       if(flight?.gallery){doorGalleries.push({x:d.x,y:d.sill,z:d.z,yaw:d.yaw,width:d.width,drop:flight.drop,side:flight.side,run:flight.run,fall:flight.fall});d.gallery=flight}
       else if(flight){build(flight,d);end=flight.end}
       if(d.landing)Object.assign(d.landing,end);
-      else if(d.rear&&!flight?.gallery&&showApproaches)landings.push({plotX,plotZ,...end,front:false});
+      else if(d.rear&&!d.side&&!flight?.gallery&&showApproaches)landings.push({plotX,plotZ,...end,front:false});
     }
   }
 

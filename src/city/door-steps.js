@@ -83,16 +83,17 @@ export function fitSteps(door,{ground,solids,flights,doors,room,ways}){
   };
   const found=[];
   const wide=Math.max(1.3,Math.min(2.4,width));
-  if(!door.shared)for(const n of FLIGHTS){
+  // Two back doors side by side leave no room for flights of full width: then a narrower one.
+  if(!door.shared)for(const broad of door.rear?[wide,1.24]:[wide]){if(found.length)break;for(const n of FLIGHTS){
     for(const scaleZ of n>3?[1,.88]:[1]){
       const foot=(PAD+(n-1)*TREAD)*scaleZ;
       if(n>1&&foot+.1>room)continue;
       const low=Math.min(g(-.4,foot),g(.4,foot),g(0,foot),g(0,foot+.18)),rise=(sill-low)/n;
-      if(rise>HIGHEST||rise<.08||!clear(-wide/2-CHEEK,wide/2+CHEEK,.2,foot+.35,sill,low)||!lane(-wide/2,wide/2,foot))continue;
-      found.push({n,side:0,rise,scaleZ,lane:[-wide/2,wide/2,foot],width:wide,foot,low,cost:n+(scaleZ<1?.4:0)});break;
+      if(rise>HIGHEST||rise<.08||!clear(-broad/2-CHEEK,broad/2+CHEEK,.2,foot+.35,sill,low)||!lane(-broad/2,broad/2,foot))continue;
+      found.push({n,side:0,rise,scaleZ,lane:[-broad/2,broad/2,foot],width:broad,foot,low,cost:n+(scaleZ<1?.4:0)+(broad<wide?.3:0)});break;
     }
     if(found.length)break;
-  }
+  }}
   const slim=Math.max(.74,Math.min(door.shared?1.2:1.35,wide,room-.08));
   for(const side of [-1,1])for(const n of FLIGHTS){
     // The landing runs the width of the door. The flight leaves it at the jamb.

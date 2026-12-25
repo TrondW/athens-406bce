@@ -13,13 +13,18 @@ const few=(list,most,what)=>assert.ok(list.length<=most,what+': '+list.length+',
 
 test('street doors stand within a step of the ground or have a flight to it',()=>{
   assert.ok(planned.length>13000);
-  const front=planned.filter(d=>d.kind==='front'),rear=planned.filter(d=>d.kind==='rear');
+  const front=planned.filter(d=>d.kind==='front'),rear=planned.filter(d=>d.kind==='rear'),side=planned.filter(d=>d.kind==='side');
   // Lower these as the last ones are solved, never raise them. The street doors
   // left over stand high over a lane too narrow for steps and a free way.
   few(front.filter(d=>d.fault==='nosteps'),40,'front doors without steps');
   few(front.filter(d=>d.fault==='buried'||d.fault==='bank'),8,'front doors under the ground');
   few(rear.filter(d=>d.fault==='nosteps'),0,'rear doors without steps');
   few(rear.filter(d=>d.fault==='buried'),21,'rear doors under the ground');
+  // The gate in the court wall, high over the lower street on a slope.
+  assert.ok(side.length>1000,side.length);
+  few(side.filter(d=>d.fault==='nosteps'),0,'court gates without steps');
+  // Whatever else is wrong with a flight, a door more than a step up has one, or is closed below.
+  few(planned.filter(d=>!d.way&&d.free>=.9&&d.over[0]>.4&&d.up>d.over[0]-.05),0,'doors in the air');
 });
 test('new flights leave walls and the doors of other houses clear',()=>{
   const {plannedDoors,doorPads,houseColliders}=audit.layout,walls=boxIndex(houseColliders);

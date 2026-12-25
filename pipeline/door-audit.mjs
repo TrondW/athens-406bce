@@ -98,8 +98,8 @@ export async function doorAudit(){
     // Galleries with a stair and boarded leaves are counted on their own lines.
     const same=q=>Math.hypot(q.x-d.x,q.z-d.z)<.02;
     d.way=layout.doorGalleries?.some(same)?'gallery':layout.doorBoards?.some(same)?'window':'';
-    d.fault=d.way?'':d.free<FREE?(d.kind==='rear'?'gap':'blocked'):over< -.05?'buried':over>STEP&&d.up>STEP+.03?'nosteps':'';
-    if(!d.fault&&high>.12&&d.kind!=='rear')d.fault='bank';
+    d.fault=d.way?'':d.free<FREE?(d.kind==='front'?'blocked':'gap'):over< -.05?'buried':over>STEP&&d.up>STEP+.03?'nosteps':'';
+    if(!d.fault&&high>.12&&d.kind==='front')d.fault='bank';
     doors.push(d);
   };
   let n=0;
@@ -107,10 +107,11 @@ export async function doorAudit(){
     const spec=specs[arch];
     for(const h of list){
       const own=houseColliders[n++],c=Math.cos(h.rotY),s=Math.sin(h.rotY);
-      const put=(kind,k,u,v,y,w)=>measure({id:h.id+'/'+kind+k,kind,arch,planned:!!h.planned,x:h.x+u*c+v*s,z:h.z-u*s+v*c,yaw:kind==='rear'?h.rotY+Math.PI:h.rotY,sill:h.y+y*h.scaleY,w:w*Math.min(1.12,h.scaleX)},own);
+      const put=(kind,k,u,v,y,w)=>measure({id:h.id+'/'+kind+k,kind,arch,planned:!!h.planned,x:h.x+u*c+v*s,z:h.z-u*s+v*c,yaw:h.rotY+(kind==='rear'?Math.PI:kind==='side'?Math.PI/2:0),sill:h.y+y*h.scaleY,w:w*Math.min(1.12,h.scaleX)},own);
       const half=spec.L*h.scaleZ/2+.06;
       spec.frontDoors.forEach((d,k)=>put('front',k,d.x*h.scaleX,half+(d.zOff||0)*h.scaleZ,d.y,d.w));
       spec.rearDoors.forEach((d,k)=>put('rear',k,d.x*h.scaleX,-half-(d.zOff||0)*h.scaleZ,d.y,d.w));
+      if(h.planned)spec.sideDoors?.forEach((d,k)=>put('side',k,d.x*h.scaleX,d.z*h.scaleZ,d.y,d.w));
       // The four walls: how far the ground stands over the floor line, and
       // whether anything solid still reaches down to it.
       const {min,max}=archetypes[arch].wall.boundingBox,floor=h.y+spec.doorLocalY*h.scaleY,cap=basementSpots.some(b=>b.x===h.x&&b.z===h.z);
