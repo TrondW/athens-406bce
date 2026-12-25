@@ -54,13 +54,39 @@ export const hillSurface=/* glsl */`
     vec3 hill=mix(plain,stubble*(.82+.3*ahNoise(p*.04)),rise);
     // Separate bushes near by, a closed dark cover far away.
     float speck=mix(maquis,smoothstep(.45,.62,ahNoise(p*.17)+.62*(maquis-.5)),smoothstep(9.,3.,px));
+    // A hill just across a valley: a patch with one clean round edge reads as
+    // camouflage there (B273). The scrub stands in single bushes with dry grass
+    // between them, and the stone shows as broken ledges along the contour.
+    float across=smoothstep(2.4,.8,px),stony=.72+.5*ahNoise(p*.093);
+    if(across>0.){
+      float fine=smoothstep(1.1,.35,px),grit=mix(.5,ahNoise(p*1.7+29.),fine),clump=ahNoise(p*.47+17.);
+      // Bushes stand up, so seen from across the valley they are not foreshortened like the ground.
+      vec2 way=normalize(p-cameraPosition.xz);
+      float cover=smoothstep(.30,1.20,wild+.45*gully*rise+.5*(ahNoise(p*.19+41.)-.5)),bush=0.,lit=0.;
+      for(int i=0;i<2;i++){
+        float cell=i==0?3.1:1.9;vec2 q=p/cell+float(i)*vec2(5.3,2.7),home=floor(q);
+        vec2 off=vec2(ahHash(home+3.7),ahHash(home+19.1))-.5,d=(q-home-.5-.5*off)*cell;
+        float big=cell*(.13+.16*ahHash(home+31.3)),away=dot(d,way);d=vec2(dot(d,vec2(-way.y,way.x)),.55*away);
+        float r=length(d)/big+.55*(grit-.5)+.5*(clump-.5);
+        float here=smoothstep(1.+px/big,1.-.45-px/big,r)*step(ahHash(home+11.9),.12+.80*cover)*step(.02,cover);
+        lit=mix(lit,smoothstep(-.9,.9,d.y/big),here);bush=max(bush,here);
+      }
+      speck=mix(speck,.80*bush*(1.-.45*lit),across);
+      float bed=pos.y/1.7+1.6*ahNoise(p*.037+11.)+.5*ahNoise(p*.21+3.)+.22*grit,lie=fract(bed);
+      float ledge=smoothstep(.0,.10,lie)*smoothstep(.62,.30,lie),broken=ahNoise(p*.16+7.3*floor(bed));
+      float bare=smoothstep(.55,1.25,ahNoise(p*.031+vec2(pos.y*.045,-pos.y*.031))*.75+.022*h0*rise+1.9*steep-.12*gully+.3*(clump-.5));
+      ribs=mix(ribs,smoothstep(.62,.86,.62*broken+.55*bare+.22*(grit-.5))*(.22+.78*ledge),across);
+      // Under each ledge a line of shade, and tufts of dry grass everywhere.
+      hill*=1.-across*(.20*smoothstep(.12,.0,lie)*smoothstep(.45,.75,broken)*rise-.26*(grit-.5)-.20*(clump-.5));
+      stony*=mix(1.,.80+.4*grit,across);
+    }
     // The bushes of Mounichia are planted (port-agora.js), so only a faint
     // broken tint of them is drawn there.
     float port=1.-smoothstep(430.,560.,length(p-vec2(-6222.,3424.)));
     float tuft=ahNoise(p*.41)*.5+ahNoise(p*.13)*.3+ahNoise(p*1.3)*.2;
     speck=mix(speck,.42*smoothstep(.34,.70,tuft),port);
     hill=mix(hill,vec3(.062,.082,.038)*(.75+.6*ahNoise(p*.11)),.84*speck*(.35+.65*rise));
-    hill=mix(hill,vec3(.37,.335,.28)*(.72+.5*ahNoise(p*.093)),mix(.68,.68*smoothstep(.40,.72,tuft),port)*ribs*rise*(1.-.7*speck));
+    hill=mix(hill,vec3(.37,.335,.28)*stony,mix(.68,.68*smoothstep(.40,.72,tuft),port)*ribs*rise*(1.-.7*speck));
     // Pine and maquis on the lower slopes of Aigaleos and Parnes, where the
     // charcoal burners of Acharnai worked (Aristophanes, Acharnians 211-346).
     // Hymettos had less wood and more thyme for its bees (Plato, Kritias 111c;
