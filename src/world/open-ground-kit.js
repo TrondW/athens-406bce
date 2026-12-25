@@ -24,14 +24,61 @@ const TAU=2*Math.PI;
 // From some thirty metres off, without the small things and with plain fences.
 let far=false;
 const slab=(k,w,h,d,c,p,r)=>k.add(new BoxGeometry(w,h,d),c,p,r);
-// Dry-stone wall from a to b: courses of uneven field stones.
-function stones(k,[x0,z0],[x1,z1],high){
-  const L=Math.hypot(x1-x0,z1-z0),u=(x1-x0)/L,v=(z1-z0)/L,turn=-Math.atan2(v,u),r=k.rng;
-  if(far)return k.as('poros',()=>slab(k,L,high+.2,.3,[.40,.35,.275],[(x0+x1)/2,high/2-.1,(z0+z1)/2],[0,turn,0]));
-  k.as('poros',()=>{for(let y=-.22,row=0;y<high-.05;y+=.17,row++)for(let s=-r.range(0,.2);s<L;){
-    const l=r.range(.26,.58),c=Math.min(L-.1,Math.max(.1,s+l/2)),q=r.range(.78,1.10),top=y+.17>=high-.05;
-    slab(k,l,.18+(top?r.range(-.04,.05):0),r.range(.28,.36),[.42*q,.37*q,.29*q],[x0+u*c+v*r.range(-.03,.03),y+.09,z0+v*c-u*r.range(-.03,.03)],[r.range(-.05,.05),turn+r.range(-.06,.06),r.range(-.05,.05)]);s+=l+.01;
-  }});
+// One field stone as it lies in a wall: a rough, swelling face towards +z with
+// an uneven outline. Its back is in the wall and is not drawn.
+function fieldStone(rng){
+  const n=7,p=[],turn=rng.range(-.2,.2),rim=[],face=[];
+  for(let i=0;i<n;i++){
+    const a=(i+.5)/n*TAU+turn*rng.range(.5,1),c=Math.cos(a),s=Math.sin(a),q=rng.range(.90,1.05)/Math.pow(Math.abs(c)**3.2+Math.abs(s)**3.2,1/3.2);
+    rim.push([c*q,s*q,0]);const e=rng.range(.56,.80);face.push([c*q*e,s*q*e,rng.range(.72,1)]);
+  }
+  const mid=[rng.range(-.2,.2),rng.range(-.2,.2),rng.range(.86,1.12)];
+  for(let i=0;i<n;i++){const j=(i+1)%n;p.push(...rim[i],...rim[j],...face[j],...rim[i],...face[j],...face[i],...face[i],...face[j],...mid)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.computeVertexNormals();
+  // Worn: the light runs over the edges, but each face still has a tilt of its own.
+  const N=g.attributes.normal;for(let i=0;i<N.count;i++){const x=p[3*i]*.8+N.getX(i),y=p[3*i+1]*.8+N.getY(i),z=.35+N.getZ(i),l=Math.hypot(x,y,z);N.setXYZ(i,x/l,y/l,z/l)}
+  return g;
+}
+const fields=[[.40,.365,.30],[.35,.335,.295],[.44,.385,.29],[.33,.30,.255],[.42,.345,.265]];
+/**
+ * Dry-stone wall from a to b, its foot at y0: field stones as they were cleared
+ * from the ground, large ones low, small ones in the gaps, an uneven row on top.
+ * No two courses keep a joint or a height. `outer` leaves out the inner side,
+ * where the wall holds earth: outward is then to the right of the way from a to b.
+ */
+export function dryWall(k,[x0,z0],[x1,z1],high,{y0=-.22,thick=.32,outer=false}={}){
+  const L=Math.hypot(x1-x0,z1-z0),u=(x1-x0)/L,v=(z1-z0)/L,turn=-Math.atan2(v,u),r=k.rng,h=high-y0;
+  const at=(s,y,o)=>[x0+u*s-v*o,y,z0+v*s+u*o],tint=()=>{const c=fields[r.random()*fields.length|0],q=r.range(.80,1.14);return c.map(e=>e*q)};
+  k.as('rock',()=>{
+    // Earth and rubble in the heart of it, in shade behind the stones.
+    slab(k,L,h-.07,thick*.62,[.15,.125,.095],at(L/2,y0+(h-.07)/2,0),[0,turn,0]);
+    for(const side of outer?[1]:[1,-1]){
+      const yaw=turn+(side>0?0:Math.PI),out=thick*.30;
+      for(let y=y0,row=0;y<high-.10;row++){
+        const tall=Math.min(high-.05-y,r.range(.19,.29)*(y<high-.55?1.2:.92));
+        for(let s=-r.range(0,.22);s<L-.04;){
+          const l=r.range(.18,.56)*(y<high-.55?1.25:1),e=Math.min(l,L+.06-s),c=s+e/2,q=r.range(.84,1.12);
+          if(e>.08)k.add(fieldStone(r),tint(),at(c,y+tall/2+r.range(-.018,.018),side*out),[0,yaw+r.range(-.08,.08),r.range(-.09,.09)],[e*.52,tall*.53*q,r.range(.075,.125)],.10);
+          // A chip wedged into the joint now and then.
+          if(y>high-.6&&r.random()<.3){const b=r.range(.03,.055);k.add(fieldStone(r),tint(),at(s+e,y+r.range(.02,.05),side*(out+.05)),[0,yaw,r.range(-.6,.6)],[b*1.4,b,.045],.10)}
+          s+=l*.97;
+        }
+        y+=tall*.94;
+      }
+    }
+    // Flat stones on top, laid across, some proud and some sunk.
+    for(let s=-.03;s<L-.03;){
+      const l=Math.min(L+.05-s,r.range(.20,.46));if(l<.07)break;
+      const g=fieldStone(r);g.rotateX(-Math.PI/2);
+      k.add(g,tint(),at(s+l/2,high-.085+r.range(-.022,.022),r.range(-.02,.02)),[r.range(-.07,.07),turn+r.range(-.12,.12),r.range(-.06,.06)],[l*.53,r.range(.075,.12),thick*r.range(.56,.66)],.10);
+      s+=l*.98;
+    }
+  });
+}
+function stones(k,a,b,high){
+  if(!far)return dryWall(k,a,b,high);
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),turn=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+  k.as('rock',()=>slab(k,L,high+.2,.3,[.36,.33,.275],[(a[0]+b[0])/2,high/2-.1,(a[1]+b[1])/2],[0,turn,0]));
 }
 // Hurdle: stakes with split willow woven between them.
 function hurdle(k,[x0,z0],[x1,z1],high=.85){

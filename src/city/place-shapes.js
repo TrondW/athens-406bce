@@ -12,7 +12,7 @@ import {blossomModel} from '../world/blossom.js';
 import {coarse} from '../sculpt/wares.js';
 import {giftModel} from '../world/kerameikos-kit.js';
 import {pottersModel} from '../world/potters-kit.js';
-import {openGroundModel} from '../world/open-ground-kit.js';
+import {dryWall,openGroundModel} from '../world/open-ground-kit.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],lime=[.60,.57,.50];
 const cloths=[[.56,.49,.36],[.44,.17,.10],[.50,.34,.13],[.33,.36,.33],[.62,.57,.46]];
@@ -97,13 +97,13 @@ function plot(o){
   return mergeGeometries([k.done(),surfaced(g)]);
 }
 function terraceWalls(w,d,deep,seed){
-  const k=kit('terrace/'+seed+deep),r=k.rng;
+  const k=kit('terrace/'+seed+deep);
   k.as('earth',()=>k.box(2*w,.2,2*d,earth,[0,-.09,0]));
-  for(const [x,z,L,turn] of [[0,d,w,0],[0,-d,w,0],[w,0,d,1],[-w,0,d,1]])for(let y=.16;y>-deep;y-=.19){
-    for(let s=-L-.1;s<L+.05;){
-      const l=Math.min(L+.14-s,r.range(.28,.62)),c=s+l/2,v=r.range(.74,1.12),off=r.range(-.03,.03);
-      k.box(turn?.36:l-.015,.18,turn?l-.015:.36,[.42*v,.37*v,.29*v],turn?[x+off,y-.09,c]:[c,y-.09,z+off],[0,r.range(-.05,.05),r.range(-.03,.03)]);s+=l;
-    }
+  // Round the bed with the outer face to the right of the way.
+  const c=[[-w,d],[w,d],[w,-d],[-w,-d]];
+  for(let i=0;i<4;i++){
+    const [a,b]=c[i],[e,f]=c[(i+1)%4],l=Math.hypot(e-a,f-b),u=(e-a)/l*.15,v=(f-b)/l*.15;
+    dryWall(k,[a-u,b-v],[e+u,f+v],.17,{y0:-deep,thick:.36,outer:true});
   }
   return k.done();
 }

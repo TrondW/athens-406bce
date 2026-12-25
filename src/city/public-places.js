@@ -375,8 +375,8 @@ export function terrace(o,ground){
   const h=corners(o).map(p=>ground(...p)),top=Math.max(...h),fall=top-Math.min(...h);
   return fall<.4?null:{top:top+.06,fall,deep:fall<.95?1.2:1.9,steep:fall>1.65};
 }
-// A bed on a steep slope becomes two or four narrower steps, each behind a
-// wall no higher than a person can work over.
+// A bed on a steep slope becomes two or four narrower steps, so that the wall of
+// each stays about as high as a knee.
 let steps,thresholds=null;
 // The city plan lays the beds out before any house has its doors. Once the
 // doors are fitted, a bed that would lie before one of them is given up.
@@ -396,7 +396,7 @@ export function gardenBeds(ground){
   if(steps)return steps;
   const split=(o,left)=>{
     const t=terrace(o,ground);
-    if(!t||t.fall<1.05||!left)return t?.steep?[]:[{...o,terrace:t}];
+    if(!t||t.fall<.75||!left)return t?.steep?[]:[{...o,terrace:t}];
     const c=Math.cos(o.yaw),s=Math.sin(o.yaw),at=(u,v)=>ground(o.x+c*u+s*v,o.z-s*u+c*v);
     const across=Math.abs(at(o.w,0)-at(-o.w,0))>Math.abs(at(0,o.d)-at(0,-o.d));
     if((across?o.w:o.d)<1.8)return t.steep?[]:[{...o,terrace:t}];
