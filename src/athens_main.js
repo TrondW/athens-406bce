@@ -1020,7 +1020,8 @@ async function boot() {
       engine.renderFrame(0, controls);
       return p;
     };
-    window.__heightAt = heightAt;
+    // The ground as drawn and walked on, not the plan it was cut from: on steep plots the two lie up to three metres apart.
+    window.__heightAt = (x,z)=>atticaGround(x,z);
     window.__footAt = walkableHeightAt;
     window.__setLoopPaused = (v) => { loopPaused = Boolean(v); };
     window.__setBookmark = (id) => {
