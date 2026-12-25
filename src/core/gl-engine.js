@@ -195,7 +195,7 @@ ${greenFunctions}
         vec3 weathered=clamp(scan/brightness,vec3(.16),vec3(1.96));
         vec3 rock=mix(vec3(.227,.172,.124),vec3(.484,.433,.378),smoothstep(.11,.53,mass));
         rock*=mix(vec3(1.),weathered,.72)*(.79+.59*trace)*(1.-.49*joint);
-        float town=1.-smoothstep(475.,990.,length(p-vec2(-100,-160)));
+        float walls=plTown(p),town=max(walls,1.-smoothstep(475.,990.,length(p-vec2(-100,-160))));
         float cliff=smoothstep(.20,.46,1.-n.y);
         // Grey weathered limestone in uneven beds, with dark water
         // stains running down the face and deep shadow in the open joints.
@@ -273,9 +273,9 @@ ${greenFunctions}
         float district=max(abs(p.x),abs(p.y));
         vec2 fieldUV=(p+deposit*6.)/${coverSpan.toFixed(1)}+.5;
         vec2 fieldDx=dFdx(p)/${coverSpan.toFixed(1)}, fieldDy=dFdy(p)/${coverSpan.toFixed(1)};
-        if(district>940.&&district<4100.&&pos.y>.4){
+        if(walls<.99&&district>940.&&district<4100.&&pos.y>.4){
           vec2 field=textureGrad(arFields,fieldUV,fieldDx,fieldDy).rg;
-          float weight=smoothstep(.4,2.6,pos.y)*(1.-.75*gtTurf)*(1.-tread)*(1.-smoothstep(3600.,4060.,district));
+          float weight=smoothstep(.4,2.6,pos.y)*(1.-.75*gtTurf)*(1.-tread)*(1.-smoothstep(3600.,4060.,district))*(1.-walls);
           float stubble=field.r*weight*clamp(.91+patchTone+.81*drift,.5,1.15);
           float ears=field.g*weight;
           float remote=smoothstep(69.,157.,length(vViewPosition));

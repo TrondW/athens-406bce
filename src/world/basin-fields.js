@@ -7,7 +7,7 @@ import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
 import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
-import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
+import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded,isInsideThemistocleanWall} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {nearFieldPath} from '../city/field-paths.js';
 import {atticaGround} from './attica-ground.js';
@@ -155,6 +155,8 @@ export function fieldLayout(ix,iz,soil=atticaGround){
   const rng=new RNG('harvest/'+ix+'/'+iz);
   const x=(ix+rng.range(.33,.67))*span/3,z=(iz+rng.range(.33,.67))*span/3;
   if(Math.max(Math.abs(x),Math.abs(z))<984||rng.chance(.09)||soil(x,z)<1.6)return;
+  // Land inside the wall is laid out by tools/inner-fields.mjs.
+  if(isInsideThemistocleanWall(x,z))return;
   if(isCivicOrWaterExcluded(x,z,23)||touchesBurialPlot(x,z,24))return;
   if(walls.some(w=>distToPolylineWithTangent(x,z,w).dist<27))return;
   const dx=soil(x+6,z)-soil(x-6,z),dz=soil(x,z+6)-soil(x,z-6),grade=Math.hypot(dx,dz)/12;
