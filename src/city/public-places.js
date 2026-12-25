@@ -31,6 +31,7 @@ import {frameShare} from '../core/frame-share.js';
 import {fires} from '../materials/fire-kit.js';
 import {workYards,yardSolids} from './work-yards.js';
 import {areopagusRock,rockAt,rockSolids} from '../world/areopagus-rock.js';
+import {cragAt,lykabettosRock} from '../world/lykabettos-rock.js';
 import {openGroundSolids,openPlaces} from './open-ground.js';
 import {placeSolids,placeTreads} from '../data/place-solids.js';
 
@@ -368,6 +369,13 @@ function layAreopagus(root,ground){
   Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:6,interpretation:'Rock-cut stair and beds: attested on the hill, undated. Altar of Athena Areia and the stones of Outrage and Ruthlessness: Pausanias 1.28.5, a later witness. Places, sizes and the relief of the rock: conjectural.'});
   root.add(mesh);
 }
+// The crag on Lykabettos, seen from the whole north-east and walked on like the hill below it.
+function layLykabettos(root,ground){
+  const {geometry,y}=lykabettosRock(ground),mesh=new Mesh(geometry,kitMaterial());
+  mesh.position.set(cragAt[0],y,cragAt[1]);mesh.name='lykabettos:rock';mesh.castShadow=mesh.receiveShadow=true;
+  Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:24,interpretation:'A bare limestone crag: attested (Xenophon, Oikonomikos 19.6; Plato, Kritias 112a). The course of each scarp: conjectural.'});
+  root.add(mesh);
+}
 // A few models of each kind, shared by every place that uses them.
 const clothes=4,plots=5;
 // On a slope a bed is a level terrace behind dry-stone walls.
@@ -527,6 +535,6 @@ export function buildPublicPlaces(ground){
     return asked||!!m;
   };
   layWalkFloors(root,sites,ground);
-  layAreopagus(root,ground);
+  layAreopagus(root,ground);layLykabettos(root,ground);
   return root;
 }
