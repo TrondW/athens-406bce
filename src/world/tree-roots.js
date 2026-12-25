@@ -263,10 +263,25 @@ export async function secondaryBark(geometry) {
     // stretching one column of the bark plate across the whole face.
     const chart=geometry.userData.longitudinalBark&&geometry.attributes.uv;
     const detail=chart||normal;
-    const [simplified,error]=MeshoptSimplifier.simplifyWithAttributes(
-      indices,position.array,3,detail.array,detail.itemSize,chart?[.75,.75]:[.003,.003,.003],keep,
-      3*Math.floor(indices.length*.32/3),.012,['ErrorAbsolute']);
-    if(!simplified.length||simplified.length>=indices.length||error>.0121)return geometry;
+    // Three corners on one column of the chart would smear it over a face. That
+    // happens to a single sliver at some weights and not at the next.
+    const smeared=list=>{
+      if(!chart)return false;
+      for(let i=0;i<list.length;i+=3){
+        const a=chart.getX(list[i]),b=chart.getX(list[i+1]),c=chart.getX(list[i+2]);
+        if(Math.max(a,b,c)-Math.min(a,b,c)<=.001)return true;
+      }
+      return false;
+    };
+    let simplified=null;
+    for(const weight of chart?[.75,.9,1.1,.6,1.3,.5,1.6,2]:[0]){
+      const [list,error]=MeshoptSimplifier.simplifyWithAttributes(
+        indices,position.array,3,detail.array,detail.itemSize,chart?[weight,weight]:[.003,.003,.003],keep,
+        3*Math.floor(indices.length*.32/3),.012,['ErrorAbsolute']);
+      if(!list.length||list.length>=indices.length||error>.0121||smeared(list))continue;
+      simplified=list;break;
+    }
+    if(!simplified)return geometry;
     const result=new BufferGeometry();
     for(const [key,attribute] of Object.entries(geometry.attributes))result.setAttribute(key,attribute);
     result.setIndex(new BufferAttribute(simplified,1));
