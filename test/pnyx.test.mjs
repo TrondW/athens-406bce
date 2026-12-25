@@ -376,7 +376,8 @@ test('Pnyx fill shares both world-space soil cuts and relief with Attica and kee
   assert.equal(m.aoMap,earth.material.aoMap);
   assert.equal(m.aoMap.channel,1);
   const assemble=material=>{
-    const shader={fragmentShader:'#include <common>\n#include <normal_fragment_maps>',uniforms:{}};
+    // The hill's own footing now reaches the ground through the vertex shader too, as three hands it over.
+    const shader={vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <normal_fragment_maps>',uniforms:{}};
     material.onBeforeCompile(shader);
     return shader;
   };
