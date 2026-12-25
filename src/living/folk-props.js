@@ -359,5 +359,11 @@ export const props={
     k.basket(.165,.19,[.36,.26,.12],[0,-.36,0],{flare:.20});if(full){k.ball(.155,[.55,.38,.15],[0,-.20,0],[1,.42,1],[],2);for(let i=0;i<30;i++){const a=i*2.4,d=.15*Math.sqrt(i/30);k.ball(.007,[.66,.48,.21],[Math.cos(a)*d,-.20+.065*Math.sqrt(1-d*d/.0243),Math.sin(a)*d],[1.6,.8,.9],[0,a,0],0)}}
     k.cord([[-.185,-.19,0],[-.15,-.06,0],[-.05,-.004,0],[.05,-.004,0],[.15,-.06,0],[.185,-.19,0]],.009,dark,18,6);
   })}])),
+  // A lantern on its ring: a clay lamp behind panes of thin hide in a bronze frame (market-folk.js).
+  'hand-lantern':{bone:'R_Hand',hang:'palm',far:70,make:make('hand-lantern',k=>{
+    k.cord([[-.062,-.13,0],[-.045,-.05,0],[0,-.004,0],[.045,-.05,0],[.062,-.13,0]],.005,dark,14,6);
+    k.turn([[.001,-.095],[.030,-.10],[.070,-.13],[.074,-.138],[.062,-.138]],bronze,[],[],16);k.turn([[.001,-.335],[.074,-.335],[.076,-.318],[.062,-.316]],bronze,[],[],16);
+    k.turn([[.060,-.317],[.063,-.23],[.060,-.138]],[2.6,1.05,.26],[],[],16);for(let i=0;i<4;i++){const a=.785+i*1.571;k.rod([.066*Math.cos(a),-.33,.066*Math.sin(a)],[.066*Math.cos(a),-.13,.066*Math.sin(a)],.005,dark,6)}
+  })},
   ...Object.fromEntries(['basket','olives','jug','bucket','oilFlask','fish','leeks','skin'].map(n=>['hand-'+n,{bone:'R_Hand',hang:'palm',far:34,make:()=>load('hand',n).clone()}])),
 };

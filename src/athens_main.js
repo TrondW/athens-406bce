@@ -310,7 +310,7 @@ async function boot() {
       engine.addWorld(cityPictures((x,z)=>atticaGround(x,z,soil)),{outsideTemple:true});
       engine.onUpdate(()=>{
         const x=engine.camera.position.x-engine.worldRoot.position.x,z=engine.camera.position.z-engine.worldRoot.position.z;
-        paving.userData.update(x,z,1,playing()?3:Infinity);places.userData.update(x,z,false,playing()?makers:null);
+        paving.userData.update(x,z,1,playing()?3:Infinity);places.userData.update(x,z,false,playing()?makers:null,engine.dateSpec?.localSolarHour);
       });
       // Make the next models between frames, before the walker needs them.
       const idle=limit=>{

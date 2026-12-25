@@ -28,6 +28,8 @@ export const bustle={
   work:table([[0,0],[5.4,.05],[6.8,.85],[11.4,1],[12.8,.4],[14.6,.35],[15.8,.9],[18,.75],[19.3,.12],[20.5,0],[24.01,0]]),
   rest:table([[0,0],[6,.15],[8,.6],[11,.75],[14,.9],[17,1],[19,.95],[20.4,.35],[22,.04],[24.01,0]]),
   watch:()=>1,
+  // Whoever minds a shut market goes his round from dusk to first light.
+  nightwatch:table([[0,1],[5,1],[5.7,0],[19.2,0],[19.9,1],[24.01,1]]),
   // The Assembly met at dawn and was over by the heat of the day; see assembly.js.
   assembly:table([[0,0],[5.7,0],[6.8,1],[12.1,1],[12.9,0],[24.01,0]]),
   quiet:table([[0,0],[6,.1],[6.8,0],[12.4,0],[13.4,.5],[17,1],[19,.9],[20.4,.3],[22,0],[24.01,0]]),
