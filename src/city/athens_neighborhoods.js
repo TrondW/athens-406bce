@@ -5163,6 +5163,8 @@ function* neighborhoods(){
   // The gate in the court wall of a house on its own plot. Where a terrace carries the house, the
   // steps begin at its edge. settleDoors fits them with those of the streets.
   function sideGates(house,spec,terrain,width,terrace){
+    // The archived layout before the street plan keeps the lanes and yards it was fitted with.
+    if(oldPlan)return;
     const {rotY,scaleX:sx,scaleY:sy,scaleZ:sz,y}=house;
     for(const side of spec.sideDoors??[]){
       const wall=side.x*sx,[X,Z]=terrain.toW(terrace?Math.max(wall,.518*(width+1.8)):wall,side.z*sz),[u,v]=terrain.toW(wall,side.z*sz);
