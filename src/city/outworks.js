@@ -7,7 +7,7 @@
 import {waysideShrine} from '../world/base-reliefs.js';
 import {setSmall} from '../world/small-places.js';
 import {Group,Mesh,MeshStandardMaterial,PlaneGeometry,BackSide,DoubleSide,Vector3} from 'three/webgpu';
-import {ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,LONG_WALLS,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent as near,
+import {isInsideThemistocleanWall,ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,LONG_WALLS,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent as near,
   gateOutward,gatePlan,isCivicOrWaterExcluded,roadTrace,roadWidthAt} from './athens_master_plan.js';
 import {corners,overlap} from './city-plan.js';
 import {onPlannedGround} from './public-places.js';
@@ -105,6 +105,8 @@ export function outworksPlan(free){
   const placed=[];
   const set=(kind,x,z,yaw,seed,limits)=>{
     const [w,d,h]=outworkSize[kind.split(':')[0]],o={kind,x,z,yaw,w,d,h,seed};
+    // The dead lie before the walls. Near a corner of the ring "outwards from the gate" can lead back into the city.
+    if((kind==='tombs'||kind==='mound')&&corners(o).some(([u,v])=>isInsideThemistocleanWall(u,v)))return null;
     if(!free(o,limits)||placed.some(p=>Math.hypot(p.x-x,p.z-z)<Math.hypot(p.w,p.d)+Math.hypot(w,d)+.5&&overlap({...o,w:w+.35,d:d+.35},p)))return null;
     placed.push(o);return o;
   };

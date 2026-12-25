@@ -2,7 +2,7 @@ import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
-import {ANCIENT_ROADS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent,gateClosure,gateOutward,roadTrace,roadWidthAt} from '../src/city/athens_master_plan.js';
+import {ANCIENT_ROADS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent,gateClosure,gateOutward,isInsideThemistocleanWall,roadTrace,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {corners,overlap} from '../src/city/city-plan.js';
 import {gateLife,outworkClearance,outworksPlan} from '../src/city/outworks.js';
 import {outworkModel} from '../src/world/outworks-kit.js';
@@ -51,4 +51,10 @@ test('every ware of the hawkers outside the gates can be made',()=>{
   const wares=new Set(Object.values(gateLife).flatMap(l=>l.stalls??[]));
   assert.ok(wares.has('lamps'));
   for(const ware of wares)assert.ok(outworkModel('stall:'+ware,1).attributes.position.count>300,ware);
+});
+
+test('graves lie outside the city wall',()=>{
+  const graves=plan.filter(o=>o.kind==='tombs'||o.kind==='mound');
+  assert.ok(graves.length>20,graves.length);
+  for(const o of graves)for(const [x,z] of corners(o))assert.ok(!isInsideThemistocleanWall(x,z),`${o.kind} of the ${o.gate} gate at ${o.x.toFixed(0)},${o.z.toFixed(0)}`);
 });
