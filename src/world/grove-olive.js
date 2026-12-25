@@ -145,6 +145,8 @@ export function groveOliveWood(species,age='bearing'){
     const mine=Math.atan2(host.out.dot(leave.v),host.out.dot(leave.u));
     l.across=host.h.across+host.angle/TAU*host.h.repeats-mine/TAU*l.repeats;
     l.along=host.h.along+(host.run-leave.run)*.71;
+    // The seam of its own chart lies on the side that looks into the older wood.
+    l.host=host.h;l.turn=mine+PI;
   }
 
   const positions=[],uv=[],shade=[],triangles=[],bent=[];
@@ -160,8 +162,9 @@ export function groveOliveWood(species,age='bearing'){
     for(const [i,{centre,run,radius,u,v}] of rings.entries()){
       const ring=positions.length/3;
       const occlusion=.69+.31*min(1,max(0,(centre.y-.2)*1.36));
+      let drift=0;
       for(let k=0;k<=sides;k++){
-        const a=TAU*(k%sides)/sides;
+        const a=TAU*(k%sides)/sides+(l.turn??0);
         const ridge=ridgeAt(l,a,run),r=radius*(1+ridge*min(1,radius*6));
         skin.set(0,0,0).addScaledVector(u,cos(a)).addScaledVector(v,sin(a));
         at.copy(centre).addScaledVector(skin,r);
@@ -178,7 +181,18 @@ export function groveOliveWood(species,age='bearing'){
           skin.multiplyScalar(1-way[1]).addScaledVector(way[0],way[1]).normalize();
           at.addScaledVector(skin,swell*(1.25+.28*sin(a*5+run*23+l.grain)));
         }
-        vertex(at,l.across+k*l.repeats/sides,l.along+run*.71,occlusion*(1+ridge*.89)*crease,way&&[skin.clone(),1.4*way[1]]);
+        // Close to the older limb the bark lies on that one's chart, so that where the
+        // two skins cross, the same crack runs on in both. Away from it the limb
+        // gradually takes to its own.
+        let s=l.across+(k/sides+(l.turn??0)/TAU)*l.repeats,t=l.along+run*.71;
+        if(l.host){
+          const b=beside(l.host,at),far=max(.16,1.7*radius),f=min(1,max(0,(b.gap-.03)/far)),keep=1-f*f*(3-2*f);
+          if(keep>0){
+            let d=l.host.across+b.angle/TAU*l.host.repeats-s;d-=Math.round(d-drift);drift=d;
+            s+=keep*d;t+=keep*(l.host.along+b.run*.71-t);
+          }
+        }
+        vertex(at,s,t,occlusion*(1+ridge*.89)*crease,way&&[skin.clone(),1.4*way[1]]);
         if(i&&k){
           const a=ring+k-1,b=a-sides-1;
           triangles.push(b,b+1,a,b+1,a+1,a);
@@ -187,8 +201,8 @@ export function groveOliveWood(species,age='bearing'){
       l.seams.push(ring,ring+sides);
     }
     const tip=positions.length/3;
-    vertex(rings.at(-1).centre,l.across+.5/sides,1,1);
-    vertex(rings[0].centre,l.across+.5/sides,0,.72);
+    vertex(rings.at(-1).centre,uv.at(-2*sides-1),uv.at(-1)+.05,1);
+    vertex(rings[0].centre,uv[2*start]+.5/sides,uv[2*start+1]-.05,.72);
     for(let k=0;k<sides;k++){
       const end=tip-sides-1+k;
       triangles.push(tip,end,end+1,tip+1,start+k+1,start+k);
