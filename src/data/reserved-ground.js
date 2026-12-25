@@ -21,6 +21,7 @@ import {gardenAt} from '../world/garden-plan.js';
 import {inPasture} from '../world/pasture-plan.js';
 import {inFruitGarden} from '../world/fruit-plan.js';
 import {inInnerField} from '../world/inner-fields-plan.js';
+import {inYard,onYardPath} from '../world/olympieion-yard-plan.js';
 import {onFieldWork} from '../world/wayside-plan.js';
 import {onGrandGround} from '../city/grand-garden-plan.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../streaming/hero-buildings.js';
@@ -73,6 +74,9 @@ const fields=[
   {id:'grand-houses',on:onGrandGround,keep:{plants:0,trees:0,wild:0},why:'slaves sweep the street before a large house, and the land beside it is dug; its own plants are in city/grand-garden-plan.js'},
   {id:'fruit-orchard',on:inFruitGarden,keep:{plants:0,trees:0}},
   {id:'wayside-fields',on:(x,z,pad)=>Boolean(onFieldWork(x,z,pad)),keep:{plants:0,trees:0},why:'walls, heaps and paths; the fields between them stay open'},
+  // The tool that finds room for the stones asks for wild ground: it must not see its own stones.
+  {id:'olympieion-paths',on:onYardPath,keep:{wild:0},why:'paths round the unfinished temple'},
+  {id:'olympieion-yard',on:inYard,keep:{plants:0,trees:.4},why:'paths, drums and blocks round the unfinished temple (world/olympieion-yard-plan.js)'},
   {id:'inner-fields',on:inInnerField,keep:{plants:0,trees:0},why:'plots, huts and lanes on the land inside the wall (data/inner-fields.js); they set their own plants'},
 ];
 // A herm of the ways, and the ground in front of it where he who comes to it stands.

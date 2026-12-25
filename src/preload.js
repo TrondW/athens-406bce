@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='80526bcc78a0d387';
+window.__SHADERS_VERSION='06158e61f5ca0ed7';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
@@ -223,6 +223,7 @@ const city=["/src/athens_main.js",
 "/src/living/field-work.js",
 "/src/living/lyceum-folk.js",
 "/src/living/inner-folk.js",
+"/src/living/yard-folk.js",
 "/src/living/land-folk.js",
 "/src/living/assembly.js",
 "/src/living/square-life.js",
@@ -550,6 +551,7 @@ const city=["/src/athens_main.js",
 "/src/world/field-reserves.js",
 "/src/plants/scans.js",
 "/src/world/field-ways.js",
+"/src/world/olympieion-yard-plan.js",
 "/src/plants/tree-forms.js",
 "/src/world/shade-planting.js",
 "/src/plants/curtains.js",
@@ -558,6 +560,7 @@ const city=["/src/athens_main.js",
 "/src/world/south-forecourt.js",
 "/src/city/kerameikos-yard.js",
 "/src/data/farm-plots.js",
+"/src/data/open-ground.js",
 "/src/city/agrai.js",
 "/src/world/ilissos-boulders.js",
 "/src/world/vitex.js",
@@ -825,7 +828,6 @@ const city=["/src/athens_main.js",
 "/src/geo/port-quay.js",
 "/src/world/potters-kit.js",
 "/src/world/camp-kit.js",
-"/src/data/open-ground.js",
 "/src/world/open-ground-kit.js",
 "/src/geo/port-places.js",
 "/src/city/ships.js",
@@ -912,6 +914,7 @@ const city=["/src/athens_main.js",
 "/src/world/basin-groves.js",
 "/src/world/academy-grove.js",
 "/src/world/pasture-scrub.js",
+"/src/data/olympieion-yard.js",
 "/src/city/kerameikos-wares.js",
 "/src/city/court-runoff.js",
 "/src/city/industrial-masonry.js",

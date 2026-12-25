@@ -272,7 +272,7 @@ export const places=[
     line:'Tyrants began it, democracy left it alone. The city has been walking round these giant blocks for a century.',
     known:'The huge foundations and column drums of the first temple have been found beneath the later one. The tall Corinthian columns standing today are Hellenistic and Roman.',
     inferred:'How much of the platform was visible in 406.',
-    invented:'Where each abandoned block lies.',cite:['Weller, Athens and its Monuments (1913)','Wikipedia, Temple of Olympian Zeus']},
+    invented:'Where each abandoned block and drum lies, the trodden paths, the olives, the plain altar at the stair, and everyone who sits or plays there.',cite:['Aristotle, Politics 1313b','Weller, Athens and its Monuments (1913)','Wikipedia, Temple of Olympian Zeus']},
   {id:'ilissos',area:'Ilissos',name:'Banks of the Ilissos',greek:'Ἰλισσός',date:'Summer 406 BCE',at:[600,470],r:75,view:[riverArrival.x,riverArrival.z,riverArrival.yaw,riverArrival.pitch],
     record:'water-kallirrhoe',
     line:'Shade, cool water and cicadas, just outside the walls. Plato sets one of his loveliest dialogues by this stream.',
