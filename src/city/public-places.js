@@ -33,7 +33,8 @@ import {fires} from '../materials/fire-kit.js';
 import {workYards,yardSolids} from './work-yards.js';
 import {areopagusRock,rockAt,rockSolids} from '../world/areopagus-rock.js';
 import {cragAt,lykabettosRock} from '../world/lykabettos-rock.js';
-import {openGroundSolids,openPlaces} from './open-ground.js';
+import {offGround,openGroundSolids,openPlaces} from './open-ground.js';
+import {settled} from '../world/settle.js';
 import {placeSolids,placeTreads} from '../data/place-solids.js';
 
 // Shrine images that have a detailed cast in the gallery of statues: figure, finish, height.
@@ -493,6 +494,12 @@ export function buildPublicPlaces(ground){
     const first=[...new Set(sites.filter(o=>(o.site||o.trade==='shrine')&&large.test(o.kind)).map(o=>o.kind))];
     const next=()=>{const kind=first.pop();if(!kind)return;if(!models.has(kind))models.set(kind,model(kind));setTimeout(next,30)};setTimeout(next,0);
   }
+  // On uneven ground an open place gets a copy of its own, every piece let down to the soil.
+  const lay=(o,mesh,kind)=>{
+    const old=mesh.userData.own;mesh.userData.own=null;
+    if(o.use&&(o.uneven??=offGround(o)>.04))mesh.geometry=mesh.userData.own=settled(models.get(kind),mesh,ground);else mesh.geometry=models.get(kind);
+    old?.dispose();
+  };
   let turn=0;
   // x, z and the square of the reach of each.
   const at=Float64Array.from(sites.flatMap(o=>[o.x,o.z,o.far*o.far]));
@@ -507,7 +514,7 @@ export function buildPublicPlaces(ground){
       const closed=!!o.hours&&!stallOpen(o.hours,hour);
       if(closed&&!o.shut){if(o.mesh){root.remove(o.mesh);o.mesh=null}continue}   // pots go home with the potter
       const d=Math.sqrt(d2),kind=closed?o.shut:o.light&&d>(o.turn??30)+(o.mesh?.userData.kind===o.kind?6:0)?o.light:o.kind;
-      if(o.mesh&&d>o.far+15){root.remove(o.mesh);o.mesh=null}
+      if(o.mesh&&d>o.far+15){root.remove(o.mesh);o.mesh.userData.own?.dispose();o.mesh=null}
       if(d>o.far||o.mesh?.userData.kind===kind||o.set&&!vasesReady())continue;
       if(!models.has(kind)){
         const ready=makers?.take(kind);
@@ -515,11 +522,11 @@ export function buildPublicPlaces(ground){
         else if(ready!==false&&makers?.ask(kind,d))continue;
         else{if(made&&!all)continue;const m=all?model(kind):frameShare.give('places',9,()=>model(kind));if(!m)continue;made=true;models.set(kind,m)}
       }
-      if(o.mesh){o.mesh.geometry=models.get(kind);o.mesh.userData.kind=kind;o.mesh.castShadow=kind!==o.light;for(const c of o.mesh.children)c.visible=!closed;continue}
+      if(o.mesh){lay(o,o.mesh,kind);o.mesh.userData.kind=kind;o.mesh.castShadow=kind!==o.light;for(const c of o.mesh.children)c.visible=!closed;continue}
       const mesh=new Mesh(models.get(kind),o.set?vaseMaterial():models.get(kind).attributes.surf?kitMaterial():/^flower/.test(o.kind)?bed(o.what):material),g=(u,v)=>ground(o.x+u,o.z+v);
       mesh.name='local-'+o.kind;mesh.userData.kind=kind;mesh.castShadow=o.kind[0]!=='p'&&kind!==o.light;mesh.receiveShadow=true;
       n.set((g(-1.5,0)-g(1.5,0))*o.lean,3,(g(0,-1.5)-g(0,1.5))*o.lean).normalize();
-      mesh.position.set(o.x,(o.y??g(0,0))+(o.lift??0),o.z);mesh.quaternion.setFromUnitVectors(up,n);mesh.rotateY(o.yaw);
+      mesh.position.set(o.x,(o.y??g(0,0))+(o.lift??0),o.z);mesh.quaternion.setFromUnitVectors(up,n);mesh.rotateY(o.yaw);if(o.use)lay(o,mesh,kind);
       const coals=o.fires??offering(o.trade);if(coals)mesh.add(fires(coals,mesh.name+':fire'));
       root.add(mesh);o.mesh=mesh;if(o.shut){const goods=new Group();goods.visible=!closed;mesh.add(goods);setSmall(o.kind,o,goods)}else setSmall(o.kind,o,mesh);
     }

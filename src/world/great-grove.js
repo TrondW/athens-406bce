@@ -17,6 +17,8 @@ import {boxC,cylinder,lathe} from '../arch/geom.js';
 import {kit} from './small-kit.js';
 import {kitMaterial,surfaced} from './sanctuary-surface.js';
 import {hewnVessel} from './hewn-vessel.js';
+import {blockStone} from './block-stone.js';
+export {blockStone};
 import {RNG} from '../core/rng.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -25,13 +27,6 @@ export const tones={wood:[.20,.135,.08],pale:[.36,.265,.16],reed:[.47,.37,.19],c
 const {wood,pale,reed,clay,stone,lime,hemp,bark}=tones;
 
 export const shade=(c,k)=>c.map(v=>v*k);
-export function blockStone(rng,detail=2){
-  const g=new T.IcosahedronGeometry(1,detail),p=g.attributes.position,v=new T.Vector3(),cuts=[];
-  for(let i=0;i<8;i++)cuts.push([new T.Vector3(...rng.sphere()).normalize(),rng.range(.62,.86)]);
-  cuts.push([new T.Vector3(0,1,0),.66],[new T.Vector3(0,-1,0),.66]);
-  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);for(const [c,d] of cuts){const o=v.dot(c)-d;if(o>0)v.addScaledVector(c,-o*.93)}p.setXYZ(i,v.x,v.y,v.z)}
-  g.computeVertexNormals();return g;
-}
 // A fieldstone as it shows in a wall some way off: a rough face with worn
 // edges towards +z, eight triangles.
 function faceStone(rng){
