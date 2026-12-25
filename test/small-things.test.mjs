@@ -62,3 +62,14 @@ test('nothing is mirrored; things go with the object they stand on',()=>{
 test('grades change with distance and hold their step a little past the limit',()=>{
   assert.equal(smallLevel(.5,.2),0);assert.equal(smallLevel(1000,.2),3);const end=11*.2;assert.equal(smallLevel(end*1.05,.2,0),0);assert.equal(smallLevel(end*1.05,.2,1),1);assert.equal(smallLevel(end*1.2,.2,0),1);
 });
+test('no basket holds bare tan lumps that read as potatoes',async()=>{
+  const {fillKind,fillBasket}=await import('../src/world/basket-fill.js');
+  const is={heap:[[.52,.39,.17],[.52,.36,.20],[.46,.34,.15],[.52,.33,.12],[.46,.37,.25],[.55,.45,.29]],pear:[[.42,.30,.08],[.55,.40,.10],[.52,.30,.075]],
+    loaf:[[.42,.25,.10],[.44,.24,.09],[.42,.26,.09]],onion:[[.33,.125,.045]],garlic:[[.68,.60,.50]],round:[[.16,.022,.045],[.13,.17,.05],[.30,.050,.036],[.56,.50,.38]]};
+  for(const [kind,list] of Object.entries(is))for(const c of list){
+    assert.equal(fillKind(c),kind,c.join());
+    let triangles=0,balls=0;
+    fillBasket({add(g){g.computeBoundingBox();assert.ok(Number.isFinite(g.boundingBox.max.y));triangles+=(g.index?.count??g.attributes.position.count)/3},ball(){balls++}},.24,.24,[0,0,0],c,.045);
+    assert.equal(balls>0,kind==='round');assert.ok(triangles<9000,kind+' '+triangles);
+  }
+});

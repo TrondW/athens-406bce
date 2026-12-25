@@ -3,6 +3,7 @@
 // draws marble, limestone, timber, plaster, clay, bronze and cloth in a single
 // draw. The grain comes from the city's own CC0 photographs, packed into one
 // small texture array. Stain, wear and damp are computed.
+import {fillBasket} from './basket-fill.js';
 import {at as addressOf} from '../core/address.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -137,10 +138,7 @@ export function kit(seed){
     const rows=Math.max(4,Math.round(h/.032));
     for(let i=0;i<rows;i++)add(new T.TorusGeometry(r*(1-flare+flare*i/(rows-1)),h/rows*.62,5,16),c,[p[0],p[1]+h*(i+.5)/rows,p[2]],[Math.PI/2,0,0],1,.2);
     add(new T.CylinderGeometry(r*.9,r*(1-flare),h*.7,14),c.map(v=>v*.45),[p[0],p[1]+h*.36,p[2]]);
-    if(fill)for(let i=0;i<Math.round(r*r*.75/(lump*lump));i++){
-      const a=i*2.4,d=r*.82*Math.sqrt(rng.random());
-      ball(lump*rng.range(.8,1.15),fill,[p[0]+Math.cos(a)*d,p[1]+h*.80+.55*(r-d)*.35,p[2]+Math.sin(a)*d],[1,rng.range(.75,1),1],[rng.range(0,3),0,0],lump<.03?0:1);
-    }
+    if(fill)fillBasket({add,ball},r,h,p,fill,lump);
   }
   // Parts made inside `f` are of this stuff, whatever their colour.
   const as=(kind,f)=>{const old=forced;forced=MADE[kind];try{return f()}finally{forced=old}};
