@@ -4,7 +4,7 @@
 for(const href of ["/src/ui/threshold.js","/src/ui/settings.js","/src/game/save.js","/src/ui/saves.js","/src/ui/fit.js","/src/life/state.js","/src/life/hud/moon.js","/src/life/calendar.js"]){
   const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='high';link.href=href;document.head.append(link);
 }
-window.__SHADERS_VERSION='9e53cec466abf714';
+window.__SHADERS_VERSION='d8df77bdd1a4d71a';
 let asked=false;
 const askForCity=window.__askForCity=()=>{
 if(asked)return;asked=true;
@@ -377,6 +377,7 @@ const city=["/src/athens_main.js",
 "/src/arch/entrance-court.js",
 "/src/city/civic-fixtures.js",
 "/src/city/street-footbridges.js",
+"/src/plants/leaf-chart.js",
 "/src/city/palaistra-floors.js",
 "/src/city/lost-sites.js",
 "/src/city/agora-quarters.js",
@@ -407,6 +408,7 @@ const city=["/src/athens_main.js",
 "/src/living/folk-gait.js",
 "/src/living/swimming.js",
 "/src/living/folk-clips.js",
+"/src/world/basket-fill.js",
 "/src/city/agora-layout.js",
 "/src/city/hill-sites.js",
 "/src/city/kerameikos-z.js",
@@ -624,6 +626,7 @@ const city=["/src/athens_main.js",
 "/src/city/access-doors.js",
 "/src/city/stair-bedding.js",
 "/src/city/kydathenaion.js",
+"/src/city/grave-paint.js",
 "/src/city/terrace-masonry.js",
 "/src/city/hillside-terraces.js",
 "/src/city/house-margins.js",
@@ -1126,6 +1129,7 @@ const first=preload([["/src/data/baked/civic.json","fetch"],
 ["/src/sculpt/wares.js","fetch"],
 ["/src/vendor/three.module.js","fetch"],
 ["/src/world/areopagus-rock.js","fetch"],
+["/src/world/basket-fill.js","fetch"],
 ["/src/world/city-grading.js","fetch"],
 ["/src/world/museum-vases-data.js","fetch"],
 ["/src/world/museum-vases.js","fetch"],

@@ -1,7 +1,7 @@
 // Opens the live city as a player would and measures loading, walking and memory.
 //   node tools/speed-lab.mjs OUT_DIR [--q 'a=1&b=2'] [--cpu] [--walk] [--js file.js] [--alone] [--size 1440x810] [--root COPY]
 // --cpu saves a CPU profile of loading and prints the most costly functions and files.
-// --walk walks ten routes in real time and lists the slow frames.
+// --walk walks fifteen routes in real time and lists the slow frames.
 // --visit opens the title as a visitor sees it; otherwise the walk starts at once.
 // --slow walks too, and names the functions that ran in each slow frame.
 import fs from 'node:fs';

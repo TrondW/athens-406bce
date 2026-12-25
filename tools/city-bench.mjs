@@ -1,4 +1,4 @@
-// Loading, frame time and hitches at ten places, in one table.
+// Loading, frame time and hitches at fifteen places, in one table.
 //   node tools/city-bench.mjs OUT_DIR                     this copy
 //   node tools/city-bench.mjs OUT_DIR --against COPY      COPY first, then this one
 //   node tools/city-bench.mjs OUT_DIR --table             print the table again
@@ -25,7 +25,7 @@ line('',names);
 line('first control, s',load.map(l=>((l.playable??l.ready)/1000).toFixed(1)));
 line('everything ready, s',load.map(l=>(l.ready/1000).toFixed(1)));
 line('memory at start, MB',load.map(l=>l.heap));
-line('memory after ten walks, MB',walk.map(w=>w.at(-1).heap));
+line('memory after the walks, MB',walk.map(w=>w.at(-1).heap));
 line('shader programs',load.map(l=>l.programs));
 const cols=['still','calls','median','p95','max','over50'];
 console.log('\n'+'place'.padEnd(14)+cols.map(c=>c.padStart(sets.length*9)).join(''));

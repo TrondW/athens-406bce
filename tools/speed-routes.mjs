@@ -10,4 +10,9 @@ export const routes=[
   {id:'dipylon',x:-664,z:-762,yaw:.64,seconds:12,run:1},
   {id:'melite',x:-520,z:-250,yaw:0,seconds:12,run:1,turn:.12},
   {id:'ilissos',x:539,z:472,yaw:-1.51,seconds:10},
+  {id:'inner fields',x:-1080,z:130,yaw:.6,seconds:12,run:1,turn:.1},
+  {id:'wall foot',x:-395,z:716,yaw:1.2,seconds:12,run:1,turn:.1},
+  {id:'farm',x:640,z:575,yaw:.9,seconds:12,run:1,turn:.15},
+  {id:'tomb road',x:-800,z:-840,yaw:.7,seconds:12,run:1},
+  {id:'hill houses',x:-35,z:-930,yaw:.3,seconds:12,turn:.15},
 ];
