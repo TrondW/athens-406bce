@@ -1797,7 +1797,7 @@ function buildAcropolisCliffCrags() {
     face.castShadow = face.userData.castShadow = face.receiveShadow = true;
     group.add(face);
     const blocks = new THREE.Mesh(buildCliffBlocks(geometry, name.length), karstMat);
-    setFooting(blocks.geometry, 1.2);
+    setFooting(blocks.geometry, 3);
     blocks.name = 'acropolis-rim-blocks-' + name;
     declareRole(blocks, { ground: 'outcrop' });
     blocks.castShadow = blocks.userData.castShadow = blocks.receiveShadow = true;
