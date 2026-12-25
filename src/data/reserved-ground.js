@@ -23,7 +23,7 @@ import {inFruitGarden} from '../world/fruit-plan.js';
 import {inInnerField} from '../world/inner-fields-plan.js';
 import {inYard,onYardPath} from '../world/olympieion-yard-plan.js';
 import {onFieldWork} from '../world/wayside-plan.js';
-import {onFarmstead} from '../world/farmstead-plan.js';
+import {farmTrees,onFarmstead} from '../world/farmstead-plan.js';
 import {onGrandGround} from '../city/grand-garden-plan.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../streaming/hero-buildings.js';
 import {onReliefStand,standRadius,standsNear} from './relief-places.js';
@@ -67,7 +67,9 @@ const civic=[
 ];
 
 // Farm plots plant themselves.
+const farmhouseTrees=farmTrees(),orchardTree=new Set();for(const t of farmhouseTrees)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)orchardTree.add(Math.floor(t.x/5+i)+','+Math.floor(t.z/5+j));
 export const fields=[
+  {id:'farm-trees',on:(x,z,pad=0)=>orchardTree.has(Math.floor(x/5)+','+Math.floor(z/5))&&farmhouseTrees.some(t=>Math.hypot(t.x-x,t.z-z)<3.8+pad),keep:{trees:0},why:'the figs, pears and almonds round a farmhouse keep wild trees at a distance'},
   {id:'great-orchard',on:(x,z,pad)=>onPlot(orchard,x,z,pad),keep:{plants:0,trees:0}},
   {id:'vineyard',on:(x,z,pad)=>onPlot(vineyard,x,z,pad),keep:{plants:0,trees:0}},
   {id:'east-pasture',on:inPasture,keep:{plants:0,trees:0},why:'grazing, sheepfold and threshing floor'},

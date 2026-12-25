@@ -88,7 +88,7 @@ function seat(site,fire=false){
     high=Math.max(high,y);
   }
   if(high-low>(fire?.045:.118))return false;
-  site.y=low-(fire?.014:.04);
+  site.y=low-(fire?.014:.04+(site.sunk??0));
   site.matrix=m.setPosition(x,site.y,z);
   return true;
 }
@@ -160,7 +160,7 @@ function layOut(){
   }
   // Others live on the open land farther in, among the plots.
   const inner=tents.length;
-  for(const [x,z,rotY,scale] of innerHuts){const t={x,z,rotY,scale};if(seat(t))tents.push(t)}
+  for(const [x,z,rotY,scale] of innerHuts){const t={x,z,rotY,scale,sunk:.01};if(seat(t))tents.push(t)}
   return {tents,fires,outer,inner};
 }
 

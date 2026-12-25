@@ -53,6 +53,7 @@ const kept=cityPlan().squares.filter(s=>['orchard','garden','precinct','palaistr
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   const k=j*N+i,x=X0+i+.5,z=Z0+j+.5;if(!wide&&!lived[k]||master.isInsideThemistocleanWall(x,z)===beyond)continue;
   if(beyond&&(master.distToPolylineWithTangent(x,z,ring,true).dist>78||heightAt(x,z)<2||farmed.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)))continue;
+  if(beyond&&Object.values(master.ANCIENT_STREAMS).some(s=>master.distToPolylineWithTangent(x,z,s.pts,false).dist<s.width/2+4))continue;
   if(civic.some(e=>((x-e.cx)/(e.rx+3))**2+((z-e.cz)/(e.rz+3))**2<1)||!vacant(x,z,.35,false,true)||onPath(x,z,false))continue;
   if(reservedBy(x,z,'people',.5)||reservedBy(x,z,'plants',.5))continue;
   if(master.distToPolylineWithTangent(x,z,river.pts,false).dist<river.width/2+2.4||master.distToPolylineWithTangent(x,z,ring,true).dist<9)continue;

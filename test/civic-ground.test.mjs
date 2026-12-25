@@ -48,7 +48,8 @@ test('plants are repeatable, stay out of walls and use known species',()=>{
   assert.ok(count>200);
   for(const [name,[shape]] of Object.entries(species)){
     const {position,normal,color}=shape().attributes;
-    assert.ok(position.count<2600&&position.count===normal.count&&color.count===normal.count,name);
+    // Dry fennel carries every ray of its umbels, and is drawn only within thirteen metres; beyond that its far form stands there (B223).
+    assert.ok(position.count<(name==='fennel'?4600:2600)&&position.count===normal.count&&color.count===normal.count,name);
     assert.ok([...position.array,...normal.array].every(Number.isFinite),name);
   }
 });
