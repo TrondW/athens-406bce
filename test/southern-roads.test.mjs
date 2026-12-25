@@ -364,7 +364,8 @@ test('the flights of the Phaleron road stay above the gravel across the width of
       for(const u of [.01,.5,.99])for(const v of [.01,.5,.99]){
         const {x,y,z}=point(i).lerp(point(i+1),u).lerp(point(i+5).lerp(point(i+2),u),v);
         const lift=y-floor(x,z);
-        assert.ok(lift>.003&&lift<.25,'buried or over-high stair at '+[x,z,lift]);
+        // The fronts are straight now (B280), so at one end a stone may stand higher over the hollows of the road; the walk below still finds no abrupt rise.
+        assert.ok(lift>.003&&lift<.33,'buried or over-high stair at '+[x,z,lift]);
         assert.ok(Math.abs(y-steps(x,z))<.003, 'exposed step differs from fitted block on '+[from,i,x,z,y,steps(x,z)]);
         assert.ok(Math.abs(y-walk(x,z))<.016,'player height '+[x,z,y,walk(x,z)]);
       }
@@ -430,7 +431,7 @@ test('North Ring and West Melite steps clear the finished road along both edges 
         const {x,y,z}=point(i).lerp(point(i+1),u).lerp(point(i+5).lerp(point(i+2),u),v);
         const lift=y-floor(x,z);
         // Riser heights are checked above. This is the stone over the hollows of the road.
-        assert.ok(lift>.003&&lift<.262,'exposed gravel or high step '+[id,x,z,lift]);
+        assert.ok(lift>.003&&lift<.33,'exposed gravel or high step '+[id,x,z,lift]);
         assert.ok(Math.abs(y-steps(x,z))<.003, 'mismatched course '+[id,i,x,z,y,steps(x,z)]);
         // At a slanting nose the foot may already rest on the next step.
         const foot=walk(x,z)-y;assert.ok(foot>-.016&&foot<.2,'player height '+[id,i,x,z,foot]);

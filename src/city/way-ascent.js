@@ -148,15 +148,27 @@ export function contourStairs(audit,lateral,bond=false){
   }
   function run(full,at,bed,low,high,rise){
     if(lateral.some(w=>bed(0,w)>low||bed(full,w)<high))return;
+    function reach(w,y){
+      let a=0,b=full;
+      for(let i=0;i<15;i++){
+        const m=.5*(a+b);
+        if(bed(m,w)<y)a=m;else b=m;
+      }
+      return .5*(a+b);
+    }
     function contour(y){
-      return lateral.map(w=>{
-        let a=0,b=full;
-        for(let i=0;i<15;i++){
-          const m=.5*(a+b);
-          if(bed(m,w)<y)a=m;else b=m;
-        }
-        return .5*(a+b);
-      });
+      const line=lateral.map(w=>reach(w,y));
+      if(!bond)return line;
+      // A flight over the whole street has straight fronts. They slant with the cross slope of
+      // the street, taken over some metres of its length, and stand where the gravel first
+      // reaches their height, so that none comes through a tread.
+      const n=lateral.length,mid=lateral.reduce((s,w)=>s+w,0)/n,wide=lateral.reduce((s,w)=>s+(w-mid)**2,0);
+      const lean=[-2,-1,0,1,2].reduce((s,k)=>{
+        const v=k?lateral.map(w=>reach(w,Math.min(high,Math.max(low,y+k*rise)))):line;
+        return s+lateral.reduce((q,w,i)=>q+(w-mid)*v[i],0)/wide/5;
+      },0);
+      const set=Math.min(...line.map((v,i)=>v-lean*(lateral[i]-mid)));
+      return lateral.map(w=>set+lean*(w-mid));
     }
     let front=contour(low),course=0;
     for(let h=low+rise;h<high;h+=rise){
