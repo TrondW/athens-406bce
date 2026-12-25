@@ -20,6 +20,8 @@ import {onPlot,orchard,vineyard} from './farm-plots.js';
 import {gardenAt} from '../world/garden-plan.js';
 import {inPasture} from '../world/pasture-plan.js';
 import {inFruitGarden} from '../world/fruit-plan.js';
+import {inInnerField} from '../world/inner-fields-plan.js';
+import {inYard,onYardPath} from '../world/olympieion-yard-plan.js';
 import {onFieldWork} from '../world/wayside-plan.js';
 import {onFarmstead} from '../world/farmstead-plan.js';
 import {onGrandGround} from '../city/grand-garden-plan.js';
@@ -74,6 +76,10 @@ export const fields=[
   {id:'fruit-orchard',on:inFruitGarden,keep:{plants:0,trees:0}},
   {id:'wayside-fields',on:(x,z,pad)=>Boolean(onFieldWork(x,z,pad)),keep:{plants:0,trees:0},why:'walls, heaps and paths; the fields between them stay open'},
   {id:'farmsteads',on:onFarmstead,keep:{plants:0,trees:0},why:'yards, tracks, floors and small fields of the farmhouses outside the wall'},
+  // The tool that finds room for the stones asks for wild ground: it must not see its own stones.
+  {id:'olympieion-paths',on:onYardPath,keep:{wild:0},why:'paths round the unfinished temple'},
+  {id:'olympieion-yard',on:inYard,keep:{plants:0,trees:.4},why:'paths, drums and blocks round the unfinished temple (world/olympieion-yard-plan.js)'},
+  {id:'inner-fields',on:inInnerField,keep:{plants:0,trees:0},why:'plots, huts and lanes on the land inside the wall (data/inner-fields.js); they set their own plants'},
 ];
 // A herm of the ways, and the ground in front of it where he who comes to it stands.
 const beforeHerms=herms.filter(h=>h.stands==='here').map(h=>[h,[0,.5,1,1.5].map(d=>[h.x+Math.sin(h.yaw)*d,h.z+Math.cos(h.yaw)*d])]);

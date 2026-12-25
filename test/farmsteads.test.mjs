@@ -65,3 +65,13 @@ test('the land near the wall has its people: pickers, plough teams, water, and t
   }
   assert.deepEqual(bad.slice(0,20),[]);
 });
+
+test('no farm lies on the plots inside the wall or on the paths of the Olympieion',async()=>{
+  const {inInnerField}=await import('../src/world/inner-fields-plan.js'),{inYard,onYardPath}=await import('../src/world/olympieion-yard-plan.js');
+  const {farms,farmTracks}=await import('../src/world/farmstead-plan.js');
+  const taken=(x,z)=>inInnerField(x,z,.5)||inYard(x,z,.5)||onYardPath(x,z,.5),bad=[];
+  for(const f of farms)for(const p of f.parts){const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+    for(const u of [-1,-.5,0,.5,1])for(const v of [-1,-.5,0,.5,1])if(taken(p.x+c*u*p.w+s*v*p.d,p.z-s*u*p.w+c*v*p.d))bad.push(p.use+' '+f.id)}
+  for(const {pts} of farmTracks)for(const [x,z] of pts)if(taken(x,z))bad.push('track '+[x,z]);
+  assert.deepEqual([...new Set(bad)],[]);
+});

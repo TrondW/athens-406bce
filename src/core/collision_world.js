@@ -82,7 +82,7 @@ import {townObstacles} from '../geo/port-town.js';
 import {fleetObstacles} from '../geo/port-fleet.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gateFoot, gatePlan, gateCourt, gateClosure } from '../city/athens_master_plan.js';
-import {dryWallSpans} from '../geo/wall-channels.js';
+import {carriedSpans} from '../geo/wall-channels.js';
 import { bearingToRotY } from '../geo/enu.js';
 
 const CELL_SIZE = 16.0;
@@ -958,7 +958,7 @@ export class AthensCollisionWorld {
 
     const addWallPolyline = (pts, tag, halfWidth=2.15) => {
       if (!pts || pts.length < 2) return;
-      for(const {i,start,stop,towers,gate0:gate} of dryWallSpans(pts,gates)){
+      for(const {i,start,stop,towers,gate0:gate} of carriedSpans(pts,gates)){
         const a = pts[i];
         const b = pts[(i + 1) % pts.length];
         const dx = b[0] - a[0];

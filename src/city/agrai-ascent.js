@@ -37,6 +37,5 @@ export function sanctuaryStairs(roads,road,audit){
     for(const [low,high,rise] of levels)stair.run(full,at,bed,low,high,rise);
     return stair.geometry();
   }
-  return road.id==='delphinion_road'?[climb(430,394,[[79.21,83.28,.175]])]:
-    [climb(731,770,[[69.44,71.32,.177],[71.54,79.99,.195],[80.12,83.68,.176]])];
+  return [climb(731,770,[[69.44,71.32,.177],[71.54,79.99,.195],[80.12,83.68,.176]])];
 }

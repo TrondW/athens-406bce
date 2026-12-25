@@ -11,6 +11,7 @@ import {CHANNEL,PITCH,bedsOf,gardenPlants,gardenPoint,gardens,relief} from './ga
 import {LONG,blockStone,look,shade,tones,stoneWall} from './great-grove.js';
 import {hewnVessel} from './hewn-vessel.js';
 import {hydria} from './kerameikos-kit.js';
+import {innerFences,innerGreens} from './inner-fields-plan.js';
 import {at,scatter} from './port-kit.js';
 import {declareFinish} from '../materials/finish.js';
 import {kit,objects} from './small-kit.js';
@@ -75,7 +76,8 @@ export function growKitchenGardens({engine,ground,collisionWorld}){
   const group=new T.Group();group.name='kitchen-gardens';
   const small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=look('garden-poros-stone',{roughness:.93}),soil=look('garden-bed-earth',{roughness:.96,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const water=new T.MeshStandardMaterial({color:0x40362a,roughness:.20});water.name='garden-liquid';declareFinish(water,{kind:'plain',water:'trough'});
-  const all=gardenPlants(),place=(g,u,v,yaw=0,o={})=>{const [x,z]=gardenPoint(g,u,v);return at(x,ground(x,z)+(o.lift??0),z,g.yaw+yaw,o)};
+  // The beds inside the wall (inner-fields-plan.js) grow in the same batches.
+  const all=[...gardenPlants(),...innerGreens()],place=(g,u,v,yaw=0,o={})=>{const [x,z]=gardenPoint(g,u,v);return at(x,ground(x,z)+(o.lift??0),z,g.yaw+yaw,o)};
   for(const kind of new Set(all.map(p=>p.kind)))for(let form=0;form<2;form++){
     const some=all.filter(p=>p.kind===kind&&p.form===form);if(!some.length)continue;
     const seats=some.map(p=>at(p.x,ground(p.x,p.z)+p.h+.012,p.z,p.yaw,{sx:p.scale,sy:p.scale*(kind==='bean'?1/p.scale:1),sz:p.scale})),dim=kind==='cabbage'?.74:.88,colors=some.map(p=>new T.Color(p.tone*dim,p.tone*dim,p.tone*dim*.92)),reach=kind==='bean'?26:kind==='onion'||kind==='leek'?15:18;
@@ -121,9 +123,14 @@ export function growKitchenGardens({engine,ground,collisionWorld}){
       collisionWorld?.addOBB({cx:a,cz:b,halfW:1.0,halfD:.35,rotY:g.yaw,minY:ground(a,b)-1,maxY:ground(a,b)+1.6,tag:'garden-shelter',blocksCamera:false});
     }
   }
+  for(const {from:p,to:q} of innerFences().filter(f=>f.kind==='hurdle')){
+    const L=Math.hypot(q[0]-p[0],q[1]-p[1]),y0=ground(...p),y1=ground(...q),x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,yaw=Math.atan2(p[1]-q[1],q[0]-p[0]);
+    near.push(at(x,(y0+y1)/2-.02,z,yaw,{roll:Math.atan2(y1-y0,L),sx:L/PIECE*1.01}));
+    collisionWorld?.addOBB({cx:x,cz:z,halfW:L/2+.02,halfD:.10,rotY:yaw,minY:Math.min(y0,y1)-.5,maxY:Math.max(y0,y1)+1,tag:'garden-fence',blocksCamera:false});
+  }
   const h=kit('garden hurdle'),hf=kit('garden hurdle far');hurdle(h);hurdle(hf,{far:true});
   group.add(scatter('garden:hurdles',h.done(),small,near,{tier:'near',spread:4,reach:12,cast:true}),scatter('garden:hurdles-mid',hf.done(),small,near,{tier:'far',spread:4,cast:true,reach:12,max:260}));
   for(let k=0;k<3;k++)if(wallN[k].length)stoneWall(group,'garden',k,wallN[k],masonry);
   engine.addWorld(group,{outsideTemple:true});
-  return {group,plants:all};
+  return {group,plants:gardenPlants()};
 }

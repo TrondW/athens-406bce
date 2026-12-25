@@ -19,7 +19,8 @@ import { heightAt } from '../world/athens_heightfield.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan, gateCourt, gateClosure } from './athens_master_plan.js';
-import {dryWallSpans} from '../geo/wall-channels.js';
+import {carriedSpans} from '../geo/wall-channels.js';
+import {eridanosBed} from '../world/eridanos-bed.js';
 import {courtTower,courtDoors} from './kerameikos-gates.js';
 import {roadGate} from './road-gates.js';
 import {buildLongWallShelters} from './long-wall-shelters.js';
@@ -512,6 +513,38 @@ function pushContinuousRibbon(targetList, stations, nx, nz, {
   targetList.push(g);
 }
 
+const inletRise=1.15; // stone stands this much higher over the water, for headroom
+// Two openings under the wall where the stream comes in: abutments, a pier between,
+// corbels that narrow the head, lintels up to the foot of the brickwork, and bars.
+function riverInlet({water,stations,p0,tx,tz,nx,nz,half,top},stone,timber){
+  const a=stations[0],b=stations.at(-1),level=eridanosBed().stage(water.point[0]),g=(b.d-a.d)/2;
+  const crown=u=>a.y+(b.y-a.y)*(u+g)/(2*g)+top;
+  // u runs along the wall from the middle of the stream, v through it with the water.
+  const block=(list,u0,u1,y0,y1,v0=-half,v1=half,square=false)=>{
+    const box=nonIdx(new THREE.BoxGeometry(1,1,1)),p=box.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const u=u0+(u1-u0)*(p.getX(i)+.5),v=v0+(v1-v0)*(p.getZ(i)+.5),end=Math.abs(Math.abs(u)-g)<.02;
+      const s=water.at+u+(square&&end?0:v*water.skew),h=p.getY(i)<0?y0:typeof y1==='function'?y1(Math.max(-g,Math.min(g,s-water.at))):y1;
+      p.setXYZ(i,p0[0]+tx*s+nx*v,h,p0[1]+tz*s+nz*v);
+    }
+    box.computeVertexNormals();list.push(box);
+  };
+  const low=level-2.2,soffit=Math.min(crown(-g),crown(g))-.78,edge=Math.min(water.half-.1,g-1),pier=.55;
+  for(const side of [-1,1]){
+    const span=(p,q)=>side<0?[-q,-p]:[p,q];
+    block(stone,...span(edge,g),low,soffit,-half,half,true);
+    for(const [reach,drop] of [[.24,.68],[.48,.34]]){
+      block(stone,...span(edge-reach,edge+.02),soffit-drop,soffit-drop+.34,-half+.03,half-.03);
+      block(stone,...span(pier-.02,pier+reach),soffit-drop,soffit-drop+.34,-half+.03,half-.03);
+    }
+    const n=Math.round((edge-pier)/.27);
+    for(let i=1;i<n;i++){const u=side*(pier+(edge-pier)*i/n);block(timber,u-.045,u+.045,low+1,soffit-.02,-.65,-.56)}
+    for(const y of [level+.35,soffit-.5])block(timber,...span(pier-.05,edge+.05),y,y+.13,-.56,-.46);
+  }
+  block(stone,-pier,pier,low,soffit,-half-.35,half+.12);
+  block(stone,-g,g,soffit,crown,-half,half,true);
+}
+
 // Two tiled slopes and a row of cover tiles over one merlon.
 function tileSaddle(length){
   const l=length/2,w=.56,e=.05,r=.36,parts=[];
@@ -597,7 +630,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
   const sampleStep = isLongWall ? 16.0 : 6.5;
 
-  for(const {i,start:dStart,stop:dEnd,towers,gate0,gate1,startBank,endBank} of dryWallSpans(pts,gateIndices,halfT*.58)){
+  for(const {i,start:dStart,stop:dEnd,towers,gate0,gate1,startBank,endBank,water} of carriedSpans(pts,gateIndices,halfT*.58)){
     const p0 = pts[i];
     const p1 = pts[(i + 1) % pts.length];
     const dx = p1[0] - p0[0], dz = p1[1] - p0[1];
@@ -640,13 +673,17 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       stations = next;
     }
 
+    // Over the water the wall keeps the line between its two banks.
+    if(water){const a=rawStations[0],b=rawStations.at(-1);stations=rawStations.map((s,k)=>({...s,y:a.y+(b.y-a.y)*k/nSub}))}
+
     // The phase-2 repair is securely attested only in the Kerameikos.
     // Limit the fitted faces to the western approach and Dipylou run.
     const kerameikos=closed && [gate0,gate1].some(g=>g?.id==='sacred'||g?.id==='dipylon');
     const gallery=closed&&gate0?.id==='dipylon'
       ? galleryFinish(stations,halfT,yRampartTop,towers)
       : null;
-    if(!isLongWall){
+    if(water)riverInlet({water,stations,p0,tx,tz,nx,nz,half:halfT+.29,top:socleH+inletRise},socleGeos,walkGeos);
+    else if(!isLongWall){
       const half=halfT+.29;
       const core=kerameikos?coreWidth(2*half)*.5:half;
       pushContinuousRibbon(socleGeos,stations,nx,nz,{
@@ -659,57 +696,48 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         fitted.push(stone.finish('curtain-'+i,sharedMats.limestone));
       }else courses.push({stations,half,nx,nz,towers});
     }else{
-      // Retain the distant Long Walls profile.
+      // One battered face from the ground to the cap. Its courses lie level while
+      // the wall climbs, so a set-back that followed the slope cut through the blocks.
       pushContinuousRibbon(socleGeos, stations, nx, nz, {
         y0Offset: -4.8,
-        y1Offset: 1.35,
-        halfBotOut: halfT + 0.64,
-        halfBotIn: halfT + 0.32,
-        halfTopOut: halfT + 0.44,
-        halfTopIn: halfT + 0.22,
-        includeTop: false,
-      });
-      // The narrow, horizontal ledge caught a full sun pixel at every
-      // grazing stair-step along the course. Slope the upper arris into
-      // the second course and share both edges with the adjacent stone.
-      pushContinuousRibbon(socleGeos, stations, nx, nz, {
-        y0Offset: 1.35,
-        y1Offset: 1.45,
-        halfBotOut: halfT + 0.44,
-        halfBotIn: halfT + 0.22,
-        halfTopOut: halfT + 0.34,
-        halfTopIn: halfT + 0.20,
-        includeTop: false,
-      });
-      pushContinuousRibbon(socleGeos, stations, nx, nz, {
-        y0Offset: 1.45,
         y1Offset: yStringBot,
-        halfBotOut: halfT + 0.34,
-        halfBotIn: halfT + 0.20,
+        halfBotOut: halfT + 0.72,
+        halfBotIn: halfT + 0.37,
         halfTopOut: halfT + 0.20,
         halfTopIn: halfT + 0.10,
         includeTop: false,
       });
 
-      // Cap the two stepped courses.
+      // One capping course on the stone foot.
       pushContinuousRibbon(socleGeos, stations, nx, nz, {
         y0Offset: yStringBot,
-        y1Offset: yStringTop,
+        y1Offset: yStringTop-.17,
         halfBotOut: halfT + 0.38,
         halfBotIn: halfT + 0.14,
-        halfTopOut: halfT + 0.30,
-        halfTopIn: halfT + 0.12,
-        includeTop: true,
+        halfTopOut: halfT + 0.34,
+        halfTopIn: halfT + 0.13,
+        includeTop: false,
         includeBottom: true,
+      });
+      // Its top is weathered back to the brick so that rain runs off. A flat ledge
+      // was thinner than a pixel from afar and glittered as a dotted line.
+      pushContinuousRibbon(socleGeos, stations, nx, nz, {
+        y0Offset: yStringTop-.17,
+        y1Offset: yStringTop,
+        halfBotOut: halfT + 0.34,
+        halfBotIn: halfT + 0.13,
+        halfTopOut: halfT - 0.01,
+        halfTopIn: halfT - 0.01,
+        includeTop: false,
       });
     }
 
     // 3. Sun-dried mudbrick/lime-stucco (emplekton) superstructure
-    const drains=isLongWall?null:runoff(stations,towers,halfT,yRampartTop,24418+i);
+    const drains=isLongWall||water?null:runoff(stations,towers,halfT,yRampartTop,24418+i);
     if(drains?.outlets.size)copingGeos.push(drains.tiles);
     pushContinuousRibbon(rampartGeos, stations, nx, nz, {
       outlets:drains?.outlets,
-      y0Offset: yStringTop,
+      y0Offset: yStringTop+(water?inletRise:0),
       y1Offset: yRampartTop,
       halfBotOut: halfT,
       halfBotIn: halfT,
@@ -945,7 +973,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const addBatchedCurtain = (geos, mat, castShadow, label) => {
     if (!geos.length) return;
     if(mat===mudbrickMat)for(const geo of geos)plasterTint(geo);
-    if(mat===socleMat||mat===mudbrickMat)for(const geo of geos)wallProfile(geo);
+    if(mat===socleMat||mat===mudbrickMat||label==='tower-quoins')for(const geo of geos)wallProfile(geo);
     const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
     if (!merged) return;
     const mesh = new THREE.Mesh(merged, mat);
@@ -984,17 +1012,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
     }
     // Corner quoins on watchtowers
-    for (let c = 0; c < 10; c++) {
-      const cy = -0.8 + c * 1.12;
-      const even = c % 2 === 0;
-      const qx = even ? 0.92 : 0.56;
-      const qz = even ? 0.56 : 0.92;
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          // Dressed nearly flush. At 12 cm proud, their sides caught the low
-          // sun as a row of pale dashes on a shaded face.
-          tBodyParts.push(boxG(qx, 0.96, qz, sx * (tW * 0.5 - qx * 0.5 + 0.02), cy, sz * (tW * 0.5 - qz * 0.5 + 0.02)));
-        }
+    const quoins=[];
+    // They lie in the level 68 cm courses of the tower, long and short in turn, so
+    // they are set in the world and not in the frame of the instanced tower.
+    const covers=isLongWall?towerTransforms:towerTransforms.filter((t,i)=>!(i%2)),BED=.68;
+    for(const t of covers){
+      const half=tW*.5*t.scale,c=Math.cos(t.rotY),s=Math.sin(t.rotY),foot=Math.floor((t.y-1.3)/BED),head=Math.floor((t.y+(low-.1)*t.sy)/BED);
+      for(let r=foot;r<head;r++)for(const [sx,sz] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+        const long=r%2===0===(sx===sz),qx=long?1.06:.6,qz=long?.6:1.06,x=sx*(half-qx/2+.012),z=sz*(half-qz/2+.012);
+        quoins.push(boxG(qx,BED,qz,0,0,0).rotateY(t.rotY).translate(t.x+x*c+z*s,(r+.5)*BED,t.z-x*s+z*c));
       }
     }
     const tBodyGeo = mergeGeometries(tBodyParts, false);
@@ -1060,6 +1086,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       for(const y of [low-.4,tH-2.35])for(let i=-2;i<=2;i++)wood.push(boxG(.17,.19,tW+.5,i*1.45,y,0));
       sets.push([open,[[foot,porosMat,true],[brick,mudbrickMat,true],[mergeGeometries(wood,false),timberMat],[mergeGeometries(caps,false),roofMat]]]);
     }
+    if(quoins.length)addBatchedCurtain(quoins,porosMat,false,'tower-quoins');
     for(const [spots,kinds] of sets)for(const [geo,mat,cast] of kinds){
       const im=new THREE.InstancedMesh(geo,mat,spots.length);
       im.castShadow=!!cast;if(!cast)im.userData.castShadow=false;else im.receiveShadow=true;

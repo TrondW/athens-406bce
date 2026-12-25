@@ -15,6 +15,42 @@ const nearest=(run,[x,z])=>{
   }
   return best;
 };
+// A paved street that runs on across the open channel is not a pair of dead ends:
+// it is carried over in its full width, on the same low span as the ring street.
+const LONG=7,SHORT=4.5,LANDING=ANCIENT_STREAMS.eridanos.width/2+.9;
+let spans=null;
+export function streetSpans(){
+  if(spans)return spans;
+  spans=[];const {streets}=cityPlan(),river=openChannel([ANCIENT_STREAMS.eridanos.pts]);
+  for(const s of streets){
+    const [[a,b],[c,d]]=s.pts,L=Math.hypot(c-a,d-b),tx=(c-a)/L,tz=(d-b)/L;
+    for(const run of river)for(let i=1;i<run.length;i++){
+      const [e,f]=run[i-1],[g,h]=run[i],D=(c-a)*(h-f)-(d-b)*(g-e);if(!D)continue;
+      const t=((e-a)*(h-f)-(f-b)*(g-e))/D,w=((e-a)*(d-b)-(f-b)*(c-a))/D;
+      if(t<0||t>1||w<0||w>1)continue;
+      const x=a+t*(c-a),z=b+t*(d-b),yaw=-Math.atan((h-f)/(g-e)),cos=Math.cos(yaw),sin=Math.sin(yaw),across=tx*sin+tz*cos,skew=(tx*cos-tz*sin)/across;
+      // A road beside the water that only grazes it is no crossing.
+      if(Math.abs(skew)>1.2||[RING_CROSSING,eastRingCrossing].some(o=>Math.hypot(o.x-x,o.z-z)<16))continue;
+      const stretch=Math.hypot(1,skew),ends=streets.filter(o=>o!==s).flatMap(o=>[o.pts[0],o.pts.at(-1)].map(p=>({p,half:o.width/2})));
+      // Each ramp is as long as it can be before the next street opens or this one ends.
+      const ramps=[-1,1].map(side=>{
+        const dir=side*Math.sign(across);let room=(dir>0?(1-t)*L:t*L)/stretch-LANDING-.5;
+        for(const {p,half} of ends){const u=((p[0]-x)*tx+(p[1]-z)*tz)*dir,v=Math.abs((p[1]-z)*tx-(p[0]-x)*tz);if(u>0&&v<s.width/2+2.5)room=Math.min(room,(u-half)/stretch-LANDING)}
+        return Math.min(LONG,room);
+      });
+      // Without room for the ramps it stays a footbridge.
+      if(Math.min(...ramps)<SHORT)continue;
+      spans.push({street:s.id,x,z,yaw,skew,ramps,half:s.width/2*stretch,at:t*L,dir:Math.sign(across),stretch,
+        point:(u,v)=>[x+cos*u+sin*v,z-sin*u+cos*v]});
+    }
+  }
+  return spans;
+}
+/** Metres along street `id` that lie on a bridge or its ramps. */
+export const spanned=id=>streetSpans().filter(o=>o.street===id).map(o=>{
+  const reach=[0,1].map(k=>(LANDING+o.ramps[k])*o.stretch-.35);
+  return o.dir>0?[o.at-reach[0],o.at+reach[1]]:[o.at-reach[1],o.at+reach[0]];
+});
 /** Every place where planned streets come down to the open channel on both banks, with its bridge. */
 export function streetFootbridges(height){
   const plan=cityPlan(),runs=openChannel([ANCIENT_STREAMS.eridanos.pts]),out=[];

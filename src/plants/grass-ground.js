@@ -21,6 +21,7 @@ import {tilledSward} from '../world/tilled-land.js';
 import {publicWells} from '../city/civic-fixtures.js';
 import {greenness,dampness} from '../world/green-ground.js';
 import {onCrown} from '../materials/ground-layers.js';
+import {brookDistance} from '../world/eridanos-bed.js';
 import {noise} from '../world/loose-stones.js';
 
 const step=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -119,16 +120,20 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     // So do those of the other roads, whose tufts stand on it, but never on a gutter.
     if(shoulder&&!(floor-ground<.098))return;
     if((shoulder||onWay&&lawn>.2&&road<4)&&Number.isFinite(floor)&&Math.abs(floor-ground)<.15)out[0]=Math.max(y,floor);
-    // Bare is where something lies on the soil. Where the drawn soil itself leaves the survey (wide triangles
-    // over a rise) nothing lies there: asking for the survey alone cut felt-smooth holes into the meadow.
-    else if(Number.isFinite(floor)&&Math.abs(floor-y)>(rural?.12:.05)&&(rural||Math.abs(floor-ground)>.05))return;
+    // The drawn soil leaves the survey wherever a bank, a terrace or a seam was shaped. Only what
+    // lies on the soil itself keeps grass away; measured against the survey alone, whole swaths
+    // of meadow ended there in a clean edge.
+    else if(Number.isFinite(floor)&&Math.min(Math.abs(floor-y),Math.abs(floor-ground))>(rural?.12:.05))return;
     for(const w of here.walls){const d=distToPolylineWithTangent(x,z,w).dist;if(d<3.2)return;if(d<9)tall*=.6}
     let bank=Infinity;
     for(const s of here.streams){
-      const d=distToPolylineWithTangent(x,z,s.pts).dist-s.width/2;
+      const brook=s===ANCIENT_STREAMS.eridanos?brookDistance(x,z):undefined;
+      const d=brook===undefined?distToPolylineWithTangent(x,z,s.pts).dist-s.width/2:brook-.85;
       bank=Math.min(bank,d);
     }
     if(bank<.6)return;
+    // Towards the water the sward breaks up into tufts, shorter on the washed earth.
+    const washed=step(.4,2.6,bank+.9*(patch(x*.8,z*.8)-.5));cover*=.25+.75*washed;tall*=.55+.45*washed;
     // One chart says where turf lives, for the soil and for these blades.
     const lush=greenness(x,z),moist=dampness(x,z);
     wet=step(.18,.56,lush+.14*(patch(x*.9,z*.9)-.5))*(.84+.16*moist);

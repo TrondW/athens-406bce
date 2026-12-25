@@ -21,15 +21,16 @@ import {ensureStoneUV} from '../arch/temple-distance.js';
 import {addIlissosMargins,ilissosSedge} from '../world/ilissos-margins.js';
 import {seatIlissos} from '../world/ilissos-bed.js';
 import {ilissosFord} from '../world/ilissos-ford.js';
-import {eridanosBed,coveredChannel,openChannel} from '../world/eridanos-bed.js';
+import {eridanosBed,coveredChannel,openChannel,walledChannel} from '../world/eridanos-bed.js';
 import {eridanosLowWater} from '../world/eridanos-low-water.js';
+import {brookWater,eridanosBrook} from '../world/eridanos-brook.js';
 import {kitMaterial} from '../world/sanctuary-surface.js';
 import {channelJoints,portalStones,wetCourse,wetStoneRoughness} from '../world/eridanos-masonry.js';
 import {fullWidthSteps,cartwaySteps} from './gate-flights.js';
 import {sanctuaryStairs} from './agrai-ascent.js';
 import {buildAgraiBridge} from './agrai-bridge.js';
 import {agraiAbutment,ilissosCrossings,eastRingCrossing,timberFootbridge} from './agrai.js';
-import {streetFootbridges} from './street-footbridges.js';
+import {streetFootbridges,streetSpans} from './street-footbridges.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import {westernClimb,climbStones,westernMargins} from './way-ascent.js';
 import {retainNorthRim,addNorthBank} from './peripatos-north.js';
@@ -2323,7 +2324,9 @@ function stoneOfSteps(g){
     const cut=chart.getX(i)||chart.getY(i)||chart.getZ(i),down=chart.getY(i),block=cut?Math.floor(uv.getY(i)*1.74):0;
     const h=Math.abs(Math.sin(block*12.9898+3.1)*43758.5453)%1,w=Math.abs(Math.sin(block*4.1414+1.7)*23421.631)%1,v=.84+.32*h;
     color.set([.41*v*(1.02+.05*w),.352*v,.272*v*(1.02-.10*w)],3*i);
-    wear[2*i]=down>.1?.05:.62;wear[2*i+1]=down>.1?.40:down>.003?.80:1;
+    // For a step: where along its block, and 3 less the drop (street-surface.js, `hewn`).
+    if(cut){wear[2*i]=(uv.getY(i)*1.74-block-.12)/.51;wear[2*i+1]=3-down}
+    else{wear[2*i]=.62;wear[2*i+1]=1}
   }
   g.setAttribute('color',new THREE.BufferAttribute(color,3));
   g.setAttribute('uv',new THREE.BufferAttribute(wear,2));
@@ -2461,7 +2464,7 @@ export function streamBankSections(iliStage=ilissosLevel) {
   // continuous below them, closing at the mouths of the covered reach.
   const bankCuts=crossingRoads.filter(r=>r.id!=='panathenaic_way'&&
     r.id!==RING_CROSSING.road);
-  const eriRuns=openChannel(splitPolylineExcludingRoads(eridanos.pts,bankCuts,-1.2,2.0));
+  const eriRuns=walledChannel(splitPolylineExcludingRoads(eridanos.pts,bankCuts,-1.2,2.0));
   const eridanosLevel=eridanosBed().stage;
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
@@ -3512,7 +3515,7 @@ function buildStreamBridges(street,vergeMat) {
       more.receiveShadow=true;g.add(more);
     }
     const feet=[];
-    for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing]],['ilissos',ilissosCrossings]]){
+    for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing,...streetSpans()]],['ilissos',ilissosCrossings]]){
       const decks=[],ramps=[];
       for(const axis of axes)fitRoadSpan(axis,decks,stoneParts,ramps,capParts,feet);
       for(const [name,parts,mat] of [['decks',decks,timberMat],['ramps',ramps,street]]){
@@ -4248,7 +4251,7 @@ export function* roadSteps(frontLight=null, {tripodsSurfaceOnly=false}={}) {
     eriWestRefl.rotation.x = -Math.PI * 0.5;
     root.add(eriWestRefl);
 
-    const runs=openChannel([densifyPolyline(s.pts,2)]);
+    const runs=walledChannel([densifyPolyline(s.pts,2)]);
     const eastGeos = [];
     const westGeos = [];
     for (const pts of runs) {
@@ -4257,6 +4260,9 @@ export function* roadSteps(frontLight=null, {tripodsSurfaceOnly=false}={}) {
       if (midX < -540) westGeos.push(geo);
       else eastGeos.push(geo);
     }
+    // Above and below the walls the same river is a brook, in the same draw.
+    eastGeos.push(brookWater());
+    westGeos.unshift(brookWater('lower'));
     if (eastGeos.length) {
       const meshE = new THREE.Mesh(eastGeos.length === 1 ? eastGeos[0] : mergeGeometries(eastGeos, false), eriEastMat);
       meshE.name = 'stream-eridanos-east';
@@ -4274,11 +4280,11 @@ export function* roadSteps(frontLight=null, {tripodsSurfaceOnly=false}={}) {
   }
 
   // Silt, pebbles and steps along the low stream, in the stone they share with the sanctuaries.
-  for(const {geometry,at} of eridanosLowWater().chunks){
+  for(const [i,{geometry,at}] of [...eridanosLowWater().chunks,...eridanosBrook()].entries()){
     yield;
-    const bank=new THREE.Mesh(geometry,kitMaterial());bank.position.set(...at);bank.name='eridanos:low-water banks';
+    const bank=new THREE.Mesh(geometry,kitMaterial());bank.position.set(...at);bank.name='eridanos:'+(i<eridanosLowWater().chunks.length?'low-water banks':'brook banks');
     bank.castShadow=bank.userData.castShadow=false;bank.receiveShadow=true;
-    Object.assign(bank.userData,{walkable:false,streetDetailMaxDist:170,noMerge:true,interpretation:'Late-summer banks and drawing steps: conjectural.'});
+    Object.assign(bank.userData,{walkable:false,streetDetailMaxDist:i<eridanosLowWater().chunks.length?170:300,noMerge:true,interpretation:'Late-summer banks and drawing steps: conjectural.'});
     declareRole(bank,{front:'none',mirrored:false});root.add(bank);
   }
 
