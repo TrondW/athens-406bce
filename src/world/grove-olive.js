@@ -66,7 +66,7 @@ export function oliveScaffold(species){
 // Where two limbs meet they are one wood: both surfaces swell into a common
 // fillet with common normals, and the younger limb takes up the bark of the
 // older one where it leaves it, at the same height and the same grain.
-const {cos,sin,PI,min,max}=Math,TAU=2*PI;
+const {cos,sin,PI,min,max}=Math,TAU=2*PI,PULL=.2;
 export function groveOliveWood(species,age='bearing'){
   const large=species==='attica-olives-island';
   const axes=large?island:searsia;
@@ -191,8 +191,11 @@ export function groveOliveWood(species,age='bearing'){
         if(l.host){
           const b=beside(l.host,at),far=max(.16,1.7*radius),f=min(1,max(0,(b.gap-.03)/far)),keep=1-f*f*(3-2*f);
           if(keep>0){
+            // Only as far as the bark can give over that way: a longer pull draws
+            // its cracks out into bands round the limb.
             let d=l.host.across+b.angle/TAU*l.host.repeats-s;d-=Math.round(d-drift);drift=d;
-            s+=keep*d;t+=keep*(l.host.along+(l.host.sense??1)*b.run*.71-t);
+            const e=l.host.along+(l.host.sense??1)*b.run*.71-t,pull=keep*min(1,PULL*far/max(.001,Math.hypot(1.39*d,e/.71)));
+            s+=pull*d;t+=pull*e;
           }
         }
         vertex(at,s,t,occlusion*(1+ridge*.89)*crease,way&&[skin.clone(),1.4*way[1]]);

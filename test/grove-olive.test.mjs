@@ -62,3 +62,18 @@ for(const species of ['attica-olives-searsia','attica-olives-island']){
     }
   });
 }
+
+test('the bark of an olive is never drawn out into bands round the wood (B205)',()=>{
+  for(const species of ['attica-olives-searsia','attica-olives-island']){
+    const {index:I,attributes:{position:p,uv}}=groveOliveWood(species);let area=0,drawn=0;
+    const P=i=>new Vector3().fromBufferAttribute(p,i),U=i=>[uv.getX(i)*1.39,uv.getY(i)/.71];
+    for(let i=0;i<I.count;i+=3){
+      const [a,b,c]=[0,1,2].map(k=>I.getX(i+k)),A=P(a),e=P(b).sub(A),f=P(c).sub(A);if(A.y<-.3)continue;
+      const le=e.length(),d=f.dot(e)/le,h=Math.sqrt(Math.max(1e-12,f.lengthSq()-d*d)),[u,v,w]=[a,b,c].map(U),E=[v[0]-u[0],v[1]-u[1]],F=[w[0]-u[0],w[1]-u[1]];
+      const j=[E[0]/le,(F[0]-E[0]*d/le)/h,E[1]/le,(F[1]-E[1]*d/le)/h],q=j.reduce((n,x)=>n+x*x,0),det=j[0]*j[3]-j[1]*j[2],r=Math.sqrt(Math.max(0,q*q/4-det*det));
+      const large=Math.sqrt(q/2+r),small=Math.sqrt(Math.max(0,q/2-r));
+      area+=le*h/2;if(large>5*small&&small<.45)drawn+=le*h/2;
+    }
+    assert.ok(drawn<.04*area,species+': '+(100*drawn/area).toFixed(1)+' % of the bark is drawn out');
+  }
+});
