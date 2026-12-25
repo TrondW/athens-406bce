@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {brookside} from '../src/world/eridanos-bed.js';
 import {readFileSync} from 'node:fs';
 import {BufferAttribute,Matrix4,PerspectiveCamera,Vector3} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
@@ -41,7 +42,7 @@ test('all meadow roots sit in the rendered hillside and clear the roads, bridges
     for(let i=0;i<field.count;i++){
       field.getMatrixAt(i,matrix);
       const [x,y,z]=matrix.elements.slice(12,15);
-      const surface=x<-1171.875?basin:soil;
+      const surface=x<-1171.875?basin:(a,b)=>brookside(a,b,soil(a,b));
       assert.ok(Math.abs(y-surface(x,z))<.0001,[field.name,x,z,y-surface(x,z)].join(' '));
       if(field.name==='meadow-long-walls'){
         for(const tent of campRow)assert.ok(Math.hypot(x-tent.x,z-tent.z)>5.39*tent.scale);

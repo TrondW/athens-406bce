@@ -9,31 +9,12 @@
 import {BufferAttribute,BufferGeometry} from 'three';
 import {mulberry32} from '../core/rng.js';
 import {atticaGround} from './attica-ground.js';
-import {brookLine,drySince,eridanosBed,walledFrom,walledTo} from './eridanos-bed.js';
+import {bankFoot,brookBrow,brookStations} from './eridanos-bed.js';
+export {brookStations};
 import {kit} from './sanctuary-surface.js';
 import {rolledStone} from './eridanos-low-water.js';
 
 const dry=[.300,.245,.170],litter=[.235,.215,.125],turf=[.150,.165,.070],mid=[.200,.160,.110],wet=[.085,.072,.050],stone=[[.36,.33,.28],[.29,.26,.22],[.38,.32,.24],[.21,.195,.175]];
-const EAST=1176,WEST=-1177;
-const half=d=>.52+.17*Math.sin(d*.37+1)+.13*Math.sin(d*.91);
-
-/** Stations down the brook: where it runs, how wide it is, and the level of its pool. */
-const line={};
-export function brookStations(reach='upper'){
-  if(line[reach])return line[reach];
-  const upper=reach==='upper',stage=eridanosBed().stage,random=mulberry32(upper?40610:40612),out=[];
-  let d=0,last=null,pool=Infinity,since=0,drop=.12;
-  for(let x=upper?EAST:walledTo+.6;x>=(upper?walledFrom-.6:WEST);x-=.5){
-    const p=brookLine(x);if(last)d+=Math.hypot(p.x-last.x,p.z-last.z);
-    const low=stage(x);let sill=false;
-    if(pool===Infinity)pool=low;
-    // A pool holds its level until the valley has fallen away under it.
-    else if(pool-low>drop&&d-since>.9||d-since>13&&pool-low>.02){pool=low;since=d;drop=.09+.11*random();sill=true}
-    out.push(last={...p,d,half:half(d),level:pool,sill,dry:x<drySince});
-  }
-  return line[reach]=out;
-}
-
 /** The sheet of water, to be drawn with the rest of the river. */
 export function brookWater(reach='upper'){
   const rows=[],all=brookStations(reach).filter(s=>!s.dry);
@@ -81,13 +62,14 @@ function lay(reach){
         const soil=off=>atticaGround(s.x+n[0]*off,s.z+n[1]*off);
         // Outside a bend the bank stands close and steep over the water; inside it a low
         // bar of silt and pebbles runs far out before the ground rises.
-        const w=s.half,inner=Math.max(0,-side*s.bend),outer=Math.max(0,side*s.bend),brow=w+.75+1.35*inner-.35*outer+.22*Math.sin(s.d*.113+side*2)*Math.sin(s.d*.041)+rough;
-        // The last row goes under the meadow, so no edge of the bank shows.
-        return [[0,s.level-(s.dry?.02:.09),s.dry?mid:wet],[w-.16,s.level-(s.dry?.01:.05),s.dry?mid:wet],[w+.18,s.level+.05+rough*.4,mid],[brow,Math.max(soil(brow)+.05,s.level+.13+.10*outer+rough),dry],
-          [brow+.8+.3*rough,soil(brow+.8+.3*rough)+.03,litter],[brow+1.5,soil(brow+1.5)-.07,turf]].map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:y-s.level}));
+        const w=s.half,brow=brookBrow(s,side);
+        // From the brow the turf runs out level into the meadow (`bankFoot`); the last row goes
+        // under it, so no edge of the bank shows.
+        return [[0,s.level-(s.dry?.02:.09),s.dry?mid:wet],[w-.16,s.level-(s.dry?.01:.05),s.dry?mid:wet],[w+.18,s.level+.05+rough*.4,mid],[brow,soil(brow)+.02,dry],
+          ...[.45,1.1,2,3.1,4.3].map((out,i)=>[brow+out,soil(brow+out)+.025,i?turf:litter]),[brow+bankFoot,soil(brow+bankFoot)-.07,turf]].map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:off>brow?1.2:y-s.level}));
       });
       const pos=[],col=[],above=[];
-      for(let i=1;i<rows.length;i++)for(let j=1;j<6;j++){
+      for(let i=1;i<rows.length;i++)for(let j=1;j<rows[0].length;j++){
         const A=rows[i-1][j-1],B=rows[i-1][j],C=rows[i][j-1],D=rows[i][j];
         for(const q of side>0?[A,B,C,B,D,C]:[A,C,B,B,C,D]){pos.push(...q.p);col.push(...q.c);above.push(q.up)}
       }

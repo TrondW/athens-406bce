@@ -1,4 +1,5 @@
 import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
+import {mulberry32} from '../core/rng.js';
 import {getCoreGrid,heightAt} from './athens_heightfield.js';
 
 // Interpretive covered reach. The old open ribbon put the stream and
@@ -197,4 +198,47 @@ export function eridanosBed(){
   if(!core)return empty;
   if(!profiles.has(core))profiles.set(core,channel());
   return profiles.get(core);
+}
+
+const EAST=1176,WEST=-1177;
+const half=d=>.52+.17*Math.sin(d*.37+1)+.13*Math.sin(d*.91);
+
+/** Stations down the brook: where it runs, how wide it is, and the level of its pool. */
+const line={};
+export function brookStations(reach='upper'){
+  if(line[reach])return line[reach];
+  const upper=reach==='upper',stage=eridanosBed().stage,random=mulberry32(upper?40610:40612),out=[];
+  let d=0,last=null,pool=Infinity,since=0,drop=.12;
+  for(let x=upper?EAST:walledTo+.6;x>=(upper?walledFrom-.6:WEST);x-=.5){
+    const p=brookLine(x);if(last)d+=Math.hypot(p.x-last.x,p.z-last.z);
+    const low=stage(x);let sill=false;
+    if(pool===Infinity)pool=low;
+    // A pool holds its level until the valley has fallen away under it.
+    else if(pool-low>drop&&d-since>.9||d-since>13&&pool-low>.02){pool=low;since=d;drop=.09+.11*random();sill=true}
+    out.push(last={...p,at:x,d,half:half(d),level:pool,sill,dry:x<drySince});
+  }
+  return line[reach]=out;
+}
+
+/** Half the width of the brook at a station, out to where its bank is topped. */
+export const brookBrow=(s,side)=>s.half+.75+1.35*Math.max(0,-side*s.bend)-.35*Math.max(0,side*s.bend)+.22*Math.sin(s.d*.113+side*2)*Math.sin(s.d*.041)+.05*Math.sin(s.d*.83+side)+.03*Math.sin(s.d*2.3);
+/** Metres over which the bank runs out into the meadow. */
+export const bankFoot=5.6;
+let rough=null;
+/** The turf beside the brook. The triangles of the soil are five metres wide, so the bed that is
+ * cut into them lies open far beyond the water; there the bank stands between brow and meadow, no
+ * dyke but a level margin that runs out into the slope. Everything else keeps its `soil`. */
+export function brookside(x,z,soil){
+  if(z>-495||z<-990||x>EAST||x<WEST||x<walledFrom&&x>walledTo||!getCoreGrid().data)return soil;
+  // Most of the meadow is far off: one look at the middle of the brook settles it.
+  rough??=new Float32Array(EAST-WEST+2).map((_,i)=>brookLine(Math.min(east,Math.max(west,WEST+i))).z);
+  if(Math.abs(z-rough[Math.round(x-WEST)])>13)return soil;
+  let at=x,p=brookLine(at);
+  for(let i=0;i<2;i++){at=Math.min(east,Math.max(west,at+((x-p.x)*p.nz-(z-p.z)*p.nx)*p.nz));p=brookLine(at)}
+  if(!atBrook(at))return soil;
+  const all=brookStations(at>0?'upper':'lower'),s=all[Math.min(all.length-1,Math.max(0,Math.round((all[0].at-at)*2)))];
+  const q=(x-p.x)*p.nx+(z-p.z)*p.nz,off=Math.abs(q)-brookBrow(s,Math.sign(q)||1);
+  if(off<-.02||off>bankFoot)return soil;
+  const crest=s.level+(s.dry?.12:.30),t=Math.min(1,Math.max(0,(off-.8)/(bankFoot-1))),end=Math.min(1,(at>0?at-walledFrom:walledTo-at)/4,Math.min(EAST-at,at-WEST)/14);
+  return Math.max(soil,soil+(crest-soil)*(1-t*t*(3-2*t))*Math.max(0,end));
 }
