@@ -227,7 +227,7 @@ export function fireReceiver(source,mesh,kind,variant=finishOf(source,mesh).vari
   if(look!=='camp')return '';
   const g=mesh.geometry;
   if(!g.index&&variant==='campTimber'&&g.attributes.position?.count===558)return 'kettle';
-  if(variant==='campStone'&&g.attributes.position?.count===360)return 'ring';
+  if(g.attributes.surf)return 'ring'; // field stones from the kit (camp-dwellings.js)
   return '';
 }
 

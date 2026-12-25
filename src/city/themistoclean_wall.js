@@ -29,7 +29,7 @@ import {waysideOffering} from './itonian-offering.js';
 import {roadsideWork} from './roadside-work.js';
 import {campSites} from './long-wall-camp.js';
 import {declareRole} from '../core/roles.js';
-import {campDwellings} from './camp-dwellings.js';
+import {campDwellings,campRing} from './camp-dwellings.js';
 import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
 import {beamSpacing,deckRebate,galleryFinish} from './kerameikos-walk.js';
 import {runoff,outerPlaster,plasterTint} from './curtain-runoff.js';
@@ -1240,21 +1240,13 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   const group = new THREE.Group();
   group.name = 'long-walls-refugee-shelters';
   const timberMat = sharedMats.timberMat;
-  const stoneMat = sharedMats.socleMat;
   const flameMat = sharedMats.flameMat;
   const emberMat = new THREE.MeshBasicNodeMaterial({ color: 0xff5a14 });
 
   const {fires}=campSites();
   // Campfire rings + wooden cooking tripods over 48 glowing campfires along the Long Walls corridor & inner wall camps
   const fireCount=fires.length;
-  const ringParts = [];
-  for (let s = 0; s < 10; s++) {
-    const a = (s / 10) * Math.PI * 2;
-    ringParts.push(boxG(0.32, 0.26, 0.28, Math.cos(a) * 0.72, 0.12, Math.sin(a) * 0.72, 0, a));
-  }
-  const fireRingGeo = mergeGeometries(ringParts, false);
-  // This instanced stonework shares the socle material at local grade.
-  wallProfile(fireRingGeo,0);
+  const [fireRingGeo,ringMat]=campRing();
   const tripodParts = [];
   for (let a = 0; a < 3; a++) {
     const ang = (a / 3) * Math.PI * 2;
@@ -1270,7 +1262,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   // Under the pot, whose floor hangs 62 cm above the ring.
   const flameGeo = fire('hearth', { y: 0.15, bowl: 0.40, height: 0.62 });
 
-  const ringIM = new THREE.InstancedMesh(fireRingGeo, stoneMat, fireCount);
+  const ringIM = new THREE.InstancedMesh(fireRingGeo, ringMat, fireCount);
   const tripodIM = new THREE.InstancedMesh(tripodGeo, timberMat, fireCount);
   const emberIM = new THREE.InstancedMesh(emberGeo, emberMat, fireCount);
   const flameIM = new THREE.InstancedMesh(flameGeo, flameMat, fireCount);

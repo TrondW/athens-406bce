@@ -116,7 +116,7 @@ test('camp receivers do not paint the whole stand as pottery',async()=>{
   const camp=offlineMonument(buildAthensFortifications).getObjectByName('long-walls-refugee-shelters');
   const gl=createGLFinishes({pbr:null});
   const [stand]=camp.children.filter(m=>m.material?.name==='themistoclean-wall-timber-pbr');
-  for(const mesh of [stand,camp.children.find(m=>m.material?.name==='themistoclean-wall-socle-pbr')]){
+  for(const mesh of [stand,camp.children.find(m=>m.isInstancedMesh&&m.geometry.attributes.surf)]){
     const target=gl.convert(mesh.material,mesh);
     const shader={...ShaderLib.standard,uniforms:{}};
     target.onBeforeCompile(shader);

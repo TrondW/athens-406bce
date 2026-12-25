@@ -2,10 +2,10 @@
 // long-wall-camp.js lays out. From a distance each is one light mesh, drawn
 // in blocks along the road. Near the walker the full household takes its
 // place. Which family has which kind is conjectural.
-import {DoubleSide,Group,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial} from 'three/webgpu';
+import {DoubleSide,Group,IcosahedronGeometry,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,Vector3} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 import {campDwelling,campFar,campKinds} from '../world/camp-kit.js';
-import {freshKit,surfaced} from '../world/sanctuary-surface.js';
+import {freshKit,kit,surfaced} from '../world/sanctuary-surface.js';
 import {campSites} from './long-wall-camp.js';
 import {shelterCloth} from './long-wall-shelters.js';
 import {partBefore} from '../game/hero-fade.js';
@@ -44,6 +44,26 @@ export function campDwellings(){
   }
   group.userData.sites=sites;
   return group;
+}
+// What lies round a cooking fire of the camp: field stones as they were picked
+// up, black where the flames reach them, ash and charcoal between and before them.
+let ring=null;
+export function campRing(){
+  const k=kit('camp fire ring'),{rng}=k,stone=[.40,.35,.27],soot=[.030,.026,.023],ash=[.27,.25,.225],v=new Vector3();
+  for(let i=0,a=.2;a<6.15;i++){
+    const w=rng.range(.13,.23),h=rng.range(.09,.17),d=rng.range(.10,.17),r=.76+rng.range(-.04,.06),x=r*Math.cos(a+w/r),z=r*Math.sin(a+w/r),turn=-(a+w/r)+rng.range(-.3,.3);
+    const g=new IcosahedronGeometry(1,1),p=g.attributes.position,cuts=Array.from({length:6},()=>[new Vector3(...rng.sphere()).normalize(),rng.range(.60,.88)]);
+    for(let j=0;j<p.count;j++){v.fromBufferAttribute(p,j);for(const [n,l] of cuts){const o=v.dot(n)-l;if(o>0)v.addScaledVector(n,-o)}p.setXYZ(j,v.x,v.y,v.z)}
+    g.computeVertexNormals();
+    const tint=rng.range(.72,1.12),part=k.add(g,stone.map(c=>c*tint),[x,h*.45,z],[rng.range(-.2,.2),turn,rng.range(-.2,.2)],[d,h,w],.04),q=part.attributes.position,c=part.attributes.color;
+    for(let j=0;j<q.count;j++){const near=Math.hypot(q.getX(j),q.getZ(j)),black=Math.max(0,Math.min(1,(r+.02-near)/.12+.25*Math.sin(9*q.getY(j)+31*q.getX(j))));c.setXYZ(j,...[c.getX(j),c.getY(j),c.getZ(j)].map((o,e)=>o+(soot[e]-o)*black*.92))}
+    a+=2*w/r+rng.range(.01,.10);
+  }
+  // Raked out through the gap towards the cook.
+  k.as('ash',()=>{k.turn([[1.02,-.05],[.86,.012],[.55,.03],[0,.035]],ash,[0,0,0],[],22);k.ball(.34,ash,[.93,-.01,-.06],[1.25,.16,.8],[],2)});
+  for(let i=0;i<26;i++){const a=i*2.4,r=i%3?rng.range(.60,.98):rng.range(.9,1.25),s=rng.range(.014,.034);k.ball(s,i%4?soot:ash,[r*Math.cos(a),.025,r*Math.sin(a)],[1.3,.7,1],[a,a,0],0)}
+  for(const [a,l] of [[.9,.5],[2.7,.44],[4.6,.52]]){const c=Math.cos(a),s=Math.sin(a);k.rod([.62*c,.20,.62*s],[(.62+l)*c,.06,(.62+l)*s],.032,[.16,.11,.07],7,.038)}
+  return [k.done(),ring??=freshKit()];
 }
 // Sites for the walker's surroundings, shown and hidden by outworks.js.
 export function campNearSites(){
