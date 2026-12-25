@@ -71,3 +71,19 @@ test('every part of a street front has room in the batch, with its lighter shape
   for(const [name,f] of Object.entries(fronts))for(let v=0;v<f.versions;v++){const {geometry:g}=frontPart(name,v);corners+=g.attributes.position.count+shadeForm(g).attributes.position.count}
   assert.ok(corners<380000,corners);
 });
+
+test('no image hangs on a wall before its niche is there',async()=>{
+  const {smallSites}=await import('../src/sculpt/small-things.js');
+  const houses=[{cx:130,cz:98,halfW:30,halfD:2,rotY:0}];let niches=0;
+  for(const shift of [0,40,80,120]){
+    const root=street();root.children.forEach(m=>{m.position.x+=shift});
+    const fronts=createLiveFronts({houses:houses.map(h=>({...h,cx:h.cx+shift})),root,heightAt:()=>50,walkableHeightAt:()=>50,collisionWorld:{addCylinder(){}}});
+    fronts.finishSurvey();const before=smallSites().length;
+    for(let i=0;i<500;i++){
+      // The first view is dressed at once; from afar each step does a little.
+      fronts.update(i?130+shift:900,106);const shown=fronts.partList().filter(p=>p.name==='shrine');niches=Math.max(niches,shown.length);
+      for(const s of smallSites().slice(before))if(Math.abs(s.y-51)<.4)assert.ok(shown.some(p=>Math.hypot(p.x-s.x,p.z-s.z)<.2),`step ${i}: ${s.name} at ${s.x.toFixed(1)},${s.z.toFixed(1)} without a niche`);
+    }
+  }
+  assert.ok(niches>0,'no niche was laid, so nothing was tested');
+});

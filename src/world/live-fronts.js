@@ -165,7 +165,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
       }else all.add(f.g,M,f.k,f.civic);
       yield;
     }
-    const put=new Map(),marks=[],open=(name,v)=>part(name,v).holes;open.cards=yard.cards;
+    const put=new Map(),marks=[],images=[],open=(name,v)=>part(name,v).holes;open.cards=yard.cards;
     const inside=(x,z,f)=>x>=x0&&x<x0+YARD&&z>=z0&&z<z0+YARD&&!summit(x,z)&&!(f&&indoors(x+f.nx*.55,z+f.nz*.55));
     yield* layout(all,{inside,walkableHeightAt,earth:heightAt,taken,used,live:true,put,marks,home:point,dug,open,
       doors:streetDoors.filter(d=>d.x>lo[0]&&d.x<hi[0]&&d.z>lo[1]&&d.z<hi[1])});all.done();
@@ -174,7 +174,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
       if(fronts[name]){
         const {id}=part(name,+seed),q=fronts[name].solid;yield;
         for(const m of poses){
-          yard.parts.push([id,m]);if(name==='shrine')setNiche(m);if(!q||!collisionWorld)continue;
+          yard.parts.push([id,m]);if(name==='shrine')images.push(()=>setNiche(m));if(!q||!collisionWorld)continue;
           const e=m.elements,r=Math.min(q[1]*.5,.4),n=Math.max(1,Math.ceil(q[0]/r/1.3));
           for(let i=0;i<n;i++){const u=n===1?0:(2*i/(n-1)-1)*(q[0]-r);
             collisionWorld.addCylinder({cx:e[12]+e[0]*u+e[8]*q[1]*.5,cz:e[14]+e[2]*u+e[10]*q[1]*.5,radius:r,minY:e[13]-.1,maxY:e[13]+.9,tag:'house:front',blocksCamera:false})}
@@ -185,9 +185,9 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
       yield;
       if(id<0)continue;
       for(const m of poses){
-        if(name==='marbleWork')setCarver(m);
+        if(name==='marbleWork')images.push(()=>setCarver(m));
         const hurt=name==='herm'&&headless&&hurtHead(m.elements[12],m.elements[14]);
-        if(hurt){const {seat,faceScale}=stoneHerms.roadside,e=m.elements,u=seat*S;setHermHead(hurt,{x:e[12]+e[4]*u+e[8]*.27,y:e[13]+e[5]*u+e[9]*.27,z:e[14]+e[6]*u+e[10]*.27,ry:Math.atan2(e[8],e[10]),scale:faceScale*S*Math.hypot(e[4],e[5],e[6])})}
+        if(hurt){const {seat,faceScale}=stoneHerms.roadside,e=m.elements,u=seat*S;images.push(()=>setHermHead(hurt,{x:e[12]+e[4]*u+e[8]*.27,y:e[13]+e[5]*u+e[9]*.27,z:e[14]+e[6]*u+e[10]*.27,ry:Math.atan2(e[8],e[10]),scale:faceScale*S*Math.hypot(e[4],e[5],e[6])}))}
         // A set with jars that he can knock over: jars/jars.js draws it itself from then on.
         const free=LOOSE[name]&&{name,seed:+seed%VERSIONS,base:m,yard,open:false,near:false,n:-1};if(free)loose.push(free);
         (name==='litter'?yard.litter:yard.goods).push([hurt?geometry('herm',1):id,m,free]);
@@ -201,6 +201,9 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
         }
       }
     }
+    // The carved images come with their niches, blocks and shafts, never before them:
+    // a yard whose models are still being made shows nothing yet, so a goddess would hang on the bare wall.
+    for(const set of images)set();
     yard.marks=marks;stats.goods+=yard.goods.length;stats.yards++;yard.done=true;
   }
 
