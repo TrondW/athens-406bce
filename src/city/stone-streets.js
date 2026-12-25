@@ -11,9 +11,24 @@ import {RNG} from '../core/rng.js';
 import {area,cityPlan,contains,grain} from './city-plan.js';
 import {heightAt} from '../world/athens_heightfield.js';
 import {placeAt} from './place-index.js';
+import {queryNearestRoad} from './athens_master_plan.js';
 import {spanned} from './street-footbridges.js';
 
 const KERB=.26,GUTTER=.34,LIFT=.105,COBBLE=.36,STONE=[.41,.352,.272];
+// A street of the plan ends a little short of the old roads. Its stones go on to their
+// kerb, unless something stands in the gap. Returns how far to go on, or less than 0.
+const GAP=5;
+function toRoad([x,z],[u,v],half){
+  const near=t=>Math.min(...[-half,0,half].map(q=>queryNearestRoad(x+u*t-v*q,z+v*t+u*q).clearance));
+  // One that was drawn to the middle of the road stops at its edge instead.
+  if(queryNearestRoad(x,z).clearance<-.5)for(let t=.2;t<8;t+=.2)if(queryNearestRoad(x-u*t,z-v*t).clearance>.1)return -t;
+  if(near(0)<=.12||near(GAP)>GAP)return 0;
+  for(let t=.2;t<=GAP;t+=.2){
+    if(cityPlan().lots.some(l=>Math.hypot(l.x-x-u*t,l.z-z-v*t)<Math.min(l.w,l.d)+half))return 0;
+    if(near(t)<=.12)return t;
+  }
+  return 0;
+}
 // Trim each street where it enters the one it joins.
 export function runs(streets=cityPlan().streets){
   return streets.flatMap(s=>{
@@ -30,8 +45,9 @@ export function runs(streets=cityPlan().streets){
       }
       return t;
     };
-    const start=trim(a),end=trim(b),p=[a[0]+u[0]*start,a[1]+u[1]*start];
-    const run={...s,origin:p,u,free:[!start,!end],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
+    const ends=[[a,-1],[b,1]].map(([p,e])=>trim(p)||-toRoad(p,[u[0]*e,u[1]*e],s.width/2));
+    const [start,end]=ends,p=[a[0]+u[0]*start,a[1]+u[1]*start];
+    const run={...s,origin:p,u,free:[start<=0,end<=0],length:l-start-end,paved:s.width>=3.4,carts:s.width>=4.3};
     // The stones stop at the ramps of a bridge and go on behind it.
     const gaps=spanned(s.id);if(!gaps.length)return run;
     const out=[];let from=0;
