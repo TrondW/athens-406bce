@@ -175,7 +175,7 @@ export function groveOliveWood(species,age='bearing'){
         let swell=0,way=null,crease=1;
         if(i&&i<rings.length-1)for(const o of others){
           if(!wide.copy(o.box).expandByScalar(.12).containsPoint(at))continue;
-          const b=beside(o,at),reach=min(.17,.72*min(radius,b.radius));
+          const b=beside(o,at),reach=min(.27,1.05*min(radius,b.radius));
           if(!(Math.abs(b.gap)<reach))continue;
           const h=b.gap>0?(1-b.gap/reach)**2:1+b.gap/reach,grown=reach*h/4;
           if(grown>swell){swell=grown;way=[b.out,.5*h];crease=1-.24*h}
