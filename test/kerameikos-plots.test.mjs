@@ -229,3 +229,12 @@ test('the orchard boundary cannot cross a grave or its doorway',()=>{
   for(const {x,z} of roadsidePlots)assert.ok(touchesBurialPlot(x,z,1.9));
   assert.equal(touchesBurialPlot(-668,-885,1.9),false);
 });
+test('a gravestone without a carved picture has a painted one, not a blank field (B252)',async()=>{
+  const {gravePainting,paintings,grounds}=await import('../src/city/grave-paint.js');
+  assert.ok(paintings>4&&grounds.length>4);
+  for(let k=0;k<paintings;k++){
+    const g=gravePainting(k);g.computeBoundingBox();const {min,max}=g.boundingBox;
+    assert.ok(g.attributes.position.array.every(Number.isFinite));
+    assert.ok(min.x>-.38&&max.x<.38&&min.y>=0&&max.y<1.56&&max.z<.04,k+' leaves its field');
+  }
+});

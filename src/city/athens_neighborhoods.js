@@ -44,6 +44,7 @@ import {houseSolids} from '../data/house-solids.js';
 import {accessBases,buildAccessDoors,joinAccessDoors} from './access-doors.js';
 import {stairBedding} from './stair-bedding.js';
 import {benchSite,householdGround} from './kydathenaion.js';
+import {gravePainting,grounds as graveGrounds,paintings as gravePaintings} from './grave-paint.js';
 import {buildSteppedTerracePlatformGeo} from './terrace-masonry.js';
 import {clearTerracesOfWalls,fitCellars,builtContours,fitContours,fitTerraceReturns,turningLanding} from './hillside-terraces.js';
 import {terraceMargins} from './house-margins.js';
@@ -1846,15 +1847,8 @@ function buildPedimentSteleGeo() {
   parts.push(triGeo([pw, py, -pd], [-pw, py, -pd], [0, py + ph, -pd], [0, 0], [1, 0], [0.5, 1]));
   parts.push(quadGeo([-pw, py, -pd - 0.03], [-pw, py, pd + 0.03], [0, py + ph, pd + 0.03], [0, py + ph, -pd - 0.03], [0, 0], [1, 0], [1, 1], [0, 1]));
   parts.push(quadGeo([pw, py, pd + 0.03], [pw, py, -pd - 0.03], [0, py + ph, -pd - 0.03], [0, py + ph, pd + 0.03], [0, 0], [1, 0], [1, 1], [0, 1]));
-  // Sculpted palmette fan apex & corner akroteria
-  for (const ang of [-0.36, 0, 0.36]) {
-    const pet = ensureNonIndexed(new THREE.SphereGeometry(0.085, 7, 5).scale(0.65, 1.75, 0.42));
-    pet.rotateZ(ang);
-    pet.translate(Math.sin(-ang) * 0.10, py + ph + 0.15, 0);
-    parts.push(pet);
-  }
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.095, 7, 5).scale(0.85, 1.45, 0.45).translate(-pw + 0.05, py + 0.11, 0)));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.095, 7, 5).scale(0.85, 1.45, 0.45).translate(pw - 0.05, py + 0.11, 0)));
+  // A palmette on the ridge and a smaller one leaning out over each corner.
+  parts.push(...palmette(0, py + ph + 0.01, 0.30, 7), ...palmette(-pw + 0.07, py + 0.07, 0.19, 5, -0.32), ...palmette(pw - 0.07, py + 0.07, 0.19, 5, 0.32));
 
   return {
     marble: mergeGeometries(parts, false),
@@ -1900,6 +1894,24 @@ function buildFlutedVesselBodyGeo(profile, nFlutes = 18, fluteStartRow = 6, flut
   return g.toNonIndexed();
 }
 
+/** A strap handle of a marble vessel, bent through the given points [x,y]: an oval bar of even strength. */
+function strapHandle(points) {
+  const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)));
+  return ensureNonIndexed(new THREE.TubeGeometry(curve, 18, 0.027, 7).scale(1, 1, 1.45));
+}
+/** A palmette of marble: slim leaves spread from a heart on two small volutes. `lean` turns it out over a corner. */
+function palmette(x, y, size, leaves, lean = 0) {
+  const parts = [], m = (leaves - 1) / 2;
+  for (let i = 0; i < leaves; i++) {
+    const a = (i - m) / Math.max(1, m) * 1.12, l = size * (1 - .26 * Math.abs(i - m) / Math.max(1, m));
+    const leaf = ensureNonIndexed(new THREE.SphereGeometry(.5, 6, 6).scale(size * .20, l, size * .22).translate(0, l * .5 + size * .10, 0));
+    parts.push(leaf.rotateZ(-a));
+  }
+  for (const e of [-1, 1]) parts.push(ensureNonIndexed(new THREE.TorusGeometry(size * .12, size * .05, 5, 12).translate(e * size * .17, size * .10, 0)));
+  parts.push(boxGeo(size * .52, size * .16, size * .34, 0, -size * .02, 0));
+  return parts.map((g) => g.rotateZ(-lean).translate(x, y, 0));
+}
+
 /** Build a museum-grade deeply fluted Pentelic marble funerary lekythos returning `{ marble, trim }` w/ terracotta/ochre funerary fillet bands! */
 function buildMarbleLekythosGeo() {
   const profile = [
@@ -1912,10 +1924,8 @@ function buildMarbleLekythosGeo() {
   const parts = [
     buildFlutedVesselBodyGeo(profile, 18, 7, 11, 0.042),
     boxGeo(0.76, 0.14, 0.76, 0, 0.07, 0),
-    // Sculpted single Classical S-curved marble strap handle linking neck to shoulder!
-    beamBetween([0.11, 1.84, 0], [0.28, 1.82, 0], 0.06, 0.07),
-    beamBetween([0.28, 1.82, 0], [0.35, 1.58, 0], 0.06, 0.07),
-    beamBetween([0.35, 1.58, 0], [0.30, 1.35, 0], 0.06, 0.07),
+    // One bent strap from the neck to the shoulder.
+    strapHandle([[.095,1.86],[.20,1.875],[.29,1.82],[.325,1.70],[.33,1.56],[.30,1.41],[.255,1.36]]),
   ];
   // Weathered terracotta-ochre funerary meander/fillet relief rings & neck groove collar!
   const trimParts = [
@@ -1944,13 +1954,8 @@ function buildMarbleLoutrophorosGeo() {
     buildFlutedVesselBodyGeo(profile, 14, 6, 9, 0.022),
     boxGeo(0.68, 0.14, 0.68, 0, 0.07, 0),
     ensureNonIndexed(new THREE.TorusGeometry(0.325, 0.020, 7, 18).rotateX(Math.PI * 0.5).translate(0, 1.34, 0)),
-    // Graceful twin curved volute handles flanking the slender neck
-    beamBetween([-0.10, 2.24, 0], [-0.27, 2.20, 0], 0.06, 0.07),
-    beamBetween([-0.27, 2.20, 0], [-0.31, 1.82, 0], 0.06, 0.07),
-    beamBetween([-0.31, 1.82, 0], [-0.26, 1.46, 0], 0.06, 0.07),
-    beamBetween([0.10, 2.24, 0], [0.27, 2.20, 0], 0.06, 0.07),
-    beamBetween([0.27, 2.20, 0], [0.31, 1.82, 0], 0.06, 0.07),
-    beamBetween([0.31, 1.82, 0], [0.26, 1.46, 0], 0.06, 0.07),
+    // Two slender straps, set off from the neck in a bow.
+    ...[-1,1].map(e=>strapHandle([[.085,2.27],[.17,2.29],[.255,2.21],[.29,2.02],[.30,1.80],[.29,1.62],[.245,1.49]].map(([x,y])=>[e*x,y]))),
   ];
   return mergeGeometries(parts, false);
 }
@@ -2003,7 +2008,10 @@ export function buildKerameikosTombs() {
   const loutroGeo = buildMarbleLoutrophorosGeo();
   // Reuse shared marbleMaterial uniform pipeline (0 extra WGSL shader compiles!)
   // The sunk fields of Attic grave stones were painted, often blue.
-  const nicheShadowMat = marbleMaterial({ variant: 'pentelic', tint: 0x44617c, roughness: 0.95 });
+  // Each stone has its own ground; those without a carved picture bear a painted one (grave-paint.js).
+  const nicheShadowMat = marbleMaterial({ variant: 'pentelic', roughness: 0.95 });
+  const paintMat = marbleMaterial({ variant: 'pentelic', roughness: 0.95, vertexColors: true });
+  const fieldTint = new THREE.Color();let lastPainting = -1;
   const filletOchreMat = marbleMaterial({ variant: 'terracotta', tint: 0xa26c48, roughness: 0.86 });
 
   // Spatially tile the 880m Kerameikos cemetery corridor (~2.26M tris across lekythoi/loutrophoroi/stelae)
@@ -2042,6 +2050,7 @@ export function buildKerameikosTombs() {
     if (loutroIM) { loutroIM.castShadow = false; loutroIM.userData.castShadow = false; }
 
     let stIdx = 0, nIdx = 0, lIdx = 0, loIdx = 0;
+    const painted = [];
     entries.forEach(({ item: s, origIdx: idx }, i) => {
       const {sx,sy,sz}=s;
       // Follow the visible terrain at the centre and both ends of each
@@ -2073,6 +2082,10 @@ export function buildKerameikosTombs() {
         dummy.updateMatrix();
         naiskosIM.setColorAt(nIdx,quarry);
         naiskosIM.setMatrixAt(nIdx++, dummy.matrix);
+        if (picture.mode === 'shrine' && !picture.list.length) {
+          const kind = lastPainting = (lastPainting + 1) % gravePaintings;
+          painted.push(gravePainting(kind).clone().scale(1.40, 1.40, 1).translate(0, .56, -.224).applyMatrix4(dummy.matrix));
+        }
       } else if (!s.isNaiskos && picture.mode!=='own' && steleIM && steleRecessIM) {
         dummy.position.set(s.x, topY, s.z);
         dummy.rotation.set(0, s.rotY, 0);
@@ -2081,6 +2094,12 @@ export function buildKerameikosTombs() {
         steleIM.setMatrixAt(stIdx, dummy.matrix);
         steleIM.setColorAt(stIdx,quarry);
         steleRecessIM.setMatrixAt(stIdx, dummy.matrix);
+        const bare = picture.mode === 'frame' && !picture.list.length, mix = Math.floor(Math.abs(Math.sin(s.x * 12.9 + s.z * 78.2)) * 997);
+        steleRecessIM.setColorAt(stIdx, fieldTint.setHex(graveGrounds[bare ? mix % graveGrounds.length : 0]));
+        if (bare) for (const turn of [0, Math.PI]) {
+          let kind = (mix + (turn ? 2 : 0)) % gravePaintings;if (kind === lastPainting) kind = (kind + 1) % gravePaintings;lastPainting = kind;
+          painted.push(gravePainting(kind).clone().translate(0, .60, .112).rotateY(turn).applyMatrix4(dummy.matrix));
+        }
         stIdx++;
       }
 
@@ -2110,6 +2129,12 @@ export function buildKerameikosTombs() {
         loutroIM.setMatrixAt(loIdx++, dummy.matrix);
       }
     });
+    if (painted.length) {
+      const mesh = new THREE.Mesh(mergeGeometries(painted, false), paintMat);
+      mesh.name = `neighborhoods:kerameikos-painting:${tag}`;declareRole(mesh, { cull: 'standing' });
+      mesh.castShadow = mesh.userData.castShadow = false;mesh.receiveShadow = true;mesh.userData.streetDetailMaxDist = 110;
+      g.add(mesh);
+    }
     // Share the parent tile's streaming range with the stelae. A
     // separate distance cut on the bases would leave floating memorials.
     filterStaticInstances(peribIM,.2);
