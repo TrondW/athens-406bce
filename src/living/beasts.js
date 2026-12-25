@@ -238,6 +238,14 @@ function mend(id,g){
     if(y>.66&&z<.36&&out>0&&(y>.775||Math.abs(x)>.125||z<.20&&y>.69)){const s=Math.sign(x);return [s*.040+(x-s*.040)*.52,.765+(y-.765)*.62,.265+(z-.265)*.58]}
   });
 }
+/** The model's baskets lean out from the saddle, their feet 20 cm clear of the barrel. They hang upright against it, jars and all. */
+export function hangPack(g){
+  const p=g.attributes.position,n=g.attributes.normal,turn=.40,c=Math.cos(turn),s=Math.sin(turn);
+  for(let i=0;i<p.count;i++){
+    const side=Math.sign(p.getX(i))||1,x=Math.abs(p.getX(i))-.293,y=p.getY(i)-.895;p.setXY(i,side*(.318+x*c+y*s),.895-x*s+y*c);
+    if(n){const u=n.getX(i)*side,v=n.getY(i);n.setXY(i,side*(u*c+v*s),-u*s+v*c)}
+  }
+}
 function rigged(id,k,g,part){
   const p=g.attributes.position,n=p.count,rig=new Float32Array(4*n),mark=new Float32Array(2*n);
   for(let i=0;i<n;i++){
@@ -315,7 +323,7 @@ export async function loadBeasts(){
       }
       if(/beard/.test(name))continue; // ragged cards; the scan has a beard of its own
       const part=/mane|beard/.test(name)?'mane':/eye/.test(name)?'eye':/attic/.test(name)?'pack':i===0?'body':'other';
-      if(i===0)mend(id,g);
+      if(i===0)mend(id,g);if(id==='donkey_laden'&&/pannier|amphora/.test(name))hangPack(g);
       rigged(id,k,g,part);
       const from=o.material,coat=part==='body'||part==='mane';
       const m=new T.MeshStandardMaterial({map:from.map,normalMap:part==='body'&&!/^sheep/.test(id)?from.normalMap:null,color:from.map?0xffffff:from.color,
@@ -342,6 +350,8 @@ export async function loadBeasts(){
   return {group,species,time};
 }
 
+/** Where two oxen go before the ploughman, in metres of his own frame: x to his left, z ahead. */
+export const TEAM={x:-.34,z:3.05,apart:.50};
 /** What the animals do. placed: the city's list of {spec,instances}. */
 export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math.random}){
   const {species,group,time}=kit,herd=[],led=[],solid=[];let serial=1e6;
@@ -358,12 +368,15 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
     const small=kinds[to].birds;
     herd.push({...beast(to,a.x,a.z,a.yaw??0,a.x*1.31+a.z*.77,{hen:id==='chicken_peck'||i%5>0,yoked:id==='ox_draft'&&i<2,yOff:small?0:Math.min(0,a.yOff??0)}),size:kinds[to].size*(a.sc??1)});
   }
+  /** Place of an ox of a plough team; the ard of folk-props.js has the same measures. */
+  function harness(b,p){const s=Math.sin(p.yaw),c=Math.cos(p.yaw),h=p.look.tall,x=TEAM.x*h+b.team*TEAM.apart,z=TEAM.z*h;b.x=p.x+c*x+s*z;b.z=p.z-s*x+c*z;b.yaw=p.yaw}
   /** Animals that go with a walker: ridden, led or driven. */
   function join(p){
     const all=[];
     if(p.mount){const b=beast('horse_standing',p.x,p.z,p.yaw,seedOf(p)*3.3+1,{owner:p,ridden:true});b.speed=p.speed;b.go=1;all.push(b)}
     let last=null;
     for(const [i,kind] of (p.herd??[]).entries()){
+      if(kind==='ox'){const b=beast('ox_draft',p.x,p.z,p.yaw,seedOf(p)*4.1+i*2.9,{owner:p,yoked:true,team:i?1:-1});harness(b,p);b.speed=p.speed;all.push(b);continue}
       const mule=kind==='mule',id=kind==='pack'||mule?(mule?'donkey_standing':'donkey_laden'):kind==='goat'?(i%2?'goat_standing':'goat_grazing'):i%2?'sheep_alert':'sheep_grazing';
       const small=/goat|sheep/.test(id),b=beast(id,p.x,p.z,p.yaw,seedOf(p)*5.7+i*2.9,{owner:p,led:!small,ahead:small?null:last,back:small?1.7+.75*Math.floor(i/2)+.4*(i%2):2.15+2.45*i,side:small?(i%2?.5:-.5)+.2*Math.sin(seedOf(p)+i):0});
       if(mule){b.size=kinds[id].size*1.18;b.coat=coats.donkey_standing[3]}
@@ -429,6 +442,11 @@ export function createBeasts(kit,{placed=[],ground,hit,avoid=()=>false,roll=Math
       b.x=p.x;b.z=p.z;b.yaw=p.yaw;b.speed=p.speed;b.phase=(b.phase+p.speed*dt/s)%1;b.go+=clamp((p.speed>.05?1:0)-b.go,-dt/.5,dt/.35);
       b.wantPitch=.08;b.wantTurn=clamp((p.spin??0)*.5,-.4,.4);lay(b,dt);
       p.rise=(b.y-p.y)+b.size*(b.k.back+.022*Math.sin(12.566*b.phase)*b.go*.6)-p.saddle;return;
+    }
+    if(b.team){
+      // Before the plough: the beam holds both at one distance from the man at the stilt.
+      const x=b.x,z=b.z;harness(b,p);b.speed+=(Math.min(1.2,Math.hypot(b.x-x,b.z-z)/Math.max(dt,1e-3))-b.speed)*Math.min(1,dt*6);
+      b.phase=(b.phase+b.speed*dt/s)%1;b.go+=clamp((b.speed>.06?1:0)-b.go,-dt/.5,dt/.35);b.wantPitch=b.speed>.06?.22:.08;b.wantTurn=0;lay(b,dt);return;
     }
     // The place behind the leader that this one keeps to.
     const at=d=>{const i=Math.min(t.length-2,Math.max(0,d/.25)),n=Math.floor(i),f=i-n;return [t[n][0]+(t[n+1][0]-t[n][0])*f,t[n][1]+(t[n+1][1]-t[n][1])*f]};

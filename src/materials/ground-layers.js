@@ -321,7 +321,11 @@ export const groundLayers=/* glsl */`
   // Grit and fallen leaves gather in the shelter of walls and trees. On a
   // slope the same grit is pale broken limestone.
   float gdShelter=smoothstep(.05,.42,chart.r+.30*(gdNear-.5))*(1.-.82*tread)*(1.-.5*turf);
-  float gdScree=smoothstep(.045,.17,gdSteep)*smoothstep(.44,.62,ahNoise(p*.117+61.)+.35*(gdNear-.5))*(1.-.6*gdGrass);
+  // From across a valley a patch with one round, clean edge reads as camouflage. The
+  // edge is torn by noise of three sizes, and stone and scrub follow the contour.
+  float gdTorn=.46*(ahNoise(p*.53+17.)-.5)+.34*(ahNoise(p*1.31+7.)-.5)+.22*(ahNoise(p*3.3+29.)-.5);
+  float gdContour=ahNoise(p*.043+vec2(3.,.62*pos.y+4.*gdMid));
+  float gdScree=smoothstep(.045,.17,gdSteep)*smoothstep(.34,.80,.62*ahNoise(p*.117+61.)+.38*gdContour+.35*(gdNear-.5)+.9*gdTorn)*(1.-.6*gdGrass);
   float gdGrit=clamp(max(max(.80*gdShelter,gdScree),.34*smoothstep(.61,.72,gdMid)*(1.-tread)+.62*gdMargin*smoothstep(.38,.62,gdNear*.6+gdMid*.4)),0.,1.)*(1.-.62*lush.x);
   if(gdGrit>.01){
     vec4 grit=gdTake(1.,p,2.1,2.24,gdPick+3.7,gdDx,gdDy,gdOther);
@@ -372,7 +376,7 @@ export const groundLayers=/* glsl */`
   float gdCrown=0.;${hillCrowns.map(([x,z,a,b])=>`gdCrown=max(gdCrown,1.-smoothstep(.50,1.,length((p-vec2(${x.toFixed(1)},${z.toFixed(1)}))/vec2(${a.toFixed(1)},${b.toFixed(1)}))));`).join('')}
   float gdBald=gdSteep+.10*gdCrown*smoothstep(.004,.012,gdSteep); // level ground holds its soil even up there
   float gdRock=smoothstep(.030,.13,gdBald)*gdHill*(1.-.9*tread)*(1.-summit)*(1.-cliff)*(1.-smoothstep(.02,.16,chart.r+chart.g));
-  gdRock*=smoothstep(.56,.66,gdCrag+.42*smoothstep(.05,.30,gdBald)+.16*gdCrown-.06);
+  gdRock*=smoothstep(.50,.76,mix(gdCrag,gdContour,.38)+.42*smoothstep(.05,.30,gdBald)+.16*gdCrown-.06+.75*gdTorn);
   vec2 gdRise=vec2(dFdx(pos.y),dFdy(pos.y));
   if(gdRock>.01){
     // Lean the picture a little with the height. Leant by more than the slope itself

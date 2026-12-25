@@ -4,8 +4,9 @@
 //
 // Shapes are in metres. The wall is the plane z = 0, +z points to the street.
 // A standing thing has its foot at y = 0. A hung thing has its peg at y = 0.
-import {CylinderGeometry,PlaneGeometry,TorusGeometry} from 'three';
+import {CylinderGeometry,PlaneGeometry,SphereGeometry,TorusGeometry} from 'three';
 import {kit} from './small-kit.js';
+import {stackWood} from './trade-parts.js';
 import {outline} from '../sculpt/wares.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],willow=[.27,.175,.078],rush=[.20,.175,.075],
@@ -21,6 +22,12 @@ const cloths=[linen,red,blue,ochre,lime,[.23,.25,.13],[.27,.085,.13]];
 const thrown=points=>outline(points,2).flatMap((run,i)=>i?run.slice(1):run);
 function jar(k,x,z,h,c=clay,y=0,rot=[0,0,0]){
   k.turn(thrown([[0,0],[h*.14,0,1],[h*.2,h*.12],[h*.31,h*.42],[h*.33,h*.58],[h*.27,h*.76],[h*.14,h*.86],[h*.13,h*.92],[h*.19,h,1],[h*.165,h,1],[h*.11,h*.92],[0,h*.86]]),c,[x,y,z],rot,24);
+}
+// A stuffed seat: full in the middle, thin at the seam, with a dent where somebody sat.
+function cushion(k,w,h,d,colour,at){
+  const g=new SphereGeometry(1,28,14),p=g.attributes.position,e=(v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=e(x,.42),v=e(z,.42);p.setXYZ(i,u*w/2,h*(.42+.58*y*(y>0?1-.30*Math.exp(-((u*u+v*v)*4)):.72))+.004*Math.sin(9*u+5*v)*y,v*d/2)}
+  g.computeVertexNormals();k.add(g,colour,at,[],1,.03,.02);
 }
 // A transport jar on its toe, leaning back.
 function amphora(k,x,z,c=buff,lean=-.2,roll=0){
@@ -78,7 +85,7 @@ export const standing={
   bench:[.86,.52,'any',k=>{
     k.box(1.62,.10,.40,stone,[0,.40,.24]);for(const x of [-.58,.58])k.box(.20,.36,.32,stone,[x,.18,.24]);
     const c=cloths[k.rng.int(0,6)];
-    k.box(.62,.045,.36,c,[-.38,.474,.24],[],1,.03);cloth(k,.50,.19,[-.38,.49,.435],c,{band:lime,fold:.014,n:3});
+    cushion(k,.64,.085,.38,c,[-.38,.446,.24]);cloth(k,.50,.19,[-.38,.49,.435],c,{band:lime,fold:.014,n:3});
     jar(k,.30,.20,.25,soot,.45);bowl(k,.52,.45,.26,.075,soot);bowl(k,.66,.45,.17,.07,clay);
   }],
   timberBench:[.80,.46,'any wood',k=>{
@@ -115,8 +122,7 @@ export const standing={
     jar(k,.66,.16,.45,buff);
   }],
   woodPile:[.84,.50,'any baker smith',k=>{
-    for(let r=0;r<6;r++)for(let i=0;i<13-(r%2);i++)k.rod([-.74+.118*i+.06*(r%2),.055+.098*r,.04+k.rng.range(-.02,.02)],[-.74+.118*i+.06*(r%2),.055+.098*r,.41+k.rng.range(-.03,.05)],k.rng.range(.040,.054),k.rng.chance(.25)?wood:bark,7);
-    for(let r=0;r<6;r++)for(let i=0;i<13-(r%2);i++)k.add(new CylinderGeometry(.036,.036,.004,7),pale,[-.74+.118*i+.06*(r%2),.055+.098*r,.465],[Math.PI/2,0,0]);
+    stackWood(k,[0,0,.25],{wide:1.56,high:.62,long:.40,tones:{bark,wood,pale}});
   }],
   sacks:[.66,.60,'any farm baker',k=>{sack(k,-.40,.28,1,buff,.3);sack(k,.02,.26,.92,[.42,.33,.16],1);sack(k,.38,.32,.78,green,2);k.turn([[0,0],[.085,0],[.09,.13],[.078,.13],[.07,.02]],pale,[.03,.45,.26],[.2,0,.3],12)}],
   mill:[.62,.62,'baker farm any',k=>{

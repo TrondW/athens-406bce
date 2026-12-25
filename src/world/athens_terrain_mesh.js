@@ -1983,7 +1983,7 @@ export function basinSurface(x,z){
 // the overlap without exposing either cut edge.
 export function coreVertex(x,z){
   const y=heightAt(x,z),r=Math.max(Math.abs(x),Math.abs(z));
-  if(r<=rimStart)return z<-495&&z>-956?eridanosBed().vertex(x,z,y):y;
+  if(r<=rimStart)return z<-495&&z>-990?eridanosBed().vertex(x,z,y):y;
   if(!getCoreGrid().data)return y;
   const below=basinSurface(x,z);
   // At a bend of the coarser grid, the line between two fine vertices
@@ -1995,7 +1995,9 @@ export function coreVertex(x,z){
   const crest=below+.05-Math.min(0,bend)*.5;
   const foot=below-.05-Math.max(0,bend)*.5;
   const inner=y+Math.max(0,crest-y)*cpuSmoothstep(rimStart,basinEdge,r);
-  return inner+(foot-inner)*cpuSmoothstep(basinEdge,1200,r);
+  // The bed of the Eridanos runs out to the level of the plain before the coarser grid begins.
+  const worn=x<0&&z<-900&&z>-990&&r<basinEdge?(y-eridanosBed().vertex(x,z,y))*(1-cpuSmoothstep(rimStart,basinEdge,r)):0;
+  return inner-worn+(foot-inner)*cpuSmoothstep(basinEdge,1200,r);
 }
 
 export function* terrainSteps() {

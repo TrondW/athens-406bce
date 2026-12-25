@@ -48,7 +48,7 @@ before(async()=>{
 
 test('360 households live in four kinds of dwelling, one light mesh each from afar',()=>{
   const dwellings=far.getObjectByName('long-walls:dwellings'),{sites}=dwellings.userData;
-  assert.equal(sites.length+campRow.length,360);
+  assert.equal(campSites().inner+campRow.length,360);
   assert.equal(new Set(sites.map(o=>o.kind)).size,4);
   let drawn=0,triangles=0;
   const m=new Matrix4();
@@ -57,7 +57,7 @@ test('360 households live in four kinds of dwelling, one light mesh each from af
     drawn+=mesh.count;triangles+=mesh.count*mesh.geometry.attributes.position.count/3;
   }
   assert.equal(drawn,sites.length);
-  assert.ok(dwellings.children.length<130&&triangles<260000,dwellings.children.length+' '+triangles);
+  assert.ok(dwellings.children.length<130&&triangles<300000,dwellings.children.length+' '+triangles);
   for(const o of sites){
     o.far.getMatrixAt(o.index,m);
     assert.ok(Math.hypot(m.elements[12]-o.x,m.elements[14]-o.z)<.01);
@@ -90,9 +90,10 @@ test('tent hems, posts, grain jars, hearths and cooking stands meet the soil acr
 });
 
 test('families leave a clear entrance and keep off the road and out of the houses',()=>{
-  const {tents,fires,outer}=campSites();
+  const {tents,fires,outer,inner}=campSites();
   assert.equal(outer,257);
-  assert.equal(tents.length-outer,90);
+  assert.equal(inner-outer,90);
+  assert.ok(tents.length-inner>40,'and more on the open land farther in');
   assert.equal(fires.length,48);
   const highway=ANCIENT_ROADS.find(r=>r.id==='piraeus_highway');
   const planted=[...tents,...fires,...campRow,{x:0,z:0}];

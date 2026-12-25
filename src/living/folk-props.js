@@ -214,6 +214,17 @@ export const props={
   tipBasket:{bone:0,far:50,make:make('tipBasket',k=>picker(k,[0,-.14,0],.205,.27,false))},
   tipJar:{bone:0,far:50,make:make('tipJar',k=>amphora(k,.9))},
   mattock:{bone:0,far:60,make:make('mattock',k=>{k.rod([0,-.13,0],[0,1.02,0],.0145,pale,8,.017);k.box(.075,.055,.050,iron,[0,.985,0]);for(const s of [-1,1])k.rod([s*.024,.985,-.01],[s*.038,.945,.235],.012,iron,5,.004)})},
+  // An ard with its yoke (Hesiod, Works and Days 427-436, 467-469): stilt, share-beam, a bent beam of holm
+  // oak, the yoke on two necks. He holds the stilt as a walker holds his staff. Its shape is that of the
+  // teams on Attic black-figure cups, from memory; the oxen stand where TEAM in beasts.js puts them.
+  ard:{bone:2,far:150,make:make('ard',k=>{
+    const x=-.34;k.cord([[x-.02,1.07,.17],[x,.92,.24],[x,.45,.52],[x,.06,.80]],.024,wood,18,7);k.rod([x-.02,.93,.24],[x-.02,1.12,.13],.021,pale,7);
+    k.rod([x,.07,.70],[x,-.05,1.50],.042,wood,8,.026);k.rod([x,-.01,1.34],[x,-.07,1.62],.030,iron,6,.007);
+    k.cord([[x,.05,.92],[x,.34,1.02],[x,.60,1.35],[x,.78,2.0],[x,.88,2.8],[x,1.05,3.50]],.034,wood,30,8);k.rod([x,.02,1.10],[x,.42,1.12],.016,pale,6);
+    k.cord([[x-.80,1.08,3.46],[x-.50,1.16,3.46],[x-.2,1.09,3.46],[x,1.08,3.46],[x+.2,1.09,3.46],[x+.50,1.16,3.46],[x+.80,1.08,3.46]],.036,wood,36,8);
+    for(const e of [-1,1])for(const d of [-.17,.17])k.rod([x+e*.5+d,1.17,3.46],[x+e*.5+d*1.15,.74,3.44],.013,pale,6);
+    for(let i=0;i<4;i++)k.add(new T.TorusGeometry(.052,.009,5,14),[.20,.13,.075],[x-.03+.02*i,1.07,3.47],[0,Math.PI/2,.3*(i%2)]);
+  })},
   fieldStone:{bone:0,far:40,make:make('fieldStone',k=>rubble(k,[0,0,0],[.33,.20,.25],[.1,.3,.05]))},
   stoneHeap:{bone:2,far:60,make:make('stoneHeap',k=>{for(let i=0;i<13;i++){const a=i*2.4,d=.09+.085*Math.sqrt(i);rubble(k,[-.42+Math.cos(a)*d,.05+(i<4?.12:0),.45+Math.sin(a)*d*.7],[k.rng.range(.18,.32),k.rng.range(.11,.17),k.rng.range(.15,.24)],[k.rng.range(-.25,.25),i*2,k.rng.range(-.2,.2)])}})},
   wellRope:{bone:2,far:40,make:make('wellRope',k=>{k.cord([[0,1.17,.29],[0,1.07,.44],[0,.985,.60],[0,.60,.80],[0,-.35,.88]],.0095,[.41,.31,.17],24,6);k.cord([[0,1.15,.28],[.03,.75,.22],[.06,.25,.24],[.10,.02,.30],[.24,.012,.34],[.28,.012,.22],[.14,.012,.16],[.06,.014,.27],[.20,.018,.36]],.0095,[.41,.31,.17],34,6)})},
@@ -269,8 +280,11 @@ export const props={
   bread:{bone:0,sex:'men',far:22,make:make('bread',k=>{k.ball(.062,[.42,.22,.08],[0,.01,0],[1.2,.55,1],[],2)})},
   phiale:{bone:0,far:30,make:make('phiale',k=>{k.turn([[.001,.0],[.03,.002],[.075,.018],[.098,.040],[.094,.041],[.07,.022],[.02,.012],[.001,.014]],bronze,[],[],26)})},
   sack:{bone:'Spine2',far:80,at:[-.17,.245,-.03],make:make('sack',k=>{const g=new T.SphereGeometry(1,20,14),p=g.attributes.position;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),sag=1-.16*z*z;p.setXYZ(i,x*.135,y*.115*sag-.035*z*z,z*.33*(1+.03*Math.sin(x*9+y*7)))}
-    g.computeVertexNormals();k.add(g,[.45,.36,.22],[0,0,0],[],1,.03);k.rod([0,-.03,.31],[0,-.045,.39],.03,[.45,.36,.22],7,.045);k.add(new T.TorusGeometry(.032,.007,5,10),dark,[0,-.032,.325])})},
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(y,x),sag=1-.10*z*z;
+      // Slack cloth over the shoulder: both ends hang, the grain lies low in them, and folds run from the tied mouth.
+      const fold=1+.05*Math.sin(a*7+z*2)*Math.max(0,z)+.035*Math.sin(a*3+z*8);
+      p.setXYZ(i,x*.14*fold*(1+.10*z*z),y*.10*sag*fold-.105*z*z-(y<0?.018*z*z:0),z*.34*(1+.03*Math.sin(x*9+y*7)))}
+    g.computeVertexNormals();k.add(g,[.45,.36,.22],[0,0,0],[],1,.03);k.rod([0,-.095,.30],[0,-.150,.375],.026,[.45,.36,.22],9,.048);k.add(new T.TorusGeometry(.030,.007,5,12),dark,[0,-.112,.322],[.6,0,0])})},
   // The asilla: a pole that gives a little, and from each end a basket on three cords. It hangs level from the shoulder. Such
   // poles are on Attic vases; length, baskets and load are our own choice. Resting place: POLE in folk-clips.js.
   yoke:{bone:'Spine2',sex:'men',far:80,hang:POLE,make:make('yoke',k=>{
@@ -359,5 +373,11 @@ export const props={
     k.basket(.165,.19,[.36,.26,.12],[0,-.36,0],{flare:.20});if(full){k.ball(.155,[.55,.38,.15],[0,-.20,0],[1,.42,1],[],2);for(let i=0;i<30;i++){const a=i*2.4,d=.15*Math.sqrt(i/30);k.ball(.007,[.66,.48,.21],[Math.cos(a)*d,-.20+.065*Math.sqrt(1-d*d/.0243),Math.sin(a)*d],[1.6,.8,.9],[0,a,0],0)}}
     k.cord([[-.185,-.19,0],[-.15,-.06,0],[-.05,-.004,0],[.05,-.004,0],[.15,-.06,0],[.185,-.19,0]],.009,dark,18,6);
   })}])),
+  // A lantern on its ring: a clay lamp behind panes of thin hide in a bronze frame (market-folk.js).
+  'hand-lantern':{bone:'R_Hand',hang:'palm',far:70,make:make('hand-lantern',k=>{
+    k.cord([[-.062,-.13,0],[-.045,-.05,0],[0,-.004,0],[.045,-.05,0],[.062,-.13,0]],.005,dark,14,6);
+    k.turn([[.001,-.095],[.030,-.10],[.070,-.13],[.074,-.138],[.062,-.138]],bronze,[],[],16);k.turn([[.001,-.335],[.074,-.335],[.076,-.318],[.062,-.316]],bronze,[],[],16);
+    k.turn([[.060,-.317],[.063,-.23],[.060,-.138]],[2.6,1.05,.26],[],[],16);for(let i=0;i<4;i++){const a=.785+i*1.571;k.rod([.066*Math.cos(a),-.33,.066*Math.sin(a)],[.066*Math.cos(a),-.13,.066*Math.sin(a)],.005,dark,6)}
+  })},
   ...Object.fromEntries(['basket','olives','jug','bucket','oilFlask','fish','leeks','skin'].map(n=>['hand-'+n,{bone:'R_Hand',hang:'palm',far:34,make:()=>load('hand',n).clone()}])),
 };

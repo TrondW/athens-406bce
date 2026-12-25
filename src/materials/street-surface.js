@@ -32,11 +32,11 @@ export function streetMode(mesh,source){
 const head=/* glsl */`
   vec3 pos=cameraPosition-arRoot-vViewPosition*mat3(viewMatrix);
   vec2 plan=pos.xz,p=plan,lean,other;
-  float level=1.;
+  float level=1.;vec2 upright=vec2(0.);
   #if defined(STONE)||defined(SQUARES)
     // The front of a step takes its grain from the upright, not from above.
     vec3 face=normalize(cross(dFdx(pos),dFdy(pos)));
-    if(abs(face.y)<.55){level=0.;p=abs(face.x)>abs(face.z)?pos.zy:pos.xy;}
+    if(abs(face.y)<.55){level=0.;upright=vec2(1.,step(abs(face.z),abs(face.x)));p=upright.y>.5?pos.zy:pos.xy;}
   #endif
   vec2 dx=dFdx(p),dy=dFdy(p);
   float range=length(vViewPosition);
@@ -56,9 +56,26 @@ const grit=/* glsl */`
 `;
 const stone=/* glsl */`
   float wear=vSurf.x,crown=vSurf.y;
+  // A hewn step hands over other things: how far along its block a point lies
+  // (0 to 1) and, from 3 downwards, how many metres below the tread. Its front was
+  // once taken for the rubbed flank of a cobble and drawn out into brown smears.
+  bool hewn=crown>1.5;float drop=0.,seam=0.,arris=0.;
+  if(hewn){
+    drop=max(0.,3.-crown);
+    float det=dx.x*dy.y-dx.y*dy.x;det=abs(det)<1e-14?1e-14:det;
+    vec2 a=vec2(dFdx(wear),dFdy(wear));
+    vec2 on=vec2(a.x*dy.y-a.y*dx.y,a.y*dx.x-a.x*dy.x)/det;
+    float edge=min(wear,1.-wear)/max(length(on),.05),px=max(length(dx),length(dy));
+    seam=(1.-smoothstep(.003,.007+px,edge+.004*(fine-.5)))*min(1.,.011/(.004+px));
+    // The nose is rounded and paler where feet strike it, most in the middle of a block.
+    arris=(1.-smoothstep(.004,.030+.018*fine,drop))*smoothstep(0.,.0015,drop+level*0.);
+    // Dirt gathers in the angle where the front stands on the tread below.
+    crown=1.-.62*smoothstep(.135,.178,drop+.02*(fine-.5))*(1.-level)-.75*seam;
+    wear=level>.5?.62:.05;
+  }
   // The rounded side of a stone is steep. Seen along the street it would draw the
   // grain out into bristles, like dry grass in every joint. It is rubbed smooth instead.
-  float flank=1.-smoothstep(.72,.98,crown);
+  float flank=hewn?0.:1.-smoothstep(.72,.98,crown);
   vec2 sx=dx*(1.+9.*flank),sy=dy*(1.+9.*flank);
   vec4 lime=gdTake(2.,p,1.5,.4,pick,sx,sy,lean);
   // Every block keeps the tone it was given when it was laid.
@@ -69,6 +86,11 @@ const stone=/* glsl */`
   float rubbed=wear*smoothstep(.45,1.,crown)*smoothstep(.2,.7,.55*fine+.45*lime.a+.25*wear);
   rock=mix(rock,vec3(dot(rock,vec3(.33)))*vec3(1.04,.99,.92),.35*rubbed)*(1.-.13*rubbed);
   rough=.90-.40*rubbed;
+  if(hewn&&level<.5){
+    // Struck with a point: short slanting strokes, not deeper than the grain.
+    float stroke=ahNoise(vec2(p.x*46.+p.y*30.,p.y*17.))*(1.-smoothstep(5.,14.,range));
+    rock*=(.93+.16*stroke)*(1.+.20*arris);
+  }
   lean*=1.15*(1.-.62*rubbed)*(1.-.75*flank);
   // Earth packs the joints. Dust drifts to the kerbs and the foot of walls.
   vec4 soil=gdSoil(p,k,pick,.35,sx,sy,other);
@@ -329,8 +351,14 @@ export function streetSurface(textures,origin,mode,source){
         shade*=(1.-.34*wall-.24*smoothstep(.45,1.,wall))*(.80+.40*top.a);
         diffuseColor.rgb=top.rgb*shade*(1.-.34*arWet);
         roughnessFactor=mix(rough,.42,arWet*(1.-.5*top.a));
+        vec2 raised=lean*1.1*(1.-smoothstep(28.,75.,range));
         lean*=level*1.25*(1.-smoothstep(28.,75.,range))*(1.-.5*arWet);
-        vec3 detail=mat3(viewMatrix)*vec3(lean.x,0.,lean.y);
+        vec3 detail=vec3(lean.x,0.,lean.y);
+        #ifdef STONE
+          // On the front of a step the grain leans along the front.
+          if(vSurf.y>1.5&&upright.x>.5)detail=upright.y>.5?vec3(0.,raised.y,raised.x):vec3(raised.x,raised.y,0.);
+        #endif
+        detail=mat3(viewMatrix)*detail;
         normal=normalize(normal+detail-normal*dot(normal,detail));
       }`)
       .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>

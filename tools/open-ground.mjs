@@ -2,6 +2,8 @@
 // src/data/open-ground.js. Houses, plots, streets and paths stay as they are.
 //   node tools/open-ground.mjs               all of them afresh
 //   node tools/open-ground.mjs --move 151,620   these to the nearest free ground, the rest stay
+//   node tools/open-ground.mjs --wide         the wide land behind the last houses: fields, huts and lanes, src/data/inner-fields.js
+//   node tools/open-ground.mjs --outside      the strip at the outer foot of the wall: its track, fields and field walls, src/data/outer-fields.js
 //   node tools/open-ground.mjs --move auto      those that stand in a stable's bay, against a tripod or on the way to a door
 // Run it again after a change to the plan of the city; test/open-ground.test.mjs
 // says when a place no longer fits.
@@ -9,12 +11,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const beyond=process.argv[2]==='--outside',wide=process.argv[2]==='--wide'||beyond;
 const mend=process.argv[2]==='--move'?process.argv[3].split(',').map(Number).filter(Number.isFinite):null;
 globalThis.fetch=async f=>{const b=fs.readFileSync(root+String(f).replace(/^\.?\/*/,'/'));return {ok:true,json:async()=>JSON.parse(b),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}};
 const src=f=>import(pathToFileURL(path.join(root,'src',f)).href);
 // The city is read without the places of the last run, which would bar the way.
-const table=path.join(root,'src/data/open-ground.js'),before=fs.existsSync(table)?fs.readFileSync(table):null,rows=mend?(await import(pathToFileURL(table).href+'?now')).openGround:[];
-fs.writeFileSync(table,'export const openGround=[];\n');let done=false;process.on('exit',()=>{if(!done&&before)fs.writeFileSync(table,before)});
+const table=path.join(root,'src/data/open-ground.js'),before=fs.existsSync(table)?fs.readFileSync(table):null,rows=mend||wide?(await import(pathToFileURL(table).href+'?now')).openGround:[];
+// The fields behind the houses give way to nobody here, except when they are laid out themselves.
+const fieldTable=path.join(root,beyond?'src/data/outer-fields.js':'src/data/inner-fields.js'),fieldsBefore=wide&&fs.existsSync(fieldTable)?fs.readFileSync(fieldTable):null,noFields=beyond?'export const outerFields=[],outerWays=[];\n':'export const innerFields=[],innerWays=[],innerHuts=[];\n';
+fs.writeFileSync(table,'export const openGround=[];\n');if(wide)fs.writeFileSync(fieldTable,noFields);
+let done=false;process.on('exit',()=>{if((!done||wide)&&before)fs.writeFileSync(table,before);if(!done&&fieldsBefore)fs.writeFileSync(fieldTable,fieldsBefore)});
 const {loadAthensTerrain,heightAt}=await src('world/athens_heightfield.js');await loadAthensTerrain();
 const plan=await src('city/city-plan.js'),master=await src('city/athens_master_plan.js'),{plantingClearance,residentialTreeReserve}=await src('world/house-clearance.js');
 const places=await src('city/public-places.js'),{openSizes,openSolids}=await src('world/open-ground-kit.js'),{RNG}=await src('core/rng.js'),{eridanosBed}=await src('world/eridanos-bed.js');
@@ -22,15 +28,31 @@ const {prepareNeighborhoodPlan}=await src('city/athens_neighborhoods.js'),{publi
 const {cityGardens}=await src('world/city-gardens.js'),{lushSites}=await src('city/lush-streets.js'),{gardenTrees}=await src('world/garden-plan.js'),{grandTrees}=await src('city/grand-garden-plan.js');
 const layout=prepareNeighborhoodPlan(),trunks=[...cityGardens(heightAt,()=>false).trees.filter(t=>!t.strip),...gardenTrees(),...lushSites(heightAt),...grandTrees(heightAt)].filter(t=>Number.isFinite(t.x+t.z)).map(t=>[t.x,t.z]);
 const {cityPlan,anchors,contains,corners,overlap}=plan,vacant=plantingClearance(),onPath=residentialTreeReserve();
-const X0=-1000,Z0=-1000,N=1700,free=new Uint8Array(N*N),at=(x,z)=>(Math.floor(z-Z0))*N+Math.floor(x-X0);
+// The whole ring. Until 25 December this window ended at x = -1000, where the wall stood
+// before D34 moved it west, and a quarter of a mile of land inside it stayed empty.
+const X0=beyond?-1420:-1310,Z0=beyond?-1200:-1090,N=beyond?2220:1980,free=new Uint8Array(N*N),at=(x,z)=>(Math.floor(z-Z0))*N+Math.floor(x-X0);
 const civic=master.CIVIC_EXCLUSIONS,river=master.ANCIENT_STREAMS.eridanos,ring=master.THEMISTOCLEAN_WALL_RING;
 const houses=[...cityPlan().lots,...anchors].filter(h=>h.w>2.4&&h.d>2.4&&h.w<16&&master.isInsideThemistocleanWall(h.x,h.z));
 // Within a few paces of a house: the hills and the great precincts stay as they are.
 const lived=new Uint8Array(N*N);
 for(const h of houses){const r=Math.hypot(h.w,h.d)+13;for(let z=h.z-r;z<=h.z+r;z++)for(let x=h.x-r;x<=h.x+r;x++)if(Math.hypot(x-h.x,z-h.z)<r&&x>X0&&z>Z0&&x<X0+N&&z<Z0+N)lived[at(x,z)]=1}
+// The farms of the plain keep their own land (data/farmsteads.js), and so do the harvest fields.
+const farmed=[];
+if(beyond){
+  const file=process.env.FARMSTEADS??path.join(root,'src/data/farmsteads.js');
+  if(fs.existsSync(file)){const {farms,tracks=[],onward=[]}=await import(pathToFileURL(file).href);
+    for(const [,x,z,,,,,parts] of farms){farmed.push([x,z,24]);for(const [,a,b,,w=1.5,d=1.5] of parts)farmed.push([a,b,Math.hypot(w,d)+2])}
+    for(const [w,...pts] of [...tracks,...onward.map(([,...o])=>o)])for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[u,v]=pts[i],l=Math.hypot(u-a,v-b);for(let q=0;q<=l;q+=2)farmed.push([a+(u-a)*q/l,b+(v-b)*q/l,w/2+2.5])}}
+  // Fords and bridges with the ways down to them.
+  for(const {line,half} of (await src('city/crossings.js')).crossings(heightAt))for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[u,v]=line[i],l=Math.hypot(u-a,v-b);for(let q=0;q<=l;q+=2)farmed.push([a+(u-a)*q/(l||1),b+(v-b)*q/(l||1),half+6])}
+  const {fieldLayout}=await src('world/basin-fields.js');
+  for(let i=-30;i<18;i++)for(let j=-26;j<20;j++){const q=fieldLayout(i,j,heightAt);if(q)farmed.push([q.x,q.z,Math.hypot(q.half,q.breadth)+4])}
+  farmed.splice(0,farmed.length,...farmed.filter(([x,z,r])=>master.distToPolylineWithTangent(x,z,ring,true).dist<80+r));
+}
 const kept=cityPlan().squares.filter(s=>['orchard','garden','precinct','palaistra','market','well','stable'].includes(s.use));
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){
-  const k=j*N+i,x=X0+i+.5,z=Z0+j+.5;if(!lived[k]||!master.isInsideThemistocleanWall(x,z))continue;
+  const k=j*N+i,x=X0+i+.5,z=Z0+j+.5;if(!wide&&!lived[k]||master.isInsideThemistocleanWall(x,z)===beyond)continue;
+  if(beyond&&(master.distToPolylineWithTangent(x,z,ring,true).dist>78||heightAt(x,z)<2||farmed.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)))continue;
   if(civic.some(e=>((x-e.cx)/(e.rx+3))**2+((z-e.cz)/(e.rz+3))**2<1)||!vacant(x,z,.35,false,true)||onPath(x,z,false))continue;
   if(reservedBy(x,z,'people',.5)||reservedBy(x,z,'plants',.5))continue;
   if(master.distToPolylineWithTangent(x,z,river.pts,false).dist<river.width/2+2.4||master.distToPolylineWithTangent(x,z,ring,true).dist<9)continue;
@@ -108,6 +130,12 @@ if(mend){
     console.log(i,was===use?use:was+' > '+use,'from',x0,z0,'to',rows[i].slice(1).join(' '));
   }
   write(rows);done=true;process.exit(0);
+}
+if(wide){
+  for(const r of rows)if(r){const [w,d]=openSizes[r[0]];fill(r[1],r[2],r[3],w+1.2,d+1.2)}
+  const {layFields}=await import('./inner-fields.mjs');
+  const text=await layFields({free,at,X0,Z0,N,heightAt,ring,houses,roads,onPath,master,src,RNG,beyond});
+  fs.writeFileSync(fieldTable,text);done=true;process.exit(0);
 }
 const pick=new RNG('open ground');
 for(const [round,kinds] of order.entries()){

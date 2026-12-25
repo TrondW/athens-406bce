@@ -1,4 +1,5 @@
 import {Matrix4} from 'three/webgpu';
+import {innerHuts} from '../data/inner-fields.js';
 import {mulberry32} from '../core/rng.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {getCoreGrid} from '../world/athens_heightfield.js';
@@ -157,7 +158,10 @@ function layOut(){
     const fire={x,z,rotY:rnd()*Math.PI*2,scale:.86+rnd()*.14};
     if(seat(fire,true))fires.push(fire);
   }
-  return {tents,fires,outer};
+  // Others live on the open land farther in, among the plots.
+  const inner=tents.length;
+  for(const [x,z,rotY,scale] of innerHuts){const t={x,z,rotY,scale};if(seat(t))tents.push(t)}
+  return {tents,fires,outer,inner};
 }
 
 const plans=new WeakMap();

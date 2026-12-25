@@ -586,12 +586,12 @@ export const work={
   }],
   // Squatting on the heels over a throw of knucklebones.
   squat:['idle',4,60,(r,u)=>{
-    const pelvis=r.bones.Pelvis,drop=.60;
+    const pelvis=r.bones.Pelvis,drop=.637;
     const feet=['L','R'].map(s=>[s,r.pos(s+'_Foot'),r.pos(s+'_Toe0')]);
     const p=pelvis.parent.worldToLocal(r.pos('Pelvis').add(V(0,-drop,-.10)));pelvis.position.copy(p);pelvis.updateMatrixWorld(true);
     r.bend('Pelvis',V(1,0,0),.32);
     for(const [s,foot,toe] of feet){
-      const x=s==='L'?1:-1,goal=V(x*.15,foot.y+.055,foot.z+.02);
+      const x=s==='L'?1:-1,goal=V(x*.15,foot.y+.018,foot.z+.02);
       r.limb(s+'_Thigh',s+'_Calf',s+'_Foot',goal,V(x*.42,.35,1));
       r.swing(s+'_Foot',r.pos(s+'_Toe0').sub(r.pos(s+'_Foot')),V(x*.35,-.75,1).normalize());
       r.swing(s+'_Toe0',V(x*.3,-.75,1).normalize(),V(x*.3,-.1,1).normalize());

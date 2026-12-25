@@ -45,3 +45,33 @@ export function hungCloth(k,{x,z,W,H,colour,seed,line,far=false}){
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(n,3));
   const {uv:grain,color}=k.add(g,colour).attributes;grain.array.set(uv);shade.forEach((q,i)=>{for(let j=0;j<3;j++)color.array[3*i+j]*=q});
 }
+
+const TAU=2*Math.PI;
+// ---------------------------------------------------------------- firewood
+/** Outline of a billet of radius r: as it grew, split in two or in four. [x, y, the side from here on is bark]. */
+function billet(rng,r,plain){
+  const k=rng.random(),part=plain||k<.38?1:k<.70?.5:.25,n=plain?7:part===1?10:part===.5?7:5,out=[],turn=rng.range(0,TAU),phase=rng.range(0,TAU),R=part===1?r:part===.5?r*1.3:r*1.6;
+  for(let i=0;i<(part===1?n:n+1);i++){const a=i/n*TAU*part,q=R*(1+.06*Math.sin(2*a+phase)+.035*Math.sin(5*a+phase));out.push([q*Math.cos(a),q*Math.sin(a),part===1||i<n])}
+  if(part===.25)out.push([0,0,false]);
+  const x=out.reduce((s,p)=>s+p[0],0)/out.length,y=out.reduce((s,p)=>s+p[1],0)/out.length,c=Math.cos(turn),s=Math.sin(turn);
+  return out.map(([u,v,b])=>[(u-x)*c-(v-y)*s,(u-x)*s+(v-y)*c,b]);
+}
+/** A pile of billets along z, `wide` metres of x and about `high` metres of y, with the middle of its foot at (x,y,z).
+ *  Every billet lies on those below it, so neither rows nor gaps repeat. */
+export function stackWood(k,[x0,y0,z0],{wide,high,long,r=[.034,.062],turn=0,plain=false,tones:{bark,wood,pale}}){
+  const {rng}=k,STEP=.01,n=Math.ceil(wide/STEP),top=new Float32Array(n),c=Math.cos(turn),s=Math.sin(turn);
+  const put=(pts,colour,grain)=>{const g=new BufferGeometry(),a=new Float32Array(pts.length*3);pts.forEach(([x,y,z],i)=>a.set([x0+c*x+s*z,y0+y,z0-s*x+c*z],3*i));g.setAttribute('position',new Float32BufferAttribute(a,3));g.computeVertexNormals();k.add(g,colour,[],[],1,.2,grain)};
+  for(let i=0,idle=0;i<900&&idle<40;i++){
+    // The next one goes where the pile is lowest.
+    const form=billet(rng,rng.range(...r),plain),half=Math.max(...form.map(p=>Math.abs(p[0]))),low=[];let best=Infinity,at=0;
+    const m=Math.ceil(half/STEP);
+    for(let j=m;j<n-m;j++){let h=0;for(let q=-m;q<=m;q++){const e=q/m;h=Math.max(h,top[j+q]-half*.55*(1-Math.sqrt(Math.max(0,1-e*e))))}if(h<best-1e-4){best=h;low.length=0}if(h<best+.004)low.push(j)}
+    at=low[Math.floor(rng.random()*low.length)];if(at===undefined||best+half>high){idle++;continue}
+    const foot=-Math.min(...form.map(p=>p[1])),X=(at-n/2)*STEP,Y=best+foot,l=long*rng.range(.86,1.1),mid=rng.range(-.05,.05)*long,lean=rng.range(-.02,.02),taper=rng.range(.84,.98),tilt=rng.range(-.006,.006);
+    for(let q=-m;q<=m;q++){const e=q/m;top[at+q]=Math.max(top[at+q],Y+Math.max(...form.map(p=>p[1]))*Math.sqrt(Math.max(0,1-e*e))-.004)}
+    const end=(f,e)=>[X+lean*e*l+f[0]*(e>0?1:taper),Math.max(.004,Y+tilt*e+f[1]*(e>0?1:taper)),mid+e*l/2],rind=[],flesh=[],cut=[];
+    form.forEach((f,i)=>{const g=form[(i+1)%form.length],[A,B,C,D]=[end(f,1),end(g,1),end(g,-1),end(f,-1)];(f[2]?rind:flesh).push(A,C,B,A,D,C)});
+    for(let i=1;i<form.length-1;i++){cut.push(end(form[0],1),end(form[i],1),end(form[i+1],1),end(form[0],-1),end(form[i+1],-1),end(form[i],-1))}
+    if(rind.length)put(rind,bark,.12);if(flesh.length)put(flesh,wood,.10);put(cut,rng.chance(.3)?wood:pale,.05);
+  }
+}

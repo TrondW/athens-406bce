@@ -2,7 +2,7 @@
 // drawn ribbon, even where its height changes with the surveyed bed.
 // Both terrain and river are in absolute Athens metres after rebasing.
 import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
-import {openChannel} from '../world/eridanos-bed.js';
+import {walledChannel} from '../world/eridanos-bed.js';
 
 const f=n=>n.toFixed(5);
 const pair=([x,z])=>'vec2('+f(x)+','+f(z)+')';
@@ -41,6 +41,6 @@ float arReach2(vec2 p, vec2 a, vec2 b){
 float arRiverMask(vec2 p){
   float d,cover=0.;
   ${bed([ilissos.pts],ilissos.width,1.21)}
-  ${bed(openChannel([eridanos.pts]),eridanos.width,.82)}
+  ${bed(walledChannel([eridanos.pts]),eridanos.width,.82)}
   return cover;
 }`;

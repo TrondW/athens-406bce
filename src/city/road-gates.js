@@ -132,19 +132,26 @@ export function roadGate(gs,mats,{quadG,triG,beamBetweenG,boxG,merge,hipRoof,sad
       boxG(.045,5.6,.045,hx,th-4.8,hz+2.7),boxG(1.05,.8,.95,hx,th-7.9,hz+2.7,0,.22)]),wood,0,0,0,false);
   }
 
-  // Marble paving through the passage, hollowed and rutted at the sill.
-  const rows=[[-4.45,1.35,.135],[-2.85,1.75,.195],[-1.15,1.55,.215],[0,.88,.238],[1.15,1.55,.215],[2.85,1.75,.195],[4.45,1.35,.135]];
+  // Limestone paving through the passage, let into the street at both ends. Two shallow
+  // rounded grooves run on through all the joints where the wheels go, with dust in them.
+  const RUT=.72,groove=x=>.034*Math.exp(-(((Math.abs(x)-RUT)/.075)**2)),dust=(z,len,lift)=>{for(const e of [-1,1]){
+    const pitch=-Math.atan2(rel(e*RUT,z+len*.45)-rel(e*RUT,z-len*.45),len*.9);
+    box(clay,.085,.02,len+.02,e*RUT,rel(e*RUT,z)+lift-.034,z,false).rotation.x=pitch}};
+  const rows=[[-4.45,1.35,.06],[-2.85,1.75,.15],[-1.15,1.55,.215],[0,.88,.238],[1.15,1.55,.215],[2.85,1.75,.15],[4.45,1.35,.06]];
   const cols=Math.max(4,Math.round(gw/1.55)),step=(gw+.36)/cols;
-  for(const [r,[z,len,lift]] of rows.entries())for(let i=0;i<cols;i++){
+  for(const [r,[z,len,lift]] of rows.entries()){dust(z,len,lift);for(let i=0;i<cols;i++){
     const cut=z&&r%2&&i&&i<cols-1?step*.11:0,x=-(gw+.36)/2+(i+.5)*step+cut;
     const pitch=-Math.atan2(rel(x,z+len*.45)-rel(x,z-len*.45),len*.9),roll=Math.atan2(rel(x+step*.45,z)-rel(x-step*.45,z),step*.9);
     const worn=.014*Math.sin(r*5.1+i*2.7);
-    const slab=box(mats.thresholdMat,step-.03,.86,len-.03,x,rel(x,z)+lift-.43+(z?worn:0),z,false);slab.rotation.set(pitch,0,roll);
-    if(Math.abs(Math.abs(x)-.72)<step/2+.1)for(const e of [-1,1]){
-      const u=e*.72;if(Math.abs(x-u)>step/2-.06)continue;
-      const rut=box(dark,.12,.012,len-.06,u,rel(u,z)+lift+.004+(z?worn:0),z,false);rut.rotation.set(pitch,0,roll);
+    const form=new T.BoxGeometry(step-.022,.86,len-.022,Math.ceil(step/.045),1,3),q=form.attributes.position;
+    // Feet have rounded every edge and hollowed the middle of each block a little.
+    for(let k=0;k<q.count;k++)if(q.getY(k)>0){
+      const u=q.getX(k),v=q.getZ(k),edge=Math.min(step/2-.011-Math.abs(u),len/2-.011-Math.abs(v));
+      q.setY(k,.43-groove(x+u)-.012*Math.max(0,1-edge/.05)-.004*(1+Math.sin(u*5+r*2+v*3)));
     }
-  }
+    form.computeVertexNormals();
+    const slab=put(form,socle,x,rel(x,z)+lift-.43+(z?worn*.5:0),z,false);slab.rotation.set(pitch,0,roll);
+  }}
   const bolt=rel(0,0)+.245;box(bronze,.3,.03,.32,0,bolt,0,false);box(dark,.13,.036,.14,0,bolt+.003,0,false);
   // Boulders set at the corners keep hubs off the masonry.
   for(const a of [-1,1])for(const b of [-1,1]){

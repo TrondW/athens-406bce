@@ -19,13 +19,16 @@ import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {publicWells,fountainHouses} from '../city/civic-fixtures.js';
 import {gardens} from './garden-plan.js';
 import {fields as wayside} from './wayside-plan.js';
+import {farms} from './farmstead-plan.js';
+import {plotLocal as innerLocal,plots as innerPlots} from './inner-fields-plan.js';
 import {orchard as fruit} from './fruit-plan.js';
 import {orchard,vineyard,pointOf} from '../data/farm-plots.js';
 import {tilledSward} from './tilled-land.js';
 import {heightAt,getCoreGrid} from './athens_heightfield.js';
 import {treeStands} from './grove-contact.js';
 import {onCrown} from '../materials/ground-layers.js';
-import {anchors,cityPlan} from '../city/city-plan.js';
+import {anchors,cityPlan,contains,edgeDistance} from '../city/city-plan.js';
+import {openGround} from '../data/open-ground.js';
 import {isInsideThemistocleanWall} from '../city/athens_master_plan.js';
 
 // The town, the Academy, Kolonos and the Lyceum, at 3.5 m a cell.
@@ -63,7 +66,7 @@ export const precincts=[
   {name:'foot of the Areopagus',at:[-316,-150],r:[88,52],green:.5},
   {name:'north foot of the Acropolis',at:[-40,-128],r:[190,46],green:.66},
   {name:'south foot of the Acropolis',at:[-70,92],r:[150,34],green:.55},
-  {name:'Olympieion',at:[579,242],r:[104,76],green:.6},
+  {name:'Olympieion',at:[579,242],r:[104,76],green:.16},
   {name:'Delphinion',at:[552,325],r:[52,44],green:.7},
   {name:'Artemis Agrotera',at:[768,436],r:[70,60],green:.85},
   // Kimon's planes shade the square and drink from its drains.
@@ -76,6 +79,7 @@ export const precincts=[
 /** Metres from the water within which a bank stays green. */
 export const BANK=28;
 
+const trodden=new Set(['building','wood','pen','play','washing','dump','drying']);
 let field=null,season=1;
 export const seasonUniform={value:1};
 /** 1 in late summer. About 1.5 once the first autumn rain has fallen. */
@@ -131,6 +135,14 @@ function lay(){
   for(const h of [...cityPlan().lots,...anchors])if(h.w>2.4&&h.d>2.4&&h.w<16&&isInsideThemistocleanWall(h.x,h.z)){
     const r=Math.hypot(h.w,h.d)+15;stamp(h.x,h.z,r,r,(k,d)=>{lived[k]=Math.max(lived[k],1-step(.62,1,d))});
   }
+  // The middle of a market is farther from the houses than that, and is trodden most
+  // of all. So are the yards between the houses where people build, saw, play and wash.
+  for(const {polygon:p,use} of cityPlan().squares)if(use==='market'||use==='stable'||use==='palaistra'){
+    const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs);
+    stamp((a+b)/2,(c+d)/2,(b-a)/2+4,(d-c)/2+4,k=>{const at=[LEFT+(k%COLS+.5)*CELL,TOP+(Math.floor(k/COLS)+.5)*CELL],e=edgeDistance(p,at);
+      if(contains(p,at)||e<4)lived[k]=Math.max(lived[k],contains(p,at)?1:1-step(0,4,e))});
+  }
+  for(const o of openGround)if(o&&trodden.has(o[0]))stamp(o[1],o[2],15,15,(k,d)=>{lived[k]=Math.max(lived[k],1-step(.62,1,d))});
   // A spring, a fountain and the overflow of a well still have their patch.
   for(const {name,at,r} of waters)if(!name.startsWith('watered'))stamp(...at,r*.62,r*.62,(k,d)=>{lived[k]*=step(.55,1,d)});
   // Holy ground is walked less than a yard: its middle keeps half of its green.
@@ -165,11 +177,17 @@ function lay(){
     const x=LEFT+(k%COLS+.5)*CELL,z=TOP+(Math.floor(k/COLS)+.5)*CELL,t=tilledSward(x,z);
     if(t!==undefined)out[2*k]=Math.round(out[2*k]*(t<=0?.10:.62+.38*t));
   });
+  // Hurdled grazing inside the wall stays green after the harvest: the flock is
+  // moved on before it is bare, and its dung feeds the turf.
+  for(const f of innerPlots)if(f.use==='pasture')stamp(f.x,f.z,f.w+f.d,f.w+f.d,k=>{
+    const [u,v]=innerLocal(f,LEFT+(k%COLS+.5)*CELL,TOP+(Math.floor(k/COLS)+.5)*CELL),e=Math.min(f.w-Math.abs(u),f.d-Math.abs(v));
+    if(e>-1)out[2*k]=Math.max(out[2*k],Math.round(255*(.50+.22*noise(u*.3+f.i,v*.3))));
+  });
   return out;
 }
 // Rough boxes round the farms; tilledSward says what lies in them.
 const worked=[[...pointOf(orchard,105,50),165,165],[...pointOf(vineyard,100,72),165,165],[680,-100,190,190],
-  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58])];
+  ...gardens.map(g=>[...g.at,26,26]),[...fruit.at,42,42],...wayside.map(g=>[...g.at,58,58]),...innerPlots.filter(f=>f.use!=='pasture').map(f=>[f.x,f.z,f.w+f.d,f.w+f.d]),...farms.map(f=>[f.x,f.z,46,46])];
 
 function chart(){return field??=lay()}
 const at=(x,z,c)=>{

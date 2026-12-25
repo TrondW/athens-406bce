@@ -163,3 +163,15 @@ test('the arm under a mantle keeps to the pose its cloth was woven on, and the h
     assert.ok(h[1]>(high?1.2:.95)&&h[2]>.2,`hand at ${h.map(v=>v.toFixed(2))}`);assert.ok(a.Relbow<LIMIT.elbow[1],`elbow ${a.Relbow.toFixed(0)}`);
   });
 });
+
+test('who squats has the balls of both feet on the ground, on a slope too (B185)',async()=>{
+  const {lowest}=await import('../src/living/folk-life.js');
+  for(const sex of ['men','women']){
+    const S=await sexOf(sex),r=reader(S),p=person({sex},{act:'squat',was:'squat',walk:0});p.planted=false;p.act=p.was='squat';r.solve(p);
+    for(const k of ['L_Toe0','R_Toe0']){const y=r.joint(k)[1];assert.ok(Math.abs(y)<.02,`${sex}: ${k} ${(y*100).toFixed(1)} cm off the ground`)}
+    for(let yaw=0;yaw<6.3;yaw+=.8){
+      p.yaw=yaw;const slope=(x,z)=>.18*x+.05*z,y=lowest(p,slope);
+      for(const k of ['L_Toe0','R_Toe0']){const [a,b,d]=r.joint(k),X=Math.cos(yaw)*a+Math.sin(yaw)*d,Z=Math.cos(yaw)*d-Math.sin(yaw)*a;assert.ok(y+b-slope(X,Z)<.025,`${sex}: a foot in the air by ${((y+b-slope(X,Z))*100).toFixed(1)} cm`)}
+    }
+  }
+});

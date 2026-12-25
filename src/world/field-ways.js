@@ -9,6 +9,7 @@ import {lane as fruitLane,orchard as fruit} from './fruit-plan.js';
 import {gardenPoint,gardens} from './garden-plan.js';
 import {fold,tracks} from './pasture-plan.js';
 import {fields,fieldPoint} from './wayside-plan.js';
+import {farmTracks} from './farmstead-plan.js';
 
 const on=(plot,pts)=>pts.map(p=>pointOf(plot,...p));
 /** {id, pts on the map, half width}. A gateway runs on a few metres outside. */
@@ -24,6 +25,7 @@ export const fieldWays=[
   {id:'fold-gate',half:1.3,pts:[fold.at,tracks[0].pts.at(-1)]},
   ...tracks.map((t,i)=>({id:'pasture-track-'+i,half:t.w/2,pts:t.pts})),
   ...fields.map(f=>({id:'wayside-path-'+f.id,half:.55,pts:f.path.map(([u,v])=>fieldPoint(f,u,v))})),
+  ...farmTracks.map((t,i)=>({id:'farm-track-'+i,half:t.w/2,pts:t.pts})),
 ];
 for(const w of fieldWays){const x=w.pts.map(p=>p[0]),z=w.pts.map(p=>p[1]);w.box=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)]}
 

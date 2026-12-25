@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {Mesh,Vector3,Raycaster,Matrix4} from 'three';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildKerameikosTombs} from '../src/city/athens_neighborhoods.js';
-import {burialFootprints,generatedKerameikosPlots,touchesGeneratedPlot} from '../src/city/kerameikos-plots.js';
+import {burialFootprints,generatedKerameikosPlots,terraceKind,terraceKinds,touchesGeneratedPlot} from '../src/city/kerameikos-plots.js';
 import {drawApproaches} from '../src/city/house-approaches.js';
 import {burialPlots,roadsidePlots,roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot,kerameikosFurnishings} from '../src/city/kerameikos-plots.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
@@ -48,12 +48,18 @@ test('the generated tombs leave the riverbanks, wall passage and Sacred Way clea
   const group=offlineMonument(buildKerameikosTombs);
   const seen=new Set(),m=new Matrix4(),v=new Vector3();
   const plots=generatedKerameikosPlots();
-  const courses=group.getObjectByName('neighborhoods:kerameikos-courses:all');
-  assert.equal(courses.count,plots.length);
-  assert.ok(courses.userData.filteredTrees&&courses.geometry.index.count/3<900);
-  const {color,position}=courses.geometry.attributes;
-  assert.equal(color.count,position.count);
-  assert.ok(color.array.every(t=>t>.3&&t<1.06));
+  // Three makes of terrace share the road, none of them rare, and all have the same outline (B264).
+  const made=Object.fromEntries(terraceKinds.map(kind=>[kind,group.getObjectByName('neighborhoods:kerameikos-courses:'+kind)]));
+  assert.equal(terraceKinds.reduce((n,k)=>n+made[k].count,0),plots.length);
+  for(const courses of Object.values(made)){
+    assert.ok(courses.count>plots.length*.15);
+    assert.ok(courses.userData.filteredTrees&&courses.geometry.index.count/3<2600);
+    courses.geometry.computeBoundingBox();const {min,max}=courses.geometry.boundingBox;
+    assert.ok(Math.abs(max.x-3.2)<.02&&Math.abs(max.z-2.2)<.02&&Math.abs(max.y-1.78)<.02&&Math.abs(min.y+1.1)<.02);
+    const {color,position}=courses.geometry.attributes;
+    assert.equal(color.count,position.count);
+    assert.ok(color.array.every(t=>t>.3&&t<1.06));
+  }
   const cover=new Matrix4();
   const road=ANCIENT_ROADS.find(r=>r.id==='sacred_way');
   const river=ANCIENT_STREAMS.eridanos;
@@ -64,8 +70,8 @@ test('the generated tombs leave the riverbanks, wall passage and Sacred Way clea
       const [x,,z]=v.setFromMatrixPosition(m).toArray();
       const plot=plots.find(p=>Math.hypot(p.x-x,p.z-z)<.001);
       assert.ok(plot);
-      courses.getMatrixAt(plots.indexOf(plot),cover);
-      assert.ok(cover.equals(m));
+      const kind=terraceKind(plot);assert.ok(mesh.name.includes(':'+kind+':'));
+      assert.ok(Array.from({length:made[kind].count},(_,k)=>k).some(k=>{made[kind].getMatrixAt(k,cover);return cover.equals(m)}));
       // The low-detail core continues to carry the marker when the
       // shallow joints and capstones stream out.
       mesh.geometry.computeBoundingBox();

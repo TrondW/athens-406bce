@@ -15,7 +15,7 @@ test('imagined buildings take no ground in the historical city',()=>{
       assert.notEqual(reservedBy(...g.at,purpose)?.id,g.id,g.id+' still holds '+purpose);
   }
   // The ground of these once stood empty, with a ring of cypress around it.
-  for(const [x,z] of [[-165,-155],[-540,-310],[-652,-708],[340,265]])assert.equal(reservedBy(x,z,'plants'),undefined);
+  for(const [x,z] of [[-165,-155],[-540,-310],[-652,-708],[340,265]])assert.ok([undefined,'inner-fields'].includes(reservedBy(x,z,'plants')?.id));
 });
 test('a place has one id and follows its building',()=>{
   assert.equal(new Set(places.map(p=>p.id)).size,places.length);

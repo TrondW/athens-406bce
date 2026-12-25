@@ -278,6 +278,8 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     reads:o=>surveyed.has(o.geometry)||!!sort(o),
     // What is on show, by kind, for tests and surveys.
     kinds(){const goodsName=new Map([...ids].map(([k,i])=>[i,k])),n={};for(const y of yards.values())if(y.on){for(const [id] of y.goods)n[goodsName.get(id)]=(n[goodsName.get(id)]??0)+1;for(const [id] of y.parts)n[names.get(id)]=(n[names.get(id)]??0)+1}return n},
+    /** Where the goods of the yards on show stand: name, place and the way each faces. */
+    goodsList(){const of=new Map([...ids].map(([k,i])=>[i,k])),l=[];for(const y of yards.values())if(y.on)for(const [id,m] of y.goods){const e=m.elements;l.push({name:of.get(id),x:e[12],y:e[13],z:e[14],nx:e[8],nz:e[10]})}return l},
     partList(){const l=[];for(const y of yards.values())if(y.far)for(const [id,m] of y.parts){const e=m.elements;l.push({name:names.get(id),x:e[12],y:e[13],z:e[14],nx:e[8],nz:e[10]})}return l},
     pending(x,z){return !ready||!!job||!!(job=next(x,z))},finishSurvey(){const t=performance.now();while(!surveying.next().done);ready=true;stats.indexMs+=performance.now()-t}};
 }

@@ -13,7 +13,7 @@
 // and pulses keep to the banks (Theophrastos, HP 7.5.2, on watering greens;
 // HP 8.1.4, on pulses sown in summer where there is water). Fallow is turned
 // over in the dry months (Xenophon, Oikonomikos 16.10-15), hence the brown.
-import {ANCIENT_ROADS,distToPolylineWithTangent,roadTrace} from '../city/athens_master_plan.js';
+import {ANCIENT_ROADS,THEMISTOCLEAN_WALL_RING as ring,distToPolylineWithTangent,roadTrace} from '../city/athens_master_plan.js';
 import {ATTIC_RIVERS,waterDistance} from '../geo/attic-waters.js';
 
 export const REGION=430,LONG=74,WIDE=41;
@@ -102,6 +102,29 @@ export function cropUnder(x,z){
 }
 
 const f=v=>v.toFixed(2);
+// How far the city wall lies from a middle point, in every direction, for the
+// ground shader. The town was once a circle there, and when the wall moved west
+// (D34) country plots were painted between the houses and the wall. Every bend of
+// the ring is seen from this point; test/inner-fields.test.mjs checks it.
+const SPOKES=256;
+export const townMiddle=[0,200];
+let spokes=null;
+export function townTable(){
+  if(spokes)return spokes;
+  spokes=new Float32Array(SPOKES);const [x,z]=townMiddle;
+  for(let k=0;k<SPOKES;k++){
+    const c=Math.cos(k/SPOKES*2*Math.PI),s=Math.sin(k/SPOKES*2*Math.PI);let far=1e9;
+    ring.forEach(([a,b],i)=>{const [u,v]=ring[(i+1)%ring.length],e=u-a,g=v-b,det=c*g-s*e;if(!det)return;
+      const t=((a-x)*g-(b-z)*e)/det,q=((a-x)*s-(b-z)*c)/det;if(t>0&&q>=-1e-9&&q<=1+1e-9)far=Math.min(far,t)});
+    spokes[k]=1/far;
+  }
+  return spokes;
+}
+/** 1 inside the city wall, 0 some paces outside it: the same rule as plTown in the shader. */
+export function townAt(x,z){
+  const t=townTable(),u=x-townMiddle[0],v=z-townMiddle[1],a=(Math.atan2(v,u)/(2*Math.PI)+1)%1*SPOKES,i=Math.floor(a);
+  return 1-step(4,16,Math.hypot(u,v)-1/(t[i%SPOKES]+(t[(i+1)%SPOKES]-t[i%SPOKES])*(a-i)));
+}
 // Squared distance to the streams, given up beyond 170 m.
 const REACH=170;
 function brook(pts){
@@ -111,9 +134,17 @@ function brook(pts){
   if(pts.length>4){const m=pts.length>>1;return box+brook(pts.slice(0,m+1))+brook(pts.slice(m))+'}\n'}
   return box+pts.slice(1).map(([x,z],k)=>`d=min(d,arReach2(p,vec2(${f(pts[k][0])},${f(pts[k][1])}),vec2(${f(x)},${f(z)})));`).join('')+'}\n';
 }
-export const plainUniforms=()=>({plLie:{value:plainTable()}});
+export const plainUniforms=()=>({plLie:{value:plainTable()},plRing:{value:townTable()}});
 export const plainFunctions=/* glsl */`
   uniform float plLie[${SPAN*SPAN}];
+  uniform vec4 plRing[${SPOKES/4}];
+  float plSpoke(int i){i&=${SPOKES-1};return plRing[i>>2][i&3];}
+  float plTown(vec2 p){
+    p-=vec2(${f(townMiddle[0])},${f(townMiddle[1])});float d=length(p);
+    if(d>1500.)return 0.;
+    float a=fract(atan(p.y,p.x)/6.2831853+1.)*${f(SPOKES)};int i=int(a);
+    return 1.-smoothstep(4.,16.,d-1./mix(plSpoke(i),plSpoke(i+1),fract(a)));
+  }
   float plHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float plWater(vec2 p){
     float d=${f(REACH*REACH)};
@@ -164,10 +195,17 @@ export const plainFields=/* glsl */`
         crop=mix(crop,vec3(.115,.080,.048),.45*row*(1.-smoothstep(.5,1.3,px)));
       }else if(k<olives){
         crop=mix(vec3(.150,.166,.062),vec3(.235,.190,.088),.2+.6*tone);
-        // Crowns nine metres apart, with their shade on the ground.
-        vec2 c=(fract(inside/9.)-.5)*9.;
-        float crown=1.-smoothstep(2.7-px,3.0+px,length(c));
-        crop=mix(crop,vec3(.060,.082,.038),.90*mix(crown,mix(.34,.78,hide),smoothstep(2.5,7.,px))*far);
+        // The trees themselves stand in far-plain.js, from 930 to 2500 m round the town. The
+        // ground carries only the worn earth and thin shade under them, in uneven spots; a
+        // painted crown without its tree is a dark coin on the grass. Beyond the last tree
+        // the spots stand for the crowns.
+        vec2 tree=floor(inside/9.),sway=vec2(plHash(tree+id*13.),plHash(tree+id*7.+31.));
+        float stand=length(p-vec2(-100.,-160.)),spread=mix(1.5,2.9,sway.x)*step(.16,fract(7.*sway.x+3.*sway.y));
+        vec2 c=(fract(inside/9.)-.5)*9.+2.4*(sway-.5);
+        float crown=1.-smoothstep(spread*.35-px,spread*1.35+px,length(c)*(1.+.35*(ahNoise(p*.9)-.5)));
+        float beyond=smoothstep(2300.,2600.,stand);
+        crown*=mix(.26,.62,beyond);
+        crop=mix(crop,mix(vec3(.105,.112,.056),vec3(.070,.092,.042),beyond),mix(crown,mix(.34,.78,hide)*mix(.6,1.,beyond),smoothstep(2.5,7.,px))*far);
       }else if(k<olives+vines){
         crop=vec3(.200,.140,.076);
         float row=1.-smoothstep(.62-px,.74+px,abs(fract(inside.y/2.6)-.5)*2.6);

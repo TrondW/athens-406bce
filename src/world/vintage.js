@@ -20,6 +20,7 @@ import {getPbrSet} from '../materials/pbr_textures.js';
 import {bladeBuilder,bladeMaterial} from '../plants/leaf-blades.js';
 import {species} from '../plants/species.js';
 import {hewnVessel} from './hewn-vessel.js';
+import {innerVines,plots as innerPlots} from './inner-fields-plan.js';
 import {at,scatter,scatterSteps} from './port-kit.js';
 import {hideBehindWall,outline} from './wall-sight.js';
 import {kit} from './small-kit.js';
@@ -146,7 +147,8 @@ export function* growVintage({engine,ground,collisionWorld}){
   const group=new T.Group();group.name='great-vineyard';
   // The treading yard's gear, props and ladder in the grain of the finer kit. The fruit keeps its own.
   const gear=kitMaterial();
-  const list=vines(),small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=declareFinish(look('vintage-poros-stone',{roughness:.93}),{kind:'stone'}),fruitSkin=hangFruit(look('vintage-berries',{roughness:.52}),'vine'),harvest=hangFruit(small.clone(),'vine') /* full baskets: only while there are grapes */,
+  // The small vineyards inside the city wall (inner-fields-plan.js) grow in the same batches.
+  const list=[...vines(),...innerVines()],small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=declareFinish(look('vintage-poros-stone',{roughness:.93}),{kind:'stone'}),fruitSkin=hangFruit(look('vintage-berries',{roughness:.52}),'vine'),harvest=hangFruit(small.clone(),'vine') /* full baskets: only while there are grapes */,
     soil=declareFinish(look('vintage-earth',{roughness:.97,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),{kind:'earth'}),leaf=climberMaterial('vine');
   yield;
   const place=(u,v,yaw=0,o)=>{const [x,z]=vintagePoint(u,v);return at(x,ground(x,z),z,vintageYaw+yaw,o)};
@@ -154,8 +156,9 @@ export function* growVintage({engine,ground,collisionWorld}){
   // The same, tilted with the slope and clear of the painted ground.
   const up=new T.Vector3(0,1,0),n=new T.Vector3(),spin=new T.Quaternion(),tilt=new T.Quaternion();
   yield;
-  const rest=(u,v,yaw=0,{lift=.05,s=1}={})=>{const [x,z]=vintagePoint(u,v),e=.9;n.set(ground(x-e,z)-ground(x+e,z),2*e,ground(x,z-e)-ground(x,z+e)).normalize();
-    return new T.Matrix4().compose(new T.Vector3(x,ground(x,z)+lift,z),tilt.setFromUnitVectors(up,n).multiply(spin.setFromAxisAngle(up,vintageYaw+yaw)),new T.Vector3(s,s,s))};
+  const rest=(u,v,yaw=0,o)=>restAt(...vintagePoint(u,v),vintageYaw+yaw,o);
+  const restAt=(x,z,yaw,{lift=.05,s=1}={})=>{const e=.9;n.set(ground(x-e,z)-ground(x+e,z),2*e,ground(x,z-e)-ground(x,z+e)).normalize();
+    return new T.Matrix4().compose(new T.Vector3(x,ground(x,z)+lift,z),tilt.setFromUnitVectors(up,n).multiply(spin.setFromAxisAngle(up,yaw)),new T.Vector3(s,s,s))};
   yield;
   // Vines, by kind and form.
   for(const kind of ['gobelet','staked','cutting'])for(let form=0;form<(kind==='gobelet'?3:1);form++){
@@ -223,11 +226,11 @@ export function* growVintage({engine,ground,collisionWorld}){
   // Ploughed close to the eye: ridges along the rows and a hoed dish at each stock.
   const furrow=(u,v)=>{const dish=Math.exp(-((Math.hypot(u,v*1.1)/.34)**2)),ridge=.5+.5*Math.cos(v*2*Math.PI/.47+.35*Math.sin(3*u));return {ridge,dish,h:.075*ridge*(1-dish)}},beds=new Map(),bedKey=(u,v)=>Math.floor(u/1.5)+','+Math.floor(v/1.5);
   yield;
-  for(const q of list){const k=bedKey(q.u,q.v);beds.has(k)?beds.get(k).push(q):beds.set(k,[q])}
+  for(const q of vines()){const k=bedKey(q.u,q.v);beds.has(k)?beds.get(k).push(q):beds.set(k,[q])}
   /** Height of the ploughed earth over the plot at one spot. */
   const tilth=(u,v)=>{let h=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of beds.get(bedKey(u+1.5*i,v+1.5*j))??[]){const a=u-q.u,b=v-q.v;if(Math.abs(a)<1.15&&Math.abs(b)<1.35)h=Math.max(h,.036+furrow(a,b).h)}return h};
   yield;
-  const plots=list.map(q=>rest(q.u,q.v,0,{lift:0}));
+  const plots=list.map(q=>restAt(q.x,q.z,q.row??vintageYaw,{lift:0}));
   yield;
   for(const [name,nu,nv,o] of [['furrows',9,33,{tier:'near',reach:11}],['furrows-plain',3,20,{tier:'far',reach:11,max:34}]]){const pos=[],col=[],ix=[],r=new RNG('vintage/furrows');
     for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=(i/nu-.5)*2.5,v=(j/nv-.5)*2.9,{ridge,dish,h:even}=furrow(u,v),h=even+.012*r.range(-1,1)*(1-dish),k=(.66+.62*ridge)*r.range(.82,1.18)*(1-.25*dish);
@@ -305,7 +308,7 @@ export function* growVintage({engine,ground,collisionWorld}){
     bits[k].push(rest(U,W,tr.range(0,6.28),{lift:Math.max(.047,tilth(U,W)+.004),s:tr.range(.7,1.35)}));const c=k?tr.pick([[.24,.17,.07],[.14,.16,.05],[.30,.21,.09],[.17,.10,.05]]):tr.pick([[.09,.02,.04],[.20,.15,.07],[.07,.03,.04]]);bitTint[k].push(new T.Color(...c))}
   yield;
   // Under each vine lie the first leaves of late summer, thickest near the stock.
-  {const r=new RNG('vintage/litter');let n=0;for(const q of list){if(++n%200===0)yield;for(let i=r.int(12,30);i--;){const a=r.range(0,6.28),d=.12+1.05*r.random()**.8,U=q.u+d*Math.cos(a),W=q.v+d*Math.sin(a),k=r.range(.75,1.25);bits[1].push(rest(U,W,r.range(0,6.28),{lift:tilth(U,W)+.004,s:r.range(.8,1.5)}));bitTint[1].push(new T.Color(...r.pick([[.30,.20,.075],[.24,.15,.06],[.34,.27,.09],[.16,.17,.055],[.26,.12,.05]]).map(c=>c*k)))}}}
+  {const r=new RNG('vintage/litter');let n=0;for(const q of vines()){if(++n%200===0)yield;for(let i=r.int(12,30);i--;){const a=r.range(0,6.28),d=.12+1.05*r.random()**.8,U=q.u+d*Math.cos(a),W=q.v+d*Math.sin(a),k=r.range(.75,1.25);bits[1].push(rest(U,W,r.range(0,6.28),{lift:tilth(U,W)+.004,s:r.range(.8,1.5)}));bitTint[1].push(new T.Color(...r.pick([[.30,.20,.075],[.24,.15,.06],[.34,.27,.09],[.16,.17,.055],[.26,.12,.05]]).map(c=>c*k)))}}}
   yield;
   const stalk=plainColour(mergeGeometries([[.042,.0025,.0025,0,0],[.018,.002,.002,.8,.010],[.018,.002,.002,-.8,-.010],[.007,.005,.007,0,.021]].map(([a,b,c,turn,x])=>new T.BoxGeometry(a,b,c).rotateY(turn).translate(x,.003,turn*.008))),[1,1,1]);
   yield;
@@ -335,6 +338,12 @@ export function* growVintage({engine,ground,collisionWorld}){
     else group.add(scatter('great-vineyard:left-'+name,make(false),small,spots[name],{max:40,cast:true}))}
   yield;
   engine.addWorld(group,{outsideTemple:true});
-  hideBehindWall(engine,group,outline(extent,vintagePoint,ground,6));
-  return {group,vines:list};
+  // The vines share their batches with the plots inside the wall, so these stay
+  // in the picture wherever one of those can be seen. The yard and its gear do not.
+  const vinesOnly=new T.Group();vinesOnly.name='great-vineyard:vines';
+  for(const m of [...group.children])if(/:(gobelet|staked|cutting|grapes|props|furrows|clods|litter)/.test(m.name))vinesOnly.add(m);
+  engine.addWorld(vinesOnly,{outsideTemple:true});
+  const edge=outline(extent,vintagePoint,ground,6),within=innerPlots.filter(f=>f.use==='vines');
+  hideBehindWall(engine,group,edge);hideBehindWall(engine,vinesOnly,edge,(x,z)=>within.some(f=>Math.hypot(f.x-x,f.z-z)<HILL+f.w));
+  return {group,vines:vines()};
 }

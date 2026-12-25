@@ -22,7 +22,7 @@ test('a shrub sown along every way is taken out, its neighbours stay',()=>{
     const line=pts.slice(1).flatMap(([x,z],i)=>[0,.25,.5,.75,1].map(t=>({x:pts[i][0]+(x-pts[i][0])*t,z:pts[i][1]+(z-pts[i][1])*t,sx:1})));
     const far={x:pts[0][0]+500,z:pts[0][1]+3000,sx:1},spots=[...line,far];
     assert.equal(clearFieldWays(spots),line.length,id);assert.deepEqual(spots,[far]);
-    assert.ok(half<=2.6);
+    assert.ok(half<=(id.startsWith('farm-track-')?4:2.6),id); // the roads run on into the country among the farm tracks
   }
 });
 test('the plants that the plots set themselves leave the ways open',()=>{

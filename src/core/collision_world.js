@@ -13,6 +13,7 @@ import {tripodsObstacles} from '../living/market-stock.js';
 import {doorStands,leafSolids} from '../city/gate-leaves.js';
 import {gateYard,shelterObstacles} from '../city/gate-shelter.js';
 import {publicPlaces} from '../city/public-places.js';
+import {court as delphinion,courtLevel,courtSides} from '../world/delphinion-court.js';
 import {peripatosObstacles} from '../city/peripatos-sites.js';
 import {streetSupplyObstacles} from '../city/street-supplies.js';
 import {porosPlan} from '../arch/poros-building.js';
@@ -81,7 +82,7 @@ import {townObstacles} from '../geo/port-town.js';
 import {fleetObstacles} from '../geo/port-fleet.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gateFoot, gatePlan, gateCourt, gateClosure } from '../city/athens_master_plan.js';
-import {dryWallSpans} from '../geo/wall-channels.js';
+import {carriedSpans} from '../geo/wall-channels.js';
 import { bearingToRotY } from '../geo/enu.js';
 
 const CELL_SIZE = 16.0;
@@ -873,7 +874,11 @@ export class AthensCollisionWorld {
         maxY: gy + h,
         tag: `monument:${id}`,
       });
-
+      if(id==='apollo_delphinios'){
+        const site={x:mx,z:mz,rotY},c=Math.cos(rotY),s=Math.sin(rotY),floor=courtLevel((u,v)=>heightAt(mx+u*c+v*s,mz-u*s+v*c));
+        for(const [u,v,w,d] of courtSides())this._addLocalOBB(site,u,v,w,d,floor-7,floor+.3,'monument:apollo_delphinios-court',{blocksCamera:false});
+        this._addLocalOBB(site,...delphinion.altar,2,1.15,floor-.3,floor+1.36,'monument:apollo_delphinios-altar',{blocksCamera:false});
+      }
     }
 
     // 5 Classical Bronze Rotundas: solid central statue plinth + 8 perimeter column cylinders (open walkable portico!)
@@ -953,7 +958,7 @@ export class AthensCollisionWorld {
 
     const addWallPolyline = (pts, tag, halfWidth=2.15) => {
       if (!pts || pts.length < 2) return;
-      for(const {i,start,stop,towers,gate0:gate} of dryWallSpans(pts,gates)){
+      for(const {i,start,stop,towers,gate0:gate} of carriedSpans(pts,gates)){
         const a = pts[i];
         const b = pts[(i + 1) % pts.length];
         const dx = b[0] - a[0];

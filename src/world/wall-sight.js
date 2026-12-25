@@ -28,11 +28,11 @@ export function wallSight(points,ground=heightAt){
     return answer=isInsideThemistocleanWall(x,z)&&points.every(p=>covers(x,y,z,p));
   };
 }
-/** Leaves a whole plot out of the picture while the wall stands before it. */
-export function hideBehindWall(engine,group,points){
+/** Leaves a whole plot out of the picture while the wall stands before it, `unless` some of it stands on this side near (x,z). */
+export function hideBehindWall(engine,group,points,unless=()=>false){
   if(!engine.onUpdate)return;
   const hidden=wallSight(points);
-  engine.onUpdate(()=>{const p=engine.camera.position,o=engine.worldRoot.position;group.visible=!hidden(p.x-o.x,p.y-o.y,p.z-o.z)});
+  engine.onUpdate(()=>{const p=engine.camera.position,o=engine.worldRoot.position;const x=p.x-o.x,z=p.z-o.z;group.visible=!hidden(x,p.y-o.y,z)||unless(x,z)});
 }
 /** Points along the edge of a rectangle in plot measure, `rise` above the ground. */
 export function outline({u:[a,b],v:[c,d]},point,ground,rise,step=12){

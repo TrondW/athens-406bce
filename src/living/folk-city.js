@@ -11,6 +11,7 @@ import {fallingGrain} from './falling-grain.js';
 import {loadTownsfolk} from './folk.js';
 import {random} from './folk-wardrobe.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
+import {fromBank} from '../geo/attic-waters.js';
 import {cityPlan} from '../city/city-plan.js';
 import {southPosts} from './south-posts.js';
 import {shipPosts} from './ship-posts.js';
@@ -23,7 +24,12 @@ import {createBeasts} from './beasts.js';
 import {openGroundBeasts,openGroundPosts} from '../city/open-ground.js';
 import {fieldPosts,fieldBeasts,hillBeasts} from './field-work.js';
 import {lyceumPosts,lyceumBeasts} from './lyceum-folk.js';
+import {innerBeasts,innerPosts} from './inner-folk.js';
+import {yardBeasts,yardPosts} from './yard-folk.js';
 import {landPosts,flockBeasts} from './land-folk.js';
+import {farmBeasts,farmPosts} from './farm-folk.js';
+import {roadsOn} from '../world/farmstead-plan.js';
+import {lanternLight,marketDogs,marketKeepers,marketWatch} from './market-folk.js';
 import {assemblyCrowd,assemblyPosts,assemblyRope,lateWays,ropeEnds,toHill,onHill} from './assembly.js';
 import {squarePeople,rampPeople,squareBeasts,squareCord,stubborn} from './square-life.js';
 import {summitPeople} from './summit-folk.js';
@@ -131,7 +137,9 @@ export function streetPosts(net,level=()=>true){
       const h=random(s.i*17.3+d),wide=s.width>5.5;
       if(h(1)>(wide?.46:.44)*Math.min(1.5,s.weight))continue;
       // Nobody sets his stool down on a flight of steps: he goes on to the landing.
-      const spot=d+4*h(2),shift=[0,2.5,-2.5,5,-5,7].find(k=>{if(spot+k<3||spot+k>s.total-3)return false;const q=net.at(s,spot+k);return level(q.x,q.z)});
+      // Nor beside a bridge, where the edge of the road lies in the river: he goes on to the bank.
+      const edge=(h(3)<.5?-1:1)*(s.width/2-.62),dry=q=>fromBank(q.x-q.tz*edge,q.z+q.tx*edge)>1.6;
+      const spot=d+4*h(2),shift=[0,2.5,-2.5,5,-5,7].find(k=>{if(spot+k<3||spot+k>s.total-3)return false;const q=net.at(s,spot+k);return dry(q)&&level(q.x,q.z)});
       if(shift===undefined)continue;
       const p=net.at(s,spot+shift),side=h(3)<.5?-1:1,nx=-p.tz*side,nz=p.tx*side,off=s.width/2-.62;
       // Potters worked by the Dipylon and Eridanos, sculptors south-west of the
@@ -216,7 +224,7 @@ export const insideShop=({x,z})=>HERO_ENTERABLE_BUILDINGS.some(b=>{const c=Math.
  */
 export async function peopleTheCity(engine,{crowd,residents,collision,ground,folk,beasts,placed,visitor,wish,drivers=[]}){
   folk=await folk;beasts=await beasts;
-  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings((x,z,r)=>collision.resolveCapsule(x,z,ground(x,z),r,1.6).hitCount>0),...portStreets()];
+  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings((x,z,r)=>collision.resolveCapsule(x,z,ground(x,z),r,1.6).hitCount>0),...portStreets(),...roadsOn.map(r=>({id:'on-'+r.id,pts:r.pts,width:2.6,weight:.35}))];
   const net=streetNet(lines);for(const s of net.streets)s.open=/^open-|ramp$/.test(s.id??'');
   const people=[...crowd.heroes.filter(h=>h.resident).map((h,i)=>({
     x:h.x,y:residents.get(h.resident).y,z:h.z,yaw:h.yaw,from:residents.get(h.resident),
@@ -226,16 +234,16 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net,(x,z)=>{const y=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([a,b])=>ground(x+a,z+b));return Math.max(...y)-Math.min(...y)<.26}).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
     ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
     ...squarePeople(),...openGroundPosts(),...rampPeople(),...summitPeople(ground),...assemblyPosts(),
-    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...lyceumPosts()];
+    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...innerPosts(),...yardPosts(),...farmPosts(ground),...marketKeepers(),...marketWatch(),...lyceumPosts()];
   // The hill outside the hours of the Assembly keeps a few of its old idlers.
   for(const [i,g] of posts.entries())if(g.when!=='assembly'&&onHill(g.x,g.z)){g.when='quiet';if(i%3)g.people.length=0}
   const root=engine.worldRoot,eye=new Vector3(),way=new Vector3();
   const place={x:0,y:0,z:0};let life=null;
   const herds=beasts?createBeasts(beasts,{placed,ground,hit:(x,z,y,r,h)=>collision.resolveCapsule(x,z,y,r,h),avoid:(x,z)=>life?.inFrame(x,z,.5)}):null;
-  for(const b of herds?[...fieldBeasts(),...squareBeasts(),...lyceumBeasts(),...openGroundBeasts()]:[])herds.add(...b);
+  for(const b of herds?[...fieldBeasts(),...squareBeasts(),...lyceumBeasts(),...openGroundBeasts(),...farmBeasts(),...marketDogs()]:[])herds.add(...b);
   // No donkey or dog of the port stands in the same spot as somebody with a place there.
   const apart=([id,x,z])=>{const r=/^donkey/.test(id)?1.2:/^pigeon/.test(id)?.35:.7;return !posts.some(g=>Math.abs(g.x-x)<20&&g.people.some(m=>Math.hypot(m.x-x,m.z-z)<r))};
-  for(const b of herds?[...hillBeasts(),...flockBeasts(),...portBeasts().filter(apart),...beachBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
+  for(const b of herds?[...hillBeasts(),...flockBeasts(),...innerBeasts(),...yardBeasts(),...portBeasts().filter(apart),...beachBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
   life=createTownLife(folk,{net,herds,posts,residents:people,collision,ground,
     throng:engine.params?.get('film')==='1'?2.4:engine.light?.5:1,
     hour:()=>engine.dateSpec?.localSolarHour??10,
@@ -254,11 +262,12 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   collision.addDynamicProvider(life.colliders);if(throng)collision.addDynamicProvider(()=>throng.solid(place));
   collision.addDynamicProvider(()=>afloat().solid(place));
   collision.peopleNear=life.near; // the horse looks further than arm's length
+  const lanterns=lanternLight();
   engine.onUpdate((t,dt)=>{
     engine.camera.getWorldPosition(eye).sub(root.position);const v=visitor?.()??eye;place.x=v.x;place.y=v.y;place.z=v.z;place.horse=v.horse??null;place.r=v.r;place.busy=v.busy;place.wish=wish?.()??null; // the man, not the lens behind him
     engine.camera.getWorldDirection(way);const n=Math.hypot(way.x,way.z)||1;way.x/=n;way.z/=n;
     life.update(dt);herds?.update(dt,place);{const p=life.pouring();grain.show(p&&Math.min(Math.hypot(p.x-place.x,p.z-place.z),Math.hypot(p.x-eye.x,p.z-eye.z))<34?p:null,dt)}
-    const all=life.everyone(place);held(all);turnout=bustle.assembly(engine.dateSpec?.localSolarHour??10);
+    const all=life.everyone(place);held(all);lanterns(all,engine.nightLights);turnout=bustle.assembly(engine.dateSpec?.localSolarHour??10);
     if(throng)all.push(...throng.update(Math.min(dt,.1),engine.camera,engine.renderer.domElement.height,place,root,turnout));
     folk.draw(all,engine.camera,engine.renderer.domElement.height,dt);
     folk.sunlight(engine.renderer,engine.sunLight);

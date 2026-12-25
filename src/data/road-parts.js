@@ -9,7 +9,7 @@
 //   steps        'sanctuary'  wide court stairs, laid by agrai-ascent.js
 //                'cartway'    steps beside a lane that stays passable for carts
 //                'climb'      contour steps of way-ascent.js, besides ordinary flights
-//                'gravel'     no steps: a cart street too narrow for a strip beside the ruts
+//                'gravel'     no steps: a cart street whose strip beside the ruts nobody would keep to
 //                (none)       steps across the road, following its side slope
 //   stepWidth    how much of the width they take (m)
 //   treads       where the steps lie across the road (m from its middle)
@@ -47,7 +47,7 @@ const PARTS={
   phaleron_road:{stepWidth:5,level:[
     {at:[130,633.2],r:3.4,why:'a landing at the sharp bend outside the gate'}]},
   olympieion_road:{steps:'sanctuary',stones:[{near:[328.7,73.5],r:2,along:5,why:'a household lane'}]},
-  delphinion_road:{steps:'sanctuary'},
+  delphinion_road:{steps:'gravel'},
   sacred_way:{stones:[
     {at:[-580,null],opposite:true,why:'the river wall'},
     {at:[-725,-732],along:12,why:'the gate cheeks'}]},

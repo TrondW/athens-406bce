@@ -7,16 +7,17 @@ import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
 import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
-import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
+import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded,isInsideThemistocleanWall} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {nearFieldPath} from '../city/field-paths.js';
 import {atticaGround} from './attica-ground.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {layStone} from './solid-ground.js';
+import {blockStone} from './great-grove.js';
 
 const span=156,reach=163;
 const walls=Object.values(LONG_WALLS);
-const tones=[0xb5a288,0x998675,0xb7af99,0x928e7b,0xcab697,0x9b8170];
+const tones=[0x9a9484,0x837d72,0xa49c88,0x7a776d,0xada28b,0x8d8574];
 
 // Three tillers share one narrow strip. Separate the fine awns and
 // alternate the two ranks of kernels without adding per-seed geometry.
@@ -112,41 +113,18 @@ function grain(){
 }
 
 function fieldstone(){
-  // A split limestone slab. Follow a weak seam under the weathered
-  // shoulder, with a missing corner and a paler sun-bleached upper bed.
-  // The buried foot receives soil colour and less indirect light.
-  const g=new BufferGeometry(),pos=[],colors=[],ix=[];
-  const edge=[[.95,.24],[.57,.78],[-.26,.97],[-.77,.74],[-1,-.08],
-    [-.68,-.75],[.15,-.86],[.84,-.54]];
-  const rng=new RNG('Cleared limestone');
-  const push=(x,y,z,shade,blue)=>{
-    pos.push(x,y,z);
-    colors.push(shade,shade*(.97+.04*y),shade*blue);
-  };
-  for(const [r,h,shade,blue] of [[.79,-1.45,.12,.62],[1,.09,.47,.76],
-     [.91,.31,.55,.86],[.95,.48,.92,.95],[.69,.87,1.02,1.04]]){
-    const row=pos.length/3;
-    for(const [i,[x,z]] of edge.entries()){
-      const s=r*rng.range(.91,1.07)*(i===1&&h>.35 ? .62 : 1);
-      const y=h+(h<0?0:.13*x-.07*z+rng.range(-.074,.074));
-      push(x*s+.07*h,y,-z*s,shade*rng.range(.83,1.11),blue);
-      if(row){
-        const a=row+i,b=row+(i+1)%8;
-        ix.push(a-8,b-8,a,b-8,b,a);
-      }
-    }
+  // A weathered block of grey limestone, half in the soil: broken faces with worn edges, the foot dark
+  // with earth, and dull lichen on the upper side.
+  const rng=new RNG('Cleared limestone'),g=blockStone(rng,1),p=g.attributes.position,colors=[];
+  // The foot goes down into the soil, so that no stone hangs over a slope.
+  for(let i=0;i<p.count;i++)if(p.getY(i)<-.3)p.setY(i,-.3-(-.3-p.getY(i))*3.2);
+  g.setIndex([...Array(p.count).keys()]);g.computeVertexNormals();
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),foot=Math.min(1,Math.max(0,(y+.12)/.42)),
+      spot=.5+.5*Math.sin(x*9+3*Math.sin(z*7))*Math.sin(z*11-2*Math.sin(x*6)),moss=y>.25&&spot>.66?.8:0,k=(.30+.66*foot)*(.86+.24*spot);
+    colors.push(k*(1-.10*moss),k*(1-.04*moss),k*(1-.42*moss)*(.80+.20*foot));
   }
-  const tip=pos.length/3;
-  push(-.14,.98,.07,.91,1.12);
-  push(0,-1.45,0,.12,.62);
-  for(let i=0;i<8;i++){
-    const j=(i+1)%8;
-    ix.push(tip,tip-8+i,tip-8+j,tip+1,j,i);
-  }
-  g.setAttribute('position',new Float32BufferAttribute(pos,3));
   g.setAttribute('color',new Float32BufferAttribute(colors,3));
-  g.setIndex(ix);
-  g.computeVertexNormals();
   return g;
 }
 
@@ -155,6 +133,8 @@ export function fieldLayout(ix,iz,soil=atticaGround){
   const rng=new RNG('harvest/'+ix+'/'+iz);
   const x=(ix+rng.range(.33,.67))*span/3,z=(iz+rng.range(.33,.67))*span/3;
   if(Math.max(Math.abs(x),Math.abs(z))<984||rng.chance(.09)||soil(x,z)<1.6)return;
+  // Land inside the wall is laid out by tools/inner-fields.mjs.
+  if(isInsideThemistocleanWall(x,z))return;
   if(isCivicOrWaterExcluded(x,z,23)||touchesBurialPlot(x,z,24))return;
   if(walls.some(w=>distToPolylineWithTangent(x,z,w).dist<27))return;
   const dx=soil(x+6,z)-soil(x-6,z),dz=soil(x,z+6)-soil(x,z-6),grade=Math.hypot(dx,dz)/12;
@@ -268,7 +248,7 @@ export function basinFields(layer,core,vacant){
     if(stones.length){
       rock??=fieldstone();
       // Use the same triplanar limestone and pore relief as local outcrops.
-      limestone??=declareFinish(new MeshStandardMaterial({name:'Attic karst',vertexColors:true,roughness:.94}),{kind:'stone'});
+      limestone??=declareFinish(new MeshStandardMaterial({name:'Attic karst',vertexColors:true,roughness:.94}),{kind:'stone',tinted:true}); // copies get the grain of the stone only if their tint is declared
       batch('limestone',rock,limestone,stones);
     }
     return meshes;

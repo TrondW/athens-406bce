@@ -168,7 +168,7 @@ ${fade?`if(smoothstep(${(fade-8).toFixed(1)},${fade.toFixed(1)},length(vViewPosi
 // shoulders beside a door. Houses were limed again every year or two: marks are few and faint.
 export function wearMaterial(fade=0){
   const m=new T.MeshStandardMaterial({roughness:.95,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.name='front-wear';m.userData.keepShader=true;const night=m.userData.night={value:0};
-  m.customProgramCacheKey=()=>'front-wear-6/'+fade;
+  m.customProgramCacheKey=()=>'front-wear-7/'+fade;
   m.onBeforeCompile=s=>{
     s.uniforms.hNight=night;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mark;varying vec2 vHm,vHs;varying float vHk,vHr;')
@@ -194,10 +194,11 @@ export function wearMaterial(fade=0){
         float t=.5-.5*e.y,run=hff(vec2(q.x*13.,q.y*.55)),a=smoothstep(.36,.62,run)*(1.-abs(e.x))*smoothstep(0.,.05,t)*(1.-smoothstep(.35,1.,t+.35*(n-.5)));
         diffuseColor=vec4(vec3(.24,.195,.14),.24*a);
       }else if(vHk<2.5){
-        float t=.5+.5*e.y,edge=t+.62*(n-.5)+.12*(fine-.5),a=1.-smoothstep(.22,.74,edge);a*=smoothstep(1.,.55,abs(e.x));
+        // Rising damp keeps nearly one height along a wall; its salt is a faint, broken rim, no cloud on the paint.
+        float t=.5+.5*e.y,edge=t+.17*(n-.5)+.10*(fine-.5),a=1.-smoothstep(.16,.78,edge);a*=smoothstep(1.,.55,abs(e.x));
         float tide=smoothstep(.44,.53,edge)*(1.-smoothstep(.55,.66,edge));
         float fleck=smoothstep(.70,.74,hff(q*17.))*(1.-smoothstep(.35,.95,t));
-        diffuseColor=vec4(mix(vec3(.235,.170,.105),vec3(.63,.58,.48),tide),clamp(.30*a+.07*tide+.16*fleck,0.,.42)*smoothstep(1.,.55,abs(e.x)));
+        diffuseColor=vec4(mix(vec3(.235,.170,.105),vec3(.63,.58,.48),.40*tide*fine),clamp(.30*a+.03*tide*fine+.16*fleck,0.,.42)*smoothstep(1.,.55,abs(e.x)));
       }else if(vHk<3.5){
         float d=max(abs(e.x),abs(e.y))+.16*(fine-.5);float a=1.-smoothstep(.74,.80,d);
         diffuseColor=vec4(mix(vec3(.030,.022,.016),vec3(.36,.28,.19),smoothstep(-.1,-.62,e.y)),max(a,.5*(1.-smoothstep(.80,.98,d))));
@@ -209,9 +210,11 @@ export function wearMaterial(fade=0){
           palm=max(palm,max(1.-smoothstep(.55,1.,length(l/vec2(.040,.044))),1.-smoothstep(.45,1.,length((l-vec2(g*.021,.083-.006*g*g))/vec2(.0088,.036)))));}
         diffuseColor=vec4(vec3(.30,.225,.150),clamp(.24*soft*(.45+1.1*n)+.20*palm*(.4+.9*fine),0.,.36));
       }else if(vHk>5.5){
-        // Lamplight lying on the ground, strongest at the foot of the wall.
-        vec2 l=e-vec2(0.,.62);float a=exp(-dot(l,l)*2.1)*pow(max(0.,1.-dot(e,e)),1.4)*(.72+.5*fine);
-        diffuseColor=vec4(0.,0.,0.,1.05*min(.8,a)*smoothstep(.35,.9,hNight));hGlow=vec3(.235,.105,.030);
+        // Lamplight lying on the ground, strongest at the foot of the wall. It brightens the paving that is
+        // there: an opacity below nought multiplies the picture by more than one and adds a breath of the
+        // flame. Light painted over the stones outshone them by night as a flat disc with an edge.
+        vec2 l=e-vec2(0.,.55);float a=exp(-dot(l,l)*2.6)*pow(max(0.,1.-dot(e,e)),2.);
+        diffuseColor=vec4(0.,0.,0.,-1.7*a*smoothstep(.35,.9,hNight));hGlow=-vec3(.0190,.0088,.0026);
       }else if(vHk>4.5){
         // A lit lamp by night: the wick, and its light on the plaster round it.
         vec2 l=vHm-vec2(0.,-.035);float d=length(l*vec2(1.,.86)),lit=smoothstep(.35,.9,hNight);
@@ -231,7 +234,7 @@ export function wearMaterial(fade=0){
         diffuseColor=vec4(vec3(.235,.185,.130),.62*a);
       }
       ${fade?`diffuseColor.a*=1.-smoothstep(${(fade-14).toFixed(1)},${fade.toFixed(1)},length(vViewPosition));`:''}
-      if(diffuseColor.a<.02)discard;`)
+      if(abs(diffuseColor.a)<.004||vHk<5.5&&diffuseColor.a<.02)discard;`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hGlow;')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 hx=dFdx(-vViewPosition),hy=dFdy(-vViewPosition),r1=cross(hy,normal),r2=cross(normal,hx);float hd=dot(hx,r1);
@@ -287,7 +290,7 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
       if(live&&kind===5){
         const at=(u,v)=>{const px=x+f.nz*u+f.nx*v,pz=z-f.nx*u+f.nz*v;return [px,walkableHeightAt(px,pz),pz]},p=at(-1,1),q=at(1,1),n=at(0,.25),o=at(0,1.95);
         if([p,q,n,o].every(v=>Math.abs(v[1]-n[1])<.5&&y-v[1]<2.6)){
-          X.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).multiplyScalar(1.9);Z.set(n[0]-o[0],n[1]-o[1],n[2]-o[2]).multiplyScalar(1.75);
+          X.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).multiplyScalar(2.4);Z.set(n[0]-o[0],n[1]-o[1],n[2]-o[2]).multiplyScalar(2.2);
           const W=new T.Vector3().crossVectors(X,Z).normalize();if(W.y<0)W.negate();
           M.makeBasis(X,Z,W).setPosition((p[0]+q[0]+n[0]+o[0])/4,(p[1]+q[1]+n[1]+o[1])/4+.03,(p[2]+q[2]+n[2]+o[2])/4);marks.push([6,M.clone()]);
         }

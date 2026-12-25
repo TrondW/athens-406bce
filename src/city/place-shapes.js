@@ -1,7 +1,7 @@
 // Shapes of the small things in the streets, by the kind that public-places.js
 // gives them. It touches neither the page nor the city plan, so that
 // place-model-worker.js can make them away from the page.
-import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry} from 'three';
+import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry,TorusGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {smallKitSite} from '../world/small-kit.js';
@@ -35,6 +35,21 @@ function booth(s){
   // What is for sale, in baskets and heaps along the counter.
   const fill=rng.pick([[.33,.125,.045],[.13,.17,.05],[.42,.30,.08],[.16,.022,.045],[.50,.40,.20],[.30,.33,.09]]);
   for(const x of s.bare?[]:[-.62,-.1,.45])if(rng.random()<.85)k.basket(rng.range(.15,.2),.13,[.27,.175,.078],[x+rng.range(-.05,.05),.80,.52],{fill:rng.random()<.7?fill:[.52,.39,.17],lump:.036});
+  return k.done();
+}
+// The same booth after sunset: the awning rolled up on its rail, the table bare, and what was not carried
+// home in hampers under it, covered with the counter cloth and tied down.
+function shutBooth(seed){
+  const k=kit('booth shut/'+seed),rng=new RNG('booth shut/'+seed),cloth=rng.pick(cloths),sheet=rng.pick(cloths);
+  for(const x of [-.96,.96]){k.rod([x,-.25,-.88],[x,1.94,-.88],.033,wood);k.rod([x,-.25,.90],[x,2.24,.90],.033,wood);k.rod([x,1.94,-.9],[x,2.24,.95],.026,pale)}
+  k.rod([-1.05,2.24,.92],[1.05,2.24,.92],.028,pale);k.rod([-1.05,1.94,-.89],[1.05,1.94,-.89],.028,pale);
+  for(let i=0;i<9;i++){const x=-.93+.2325*i,s=.012*Math.sin(i*2.1+rng.range(0,2));k.rod([x-.12,2.03+s,-.86],[x+.12,2.03-s,-.86],.082+.008*Math.sin(i*1.7),cloth,12)}
+  for(const x of [-.7,0,.7])k.add(new TorusGeometry(.093,.008,5,14),pale,[x,2.03,-.86],[0,Math.PI/2,0]);
+  k.box(1.78,.045,.56,pale,[0,.78,.52]);for(const x of [-.72,.72])for(const z of [.32,.72])k.rod([x,-.05,z],[x*.92,.77,.52],.025,wood);
+  for(const [x,z,r,h] of [[-.52,.42,.21,.36],[-.06,.36,.19,.30],[.44,.44,.22,.38]]){k.basket(r,h,[.27,.175,.078],[x,0,z]);k.ball(r*1.02,sheet,[x,h,z],[1,.26,1],[0,rng.range(0,3),0],2);k.add(new TorusGeometry(r*1.0,.008,5,18),pale,[x,h-.05,z],[Math.PI/2,0,0])}
+  // The cloth of the counter, folded, with a stone on it, and a board against the poles.
+  if(rng.random()<.6){k.box(.42,.035,.30,sheet,[rng.range(-.4,.4),.82,.5],[0,rng.range(-.3,.3),0]);k.box(.12,.07,.09,lime,[.0,.86,.5])}
+  if(rng.random()<.5)k.box(.9,.55,.03,pale,[rng.range(-.3,.3),.27,-.80],[-.12,0,0]);
   return k.done();
 }
 // Dug beds with trodden paths between: cabbage, leeks and onions, beans or a
@@ -122,6 +137,7 @@ export function placeShape(kind){
   if(what==='step'){const [w,d]=a.split('x').map(Number);return mergeGeometries([plot({seed:'plot/'+a+'/'+b,w:w-.2,d:d-.2}),terraceWalls(w-.18,d-.18,+deep,a+b)])}
   if(what==='trade')return surfaced(tradeModel(a,b));
   if(what==='flower')return blossomModel(a,+b,kind.endsWith('/far'));
+  if(what==='shut')return shutBooth(a);
   if(what!=='booth')throw new Error('no such small thing: '+kind);
   if(a==='potter')return booth({seed:kind,bare:true});
   const goods=trades[a]?tradeModel(a,b).translate(0,0,-.12):smallKitSite(['local/'+kind,0,0,.9,0,[[a,0,-.18,Math.PI]]]);

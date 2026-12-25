@@ -28,6 +28,8 @@ export const bustle={
   work:table([[0,0],[5.4,.05],[6.8,.85],[11.4,1],[12.8,.4],[14.6,.35],[15.8,.9],[18,.75],[19.3,.12],[20.5,0],[24.01,0]]),
   rest:table([[0,0],[6,.15],[8,.6],[11,.75],[14,.9],[17,1],[19,.95],[20.4,.35],[22,.04],[24.01,0]]),
   watch:()=>1,
+  // Whoever minds a shut market goes his round from dusk to first light.
+  nightwatch:table([[0,1],[5,1],[5.7,0],[19.2,0],[19.9,1],[24.01,1]]),
   // The Assembly met at dawn and was over by the heat of the day; see assembly.js.
   assembly:table([[0,0],[5.7,0],[6.8,1],[12.1,1],[12.9,0],[24.01,0]]),
   quiet:table([[0,0],[6,.1],[6.8,0],[12.4,0],[13.4,.5],[17,1],[19,.9],[20.4,.3],[22,0],[24.01,0]]),
@@ -85,6 +87,11 @@ export function streetNet(list){
 
 /** How people stand about, by what they wear or hold. */
 export const ways={robe:['clasp','stand','folded','standR','behind','chin'],tunic:['hip','stand','standR','folded','behind','clasp'],women:['folded','clasp','standR','stand','chin','hip'],laden:['stand','standR','hip']};
+/** The ground under the lower foot of somebody who squats or sits on a slope: his legs are not planted one by one (folk-feet.js). */
+export const lowest=(p,ground)=>{
+  const k=p.look.tall,s=Math.sin(p.yaw),c=Math.cos(p.yaw),front=/^squat/.test(p.act)?.13:.60;
+  return Math.min(ground(p.x,p.z),...[[.19,front],[-.19,front],[.15,-.03],[-.15,-.03]].map(([u,v])=>ground(p.x+k*(c*u+s*v),p.z+k*(c*v-s*u))));
+};
 export function createTownLife(folk,{net,posts,residents=[],collision,ground,hour,player,camera,herds=null,seed=406,throng=1,bump=null}){
   let dice=random(seed),rolls=0;const roll=()=>dice(++rolls%99991+.37);
   const people=[],walkers=new Set(),cells=new Map(),q={},r={};
@@ -575,12 +582,13 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       // A child or a friend beside somebody goes round to the other side of the stone.
       if(bad?.hitCount&&m.beside){const own=g.people[n];own.moved===undefined&&(own.moved=refuge(m,y,hit,ground,1.4));if(own.moved){m=own.moved;y=m.y;bad=null}}
       if(bad?.hitCount){stats.refused[bad.hitTag??bad.tag??'?']=(stats.refused[bad.hitTag??bad.tag??'?']??0)+1;if(g.whole){g.dead=true;return}continue}
-      if(!m.trusted&&!m.front&&g.when!=='work'&&g.when!=='watch'&&shuts(m,y)){stats.refused.lane=(stats.refused.lane??0)+1;continue}
+      if(!m.trusted&&!m.front&&!/work|watch/.test(g.when)&&shuts(m,y)){stats.refused.lane=(stats.refused.lane??0)+1;continue}
       if(m.front&&hit(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front,y,m.span??.3).hitCount){if(g.whole){g.dead=true;return}continue}
       // Uneven ground would float a trough or a stool.
       if(m.front&&Math.abs(ground(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front)-y)>.10){g.dead=true;return}
       const probe={x:m.x,z:m.z};if(!m.sit&&crowded(probe,m.trusted?.45:.62)||people.some(o=>o.post?.story&&!o.gone&&Math.hypot(o.x-m.x,o.z-m.z)<1.05))continue; // somebody of the story has the place
       const p=person(lookBeside(outdoors.cold&&!g.show&&!g.story?wrapUp({seed:g.i*31.7+n*7.9+3,...m.who},random(g.i*31.7+n*7.9+3),{seated:!!m.sit||/sit|squat|ground|sleep/.test(m.act),busy:g.when==='work'||!!m.front,load:(m.things?.length??0)>0}):{seed:g.i*31.7+n*7.9+3,...m.who},live.map(o=>o.look)),{x:m.x,y,z:m.z,yaw:m.yaw+(m.open?away(m,y):0),post:g,member:n,act:m.act,was:m.act,base:m.act,sit:m.sit?1:0,seat:!!m.sit});
+      if(/^(squat|ground|sleep)/.test(m.act)&&!m.sit&&m.y===undefined)p.y=lowest(p,ground);
       p.y+=m.lift??0;p.grasp=graspOf(m.things);p.act=p.was=p.base=seemly(p.look,m.act,p.id*.37,m.things?.[0]);p.things=[...p.look.things,...(m.things??[]).map(t=>folk.thing(t,p.look.sex)).filter(Boolean)];
       if(m.act==='sit'&&g.when!=='work'){const u=random(g.i*2.3+n*1.7);if(p.look.sex==='men'&&u(4)<.09)p.things=[...p.things,folk.thing('bread','men')].filter(Boolean);const a=attitude(p,u(5));if(clips(p)[a])p.act=p.was=a}
       if(m.act==='idle'){const a=stance(p,random(g.i*3.3+n*1.9)(6));if(clips(p)[a])p.act=p.was=a}
@@ -601,6 +609,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // Nobody waits with hanging arms. The way to stand changes now and then.
   function stance(p,u){
     if(p.act==='idle'&&p.base!=='idle')return p.base;
+    const first=p.post?.people?.[p.member]?.things?.[0];if(first==='sack'||first==='amphora')return 'restLoad'; // a hand stays on the load
     const held=(p.post?.people?.[p.member]?.things??[]).length,list=ways[held?'laden':p.look.sex==='women'?'women':p.look.dress==='tunic'?'tunic':'robe'];
     if(held&&!/^hand-/.test(p.post.people[p.member].things[0]))return p.base;
     return seemly(p.look,list[Math.floor(u*list.length)%list.length],p.id*.37,held);

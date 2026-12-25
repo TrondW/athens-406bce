@@ -30,11 +30,12 @@ import {mountReliefs} from './kerameikos-reliefs.js';
 import {buildArtisanKilns} from './kerameikos-yard.js';
 import {bakeryChamber} from './bread-oven.js';
 import {kilnFootprints,kilnPlots} from './kiln-plots.js';
-import {burialFootprints,burialPlots,burialPlinth,burialSeat,generateCemetery} from './kerameikos-plots.js';
+import {burialFootprints,burialPlots,burialSeat,terraceKind,terraceKinds,terraceGeometry,generateCemetery} from './kerameikos-plots.js';
 import {steleScale} from './kerameikos-life.js';
 import {gravePlan} from '../data/grave-reliefs.js';
 import {familyGraves,mountGraves} from '../world/grave-reliefs.js';
 import {residentialPlot,plannedHouse} from './residential-plots.js';
+import {fields} from '../data/reserved-ground.js';
 import {kollytosPlot} from './kollytos.js';
 import {courtId,courtBlocks,dressCourt,fitRearWing,openLeaves} from './kollytos-court.js';
 import {skambonidaiPlot} from './skambonidai.js';
@@ -1996,12 +1997,14 @@ export function buildKerameikosTombs() {
   const {spots,rnd}=generateCemetery();
   const reliefs=[],pictures=gravePlan(spots),stones=[];
 
-  const [peribolosGeo,ashlar]=burialPlinth();
-  const facing=new THREE.InstancedMesh(ashlar,poros,spots.length);
-  facing.name='neighborhoods:kerameikos-courses:all';declareRole(facing,{cull:'standing'});
-  facing.receiveShadow=true;
-  facing.userData.castShadow=false;
-  facing.userData.streetDetailMaxDist=65;
+  // Terraces of three makes, each with its own stone; ashlar in three quarries' colours.
+  const makes=new Map(terraceKinds.map(kind=>{
+    const [core,faces]=terraceGeometry(kind),mat=kind==='ashlar'?poros:marbleMaterial({variant:kind==='polygonal'?'limestone':'spallingPlaster',vertexColors:true,coursing:0});
+    const facing=new THREE.InstancedMesh(faces,mat,Math.max(1,spots.filter(s=>terraceKind(s)===kind).length));
+    facing.name='neighborhoods:kerameikos-courses:'+kind;declareRole(facing,{cull:'standing'});
+    facing.receiveShadow=true;facing.userData.castShadow=false;facing.userData.streetDetailMaxDist=65;
+    return [kind,{core,mat,facing,n:0}];
+  }));
   const stelePack = buildPedimentSteleGeo();
   const naiskosGeo = buildMarbleNaiskosGeo();
   const lekythosPack = buildMarbleLekythosGeo();
@@ -2024,7 +2027,11 @@ export function buildKerameikosTombs() {
     const tLekythos = entries.filter((e) => e.item.hasLekythos);
     const tLoutro = entries.filter((e) => e.item.hasLoutrophoros);
 
-    const peribIM = new THREE.InstancedMesh(peribolosGeo, poros, entries.length);
+    const bases=new Map([...makes].map(([kind,{core,mat}])=>{
+      const n=entries.filter(e=>terraceKind(e.item)===kind).length;if(!n)return [kind,null];
+      const im=new THREE.InstancedMesh(core,mat,n);im.name=`neighborhoods:kerameikos-perib:${kind}:${tag}`;
+      im.castShadow=false;im.userData.castShadow=false;im.receiveShadow=true;im.userData.next=0;return [kind,im];
+    })),baseMeshes=[...bases.values()].filter(Boolean);
     const steleIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.marble, marble, tStele.length) : null;
     const steleRecessIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.recess, nicheShadowMat, tStele.length) : null;
     const naiskosIM = tNaiskos.length > 0 ? new THREE.InstancedMesh(naiskosGeo, marble, tNaiskos.length) : null;
@@ -2032,16 +2039,14 @@ export function buildKerameikosTombs() {
     const lekythosTrimIM = tLekythos.length > 0 ? new THREE.InstancedMesh(lekythosPack.trim, filletOchreMat, tLekythos.length) : null;
     const loutroIM = tLoutro.length > 0 ? new THREE.InstancedMesh(loutroGeo, marble, tLoutro.length) : null;
 
-    peribIM.name = `neighborhoods:kerameikos-perib:${tag}`;
     if (steleIM) steleIM.name = `neighborhoods:kerameikos-stele:${tag}`;
     if (steleRecessIM) steleRecessIM.name = `neighborhoods:kerameikos-stele-recess:${tag}`;
     if (naiskosIM) naiskosIM.name = `neighborhoods:kerameikos-naiskos:${tag}`;
     if (lekythosIM) lekythosIM.name = `neighborhoods:kerameikos-lekythos:${tag}`;
     if (lekythosTrimIM) lekythosTrimIM.name = `neighborhoods:kerameikos-lekythos-trim:${tag}`;
     if (loutroIM) loutroIM.name = `neighborhoods:kerameikos-loutro:${tag}`;
-    for (const im of [peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) if (im) declareRole(im, { cull: 'standing' });
+    for (const im of [...baseMeshes, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) if (im) declareRole(im, { cull: 'standing' });
 
-    peribIM.castShadow = false; peribIM.userData.castShadow = false; peribIM.receiveShadow = true;
     if (steleIM) { steleIM.castShadow = true; steleIM.receiveShadow = true; }
     if (steleRecessIM) { steleRecessIM.castShadow = false; steleRecessIM.userData.castShadow = false; steleRecessIM.receiveShadow = true; }
     if (naiskosIM) { naiskosIM.castShadow = true; naiskosIM.receiveShadow = true; }
@@ -2061,11 +2066,16 @@ export function buildKerameikosTombs() {
       dummy.rotation.set(0, s.rotY, 0);
       dummy.scale.set(sx, sy, sz);
       dummy.updateMatrix();
-      peribIM.setMatrixAt(i, dummy.matrix);
+      const kind=terraceKind(s),make=makes.get(kind),base=bases.get(kind),at=base.userData.next++;
+      base.setMatrixAt(at,dummy.matrix);
       const variation=Math.sin(s.x*7.37+s.z*.88);
-      peribIM.setColorAt(i,quarry.setRGB(.84+.13*variation,.81+.14*variation,.79+.16*variation));
-      facing.setMatrixAt(idx,dummy.matrix);
-      facing.setColorAt(idx,quarry);
+      // Yellow, grey and pale stone from different quarries; limestone cool, lime wash pale or yellowed.
+      if(kind==='ashlar')quarry.setRGB(...[[.98,.98,.98],[1.02,1.06,1.13],[1.10,1.12,1.14]][Math.abs(Math.round(s.x*3+s.z))%3]).multiplyScalar(.93+.07*variation);
+      else if(kind==='polygonal')quarry.setRGB(1.06,1.22,1.48).multiplyScalar(.94+.10*variation);
+      else quarry.setRGB(1.07+.04*variation,1.06,1.05-.07*variation);
+      base.setColorAt(at,quarry);
+      make.facing.setMatrixAt(make.n,dummy.matrix);
+      make.facing.setColorAt(make.n++,quarry);
       quarry.setRGB(.88+.105*variation,.86+.10*variation,.83+.14*variation);
 
       const topY = y + 1.76 * sy;
@@ -2137,8 +2147,8 @@ export function buildKerameikosTombs() {
     }
     // Share the parent tile's streaming range with the stelae. A
     // separate distance cut on the bases would leave floating memorials.
-    filterStaticInstances(peribIM,.2);
-    for (const im of [peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) {
+    for(const im of baseMeshes){delete im.userData.next;filterStaticInstances(im,.2)}
+    for (const im of [...baseMeshes, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) {
       if (im) {
         im.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
         g.add(finalizeTileInstancedMesh(im, 1.5));
@@ -2146,8 +2156,7 @@ export function buildKerameikosTombs() {
     }
   }
 
-  filterStaticInstances(facing,.14,false,65);
-  g.add(facing);
+  for(const {facing,n} of makes.values()){facing.count=n;filterStaticInstances(facing,.14,false,65);g.add(facing)}
   mountReliefs(g,reliefs);
   mountGraves(g,[...stones,...familyGraves(heightAt)],marble);
 
@@ -5162,6 +5171,25 @@ function* neighborhoods(){
     }
   }
 
+  // Whoever builds in the fields looks for level ground. A house whose foot would stand more than
+  // eighty centimetres out of the slope goes to the gentlest spot near by and turns along the contour.
+  function gentler(x,z,rotY,w,d){
+    const drop=(x,z,yaw,front)=>{
+      const c=Math.cos(yaw),s=Math.sin(yaw);let lo=Infinity,hi=-Infinity;
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=i/2*(w+front*.4),v=j/2*(d+front/2)+front/2,y=atticaGround(x+c*u+s*v,z-s*u+c*v);if(y<lo)lo=y;if(y>hi)hi=y}
+      return hi-lo;
+    };
+    const now=drop(x,z,rotY,0);if(now<=.8)return [x,z,rotY];
+    let best={cost:now+.25*drop(x,z,rotY,7),x,z,yaw:rotY};
+    for(let r=0;r<=72;r+=4)for(let k=0;k<(r?16:1);k++){
+      const X=x+r*Math.sin(k*Math.PI/8),Z=z+r*Math.cos(k*Math.PI/8);
+      if(r&&(queryNearestRoad(X,Z).clearance<16||queryRoadReserve(X,Z).clearance<10||inQuarter(X,Z,16)||isWater(X,Z)||isInsideHousingLimit(X,Z)||isCivicOrWaterExcluded(X,Z,12)||isV6MonumentExcluded(X,Z,8)||fields.some(f=>f.id!=='farmsteads'&&f.on(X,Z,14))||
+        [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((l,i)=>distToPolylineWithTangent(X,Z,l,i===0).dist<21)||farmyardSpots.some(f=>Math.hypot(f.x-X,f.z-Z)<38)))continue;
+      for(let t=0;t<8;t++){const yaw=rotY+t*Math.PI/4,cost=drop(X,Z,yaw,0)+.25*drop(X,Z,yaw,7)+.004*r;if(cost<best.cost)best={cost,x:X,z:Z,yaw}}
+    }
+    return [best.x,best.z,best.yaw];
+  }
+
   function fitDetachedPlot(index,x,z,rotY,sx,sy,sz,palette,farm=false){
     const {id:house,pose,turns}=residentialPlot(index,x,z);
     if(pose&&farm)[x,z,rotY,sx,sz]=pose;
@@ -5169,6 +5197,7 @@ function* neighborhoods(){
     // a road or a street of houses has taken are gone.
     if(farm&&!oldPlan&&(queryNearestRoad(x,z).clearance<14||inQuarter(x,z,16)||
       [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((w,i)=>distToPolylineWithTangent(x,z,w,i===0).dist<21)))return;
+    if(farm&&!oldPlan)[x,z,rotY]=gentler(x,z,rotY,ARCH_SPECS[index].W*sx/2,ARCH_SPECS[index].L*sz/2);
     const spec = ARCH_SPECS[index];
     const width=spec.W*sx, depth=spec.L*sz;
     // The basin overlaps the outer 28 m of the high-resolution core.
@@ -5203,7 +5232,7 @@ function* neighborhoods(){
       }
     }
     sideGates(placements[index].at(-1),spec,terrain,width,raised&&yDoorWorld);
-    if(farm)farmyardSpots.push({x,z,rotY,scaleX:sx,scaleZ:sz,doorX:spec.doorX});
+    if(farm)farmyardSpots.push({id:house,x,z,rotY,scaleX:sx,scaleZ:sz,doorX:spec.doorX});
   }
 
   // Every door of a planned house, once all the houses and walls stand. The
@@ -5352,7 +5381,7 @@ function* neighborhoods(){
   // The offline renderer stops here before material or GPU allocation.
   yield {
     archetypes,placements,doorsteps,terraceItems,houseColliders,basementSpots,stairBases,hillsideBases,
-    yardBases,stairTiers,landings,siteBases,lots,specs:ARCH_SPECS,doorPads,doorGalleries,doorBoards,plannedDoors,
+    yardBases,farms:farmyardSpots,stairTiers,landings,siteBases,lots,specs:ARCH_SPECS,doorPads,doorGalleries,doorBoards,plannedDoors,
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
   if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(atticaGround,{stream:typeof window!=='undefined'}),buildGrandHouses(heightAt,{stream:typeof window!=='undefined'}));

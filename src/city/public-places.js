@@ -32,6 +32,7 @@ import {frameShare} from '../core/frame-share.js';
 import {fires} from '../materials/fire-kit.js';
 import {workYards,yardSolids} from './work-yards.js';
 import {areopagusRock,rockAt,rockSolids} from '../world/areopagus-rock.js';
+import {cragAt,lykabettosRock} from '../world/lykabettos-rock.js';
 import {openGroundSolids,openPlaces} from './open-ground.js';
 import {placeSolids,placeTreads} from '../data/place-solids.js';
 
@@ -369,6 +370,13 @@ function layAreopagus(root,ground){
   Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:6,interpretation:'Rock-cut stair and beds: attested on the hill, undated. Altar of Athena Areia and the stones of Outrage and Ruthlessness: Pausanias 1.28.5, a later witness. Places, sizes and the relief of the rock: conjectural.'});
   root.add(mesh);
 }
+// The crag on Lykabettos, seen from the whole north-east and walked on like the hill below it.
+function layLykabettos(root,ground){
+  const {geometry,y}=lykabettosRock(ground),mesh=new Mesh(geometry,kitMaterial());
+  mesh.position.set(cragAt[0],y,cragAt[1]);mesh.name='lykabettos:rock';mesh.castShadow=mesh.receiveShadow=true;
+  Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:24,interpretation:'A bare limestone crag: attested (Xenophon, Oikonomikos 19.6; Plato, Kritias 112a). The course of each scarp: conjectural.'});
+  root.add(mesh);
+}
 // A few models of each kind, shared by every place that uses them.
 const clothes=4,plots=5;
 // On a slope a bed is a level terrace behind dry-stone walls.
@@ -424,13 +432,16 @@ export function vasePlaces(){
   const {stalls,crafts}=publicPlaces(),out=[],put=(o,set,u,v,turn=0,near=48)=>{
     const c=Math.cos(o.yaw),s=Math.sin(o.yaw);out.push({x:o.x+c*u+s*v,z:o.z-s*u+c*v,yaw:o.yaw+turn,set,near,lean:o.lean??0});
   };
-  stalls.filter(s=>s.trade==='potter').forEach((s,i)=>put({...s,lean:.25},'potter'+i%3,0,0,0,60));
+  stalls.filter(s=>s.trade==='potter').forEach((s,i)=>{put({...s,lean:.25},'potter'+i%3,0,0,0,60);out.at(-1).stall=true});
   crafts.filter(c=>c.trade==='wineShop').forEach(c=>put({...c,lean:.6},'wine',0,0));
   crafts.filter(c=>c.trade==='shrine').forEach((c,i)=>{if(i%3<2)put(c,'gift'+i%2,.1,.62)});
   potteryTables.forEach(({x,z,ry,u,v},i)=>put({x,z,yaw:ry},'row'+i%2,0,-Math.sign(v)*1.12,v>0?Math.PI:0,60));
   roadsideMarkers.forEach(([x,z,ry],i)=>{if(i%5!==4)put({x,z,yaw:ry},'grave'+i%3,.05,.42)});
   return out;
 }
+/** When a stall of the small markets is laid out and when it is packed away, in hours. Each has its own habit. */
+export const stallHours=o=>{const s=Math.sin(o.x*12.9898+o.z*78.233)*43758.5453,h=s-Math.floor(s);return [5.7+.8*h,18.7+.9*((h*7)%1)]};
+export const stallOpen=([from,to],hour)=>hour>=from&&hour<to;
 // Coals of the morning's offering, where sanctuary-kit.js lays its ashes:
 // x, y, z and the radius of the heap, in the frame of the model.
 export const altarCoals={altar:[[0,1.11,0,.33]],smallAltar:[[.06,.83,0,.15]],aiakosAltar:[[-.35,1.28,0,.4],[.6,1.28,.05,.25]],eleusinionAltar:[[0,1.14,.1,.42]],
@@ -460,14 +471,14 @@ export function buildPublicPlaces(ground){
   // The painted halls get their daylight through their own row of columns.
   for(const o of siteThings())if(o.trade.startsWith('hall'))lightRoom('hall of '+o.site,{x:o.x,y:ground(o.x,o.z),z:o.z,yaw:o.yaw},hallRoom(sized(o.trade)));
   const sites=[
-    ...stalls.map((o,i)=>({...o,kind:'booth/'+o.trade+'/'+i%clothes,lean:.25})),
+    ...stalls.map((o,i)=>({...o,kind:'booth/'+o.trade+'/'+i%clothes,lean:.25,shut:'shut/'+i%clothes,hours:stallHours(o)})),
     ...benches.map(o=>({...o,kind:'bench',lean:1})),
     ...crafts.map(o=>({...o,kind:'trade/'+o.trade+'/'+o.seed,lean:leanOf(o)})),
     ...siteThings().filter(o=>!o.hidden).map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:siteLean(o),...o.trade==='skiff'&&{y:0}})),
     ...siteFigures().filter(o=>o.statue&&!cast(o,ground)).map(o=>({...o,kind:'statue/'+o.statue})),
     ...yardThings(ground).filter(o=>!o.statue||!cast(o,ground)).map(o=>({...o,kind:o.statue?'statue/'+o.statue:'trade/'+o.trade+'/0',lean:0})),
     ...siteFigures().filter(o=>o.set).map(o=>({...o,kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),
-    ...vasePlaces().map(o=>({...o,kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),
+    ...vasePlaces().map(o=>({...o,...o.stall&&{hours:stallHours(o)},kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),
     ...workYards.map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:o.y!=null?0:.8,near:80})),
     ...openPlaces(),
     ...doors.map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:.8,near:58})),
@@ -488,12 +499,14 @@ export function buildPublicPlaces(ground){
   // Look over a share of the places each frame. Models are made as they are
   // first needed, one a frame, and meshes come and go with distance.
   // With `makers`, costly models come from a worker and nothing waits for them.
-  root.userData.update=(x,z,all=false,makers=null)=>{
+  root.userData.update=(x,z,all=false,makers=null,hour=12)=>{
     let made=false;const step=all?1:8;
     for(let i=turn++%step;i<sites.length;i+=step){
       const o=sites[i],ax=at[3*i]-x,az=at[3*i+1]-z,d2=ax*ax+az*az;
       if(d2>at[3*i+2]&&!o.mesh)continue;
-      const d=Math.sqrt(d2),kind=o.light&&d>(o.turn??30)+(o.mesh?.userData.kind===o.kind?6:0)?o.light:o.kind;
+      const closed=!!o.hours&&!stallOpen(o.hours,hour);
+      if(closed&&!o.shut){if(o.mesh){root.remove(o.mesh);o.mesh=null}continue}   // pots go home with the potter
+      const d=Math.sqrt(d2),kind=closed?o.shut:o.light&&d>(o.turn??30)+(o.mesh?.userData.kind===o.kind?6:0)?o.light:o.kind;
       if(o.mesh&&d>o.far+15){root.remove(o.mesh);o.mesh=null}
       if(d>o.far||o.mesh?.userData.kind===kind||o.set&&!vasesReady())continue;
       if(!models.has(kind)){
@@ -502,13 +515,13 @@ export function buildPublicPlaces(ground){
         else if(ready!==false&&makers?.ask(kind,d))continue;
         else{if(made&&!all)continue;const m=all?model(kind):frameShare.give('places',9,()=>model(kind));if(!m)continue;made=true;models.set(kind,m)}
       }
-      if(o.mesh){o.mesh.geometry=models.get(kind);o.mesh.userData.kind=kind;o.mesh.castShadow=kind===o.kind;continue}
+      if(o.mesh){o.mesh.geometry=models.get(kind);o.mesh.userData.kind=kind;o.mesh.castShadow=kind!==o.light;for(const c of o.mesh.children)c.visible=!closed;continue}
       const mesh=new Mesh(models.get(kind),o.set?vaseMaterial():models.get(kind).attributes.surf?kitMaterial():/^flower/.test(o.kind)?bed(o.what):material),g=(u,v)=>ground(o.x+u,o.z+v);
       mesh.name='local-'+o.kind;mesh.userData.kind=kind;mesh.castShadow=o.kind[0]!=='p'&&kind!==o.light;mesh.receiveShadow=true;
       n.set((g(-1.5,0)-g(1.5,0))*o.lean,3,(g(0,-1.5)-g(0,1.5))*o.lean).normalize();
       mesh.position.set(o.x,(o.y??g(0,0))+(o.lift??0),o.z);mesh.quaternion.setFromUnitVectors(up,n);mesh.rotateY(o.yaw);
       const coals=o.fires??offering(o.trade);if(coals)mesh.add(fires(coals,mesh.name+':fire'));
-      root.add(mesh);o.mesh=mesh;setSmall(o.kind,o,mesh);
+      root.add(mesh);o.mesh=mesh;if(o.shut){const goods=new Group();goods.visible=!closed;mesh.add(goods);setSmall(o.kind,o,goods)}else setSmall(o.kind,o,mesh);
     }
   };
   // Have the models a walker will need soon made ahead of time: the costly ones
@@ -518,7 +531,7 @@ export function buildPublicPlaces(ground){
     for(const o of sites){
       const d=Math.hypot(o.x-x,o.z-z)-o.far;
       if(d>ahead||o.set&&!vasesReady())continue;
-      for(const kind of o.light?[o.light,o.kind]:[o.kind]){
+      for(const kind of o.light?[o.light,o.kind]:o.shut?[o.kind,o.shut]:[o.kind]){
         if(models.has(kind))continue;
         if(makers?.ask(kind,d+o.far)){asked=true;continue}
         if(!makers?.failed&&makers&&remote(kind))continue;
@@ -529,6 +542,6 @@ export function buildPublicPlaces(ground){
     return asked||!!m;
   };
   layWalkFloors(root,sites,ground);
-  layAreopagus(root,ground);
+  layAreopagus(root,ground);layLykabettos(root,ground);
   return root;
 }
