@@ -6,14 +6,15 @@ import {clearDoorsteps} from '../city/threshold-crafts.js';
 import {originX,originZ,planSpan} from '../city/house-approaches.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {mulberry32} from '../core/rng.js';
-import {openChannel} from './eridanos-bed.js';
+import {walledChannel} from './eridanos-bed.js';
 
 const {width,pts}=ANCIENT_STREAMS.eridanos;
 const reach=width/2+.42+.48; // to the outer face of the masonry
 
 export function* eridanosFootprints(){
   const random=mulberry32(335341);
-  for(const run of openChannel([pts]))for(let i=1;i<run.length;i++){
+  // Only where the stream runs between walls: the brook outside has banks on which things grow.
+  for(const run of walledChannel([pts]))for(let i=1;i<run.length;i++){
     const [x,z]=run[i-1],[a,b]=run[i];
     const length=Math.hypot(a-x,b-z),n=Math.ceil(length/5.8);
     const rotY=-Math.atan2(b-z,a-x);

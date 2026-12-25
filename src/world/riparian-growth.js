@@ -1,7 +1,7 @@
 // The masonry channel supports a strip of damp grass just outside its
 // coping. Along the open Ilissos, wider stands follow the low terraces
 // beside the shingle. Reserve the high bank for the riverside walk.
-import {atBrook,brookDistance} from './eridanos-bed.js';
+import {atBrook,brookDistance,brookLine} from './eridanos-bed.js';
 import {declareFinish} from '../materials/finish.js';
 import {InstancedMesh,MeshStandardMaterial,
   DoubleSide,Color,Object3D} from 'three/webgpu';
@@ -39,20 +39,22 @@ export function riparianSites(bases,{width,data},soil){
           const wet=.5+.29*Math.sin(.14*cx+.23*cz+side*2)+.21*Math.sin(.34*cx-.47*cz);
           const reach=rng.range(1.4,4.6),spread=rng.range(.49,1.56);
           // Rushes stand close to the unwalled brook.
-          const free=canal&&atBrook(cx)?1.9:0,drift=limit-free+rng.range(.48,canal?3.5:5.4);
+          const free=canal&&atBrook(cx)?1:0,roll=rng.range(.48,canal?3.5:5.4),drift=free?.75+.42*roll:limit+roll;
+          // There they follow its own bends, not the middle of the old bed.
+          const bend=free?brookLine(cx):null,shift=bend?(bend.x-cx)*-dz+(bend.z-cz)*dx:0;
           const vigor=rng.range(.7,1.21)*(.66+.61*wet);
           const count=rng.int(10,19)+Math.floor(13*wet);
           const flowers=rng.chance(.32);
           for(let i=0;i<count;i++){
             const [along,across]=rng.disk();
-            const l=d+along*reach,w=side*(drift+across*spread+.53*along);
+            const l=d+along*reach,w=shift+side*(drift+across*spread*(free?.5:1)+(free?.15:.53)*along);
             const x=a+l*dx-w*dz,z=b+l*dz+w*dx;
             const bloom=flowers&&rng.chance(.4);
             const size=Math.min(1.45,rng.range(.72,1.32)*vigor*(1-.34*Math.abs(along)));
             const radius=(bloom?.44:.57)*size+.04;
             // Draw before testing the path map. A repair to one
             // landing should not move the rest of this bank.
-            const tall=!bloom&&drift+free-limit<3.4;
+            const tall=!bloom&&(free||drift-limit<3.4);
             const height=size*rng.range(.8,1.25)*(tall?1.32:.84)*(canal?.83:1);
             const yaw=tau*rng.random(),tint=rng.range(.78,1.12);
             // Keep the footbridge and both covered reaches clear. At
@@ -68,12 +70,14 @@ export function riparianSites(bases,{width,data},soil){
             // the bend and the worn descent from Agrai unobstructed.
             const dist=distToPolylineWithTangent(x,z,pts).dist;
             const brook=canal?brookDistance(x,z):undefined;
+            if(free&&brook===undefined)continue;
             if(brook===undefined?dist<limit+radius:brook<1+radius*.4)continue;
             if(dist>limit+(canal?5:6.7)-radius)continue;
             const col=Math.floor((x-originX)*scale),row=Math.floor((z-originZ)*scale);
             if(col>=0&&row>=0&&col<width&&row<width){
               const k=2*(row*width+col);
-              if(data[k+1]>13||data[k]>200)continue;
+              // The chart paints the banks of the old bed too; on the brook that is just where rushes stand.
+              if(data[k+1]>13||!free&&data[k]>200)continue;
             }
             sites.push({name,x,z,bloom,radius,size,height,yaw,tint,wet,steep:brook!==undefined});
           }
@@ -94,7 +98,7 @@ export function riparianSites(bases,{width,data},soil){
     const y=soil(x,z),r=.32*size;
     if(!Number.isFinite(y))continue;
     for(const [u,v] of [[r,0],[-r,0],[0,r],[0,-r]])
-      if(Math.abs(soil(x+u,z+v)-y)>(steep?.6:.35)*r)continue next;
+      if(Math.abs(soil(x+u,z+v)-y)>(steep?.7:.35)*r)continue next;
     p.y=y;
     accepted.push(p);
   }

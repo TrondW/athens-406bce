@@ -128,12 +128,12 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     let bank=Infinity;
     for(const s of here.streams){
       const brook=s===ANCIENT_STREAMS.eridanos?brookDistance(x,z):undefined;
-      const d=brook===undefined?distToPolylineWithTangent(x,z,s.pts).dist-s.width/2:brook-.85;
+      const d=brook===undefined?distToPolylineWithTangent(x,z,s.pts).dist-s.width/2:brook-.55;
       bank=Math.min(bank,d);
     }
     if(bank<.6)return;
     // Towards the water the sward breaks up into tufts, shorter on the washed earth.
-    const washed=step(.4,2.6,bank+.9*(patch(x*.8,z*.8)-.5));cover*=.25+.75*washed;tall*=.55+.45*washed;
+    const washed=step(.4,2.2,bank+1.3*(patch(x*.8,z*.8)-.5));cover*=.25+.75*washed;tall*=.55+.45*washed;
     // One chart says where turf lives, for the soil and for these blades.
     const lush=greenness(x,z),moist=dampness(x,z);
     wet=step(.18,.56,lush+.14*(patch(x*.9,z*.9)-.5))*(.84+.16*moist);

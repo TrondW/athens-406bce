@@ -217,6 +217,8 @@ export function brookStations(reach='upper'){
     else if(pool-low>drop&&d-since>.9||d-since>13&&pool-low>.02){pool=low;since=d;drop=.09+.11*random();sill=true}
     out.push(last={...p,at:x,d,half:half(d),level:pool,sill,dry:x<drySince});
   }
+  // The turf does not know of the sills: its margin follows the fall of the valley, not the steps of the water.
+  for(const [i,s] of out.entries()){let n=0,sum=0;for(let j=Math.max(0,i-12);j<=Math.min(out.length-1,i+12);j++){const w=13-Math.abs(j-i);n+=w;sum+=w*out[j].level}s.valley=sum/n}
   return line[reach]=out;
 }
 
@@ -238,7 +240,9 @@ export function brookside(x,z,soil){
   if(!atBrook(at))return soil;
   const all=brookStations(at>0?'upper':'lower'),s=all[Math.min(all.length-1,Math.max(0,Math.round((all[0].at-at)*2)))];
   const q=(x-p.x)*p.nx+(z-p.z)*p.nz,off=Math.abs(q)-brookBrow(s,Math.sign(q)||1);
-  if(off<-.02||off>bankFoot)return soil;
-  const crest=s.level+(s.dry?.12:.30),t=Math.min(1,Math.max(0,(off-.8)/(bankFoot-1))),end=Math.min(1,(at>0?at-walledFrom:walledTo-at)/4,Math.min(EAST-at,at-WEST)/14);
+  if(Math.abs(q)<s.half+.18||off>bankFoot)return soil;
+  const lump=.06*Math.sin(x*.71+2.3*Math.sin(z*.47))*Math.sin(z*.93+1.7*Math.sin(x*.39)),crest=Math.max(s.level+(s.dry?.10:.22),s.valley+(s.dry?.12:.30)+(s.dry?.5:1)*lump),t=Math.min(1,Math.max(0,(off-.8)/(bankFoot-1))),end=Math.min(1,(at>0?at-walledFrom:walledTo-at)/4,Math.min(EAST-at,at-WEST)/14);
+  // Between the water and the brow the bank itself is the ground, for feet and for roots.
+  if(off<0){const foot=s.level+.05,k=1+off/(brookBrow(s,Math.sign(q)||1)-s.half-.18);return Math.max(soil,soil+(foot+(Math.max(soil,crest)-foot)*k-soil)*Math.max(0,end))}
   return Math.max(soil,soil+(crest-soil)*(1-t*t*(3-2*t))*Math.max(0,end));
 }

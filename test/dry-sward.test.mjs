@@ -1,3 +1,4 @@
+import {atBrook,brookLine} from '../src/world/eridanos-bed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {grassChart,createGrassField,tiled,N,CELL,RADIUS} from '../src/plants/grass-field.js';
@@ -42,7 +43,9 @@ test('roads and stream beds stay bare',()=>{
   const at=(x,z)=>{const out=[0,0,0,0];sample(x,z,out);return out[1]};
   let field=0;
   for(const r of ANCIENT_ROADS)for(const [x,z] of r.pts)assert.equal(at(x,z),0,r.id);
-  for(const s of Object.values(ANCIENT_STREAMS))for(const [x,z] of s.pts)assert.equal(at(x,z),0);
+  // Outside the walls the Eridanos swings beside the line of the plan; its bed is bare where it really runs.
+  for(const s of Object.values(ANCIENT_STREAMS))for(const [x,z] of s.pts)if(s!==ANCIENT_STREAMS.eridanos||!atBrook(x))assert.equal(at(x,z),0);
+  for(const x of [560,600,700,900,1100,-810,-900,-1000,-1100])for(const q of [-.9,0,.9]){const p=brookLine(x);assert.equal(at(p.x+p.nx*q,p.z+p.nz*q),0,'brook at '+x)}
   for(let i=0;i<400;i++)field+=at(-1100+(i%20)*3,-1000+Math.floor(i/20)*3)>.3;
   assert.ok(field>250,field+' of 400 field points');
 });

@@ -18,8 +18,8 @@ export function kindOf(o){
   const r=roleOf(o),f=finishOf(m,o)??{},name=o.name+' '+(o.parent?.name??'')+' '+m.name;
   if(o.isSkinnedMesh||m.userData?.citizen||r.moves||r.water||f.water||r.staff||m.isShaderMaterial||m.isSpriteMaterial||m.visible===false||m.colorWrite===false)return null;
   if(/^attic-sward/.test(o.name)||/^front-wear$/.test(m.name))return null;
-  // The silt of the low stream, and the beds of the planes.
-  if(/plane-tree-beds|low-water banks/.test(o.name))return 'soil';
+  // The silt of the low stream, the earth banks of the brook, and the beds of the planes.
+  if(/plane-tree-beds|low-water banks|brook banks/.test(o.name))return 'soil';
   if(f.kind==='leaf'||m.userData?.groundFlora||/stubble|litter|grain|oats|hedges|vines|thistle|garden-crop|outwork-garden|fallen|leaves|straw|hay|wildflower|small-kit-plants|flower|grass|foliage|herb/i.test(name)&&!/marble|stone|gravel|olive-leaf/i.test(name))return 'plant';
   if(r.ground)return r.ground==='outcrop'&&!/meadow-patch/.test(o.name)?'solid':'soil';
   if(LOOSE.has(f.kind)||r.fires||r.moves)return null;

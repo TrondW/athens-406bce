@@ -19,8 +19,9 @@ const dry=[.300,.245,.170],litter=[.235,.215,.125],turf=[.150,.165,.070],mid=[.2
 export function brookWater(reach='upper'){
   const rows=[],all=brookStations(reach).filter(s=>!s.dry);
   for(const [i,s0] of all.entries()){
-    // Before the gravel it narrows to a thread.
-    const s=reach==='upper'?s0:{...s0,half:s0.half*Math.min(1,.12+(all.length-1-i)*.05)};
+    // Before the gravel it narrows to a thread
+    // and sinks with it to the floor of the bed, so that no edge of it hangs over the gravel.
+    const thin=reach==='upper'?1:Math.min(1,.12+(all.length-1-i)*.05),s=thin<1?{...s0,half:s0.half*thin,level:s0.level-.05*(1-thin)}:s0;
     // The water slips over a sill on a short steep tongue.
     if(s.sill){const p=all[i-1];rows.push([{...s,x:p.x+(s.x-p.x)*.45,z:p.z+(s.z-p.z)*.45,half:s.half*.72},p.level])}
     rows.push([s,s.level]);
@@ -41,6 +42,8 @@ export function brookWater(reach='upper'){
   return g;
 }
 
+// Turf and bare litter lie in patches beside the brook, never in rows.
+const blend=(s,side,out)=>{const k=Math.min(1,Math.max(0,.5+.45*Math.sin(s.d*.37+side*2+1.9*Math.sin(out*.9+s.d*.11))+.3*Math.sin(s.d*1.3+out*1.7)-.12*out));return turf.map((v,i)=>v+(litter[i]-v)*k)};
 /** Earth banks, gravel and sills, one piece for each stretch of about ninety metres. */
 let made=null;
 export const eridanosBrook=()=>made??=[...lay('upper'),...lay('lower')];
@@ -57,7 +60,8 @@ function lay(reach){
       }
     };
     for(const side of [-1,1]){
-      const rows=part.map(s=>{
+      // One station more at either end, so that the light runs on over the joints of the pieces.
+      const lead=from?1:0,wide=all.slice(from-lead,from+182).map(s=>{
         const rough=.05*Math.sin(s.d*.83+side)+.03*Math.sin(s.d*2.3),n=[s.nx*side,s.nz*side];
         const soil=off=>atticaGround(s.x+n[0]*off,s.z+n[1]*off);
         // Outside a bend the bank stands close and steep over the water; inside it a low
@@ -66,20 +70,26 @@ function lay(reach){
         // From the brow the turf runs out level into the meadow (`bankFoot`); the last row goes
         // under it, so no edge of the bank shows.
         return [[0,s.level-(s.dry?.02:.09),s.dry?mid:wet],[w-.16,s.level-(s.dry?.01:.05),s.dry?mid:wet],[w+.18,s.level+.05+rough*.4,mid],[brow,soil(brow)+.02,dry],
-          ...[.45,1.1,2,3.1,4.3].map((out,i)=>[brow+out,soil(brow+out)+.025,i?turf:litter]),[brow+bankFoot,soil(brow+bankFoot)-.07,turf]].map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:off>brow?1.2:y-s.level}));
+          ...[.45,1.1,2,3.1,4.3].map((out,i)=>[brow+out,soil(brow+out)+.025,blend(s,side,out)]),[brow+bankFoot,soil(brow+bankFoot)-.07,turf]].map(([off,y0,c])=>[off,s.dry?Math.max(y0,soil(off)+.03):y0,c]) // where the meadow closes over the lost brook its gravel lies on the soil
+          .map(([off,y,c])=>({p:[s.x+n[0]*off,y,s.z+n[1]*off],c,up:off>brow?1.2:y-s.level}));
       });
-      const pos=[],col=[],above=[];
+      for(const [i,row] of wide.entries())for(const [j,v] of row.entries()){
+        const a=wide[Math.max(0,i-1)][j].p,b=wide[Math.min(wide.length-1,i+1)][j].p,c=row[Math.max(0,j-1)].p,d=row[Math.min(row.length-1,j+1)].p;
+        const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-c[0],d[1]-c[1],d[2]-c[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)*(n[1]<0?-1:1)||1;
+        v.n=n.map(q=>q/l);
+      }
+      const rows=wide.slice(lead,lead+part.length);
+      const pos=[],nor=[],col=[],above=[];
       for(let i=1;i<rows.length;i++)for(let j=1;j<rows[0].length;j++){
         const A=rows[i-1][j-1],B=rows[i-1][j],C=rows[i][j-1],D=rows[i][j];
-        for(const q of side>0?[A,B,C,B,D,C]:[A,C,B,B,C,D]){pos.push(...q.p);col.push(...q.c);above.push(q.up)}
+        for(const q of side>0?[A,B,C,B,D,C]:[A,C,B,B,C,D]){pos.push(...q.p);nor.push(...q.n);col.push(...q.c);above.push(q.up)}
       }
-      const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));g.computeVertexNormals();
-      if(g.attributes.normal.getY(0)<0){
+      const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new BufferAttribute(new Float32Array(nor),3));
+      if((pos[5]-pos[2])*(pos[6]-pos[0])-(pos[3]-pos[0])*(pos[8]-pos[2])<0){
         for(let i=0;i<above.length;i+=3){
           [above[i+1],above[i+2]]=[above[i+2],above[i+1]];
-          for(let a=0;a<3;a++)for(const list of [g.attributes.position.array,col]){const t=list[3*(i+1)+a];list[3*(i+1)+a]=list[3*(i+2)+a];list[3*(i+2)+a]=t}
+          for(let a=0;a<3;a++)for(const list of [g.attributes.position.array,g.attributes.normal.array,col]){const t=list[3*(i+1)+a];list[3*(i+1)+a]=list[3*(i+2)+a];list[3*(i+2)+a]=t}
         }
-        g.computeVertexNormals();
       }
       const done=k.as('earth',()=>k.add(g,[1,1,1],[],[],1,0));done.attributes.color.array.set(col);
       const surf=done.attributes.surf;for(let i=0;i<above.length;i++)surf.setY(i,3-Math.min(1.2,above[i]));
@@ -94,6 +104,8 @@ function lay(reach){
           const off=s.dry?random()*(s.half+.3):s.half+.2+1.5*random(),x=s.x+s.nx*side*off,z=s.z+s.nz*side*off;
           pebble(x,Math.max(atticaGround(x,z)+.04,s.level+(s.dry?0:.04+.05*(off-s.half))),z,.03+.09*random()*random(),random()*6,tone());
         }
+        // Field stones lie half sunk in the turf of the bank.
+        if(random()<.07){const off=brookBrow(s,side)+3.2*random()*random(),r=.07+.15*random()*random(),x=s.x+s.nx*side*off,z=s.z+s.nz*side*off;pebble(x,atticaGround(x,z)+.02,z,r,random()*6,tone())}
         if(random()<.05){const off=s.half+.1+.5*random(),r=.13+.16*random();pebble(s.x+s.nx*side*off,s.level+.05,s.z+s.nz*side*off,r,random()*6,tone())}
       }
     }
