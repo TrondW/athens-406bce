@@ -2,15 +2,18 @@
 // where each one grows. Taxa, seasons and doubts are listed in
 // docs/coordination/verdure77-plants.md. Heights are typical of the species
 // and have not been measured at Athens. Colours are linear.
+import {plainUV} from '../plants/leaf-chart.js';
 import {BufferGeometry,Float32BufferAttribute,Vector3} from 'three';
 import {wildOats} from '../data/wild-oats.js';
 import {RNG} from '../core/rng.js';
 import {linear,species} from '../plants/species.js';
 
 const tau=2*Math.PI;
+const plain=plainUV();
 export function builder(){
-  const position=[],normal=[],color=[],index=[];
-  function vertex(x,y,z,n,c,gain=1){
+  const position=[],normal=[],color=[],index=[],uv=[];
+  function vertex(x,y,z,n,c,gain=1,chart=plain){
+    uv.push(chart[0],chart[1]);
     const l=Math.hypot(n[0],n[1],n[2])||1;
     position.push(x,y,z);normal.push(n[0]/l,n[1]/l,n[2]/l);
     color.push(c[0]*gain,c[1]*gain,c[2]*gain);
@@ -78,9 +81,11 @@ export function builder(){
     vertex(p[0],p[1]+h,p[2],[0,1,0],c,tip);
     for(let i=1;i<=4;i++){const j=i%4+1;index.push(k,k+i,k+j,k+5,k+j,k+i)}
   }
-  function finish(name){
+  // `charted`: the leaves are cut from the chart of plants/leaf-chart.js.
+  function finish(name,charted=false){
     const g=new BufferGeometry();
     g.name=name;
+    if(charted)g.setAttribute('uv',new Float32BufferAttribute(uv,2));
     g.setAttribute('position',new Float32BufferAttribute(position,3));
     g.setAttribute('normal',new Float32BufferAttribute(normal,3));
     g.setAttribute('color',new Float32BufferAttribute(color,3));

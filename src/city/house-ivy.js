@@ -3,7 +3,7 @@
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {species} from '../plants/species.js';
-import {blades} from '../plants/leaf-blades.js';
+import {leafChart,leafUV,plainUV} from '../plants/leaf-chart.js';
 import {hashString,mulberry32} from '../core/rng.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {streetSide} from './house-margins.js';
@@ -54,52 +54,6 @@ export function ivyPiers({wall,recess,socle},margin=.9){
   return points;
 }
 
-// Both stands share one small linear chart. Its left half is a leaf cut out
-// along its lobes, with pale veins from the petiole; its right half is plain,
-// for stems, soil and the kites of the distant plant.
-const CHART=128,LEAF={x:-.80,y:-.36,span:1.60};
-const leafUV=(u,v)=>[(u-LEAF.x)/LEAF.span/2,(v-LEAF.y)/LEAF.span];
-const plainUV=(u,v)=>[.53+.44*Math.min(1,Math.max(0,u)),Math.min(.97,Math.max(.03,v))];
-// Five lobes as on a creeping shoot: pointed, with shallow bays between them.
-const HALF=[[0,1],[.055,.86],[.13,.68],[.195,.50],[.225,.44],[.31,.455],[.47,.455],[.68,.385],[.60,.25],[.47,.12],[.375,.035],[.385,-.03],[.43,-.13],[.47,-.27],[.35,-.285],[.21,-.235],[.09,-.14],[0,-.06]];
-const EDGE=[...HALF,...HALF.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
-// Metres of the chart inside the margin of the leaf, negative outside it.
-function inside(x,y){
-  let d=9,within=false;
-  for(let i=0,j=EDGE.length-1;i<EDGE.length;j=i++){
-    const [a,b]=EDGE[j],[c,e]=EDGE[i],s=Math.min(1,Math.max(0,((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2)));
-    d=Math.min(d,Math.hypot(x-a-s*(c-a),y-b-s*(e-b)));
-    if((b>y)!==(e>y)&&x<(c-a)*(y-b)/(e-b)+a)within=!within;
-  }
-  return within?d:-d;
-}
-function ivyPigment(){
-  const n=CHART,data=new Uint8Array(2*n*n*4),rng=mulberry32(341),{veins}=blades.ivy.shape(),rib=new Float32Array(n*n);
-  const px=LEAF.span/n,at=i=>(i+.5)*px;
-  for(const {w,p} of veins)for(let i=1;i<p.length;i++){
-    const [a,b]=p[i-1],[c,d]=p[i],l=(c-a)**2+(d-b)**2||1,r=.030*(w<.5?.62:1)*(1-.5*(i-1)/p.length)+px*.6;
-    const x0=Math.floor((Math.min(a,c)-r-LEAF.x)/px),x1=Math.ceil((Math.max(a,c)+r-LEAF.x)/px),y0=Math.floor((Math.min(b,d)-r-LEAF.y)/px),y1=Math.ceil((Math.max(b,d)+r-LEAF.y)/px);
-    for(let y=Math.max(0,y0);y<Math.min(n,y1);y++)for(let x=Math.max(0,x0);x<Math.min(n,x1);x++){
-      const X=LEAF.x+at(x),Y=LEAF.y+at(y),s=Math.min(1,Math.max(0,((X-a)*(c-a)+(Y-b)*(d-b))/l)),k=(w<.5?.5:1)*Math.max(0,1-Math.hypot(X-a-s*(c-a),Y-b-s*(d-b))/r);
-      if(k>rib[y*n+x])rib[y*n+x]=k;
-    }
-  }
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const X=LEAF.x+at(x),Y=LEAF.y+at(y),edge=inside(X,Y),v=rib[y*n+x];
-    // Darker beside the veins, a little lighter toward the margin.
-    const pulp=.60+.07*Math.sin(9*X+5*Y)*Math.cos(11*Y-4*X)+.09*(rng()-.5)+.10*Math.exp(-Math.max(0,edge)/.07);
-    const set=(k,rgb,a)=>{for(let c=0;c<3;c++)data[k+c]=Math.min(255,255*rgb[c]);data[k+3]=a};
-    set((y*2*n+x)*4,[pulp+.60*v,pulp+.36*v,pulp+.40*v],255*Math.min(1,Math.max(0,.5+edge/px/1.6)));
-    const q=.69+.16*(rng()-.5);set((y*2*n+n+x)*4,[q,q,q],255);
-  }
-  const map=new T.DataTexture(data,2*n,n);
-  map.name='ivy leaf';
-  map.magFilter=T.LinearFilter;
-  map.minFilter=T.LinearMipmapLinearFilter;
-  map.generateMipmaps=true;map.anisotropy=4;
-  map.needsUpdate=true;
-  return map;
-}
 // A blade in the hand: folded along its midrib, its tip bent down.
 const GRID=[-.76,0,.76].flatMap(u=>[-.34,.36,1.04].map(v=>[u,v]));
 function layLeaf(put,faces,curl,shade,mirrored=false){
@@ -240,22 +194,24 @@ export function wallIvy(seed,far=false){
 // The plant stands in the ground. Three stems rise from a ring of field stones
 // filled with earth, climb the stone bed of the wall and bend in over its
 // coping to the shoots above. `h` is the height from the soil to the coping.
-export function ivyRoot(seed,h){
-  const random=mulberry32(seed),pos=[],rgb=[],uv=[],faces=[],{leaf,...ivy}=species.ivy;
-  const bark=new T.Color(ivy.wood),palette=leaf.map(x=>new T.Color(x)),earth=new T.Color(0x473221),stone=new T.Color(0x9a8d78);
+export function ivyRoot(seed,h,{wood=species.ivy.wood,thick=1,leafy=true}={}){
+  const random=mulberry32(seed),pos=[],rgb=[],uv=[],faces=[],{leaf}=species.ivy;
+  const bark=new T.Color(wood),palette=leaf.map(x=>new T.Color(x)),earth=new T.Color(0x473221),stone=new T.Color(0x9a8d78);
   const point=(x,y,z,c,k,u=.75,v=.28)=>{pos.push(x,y,z);rgb.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);return pos.length/3-1};
   for(let s=0;s<3;s++){
-    const foot=(s-1)*.10+.03*random(),head=(s-1)*.045,r0=.017-.003*s,path=[];
+    const foot=(s-1)*.10+.03*random(),head=(s-1)*.045,r0=(.017-.003*s)*thick,path=[];
     for(let i=0;i<=8;i++){
-      const t=i/8,y=-h-.05+(h+.03)*Math.min(1,t*1.12),bend=.035*Math.sin(t*7+s*2.1)*(1-t);
-      path.push([foot+(head-foot)*t+bend,t>.94?.045:y,t>.94?.075:.335-.045*t+.02*Math.sin(t*9+s),r0*(1-.35*t)]);
+      // Up before the stones, then in an arc over their edge to the plaster.
+      const t=i/8,up=Math.min(1,t/.625),over=Math.max(0,(t-.625)/.375),e=over*over*(3-2*over),bend=.035*Math.sin(t*7+s*2.1)*(1-t);
+      path.push([foot+(head-foot)*t+bend,-h-.05+(h-.02)*up+.125*Math.sin(over*Math.PI/2),(.335-.045*t+.02*Math.sin(t*9+s))*(1-e)+.065*e,r0*(1-.35*t)]);
     }
     let last=null;
     for(const [i,[x,y,z,r]] of path.entries()){
-      const ring=Array.from({length:6},(_,k)=>{const a=k/6*2*Math.PI;return point(x+r*Math.cos(a),y,z+r*Math.sin(a),bark,.55+.5*(k%2)*random()+.2*random())});
+      const p=path[Math.max(0,i-1)],q=path[Math.min(8,i+1)],L=Math.hypot(q[1]-p[1],q[2]-p[2]),ny=-(q[2]-p[2])/L,nz=(q[1]-p[1])/L;
+      const ring=Array.from({length:6},(_,k)=>{const a=k/6*2*Math.PI;return point(x+r*Math.cos(a),y+ny*r*Math.sin(a),z+nz*r*Math.sin(a),bark,.55+.5*(k%2)*random()+.2*random())});
       if(last)for(let k=0;k<6;k++){const b=(k+1)%6;faces.push(last[k],ring[k],ring[b],last[k],ring[b],last[b])}
       last=ring;
-      if(i<2)continue;
+      if(i<2||!leafy)continue;
       for(let q=0;q<3;q++){
         const side=random()<.5?-1:1,len=.055+.045*random(),a=x+side*(.02+.10*random()),b=y+(random()-.5)*h*.12,c=z+.012+.03*random(),turn=side*(.5+random()*1.2),co=Math.cos(turn),si=Math.sin(turn);
         const tone=palette[Math.floor(random()*palette.length)],k=.7+.5*random(),at=(u,v,w,q,s,t)=>point(a+.72*len*(u*co+v*si),b+.72*len*(v*co-u*si),c+.72*len*w,tone,k*q,s,t);
@@ -298,6 +254,8 @@ export function frontagePiers(archetypes,placements){
 
 /** Piers toward a lane that ivy and workbenches leave free, in world metres. */
 export const climbableFronts=[];
+/** Heights for which the foot of a climber is modelled; each serves those near it. */
+export const FEET=[.3,.55,.95,1.5],footOf=drop=>drop<.41?0:drop<.72?1:drop<1.2?2:3;
 export function addHouseIvy(root,archetypes,placements,frontage=frontagePiers(archetypes,placements),work=[],{ground,taken}={}){
   climbableFronts.length=0;
   const groups=[[],[]],{beds}=frontage,occupied=new Map();
@@ -357,12 +315,14 @@ export function addHouseIvy(root,archetypes,placements,frontage=frontagePiers(ar
       held.push([b.x,b.z,room+.95]);left--;
       const c=Math.cos(p.rotY),s=Math.sin(p.rotY),u=b.x*p.scaleX,v=b.z*p.scaleZ;
       climbableFronts.push({x:p.x+c*u+s*v,y:p.y+b.y*p.scaleY,z:p.z-s*u+c*v,yaw:p.rotY+b.a,height:b.height*p.scaleY,slim});
+      // On a stair or a built terrace nothing can take root.
+      if(taken?.(p.x+c*u+s*v+.36*Math.sin(p.rotY+b.a),p.z-s*u+c*v+.36*Math.cos(p.rotY+b.a)))climbableFronts.at(-1).bare=true;
     }
   }
-  const mat=declareFinish(new T.MeshStandardMaterial({name:'Household hedera',map:ivyPigment(),alphaTest:.45,vertexColors:true,roughness:.62,side:T.DoubleSide}),{kind:'leaf'});
+  const mat=declareFinish(new T.MeshStandardMaterial({name:'Household hedera',map:leafChart('ivy'),alphaTest:.45,vertexColors:true,roughness:.62,side:T.DoubleSide}),{kind:'leaf'});
   mat.addEventListener('dispose',()=>mat.map.dispose());
-  for(const [k,h] of ground?[.3,.55,.95,1.5].entries():[]){
-    const list=groups.flat().filter(({drop})=>k===(drop<.41?0:drop<.72?1:drop<1.2?2:3));if(!list.length)continue;
+  for(const [k,h] of ground?FEET.entries():[]){
+    const list=groups.flat().filter(({drop})=>k===footOf(drop));if(!list.length)continue;
     const mesh=new T.InstancedMesh(ivyRoot(611+k,h),mat,list.length),m=new T.Object3D();
     mesh.name='neighborhoods:wall-ivy-root-'+k;mesh.receiveShadow=true;mesh.castShadow=mesh.userData.castShadow=false;mesh.userData.streetDetailMaxDist=48;
     for(const [i,{p,spot:b,drop,tone}] of list.entries()){

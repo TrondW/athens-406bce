@@ -4,9 +4,11 @@
 // them is likely; how many, and where, is the owner's choice (D20).
 // Metres. Climbers hang on a wall in the plane z = 0 and face +z.
 import {RNG} from '../core/rng.js';
+import {leafUV,plainUV} from '../plants/leaf-chart.js';
 import {builder,faceFoliage} from './civic-plants.js';
 import {kit} from './small-kit.js';
 import {linear,species} from '../plants/species.js';
+import {Float32BufferAttribute} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const TAU=Math.PI*2,bark=[.13,.095,.06];
@@ -286,14 +288,24 @@ function wallRose(m,p,a,r,c,double){
 
 // Lobes turn towards the light along several separate folds. A
 // thin raised rib follows the two centre points on ivy and grape.
-function wallBlade(m,p,a,size,outline,hang,c,gain,far,plain=false){
+// Ivy and vine come out of the chart with their lobes, teeth and veins; the
+// sheet they are cut from is folded along the midrib and bent over its length.
+const charted=kind=>kind==='ivy'||kind==='vine';
+// Its lower edge runs from the petiole down past the two lobes at the foot.
+const sheets=[[],[[-.78,.34],[0,.34],[.78,.34]]].map(middle=>[[-.64,-.76],[0,0],[.64,-.76],...middle,[-.78,1.06],[0,1.06],[.78,1.06]]);
+function wallBlade(m,p,a,size,outline,hang,c,gain,far,plain=false,kind=''){
   const u=Math.cos(a),v=Math.sin(a),h=Math.cos(hang),d=-Math.sin(hang);
   const roll=.24*Math.sin(a*2.54+p[1]*5),arrow=outline===species.bindweed.arrow;
-  const point=(x,t,y,k)=>{
+  const point=(x,t,y,k,chart)=>{
     const height=y+x*roll,side=(x*.88-roll),bend=.42*(t-.23);
     return m.vertex(p[0]+size*(u*h*t-v*x-u*d*height),p[1]+size*(d*t+h*height),p[2]+size*(v*h*t+u*x-v*d*height),
-      [u*(-d+h*bend)-v*side,h+d*bend,v*(-d+h*bend)+u*side],c,gain*k);
+      [u*(-d+h*bend)-v*side,h+d*bend,v*(-d+h*bend)+u*side],c,gain*k,chart);
   };
+  if(!far&&charted(kind)){
+    const k=sheets[plain?0:1].map(([x,t])=>point(x,t,(t<0?.04:-.15*t*t)-.20*Math.abs(x),.92+.24*t-.10*Math.abs(x),leafUV(x,t)));
+    for(let j=0;j+3<k.length;j+=3)for(const s of [0,1])m.index.push(k[j+s],k[j+s+1],k[j+s+4],k[j+s],k[j+s+4],k[j+s+3]);
+    return;
+  }
   if(far){
     const w=arrow?.47:.86,k=point(0,0,0,.77);
     point(-w,.21,-.05,.91);point(0,1.09,-.11,1.18);point(w,.29,-.1,1.03);
@@ -333,7 +345,7 @@ function sprayLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far){
       const l=limit*(.92-.06*i),lift=1.1-hang*.56,dip=.45+hang*.31;
       for(const s of kind==='rose'?[-1.05,0,1.05]:[-.56,.56])jarBlade(m,q,turn+s,l*(s?.84:.95),l*.30,lift,dip,c,gain*(.9+.07*i),true,true);
     }
-    else wallBlade(m,q,turn,limit*(.98-.06*i),smallLeaf[kind],hang+.2*Math.sin(11*b),c,gain*(.88+.07*i),false,true);
+    else wallBlade(m,q,turn,limit*(.98-.06*i),smallLeaf[kind],hang+.2*Math.sin(11*b),c,gain*(.88+.07*i),false,true,kind);
   }
 }
 // The same outlines in five points for the leaves behind the first.
@@ -349,7 +361,7 @@ function tuftLeaf(m,p,a,size,kind,c,gain,hang,shoot,detail,far){
       // An occasional unlobed shoot above the parapet. The berries
       // belong to a later season.
       jarBlade(m,p,a,size*.94,size*.34,.71,.56,c,gain,false,far);
-    }else wallBlade(m,p,a,size,outline,hang,c,gain,far);
+    }else wallBlade(m,p,a,size,outline,hang,c,gain,far,false,kind);
     if(detail&&!far&&kind==='vine')tendril(m,p,a+1.42,size*.87,shoot);
     return;
   }
@@ -511,7 +523,7 @@ export function climber(kind,seed,{high=2.2,wide=1.9,drop=1.1,far=false}={}){
       }
     }
   }
-  const g=m.finish('Climber '+kind);
+  const g=m.finish('Climber '+kind,charted(kind));
   // A blade facing the support bends forward at contact. Do not
   // change the original root or the frame in public-places.
   const p=g.attributes.position;
@@ -841,13 +853,15 @@ export function arbour(kind,width,far=false){
   }
   // Preserve the original tip for each used span, with all post
   // growth and the seven bearing points below the crown fixed.
-  const g=m.finish('arbour'),pos=g.attributes.position;
+  const g=m.finish('arbour',vine),pos=g.attributes.position;
   g.computeBoundingBox();
   const top=f.roofTop[width]?.[+far]??3.5,cut=H+.14;
   const scale=(top-cut)/(g.boundingBox.max.y-cut);
   for(let i=0;i<pos.count;i++)if(pos.getY(i)>cut)
     pos.setY(i,cut+(pos.getY(i)-cut)*scale);
-  return mergeGeometries([k.done(),faceFoliage(g).toNonIndexed()]);
+  const frame=k.done();
+  if(vine)frame.setAttribute('uv',new Float32BufferAttribute(Array.from({length:frame.attributes.position.count},()=>plainUV()).flat(),2));
+  return mergeGeometries([frame,faceFoliage(g).toNonIndexed()]);
 }
 // Keep each jar on the same seeded stream. Each of the old 34 leaf
 // stations used one draw, plus four for every other flowering station.

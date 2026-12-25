@@ -3,6 +3,7 @@
 // attested for Athens or for Greek towns of the time. Every position here is
 // invented, like the invented streets around them.
 import {grows,habitOf} from '../plants/year.js';
+import {leafChart} from '../plants/leaf-chart.js';
 import {grandBoxes} from './grand-plots.js';
 import {layWalkFloors} from './palaistra-floors.js';
 import {Group,Mesh,MeshStandardMaterial,DoubleSide,Vector3} from 'three/webgpu';
@@ -448,7 +449,13 @@ export function buildPublicPlaces(ground){
   // One for each habit, so that a vine drops its leaves beside an ivy that keeps them.
   const beds=new Map(),bed=kind=>{
     const what=habitOf(({rose:'briar','arbour-rose':'briar','arbour-vine':'vine'})[kind]??kind);
-    if(!beds.has(what))beds.set(what,grows(planted.clone(),what));return beds.get(what);
+    // Ivy and vine are cut from a chart of leaves and need the picture of it.
+    const leaf=/^(arbour-)?(ivy|vine)$/.exec(kind)?.[2],key=leaf??what;
+    if(!beds.has(key)){
+      const m=grows(planted.clone(),what);beds.set(key,m);
+      if(leaf){m.name+='-'+leaf;m.map=leafChart(leaf);m.alphaTest=.45}
+    }
+    return beds.get(key);
   };
   // The painted halls get their daylight through their own row of columns.
   for(const o of siteThings())if(o.trade.startsWith('hall'))lightRoom('hall of '+o.site,{x:o.x,y:ground(o.x,o.z),z:o.z,yaw:o.yaw},hallRoom(sized(o.trade)));

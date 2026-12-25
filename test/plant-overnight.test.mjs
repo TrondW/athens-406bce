@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {leafChart} from '../src/plants/leaf-chart.js';
 import assert from 'node:assert/strict';
 import {Box3,Ray,Triangle,CylinderGeometry,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3} from 'three';
 import {RNG} from '../src/core/rng.js';
@@ -1007,17 +1008,24 @@ function supportedFaces(g,ground=0){
 
 // Orthographic front view with a 25 mm sample spacing. Count covered
 // cells only once, so a stack of coincident leaves cannot pass this test.
-function wallCover(g){
+// Of a leaf cut from a chart (plants/leaf-chart.js) only the blade counts.
+function wallCover(g,uv=g.attributes.uv,kind='vine',chart=uv&&leafChart(kind).image){
   const p=g.attributes.position,pixels=new Uint8Array(256*160),mask=new Uint8Array(64*40);
   const x=i=>p.getX(i)*40+128,y=i=>p.getY(i)*40;
   for(let i=0;i<p.count;i+=3){
     const a=x(i),b=y(i),c=x(i+1),d=y(i+1),e=x(i+2),f=y(i+2);
     const side=Math.sign((c-a)*(f-b)-(d-b)*(e-a));
     if(side===0)continue;
+    const area=(c-a)*(f-b)-(d-b)*(e-a),solid=(u,v)=>{
+      if(!uv)return true;
+      const s=((c-u)*(f-v)-(d-v)*(e-u))/area,t=((e-u)*(b-v)-(f-v)*(a-u))/area,w=1-s-t;
+      const at=k=>Math.max(0,Math.min(.9999,s*uv.array[2*i+k]+t*uv.array[2*i+2+k]+w*uv.array[2*i+4+k]));
+      return chart.data[((at(1)*chart.height|0)*chart.width+(at(0)*chart.width|0))*4+3]>114;
+    };
     for(let v=Math.floor(Math.min(b,d,f))+.5;v<=Math.max(b,d,f);v++)
     for(let u=Math.floor(Math.min(a,c,e))+.5;u<=Math.max(a,c,e);u++){
       if(side*((c-a)*(v-b)-(d-b)*(u-a))>=0&&side*((e-c)*(v-d)-(f-d)*(u-c))>=0&&
-        side*((a-e)*(v-f)-(b-f)*(u-e))>=0)pixels[(v|0)*256+(u|0)]=1;
+        side*((a-e)*(v-f)-(b-f)*(u-e))>=0&&solid(u,v))pixels[(v|0)*256+(u|0)]=1;
     }
   }
   for(let v=0;v<160;v++)for(let u=0;u<256;u++)mask[(v>>2)*64+(u>>2)]+=pixels[v*256+u];
@@ -1037,7 +1045,7 @@ test('wall canes hold every leaf and retain their silhouette at the detail chang
     const near=blossomModel(kind,seed),far=blossomModel(kind,seed,true);
     for(const g of [near,far]){
       assert.equal(g.index,null);
-      assert.deepEqual(Object.keys(g.attributes).sort(),['color','normal','position']);
+      assert.deepEqual(Object.keys(g.attributes).sort(),['color','normal','position',...kind==='ivy'||kind==='vine'?['uv']:[]]);
       g.computeBoundingBox();
       assert.equal(g.boundingBox.min.y,0);
       assert.ok(g.boundingBox.min.z>-.022,kind+' '+seed+' wall clearance');
@@ -1049,7 +1057,7 @@ test('wall canes hold every leaf and retain their silhouette at the detail chang
     const n=near.attributes.position.count/3,f=far.attributes.position.count/3;
     // Shown within 30 m only. Natural leaf sizes need up to a tenth more faces.
     assert.ok(n<=60000&&f<.19*n,kind+' '+seed+' face budget');
-    const a=wallCover(near),b=wallCover(far);
+    const a=wallCover(near,near.attributes.uv,kind==='ivy'?'ivy':'vine'),b=wallCover(far,far.attributes.uv,kind==='ivy'?'ivy':'vine');
     let common=0,whole=0,nearArea=0,farArea=0;
     for(let i=0;i<a.length;i++){
       common+=Math.min(a[i],b[i]);whole+=Math.max(a[i],b[i]);
@@ -1146,7 +1154,9 @@ test('lane arbours keep the original frame, tips and a connected roof above the 
     for(const far of [false,true]){
       const g=blossomModel('arbour-'+kind,width,far);
       assert.equal(g.index,null);
-      assert.deepEqual(Object.keys(g.attributes).sort(),['color','normal','position']);
+      assert.deepEqual(Object.keys(g.attributes).sort(),['color','normal','position',...kind==='vine'?['uv']:[]]);
+      // The timber takes nothing from the chart.
+      const leafMap=g.attributes.uv&&{array:g.attributes.uv.array.subarray(984*2)};g.deleteAttribute('uv');
       const p=g.attributes.position;
       assert.ok(p.count/3<=(far?9000:47000),label+' face budget');
       for(const [name,v] of Object.entries(g.attributes)){
@@ -1163,13 +1173,13 @@ test('lane arbours keep the original frame, tips and a connected roof above the 
       const box=new Box3().setFromBufferAttribute(p);
       assert.equal(box.min.y,0);
       assert.ok(Math.abs(box.max.y-levels[i][+far])<.000001,label+' canopy height');
-      const front=wallCover(g);
+      const front=wallCover(g,leafMap);
       for(let j=0;j<p.count;j++){
         const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
         if(Math.abs(x)<.62&&y<2.60)assert.fail(label+' low over lane');
         p.setXYZ(j,x,z+2,y);
       }
-      const under=wallCover(g);
+      const under=wallCover(g,leafMap);
       // 1600 before the vine and pea leaves were brought to their natural size.
       assert.ok(under.reduce((a,b)=>a+b,0)>width*1.98*1560,label+' missing shade '+(under.reduce((a,b)=>a+b,0)/(width*1.98)).toFixed(0));
       if(!far){first=[front,under];continue}
