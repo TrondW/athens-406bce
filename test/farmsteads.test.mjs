@@ -42,7 +42,7 @@ test('lived-in farms are worked and the yard is bare; deserted ones are not',()=
 test('the parts stand, and people and beasts have room among them',()=>{
   whole(()=>growFarmsteads({engine:{addWorld(){}},ground,collisionWorld:world}));
   const bad=[];
-  for(const m of farmPosts().flatMap(g=>g.people)){assert.ok(work[m.act],m.act);for(const t of m.things)assert.ok(props[t],t);const r=world.resolveCapsule(m.x,m.z,ground(m.x,m.z),.24,1.6);if(r.hitCount)bad.push(m.act+' '+r.hitTag+' '+m.x.toFixed(1)+','+m.z.toFixed(1))}
+  for(const m of farmPosts(ground).flatMap(g=>g.people)){assert.ok(work[m.act],m.act);for(const t of m.things)assert.ok(props[t],t);const r=world.resolveCapsule(m.x,m.z,ground(m.x,m.z),.24,1.6);if(r.hitCount)bad.push(m.act+' '+r.hitTag+' '+m.x.toFixed(1)+','+m.z.toFixed(1))}
   for(const [id,x,z] of farmBeasts()){const r=world.resolveCapsule(x,z,ground(x,z),.25,.6);if(r.hitCount)bad.push(id+' '+r.hitTag+' '+x.toFixed(1)+','+z.toFixed(1))}
   assert.deepEqual(bad.slice(0,20),[]);
 });
@@ -55,4 +55,13 @@ test('no road out of a gate ends in a meadow: a narrowing track takes it out of 
     assert.ok(distToPolylineWithTangent(...on.pts.at(-1),r.pts,false).dist<.5,r.id);
     assert.ok(Math.hypot(on.pts[0][0]-end[0],on.pts[0][1]-end[1])>200,r.id);
   }
+});
+test('the land near the wall has its people: pickers, plough teams, water, and travellers on the tracks (B228)',()=>{
+  const all=farmPosts(ground),men=all.flatMap(g=>g.people),bad=[],count=f=>men.filter(f).length;
+  assert.ok(count(m=>m.act==='pick')>=20);assert.ok(count(m=>m.herd?.[0]==='ox')>=4);assert.ok(count(m=>m.act==='draw')>=4);assert.equal(count(m=>m.mount),3);
+  for(const m of men)for(const s of m.round??[]){
+    assert.ok(work[s.act]||s.act==='ride'||s.act==='standStaff',s.act);for(const t of [...s.things,...(s.take??[])])assert.ok(props[t],t);
+    for(const [x,z] of [[s.x,s.z],...(s.via??[])]){const r=world.resolveCapsule(x,z,ground(x,z),.3,1.6);if(r.hitCount)bad.push(`${s.act} ${r.hitTag} ${x.toFixed(1)},${z.toFixed(1)}`);assert.ok(Math.abs(ground(x+.5,z)-ground(x-.5,z))<.6)}
+  }
+  assert.deepEqual(bad.slice(0,20),[]);
 });

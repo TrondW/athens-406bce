@@ -214,6 +214,17 @@ export const props={
   tipBasket:{bone:0,far:50,make:make('tipBasket',k=>picker(k,[0,-.14,0],.205,.27,false))},
   tipJar:{bone:0,far:50,make:make('tipJar',k=>amphora(k,.9))},
   mattock:{bone:0,far:60,make:make('mattock',k=>{k.rod([0,-.13,0],[0,1.02,0],.0145,pale,8,.017);k.box(.075,.055,.050,iron,[0,.985,0]);for(const s of [-1,1])k.rod([s*.024,.985,-.01],[s*.038,.945,.235],.012,iron,5,.004)})},
+  // An ard with its yoke (Hesiod, Works and Days 427-436, 467-469): stilt, share-beam, a bent beam of holm
+  // oak, the yoke on two necks. He holds the stilt as a walker holds his staff. Its shape is that of the
+  // teams on Attic black-figure cups, from memory; the oxen stand where TEAM in beasts.js puts them.
+  ard:{bone:2,far:150,make:make('ard',k=>{
+    const x=-.34;k.cord([[x-.02,1.07,.17],[x,.92,.24],[x,.45,.52],[x,.06,.80]],.024,wood,18,7);k.rod([x-.02,.93,.24],[x-.02,1.12,.13],.021,pale,7);
+    k.rod([x,.07,.70],[x,-.05,1.50],.042,wood,8,.026);k.rod([x,-.01,1.34],[x,-.07,1.62],.030,iron,6,.007);
+    k.cord([[x,.05,.92],[x,.34,1.02],[x,.60,1.35],[x,.78,2.0],[x,.88,2.8],[x,1.05,3.50]],.034,wood,30,8);k.rod([x,.02,1.10],[x,.42,1.12],.016,pale,6);
+    k.cord([[x-.80,1.08,3.46],[x-.50,1.16,3.46],[x-.2,1.09,3.46],[x,1.08,3.46],[x+.2,1.09,3.46],[x+.50,1.16,3.46],[x+.80,1.08,3.46]],.036,wood,36,8);
+    for(const e of [-1,1])for(const d of [-.17,.17])k.rod([x+e*.5+d,1.17,3.46],[x+e*.5+d*1.15,.74,3.44],.013,pale,6);
+    for(let i=0;i<4;i++)k.add(new T.TorusGeometry(.052,.009,5,14),[.20,.13,.075],[x-.03+.02*i,1.07,3.47],[0,Math.PI/2,.3*(i%2)]);
+  })},
   fieldStone:{bone:0,far:40,make:make('fieldStone',k=>rubble(k,[0,0,0],[.33,.20,.25],[.1,.3,.05]))},
   stoneHeap:{bone:2,far:60,make:make('stoneHeap',k=>{for(let i=0;i<13;i++){const a=i*2.4,d=.09+.085*Math.sqrt(i);rubble(k,[-.42+Math.cos(a)*d,.05+(i<4?.12:0),.45+Math.sin(a)*d*.7],[k.rng.range(.18,.32),k.rng.range(.11,.17),k.rng.range(.15,.24)],[k.rng.range(-.25,.25),i*2,k.rng.range(-.2,.2)])}})},
   wellRope:{bone:2,far:40,make:make('wellRope',k=>{k.cord([[0,1.17,.29],[0,1.07,.44],[0,.985,.60],[0,.60,.80],[0,-.35,.88]],.0095,[.41,.31,.17],24,6);k.cord([[0,1.15,.28],[.03,.75,.22],[.06,.25,.24],[.10,.02,.30],[.24,.012,.34],[.28,.012,.22],[.14,.012,.16],[.06,.014,.27],[.20,.018,.36]],.0095,[.41,.31,.17],34,6)})},

@@ -232,7 +232,7 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
   const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net,(x,z)=>{const y=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([a,b])=>ground(x+a,z+b));return Math.max(...y)-Math.min(...y)<.26}).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
     ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
     ...squarePeople(),...openGroundPosts(),...rampPeople(),...summitPeople(ground),...assemblyPosts(),
-    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...farmPosts(),...marketKeepers(),...marketWatch(),...lyceumPosts()];
+    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...farmPosts(ground),...marketKeepers(),...marketWatch(),...lyceumPosts()];
   // The hill outside the hours of the Assembly keeps a few of its old idlers.
   for(const [i,g] of posts.entries())if(g.when!=='assembly'&&onHill(g.x,g.z)){g.when='quiet';if(i%3)g.people.length=0}
   const root=engine.worldRoot,eye=new Vector3(),way=new Vector3();
