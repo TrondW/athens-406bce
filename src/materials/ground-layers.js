@@ -149,6 +149,9 @@ vec4 gdLitter(vec2 p,float size,vec4 odds,float px,out float near_){
   near_=(1.-smoothstep(0.,.012+px,d))*keep;
   return vec4(c,(1.-smoothstep(-.5*px,.6*px+.0006,d))*keep);
 }
+// A noise in space for rock that is seen from every side. A flat noise is drawn
+// out to threads on the face that looks along it; two of them, aslant, are not.
+float brVeil(vec3 q){return clamp(.5+.72*(ahNoise(q.xz+q.y*vec2(.61,.79))+ahNoise(vec2(q.x-.8*q.y,.7*q.z-.7*q.x-.6*q.y)+19.)-1.),0.,1.);}
 // Hard limestone breaks along planes. Each cell of a loose lattice is one broken
 // face: a lean of its own, a tone of its own, the distance to the next face and
 // the way across to it.
@@ -191,7 +194,11 @@ export const groundLayers=/* glsl */`
     vec3 brScan=.55*arUnink(texture2D(arCliff,brWide).rgb,brightness)+.45*arUnink(texture2D(arCliff,brFine2).rgb,brightness);float brCrack=min(1.,.60*texture2D(arCracks,brWide).r+.40*texture2D(arCracks,brFine2).r);
     brScan=mix(vec3(dot(brScan,vec3(.30,.50,.20))),brScan,.35);
     // Rain has eaten pits the size of a thumb into it, and its skin is rough to the hand.
-    vec2 brAcross=vec2(p.x+.6*pos.y,p.y-.5*pos.y);float brPits=texture2D(arKarst,brAcross*.77).g,brRough=texture2D(arKarst,mat2(.7,.7,-.7,.7)*brAcross*2.3).g;
+    // Seen square on from above and from either side: one slanting view drew them out to dashes.
+    mat2 brTurn=mat2(.7,.7,-.7,.7);vec3 brLook=vec3((1.-brTop)*(1.-face),(1.-brTop)*face,brTop);
+    vec2 brX=vec2(p.x,pos.y),brZ=vec2(p.y+7.,pos.y);
+    float brPits=dot(brLook,vec3(texture2D(arKarst,brX*.77).g,texture2D(arKarst,brZ*.77).g,texture2D(arKarst,p*.77).g));
+    float brRough=dot(brLook,vec3(texture2D(arKarst,brTurn*brX*2.3).g,texture2D(arKarst,brTurn*brZ*2.3).g,texture2D(arKarst,brTurn*p*2.3).g));
     brGrit=(.70+.62*brRough)*(1.-.42*smoothstep(.47,.30,brPits));
     // The photographed cracks are inked nearly black; let them down to a shade.
     vec3 brFlat=mix(vec3(.300,.262,.212),vec3(.455,.412,.350),ahNoise(p*1.7+pos.y))*mix(vec3(1.),max(clamp(brScan/brightness,vec3(.3),vec3(1.7)),mix(vec3(.84),brScan/brightness,.22)),.7)*(.86+.14*brCrack)*brGrit;
@@ -218,21 +225,21 @@ export const groundLayers=/* glsl */`
     if(brNear>.01){
       vec2 brAlong=vec2(p.x+.7*p.y,pos.y);
       vec3 brAt=vec3(pos.x*.46,bed*1.30,pos.z*.46)+.30*vec3(ahNoise(p*.9+.5*pos.y),.55*ahNoise(p*.9+7.),ahNoise(p*.9-.5*pos.y))
-        +.055*vec3(ahNoise(brAlong*7.),.55*ahNoise(brAlong*7.+3.),ahNoise(brAlong*7.+6.))+.022*vec3(ahNoise(brAlong*23.),.55*ahNoise(brAlong*23.+5.),ahNoise(brAlong*23.+9.));
+        +.055*vec3(brVeil(pos*7.),.55*brVeil(pos*7.+3.),brVeil(pos*7.+6.))+.022*vec3(brVeil(pos*23.),.55*brVeil(pos*23.+5.),brVeil(pos*23.+9.));
       float brT,brS,brPx=length(fwidth(brAt));
       vec3 brOver,brLess;vec4 brBig=gdFracture(brAt,brT,brOver),brSmall=gdFracture(brAt*2.9+11.,brS,brLess);
       // A joint that runs nearly level with the face would open into a black blot.
       brOver=normalize(brOver*vec3(.46,1.30,.46));float brCut=dot(brOver,n);brCut=smoothstep(.30,.70,sqrt(max(0.,1.-brCut*brCut)));
       float brFine=brNear*(1.-smoothstep(.08,.30,brPx)),brSome=smoothstep(.44,.72,ahNoise(p*.71+1.3*pos.y));
       // A joint opens, closes and is lost again. One width all along looks drawn with a pen.
-      float brWander=ahNoise(brAlong*1.9+vec2(3.,8.))*.7+.3*ahNoise(brAlong*6.7);
+      float brWander=brVeil(pos*1.9+3.)*.7+.3*brVeil(pos*6.7);
       float brGapWide=.017*smoothstep(.44,.80,brWander);
       float brGap=(1.-smoothstep(.2*brGapWide,brGapWide+1.5*brPx,brBig.w))*brSome*brCut*min(1.,brGapWide/(.5*brPx+.006));
-      float brHair=(1.-smoothstep(.004,.030+3.*brPx,brSmall.w))*brFine*.45*brSome*smoothstep(.45,.60,ahNoise(brAlong*1.7+5.));
+      float brHair=(1.-smoothstep(.004,.030+3.*brPx,brSmall.w))*brFine*.45*brSome*smoothstep(.45,.60,brVeil(pos*1.7+5.));
       vec3 brStone=mix(vec3(.385,.345,.290),vec3(.500,.455,.390),mass)*(.86+.28*grain)*(.80+.40*ahNoise(p*5.3+4.1*pos.y))*brGrit;
       // Iron has warmed it in patches, rain washed it grey between them and left
       // dark runs down the face where the water comes over the edge.
-      float brWarm=smoothstep(.40,.66,.7*ahNoise(brAlong*vec2(.33,.24)+21.)+.3*ahNoise(brAlong*1.3+4.));
+      float brWarm=smoothstep(.40,.66,.7*brVeil(pos*.29+21.)+.3*brVeil(pos*1.3+4.));
       brStone*=mix(vec3(.90,.93,.97),vec3(1.14,.99,.80),brWarm);
       float brRun=smoothstep(.58,.80,.62*ahNoise(vec2(brAlong.x*1.15,pos.y*.11)+9.)+.38*ahNoise(vec2(brAlong.x*3.7,pos.y*.23)+2.))*smoothstep(.75,.35,n.y);
       brStone*=1.-.34*brRun;
@@ -242,7 +249,13 @@ export const groundLayers=/* glsl */`
       joint*=1.-.88*brNear;
       rock*=1.+brNear*(.10*brT+.05*brS*brFine);
       rock*=1.-brNear*(.38*brGap+.24*brHair);
-      brTilt=brNear*(.52*brBig.xyz+.22*brFine*brSmall.xyz);
+      // The beds end in ledges: a lip that takes the light, below it the shade of
+      // the overhang. They break off and start again a hand higher.
+      float brRow=bed*.83+.55*brVeil(pos*.31+17.)+.16*brVeil(pos*1.9)+.30*brBig.x,brIn=fract(brRow),brBedPx=fwidth(brRow);
+      float brLedge=smoothstep(.40,.58,ahNoise(vec2(brAlong.x*.42,5.3*floor(brRow))+31.))*(1.-smoothstep(.62,.86,n.y))*(1.-smoothstep(.10,.34,brBedPx));
+      float brUnder=smoothstep(.66,.95,brIn)*(1.-smoothstep(.97-brBedPx,1.,brIn))*brLedge,brLip=(1.-smoothstep(.03,.17,brIn))*smoothstep(0.,.02+brBedPx,brIn)*brLedge;
+      rock*=1.-brNear*(.50*brUnder-.13*brLip);
+      brTilt=brNear*(vec3(0.,.62*brLip-.55*brUnder,0.)+.52*brBig.xyz+.22*brFine*brSmall.xyz);
       brSkin=1.-.86*brNear;
     }
   #endif
@@ -331,7 +344,8 @@ export const groundLayers=/* glsl */`
   // with stones and pale marl showing in the cut.
   // A bank one cell wide shares its corners with level ground, so the smooth
   // normal says little. Ask the drawn face itself.
-  vec3 gdFace=normalize(cross(dFdx(pos),dFdy(pos)));
+  // On a real slope the smooth normal knows best: the face would change from triangle to triangle.
+  vec3 gdFace=normalize(mix(normalize(cross(dFdx(pos),dFdy(pos))),n,smoothstep(.06,.16,gdSteep)));
   float gdCut=max(smoothstep(.13,.30,gdSteep+.06*(gdNear-.5)),smoothstep(.20,.36,1.-abs(gdFace.y)+.06*(gdNear-.5)))*(1.-cliff)*(1.-summit);
   if(gdCut>.01){
     bool gdEast=abs(gdFace.x)>abs(gdFace.z);vec2 q=gdEast?vec2(p.y,pos.y):vec2(p.x,pos.y),qx=dFdx(q),qy=dFdy(q),lie,none;

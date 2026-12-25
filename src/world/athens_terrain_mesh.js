@@ -1430,7 +1430,13 @@ function cliffPoint(x, z, rim = false) {
   const lipJut = browBell * 0.78 * terraceBlend;
 
   // Tuck cleanly -2.8m inside bedrock wherever w == 0 so boundaries merge seamlessly into terrain!
-  const proud = -2.8 * (1 - w) + (1.21 + buttress + lipJut) * w;
+  // Below the wall the hard beds break off block by block, three metres long and two high.
+  let block = 0;
+  if (rim) {
+    const b = yRel * .46 + .5 * vnoise3(.11 * x, 9, .11 * z), row = Math.floor(b), a = strike * .31 + 3.7 * hash3(row, 5, 611);
+    block = 1.05 * (hash3(Math.floor(a), row, 211) - .5);
+  }
+  const proud = -2.8 * (1 - w) + (1.21 + buttress + lipJut + block) * w;
   return {
     x: x + outX * proud,
     y: baseY * (1 - w) + (yTerraced + buttress * 0.12) * w,
@@ -1535,7 +1541,7 @@ export function buildSouthCliffGeometry() {
 // One face for each side of the hill the southern sculpt does not cover, on a
 // plain grid that keeps only the cells with rock in them.
 export function buildRimCliffs() {
-  const step = .72, faces = {north: [-134, 126, -122, -34], east: [108, 170, -48, 24], southwest: [-146, -18, 4, 66]};
+  const step = .56, faces = {north: [-134, 126, -122, -34], east: [108, 170, -48, 24], southwest: [-146, -18, 4, 66]};
   const out = {};
   for (const [name, [x0, x1, z0, z1]] of Object.entries(faces)) {
     const n = Math.ceil((x1 - x0) / step), m = Math.ceil((z1 - z0) / step), pts = new Array((n + 1) * (m + 1));
@@ -1554,7 +1560,7 @@ export function buildRimCliffs() {
     for (let k = 0; k < pts.length; k++) {
       if (!pts[k]) continue;
       const ring = [-1, 1, -n - 1, n + 1, -n - 2, -n, n, n + 2].map(o => raw[k + o]).filter(y => y !== undefined).sort((a, b) => b - a);
-      if (ring.length > 2) pts[k].y = Math.min(pts[k].y, ring[2] + .9);
+      if (ring.length > 2) pts[k].y = Math.min(pts[k].y, ring[2] + .25);
     }
     // Toward its foot the relief ran out in low round swellings that lay on the
     // slope like pillows. There the soil covers it, and what is left breaks off.
@@ -1593,6 +1599,43 @@ export function buildRimCliffs() {
     out[name] = g;
   }
   return out;
+}
+
+// The lie of the drawn ground under each point of a cliff and the height above it,
+// for the material: at its foot the rock takes on the soil it comes out of.
+// The drawn triangles are stepped and pushed outward here, half a metre off heightAt.
+function setFooting(geometry) {
+  const p = geometry.attributes.position, out = new Float32Array(4 * p.count), nodes = new Map();
+  const point = (i, j) => {
+    const k = i * 65536 + j;
+    let q = nodes.get(k);
+    if (!q) { nodes.set(k, q = [0, 0, 0]); writeCorePoint(q, 0, i * corePitch, j * corePitch); }
+    return q;
+  };
+  const lie = (i, j) => {
+    const q = point(i, j);
+    if (q.n) return q.n;
+    const a = point(i + 1, j), b = point(i - 1, j), c = point(i, j + 1), d = point(i, j - 1);
+    const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+    const n = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]], l = Math.hypot(...n);
+    return q.n = n.map(e => e / l);
+  };
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), z = p.getZ(k), ci = Math.floor(x / corePitch), cj = Math.floor(z / corePitch);
+    let y = heightAt(x, z), n = normalAt(x, z, 2), top = -Infinity;
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i + 1, j], [i, j + 1], [i + 1, j + 1]]]) {
+      const [a, b, c] = t.map(q => point(...q)), D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      const s = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, r = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D, w = 1 - s - r;
+      if (s < -1e-6 || r < -1e-6 || w < -1e-6) continue;
+      const h = s * a[1] + r * b[1] + w * c[1];
+      if (h <= top) continue;
+      top = y = h;
+      const [A, B, C] = t.map(q => lie(...q));
+      n = [0, 1, 2].map(e => s * A[e] + r * B[e] + w * C[e]);
+    }
+    out.set([n[0], n[1], n[2], p.getY(k) - y], 4 * k);
+  }
+  geometry.setAttribute('footing', new THREE.BufferAttribute(out, 4));
 }
 
 function buildAcropolisCliffCrags() {
@@ -1687,6 +1730,7 @@ function buildAcropolisCliffCrags() {
   };
 
   const south = new THREE.Mesh(buildSouthCliffGeometry(), karstMat);
+  setFooting(south.geometry);
   south.name = 'acropolis-south-cliff-terraced-sculpt';
   declareRole(south,{ground:'outcrop'});
   south.castShadow = south.userData.castShadow = south.receiveShadow = true;
@@ -1694,6 +1738,7 @@ function buildAcropolisCliffCrags() {
 
   if (!oldPlan) for (const [name, geometry] of Object.entries(buildRimCliffs())) {
     const face = new THREE.Mesh(geometry, karstMat);
+    setFooting(geometry);
     face.name = 'acropolis-rim-cliff-' + name;
     declareRole(face, { ground: 'outcrop' });
     face.castShadow = face.userData.castShadow = face.receiveShadow = true;

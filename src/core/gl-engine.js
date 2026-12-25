@@ -109,7 +109,12 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
       arCampScale:{value:new T.Vector2(camp.image.width/crops.image.width,camp.image.height/crops.image.height)},
       arGrass:{value:roots.map},arGrassOrigin:{value:roots.origin},arCampBounds:{value:campBounds},arTide:m.userData.tideClock,
       arFields:{value:crops},arFootfall:{value:textures.footfall},arRoot:origin,...plainUniforms(),arSeason:seasonUniform,arYear:landYear,arWet:weather.wetness,arBounds:{value:new T.Vector3(originX,originZ,planSpan)}});
+    // Cliffs know the ground they rise from: its normal and their height above it.
+    // A mesh without the attribute reads (0,0,0,1).
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 footing;varying vec4 vFooting;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvFooting=footing;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec4 vFooting;
       ${riverMaskGLSL}
       ${airTint}
       ${hillFunctions}
@@ -142,6 +147,17 @@ ${greenFunctions}
         vec3 pos=cameraPosition-arRoot-vViewPosition*mat3(viewMatrix);
         vec3 n=normalize(normal*mat3(viewMatrix));
         vec2 p=pos.xz;
+        // Where the rock comes out of the slope it is still that slope: same lie,
+        // same soil. It frees itself over some decimetres, sooner here than there.
+        // Without this the two meshes met along the edges of their triangles.
+        if(dot(vFooting.xyz,vFooting.xyz)>.1){
+          float free=clamp(.8*vFooting.w/(.22+1.5*smoothstep(.25,.80,ahNoise(p*.55+.4*pos.y)*.65+.35*ahNoise(p*2.7+3.)))/mix(.14,1.,smoothstep(.35,.80,n.y)),0.,1.); // no soil clings to an upright face
+          free*=free*(3.-2.*free);
+          // Broken limestone has planes. With smooth normals alone it hung like cloth.
+          vec3 plane=normalize(cross(dFdx(pos),dFdy(pos)));plane*=sign(dot(plane,n)+1e-5);
+          n=normalize(mix(normalize(vFooting.xyz),normalize(mix(n,plane,.30)),free));
+          normal=normalize(mat3(viewMatrix)*n);
+        }
         // Larger deposits of ochre and chalk must survive the mip transition
         // where the individual stones merge into the middle distance. Drive
         // both cuts from the same strata, in fixed world metres.
