@@ -88,8 +88,8 @@ const noise2=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j,a=u*u*(3-
 function courtLitter(ways,near){
   const m=new MeshBuilder(),rng=new RNG('kollytos/litter');
   const clear=(x,z)=>Math.min(...ways.map(w=>near(x,z,w)))>.42;
-  for(let i=0;i<190;i++){
-    const wall=i<95,side=rng.int(0,3),s=rng.range(-1,1),off=.06+.34*rng.random()**2;
+  for(let i=0;i<430;i++){
+    const wall=i<230,side=rng.int(0,3),s=rng.range(-1,1),off=.06+.34*rng.random()**2;
     let x=rng.range(-4.9,4.9),z=rng.range(-3.9,5.0);
     if(wall)[x,z]=side===0?[-5.33+off,.55+4.6*s]:side===1?[5.33-off,.55+4.6*s]:side===2?[5.2*s,5.24-off]:[5.2*s,-4.13+off];
     if(!clear(x,z))continue;
@@ -107,7 +107,7 @@ function courtLitter(ways,near){
       const ring=Array.from({length:10},(_,k)=>{const a=k/10*Math.PI*2,w=r*(k%2?.62:1);return at(Math.cos(a)*w,.003+curl*(k%2?.35:1)*rng.range(.5,1.2),Math.sin(a)*w)});
       for(let k=0;k<10;k++)fan([at(0,.002,0),ring[k],ring[(k+1)%10]],rgb.map(v=>v*(k%2?1:.9)));
     }else if(kind===2){
-      const l=rng.range(.05,.14),w=.0018,rgb=paint(0xb99a58,rng.range(.8,1.1));
+      const l=rng.range(.05,.16),w=.0026,rgb=paint(0xb99a58,rng.range(.8,1.1));
       fan([at(-l,.002,-w),at(l,.005,-w),at(l,.005,w),at(-l,.002,w)],rgb);
     }else{
       // Chips and sherds with a broken edge that stands up.
@@ -145,14 +145,14 @@ export function dressCourt(root,p){
         const x=x0+i*(x1-x0)/n,z=z0+j*(z1-z0)/k,cloud=noise2(x*.8+31,z*.8+7)*.65+noise2(x*2.7,z*2.7)*.35;
         const path=1-ease(.16,.85,Math.min(...ways.map(w=>near(x,z,w)))+.5*(cloud-.5));
         const wall=passage?Math.min(x-x0,x1-x,z-z0):Math.min(x-x0,x1-x,z1-z,Math.abs(x)<.8&&z<-3?9:z-z0);
-        let c=tone([.330,.236,.150],[.405,.302,.200],ease(.3,.72,cloud));
-        c=tone(c,[.520,.420,.300],.70*path);
+        let c=tone([.148,.106,.067],[.205,.152,.100],ease(.3,.72,cloud));
+        c=tone(c,[.285,.227,.160],.78*path);
         // Swept dust a hand from the wall, a dark line at its very foot.
-        c=tone(c,[.475,.372,.250],.45*(1-ease(.12,.42,Math.abs(wall-.42)+.25*(cloud-.5))));
-        c=tone(c,[.150,.108,.070],.72*(1-ease(.02,.34,wall+.32*(cloud-.5))));
+        c=tone(c,[.240,.184,.122],.45*(1-ease(.12,.42,Math.abs(wall-.42)+.25*(cloud-.5))));
+        c=tone(c,[.062,.045,.030],.72*(1-ease(.02,.34,wall+.32*(cloud-.5))));
         let damp=.75*(1-ease(.05,.30,near(x,z,drain)+.4*(cloud-.5)));
         for(const [u,v,r] of wet)damp=Math.max(damp,1-ease(.55*r,1.25*r,Math.hypot(x-u,z-v)+.8*(cloud-.5)));
-        c=tone(c,[.128,.094,.066],.66*damp);
+        c=tone(c,[.052,.038,.027],.66*damp);
         coat.push(0,.85*path+.4*damp*(1-path));
         row.push(m.v(x,courtFloor,z,0,1,0,[...c,0]));
         if(i&&j)m.q(rows[j-1][i-1],row[i-1],row[i],rows[j-1][i]);
