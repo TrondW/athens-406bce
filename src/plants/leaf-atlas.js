@@ -113,13 +113,13 @@ function spray(c,S,s,rng){
     for(let pass=0;pass<2;pass++)for(const pts of tips){
       const last=pts.length-1;
       for(const back of [.54,.36,.18,0]){
-        const [x,y,a]=pts[Math.round(last*(1-back))],n=back?2:5;
+        const [x,y,a]=pts[Math.round(last*(1-back))],n=back?s.far?4:2:5;
         for(let i=0;i<n;i++){
           const fan=back?(i%2?1:-1)*rng.range(.62,1.0):(i/(n-1)-.5)*2.5+rng.range(-.10,.10);
           const reach=rng.range(.80,1)*(1-.16*Math.abs(fan)),shade=.62+.42*pass+rng.range(-.12,.14),col=rng.chance(.04)?hex(0x9a7c46):hex(rng.pick(s.leaf));
           for(let k=0;k<(s.count??3);k++){
             const o=k/((s.count??3)-1)-.5,b=a+fan+.075*o+rng.range(-.012,.012),len=S*s.len*1.06*reach*(1-.10*Math.abs(o))*rng.range(.94,1);
-            c.strokeStyle=css(col,shade*(1+.16*o));c.lineWidth=S*.0062;
+            c.strokeStyle=css(col,shade*(1+.16*o));c.lineWidth=S*(s.far?.021:.0062);
             c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.sin(b)*len*.55,y-Math.cos(b)*len*.55,x+Math.sin(b+.05)*len,y-Math.cos(b+.05)*len+S*.004);c.stroke();
           }
         }
@@ -197,11 +197,13 @@ function vineSpray(c,S,s,rng,k,kind){
 }
 
 const made=new Map();
-/** The larger size is for trees. The climbers pass 512 and have their own sprays. */
-export function leafAtlas(kind,size=1024){
-  const key=kind+size;
+/** `far` paints needles as whole brushes: single ones thin out to nothing in the
+ * small copies of the picture, and the crown of a distant pine fell apart (B255).
+ * The larger size is for trees. The climbers pass 512 and have their own sprays. */
+export function leafAtlas(kind,size=1024,far=false){
+  const key=kind+size+far;
   if(made.has(key))return made.get(key);
-  const px=1024,s=size===512?climbSprays[kind]:(treeForms[kind]?.spray??orchardSpray),mid=hex(s.leaf[s.leaf.length>>1]);
+  const px=1024,s=size===512?climbSprays[kind]:(far?{...treeForms[kind].spray,far}:treeForms[kind]?.spray??orchardSpray),mid=hex(s.leaf[s.leaf.length>>1]);
   // Without a page, or with one that cannot paint, a leaf has only its mean colour.
   let map;const cv=typeof document==='undefined'?null:document.createElement('canvas'),c=cv?.getContext?.('2d',{willReadFrequently:true});
   if(!c)map=new T.DataTexture(new Uint8Array([...mid,255]),1,1);

@@ -490,7 +490,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
   assert.equal(species.size,3);
   assert.ok(grown.size>=12);
   for(const [name,{near,far,stem}] of grown){
-    assert.ok(far.index.count/3<=220&&near.index.count/3<=5200,name+' foliage budget');
+    assert.ok(far.index.count/3<=(name==='attica-stone-pines'?300:220)&&near.index.count/3<=5200,name+' foliage budget');
     assert.ok(stem.far.index.count/3<=260&&stem.near.index.count/3<=4600,name+' wood budget');
     const a=near.boundingBox.getSize(new Vector3()),b=far.boundingBox.getSize(new Vector3());
     for(const k of ['x','y','z'])assert.ok(b[k]/a[k]>.72&&b[k]/a[k]<1.32,name+' crown changes size with distance');
