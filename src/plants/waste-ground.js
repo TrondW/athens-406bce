@@ -16,9 +16,14 @@ export function seaSquill(far=false){
   for(const [x,z,h] of [[0,0,1.12],[.19,.11,.92],[-.12,.20,.74]]){
     const a=r.range(0,TAU),bend=r.range(.03,.09),at=t=>[x+Math.cos(a)*bend*t*t,h*t,z+Math.sin(a)*bend*t*t];
     if(far){
-      // From some metres off a spike is a pale tapering brush.
-      m.stem(at(0),at(.5),.006,stem,.8);
-      for(const s of [0,1]){const u=[Math.cos(s*1.57),0,Math.sin(s*1.57)],o=[u[2],.3,-u[0]],p=at(.46),q=at(1),k=m.vertex(p[0]-.045*u[0],p[1],p[2]-.045*u[2],o,white[0],.86);m.vertex(p[0]+.045*u[0],p[1],p[2]+.045*u[2],o,white[0],.86);m.vertex(q[0],q[1],q[2],o,bud,1);m.index.push(k,k+1,k+2)}
+      // From some metres off: the bare stem, and loose tufts of white up the spike with
+      // light between them, small and greenish at the tip. Never a closed cone.
+      m.stem(at(0),at(.5),.0075,stem,.8);m.stem(at(.5),at(1),.006,stem,.35);
+      for(let i=0;i<17;i++){
+        const t=.45+.54*i/17+.012*(i%3),open=1-(t-.45)/.55,b=i*2.4,p=at(t),l=.010+.024*open,s=.010+.016*open,c=open<.25?bud:white[i%white.length].map(v=>v*.72),q=[p[0]+Math.cos(b)*l,p[1],p[2]+Math.sin(b)*l];
+        const u=[-Math.sin(b)*s,.25*s*(i%2?1:-1),Math.cos(b)*s],o=[Math.cos(b)*.6,.75,Math.sin(b)*.6];
+        const j=m.vertex(q[0]-u[0],q[1]-u[1],q[2]-u[2],o,c,.86);m.vertex(q[0],q[1]-s*1.05,q[2],o,c,.72);m.vertex(q[0],q[1]+s*1.05,q[2],o,c,1);m.vertex(q[0]+u[0],q[1]+u[1],q[2]+u[2],o,c,.94);m.index.push(j,j+1,j+2,j+2,j+1,j+3);
+      }
       continue;
     }
     m.head([x,-.012,z],.040,.040,skin,.8);
