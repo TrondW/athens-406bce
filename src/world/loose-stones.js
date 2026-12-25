@@ -31,8 +31,10 @@ export function outcrop(x,y,z,steep){
   const mid=noise(x*.083+11,z*.083+11),near=noise(x*.41+23,z*.41+23),rough=noise(x*1.3+7,z*1.3+7),wide=noise(x*.0171+4,z*.0171+4);
   const bed=y+.1*x-.05*z+3.4*(mid-.5)+1.5*(near-.5)+.42*(rough-.5),step=bed/1.18+.8*(wide-.5),rung=Math.floor(step);
   const crag=noise(x*.061+1.7*rung,z*.061+.9*rung)*.62+.38*noise(x*.23+5*rung,z*.23+5*rung);
+  // The edges are torn and lean on the contour, so that rock never lies in round spots.
+  const contour=noise(x*.043+3,z*.043+.62*y+4*mid),torn=.46*(noise(x*.53+17,z*.53+17)-.5)+.34*(noise(x*1.31+7,z*1.31+7)-.5)+.22*(noise(x*3.3+29,z*3.3+29)-.5);
   const reach=1-smooth(980,1350,Math.hypot(x+100,z+160)),crown=onCrown(x,z);steep+=.10*crown*smooth(.004,.012,steep);
-  return {rock:smooth(.03,.13,steep)*reach*smooth(.56,.66,crag+.42*smooth(.05,.3,steep)+.16*crown-.06),riser:step-rung};
+  return {rock:smooth(.03,.13,steep)*reach*smooth(.50,.76,mix(crag,contour,.38)+.42*smooth(.05,.3,steep)+.16*crown-.06+.75*torn),riser:step-rung};
 }
 
 // A split limestone block: flat faces, blunt arrises, wider than it is tall.
