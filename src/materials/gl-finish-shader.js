@@ -1186,9 +1186,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float stagger=mod(rowIdx,2.)*.575;
     float runStag=mix(run,run+stagger,wallSide);
     float width=max(.001,fwidth(runStag));
-    float joint=afJoint(runStag,1.15,.012,width);
+    // Between the blocks of a road's edge runs a narrow line of shade, no broad dark band.
+    float joint=afJoint(runStag,1.15,mix(.012,.006,low),width)*(1.-.35*low);
     float lossy=1.-smoothstep(.06,.59,width);
-    float chisel=afJoint(runStag,1.15,.033+.027*stain,width)*lossy;
+    float chisel=afJoint(runStag,1.15,.033+.027*stain,width)*lossy*(1.-.85*low);
     float blockHash=fract(23.71*fract(.371*floor(runStag/1.15)+.53+.19*rowIdx*wallSide))-.5;
     float wallDetail=courseLossy*(.40+.60*detail);
     float strata=(sin(rowY*3.2+wash*2.1)*.45+sin(rowY*6.8-pores*1.6)*.18)*wallDetail;
@@ -1210,9 +1211,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       vec2 off=vec2((.5-abs(end))*1.15,max(0.,min(vAfUV.x,1.-vAfUV.x)-.28)*.52);
       float chip=kerb*(1.-smoothstep(.0,.035,length(off)-.17*corner*corner-.05*pores));
       colorScale*=1.+kerb*(vec3(.16,.17,.19)*own.x+.30*pores*detail);
-      colorScale*=1.-kerb*.26*(1.-smoothstep(.0,.055+.05*stain,off.x));
-      colorScale*=mix(vec3(1.),vec3(.80,.72,.61),chip);
-      relief+=kerb*detail*.0042*pores-.007*chip;
+      colorScale*=1.-kerb*mix(.26,.07,low)*(1.-smoothstep(.0,.055+.05*stain,off.x));
+      // A little road dust has settled in each joint and in the chipped corners.
+      colorScale=mix(colorScale,vec3(.92,.78,.60),.5*kerb*low*(1.-smoothstep(.004,.022+.02*stain,off.x)));
+      colorScale*=mix(vec3(1.),vec3(.80,.72,.61),chip*(1.-.6*low));
+      relief+=kerb*detail*.0042*pores-.007*chip*(1.-.7*low);
       normal=normalize(normal+mat3(viewMatrix)*vec3(own.y,0.,own.z)*.26*kerb);
     }
     // The curb's top bevel ends at u=.34 and .66. Channel returns
