@@ -37,6 +37,7 @@ import {buildArchaicDionysus} from '../arch/dionysos-temple.js';
 import {Bands} from '../arch/ornament-bands.js';
 import {cellaBase,doricBands,erechtheionAshlar,erechtheionBands,maidenPodium,gatewayCoffers,nikeBands,propylaeaBands,starField,stoaBands} from '../arch/monument-bands.js';
 import {stageDressing} from '../arch/dionysos-dressing.js';
+import {court as delphinionPlan,courtLevel as delphinionLevel,delphinionCourt} from './delphinion-court.js';
 import {buildHephaisteion,hephaisteionLevel,hephaisteionCourt,hephaisteionAltarLevel,hephaisteionPlan} from '../arch/hephaisteion.js';
 import {ilissosOptions} from '../arch/ilissos.js';
 import {carveIlissos,dressIlissosFlutes} from '../arch/ilissos-relief.js';
@@ -8049,20 +8050,28 @@ export function* monumentSteps(parthenonLight=null, figures=null, cast=null, soi
       variant: 'poros',
       roofTint: 0xca8058,
       detail: 0.55,
+      steps: 3, stepH: 0.5, tread: 0.7,
+      stairs: { width: 5 },
       name: 'ApolloDelphinios',
     });
     yield;
     const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.0, s.L + 2.0, 0.6);
-    const y = Math.max(fp.hC + 1.0, fp.hMax + 0.50);
+    // The slope falls three metres across the site. The temple stands on a level court with all its steps in view.
+    const soilAt = (u, v) => heightAt(s.enu[0] + u * fp.c + v * fp.s, s.enu[1] - u * fp.s + v * fp.c);
+    const y = delphinionLevel(soilAt) - delphinionPlan.deep;
     const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
     yield;
     grp.userData.siteTerrain = { ...fp, y, W: s.W + 2.0, L: s.L + 2.0, enu: s.enu, bearingDeg: s.bearingDeg };
-    addFoundationPodium(grp, s.W + 2, s.L + 2, 8.0, -0.8, null, {
-      copingGaps: [{ side: '+Z', center: 0, width: 6.8 }],
-    });
+    const site = delphinionCourt({ ground: (u, v) => soilAt(u, v) - y, W: s.W, L: s.L,
+      steps: { count: 3, rise: 0.5, tread: 0.7 }, porch: { width: 5, riser: 0.25, tread: 0.42 } });
+    grp.add(site.mesh, site.bed);
+    yield;
+    // Painted like the other Doric temples: blue triglyphs and mutules, red bands between them.
+    addDoricPolychromyBands(grp, s.W, s.L, s.colH, 6, 13, 14.5, { emblems: false });
+    yield;
     addErgonomicApproachStairs(grp, {
-      lx: 0, lz: s.L * 0.5 + 1.40,
-      dirX: 0, dirZ: 1, topY: -0.78, width: 5.2,
+      lx: delphinionPlan.half, lz: delphinionPlan.gate,
+      dirX: 1, dirZ: 0, topY: delphinionPlan.deep, width: delphinionPlan.stair,
       riserH: 0.19, treadD: 0.34, maxSteps: 36,
       name: 'apollo-delphinios-front-stairs',
     });
