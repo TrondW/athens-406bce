@@ -68,13 +68,13 @@ export function fitSteps(door,{ground,solids,flights,doors,room,ways}){
   const clear=(u0,u1,v0,v1,top,low)=>{
     for(let i=0,n=Math.ceil((u1-u0)/.28);i<=n;i++)for(let j=0,m=Math.ceil((v1-v0)/.28);j<=m;j++){
       const u=u0+(u1-u0)*i/n,v=v0+(v1-v0)*j/m,px=x+dz*u+dx*v,pz=z-dx*u+dz*v;
-      if(solids.hit(px,pz,own,low,top+1.7,.03)||flights.hit(px,pz,door.id)||doors.hit(px,pz,door.id)||ways?.hit(px,pz,door.id))return false;
+      if(solids.hit(px,pz,own,low,top+1.7,.03)||flights.hit(px,pz,door.id)||doors.hit(px,pz,door.id)||ways?.hit(px,pz,door.id)||door.road?.(px,pz))return false;
     }
     return true;
   };
   // Nobody's flight may narrow the lane: free ground beyond it to the next wall or stair.
   const lane=(u0,u1,v)=>{
-    if(door.rear)return true;
+    if(door.rear&&!door.side)return true;
     for(let u=u0;u<=u1+.01;u+=Math.max(.2,(u1-u0)/Math.ceil((u1-u0)/.45)))for(let t=.1;t<=LANE;t+=.2){
       const p=at(u,v+t),y=ground(...p);
       if(solids.hit(...p,own,y+.35,y+1.7)||flights.hit(...p,door.id))return false;

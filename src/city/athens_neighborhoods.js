@@ -5111,7 +5111,7 @@ function* neighborhoods(){
     }
     for(const side of spec.sideDoors??[]){
       const [X,Z]=terrain.toW(side.x*sx,side.z*sz);
-      plannedDoors.push({rear:true,side:true,house:placements[arch].at(-1),x:X,z:Z,yaw:rotY+Math.PI/2,sill:y+side.y*sy,width:side.w*Math.min(1.08,sz)});
+      plannedDoors.push({rear:true,side:true,road:(a,b)=>queryRoadReserve(a,b).clearance<.55,house:placements[arch].at(-1),x:X,z:Z,yaw:rotY+Math.PI/2,sill:y+side.y*sy,width:side.w*Math.min(1.08,sz)});
     }
   }
 

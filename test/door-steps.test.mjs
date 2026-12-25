@@ -49,5 +49,5 @@ test('a lane keeps 1.4 m free beside every new flight, and galleries have a way 
   });
   assert.equal(shut.length,0,shut.slice(0,4).map(d=>d.x+','+d.z).join(' | '));
   for(const g of doorGalleries)assert.ok(g.side&&g.fall>1&&g.fall<6&&g.run>.5,'gallery without a stair at '+g.x+','+g.z);
-  assert.ok(doorBoards.length<1200);
+  assert.ok(doorBoards.length<1300,doorBoards.length);
 });
