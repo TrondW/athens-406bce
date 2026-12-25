@@ -89,3 +89,8 @@ test('farms give way to the story, its errands and races, the precincts and ever
   }
   assert.ok(farmTracks.length>100);assert.deepEqual(bad,[]);
 });
+
+test('a horseman on a country road rides: he never waits in the middle of it (B282)',()=>{
+  const riders=farmPosts(ground).flatMap(g=>g.people).filter(m=>m.mount);
+  assert.equal(riders.length,3);for(const m of riders)for(const s of m.round)assert.ok(s.wait[1]<1&&s.via.length>5);
+});
