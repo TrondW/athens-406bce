@@ -1346,6 +1346,9 @@ const transparent = /* glsl */ `
     float glow=afNight*smoothstep(.62,.68,phase);
     float trim=(.24+.76*smoothstep(0.,.16,edge))*(1.-.43*smoothstep(.7,.99,uvw.y));
     vec3 daylight=vec3(.039,.024,.013);
+    // By day a room lit by one small window is the darkest thing in the front: it
+    // falls off to warm shade within a stride, and the reveal keeps the light of the lane.
+    vec3 dusk=vec3(.50,.47,.43);
     vec3 lamplight=vec3(.89,.336,.085)*(.95+.05*sin(6.*t+40.*phase));
     // Windows carry a phase in the high part of U. Leave the door
     // backing and distant silhouettes simple. Compute derivatives before
@@ -1414,6 +1417,7 @@ const transparent = /* glsl */ `
       }
       vec3 room=surface*(.62+.5*fract(n*.307))*exp(-.17*far)
         *(.80+.20*sideLight+.30*floorLight-.46*overhead-.18*joists);
+      float drape=0.;
       if(nearDetail>0.){
         float along=side.x<side.y?hit.y:hit.x;
         float fleck=afPores(vec2(depth,along)*43.+phase*12.);
@@ -1448,14 +1452,18 @@ const transparent = /* glsl */ `
         float ring=(1.-smoothstep(.007,.008+aa,abs(fract(run*9.)-.5)/9.))*(1.-smoothstep(.020,.021+aa,abs(cloth.y-.440)))*step(.02,run);
         room=mix(room,vec3(.066,.040,.022)*(1.15-28.*abs(cloth.y-.451)),rod*nearDetail);
         room=mix(room,flax,linen*nearDetail);
+        drape=max(linen,rod)*nearDetail;
         room=mix(room,vec3(.110,.080,.046),ring*nearDetail);
         lamplight*=1.-.67*linen*nearDetail;
       }
       daylight=mix(daylight,mix(jamb,room,aperture),detail);
+      vec3 deep=vec3(.40,.35,.29)*exp(-.40*far);
+      deep=mix(deep,vec3(.36,.34,.31),drape);
+      dusk=mix(dusk,mix(vec3(.40)*(1.-.62*smoothstep(.02,.22,depth)),deep,aperture),detail);
       trim=mix(trim,.72+.28*smoothstep(0.,.05,edge),detail);
       lamplight*=mix(1.,(.18+.82*aperture)*(1.-.57*overhead-.24*joists),detail);
     }
-    diffuseColor.rgb=mix(daylight*(1.-.94*afNight),lamplight*(.25+4.6*dot(daylight,vec3(.3,.6,.1))),glow)*trim;
+    diffuseColor.rgb=mix(daylight*dusk*(1.-.94*afNight),lamplight*(.25+4.6*dot(daylight,vec3(.3,.6,.1))),glow)*trim;
   }else if(afStyle==2){
     diffuseColor=vec4(vec3(.79,.84,.92),.21);
   }else if(afStyle==3){
