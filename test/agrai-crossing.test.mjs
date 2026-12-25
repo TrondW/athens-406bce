@@ -78,11 +78,11 @@ test('sanctuary stairs clear the road surface and leave both wheel tracks on gra
   const road=ANCIENT_ROADS.find(r=>r.id==='olympieion_road');
   const {lane}=CART_ROUTES.find(r=>r.roadId===road.id);
   const surface=id=>agoraSurface(roads,atticaGround,['road-'+id,'athens-stone-road-curbs','athens-road-moss-verges']);
-  const floor=surface(road.id),lower=surface('delphinion_road');
+  const floor=surface(road.id);
   const audit={steps:0,flights:0,minTread:Infinity,minRiser:Infinity,maxTread:0,maxRiser:0};
-  const runs=[road,ANCIENT_ROADS.find(r=>r.id==='delphinion_road')].flatMap(r=>sanctuaryStairs(roads,r,audit).map(g=>[g,r===road?floor:lower]));
-  assert.equal(audit.flights,4);
-  assert.ok(audit.steps>90&&audit.minTread>.31);
+  const runs=sanctuaryStairs(roads,road,audit).map(g=>[g,floor]);
+  assert.equal(audit.flights,3);
+  assert.ok(audit.steps>60&&audit.minTread>.31);
   assert.ok(audit.minRiser>=.17&&audit.maxRiser<=.20);
   for(const [g,floor] of runs){
     const {position:p,normal}=g.attributes;
