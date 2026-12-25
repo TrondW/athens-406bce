@@ -5077,7 +5077,9 @@ function* neighborhoods(){
   }
 
   // Pass 2: Suburban Attic farmsteads & olive-press villas outside the walls (terrain-aware!)
-  const farmyardSpots = [];
+  // All farms are marked out before the first is built: one that looks for level ground
+  // must not take the spot where the next is about to stand.
+  const farmyardSpots = [], farmPlots = [];
   streams.begin('farms');
   for (let i = 0; i < 180; i++) {
     const ang = rnd() * Math.PI * 2;
@@ -5093,13 +5095,14 @@ function* neighborhoods(){
     const sz = 0.95 + rnd() * 0.35;
     const sy = 0.9 + rnd() * 0.2;
     const rotY = rnd() * Math.PI * 2;
-    fitDetachedPlot(0,x,z,rotY,sx,sy,sz,{
+    farmPlots.push([0,x,z,rotY,sx,sy,sz,{
       wallHex: wallPalette[Math.floor(rnd() * wallPalette.length)],
       roofHex: roofPalette[Math.floor(rnd() * roofPalette.length)],
       woodHex: woodPalette[Math.floor(rnd() * woodPalette.length)],
       clothHex: clothPalette[Math.floor(rnd() * clothPalette.length)],
-    },true);
+    },true]);
   }
+  for(const plot of farmPlots)fitDetachedPlot(...plot);
 
   // In the historical city, four reconstructed courts share a sloping lane
   // on the comparison rotunda's plot. Fit them after the seeded parcels to
@@ -5186,7 +5189,8 @@ function* neighborhoods(){
     for(let r=0;r<=72;r+=4)for(let k=0;k<(r?16:1);k++){
       const X=x+r*Math.sin(k*Math.PI/8),Z=z+r*Math.cos(k*Math.PI/8);
       if(r&&(queryNearestRoad(X,Z).clearance<16||queryRoadReserve(X,Z).clearance<10||inQuarter(X,Z,16)||isWater(X,Z)||isInsideHousingLimit(X,Z)||isCivicOrWaterExcluded(X,Z,12)||isV6MonumentExcluded(X,Z,8)||fields.some(f=>f.id!=='farmsteads'&&f.on(X,Z,14))||
-        [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((l,i)=>distToPolylineWithTangent(X,Z,l,i===0).dist<21)||farmyardSpots.some(f=>Math.hypot(f.x-X,f.z-Z)<38)))continue;
+        [THEMISTOCLEAN_WALL_RING,...Object.values(LONG_WALLS)].some((l,i)=>distToPolylineWithTangent(X,Z,l,i===0).dist<21)||farmyardSpots.some(f=>Math.hypot(f.x-X,f.z-Z)<38)||
+        farmPlots.some(([,u,v])=>(u!==x||v!==z)&&Math.hypot(u-X,v-Z)<30)))continue;
       for(let t=0;t<8;t++){const yaw=rotY+t*Math.PI/4,cost=drop(X,Z,yaw,0)+.25*drop(X,Z,yaw,7)+.004*r;if(cost<best.cost)best={cost,x:X,z:Z,yaw}}
     }
     return [best.x,best.z,best.yaw];
