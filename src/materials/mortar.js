@@ -16,7 +16,7 @@
 //
 // `coat` says what a point is made of: x 0 clay, 1 lime mortar, 2 painted
 // plaster; y how far its paint is rubbed off, 0..1, or on clay and mortar how
-// much it is walked on. Geometry without it is clay.
+// much it is walked on. Below 0 x says how many pebbles a court has. Geometry without it is clay.
 import {BufferAttribute,Color,MeshStandardMaterial} from 'three';
 import {declareFinish} from './finish.js';
 
@@ -55,7 +55,7 @@ const COLOUR=/* glsl */`#include <color_fragment>
     float l=dot(moC,vec3(.30,.55,.15));
     moC=mix(moC,l*mix(vec3(1.38,.865,.485),vec3(1.27,.90,.555),clamp(moNoise(moP*.7+41.)*1.5-.25,0.,1.))*(1.+.10*(moSweep.y-.5)+.13*(moSweep.x-.5)),1.-moPaint);
   }
-  // Foot traffic rubs paths darker and closes the pores.
+  // Foot traffic rubs paths darker and closes the pores; in a court the vertex tones say how pale a way is.
   float moTrod=smoothstep(.46,.70,moNoise(moP*1.35+11.)*.7+moNoise(moP*4.7)*.3)*(1.-moPaint);
   float moWalk=clamp(vMoC.y,0.,1.)*(1.-moPaint);
   moTrod=max(moTrod*(1.-.6*moLime),moWalk*(.72+.4*moCloud));
@@ -71,6 +71,12 @@ const COLOUR=/* glsl */`#include <color_fragment>
       moC*=1.-.22*o*(1.-smoothstep(R,R+.14,d));moC=mix(moC,mix(moC*1.45+.02,moC*.62,step(.5,j.x))*(.85+.3*j.y),.62*o*(1.-smoothstep(R-.05,R+.02,d)));}
     // Dust lies pale between them.
     moC*=1.+.16*moSee*(moNoise(moP*13.)*.6+moNoise(moP*37.)*.4-.5);}
+  // A court lies open: pebbles the size of a nut to an egg pressed into its clay, few on the ways. Beside each
+  // lies its own small shadow, so that they are seen as stones from standing height.
+  float moStony=clamp(-vMoC.x,0.,1.),moFar=1.-smoothstep(.010,.030,moFoot);
+  if(moStony*moFar>.01){for(float k=0.;k<1.5;k++){vec2 q=moP*mix(11.,19.,k)+k*9.7,i=floor(q),j=vec2(moHash(i+3.3),moHash(i+6.9));float r=moHash(i+1.9),a=j.x*6.28;
+      vec2 e=q-i-.5-.36*(j-.5);e=vec2(dot(e,vec2(cos(a),sin(a))),dot(e,vec2(-sin(a),cos(a))));float d=length(e*vec2(1.,1.25+.5*j.y))+.10*(moNoise(q*4.)-.5),R=.13+.13*r*j.y,o=moFar*step(moHash(i+12.1),.42*moStony);
+      moC*=1.-.45*o*(1.-smoothstep(R,R+.13,d));moC=mix(moC,mix(vec3(.30,.265,.21),vec3(.155,.125,.095),j.x)*(.75+.5*r),.85*o*(1.-smoothstep(R-.05,R,d)));}}
   float moDot=moFine*(1.-smoothstep(.22,.40,moBit))*(1.-moPaint);
   moC=mix(moC,moC*1.45,moDot*step(.965,moGrit));moC=mix(moC,moC*.62,moDot*step(moGrit,.022));
   moC=mix(moC,vec3(.30,.115,.065),moDot*moLime*step(.925,moGrit)*step(moGrit,.955)*.7);
@@ -113,7 +119,7 @@ const INK=/* glsl */`
 let clay,floor;
 function make(name,banded=false){
   const m=new MeshStandardMaterial({name,vertexColors:true,roughness:.9,metalness:0});
-  m.userData.keepShader=true;m.customProgramCacheKey=()=>banded?'mortar-12':'mortar-11';
+  m.userData.keepShader=true;m.customProgramCacheKey=()=>banded?'mortar-14':'mortar-13';
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 coat;varying vec3 vMoP;varying vec3 vMoN;varying vec2 vMoC;'+(banded?'attribute vec3 band;varying vec3 vMoB;':''))
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvMoP=(modelMatrix*vec4(position,1.)).xyz;vMoN=mat3(modelMatrix)*normal;vMoC=coat;'+(banded?'vMoB=band;':''));

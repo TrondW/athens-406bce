@@ -138,22 +138,27 @@ export function dressCourt(root,p){
   const wet=[[3.75,-3.45,1.15],[-1.75,-3.5,.62]],drain=[[3.6,-3.1],[2.9,-.6],[3.3,2.4],[2.4,5.1]];
   const tone=(k,c,a)=>k.map((v,i)=>v+(c[i]-v)*Math.max(0,Math.min(1,a))),ease=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
   function panel(x0,x1,z0,z1,passage){
-    const n=Math.ceil((x1-x0)/.24),k=Math.ceil((z1-z0)/.24),rows=[];
+    const n=Math.ceil((x1-x0)/.15),k=Math.ceil((z1-z0)/.15),rows=[];
     for(let j=0;j<=k;j++){
       const row=[];
       for(let i=0;i<=n;i++){
         const x=x0+i*(x1-x0)/n,z=z0+j*(z1-z0)/k,cloud=noise2(x*.8+31,z*.8+7)*.65+noise2(x*2.7,z*2.7)*.35;
-        const path=1-ease(.16,.85,Math.min(...ways.map(w=>near(x,z,w)))+.5*(cloud-.5));
-        const wall=passage?Math.min(x-x0,x1-x,z-z0):Math.min(x-x0,x1-x,z1-z,Math.abs(x)<.8&&z<-3?9:z-z0);
-        let c=tone([.148,.106,.067],[.205,.152,.100],ease(.3,.72,cloud));
-        c=tone(c,[.285,.227,.160],.78*path);
-        // Swept dust a hand from the wall, a dark line at its very foot.
-        c=tone(c,[.240,.184,.122],.45*(1-ease(.12,.42,Math.abs(wall-.42)+.25*(cloud-.5))));
-        c=tone(c,[.062,.045,.030],.72*(1-ease(.02,.34,wall+.32*(cloud-.5))));
-        let damp=.75*(1-ease(.05,.30,near(x,z,drain)+.4*(cloud-.5)));
-        for(const [u,v,r] of wet)damp=Math.max(damp,1-ease(.55*r,1.25*r,Math.hypot(x-u,z-v)+.8*(cloud-.5)));
-        c=tone(c,[.052,.038,.027],.66*damp);
-        coat.push(0,.85*path+.4*damp*(1-path));
+        // Broad differences first, for they are what one sees standing: a pale, hard-trodden way about a pace
+        // wide, a margin of a good metre along the walls where dirt gathers and nobody treads.
+        const path=1-ease(.24,.78,Math.min(...ways.map(w=>near(x,z,w)))+.34*(cloud-.5));
+        const wall=passage?Math.min(x-x0,x1-x,z-z0):Math.min(x-x0,x1-x,z1-z,Math.abs(x)<.8&&z<-3?9:z-z0),edge=wall+.7*(cloud-.5);
+        let c=tone([.176,.128,.082],[.222,.166,.110],ease(.3,.72,cloud));
+        c=tone(c,[.098,.070,.045],.86*(1-ease(.25,1.45,edge)));
+        c=tone(c,[.365,.296,.212],.90*path);
+        // The rain runs off the roof half a metre out: a dark, washed-out line full of small stones.
+        const drip=passage?0:(1-ease(.05,.19,Math.abs(wall-.62+.10*(cloud-.5))))*(1-.8*path);
+        c=tone(c,[.060,.044,.030],.72*drip);
+        c=tone(c,[.050,.036,.024],.70*(1-ease(.02,.26,wall+.24*(cloud-.5))));
+        let damp=.8*(1-ease(.08,.42,near(x,z,drain)+.4*(cloud-.5)));
+        for(const [u,v,r] of wet)damp=Math.max(damp,1-ease(.7*r,1.65*r,Math.hypot(x-u,z-v)+.9*(cloud-.5)));
+        c=tone(c,[.046,.034,.025],.80*damp);
+        // coat.x below nothing: how thick small stones lie pressed into the clay.
+        coat.push(-Math.min(1,.45*(1-path)+.55*drip),.75*path*(1-damp)+.5*damp);
         row.push(m.v(x,courtFloor,z,0,1,0,[...c,0]));
         if(i&&j)m.q(rows[j-1][i-1],row[i-1],row[i],rows[j-1][i]);
       }
