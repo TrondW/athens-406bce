@@ -164,7 +164,9 @@ function wallCells(courses){
         if(towers.some(w=>Math.abs(w.at-d)<w.half+1.8)||pier(d)<2.4)continue;
         // The country face is the one a reader of Thucydides would search.
         const side=j%2&&rng.random()<.5?1:-1,x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u;
-        spolia.push({kind:'spolia'+rng.int(0,3),x:x+nx*side*(half+.02),z:z+nz*side*(half+.02),y:p.y+(q.y-p.y)*u+rng.range(.42,1.15),yaw:Math.atan2(nx*side,nz*side),seed:0,far:75});
+        // Column drums lie in few places only: one stretch of wall in nine has them.
+        let kind=rng.int(0,3);if(kind===0&&(c+i/n)%9!==4)kind=1+(c+i/n+j)%3;
+        spolia.push({kind:'spolia'+kind,x:x+nx*side*(half+.02),z:z+nz*side*(half+.02),y:p.y+(q.y-p.y)*u+rng.range(.42,1.15),yaw:Math.atan2(nx*side,nz*side),seed:0,far:75});
       }
     }
     // One small door in every third long stretch, clear of the towers.

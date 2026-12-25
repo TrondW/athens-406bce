@@ -242,7 +242,10 @@ export const outworks={
   },
   // Pieces of older monuments set into the socle. Each takes the place of a block:
   // its face lies a finger proud of the course, with an open joint all round (B193).
-  spolia0(k){for(const [x,r] of [[-.62,.4],[.3,.4],[1.18,.36]]){k.turn([[r,-.3],[r,0],[0,0]],poros,[x,.1,.05],[Math.PI/2,0,0],24);k.box(.09,.09,.012,soot,[x,.1,.055]);}},
+  spolia0(k){// Flush with the blocks, a thin joint cut round each: drums of three sizes, one laid lower.
+    for(const [x,y,r,t] of [[-.86,.02,.33,.94],[.02,.10,.46,1],[1.02,-.08,.38,.88]]){
+      k.turn([[r+.016,-.2],[r+.016,.004],[0,.004]],seam,[x,y,.028],[Math.PI/2,0,0],28);k.turn([[r,-.2],[r,0],[r-.012,.008],[0,.008]],poros.map(c=>c*.72*t),[x,y,.028],[Math.PI/2,0,0],28);
+      k.box(.085,.085,.004,soot,[x,y,.037],[0,0,.3*x]);}},
   // The base with the ball players came out of this wall (Athens, NM 3476).
   // Its red ground and six men are only suggested here.
   spolia1(k){
