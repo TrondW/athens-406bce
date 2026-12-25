@@ -177,7 +177,10 @@ export function finish(group,parts,random){
     ensureStoneUV(g);
     if(key==='clay-floor')tintFloor(g,tints[key]);
     const material=key==='clay-floor'?clayFloorMaterial():declareWare(new MeshStandardMaterial({name:'quarter-'+key,color:tints[key],
-      roughness:key==='forged-iron'?.67:.92,vertexColors:true}),key);
+      roughness:key==='forged-iron'?.67:.92,vertexColors:true}),
+      // Every tile here is modelled. A photograph of a tiled roof laid over them
+      // prints a second set, and drawn out along the slope it looks like planks (B206).
+      key==='terracotta'?'pottery':key);
     const mesh=new Mesh(g,material);
     mesh.name=group.name+':'+key;
     mesh.castShadow=mesh.receiveShadow=mesh.userData.castShadow=true;

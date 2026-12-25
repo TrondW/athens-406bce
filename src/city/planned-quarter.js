@@ -75,20 +75,38 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
     cap.quadP([s,y-.045,w],[s,y-.03,v],[e,t-.03,v],[e,t-.045,w],k);
     cap.quadP([e,t-.045,-w],[e,t-.03,-v],[s,y-.03,-v],[s,y-.045,-w],k);
   }
-  // Cover tiles laid across the wall, each with a slight tilt of its own.
+  // Fired cover tiles laid across the wall. Each is bent a little over the
+  // ridge, tucks one edge under its neighbour and shows the thick other one.
+  const HALF=[[1,-.028],[.55,.036],[0,.078]];
   for(let s=a+.02;s<b-.12;s+=.27){
-    const y=line(s+.13)+top(s+.13)+.002,lift=line(s+.26)+top(s+.26)-line(s)-top(s),k=[.80+.34*random(),0,0,0],o=.012*random(),w=T/2+.075+.02*random();
-    const p=(u,z,v)=>[s+u,y+(u-.13)*lift/.26+v+o,z];
-    for(const [z,q] of [[w,-1],[-w,1]]){
-      const e=[p(-.01,z,-.028),p(.285,z,-.022),p(.285,0,.081),p(-.01,0,.075)],d=[p(-.01,z,-.052),p(.285,z,-.046)];
-      if(q<0){tile.quadP(...e,k);tile.quadP(d[0],d[1],e[1],e[0],k)}else{tile.quadP(e[1],e[0],e[3],e[2],k);tile.quadP(d[1],d[0],e[0],e[1],k)}
+    const y=line(s+.13)+top(s+.13)+.004,lift=line(s+.26)+top(s+.26)-line(s)-top(s),tone=.78+.36*random(),k=[tone,0,0,0],dark=[tone*.62,0,0,0],o=.010*random(),w=T/2+.075+.02*random(),skew=.016*(random()-.5);
+    const p=(u,z,v)=>[s+u+skew*z/w,y+(u-.13)*lift/.26+v+o+(u>.2?.013:-.004),z];
+    for(const q of [1,-1]){
+      const quad=(m,g,A,B,C,D)=>q>0?m.quadP(A,B,C,D,g):m.quadP(B,A,D,C,g);
+      for(let c=1;c<3;c++){
+        const [e,v]=HALF[c-1],[f,h]=HALF[c],z=q*w*e,n=q*w*f;
+        quad(tile,k,p(-.012,z,v),p(.283,z,v),p(.283,n,h),p(-.012,n,h));
+        quad(tile,dark,p(.283,z,v-.024),p(.283,n,h-.024),p(.283,n,h),p(.283,z,v));
+      }
+      const z=q*w,v=HALF[0][1];
+      quad(tile,k,p(-.012,z,v-.024),p(.283,z,v-.024),p(.283,z,v),p(-.012,z,v));
       // The eave seen from below, back to the plaster. Without it the lip hangs in the air.
-      const i=[p(-.01,-q*(T/2-.06),-.034),p(.285,-q*(T/2-.06),-.034)];
-      q<0?tile.quadP(d[0],i[0],i[1],d[1],k):tile.quadP(d[1],i[1],i[0],d[0],k);
+      const r=q*(T/2-.06);
+      quad(tile,dark,p(-.012,r,-.044),p(.283,r,-.044),p(.283,z,v-.024),p(-.012,z,v-.024));
+      if(s<a+.03)quad(tile,k,p(-.012,0,-.05),p(-.012,z,-.052),p(-.012,z,v),p(-.012,0,.078));
     }
-    if(s+.27>=b-.12)tile.quadP(p(.285,w,-.044),p(.285,-w,-.044),p(.285,0,.081),p(.285,0,.081),k);
-    if(s<a+.03)tile.quadP(p(0,-w,-.05),p(0,w,-.05),p(0,0,.075),p(0,0,.075),k);
   }
+}
+// Where two walls meet, a hipped tile covers the crossing of their ridges.
+function cornerTile(parts,line,random,s,{T,high}){
+  const tile=parts.tiles,y=line(s)+high+.045,w=T/2+.115,k=[.84+.24*random(),0,0,0],dark=[k[0]*.62,0,0,0];
+  const ring=(r,v)=>[[-r,-r],[r,-r],[r,r],[-r,r]].map(([u,z])=>[s+u,y+v,z]);
+  const low=ring(w,-.040),lip=ring(w,-.012),mid=ring(w*.5,.062),peak=[s,y+.105,0];
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    tile.quadP(low[j],low[i],lip[i],lip[j],k);tile.quadP(lip[j],lip[i],mid[i],mid[j],k);tile.triP(mid[j],mid[i],peak,k);
+  }
+  tile.quadP(low[0],low[1],low[2],low[3],dark);
 }
 // The line a mason stretches along the ground: even over some six metres, so
 // that the wall does not wave with every hollow. `sink` is how far the footing
@@ -113,6 +131,8 @@ function yardWall(parts,grade,random,[x,z,u,v],{length,low,gate,grow,...options}
   const run=(a,b)=>{
     for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(Math.atan2(z-v,u-x));
     stretch(parts,line,random,a,b,{T,low,...options});
+    // `grow` is longer than .05 only where another wall is met.
+    if(!low)for(const [end,s,g] of [[from,0,grow[0]],[to,length,grow[1]]])if(g>.05&&(end===a||end===b))cornerTile(parts,line,random,s,{T,...options});
     for(const m of Object.values(parts))m.pop();
   };
   if(gate===null)return run(from,to);
