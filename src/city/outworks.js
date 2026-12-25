@@ -12,10 +12,10 @@ import {isInsideThemistocleanWall,ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,L
 import {corners,overlap} from './city-plan.js';
 import {onPlannedGround} from './public-places.js';
 import {touchesBurialPlot} from './kerameikos-plots.js';
-import {outworkModel,troughWater} from '../world/outworks-kit.js';
+import {outworkModel,spoliaWidth,troughWater} from '../world/outworks-kit.js';
 import {kitMaterial,surfaced} from '../world/sanctuary-surface.js';
 import {declareFinish} from '../materials/finish.js';
-import {stoneFaces} from './kerameikos-stone.js';
+import {courseBed,stoneBed,stoneFaces} from './kerameikos-stone.js';
 import {RNG} from '../core/rng.js';
 import {tread} from './trodden.js';
 import {campSites,campRow,campPoint} from './long-wall-camp.js';
@@ -151,7 +151,7 @@ export function outworksPlan(free){
 // Fitted stones and older pieces on the foot of the wall, near the walker.
 // The courses run in lengths of about 26 m with a straight joint between.
 // Such joints would suit gangs working side by side, but are conjectural.
-function wallCells(courses){
+export function wallCells(courses){
   const cells=[],spolia=[],posterns=[];
   for(const [c,{stations,half,nx,nz,towers}] of courses.entries()){
     const rng=new RNG('socle/'+c),n=4;
@@ -159,7 +159,8 @@ function wallCells(courses){
     const pier=d=>Math.abs((((d-stations[0].d)%26)+26)%26-13);
     for(let i=0;i<stations.length-1;i+=n){
       const part=stations.slice(i,Math.min(stations.length,i+n+1));if(part.length<2)continue;
-      const mid=part[part.length>>1];cells.push({part,half,x:mid.x,z:mid.z,seed:71000+c*211+i});
+      const mid=part[part.length>>1],old=[],first=part[0].d,long=part.at(-1).d-first;cells.push({part,half,old,x:mid.x,z:mid.z,seed:71000+c*211+i});
+      const turned=Math.sign((part[0].z-part.at(-1).z)*nx+(part.at(-1).x-part[0].x)*nz);
       const count=rng.int(0,2);
       for(let j=0;j<count;j++){
         const t=rng.range(.12,.88)*(part.length-1),f=Math.floor(t),p=part[f],q=part[f+1],u=t-f,d=p.d+(q.d-p.d)*u;
@@ -167,8 +168,16 @@ function wallCells(courses){
         // The country face is the one a reader of Thucydides would search.
         const side=j%2&&rng.random()<.5?1:-1,x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u;
         // Column drums lie in few places only: one stretch of wall in nine has them.
-        let kind=rng.int(0,3);if(kind===0&&(c+i/n)%9!==4)kind=1+(c+i/n+j)%3;
-        spolia.push({kind:'spolia'+kind,x:x+nx*side*(half+.02),z:z+nz*side*(half+.02),y:p.y+(q.y-p.y)*u+rng.range(.42,1.15),yaw:Math.atan2(nx*side,nz*side),seed:0,far:75});
+        let kind=rng.int(0,3);if((c+i/n)%9===4&&!j)kind=0;else if(!kind)kind=1+(c+i/n+j)%3;
+        // It fills a whole course of the socle between the soil and the brick, flush with its neighbours (B279).
+        const wide=spoliaWidth[kind]/2,s=d-first,near=part.filter(p=>Math.abs(p.d-d)<wide+(long/(part.length-1))).map(p=>p.y),low=Math.min(...near),high=Math.max(...near);
+        let row=Math.ceil((high+.06)/courseBed);if(rng.random()<.4&&(row+2)*courseBed<low+stoneBed-.02)row++;
+        if((row+1)*courseBed>low+stoneBed-.02||s-wide<.4||s+wide>long-.4)continue;
+        const X=x+nx*side*(half+.04),Z=z+nz*side*(half+.04);
+        // Two of a kind are never seen together.
+        if(spolia.some(o=>{const l=Math.hypot(o.x-X,o.z-Z);return l<6||l<60&&o.kind==='spolia'+kind}))continue;
+        old.push({side:side*turned,row,from:s-wide,to:s+wide});
+        spolia.push({kind:'spolia'+kind,x:X,z:Z,y:(row+.5)*courseBed,yaw:Math.atan2(nx*side,nz*side),seed:0,far:95});
       }
     }
     // One small door in every third long stretch, clear of the towers.
@@ -233,7 +242,7 @@ export function buildOutworks({ground,courses,limestone,world,fire}){
       if(d>o.far||o.mesh||made&&!all)continue;
       if(o.part){
         // Built when first near, and thrown away when far behind.
-        const s=stoneFaces(o.seed,{square:true});s.steps(o.part,o.half+.05);o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
+        const s=stoneFaces(o.seed,{square:true});s.steps(o.part,o.half+.05,{old:o.old});o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
         o.mesh.castShadow=o.mesh.userData.castShadow=false;made=true;
       }else if(o.show){
         // One new kind of dwelling a frame. A known kind costs nothing.

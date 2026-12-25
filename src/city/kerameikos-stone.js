@@ -9,6 +9,8 @@ import {heightAt} from '../world/athens_heightfield.js';
 // The reported 1.70 m west of the Sacred Gate is a surviving height.
 // Leave a little more height for the reconstructed bed of the mudbrick.
 export const stoneBed = 1.92;
+/** Height of the level courses along the wall. */
+export const courseBed = .68;
 const inset = .035;
 
 // In elevation, a trimmed corner is shared with a neighbour or filled
@@ -128,7 +130,9 @@ export function stoneFaces(seed,{square=false}={}){
     },
     // Level courses on the 68 cm beds that the towers have too. Where the ground
     // rises they step up with it, and their lowest blocks go under the soil.
-    steps(stations,half,{top=stoneBed,low=-.95,bed=.68}={}){
+    // `old` are reused stones that fill a course from bed to bed, {side, row, from, to} in metres along
+    // the stretch: their neighbours are cut to fit, and the stone itself is drawn by whoever set it.
+    steps(stations,half,{top=stoneBed,low=-.95,bed=courseBed,old=[]}={}){
       const a=stations[0],b=stations.at(-1),length=b.d-a.d,tx=(b.x-a.x)/length,tz=(b.z-a.z)/length;
       const line=s=>{const t=Math.max(0,Math.min(1,s/length))*(stations.length-1),i=Math.min(stations.length-2,Math.floor(t));return stations[i].y+(stations[i+1].y-stations[i].y)*(t-i)};
       const ys=stations.map(s=>s.y),r0=Math.floor((Math.min(...ys)+low)/bed),r1=Math.ceil((Math.max(...ys)+top)/bed);
@@ -146,9 +150,24 @@ export function stoneFaces(seed,{square=false}={}){
             if(y<need&&y+bed>foot)row.push({x,end,y,head:need-y<bed/2?y+bed/2:y+bed,tone,depth});
             x=end;
           }
+          for(const o of old)if(o.side===side&&o.row===r){
+            const p=side>0?o.from:length-o.to,q=side>0?o.to:length-o.from;
+            for(let i=row.length-1;i>=0;i--){
+              const s=row[i];if(s.end<=p||s.x>=q)continue;
+              const rest=[];if(p-s.x>.02)rest.push({...s,end:p});if(s.end-q>.02)rest.push({...s,x:q});
+              row.splice(i,1,...rest);
+            }
+            const i=row.findIndex(s=>s.x>=q-.01),at=i<0?row.length:i;
+            row.splice(at,0,{x:p,end:q,y,head:y+bed,old:true});
+            // No mason sets a sliver: a narrow rest goes to the stone beyond it.
+            const a=row[at-1],b=row[at-2],c=row[at+1],d=row[at+2];
+            if(a&&b&&a.end-a.x<.3&&Math.abs(b.end-a.x)<.01&&!b.old&&b.head===a.head){b.end=a.end;row.splice(at-1,1)}
+            if(c&&d&&c.end-c.x<.3&&Math.abs(d.x-c.end)<.01&&!d.old&&d.head===c.head){d.x=c.x;row.splice(row.indexOf(c),1)}
+          }
           rows.set(r,row);
         }
         for(const [r,row] of rows)for(const [i,s] of row.entries()){
+          if(s.old)continue;
           const {x,end,y,head,tone,depth}=s,kind='limestone',back=-.38,one=(outline,project,t=tone)=>lay({outline,kind,tone:t,depth:0,edge:true},project);
           lay({outline:[[x,y],[end,y],[end,head],[x,head]],kind,tone,depth},put);
           // What the next course and the next block leave open shows its top and end.
