@@ -1297,7 +1297,14 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     vec2 slope=vec2(dFdx(relief),dFdy(relief))+scan;
     // The grain of a board is a few tenths of a millimetre deep. Any steeper and a low
     // sun turns every fibre into a white fleck.
-    if(afStyle==9)normal=afSlope(normal,slope*(.34-.17*film)*detail,.17);
+    if(afStyle==9){
+      float graze=1.;
+      // On a face the sun only just misses or strokes, the fibres shade one another: no grain stands out into its light.
+      #if NUM_DIR_LIGHTS > 0
+        graze=.12+.88*smoothstep(.06,.38,abs(dot(nonPerturbedNormal,directionalLights[0].direction)));
+      #endif
+      normal=afSlope(normal,slope*(.34-.17*film)*detail*graze,.17*graze);
+    }
     else normal=afSlope(normal,slope*(1.-.55*film)*detail,.49);
   #elif defined(AF_STREET_JAR) || defined(AF_SLIP)
     vec2 slope=vec2(dFdx(relief),dFdy(relief))+.000084*resolveRib*vec2(dFdx(rib),dFdy(rib));
