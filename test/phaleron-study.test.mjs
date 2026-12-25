@@ -54,7 +54,10 @@ test('dry study and clipped city walks are distinct, with repeatable collision h
  assert.equal(a.n,1319);
  // It was 508 until 71ddbfb. The handspikes of a court well at (235, 378)
  // reach less far than its crank did and leave three more samples free.
- assert.equal(a.contacts,505);
+ // 505 until 24 December 2026. Walls, lintels and socles of the houses are now
+ // solid where they are drawn: 19 samples in a doorway at (242, 310) came free,
+ // six beside house walls were added.
+ assert.equal(a.contacts,492);
  assert.deepEqual(a.trials.map(t=>t.hz),[30,60]);
  for(const t of a.trials)for(const r of [t.study,t.city]){
   assert.equal(r.air,0);assert.ok(r.turn&&r.finish<.13);assert.deepEqual(r.contacts,{});
