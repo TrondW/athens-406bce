@@ -33,3 +33,10 @@ test('an arbour is light from afar and stands at head height',()=>{
   assert.ok(near.index.count/3<900&&far.index.count/3<80,`${near.index.count/3} ${far.index.count/3}`);
   assert.ok(far.boundingBox.max.y>2.2&&far.boundingBox.max.y<3.2);
 });
+
+test('an arbour seen from afar still stands on its posts',()=>{
+  const g=farArbor(),p=g.attributes.position,feet=new Set();
+  for(let i=0;i<p.count;i++)if(p.getY(i)<0)feet.add(Math.sign(p.getX(i))+','+Math.sign(p.getZ(i)));
+  assert.equal(feet.size,4,'one foot at every corner');
+  assert.ok(g.index.count/3<=80,'and it stays light');
+});

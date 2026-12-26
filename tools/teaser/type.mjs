@@ -1,0 +1,14 @@
+// node type.mjs all | span FROM TO | tail FROM | preview t…   run in the work folder;     lettering with a clear ground, 3840x2160; type/map.json says which picture belongs to which frame
+import {writeFileSync,mkdirSync} from 'node:fs';
+const puppeteer=(await import('puppeteer-core')).default;
+const chrome=await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--allow-file-access-from-files','--hide-scrollbars']});
+const [,,what,...ts]=process.argv,W=process.cwd()+'/';
+try{const page=await chrome.newPage();page.on('pageerror',e=>console.log('ERROR',e.message));await page.setViewport({width:1920,height:1080,deviceScaleFactor:2});await page.goto(new URL('type.html',import.meta.url).href);await page.evaluate(async()=>{await Promise.all([...document.fonts].map(f=>f.load()));await document.fonts.ready;await document.querySelector('.coin').decode()});
+ console.log(await page.evaluate(()=>[...document.fonts].filter(f=>f.status!=='loaded').length+' letters missing'));
+ if(what==='preview'){for(const t of ts){await page.evaluate(t=>{at(t);document.body.style.background='linear-gradient(90deg,#9ab,#dcb)'},+t);await page.screenshot({path:W+`prev/t-${t}.png`,clip:{x:0,y:0,width:1920,height:1080,scale:.5}})}}
+ else if(what==='span'){const map=JSON.parse((await import('node:fs')).readFileSync(W+'type/map.json','utf8')),seen=new Map();let n=0;for(let f=Math.round(+ts[0]*30);f<Math.round(+ts[1]*30);f++){const s=await page.evaluate(t=>at(t),f/30+1e-6);if(!s){map[f]=null;continue}if(!seen.has(s)){const name='i'+String(n++).padStart(4,'0')+'.png';await page.screenshot({path:W+'type/'+name,omitBackground:true,optimizeForSpeed:true});seen.set(s,name)}map[f]=seen.get(s)}writeFileSync(W+'type/map.json',JSON.stringify(map));console.log(n,'pictures of the span')}
+ else if(what==='tail'){const map=JSON.parse((await import('node:fs')).readFileSync(W+'type/map.json','utf8')),seen=new Map();let n=0;for(let f=Math.round(+ts[0]*30);f<1800;f++){const s=await page.evaluate(t=>at(t),f/30+1e-6);if(!s){map[f]=null;continue}if(!seen.has(s)){const name='e'+String(n++).padStart(4,'0')+'.png';await page.screenshot({path:W+'type/'+name,omitBackground:true,optimizeForSpeed:true});seen.set(s,name)}map[f]=seen.get(s)}writeFileSync(W+'type/map.json',JSON.stringify(map));console.log(n,'pictures again')}
+ else{mkdirSync(W+'type',{recursive:true});const map=[],seen=new Map();let n=0;for(let f=0;f<1800;f++){const s=await page.evaluate(t=>at(t),f/30+1e-6);if(!s){map.push(null);continue}
+   if(!seen.has(s)){const name=String(n++).padStart(4,'0')+'.png';await page.screenshot({path:W+'type/'+name,omitBackground:true,optimizeForSpeed:true});seen.set(s,name)}map.push(seen.get(s))}
+   writeFileSync(W+'type/map.json',JSON.stringify(map));console.log(n,'pictures')}
+}finally{await chrome.close()}

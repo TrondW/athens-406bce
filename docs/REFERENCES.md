@@ -8,6 +8,7 @@ each one teaches us. Techniques only: copy no code, models, images or text.
 | [Ride a bike through New York](https://bikenyc.netlify.app/) | 2026-12-21 | A whole dense city, complete at eye level, from a small download |
 | [MANIFEST](https://github.com/Kaivenofficial/manifest) | 2026-12-21 | One counted list drives picture, captions and checks, and the plan is graded before rendering |
 | [Ruhrside](https://ruhrside.com/) | December 2026 | Not yet written up here |
+| [Roma](https://roma.goskip.app/) | 2026-12-24 | A light trail to the goal, a companion who explains the keys in character, a short montage after the title. Offered to the owner, not built |
 | [EpicVogel post](https://x.com/EpicVogel/status/2135074158677557334) | December 2026 | Not yet written up here |
 
 ## Ride a bike through New York

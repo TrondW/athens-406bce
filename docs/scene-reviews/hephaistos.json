@@ -55,6 +55,27 @@
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/148003.pdf#page=10"
         ]
+      },
+      {
+        "view": "v035",
+        "subject": "The climb from the market",
+        "status": "corrected",
+        "evidence": "Thompson dates the monumental flight on the east not before the middle of the first century CE, from pottery beneath it, and reports traces of packed earth and an informal earth incline.",
+        "model": "The axial stair is gone; an earth climb leads up (D25). Its line and grade in 406 are conjectural. The three steps of the temple itself stay.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146648.pdf#page=1",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146648.pdf#page=5"
+        ]
+      },
+      {
+        "view": "v034",
+        "subject": "Capitals of the outer columns",
+        "status": "corrected",
+        "evidence": "On a Doric capital the flutes end below the rings and the echinus above them is smooth. Miles and Lynch measure capitals of the west front: abaci of 1.14 to 1.1535 m on the standard and slightly enlarged ones, 1.175 and 1.189 m at the corners.",
+        "model": "The outer capitals have a plain round echinus over four rings; the flutes stop below. The exact curve of the profile is our own.",
+        "sources": [
+          "https://doi.org/10.2972/hes.2024.a929937"
+        ]
       }
     ]
   }

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-26T22:50:27.927Z",
+  "task": "teaser-film",
+  "who": "auditor",
+  "title": "The opening, made again from the repository",
+  "paragraph": "The critic found that the script which draws the plan on the ground was missing from tools/teaser. It is there now. The whole opening was filmed again from that folder, small, and put together. Above the film the owner accepted, below the new take: the same lines, the same rise, other clouds.",
+  "image": "docs/coordination/visuals/teaser-opening-remade-20261226.jpg",
+  "caption": "Six moments of the opening, above the film, below the retake",
+  "source": "tools/teaser/lines.js",
+  "hash": "ef2ff366002a11eac4ab00972d6257e20b11bf3b668737d82be565c8e6308f90"
+}

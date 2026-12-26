@@ -6,7 +6,7 @@
   "scripts": {
     "athens": "node tools/athens.mjs",
     "test": "node --test test/*.test.mjs",
-    "history:build": "node tools/reconstruct.mjs atlas",
+    "history:build": "ATHENS_PLAN=old node tools/reconstruct.mjs atlas",
     "history:check": "node tools/history.mjs && node tools/reconstruct.mjs check && node --test test/terrain-provenance.test.mjs test/historical-register.test.mjs",
     "reconstruct": "node tools/reconstruct.mjs",
     "serve": "node tools/serve.mjs",

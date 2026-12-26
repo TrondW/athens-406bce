@@ -25,3 +25,7 @@ The page is opened with `crowd=film`, which nothing else uses.
 ## Sound
 
 `tools/film-score.py` makes the score by calculation. It is new music on a plucked string in a Greek Dorian scale, with wind and cicadas. It does not quote an ancient tune, and it uses no recordings.
+
+## The teaser of 26 December 2026
+
+A second film, 60 seconds, shot in the game page as well as in the film page. How it is made and where its numbers come from: [tools/teaser](../../tools/teaser/README.md).

@@ -41,6 +41,8 @@ After an authorised source edit, coordinate one export using `npm run history:bu
 | How does the port work? | [Attic coast and ports](ATTIC_COAST.md), [river courses](ATTIC_WATERS.md), [independent mesh comparisons](HYDROLOGY.md). Distinguish the city gates at Piraeus, three harbour basins and Phaleron's open roadstead. Verify all water crossings, working quays and dry viewpoints. |
 | How were homes and workshops made? | [Domestic materials](DOMESTIC_MATERIALS.md), [Agora quarters](AGORA_QUARTERS.md), [western hills](WESTERN_HILLS.md), [fitted houses and catalogue](RECONSTRUCTION.md). Record the observed fabric separately from the restored courses, roof, timber, plaster and furnishings. |
 | How was the city fed? | [Land, food and water](#land-food-and-water), [daily life](DAILY_LIFE.md), [ports](ATTIC_COAST.md). |
+| What did things cost, what did the law say, what happened in which month? | [Facts for the story](life/HISTORY.md), [prices, coins and measures](life/PRICES.md), [clothes](life/WEAR.md). See [the life behind the story](#the-life-behind-the-story). |
+| What does a visitor read at a place? | The ten place files in [src/data/learn](../src/data/learn/), one for each part of the city. See [what the visitor is told](#what-the-visitor-is-told). |
 | How did people use the spaces? | [Daily life](DAILY_LIFE.md), [courtyard evidence](COURT_LIFE.md), [neighbourhood review](coordination/LIFE.md), [vegetation evidence](URBAN_FLORA.md). The proposed use of each infill lot stays outside the excavation record. |
 
 The [compiler](../tools/history.mjs) joins these inputs by stable place ID. The generated register contains the rules, terrain manifest, exclusions, control list, sites and source index. Follow each site's source IDs within the same snapshot. Cite the URL, edition, page, plate or figure in subsequent work. Generated reference numbers can change with the source order.
@@ -140,6 +142,50 @@ The city of 406 BCE lived on sea-borne grain and on what grew close to its wall.
 | Thirteen old fields along the roads | [wayside-plan.js](../src/world/wayside-plan.js) | Low walls, stone heaps, a path to a shade tree, weeds of a dry summer |
 
 All of them are entered in the [register of reserved ground](../src/data/reserved-ground.js), so houses, trees and grass keep clear. Plants come from the [plant library](PLANT_LIBRARY.md) (`D23`). A plant that Greece did not know in 406 BCE, such as bougainvillea, prickly pear, tomato, maize or orange, never grows here; dog rose, ivy, vine, bindweed and pomegranate give the colour instead.
+
+## The register in numbers
+
+Counted on 26 December 2026. A find is one entry of our register of excavations: a house, a workshop, a well, a cemetery or, in 150 cases, a stretch of street. Its fit says whether it can have stood or been in use in summer 406. `node tools/reconstruct.mjs check` prints the totals. They differ from the raw `fit` fields of the files, because eleven doubtful dates have been settled since in `data/survey` (`decision`).
+
+| Part | Finds | Fit | Cannot be dated closely enough | Out |
+| --- | ---: | ---: | ---: | ---: |
+| [Agora](../data/archaeology/agora.json) | 72 | 49 | 15 | 8 |
+| [East](../data/archaeology/east.json) | 68 | 25 | 31 | 12 |
+| [Hills](../data/archaeology/hills.json) | 56 | 12 | 28 | 16 |
+| [Roads](../data/archaeology/roads.json) | 100 | 30 | 63 | 7 |
+| Together | 296 | 116 | 137 | 43 |
+
+These are the finds we have registered, not all that are known. Say "296 excavated finds, each weighed against summer 406". Never say "every known dig". Finds that are out are kept with the reason, so that nobody builds them by mistake. For known places that the city leaves out, see `D35`, point 6, in the [decisions](coordination/DECISIONS.md).
+
+## What the visitor is told
+
+At a monument the game shows a thing to notice, what Lykos makes of it, and then the notes. Every note carries one of three marks, and the visitor sees it:
+
+- **Attested**: an ancient text, an inscription or the remains say so. The source stands beside it.
+- **Likely**: a reasonable step from the evidence, or the view of a named scholar.
+- **Ours**: we had to choose. It says what we chose.
+
+There are 777 such notes: 418 attested, 130 likely and 229 ours. Attested notes always name their source. Nineteen of the likely ones name none, because they are our own inference; where a scholar says it, name them. Whoever writes a new note gives it a mark, keeps the three apart, and never moves a note up a step because it sounds good. When the city changes, the notes that describe it change with it. What Lykos says aloud is his opinion and may be wrong; the notes may not.
+
+## The life behind the story
+
+The story runs from late summer 406 to spring 404. The city stays as it was in summer 406. Later events come as news, scenes and changes at single places. The dates below, with their sources, stand in [HISTORY.md](life/HISTORY.md), section 6; law and status are in section 3, houses in section 4. That file runs on to 403, the story does not.
+
+| When | What the story leans on | Book |
+| --- | --- | --- |
+| August to about November 406 | Arginousai, the trial of the generals and the man on the meal tub (Xenophon, *Hellenika* 1.6 and 1.7); the freeing of the rowers (Aristophanes, *Frogs* 686-705) | One |
+| Winter 406/5 | What a freed man may own and must prove, neighbours, a claim before the court; the old temple of Athena burns (*Hellenika* 1.6.1). **Disputed:** the sentence also names an eclipse of the moon, which points to spring 406. The story puts the fire in winter and says that the date is uncertain | Two |
+| Winter to spring 405 | A comic chorus at the Lenaia; the *Frogs* won there early in 405 | Three |
+| Spring to autumn 405 | Grain from over the sea, Aigospotamoi (*Hellenika* 2.1), the night the Paralos came in (2.2.3) | Four |
+| Autumn 405 to spring 404 | The blockade, hunger, the decree of Patrokleides, the walls taken down (*Hellenika* 2.2; Andokides 1.73-79) | Five |
+
+- **Invented:** Lykos, his neighbours, their houses and everything they say. The recorded events do not change, whatever the player does.
+- **Marks.** The museum notes and the clothes use attested, likely and ours. `HISTORY.md` has a finer scale: attested, inferred, disputed, game choice, and (L) for evidence later than spring 404. Statements with † or ‡ rest on a passage nobody has opened yet. Open it before such a line becomes a label or the main point of a scene. The task is `history-passages`.
+- **Money.** The unit is the obol, six to a drachma. Prices with a source and prices of our own are kept apart in [PRICES.md](life/PRICES.md).
+- **Clothes.** 30 garments in `src/life/wear/catalogue.js`, each with a note on what is known, likely and ours.
+- **Popular errors** to keep out are listed in `HISTORY.md`, section 9: pay for the Assembly in 406, chained galley slaves, jurors of 22, numbered hours, guides called *exegetai*.
+
+**Herms.** 47 stand in the city, all listed in [herms.js](../src/data/herms.js): 36 are placed from that table, 11 belong to a street, a gate, a quarter or the theatre that brings its own. Six stand by roads in the manner of Hipparchos, with the place on one side and a maxim on the other. Three were broken in the night of 415 and mended, two came through it whole. The Greek on them is ours, except two maxims handed down as those of Hipparchos ([Plato], *Hipparchos* 229). That a man can travel by them is a game choice; the card of a stone does not say so yet.
 
 ## What enforcement covers
 

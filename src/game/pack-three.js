@@ -30,7 +30,7 @@ const day=(m,d)=>({day:[m,d]});
 export const people={
   euthias:{name:'Euthias',called:'a poet who has come last three times',who:{seed:3203,sex:'men',age:'adult',head:'C',dress:'himation',cloth:0xb5562f,border:0x2f425f,pattern:2,shod:true,tall:1.04}},
   midon:{name:'Midon',called:'the piper',who:{seed:3209,sex:'men',age:'adult',head:'B',dress:'himation',cloth:0x5e6f55,border:0xd9c08a,pattern:1,shod:true,tall:.96}},
-  glaukias:{name:'Glaukias',called:'the salt-seller’s boy',who:{seed:3217,sex:'boys',age:'child',cloth:0xcdbf9d,border:0x3c5a6a,tall:1.0}},
+  glaukias:{name:'Glaukias',called:'the salt-seller’s boy',who:{seed:3217,sex:'men',age:'child',cloth:0xcdbf9d,border:0x3c5a6a,tall:1.0}},
   satyra:{name:'Satyra, who sells salt',called:'the salt-seller',who:{seed:3221,sex:'women',age:'adult',cloth:0x6f7f86,border:0xe8dcc0,cap:true,tall:1.02}},
 };
 export const things={

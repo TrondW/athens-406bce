@@ -884,5 +884,260 @@
     "inputs": [
       "docs/coordination/plant-holds79.md"
     ]
+  },
+  {
+    "id": "release-repairs",
+    "priority": 0,
+    "critic": "stewardship",
+    "title": "Put the book three repair online",
+    "criteria": "Origin D39, 26 Dec 2026. The page online is the code of 8d14d6c. It still stops when the salt-seller’s boy comes near in book three (B289), and far arbours float over 1,573 roof terraces (B290). Both are repaired in git. After the owner’s yes: build as in HOSTING.md after the build now online, walk that build in a browser, look for 404, upload in two steps, and check the public address. Record the version and the way back.",
+    "inputs": [
+      "docs/HOSTING.md",
+      "src/game/pack-three.js",
+      "src/city/court-green.js",
+      "test/cast.test.mjs",
+      "test/court-green.test.mjs"
+    ]
+  },
+  {
+    "id": "story-playthrough",
+    "priority": 0,
+    "critic": "experience",
+    "title": "Play all five books from beginning to end",
+    "criteria": "Origin D39, 26 Dec 2026. Books two, four and five have been run by tests and step by step, never played through on the page. Play each from its first to its last step with real inputs, saving, closing and coming back once in every book. No step blocks, no goal is without a place or a person, nobody is missing, no error in the console. Note where it drags, where the money is too easy or too short, and every line that sounds written. Somebody listens to the sound with their ears: until now it was only measured. Threads that books four and five do not take up again: Pamphilos and forgiveness, the mistake of the treasurer, and what b3:place, b3:jug and b3:bowls remember (docs/life/CALLBACKS-TWO-THREE.md). Tie them up or stop remembering them.",
+    "inputs": [
+      "src/game/packs.js",
+      "docs/life/DESIGN.md",
+      "docs/life/VOICES.md",
+      "docs/SOUND.md"
+    ]
+  },
+  {
+    "id": "load-and-memory",
+    "priority": 0,
+    "critic": "performance",
+    "title": "Start faster and need less memory",
+    "criteria": "Origin D39, 26 Dec 2026. Takes over what is left of slice-loading. Measured on 26 Dec: 38 to 41 s to control on a first visit and still 31 to 35 s with everything in the cache, 5 GB of JavaScript; about 12 GB in all and 8 in the light version (24 Dec). One core builds the city while the others wait. Build whole districts in workers, first the walks of the townspeople (folk-clips.js, 1.2 s). Draw the ivy leaf while loading. Find the halts: 235 ms in the inner fields, 109 to 159 ms in the Street of the Tripods, 149 ms at the Parthenon, and one of 372 ms on the Agora that did not come back. Measure a first visit with and without the store of finished shaders on an empty profile: slice-loading was returned because that pair is missing. Report before and after on one quiet machine. No visible loss. engine.linkMeshes has no guard against linking everything again, which can halt the picture for up to a minute (src/core/gl-engine.js; docs/life/WEAR.md).",
+    "inputs": [
+      "docs/PERFORMANCE.md",
+      "docs/HOSTING.md",
+      "src/living/folk-clips.js",
+      "src/plants/leaf-chart.js"
+    ]
+  },
+  {
+    "id": "real-devices",
+    "priority": 1,
+    "critic": "experience",
+    "title": "Try it on devices nobody has tried yet",
+    "criteria": "Origin D39, 26 Dec 2026. A telephone, a tablet and a gamepad in the hand, a Mac with 8 or 16 GB, Windows, Firefox and Safari. Until now all of them were only imitated. For each: does it start, does the note about small computers say the right thing, can one walk, talk, trade and read, and does it hold for twenty minutes. List faults with device, version and picture.",
+    "inputs": [
+      "src/ui/fit.js",
+      "docs/HOSTING.md"
+    ]
+  },
+  {
+    "id": "city-faults",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Repair what is still open on the bug list of the city",
+    "criteria": "Origin D39, 26 Dec 2026. The list is docs/coordination/bugs (tools/bugs.mjs list open). Open today: earth banks between houses on tall foundations (B138), folds of seated women (B166), pillow rocks under the south cliff (B171), olive forks (B205), the meadow under the city wall (B256), square leaf shadows on farmhouses (B275), skin through a cloak in the Assembly (B291). Not on the list yet, to be looked at and entered with a picture: the ditch beside the kerb near (−377, −214), the wall of the Klepsydra near (−166, −65), trees that seemed to stand over the water at Mounichia. Close an entry only with a picture from the same place. Also: three statue cards on the summit do not fit the figure that stands there (src/data/objects.js against src/world/summit-votives.js): \"A bronze god\" stands beside an armed man, and the casts named for \"A marble girl\" and \"Athena, giver of health\" are to be compared with the ones in use. 39 street doors without steps, 21 rear doors below the ground and the galleries whose stairs carry nobody (DOOR_REPORT=FILE node --test test/door-steps.test.mjs writes the list). Night lamps shine through walls (src/world/night-lights.js).",
+    "inputs": [
+      "docs/coordination/bugs/bugs.json",
+      "src/data/objects.js",
+      "src/world/summit-votives.js"
+    ]
+  },
+  {
+    "id": "light-rebake",
+    "priority": 1,
+    "critic": "rendering",
+    "title": "Bake the light again for the city as it stands now",
+    "criteria": "Origin D39, 26 Dec 2026. The installed light of all four regions (summit, city, tripods, agora-bounce) was baked for an earlier state of the buildings; both --check-inputs runs fail on 26 Dec. How much of it one can see has not been measured. First compare the present light with a draft bake at the Propylaia, in the Agora, at the Dipylon and in the Street of the Tripods, at 09:00 and 15:15. Then bake all four at 768 samples after the repairs in city-faults, check the inputs, and take the same pictures again. Frame time within 1 ms. Serves light and slice-light. Mind: bake-irradiance.mjs knows no --help and starts a full bake at any unknown word, and changing that file changes its own fingerprint.",
+    "inputs": [
+      "pipeline/bake-irradiance.mjs",
+      "pipeline/bake-agora-light.mjs",
+      "src/core/gl-irradiance.js",
+      "src/data/irradiance/city.json"
+    ],
+    "needs": [
+      "city-faults"
+    ]
+  },
+  {
+    "id": "figures-close",
+    "priority": 1,
+    "critic": "cinema",
+    "title": "Bring the townspeople and their clothes up to Lykos",
+    "criteria": "Origin D39, 26 Dec 2026. Lykos was made new from head to foot. People beside him are plainer in face, hair and cloth. Also open: small gaps in cloth when somebody sits or lifts an arm, a tiny hole at the left shoulder of some walkers, a slit in the front of a folded mantle, his skirt restless on stairs, a ragged fold when the arm is held behind the back, a gap above his head when one looks along a hut from inside, the camera close behind his head in the narrowest lanes, and the smear beside walls that R-10 names. Film each at two metres, standing, walking, sitting and on steps. Everybody stays clothed. Extends slice-people. Three garments can be seen in the wardrobe and never bought, because nobody has drawn them: riding cloak, travelling hat and olive wreath (UNDRAWN in src/game/hero-wear.js; docs/life/WEAR.md). test/wear-hands.test.mjs depends on the clock: with the whole Mac busy it once measured a hand 3.6 cm deep in the sack tunic, limit 3.5, and passes alone. Make it independent of the load.",
+    "inputs": [
+      "src/living/cast.js",
+      "src/game/hero-cloth.js",
+      "docs/PEOPLE.md",
+      "docs/life/WEAR.md",
+      "src/game/hero-wear.js"
+    ]
+  },
+  {
+    "id": "harbour-ships",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Make the warships at Zea and Mounichia hold up from the quay",
+    "criteria": "Origin D39, 26 Dec 2026. Seen while filming: from a few metres the triremes at Mounichia are blocky and have no rowers. Hull planking, oar ports, outrigger, ram, painted eye, ropes and gear after the ship-shed remains at Zea, the naval inventories and the reconstruction Olympias, each source named. Say what is measured and what is ours. A crew where the hour asks for one. Matched pictures from the quay and from a boat.",
+    "inputs": [
+      "src/city/ships.js",
+      "src/world/port-model.js"
+    ]
+  },
+  {
+    "id": "west-gable",
+    "priority": 1,
+    "critic": "cinema",
+    "title": "Finish both gables of the Parthenon",
+    "criteria": "Origin D39, 26 Dec 2026. Six groups are carved for it: Athena, Poseidon, both teams of horses, Kekrops and his daughter (src/sculpt/gable-west.js). Everybody else is an older stand-in; the blotchy paint on the standing women, seen through a long lens, is theirs. Missing: the olive tree with the snake in the middle (carved, with three faults, see its report), the chariots with reins and yokes, their drivers Nike and Amphitrite, Hermes and Iris beside them, and the figures D, E, F on the left and P to U on the right. Recipes for the river gods and Kallirrhoe exist in pipeline/statues/gables_west_corners.py and are not in the gable. Name the source for each figure, the Carrey drawing or a fragment, and say what is ours. No rough edges, no blotches, no foot through another. Judge from the terrace, not only in the studio, at 09:00 and 17:00. The unfinished tree and its report lie in the workshop beside the repository, athens-work/unfinished/west-gable-olive. The east gable is unfinished too: right of Poseidon stand older stand-ins (src/sculpt/gable-east.js ends with Poseidon). Missing are Dione with Aphrodite, Hestia, Selene, and Helios with his horses. Artemis is carved and not painted, which leaves about a metre of bare wall.",
+    "inputs": [
+      "src/sculpt/gable-west.js",
+      "src/world/athens_sculptures.js",
+      "pipeline/statues/gables_west.py",
+      "pipeline/statues/gables_west_corners.py",
+      "src/sculpt/gable-east.js"
+    ]
+  },
+  {
+    "id": "parthenon-inside",
+    "priority": 1,
+    "critic": "period",
+    "title": "Bring the great Athena and her hall to the standard of the rest",
+    "criteria": "Origin D39, 26 Dec 2026. Begun on 23 December and never brought in. 1 A new body for the goddess: robe, snake belt, arms and feet; her new head already stands on the old body. Look at it first in the light of the hall, then decide. 2 The hall is too wide: the workshop report athena-room.md gives, without naming its source, 19.2 m inside with the inner columns 5.52 m from the axis, the model has 19.86 and 6.74 (sideAxis in src/arch/parthenon.js). Check both numbers in a published plan before moving anything; the floor, the light baked for the columns, the collision and all furniture hang on them. 3 Check whether the shield, the base with the birth of Pandora and the battle inside the shield are still the quick versions the report names. The unfinished figure and its report lie in the workshop beside the repository, athens-work/unfinished/athena-figure. The findings of the older task athena about her support stay there.",
+    "inputs": [
+      "src/arch/parthenon.js",
+      "src/arch/parthenon-cast.js",
+      "src/arch/parthenon-interior.js",
+      "src/arch/athena-head.js"
+    ]
+  },
+  {
+    "id": "history-passages",
+    "priority": 1,
+    "critic": "period",
+    "title": "Open the passages that were cited from memory",
+    "criteria": "Origin D39, 26 Dec 2026. docs/life/HISTORY.md marks some statements † (passage not opened) or ‡ (known from an abstract or a search summary), and four inscription pages would not open (IG I³ 422, 427, 430, 475). Open each source, confirm or correct the statement, and remove the mark. Begin with those that a scene, a price or a label in the game depends on. Correct the game where the source disagrees. Also: name a source for the 19 likely notes in src/data/learn that have none, or make them ours; find out which hand of the Erechtheion maidens held the bowl; look again at the seven monuments whose dates allow 406 without proving it (D36.6); and tell the visitor on the card of a herm that travelling by them is a game choice. tools/sources.mjs OUTPUT lists all 1,453 statements of the game: 25 stand OPEN, 40 changed after their source was checked, 40 rest on a source that could not be reached, and 320 name none: 301 of those are marked ours and need none, the other 19 are the likely notes above. Begin with those a visitor can read. The first word after the tool is the output file, so give it a path outside the repository.",
+    "inputs": [
+      "docs/life/HISTORY.md",
+      "docs/life/PRICES.md",
+      "tools/sources.mjs"
+    ]
+  },
+  {
+    "id": "public-launch",
+    "priority": 1,
+    "critic": "stewardship",
+    "title": "Everything a public launch still needs",
+    "criteria": "Origin D39, 26 Dec 2026. Today the page is public by link and hidden from search engines. Go through the owner’s list of 20 points for a new website: privacy and terms pages, a social picture, sitemap, a page for wrong addresses, contrast, analytics without cookies and the rest. Keep the short address in the address bar instead of forwarding, without touching the rules of that site. Read the licences once more. Every deployment, every change of address and the step out of hiding needs the owner’s yes. One hair piece in the older crowd models is CC0 in the list of its pack and AGPL3 in its own file. Those models are in neither the repository nor the online build; keep it that way or remove the piece.",
+    "inputs": [
+      "docs/HOSTING.md",
+      "ATTRIBUTIONS.md"
+    ],
+    "needs": [
+      "release-repairs",
+      "story-playthrough"
+    ]
+  },
+  {
+    "id": "owner-choices",
+    "priority": 2,
+    "critic": "stewardship",
+    "title": "Decisions that only the owner can make",
+    "criteria": "Origin D39, 26 Dec 2026. Ask one at a time, with a recommendation; record each answer in DECISIONS.md. 1 Remove the imagined city (?fantasy=1)? 2 Delete the unused earlier program (D36.8)? 3 Settle on WebGL and drop WebGPU? 4 Which one-off tools may go? 5 Downloads: Rocketbox movements (156 MB, MIT; four of its bodies are in use already), Ohio State movements (10.5 MB, CC BY 3.0), MakeHuman faces (76.5 MB, CC0), six museum scans (about 366 MB), and the plant scene named at the end of PLANT_TODO.md (469 MB). 6 Which pauses of D10 and D12 still hold, now that work went on to the whole city? 7 Keep 50 GB of raw evidence and old output, or move it to an archive? A jump still carries him up walls of 1.3 to 2.3 m: keep it, or stop it?",
+    "inputs": [
+      "docs/coordination/DECISIONS.md"
+    ]
+  },
+  {
+    "id": "board-recheck",
+    "priority": 1,
+    "critic": "stewardship",
+    "title": "Look again at approvals whose files have changed",
+    "criteria": "Origin D39, 26 Dec 2026. About fifty approvals were given before the game and the city repairs changed the files behind them, so the board marks them as stale. That does not say that the work got worse. Go through them by group, not one by one: let an independent critic confirm, return or retire each, and say so on the board. Two decisions never had an independent review at all, D33 and D35, and D34 left seven walking checks skipped since the wall moved. tools/city-fingerprint.mjs counts only some 4,200 of 10,800 trees. Directions of 18 to 22 December that later work has overtaken are withdrawn with a reason. The owner decides about D10 and D12 (owner-choices). The evidence guide docs/Reconstruction.html still draws houses and errands of the city plan before D18 (5,045 houses, today 7,003), because its daily-life routes depend on it: move them to the present plan, or say so on the page.",
+    "inputs": [
+      "docs/coordination/README.md",
+      "docs/coordination/CRITICS.md"
+    ]
+  },
+  {
+    "id": "teaser-film",
+    "priority": 2,
+    "critic": "cinema",
+    "title": "The 60-second teaser",
+    "criteria": "Origin D39, 26 Dec 2026. 60 seconds that show the immersive city, how it is grounded in excavation, where imagination begins, and that it is a game as well as a museum. Only pictures and sound of the game itself. Every number in it can be traced. The first card says what it is. Can be made again from tools/teaser. Accepted by the owner on 26 Dec.",
+    "inputs": [
+      "tools/teaser/README.md",
+      "tools/teaser/type.html",
+      "tools/teaser/teaser.py",
+      "tools/teaser/games.py"
+    ]
+  },
+  {
+    "id": "relief-places",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Carve the reliefs for the places that stand empty",
+    "criteria": "Origin D39, 26 Dec 2026, from the workshop reports. Of 128 places planned for a carved relief, 18 show a slab, 8 a decree without a picture and 102 nothing: all 15 at the Asklepieion, 8 at the Eleusinion, 8 on the north slope, 6 at the Amyneion. Only 7 of the 67 slabs in assets/reliefs/reliefs.json have passed (src/data/relief-cut.js). Cut the others again by the rule of the seven: figure and ground one stone, true poses, real depth, thin paint. Release each only after an independent look at 1.5 m. Two of every four grave reliefs in the Kerameikos are mirrored, so clasped right hands turn into left ones: end that.",
+    "inputs": [
+      "src/data/relief-cut.js",
+      "src/world/relief-places.js",
+      "src/city/kerameikos-reliefs.js",
+      "assets/reliefs/reliefs.json",
+      "pipeline/reliefs/carve.py"
+    ]
+  },
+  {
+    "id": "parthenon-frieze",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Carve the west, north and south of the Parthenon frieze",
+    "criteria": "Origin D39, 26 Dec 2026, from the workshop reports. New are the nine blocks of the east side and block II of the west. The rest, about 137 of 159 m, repeats older casts in an order of our own, and the metopes use the same ones (src/arch/parthenon-frieze.js, parthenon-relief.js). Carve the missing blocks after the stones, the drawings of 1674 and the catalogue of A. H. Smith (1892), and set them in their true order. Record block by block who stands there and what is ours in data/history/parthenon-sculpture.json. No scan of a museum piece without a yes from the owner.",
+    "inputs": [
+      "src/arch/parthenon-frieze.js",
+      "src/arch/parthenon-relief.js",
+      "data/history/parthenon-sculpture.json"
+    ]
+  },
+  {
+    "id": "hephaisteion-art",
+    "priority": 1,
+    "critic": "period",
+    "title": "Give the Hephaisteion its own sculpture",
+    "criteria": "Origin D39, 26 Dec 2026, from the workshop reports. A scan of Sophokles stands in for Hephaistos and an armed Athena for Athena; the card admits it. The gable and the corner metopes lack the corrections the Parthenon received (src/arch/hephaisteion.js against parthenon.js). The printed cloths that were taken out of the Parthenon still hang here and in the temples of Nike and by the Ilissos (makeTapestryTex). Carve the two gods after the published restorations, name the source, and say what is ours.",
+    "inputs": [
+      "src/arch/hephaisteion.js",
+      "src/world/athens_monuments.js",
+      "docs/scene-reviews/hephaistos.json",
+      "src/arch/hephaisteion-interior.js",
+      "src/arch/nike-interior.js",
+      "src/arch/ilissos-interior.js"
+    ]
+  },
+  {
+    "id": "street-life",
+    "priority": 2,
+    "critic": "neighbourhood",
+    "title": "People who recline, bargain, run and carry a light",
+    "criteria": "Origin D39, 26 Dec 2026, from the workshop reports. Nobody reclines at a banquet, because the pose does not exist. On ordinary nights only the watch on the market carries a light; the runners of the torch race have theirs. No bargaining hands, and no children running about (they can skip: src/living/folk-clips.js). Phaleron has boats and no people. The kitchens of ordinary houses never received the newer goods. Movements must read as weight and purpose, stay cheap in a crowd, and not slow the walk.",
+    "inputs": [
+      "src/living/crowds.js",
+      "src/geo/port-people.js",
+      "src/living/market-folk.js"
+    ]
+  },
+  {
+    "id": "second-look",
+    "priority": 2,
+    "critic": "survey",
+    "title": "Nine doubts that only a look on the spot can settle",
+    "criteria": "Origin D39, 26 Dec 2026, from the workshop reports. Go there and look: scaffold poles by the porch of the Maidens; wedges of ground in the steps near (-519, -44); puddles under roofs; people inside house walls; couches, dado and visitors in the picture hall; the shut door of the Mint; fitted stone round the whole city wall; long plain house fronts; and whether ground-relief.webp is the right one. Enter what is wrong in docs/coordination/bugs/bugs.json, and strike what is well.",
+    "inputs": [
+      "docs/coordination/bugs/bugs.json"
+    ]
   }
 ]

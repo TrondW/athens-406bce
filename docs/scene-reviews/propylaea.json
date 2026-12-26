@@ -154,6 +154,28 @@
           "https://www.gutenberg.org/files/37197/37197-h/37197-h.htm",
           "https://perseus-aa.github.io/items/aa_65.html"
         ]
+      },
+      {
+        "view": "v017",
+        "subject": "The climb to the gate",
+        "status": "corrected",
+        "evidence": "Hollinshead gives the Periklean approach over 21 m between the wings and some 80 m of length; its north support survives and rock cuts help define the south edge. Shear puts the straight approach of 12 m in the Archaic phase. Stevens restores a turning ramp instead. The marble stair belongs to the time of Claudius, 41–54 CE.",
+        "model": "The Roman stair is gone. One broad straight ramp of 21.2 m rises between the wings (D25). Its road surface, cleats, wheel lines, gutter and parapets are conjectural, and so is the straight line where Stevens turns.",
+        "sources": [
+          "https://books.google.com/books?id=cn7VBQAAQBAJ&pg=PA47",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146883.pdf#page=13",
+          "https://parthenonalive.culture.gov.gr/exhibit/roman-staircase-propylaea"
+        ]
+      },
+      {
+        "view": "v019",
+        "subject": "Planted urns on the summit",
+        "status": "corrected",
+        "evidence": "A bounded search found no dated context and no publication that places planted urns on the summit in 406. That does not rule out every movable offering or plant. Stevens suggests low planting on the built-up terrace and names no vessel.",
+        "model": "The historical city has none (summitUrns in src/world/summit-votives.js is empty). They stand only in the imagined city.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS3.pdf#page=60"
+        ]
       }
     ]
   }

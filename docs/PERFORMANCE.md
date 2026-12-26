@@ -4,7 +4,7 @@ Measured on the owner's 14-core Mac with 36 GB, in headless Chrome with an empty
 
 ## Loading from the public address
 
-`first`: nothing in the cache. `second`: everything in the cache, a new page. The old version is `133c974` (25 December), the new one `313c4ed`.
+`first`: nothing in the cache. `second`: everything in the cache, a new page. The old version is `133c974` (25 December), the new one `313c4ed`. The two show what the new hero cost; the quicker start came before both of them.
 
 | | Title shown | Control | Download | JavaScript memory |
 | --- | --- | --- | --- | --- |

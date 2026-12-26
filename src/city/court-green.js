@@ -124,7 +124,8 @@ function poles(){
 }
 
 // The same roof of leaves from afar: closed, for cards with holes in them
-// dissolve when a whole arbour is a dozen pixels wide.
+// dissolve when a whole arbour is a dozen pixels wide. Its posts stay, for
+// from the street an arbour on a roof terrace stands against the sky.
 export function farArbor(){
   const rng=new RNG('far arbour'),U=6,V=4,pos=[],col=[],nor=[],ix=[],at=(i,j)=>i*(V+1)+j;
   for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){
@@ -133,6 +134,11 @@ export function farArbor(){
     const x=i/U-.5,z=j/V-.5,l=Math.hypot(x,1,z);nor.push(x/l,1/l,z/l);
     col.push(.150*k,.232*k,.056*k*rng.range(.8,1.2));
     if(i&&j)ix.push(at(i-1,j-1),at(i-1,j),at(i,j-1),at(i-1,j),at(i,j),at(i,j-1));
+  }
+  for(const x of [-1.42,1.42])for(const z of [-1.02,1.02]){
+    const n=pos.length/3;
+    for(let k=0;k<3;k++){const w=k*Math.PI*2/3+.5,c=Math.cos(w),s=Math.sin(w);for(const y of [-.05,2.18]){pos.push(x+c*.062,y,z+s*.062);nor.push(c,0,s);col.push(.20,.145,.085)}}
+    for(let k=0;k<3;k++){const p=n+2*k,q=n+2*((k+1)%3);ix.push(p,p+1,q,q,p+1,q+1)}
   }
   const g=new T.BufferGeometry();for(const [name,data] of [['position',pos],['normal',nor],['color',col]])g.setAttribute(name,new T.Float32BufferAttribute(data,3));
   g.setIndex(ix);g.computeBoundingBox();return g;

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-26T22:30:05.068Z",
+  "task": "release-repairs",
+  "who": "auditor",
+  "title": "Arbours on far roofs have their posts",
+  "paragraph": "From far away the vines on 1,573 roof terraces hung in the air without anything under them. The far shape now has its four posts. Not online yet.",
+  "image": "docs/coordination/visuals/arbour-posts-after-20261226.jpg",
+  "caption": "Roof terrace in the north of the city, through a long lens",
+  "source": "src/city/court-green.js",
+  "hash": "506d33fa7028202e710361f089bed39f26db1cbcd3c14a348960555f583b857c",
+  "before": "docs/coordination/visuals/arbour-posts-before-20261226.jpg",
+  "beforeHash": "bfab0eb8f3f4904c438cd097710d4422257dc47c04c880d320ed88c2560e3382"
+}

@@ -8486,5 +8486,69 @@
    }
   ],
   "after": "pictures/B288-after.jpg"
+ },
+ {
+  "id": "B289",
+  "title": "The game stops when the salt-seller’s boy comes near in book 3",
+  "place": "Theatre of Dionysos and the salt-seller, book 3 (b3-boy, b3-mother, b3-lenaia)",
+  "at": [
+   107.4,
+   97.6
+  ],
+  "severity": "high",
+  "kind": "people",
+  "problem": "Glaukias was entered as one of the \"boys\", a kind the city has no bodies for. As soon as he was to be drawn, the frame loop failed (Cannot read properties of undefined, reading child) and the picture stood still.",
+  "better": "He is drawn as a boy like the other children, and a test looks at everyone the story sends on.",
+  "state": "fixed",
+  "picture": "pictures/B289.jpg",
+  "found": "2026-12-26T21:38:53.396Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-26T21:38:59.317Z",
+    "note": "He is one of the men with the age of a child, as every other boy. The chorus scene of book 3 ran with him on stage, and test/cast.test.mjs now builds a head for everyone in the story packs."
+   }
+  ]
+ },
+ {
+  "id": "B290",
+  "title": "Leaf roofs hang in the sky above roof terraces",
+  "place": "All districts with roof terraces, seen here from the street at -288,-371",
+  "at": [
+   -220.3,
+   -338.2
+  ],
+  "severity": "medium",
+  "kind": "plants",
+  "problem": "Beyond about 58 metres an arbour was drawn as its roof of leaves alone. On the 1,573 arbours that stand on roof terraces the leaves then float against the sky with nothing under them.",
+  "better": "The far form keeps its four posts.",
+  "state": "fixed",
+  "picture": "pictures/B290.jpg",
+  "found": "2026-12-26T21:38:53.635Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-26T21:38:59.393Z",
+    "note": "The far form has four thin posts, 72 triangles in all. Seen again from the same street; test/court-green.test.mjs asks for a foot at every corner."
+   }
+  ],
+  "after": "pictures/B290-after.jpg"
+ },
+ {
+  "id": "B291",
+  "title": "Skin shows in patches through the cloak of a man sitting in the Assembly",
+  "place": "Pnyx, the lane through the seated citizens",
+  "at": [
+   -633.6,
+   -3.5
+  ],
+  "severity": "medium",
+  "kind": "people",
+  "problem": "Camera -634.1,1.8,-.6 looking to -636.3,1.2,-22.4 at 9.6 h, in the best quality. The back of the man in the green cloak pushes through the cloth in five or six patches while he sits bent forward. The dark cloak before him has two small ones at the hem.",
+  "better": "Cloth lies over the back in every sitting pose.",
+  "state": "open",
+  "picture": "pictures/B291.jpg",
+  "found": "2026-12-26T21:38:53.756Z",
+  "log": []
  }
 ]

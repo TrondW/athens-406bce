@@ -6,6 +6,8 @@ Run `npm run athens -- status` for live assignments and `npm run athens -- board
 
 For agents outside this checkout, `python3 tools/athens-handoff.py` builds a dated reading copy in `out/coordination/Athens-Agent-Handoff.zip`. Refresh after changes. A failed check leaves the previous copy intact. Use `python3 tools/athens-handoff.py --review` to share the failures separately in `Athens-Review.zip`. Keep assignments and verdicts in the original checkout.
 
+The version of 26 December 2026 is closed: [what it holds and what it leaves open](docs/coordination/DECISIONS.md#d39-lykos-the-way-people-talk-the-city-walk-and-the-version-of-26-december-2026-12-26). [Historical bible](docs/HISTORICAL_BIBLE.md) · [facts behind the story](docs/life/HISTORY.md) · [bug list](docs/coordination/bugs/index.html)
+
 Explore a reconstruction of Athens on foot and on horseback, from the harbours at Piraeus to the Agora, the Acropolis and the fields outside the walls. The city uses Three.js r185 with WebGL 2 by default. [Lighting and rendering](docs/REALISM.md) covers the offline C++ bake, walking camera and optional WebGPU output.
 
 [Reconstruction atlas](docs/Reconstruction.html) · [Archaeological inventory and work queue](docs/RECONSTRUCTION.md) · [Street evidence](docs/ROAD_EVIDENCE.md) · [Domestic construction](docs/DOMESTIC_MATERIALS.md) · [Summer vegetation](docs/URBAN_FLORA.md)

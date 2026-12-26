@@ -62,3 +62,7 @@ Frame time from `tools/render-bench.mjs`, 1920 × 1080, mean ms, waiting for the
 | Overview | not measured | not measured | 84.2 |
 
 Waiting for the GPU overstates play. Eight frames sent back to back averaged 39.1 → 28.5 ms in the Agora and 35.9 → 20.8 ms at the Dipylon. Neither is the `R-07` acceptance run. The next largest costs are the monuments and the house trim.
+
+<a id="R-10"></a>
+
+**R-10 · Whose pixel it is, 2026-12-26.** See `D39`. The smoothing over several frames, the shutter blur and the pictures in between used to take everything within 60 cm of a walker for his body, so the ground about his feet was blurred in a visible circle. [gl-movers.js](../../src/core/gl-movers.js) now asks each pixel whose it is. People, animals and what they wear write their own normal as a number into the fourth channel of the picture ([gl-own-normal.js](../../src/core/gl-own-normal.js)). A new garment or a new animal that does not write it is taken for street and smears. Known limit: walls close beside a passer-by above knee height could still smear.

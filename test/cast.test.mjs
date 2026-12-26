@@ -122,3 +122,19 @@ test('a companion walks beside the player, out of the picture, and behind him on
   const turned = run({route: [[0, 6]], look: Math.PI / 2 + 2, rest: 6}), q = turned.p, a = q.x - turned.eye.x, b = q.z - turned.eye.z;
   const on = a * Math.sin(turned.yaw) + b * Math.cos(turned.yaw), off = Math.abs(a * Math.cos(turned.yaw) - b * Math.sin(turned.yaw)); assert.ok(on < .3 || off > .45, `${on} ${off}`);
 });
+
+test('everyone the story sends on has a body the city can draw', async () => {
+  const {readdirSync} = await import('node:fs'), {kinOf} = await import('../src/living/kin.js');
+  const dir = new URL('../src/game/', import.meta.url), K = readKin(file('kin.bin')), index = Object.fromEntries(K.people.map((p, i) => [p.id, i]));
+  let n = 0;
+  for (const f of readdirSync(dir).filter(f => /^pack-.*\.js$|^story-text\.js$/.test(f))) {
+    const {people = {}} = await import(new URL(f, dir));
+    for (const [id, {who}] of Object.entries(people)) {
+      if (!who) continue; n++;
+      assert.ok(['men', 'women'].includes(who.sex), `${f}: ${id} is one of the ${who.sex}`);
+      assert.ok(['youth', 'adult', 'elder', 'child'].includes(who.age ?? 'adult'), `${f}: ${id} is ${who.age}`);
+      const kin = kinOf({index}, who, k => (k * .37) % 1); assert.ok(kin.every(Number.isFinite), id);
+    }
+  }
+  assert.ok(n > 150, `${n} people looked at`);
+});
