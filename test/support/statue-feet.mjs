@@ -1,12 +1,12 @@
 // Where a cast statue stands, for tests: its feet against the stone below.
 import {readFileSync} from 'node:fs';
 import {Box3,Matrix4,Raycaster,Vector3} from 'three';
-import {readCast} from '../src/sculpt/gallery.js';
+import {readCast} from '../../src/sculpt/gallery.js';
 
 const casts=new Map();
 export function castOf(figure){
   if(!casts.has(figure)){
-    const b=readFileSync(new URL('../assets/sculpture/'+figure+'.bin',import.meta.url));
+    const b=readFileSync(new URL('../../assets/sculpture/'+figure+'.bin',import.meta.url));
     casts.set(figure,readCast(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))[0].geometry);
   }
   return casts.get(figure);

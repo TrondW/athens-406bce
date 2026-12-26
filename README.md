@@ -88,6 +88,23 @@ An earlier, separate little quest. Open the menu, then the Journal, and choose i
 | Map, controls, mute | N, H, M |
 | Toggle the HUD or developer panels | F2 or F3 respectively |
 
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `index.html`, `src/athens_main.js` | The page, and the start of the program. `src/preload.js` and `src/data/baked/` are written by tools; do not edit them. |
+| `src/city`, `src/world`, `src/arch`, `src/streaming` | Streets and houses, ground and monuments, building parts, rooms |
+| `src/geo`, `src/data` | Coast, harbours and terrain; positions, dates and sources |
+| `src/plants`, `src/sculpt`, `src/materials`, `src/sound` | [Plant library](docs/PLANT_LIBRARY.md), statues, surfaces, [sound](docs/SOUND.md) |
+| `src/living` | Townspeople and animals |
+| `src/game`, `src/life`, `src/ui` | Lykos, story and controls; work, money and homestead ([design](docs/life/DESIGN.md)); the interface ([its rules](DESIGN.md)) |
+| `src/core` | Drawing, loading, collisions |
+| `test`, `test/support`, `test/fixtures` | The tests; helpers they share; recorded results |
+| `tools`, `pipeline` | Servers, bakes, measuring and review tools; Blender and Python preparation of assets |
+| `docs/coordination` | Tasks, decisions, reports, activity log and [bug list](docs/coordination/bugs/bugs.json) |
+
+`src/main.js` with `src/modules`, `src/acropolis`, `src/aqueducts`, `src/flora`, `src/ruins`, `src/sets`, `src/terrain`, `src/vegetation`, `src/water` and some files elsewhere is the earlier Athenaion prototype. No visitor to Athens loads it. The [audit of the model](docs/MODEL_AUDIT.md) explains what else is known to be untidy. The [load and speed check](docs/PERFORMANCE.md) has the latest measurements.
+
 ## Evidence and interpretation
 
 The characters, music and events are fictional. The street layouts, clothing, vegetation and reconstructed buildings include artistic choices. The journal offers three short visits that explain what the reconstructions draw on.
@@ -99,7 +116,7 @@ The characters, music and events are fictional. The street layouts, clothing, ve
 
 ## Checks
 
-Run `npm test` for the story, camera, streaming, geometry and shader generation checks. For the live macOS browser playtest, run `node tools/verify-controls.mjs --round 1` with Chrome installed and local server access. The harness writes screenshots and telemetry to `out/controls_audit/`.
+Run `npm test` for the story, camera, streaming, geometry and shader generation checks. It takes some twelve minutes. Tests that need scans from `external_assets/` are skipped where those are missing. After a change to the plan of the city, the solids or a shader, `node tools/preload.mjs --check`, `tools/bake-city.mjs --check`, `tools/bake-solids.mjs --check` and `tools/bake-shaders.mjs --check` say which prepared file is out of date. [Hosting](docs/HOSTING.md) describes the online build. For the live macOS browser playtest, run `node tools/verify-controls.mjs --round 1` with Chrome installed and local server access. The harness writes screenshots and telemetry to `out/controls_audit/`.
 
 If the eight hero meshes change, regenerate the optional skin shading data with `blender --background --factory-startup --python-exit-code 1 --python pipeline/bake_citizen_light.py`. Each entry is matched to the source vertex positions.
 

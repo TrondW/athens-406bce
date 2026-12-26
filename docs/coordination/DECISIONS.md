@@ -304,7 +304,7 @@ Origin: the owner asked for the places to stand where the evidence puts them. Ta
 5. **Conjectural.** The infill streets in the west, the tents along the new Long Wall line and all minor lanes.
 6. **Curve of the Way.** Its bend above the Mint and its last climb were fitted by measurement, so that no kerb folds and the Mint stair stays clear. The kerbs and steps of the climb follow the whole curve. The cut gutters end at the foot of the climb (changed the same day, after review: they surfaced on the bend and have no support there). Since 23 December there are none anywhere along the Way: the excavated ones are Hellenistic and later (`docs/ROAD_EVIDENCE.md`).
 7. **Trails.** A trail that the new wall, a house or a yard wall closes is no longer drawn or reserved (`stillWalked`). `test/kept-lanes.test.mjs` walks every trail that remains, in both directions.
-8. **Archived layout.** `?plan=old` keeps the scattered houses, not the old wall. Seven checks that walked every one of its journeys now stop at the moved wall, so they are skipped with that reason (`wallMoved` in `test/old-plan.mjs`).
+8. **Archived layout.** `?plan=old` keeps the scattered houses, not the old wall. Seven checks that walked every one of its journeys now stop at the moved wall, so they are skipped with that reason (`wallMoved` in `test/support/old-plan.mjs`).
 9. **Status.** Wall, gates and roads were reviewed on 2026-12-22 by a second agent, which measured 78 points, 6,126 m, 231.9 ha and 13 passable gates and found the text substantially true. The points it corrected are included above. Its limit: the trail check cannot show whether a trail was dropped wrongly.
 
 ## D35 Known places the city lacked, 2026-12-22

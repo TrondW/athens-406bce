@@ -6,7 +6,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildColossalAthenaPromachos,waitForMuseumScans} from '../src/world/athens_sculptures.js';
 import {statueSites} from '../src/sculpt/gallery.js';
-import {footing} from './statue-feet.mjs';
+import {footing} from './support/statue-feet.mjs';
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
 
 const {fetch}=globalThis,{load}=GLTFLoader.prototype;

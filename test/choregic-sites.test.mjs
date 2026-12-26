@@ -15,7 +15,7 @@ import {heightAt} from '../src/world/athens_heightfield.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {statueSites} from '../src/sculpt/gallery.js';
-import {footing} from './statue-feet.mjs';
+import {footing} from './support/statue-feet.mjs';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 
 const {world}=await prepareWorld();

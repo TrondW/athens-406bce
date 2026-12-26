@@ -1,4 +1,4 @@
-import {wallMoved} from './old-plan.mjs';
+import {wallMoved} from './support/old-plan.mjs';
 import {before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Group,InstancedMesh,Matrix4,MeshBasicMaterial,PerspectiveCamera,Quaternion,Vector3} from 'three';

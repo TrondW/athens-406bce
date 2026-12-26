@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import {checkTimeline, entries, milestone, publish, publishReplaced} from '../tools/athens-timeline.mjs';
 import {definitions, desk, read, root} from '../tools/athens-board.mjs';
 import {renderBoard} from '../docs/coordination/board.mjs';
-import {needs} from './support/evidence.mjs';
+import {needs, present} from './support/evidence.mjs';
 
 const timeline=desk+'timeline.html';
 const rows=[{id:'timeline'},{id:'scene-market'},{id:'plot/plan'}];
@@ -103,7 +103,17 @@ test('the timeline page reads offline, refreshes itself and writes plain text on
   assert.match(html,/@media\(max-width:760px\)/);
   assert.doesNotMatch(html,/innerHTML|https?:\/\//);
 });
-test('the index, the dated reports, their pictures and their sources agree',needs(desk+'timeline-data.js',desk+'events.json'),()=>{
+test('the index lists exactly the dated reports',needs(desk+'timeline-data.js',desk+'milestones'),()=>{
+  let listed;
+  vm.runInNewContext(read(desk+'timeline-data.js'),{showMilestones:list=>listed=list});
+  assert.ok(listed.length>0);
+  assert.equal(JSON.stringify(listed),JSON.stringify(entries()));
+});
+// Most posted pictures are too large for the repository, so a clean checkout lacks them.
+const posted=present(desk+'milestones')?[...new Set(entries().flatMap(e=>[e.image,e.before]).filter(Boolean))]:[];
+const lost=posted.filter(path=>!present(path)).length;
+test('the index, the dated reports, their pictures and their sources agree',
+  lost?{skip:`${lost} of ${posted.length} posted pictures are not in this checkout`}:needs(desk+'timeline-data.js',desk+'events.json'),()=>{
   assert.ok(checkTimeline(definitions())>0);
 });
 

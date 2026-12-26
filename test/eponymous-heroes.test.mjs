@@ -7,7 +7,7 @@ import {heightAt, loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildEarlierHeroesBase} from '../src/city/athens_living_props.js';
 import {buildAgoraEponymousHeroesStatues} from '../src/world/athens_sculptures.js';
 import {statueSites} from '../src/sculpt/gallery.js';
-import {footing} from './statue-feet.mjs';
+import {footing} from './support/statue-feet.mjs';
 
 let base, statues, heroes;
 before(async () => {

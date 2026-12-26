@@ -7,7 +7,7 @@ import {offlineMonument,visitMonument} from '../pipeline/monument-models.mjs';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAcropolisStatuaryAndHonorifics,waitForMuseumScans} from '../src/world/athens_sculptures.js';
 import {statueSites} from '../src/sculpt/gallery.js';
-import {footing} from './statue-feet.mjs';
+import {footing} from './support/statue-feet.mjs';
 import {baseSpecs,exedraWalls,honorifics,inscribedBase,smallerDedications,steleCluster,
   steleSpecs,summitFixtures,summitFootprints,votives} from '../src/world/summit-votives.js';
 import {distanceToWay,distanceToWorks,spine} from '../src/world/summit-paving.js';

@@ -387,33 +387,39 @@ export function agoraSurface(roads,soil,names=['road-panathenaic_way','athens-ro
   // The downhill track on a retained road can stand above a metre
   // of fill. Start the survey above it when seating stone treads.
   const lift=Math.max(1,...faces.map(face=>face.userData.surveyLift??1));
-  // A ring foot needs nine downward samples. Index the fixed strips
-  // once so those samples do not trace every shoulder in the city.
-  const grid=new Map(),cell=x=>Math.floor(x/8);
+  // A ring foot needs nine downward samples, a flight of steps many
+  // thousand. Each triangle keeps its corner, its two edges and its
+  // measure, and only the few of one square of eight metres are asked.
+  const grid=new Map(),cell=x=>Math.floor(x/8),v=vec(0,0,0);
   for(const root of faces)root.traverse(mesh=>{
     if(!mesh.isMesh)return;
-    const {index,attributes:{position}}=mesh.geometry;
-    const read=i=>vec(0,0,0).fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
-    for(let i=0;i<(index??position).count;i+=3){
-      const back=mesh.material.side===T.BackSide;
-      const a=read(back?i+2:i),b=read(i+1),c=read(back?i:i+2);
-      const triangle={a,b,c,cull:mesh.material.side!==T.DoubleSide};
-      for(let x=cell(Math.min(a.x,b.x,c.x));x<=cell(Math.max(a.x,b.x,c.x));x++){
-        for(let z=cell(Math.min(a.z,b.z,c.z));z<=cell(Math.max(a.z,b.z,c.z));z++){
-          const k=x+','+z;
-          if(!grid.has(k))grid.set(k,[]);
-          grid.get(k).push(triangle);
-        }
+    const {index,attributes:{position}}=mesh.geometry,at=new Float64Array(position.count*3);
+    for(let i=0;i<position.count;i++)v.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld).toArray(at,3*i);
+    const back=mesh.material.side===T.BackSide,both=mesh.material.side===T.DoubleSide;
+    for(let i=0,n=(index??position).count;i<n;i+=3){
+      let a=3*(index?index.getX(i):i),b=3*(index?index.getX(i+1):i+1),c=3*(index?index.getX(i+2):i+2);
+      if(back)[a,c]=[c,a];
+      const ax=at[a],az=at[a+2],bx=at[b],bz=at[b+2],cx=at[c],cz=at[c+2];
+      // Twice its area on the ground: more than nought where it is seen from above.
+      const ux=bx-ax,uz=bz-az,wx=cx-ax,wz=cz-az,area=uz*wx-ux*wz;
+      if(area===0||area<0&&!both||area!==area)continue;
+      const triangle=[ax,az,ux,uz,wx,wz,area,at[a+1],at[b+1]-at[a+1],at[c+1]-at[a+1]];
+      const z0=cell(Math.min(az,bz,cz)),z1=cell(Math.max(az,bz,cz));
+      for(let x=cell(Math.min(ax,bx,cx)),x1=cell(Math.max(ax,bx,cx));x<=x1;x++){
+        let row=grid.get(x);if(!row)grid.set(x,row=new Map());
+        for(let z=z0;z<=z1;z++){const list=row.get(z);if(list)list.push(triangle);else row.set(z,[triangle])}
       }
     }
   });
-  const ray=new T.Ray(vec(0,0,0),vec(0,-1,0)),hit=vec(0,0,0);
   return (x,z)=>{
     let y=soil(x,z);
-    ray.origin.set(x,y+lift,z);
-    const candidates=grid.get(cell(x)+','+cell(z));
-    if(candidates)for(const {a,b,c,cull} of candidates){
-      if(ray.intersectTriangle(a,b,c,cull,hit))y=Math.max(y,hit.y);
+    const top=y+lift,list=grid.get(cell(x))?.get(cell(z));
+    if(list)for(let i=0;i<list.length;i++){
+      const [ax,az,ux,uz,wx,wz,area,h,up,rise]=list[i],px=x-ax,pz=z-az;
+      const p=(pz*wx-px*wz)/area,q=(uz*px-ux*pz)/area;
+      if(p<0||q<0||p+q>1)continue;
+      const on=h+p*up+q*rise;
+      if(on<=top&&on>y)y=on;
     }
     return y;
   };

@@ -26,7 +26,7 @@ Whatever a builder loads must come through `patient(new GLTFLoader())` or `deliv
 
 ## Going online
 
-Two uploads, a minute apart. In one go a visitor could get the new page from one machine and "not found" from another, and the browser would keep that answer.
+Two uploads. Before the second, ask the public address for every new file and wait until all of them answer 200; a minute was not always enough. In one go a visitor could get the new page from one machine and "not found" from another, and the browser would keep that answer.
 
 ```bash
 node tools/dist.mjs --after OLD_DIST --first   # the new files, still the old page. Upload.
