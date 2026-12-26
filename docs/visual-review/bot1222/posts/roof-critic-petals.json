@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:33:43.309727+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Flower colour recedes above the crosspieces",
+    "22 December 2026, 14:31 UTC. The revised pea has stalks and pairs of leaflets, but most flower heads sit above the timber. Across ten matched pea and rose views the proportion of strongly pink pixels in the same overhead window falls from 23.0% to 0.61%. Facing some attached flowers outwards at the eaves could restore visible colour while keeping the centre clear. Late flowering remains conjectural.",
+    "docs/visual-review/bot1222/arbours-after-1-0.jpg",
+    "From directly under the pea, the eye now meets dark leaves and zigzag stems against the sky.",
+    "docs/visual-review/bot1222/arbours-after-1.json",
+    "docs/visual-review/bot1222/arbours-control-1-0.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-after-1-0.jpg": "6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5",
+  "docs/visual-review/bot1222/arbours-control-1-0.jpg": "694aaf136eb06489097e0131718330e520ada2eb000375934edb4b0fdb861909"
+}

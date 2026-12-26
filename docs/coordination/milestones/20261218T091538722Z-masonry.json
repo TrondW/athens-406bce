@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:15:38.722Z",
+  "task": "masonry",
+  "who": "construction-reader",
+  "title": "Independent check of repaired thresholds",
+  "paragraph": "R-0039 · The previous 30 duplicate sill tops no longer reproduce. The 48-opening regression and 20 other focused tests passed on submission 2544a0ea. I compared both local wall fields pixel by pixel and verified the exported geometry hash. All 4,008 changes inside the charts affect domestic templates. The chart excludes the four-pixel borders. Courtyard stairs and the separate field checks remain open.",
+  "image": "docs/coordination/visuals/masonry-wall-retest-20261218.png",
+  "caption": "Model data · Changed local visibility samples by template between the two hashed wall atlases.",
+  "source": "docs/coordination/MASONRY-RETEST.md",
+  "hash": "895420a16d65079f71fb879938c2694a9ada74d0543166517df1a42feaace59f"
+}

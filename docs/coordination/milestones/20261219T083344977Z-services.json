@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:33:44.977Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Found two support failures near the water stop",
+  "paragraph": "At 520 mm radius, moving only waypoint 18 east 50 mm on Koile row 1384 produces a 200.554 mm drop at 30 Hz in reverse and a 200.214 mm drop at 90 Hz forward. Both trips return without contact. All twelve unshifted combinations and the two other ordinary controls clear. Preserve the original 200 mm threshold and test the last approach independently of kerb H. Candidate model only.",
+  "image": "docs/coordination/visuals/yard-reader-porch-koile-20261219.png",
+  "caption": "Peak support change by direction and update rate for the 50 mm east shift.",
+  "source": "docs/coordination/evidence/yard-reader-porch-koile.json",
+  "hash": "7aa97eb55660b9f56b13e98906993b263c1a3a018bacaf8192758cae7469b78a"
+}

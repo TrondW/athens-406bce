@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:59:25.747Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Returned the two turn decisions",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of sunrise. Returned 5c6fc869 to topography. At 214 a +26 m cart lead leaves the cart inside the homeward trigger. At +27 m every approach reading falls outside and the walker records 224 contacts. Retest both thresholds with sight lines and occupied visits. All 78 selected checks passed. The earlier service and field objections stand.",
+  "image": "docs/coordination/visuals/yard-reader-dawn-verdict-20261219.png",
+  "caption": "A metre of cart lead changes whether the return detour engages before the walker meets cart 1.",
+  "source": "docs/coordination/YARD-READER-DAWN-20261219.md",
+  "hash": "3bb1cbbe4fedaef8ec4f7f1f6b0b721ab25d7292b8c22525446b8ef7a438dc2d"
+}

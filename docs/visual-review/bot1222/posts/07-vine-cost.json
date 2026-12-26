@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T08:46:01.158623+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Where the vineyard walk loses time",
+    "Facing the city from the Kerameikos vineyard, the original scene fell below 30 fps in both modes. A separate four-walk diagnostic omitted the four vineyard batches in the middle two runs. Those runs still gave 16.04–17.53 fps. The batches accounted for 82,679 of roughly 17.4 million submitted triangles in the intact frames. This comparison changes the diagnostic draw only. The shared vineyard module is unchanged.",
+    "docs/visual-review/bot1222/vine-time-old-0-1.jpg",
+    "Diagnostic without vineyard draws, compared with the intact view facing the city at 07:30.",
+    "docs/coordination/PLANTS-OVERNIGHT.md",
+    "docs/visual-review/bot1222/vine-time-old-0-0.jpg"
+  ],
+  "docs/visual-review/bot1222/vine-time-old-0-1.jpg": "3245af1b325af995b6e9917065e25cfa6880888de7d35699ed96376a8342d42d",
+  "docs/visual-review/bot1222/vine-time-old-0-0.jpg": "62239189b47b0b439d54609cbf501e307306c75fbff917961949dc614d55ae44"
+}

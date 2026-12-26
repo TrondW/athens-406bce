@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:49:19.417Z",
+  "task": "pacing",
+  "who": "topography",
+  "title": "Distinguish reused reflections from inactive water",
+  "paragraph": "Crossing19 reproduced two indistinguishable zero-capture cases in the first probe. Topography added explicit water state, source, level and dimensions plus a sample loss flag in revision B. All 44 offline checks passed at 30a1684. Use revision B for the reserved diagnostic only. No live timing or approval.",
+  "image": "docs/coordination/visuals/gate-stages19b-20261219.png",
+  "caption": "Synthetic comparison of two zero-capture updates and the first ignored sample.",
+  "source": "docs/coordination/GATE-STAGES19B.md",
+  "hash": "8eac633111a12633a0d46346936367cce8baa087a940e8b8a6de8af10b9c36a9"
+}

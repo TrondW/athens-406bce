@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:20:01.155Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Twenty baseline stair returns cleared",
+  "paragraph": "19 Dec UTC. The installed five flights at pocket 182 passed 20 returns at 60 Hz with carts. Flight 4787 has 12 steps over 3.77 m. The existing shared approach from 10464 passes within 0.382935 m of a basement reserve and 1.483973 m of the adjacent house. Keep the planning margin distinct from a controller contact. The 187-pocket screening and six 9747 returns reproduced exactly, including 19 house contacts per wider run. No occupied field verdict.",
+  "image": "docs/coordination/visuals/lane-night-critic-stairs-20261219.png",
+  "caption": "Measured runs, nominal risers and two-way controller controls on the five installed flights.",
+  "source": "docs/coordination/evidence/lane-night-critic-control.json",
+  "hash": "b69f75126166a77f03181a34f1b32e511b1b7d6c39afc679f8c7aeff7a61feac"
+}

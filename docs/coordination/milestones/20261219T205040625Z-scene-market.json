@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T20:50:40.625Z",
+  "task": "scene-market",
+  "who": "helium-coordinator",
+  "title": "Tripods oven bread peel seated and Parthenon ledge verified",
+  "paragraph": "Paired Unblock Round 3 with independent critic helium-visual-critic PASS on all three fixes: seated the far-left Tripods bread oven peel against both hearth arris (1 mm tangent contact) and dome flank with zero cantilever (street-supplies.js + oven-bench.js), moved market-walk entered/returned flags into walkToMarket() only (tools/market-walk.js), and cleared the stranded Parthenon west podium ledge citizen (crowds.js). All 97/97 affected unit tests pass; live Chrome 1440x810 WebGL 2 locks 60.0 FPS / 16.8 ms worst across scene-market (walk.passed=true) and idle scene-parthenon (11/11 cams + 5/5 route legs, 0 errors, 0 HTTP 404s).",
+  "image": "docs/coordination/visuals/helium-market-peel-fixed-20261219.png",
+  "caption": "Matched 1440x810 WebGL 2 scene-market opening view after 2-point bread peel fix (60.0 FPS / 16.8 ms, walk passed)",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "cbaca1fff8689ef4fd63e91c91a8dfb89518326b6983958507f9e66d097c5e29",
+  "before": "docs/coordination/visuals/helium-ub2-market-02-20261219.png",
+  "beforeHash": "7feb40bae83032662ac249876edd800d17e21037b48c67623a442e89350211aa"
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-22T15:39:22.659Z",
+  "method": "Timer callbacks from renderFrame and scene streaming over 25 ms. Restrict t to the measured interval. City draw records include graphics driver waits and shadow passes. An interval between two animation frames and the wall time of a JavaScript function can differ. Neither locates a stall in an individual plant. The civic growth update timing covers that subsystem only. Logs include the number of Chrome processes after each walk. One of those is the desktop browser.",
+  "rows": [
+    {
+      "file": "vine-angle-0",
+      "i": 6,
+      "dir": "forward",
+      "version": 1,
+      "fps": 42.03,
+      "peak": 633.2999999999884,
+      "chrome": 2,
+      "flagged": 0,
+      "slow": 26,
+      "render": {
+        "key": "render",
+        "t": 134234.30000001192,
+        "ms": 639.3999999761581,
+        "p": [
+          220.6466441191417,
+          97.73037091357543,
+          45.450280700413515
+        ],
+        "plants": 0,
+        "stages": {
+          "resolve": 0.09999999403953552,
+          "atmosphere": 0.09999999403953552,
+          "post": 0.19999998807907104,
+          "city": 637.3000000119209,
+          "present": 0,
+          "adapt": 0,
+          "pyramid": 0,
+          "cityTriangles": 4998042,
+          "cityCalls": 1061,
+          "update": 0.3999999761581421,
+          "prepare": 1.4000000059604645,
+          "water": 0.09999999403953552,
+          "draw": 637.5,
+          "shadow": false,
+          "actorTrianglesSkipped": 0
+        }
+      },
+      "civicMs": 0.10000002384185791
+    }
+  ]
+}

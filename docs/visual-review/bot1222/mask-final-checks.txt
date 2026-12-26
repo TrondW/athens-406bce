@@ -1,0 +1,450 @@
+Botany mask-final · 2026-12-22T15:58:03.288Z UTC
+SHA-256
+d3d08ebdc7c074c56ccd191124cd88bbfd01bf870d12b2da5ea6b6ab246ae9e7  src/city/vineyard.js
+3c018d209dd9583ab79798198543d98e5d96d7b9d821d36b280542d49457ff41  src/plants/library.js
+2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0  src/plants/species.js
+3c7f20354d65754fdd0dd2460924227b03a77b9bcf33cf1192a8d343e5f0832d  data/history/plant-library.psv
+cf358e511f42cff0f190df117183454ca695356fd643ac70c9b38cf531a36a53  docs/PlantLibrary.html
+e53d52677627f0a6a269d073ee786c1a431113b05f23ba2ad2b31dfe15b868bb  docs/PLANT_LIBRARY.md
+b5beb1153cb27bbe9b16443bd748fcbca099fc26b6d5784978be0f520c54a39b  test/plant-overnight.test.mjs
+0105e10304bc8848eda9361c2958be6b8943bb0a3f0b0cb6375076c80e849573  docs/visual-review/bot1222/mask-before-0-0-turn-0.jpg
+10e06e42d22df31aedfaa0c0e18d3dbbc88dc71ebebdc98aab980fe55991e71e  docs/visual-review/bot1222/mask-before-0-0-turn-1.jpg
+94f4c56baf42756165896da324231b48cb960884a958091bfc8d02b10629104e  docs/visual-review/bot1222/mask-before-0-0-turn-2.jpg
+b22ae066b3e94c20ff19edfbb1225afbce75555e12beca2ecaeddf3f62beadce  docs/visual-review/bot1222/mask-before-0-0-turn-3.jpg
+7f7e1fa174d54c5d588030b8f15c68a79dd8cada4cb07b423704eb657d68f0c6  docs/visual-review/bot1222/mask-before-0-0-turn-4.jpg
+0fdc9decbdc22d6272bc6ead67a47e423cb9bbaa531a61d0785bbfca3c660861  docs/visual-review/bot1222/mask-before-0-0-turn-5.jpg
+f6bab4cc4bbc1ecc89a4faf6d13c13f3b997960cd15660cbc9245def3b41ced8  docs/visual-review/bot1222/mask-before-0-0.jpg
+e21b3544fdb81f9357e3937e4b114396fd953eaca086bb959ef6aec32e854187  docs/visual-review/bot1222/mask-before-0-1-motion-0.jpg
+23305576daa98fb1d20461d4254278b0020af6cbb05026b05ca1c22f33d34402  docs/visual-review/bot1222/mask-before-0-1-motion-1.jpg
+a163f7c975432860c591bc951c3053c0f525c69b27e0b0ac6629f036d6600473  docs/visual-review/bot1222/mask-before-0-1-motion-2.jpg
+17b451ad46138d5cac30da03bcd028e5c9244d3fd46ad6c1b9ed50ac81e6ef1e  docs/visual-review/bot1222/mask-before-0-1-motion-3.jpg
+c1961f58724ca935d8dfd4d3d484783354cd38b1358f42c1716d0cac79585883  docs/visual-review/bot1222/mask-before-0-1-motion-4.jpg
+038ad735858f09bfd0de5a25009b2be93bb44efb4dfa5dffd0267489ca1b0511  docs/visual-review/bot1222/mask-before-0-1-motion-5.jpg
+331ef767bcf36425afb9d28fc9acd65b566ee5c80f30643d23a27a967079441c  docs/visual-review/bot1222/mask-before-0-1.jpg
+65741bb823d767fffa784e1e9aa32b65d9eb0f2d354b08189e10e814ebd3e95b  docs/visual-review/bot1222/mask-before-0-2-motion-0.jpg
+94a736a9a5b257bfb01369fdc839c44f760fba256de1c6c63bff56d52fe73147  docs/visual-review/bot1222/mask-before-0-2-motion-1.jpg
+213dc20fe75c3d39997f1e32bcccb465de43f2d5c9d01abd49586701f452ae34  docs/visual-review/bot1222/mask-before-0-2-motion-2.jpg
+54f013c4ad6441c7bcb9d319d6be49275d718ef4d352694ef46d868f82cb1daf  docs/visual-review/bot1222/mask-before-0-2-motion-3.jpg
+6f55db374a3c62692d134726ef21a218412cc44389d34dc4fcdbbdd76699061f  docs/visual-review/bot1222/mask-before-0-2-motion-4.jpg
+7928b0c0c4a4c4a3eb74c23dd579a9562693a6b3ab7a1355d985ca883f76e72a  docs/visual-review/bot1222/mask-before-0-2-motion-5.jpg
+d90dc73f2a6464694405932d594e1c94d36386bf4eeb901718505dc265e0798f  docs/visual-review/bot1222/mask-before-0-2.jpg
+e798853e78bd2846833eaa8476de813910df60c94f3e355b59452848dffac272  docs/visual-review/bot1222/mask-before-0-3.jpg
+394233632953d3dcf226b46858c4905c1c88fe174554e5d07f96780901a717f3  docs/visual-review/bot1222/mask-before-0-4-motion-0.jpg
+2fb376193ef602506c168aa3ffaaa28d6543520d6e8d9014383de9de9e8f43b2  docs/visual-review/bot1222/mask-before-0-4-motion-1.jpg
+2e9efad7047832041cc3eeb5aa1aaca4f28aa2f6410c8403b2e31cab1ddeadf1  docs/visual-review/bot1222/mask-before-0-4-motion-2.jpg
+da690e289306590d6ca72de608f75f57a2ef2f9a6d5ac59bd6c6f72d8f39ab83  docs/visual-review/bot1222/mask-before-0-4-motion-3.jpg
+69a083c66742dc81e3ed6bd22e06c1aa3ae43c72fd23dceafe96d5a54cacf94f  docs/visual-review/bot1222/mask-before-0-4-motion-4.jpg
+12c58fb5ef2cc9e1b990827d7ab5eb873b60bf26fc0310037aee5f75de6e812e  docs/visual-review/bot1222/mask-before-0-4-motion-5.jpg
+b3373632c54de25cd211fe5514002398180236496cd7e96eadd4b1eb42c8723c  docs/visual-review/bot1222/mask-before-0-4.jpg
+3ca1331d7b65fb59dc36d46be9bd23057d3f136a411dc3e4d32c615ca85bf7fb  docs/visual-review/bot1222/mask-before-0-5-motion-0.jpg
+683b53765902c6c31ba83cec2bacc0224824325fd43babede0a000de314c9b00  docs/visual-review/bot1222/mask-before-0-5-motion-1.jpg
+9f9a668bcbe8d0547e79b0c64d2fc1df2bd0f1c4f7b0052e3085bb4769018061  docs/visual-review/bot1222/mask-before-0-5-motion-2.jpg
+65518cec4b484fd65edc342031681db72bf574ecd89209bb017b44221fa95ad5  docs/visual-review/bot1222/mask-before-0-5-motion-3.jpg
+f744247b2375b4bedbfa95263f6c41dc73722f253cec457971ef2c657693e902  docs/visual-review/bot1222/mask-before-0-5-motion-4.jpg
+13e1cfab8ee872f615cedc7ce6568a797f21bfc760d651a2af671ba31f757995  docs/visual-review/bot1222/mask-before-0-5-motion-5.jpg
+91e1a7bd6fbc306f59731e5ef334c2bec0d6aa3021b2c9f34c4b8c7069a36c5c  docs/visual-review/bot1222/mask-before-0-5-turn-0.jpg
+c58d6c00f200c21dce310c7c4ed9fcf1510783b5c635c600391d51c8beca76bc  docs/visual-review/bot1222/mask-before-0-5-turn-1.jpg
+e3adb1c1c4cf510ae67a136d5a8b28ab6ea47860424e0af4013842b65f95861f  docs/visual-review/bot1222/mask-before-0-5-turn-2.jpg
+19be4b1aee7f955b5867363134fbb4fa04380e2b714bb8f0fdac971e62a6f3a9  docs/visual-review/bot1222/mask-before-0-5-turn-3.jpg
+6f405f7f854ede7cc67c89a7d36d7b0b571438696121082ad5cd2e19f04295de  docs/visual-review/bot1222/mask-before-0-5-turn-4.jpg
+3c02c47447a0c108a72f2a90bfa6faedd1093ee0c1576804f23991811bf38a85  docs/visual-review/bot1222/mask-before-0-5-turn-5.jpg
+4857e73131bdb1479a4d91cb420b0f3d2bcecb021e3b5f72eabd8f20dcd1ef12  docs/visual-review/bot1222/mask-before-0-5.jpg
+d0c3664ce3fff78ab89a17be3ecc5792536d6417c09709f516f6c8e757876ee1  docs/visual-review/bot1222/mask-before-0-6-motion-0.jpg
+05e86553c1caa624340077496a30703cc7e50c405b85279b8a2f101f03081612  docs/visual-review/bot1222/mask-before-0-6-motion-1.jpg
+b0ef2b3920f4758642f8a8e74f25046df18a582c15f1eca6998ff2446973e295  docs/visual-review/bot1222/mask-before-0-6-motion-2.jpg
+cc014926948a7b5ca528b27e240317f782553f2240cacebe1d5a438c23e4366b  docs/visual-review/bot1222/mask-before-0-6-motion-3.jpg
+9042e5e9d4dc585b584022f600c20e3eb8af3f53016cd3fb9122a6cc0def0206  docs/visual-review/bot1222/mask-before-0-6-motion-4.jpg
+44e2d7055e2aa47e9c92c488932a1945d3f63acefcc254777fdde9d1b89b19f4  docs/visual-review/bot1222/mask-before-0-6-motion-5.jpg
+66f32546481487e6cef25360b8eb046275088138c1aced7a3165f2a41710d570  docs/visual-review/bot1222/mask-before-0-6.jpg
+63ae4b57f4924354f336ba2124a37dc72adf190dcb543512578fa1aedbae0561  docs/visual-review/bot1222/mask-before-1-0-turn-0.jpg
+36ea69cc208ae9c6b09d3f8231b06c0235d5c5c43b05ea6e4bac8f5b6b35864f  docs/visual-review/bot1222/mask-before-1-0-turn-1.jpg
+acf990f4549d3363a88d5f7f8c4ad912586dad2bca23e2d92ac8c7491bca641d  docs/visual-review/bot1222/mask-before-1-0-turn-2.jpg
+e02354344fe36d75f123844445670963e074739c5128d205914e44a2ec89e568  docs/visual-review/bot1222/mask-before-1-0-turn-3.jpg
+da0c0872b23b07ea41b8abf99da9e61267b35dbcf8e5f78dff27b5b7b574f61f  docs/visual-review/bot1222/mask-before-1-0-turn-4.jpg
+731d269c03ca006139ffea1f13e78e2563ca36485b1099cdce0867918c5462c7  docs/visual-review/bot1222/mask-before-1-0-turn-5.jpg
+5b51062a6a2f76ea9a0d6f29a6e9952048fb1edf9772c835984233317fd2916b  docs/visual-review/bot1222/mask-before-1-0.jpg
+519eade3d30cbf9ad8b294efd6c26c8c565faa5a07e10bca3cf2a341fa214de8  docs/visual-review/bot1222/mask-before-1-1-motion-0.jpg
+d03c30dcfb685fe9b71c7bbb81d2ec3b185141e64a087cdf7d26e68f9586e883  docs/visual-review/bot1222/mask-before-1-1-motion-1.jpg
+beae050bb50edcf2bf676dd47f7628e5a76783a8bf7c005aa6a164bbcbace3c2  docs/visual-review/bot1222/mask-before-1-1-motion-2.jpg
+a30b1c0e5de0b2604d2084951733f60816fe3a33333aeefe3f4d24e0c7a0626c  docs/visual-review/bot1222/mask-before-1-1-motion-3.jpg
+606dd67bd5bc4a8baa6c4f7324fe38dee148bdce735bee63d1882742741e7300  docs/visual-review/bot1222/mask-before-1-1-motion-4.jpg
+e0f5a8a77f8c8c6e3af82c65d648b2e71f5e9d314a61140ce0bd1d0f232b6bbc  docs/visual-review/bot1222/mask-before-1-1-motion-5.jpg
+054b1718347ee3ed5ac15d06e25fe6f3b9a828ab13ea66916b47ce52e966ee5c  docs/visual-review/bot1222/mask-before-1-1.jpg
+a599a3d66b0b8015d42c7f7b7bece9049a80ac19c1d856c57f07262f0e43eca5  docs/visual-review/bot1222/mask-before-1-2-motion-0.jpg
+25df21838d8a78df01e597324ddabd32693ca62e3207161cde14779d44fc27cc  docs/visual-review/bot1222/mask-before-1-2-motion-1.jpg
+81b8ce9760e2940c7a0fbaf1f9b889e9a2c11fd17c7573d97c86ceaec76c2aa7  docs/visual-review/bot1222/mask-before-1-2-motion-2.jpg
+431b50d6048da42b0f6e738c19a295e4f9d0431c86545eba5d9c02e49df64179  docs/visual-review/bot1222/mask-before-1-2-motion-3.jpg
+e577f7f6b45769e1371493507f18dce38262d70d8ed4626317a95587cb548518  docs/visual-review/bot1222/mask-before-1-2-motion-4.jpg
+e95cda5633aff51990b69011f079f890c100a32fda78fb7c020aa87331ddf100  docs/visual-review/bot1222/mask-before-1-2-motion-5.jpg
+362a3cddf946c6a81218c7ba02236fe4d81dcaf20a6d55c438a44a33617ef457  docs/visual-review/bot1222/mask-before-1-2.jpg
+fa3ea500bb608fe87dde6daf130306da1fc315533f3de1b36bdf3184d4775a6d  docs/visual-review/bot1222/mask-before-1-3.jpg
+21515618fd9b309bf8c1b52a0a395a69433cc72b2282f3693bf5ee21836555b3  docs/visual-review/bot1222/mask-before-1-4-motion-0.jpg
+ed8e8eca5c856bbff56960f8ebec24e049c3af6b853bb61eb501be7bdfdfd882  docs/visual-review/bot1222/mask-before-1-4-motion-1.jpg
+89067e8c968f18dcf1e606256dd06f39fc4ac886681bfac4edd3ccd23b36eb3a  docs/visual-review/bot1222/mask-before-1-4-motion-2.jpg
+f578bc63867834d82807b0d3fd0f08c5d58ffc71f4cfd385a2d611c864950349  docs/visual-review/bot1222/mask-before-1-4-motion-3.jpg
+fc812ca5a74fbcd51cd11aec80e956c220b96ffc80129283fefbc9c5d2def991  docs/visual-review/bot1222/mask-before-1-4-motion-4.jpg
+7cad79c2b9f3409167439b78336aa6ab7ae799d73153b65f18485627d3aff98b  docs/visual-review/bot1222/mask-before-1-4-motion-5.jpg
+8ea9d4f7232873c41c18a0672439a9484b90e29fb3afbcde0ffa7042c77cdd07  docs/visual-review/bot1222/mask-before-1-4.jpg
+0baebcf514dfd418d1ddd4c59d958735d0230a2acf03e8bd4ed1b635ae935749  docs/visual-review/bot1222/mask-before-1-5-motion-0.jpg
+8a8de539a929b0d2b7517538d2b8599362463adda1a2c47ecf4da5987aa84bf3  docs/visual-review/bot1222/mask-before-1-5-motion-1.jpg
+086f4ba6ec374a9a12f7c6c30e8c70e16e72d3e60b7dd69a14a1bd11cf27827d  docs/visual-review/bot1222/mask-before-1-5-motion-2.jpg
+a2536ec2da518799178f4b6fc8b261064c266aca4058c7274754aeb3e1c5d10c  docs/visual-review/bot1222/mask-before-1-5-motion-3.jpg
+c60aeddb83af4a31599a9192ce860ad76c63c2910be790400130db3c5210d3fc  docs/visual-review/bot1222/mask-before-1-5-motion-4.jpg
+c184d4bad2a14ab083ecd673b060c1e8d20e62b8b708596fc0d48151d9fa18ba  docs/visual-review/bot1222/mask-before-1-5-motion-5.jpg
+1ba92fdb5099d05649123293e53cf3954f50ddb6118b9514bdfdc75dffc30c49  docs/visual-review/bot1222/mask-before-1-5-turn-0.jpg
+9475c39cd6b1b672101bfecb60fc1c45f754bf5029a4df77a8b031d816aebafb  docs/visual-review/bot1222/mask-before-1-5-turn-1.jpg
+820ed1bb89116508ea3af05745aa1c4f0ac8f2494a3a844f931917f277233702  docs/visual-review/bot1222/mask-before-1-5-turn-2.jpg
+61dab7a711aaf1f4dfc926d09898e68802982465b6ea15fb3576e8b04d79cbf4  docs/visual-review/bot1222/mask-before-1-5-turn-3.jpg
+5b9c12f68604534584a97b420e0df1a4f8788ffa5aaeb77b0fdfd4bb09e35075  docs/visual-review/bot1222/mask-before-1-5-turn-4.jpg
+1089321cb474e7c27f9a7ac25bdc19d975d7747d42f1ca9156dd6aea13a87489  docs/visual-review/bot1222/mask-before-1-5-turn-5.jpg
+816be21289519c9483186d0082d17c73d9a241313cac55147c9be4f204c24d3f  docs/visual-review/bot1222/mask-before-1-5.jpg
+c8632e4186b59a85896ec24011620707d61750c4f7aa640bd725dd426f0f9cb6  docs/visual-review/bot1222/mask-before-1-6-motion-0.jpg
+47d291b459ecbacbfbf32b8e51a19ab17fd2800568154404e74c2889c11d8866  docs/visual-review/bot1222/mask-before-1-6-motion-1.jpg
+90c8772510d644b42f6b64917e11d08af809e121da26b5c2682901d1e7c0f417  docs/visual-review/bot1222/mask-before-1-6-motion-2.jpg
+5939319445af1de4c891784dbfdd5aaa6ff410a713e4552dea1b4b9eb2cf7e04  docs/visual-review/bot1222/mask-before-1-6-motion-3.jpg
+4bac58c3764773a366a4bf716b3efa9bab7dc5e2cf9a448002200b549cdf0247  docs/visual-review/bot1222/mask-before-1-6-motion-4.jpg
+6ec9e047540ec3e99ec8f5a186272e70f9bde9c8d8ecd4b94e24b7f93eff5c63  docs/visual-review/bot1222/mask-before-1-6-motion-5.jpg
+9b0ca532f1f21a33922c9d9eae06cb0bc4e9520c1857165e9c993f70e8812566  docs/visual-review/bot1222/mask-before-1-6.jpg
+112149d7ffb3381081327656d64b070378d406a9b8cdd63f95acccb21d0a210f  docs/visual-review/bot1222/mask-before-detail.jpg
+2e1c7ad9d47633dbf0843ee7703868075058d4c36434bed54c5b914681621d45  docs/visual-review/bot1222/mask-before.jpg
+debec18fe200063689764af448934806a4777496d6aa2b5ddce5a14246ea17c0  docs/visual-review/bot1222/mask-before-0.json
+ac87a7d86d64e64153f6d555fe6d696a46ab9108e0af70cd75875167234366d3  docs/visual-review/bot1222/mask-before-1.json
+91132f6c744b0ffd986039e3ade7b107acc239c92c75e30ff56480a6accce728  docs/visual-review/bot1222/mask-before-facts.json
+3689500ce803b5448d880e266802d63c8dbcb36551c75bd1d30e80a6b1757902  docs/visual-review/bot1222/mask-before-0-0.png
+9d64e8024a3ff23c9fb2741d3ea960c17626ec29c2d8b22309a9f7f419a3249c  docs/visual-review/bot1222/mask-before-0-1.png
+74e016f8d55727600a4594c4f0bfbae75d9c54b9aae2951afc7fd77948e94852  docs/visual-review/bot1222/mask-before-0-2.png
+4604ed3a88d8f982aab7e2e13e5056b8f19cb918da66c85e6c5960ab4ac8ff46  docs/visual-review/bot1222/mask-before-0-5.png
+e6fc8cfff1662f8c35be3f2a251a866eb712291a11a132f6d39ba15c4124c011  docs/visual-review/bot1222/mask-before-0-6.png
+0cb054cae5198ead3f843c677f03d6f22262752d6e9a33e115417028548c7498  docs/visual-review/bot1222/mask-before-1-0.png
+e0e362410e891b1430e30a9b266d96431ef901e21782900102d4d186db5ff1ce  docs/visual-review/bot1222/mask-before-1-1.png
+e3e2bc4821f24fd324dcc6b07e3b84cc3013b737e001310baeb1184ced00bebc  docs/visual-review/bot1222/mask-before-1-2.png
+22e9b76986d9126614dec727b0a76fa67344e99f70323c1204b8ea09a25bbc60  docs/visual-review/bot1222/mask-before-1-5.png
+00b84ae5798c75a033f1bef242266326691c9ac5f4339cf02513d7340ca2ffa7  docs/visual-review/bot1222/mask-before-1-6.png
+7f06a7b47f0a6e85964deda7ebd7b5cf10aa2f801a26f169a5dd425cb7a7e992  docs/visual-review/bot1222/mask-before-cut.png
+a7084581c37a04c12bf349ebf163e83b9f61f8449431dd3b94e191f340e166c2  docs/visual-review/bot1222/mask-final.jpg
+53a8799a60b337ed3907d906d9a65a297fc0a34c291ebf67ca192ee6e7acb39f  docs/visual-review/bot1222/mask-final-0-0.png
+2fe29e9a4eb9876465b267594f6e55885dabdc4d41535fdab066643049636bac  docs/visual-review/bot1222/mask-final-0-1.png
+c946fbc702fd3144850649f553cccc601210c29c7c2237a8d5517601bf788596  docs/visual-review/bot1222/mask-final-0-10.png
+d7e35a20f2b1e4462982d1711d5976dfb6c19122711722bdafb038380090b72c  docs/visual-review/bot1222/mask-final-0-11.png
+37b72b47344cf4e94409f2f38e52d0425313507f4a467744b97818cb38d3535c  docs/visual-review/bot1222/mask-final-0-12.png
+6c6517d0d601c1fbfd2da69bc34c870c29edce56d686ff2e071e3fcddadbcbb4  docs/visual-review/bot1222/mask-final-0-13.png
+d1b491905d3923727b25e6d0a1d64041a86b5d11189c56286b1df8cd62469a86  docs/visual-review/bot1222/mask-final-0-14.png
+166fb5bb0f9bb2815e89f118d7c44930ab762112ba1d68eae11624e201b4c255  docs/visual-review/bot1222/mask-final-0-15.png
+20fcba554e74f6dc24e2ac6529f37aedfa55b5532f5a7ed989d84081310e05c6  docs/visual-review/bot1222/mask-final-0-4.png
+7b2d2a4ec91eab4911ccbf021757a2ca79f666b4f9201584a4b0973a0b0d2c87  docs/visual-review/bot1222/mask-final-0-5.png
+a7032c3069f9db3e49ab3af68d1f244ce7625983c97bb1356137cd05ca055c80  docs/visual-review/bot1222/mask-final-0-8.png
+f846aa00e5d266492560dca588cdb150c445c197fbac868f8e932612b6c1783a  docs/visual-review/bot1222/mask-final-0-9.png
+232f4594bb96de8848579fef957339575717e44e0766f8e88e4f316158e71265  docs/visual-review/bot1222/mask-final-1-0.png
+d8c5b4ebb6eb776f14146a22d7a55771df077c9c062410eb9e006d798b5916ac  docs/visual-review/bot1222/mask-final-1-1.png
+b37b5bdf9e1815268ce85df869670d3791a9022568563072e8a30e1265074284  docs/visual-review/bot1222/mask-final-1-10.png
+7503feb91805023dba6972c6e64755ff2d980150702270c5dd452d6468e5e32b  docs/visual-review/bot1222/mask-final-1-11.png
+7adc22b0b78847697abe8f5ad9611285d9c3d4c9cd209518a46a2769772eca21  docs/visual-review/bot1222/mask-final-1-12.png
+fa885de5a2f241188f68d886ce41283d8aabb13a01739cf217061b3e3a4b955b  docs/visual-review/bot1222/mask-final-1-13.png
+5d5dfb5c76d9659f2755eb7aac9028aeb5319ab8f70d8db78474886bf6fc6a59  docs/visual-review/bot1222/mask-final-1-14.png
+a530d55eaa144d6548a659e2d9e7ec891484524836ae4b07155a7cce081b4010  docs/visual-review/bot1222/mask-final-1-15.png
+ed44f4131bea3dc5bc018127dbb19b91a61db5a0c5d31ccc271b615498adccdc  docs/visual-review/bot1222/mask-final-1-4.png
+94d4e72cb744c0c030f6ac87b31a63478c19971157d3e293827db590251738a6  docs/visual-review/bot1222/mask-final-1-5.png
+e6d3a7c39f3198e1f94442719b9fa60ce4dd1ec23e45cbfc29ad8313c9367b3c  docs/visual-review/bot1222/mask-final-1-8.png
+bd8154da724da004a792bf063e165fc74ec4a22ff3f8f9da4129273afb2efa83  docs/visual-review/bot1222/mask-final-1-9.png
+9bd78a2d7f3897da7d75a0818b424e30067bd0b901c9c31c545bba57abd577bf  docs/visual-review/bot1222/mask-final-cut.png
+01b5a888e0a37e09661a0ee1b8038d17439b48a60726684ee09d5eebd55a1496  docs/visual-review/bot1222/grape-scope-final.json
+27ece117b45b36c755b30ec91475a8cbe83e9c9d67423a0d48f11180c55984f8  docs/visual-review/bot1222/botany-inputs-final.json
+440307400b164c06015f302e3ee08239e726ffb1cf0d3a6f9c533f4fb64e3a7f  docs/visual-review/bot1222/vine-final-pairs.json
+de39c05b39a49f3a57a9fb9850a1bf545e93e946919db872cd6604918f4b0090  docs/visual-review/bot1222/vine-angle-0-0-motion-0.jpg
+3b9862572e2edbcabb02792f236084d080fb02f914dc4b1e972b2cda84f38f8c  docs/visual-review/bot1222/vine-angle-0-0-motion-1.jpg
+64074072bc47a882c8c64ae563f6e92d0219c642238e102b5aafd0c253b634ec  docs/visual-review/bot1222/vine-angle-0-0-motion-2.jpg
+6b429651e2eb0f52460222aa2b2eb8d02a9c30f1ae280d7971dd2e6115152889  docs/visual-review/bot1222/vine-angle-0-0-motion-3.jpg
+b0085a868f7790a421168363e0d9c5cb16dba480b26cca74a354811eeff2f79b  docs/visual-review/bot1222/vine-angle-0-0-motion-4.jpg
+f277e13e01382d7f058eac062f3feb40d4e01355d7d0111ecffdcd3bc36cac8f  docs/visual-review/bot1222/vine-angle-0-0-motion-5.jpg
+e24ffa3b12b966440deecc7f3eec393fd0a782ee777ba2df1de17cfc2df2a466  docs/visual-review/bot1222/vine-angle-0-0.jpg
+1c3bdfa860d4fb884ca56edcf99e942ead4c0f37e39f95eaeb49809bbfec6adb  docs/visual-review/bot1222/vine-angle-0-1-motion-0.jpg
+9a94a1be2cacea858d36e1d66f9e82415776c44705fd82cc60be8854bd5e627c  docs/visual-review/bot1222/vine-angle-0-1-motion-1.jpg
+609817045b4a0a95e8bfdf8eee0f3d56836725d02b6de580fcb14d644ed48227  docs/visual-review/bot1222/vine-angle-0-1-motion-2.jpg
+870fad751abf4c4a80be5a161c91be3afd3339b445f8278e8fabf06c3a4e3270  docs/visual-review/bot1222/vine-angle-0-1-motion-3.jpg
+4a199d1f352c714a7ceb3b30ed892f140aa2f69efe47c8ea37510170b45641e6  docs/visual-review/bot1222/vine-angle-0-1-motion-4.jpg
+0e2a64a926dca483efa9a4e997d4e4a6f6767a291c3c11a0b59f4ed0ca6f240a  docs/visual-review/bot1222/vine-angle-0-1-motion-5.jpg
+905dd4a4f61ee4002b9d25c49d2e727d0075d28eee7b7e7305de6cab89df6b8d  docs/visual-review/bot1222/vine-angle-0-1.jpg
+3732f9bdc529e4c2be695277b392520c1efbe71e60995f8d7857660630e375e3  docs/visual-review/bot1222/vine-angle-0-2-motion-0.jpg
+46ec4f0293edbf873adb4b046d656173ac9dabcdbe93ccdccf039a62c770d5ca  docs/visual-review/bot1222/vine-angle-0-2-motion-1.jpg
+47e3ede1d29eb52ad43ab18e1e72e6c7daf2e7a23300981f2ce4cb35ec0ba305  docs/visual-review/bot1222/vine-angle-0-2-motion-2.jpg
+9077cd398ac6c60d0f91946db4dcc938f3dcfb4e1e5bf9291f903fd31f11a136  docs/visual-review/bot1222/vine-angle-0-2-motion-3.jpg
+9f51f6871d040e0b947f69bb0fa56a8742505f7a6f42da5fc2493f27205cd399  docs/visual-review/bot1222/vine-angle-0-2-motion-4.jpg
+b6337565997fa15db5b898ec99bf2ec6fbefda806170cd8793fecdbab52b216b  docs/visual-review/bot1222/vine-angle-0-2-motion-5.jpg
+33e92f46b61ed9c065cdd71e13d99be3db9586397df3662471f588b1a5246596  docs/visual-review/bot1222/vine-angle-0-2.jpg
+8114e98f77ec794958af1eb90fb54f2f8bdc76c24fcc96e6f288b0d661740782  docs/visual-review/bot1222/vine-angle-0-3-motion-0.jpg
+077716ececc9167714927358f9a5d5952ca58bba0c0038af45252d40db691bfa  docs/visual-review/bot1222/vine-angle-0-3-motion-1.jpg
+807164bfef5064f73f0184510cdba807f5060d42c72deb0f084984978a6645d2  docs/visual-review/bot1222/vine-angle-0-3-motion-2.jpg
+373642840605b6b2a15e0084458e9817570ea726a4917e52e8b2c0a510f061b6  docs/visual-review/bot1222/vine-angle-0-3-motion-3.jpg
+54a1451492ec67ac46c48fad86e5b44e91a0a39a1e7abd60880f4fe85d99abb6  docs/visual-review/bot1222/vine-angle-0-3-motion-4.jpg
+ad2a7ef96e5784b91f2ecf738a265d4c6d829631cda977079542ff528a547c79  docs/visual-review/bot1222/vine-angle-0-3-motion-5.jpg
+da1d96cf604945111bd063d41326564c154f5580f02121595ebac8625bd00778  docs/visual-review/bot1222/vine-angle-0-3.jpg
+9bd3717c217c07f00386caf4fa17097356003f35245891544523b2e40234b77b  docs/visual-review/bot1222/vine-angle-0-4-motion-0.jpg
+7beffcda7d0d210e519ca63099913c8e476e2fa54b18b7a1ae9a12f217715a14  docs/visual-review/bot1222/vine-angle-0-4-motion-1.jpg
+9a350e911892f9ee613cd225caad774c6047e35c413ea30f3948b7ce9c399e1e  docs/visual-review/bot1222/vine-angle-0-4-motion-2.jpg
+b66af16ec3f8d978ff575cadb6ac0db11dfe6e04151b55aa432d395a0ab98c6d  docs/visual-review/bot1222/vine-angle-0-4-motion-3.jpg
+ed9d58972b46a443591f222347df20763d4deb6f724e5c983413333501fa5f34  docs/visual-review/bot1222/vine-angle-0-4-motion-4.jpg
+e794e701cb44979a966ae2da174f61bd9911f56a0bee9bfcac62e60ea93c0399  docs/visual-review/bot1222/vine-angle-0-4-motion-5.jpg
+39c194c4c55dd7453402afe2bea7b0bacf73087fed8ead889764c8a674ff0912  docs/visual-review/bot1222/vine-angle-0-4.jpg
+5d85a88242131267db6cfdc7352f0097ffc86862a1e817611ba24e238fbaacc5  docs/visual-review/bot1222/vine-angle-0-5-motion-0.jpg
+324c56d730aac7684bb8aa03d97f95cfb1a3df331357b2ef5ded96733400b763  docs/visual-review/bot1222/vine-angle-0-5-motion-1.jpg
+eeca5365bc40da7cc68ab06a6dbb779f40bbb08f6e1c5450867250162a700c2b  docs/visual-review/bot1222/vine-angle-0-5-motion-2.jpg
+bc9095ba496ae4de65acfd71bb9efc487f3ebdbe96a6ba9eff6f614f2872d263  docs/visual-review/bot1222/vine-angle-0-5-motion-3.jpg
+fce0ffa8da332048e3b16df1c48e2fee3897ed136b746ec06ae7b17fa39c354d  docs/visual-review/bot1222/vine-angle-0-5-motion-4.jpg
+f46f6437517fee5e2774224dc898af261d569d1b90aa1d7481da8071f79a6b06  docs/visual-review/bot1222/vine-angle-0-5-motion-5.jpg
+8d5e21db3aa854ff850fa00975c9b5d174fc26788ade31f5bc91439cfdcd9bc3  docs/visual-review/bot1222/vine-angle-0-5.jpg
+fb8909b0f91ae05f6ac84227e1fa02cccc70c5060c04980bad60f24ca5a6556d  docs/visual-review/bot1222/vine-angle-0-6.jpg
+6c59e3afbaff0c982c9cdaf5a777e3dc48209288a1a17e293f2e81982857bd57  docs/visual-review/bot1222/vine-angle-0-7.jpg
+52940b7f00066b46a98c6d1caed1db0e4edfcd4f5b95a3a7b1df425ff175eb26  docs/visual-review/bot1222/vine-angle-0.json
+7c70cc6a58f70ac0d8b61ac14a7ab82f1081e92927a1a38302161f86e061abbb  docs/visual-review/bot1222/vine-angle-legs.json
+ae3c7c3f44f22c3d6cdf716e332d9a88acc779e5350a66cc0bbd8eb3e13101c3  docs/visual-review/bot1222/vine-angle-limits.json
+4d8c675471cc931d4c2e369c332ae75a04e2319e99166ebf2788b68892247a58  docs/visual-review/bot1222/vine-angle-pairs.json
+e6e88c57c9c36f837055881a266746fa08a24f8add1104f602d45e632d01c2b8  docs/visual-review/bot1222/full-07.jpg
+80275324cf5fdd3ac63dcc1249bebe5111a239661e6a307ca9eae92bc9c46780  docs/visual-review/bot1222/mask-final-0-0.jpg
+72c39db85371016ae41207348c62f315186e1f8dec54af9266d46f63cac64243  docs/visual-review/bot1222/mask-final-0-1.jpg
+9074db3b2f055e095d0ece0537826409062030d2c6b729b751ef9c446c2b8d30  docs/visual-review/bot1222/mask-final-0-10-motion-0.jpg
+1ed5fe22118a5f57277089420964e0e47ad46d4df469a690bd31fbc78360c83a  docs/visual-review/bot1222/mask-final-0-10-motion-1.jpg
+f4ed15f0f213cbcb3242353a2a7b31e542d3495909283cafa8ce3c177ec00504  docs/visual-review/bot1222/mask-final-0-10-motion-2.jpg
+a12cbe02b22f76e14c3c6e5f2d01ad158d03a8c3bfa0f431d33be95c072d0926  docs/visual-review/bot1222/mask-final-0-10-motion-3.jpg
+950796528072e8d55663a101e0483a162705eb18609991cf3795637d2a3779be  docs/visual-review/bot1222/mask-final-0-10-motion-4.jpg
+87697c2d44369f1b6ade780592a63dff04052cb6bf8ce0d57038b636d8aa336a  docs/visual-review/bot1222/mask-final-0-10-motion-5.jpg
+99d43777465f4e21792fb4a33e430a0aaca8d4fe656d35edd1d37302fdad407a  docs/visual-review/bot1222/mask-final-0-10.jpg
+594407594d1f684dfd54c1f8467a31a05475e8467e2b9e2d203c751e9d13bcb2  docs/visual-review/bot1222/mask-final-0-11-motion-0.jpg
+79c71f470c7c485ed4a7ee5fa80a9b592455a70560d5950e9ee598bc97396112  docs/visual-review/bot1222/mask-final-0-11-motion-1.jpg
+fb85cbac0a88ebf52c6ad7ee7db3a685dfbee4c783920d6dc4e1c1d47e322a0a  docs/visual-review/bot1222/mask-final-0-11-motion-2.jpg
+3dba3af52fb847e8e21232fd5ff2f6ff31a8ebc7c9e1894844c1d259bb9e654f  docs/visual-review/bot1222/mask-final-0-11-motion-3.jpg
+b4417e991ffcf27bcc9270f512d552a3da14c9b8e7d00de24a9cf497591fd3a8  docs/visual-review/bot1222/mask-final-0-11-motion-4.jpg
+e09f443cc749381a8cddfa38de7d42603074d67a54fecbc81019b381dfe55da5  docs/visual-review/bot1222/mask-final-0-11-motion-5.jpg
+3e68e00eba981358191f1e28682712daf69a68a9955ca75be5309c12767bf8fb  docs/visual-review/bot1222/mask-final-0-11.jpg
+00b98f4fa667a798d8df5674a23af83888288deffe30cc478a3fce6bf1b90cba  docs/visual-review/bot1222/mask-final-0-12-motion-0.jpg
+f5e2ff9acf7567dff57057f4aa860c526d5d4d39589952734638641c2f4dcb22  docs/visual-review/bot1222/mask-final-0-12-motion-1.jpg
+2f9410ea5772acefce1419912f7f8663cd7e51b8ae0f458bb746b548dd7cd5e4  docs/visual-review/bot1222/mask-final-0-12-motion-2.jpg
+bca844cbd7518292418067f487003809772c934665575f1d48304d72e515ad79  docs/visual-review/bot1222/mask-final-0-12-motion-3.jpg
+3bb18afc50a792cbe71590d3ee616f7f09f8ebc754cd0e44938e1d04bf884110  docs/visual-review/bot1222/mask-final-0-12-motion-4.jpg
+945e943ad73f2984b97021f0e331c8e4bfc1fcf78798965115b09b8180ef1e4f  docs/visual-review/bot1222/mask-final-0-12-motion-5.jpg
+539071145413a4846db88acfc12593ad0cdadfc167ed0a06fb42c72f5df8c48a  docs/visual-review/bot1222/mask-final-0-12.jpg
+06b3891d46bcdedfeb791f7684f96954749c04ba17c45516626443bf55e14264  docs/visual-review/bot1222/mask-final-0-13-motion-0.jpg
+704dd200ac582c0e8cc8b707f35ff1d8623848489096b9a01bcc248d286a5f24  docs/visual-review/bot1222/mask-final-0-13-motion-1.jpg
+e52a43553791177a113050e4e04f7ab90748c94857feb8a4f36cc05e66e9749a  docs/visual-review/bot1222/mask-final-0-13-motion-2.jpg
+f4ac79a7a7f4b44ea5f316f9172c482b28b1f3c0d8b51cc54d572862b10c00b7  docs/visual-review/bot1222/mask-final-0-13-motion-3.jpg
+0bc133e76f984de580dc666fe74460a5f571c556d47f5105d2c53692559efd50  docs/visual-review/bot1222/mask-final-0-13-motion-4.jpg
+40a2a1e0e66ab6db712833fb55dec1ec1b34bbc532bae2b2f6ca7483f4415845  docs/visual-review/bot1222/mask-final-0-13-motion-5.jpg
+98694d45d001388519d5d472338abb16abdeaa43a76779a21178a91fa8d7dec3  docs/visual-review/bot1222/mask-final-0-13.jpg
+3577e12d71042d50471904868a67a5ee20df22890136038a1ede91177d8cf91a  docs/visual-review/bot1222/mask-final-0-14-motion-0.jpg
+17c8c24d25ee34fce3a016b24d67c33d8d66c5f6dd4dd9f96d29136c730df632  docs/visual-review/bot1222/mask-final-0-14-motion-1.jpg
+0b3277b22a692e51bf7e82c95d8537b28ccf6fc4e0c28af81ad57fac77b4a1d0  docs/visual-review/bot1222/mask-final-0-14-motion-2.jpg
+6f5258d0e5c4ebf249cd9819d38b875c3b3dff1e7bb1a003268c3239c7c5cc73  docs/visual-review/bot1222/mask-final-0-14-motion-3.jpg
+b29804257671e5d9864b9e2469d4b4db2df0a5056bc050f0d5ed3d0e3bab8843  docs/visual-review/bot1222/mask-final-0-14-motion-4.jpg
+41a013261c97c8d54216c2c994d3e34b982fb34e0d8b86ebce0a5c933c55f12b  docs/visual-review/bot1222/mask-final-0-14-motion-5.jpg
+2184894374b8da261d571e083ef308f60cc6312c5b021b55215117a5a280156e  docs/visual-review/bot1222/mask-final-0-14.jpg
+6ffbd240f1d6ce68223955dc9ee6b657d5a1e01b00758d4f6474bc20bf01f729  docs/visual-review/bot1222/mask-final-0-15-motion-0.jpg
+fd55b02d45f46185334695879323ce8f15762eb98f0de578bb954540b0730185  docs/visual-review/bot1222/mask-final-0-15-motion-1.jpg
+53bbd7501f33b19f63754e8cb5180de93a2f278e942e7609f5fadbcfe69fa8cc  docs/visual-review/bot1222/mask-final-0-15-motion-2.jpg
+e324ad6951d48b1e5bd2932e624bfdaa231266e9ea03704cbf9c16b11f0d7a1b  docs/visual-review/bot1222/mask-final-0-15-motion-3.jpg
+e551f494482997cdf921dcc4fa453869e11a658bc3405a67d433961f9f03aafe  docs/visual-review/bot1222/mask-final-0-15-motion-4.jpg
+26dbd1e42f6bc8a6fe296bfd0aad85db511ee2020cf5d511db48222320415532  docs/visual-review/bot1222/mask-final-0-15-motion-5.jpg
+2dbdf3aef73741efce8339cd6532077a523752b9c691da92c163ee6633d71d3f  docs/visual-review/bot1222/mask-final-0-15.jpg
+d85fc902a31358cc759333e146e9e6c964f3c58d0d952aae267b793a9a4b0123  docs/visual-review/bot1222/mask-final-0-2.jpg
+31321ec37943a31ad9ebb1ead6911e2821d3243b2210e89dfd7588df8047ae5f  docs/visual-review/bot1222/mask-final-0-3.jpg
+a4026b60caf9043a8e1d651db5b0b9ba30aa9f91a086fad1c6e96bf06c09c769  docs/visual-review/bot1222/mask-final-0-4.jpg
+3a99955a338d597f23138b45860ca78aafc62c5558ac2ea0aae99c77decdb4e5  docs/visual-review/bot1222/mask-final-0-5.jpg
+c3375fd323717309198047a5be036b7590ef5a49bf3dff1b1f0c5fb6ae7879cf  docs/visual-review/bot1222/mask-final-0-6.jpg
+db4d14737c216c01a8b61f95ba23003c95e9a9d343c66239c2ced28abcd3949d  docs/visual-review/bot1222/mask-final-0-7.jpg
+39bbd4f8d43ceaa2ada2d44f24ada834f19849708cf3ec54b4f72fb9096efe90  docs/visual-review/bot1222/mask-final-0-8-motion-0.jpg
+6570c2ddf5f0991470414d916ec54de5ffee884553e8b0e8aa13838b2ddf85d8  docs/visual-review/bot1222/mask-final-0-8-motion-1.jpg
+97b5f8400bb76eaae37db41c0d6d979c396ca9ec4e9a3948dd5435b40a73d796  docs/visual-review/bot1222/mask-final-0-8-motion-2.jpg
+a0d02fd9ffc850d4b22a4b3493ffed6c60a2c2ecb94781748af2280365fb4d9e  docs/visual-review/bot1222/mask-final-0-8-motion-3.jpg
+ff660cddf963f9e400fd27fca2091aa9e9b67a40d8aef84f777cc87d12c75456  docs/visual-review/bot1222/mask-final-0-8-motion-4.jpg
+a48d92875ea0567afa7ff1c88be532ef5c3ef16a91458709f40376eadb9cc19b  docs/visual-review/bot1222/mask-final-0-8-motion-5.jpg
+563dd55b00ca7b6186a4689ff62df872b4376e595ad8a32e800707cf456bce06  docs/visual-review/bot1222/mask-final-0-8.jpg
+aadf864d17e32894d54920558b382b54f38a9c851031ecb5f96996d0b62b67ea  docs/visual-review/bot1222/mask-final-0-9-motion-0.jpg
+3ade566254dc9005bff68b91a01d082a2712a4b3f3a24316d5509018ed889f41  docs/visual-review/bot1222/mask-final-0-9-motion-1.jpg
+ceecdfc77f03cadd192de068480155df7995e709be577530b8ce09b6ba641e8e  docs/visual-review/bot1222/mask-final-0-9-motion-2.jpg
+5a8d19f460abd0ceba896f208efec9413b3f270339c4eca6dd7090538bfe0921  docs/visual-review/bot1222/mask-final-0-9-motion-3.jpg
+9d64a5cce4d05a34cee1c05044b5dc55c1b55aa481387b13e3cdfd2563f2d641  docs/visual-review/bot1222/mask-final-0-9-motion-4.jpg
+5461179066d99608462732196553c278d9e0e35873b5171bcb76924a9c9960ec  docs/visual-review/bot1222/mask-final-0-9-motion-5.jpg
+b7ece2fa556c8418c430aa90166e023d259166d9fd97b0b1daba43fe61b83ce0  docs/visual-review/bot1222/mask-final-0-9.jpg
+40cfc6ad91c492bf844e8194d11e96b7e8a9a5b587a8cb67f43e9fec3892b96f  docs/visual-review/bot1222/mask-final-0.json
+42d38ef7e201fac598d6c06aa9d83bb8c0ca9e12e4d6c7db3f97196fc00a63f4  docs/visual-review/bot1222/mask-final-1-0.jpg
+1e837c53602a8b3977b0b68b1927d6b3dd58165c3c8f0a68383494211cffdb4c  docs/visual-review/bot1222/mask-final-1-1.jpg
+3a70ebf1a2f6bad8fbf93bd864959b1c155e80b76d3a274ffa93d2487fa14937  docs/visual-review/bot1222/mask-final-1-10.jpg
+2077f43b089beee4d399c26c597b5b8e71b74f1bd0181521a4a6ba8c0000ed0e  docs/visual-review/bot1222/mask-final-1-11.jpg
+8b5f435c5d853b21f71f1a8f46b359a51b21741c3318395fd5ebfc60485e2498  docs/visual-review/bot1222/mask-final-1-12.jpg
+b29be81dfdb93f947f30a1a277750dcb43b0e83fe0a20db161444d97f1ba915a  docs/visual-review/bot1222/mask-final-1-13.jpg
+06577f9026b44b1a9873e06c12f95ac65a4d7abe18ba47f530e746d2e1b46440  docs/visual-review/bot1222/mask-final-1-14.jpg
+6e89ad6de6b3b3bae2247d51845071fce80996fd5be281d4af4b89a4dba32bd1  docs/visual-review/bot1222/mask-final-1-15.jpg
+55dfe15319821dad57088c2d9fc8f5cffc7eb155e1bdcdb538f6cd250b7f7de9  docs/visual-review/bot1222/mask-final-1-2.jpg
+a006907836fd22d0d55d4ce358c3c7623262d111f4af68cf124bf08add148e73  docs/visual-review/bot1222/mask-final-1-3.jpg
+b1de4f29e00c29120acf4dbd6af3a3d0be864d4598834861a28156a6d16577f2  docs/visual-review/bot1222/mask-final-1-4.jpg
+9f23b6c04f21dc9f305f466e03d03e8a167ee4c2e36ebfdeba3a931015b04ffa  docs/visual-review/bot1222/mask-final-1-5.jpg
+431f649512857df7af75799c121cdb3fda720db5b39ed1d35d77d8a24c37fa7c  docs/visual-review/bot1222/mask-final-1-6.jpg
+11694d4f9c301a0ae38c072eb62b0380c63c188d95ade4f36de2042eca3aa0c8  docs/visual-review/bot1222/mask-final-1-7.jpg
+7d2839ad0ca90f8cb848c44363cd98ada922044fb9f8b4bb74e68a7864724dbb  docs/visual-review/bot1222/mask-final-1-8.jpg
+8dbb3db6a90a438c238f987dadea20de20a001a23e2d1a98904475d7b9452d1b  docs/visual-review/bot1222/mask-final-1-9.jpg
+644ef52609b96e849941ba2c6c1c9e2d5d8a169b1b52a41549b0b3a4537b76db  docs/visual-review/bot1222/mask-final-1.json
+cbe4b2efda331de2407aab302c6b2cae5bf0c9389d7d37c2ae24fce6cd08eb75  docs/visual-review/bot1222/mask-final-creation.json
+137688f6cd5b34a4c3230fbaee9e0d84325ab89048a19823b0ae687d126b715b  docs/visual-review/bot1222/mask-final-detail.jpg
+be413db7014a57bff87728eeb53522273254c6df6dd11d1fa8bc3fd5fb487d07  docs/visual-review/bot1222/mask-final-facts.json
+f2eb89e780cfb3483c8730b348060af478220f29c8f5a1e70eda2d98ef8fe2c5  docs/visual-review/bot1222/mask-final-legs.json
+36bf3e07fe1d4474af1e09bd5453f46cc143bdeb7ec9c8d3a18b73c61b7aee7b  docs/visual-review/bot1222/mask-final-limits.json
+09ae17d4dbfa337bf274ea7cdc60632aab2b32ca517f863d093446acd173c8c8  docs/visual-review/bot1222/mask-final-mips.json
+
+✔ board references open the historical bible offline and on the shared local server (2.481083ms)
+✔ each excavation stage links to its own parent record and each linked monument exists (0.499792ms)
+✔ atlas startup resolves the board hash and renders each evidence section (37.56825ms)
+✔ the WebGL converter retains scanned leaf normals on full crowns only (104.751666ms)
+✔ house plots never overlap each other or anything that was there first (5181.300625ms)
+✔ every house fronts a street and no wall of it stands in one (94.145334ms)
+✔ the registered streets and the houses with stories of their own are kept (4.321042ms)
+✔ open blocks have a purpose, and water, a market and a shrine are within a walk (56.382583ms)
+✔ no house is buried in the slope or left hanging over it (260.452833ms)
+✔ party walls meet without crossing, and houses and steps keep off the main roads (361.916167ms)
+✔ steep streets climb by even steps that meet the ground at both ends (173.74875ms)
+✔ flowers hang on walls and arbours without standing in a doorway or a building (156.928583ms)
+✔ streets can be walked, and most can be driven (2.86675ms)
+✔ the florist has a clear mouth and a substrate below the rim of each vessel on all three shelves (28.788208ms)
+✔ a draped florist shade rides just over each rail and folds down at the open edge (4.451583ms)
+✔ both fruit baskets enclose their packed crop and the slumped sack bears on a broad foot (19.0825ms)
+✔ market and cart sacks carry shaded pleats and darker twine through both layouts (1.655125ms)
+✔ a fallen basket rests on foot and rim with its spill in front of the actual opening (14.63425ms)
+✔ the trader’s loose reeds and curved sherds follow sloping ground without new random draws (1.829ms)
+✔ distant water, high banks and steep ground cannot produce a tended patch (0.408333ms)
+✔ proximity is a tapered opportunity, never a ring of automatic irrigation (0.14ms)
+✔ shade can carry dry heads, while bright exposed growth needs a local source (0.657583ms)
+✔ the carrying screen includes rotated house corners, landings and the full jar width (0.115125ms)
+✔ an inner yard without a collider, unserved fountain and public shaft cannot supply a plot (3.200917ms)
+✔ the civic urns have a soil surface and each flower stem enters it inside the rim (3.752666ms)
+✔ each secondary flower bunch enters its vessel and the wreaths leave the eave lamp clear (43.818375ms)
+✔ the plank tops meet both rails and all four feet extend through the road (149.661458ms)
+✔ the garland stand blocks both sides of the table without closing the inspection route (0.515584ms)
+✔ the garland display shares one reproducible indexed batch with no degenerate faces (476.405833ms)
+✔ each folded vine sprig begins on a woody stem and leaves the aisle clear (38.007333ms)
+✔ all four timber posts and all seven rafters retain the shared terrace footprint (8.506584ms)
+✔ the festival trellis has nine rafters carrying all sixteen bunches and attached shoots (77.519167ms)
+✔ each festival arbor clears the merchant roofs and the temple podium (3.088875ms)
+✔ paths aim at a front-facing verge and skip those already at the road (0.954791ms)
+✔ only front entrances turn to a side lane and a direct road always wins (2.418416ms)
+✔ paths respect the margin of the road and rotate with the stairs (1.289792ms)
+✔ an obstruction leaves only a landing and repeated stamps never accumulate (1.473166ms)
+✔ zero border prevents streaking beyond the plan when sampled with clamp-to-edge (0.24025ms)
+✔ destination paths meet the worn court within its own bounds (0.631792ms)
+✔ opposed landings share a worn passage away from roads and fade before masonry (0.597541ms)
+✔ young ivy fits between shutters and stays on the plaster above the stone cap (72.625375ms)
+✔ two culled ivy batches serve the residential districts and preserve open facades (137.27625ms)
+✔ grape canes wrap both posts and carry green leaves below both ends of the rails (11.799042ms)
+✔ both bible editions and the atlas generator link the current offline register (15.984ms)
+✔ filters combine, clear, and uncover a hidden plant on direct navigation (2.887834ms)
+✔ every plant the city draws is in the library, and every entry is in use (24.521166ms)
+✔ one change to a species reaches every model of it (3249.258666ms)
+✔ leaf ranges and outlines are complete (0.322209ms)
+✔ embedded forms identify live builders without adding to the plant allowlist (9.203542ms)
+✔ the two texture makers cover every ground card requested in the city (1.049166ms)
+✔ festival and market studies reuse the live meshes at their original offsets (2283.8015ms)
+✔ study specimens include both generated olive habits, the sanctuary tree and split herb draws (465.136709ms)
+✔ the street olive, its litter and the water cuttings use the right forms (985.356834ms)
+✔ fig keeps its root and crown at distance across seeded variants (65.397334ms)
+✔ every lobe of a fig leaf faces the supplied normal even at the lowest hang (9.138667ms)
+✔ kitchen beds retain crop order and the original per-plant random streams (2.304458ms)
+✔ crop blades, stems and fruit have consistent winding and a buried base (65.229584ms)
+✔ both cane roots penetrate the mound, the nodes stay on the stem and the fruit rests on earth (37.16675ms)
+✔ two-sided oat and herb templates expose the lit side of their folded blades (93.351125ms)
+✔ oat seed arms share both base corners with the bent culm even under foot pressure (0.492459ms)
+✔ square shrubs keep their measured envelopes, joined leaves and a lighter distant crown (730.251958ms)
+✔ summer scrub and thyme retain their scale and carry every blade through the wind (2200.436125ms)
+✔ summer scrub has two continuous sprays and a plain white texel for stubble (12.617208ms)
+✔ summer scrub never paints the other meadow plants or disposes their material (1.742375ms)
+✔ distant sprays stay opaque at the fork down to the final mip (3.767541ms)
+✔ pasture leaf and seed colours stay within range at maximum stand brightness (0.544375ms)
+✔ the summit thyme keeps its mound on a single light mesh with small terminal pairs (0.883333ms)
+✔ the denser river clumps stay attached through the leaf shader’s wind cycle (32.563167ms)
+✔ every visible lythrum petal and leaf pixel joins its stem or node (37.516209ms)
+✔ low Vitex pairs stay above soil and within all four original crowns (16.155292ms)
+✔ the river flowers keep a continuous axis and leaf socket when the atlas shrinks (38.275666ms)
+✔ hanging vine keeps five seeded canes and connects each leaf and fruit stalk (6.180791ms)
+✔ market fruit stays seated, coloured and at the original height in both versions (56.986125ms)
+✔ five dry sepal tips enclose a cup in both market pomegranate meshes (5.370292ms)
+✔ the hidden fruit support reaches the weave of both tall baskets (40.844625ms)
+✔ civic grass keeps the seeded heights, material inputs and per-instance budgets (3.861583ms)
+✔ grass blades, spent ears and panicle branches share a rooted path through the wind (5.485208ms)
+✔ the 20-face smilo proxy retains leaf cover from every side at the 17 m handoff (3.042625ms)
+✔ door groups keep the fifteen clay profiles, heights and original random streams (99.103458ms)
+✔ every stock, rose and basil shoot meets the soil and lights correctly at both study distances (59.627292ms)
+✔ only basal stalks pierce the soil and no leaf cuts the clay of any jar (125.817834ms)
+✔ wall canes hold every leaf and retain their silhouette at the detail change (1592.020167ms)
+✔ climbers at doors keep a clear approach from either side (161.300792ms)
+✔ distant pea flowers keep the area of the close racemes (196.918958ms)
+✔ lane arbours keep the original frame, tips and a connected roof above the walking line (885.274208ms)
+✔ trained side shoots leave previously clear doorway approaches open (184.084125ms)
+✔ grape shoot and lateral stalks stay attached as their texture shrinks (73.0875ms)
+✔ the first historical tripod and its offerings follow the same sloping foundation (101.690167ms)
+✔ the ivy adds no draw call, receives no hanging garland sway and has stable vertex data (439.372334ms)
+✔ the porch trellis and its vine root stand clear of the windows (15.497625ms)
+✔ both grapevines carry each leaf stalk on a branch and the cut cane spans the two ropes (8.060541ms)
+✔ the four pitched roofs have complete trusses between the lower ties and the ridge (1.246292ms)
+✔ all sixteen suspended loads wrap the four faces of their actual beams and clear head height (8.8365ms)
+✔ each basket has three lashings, and individual herb leaves grow from the bound stems (3.983583ms)
+✔ the scanned onions are bound by their stems in a single instanced batch per shop (322.6265ms)
+✔ the five grapevines emerge from masonry outside both roadways (4097.473458ms)
+✔ each civic ivy curtain starts inside a real coping and trails against the retaining face (851.098542ms)
+✔ the summit curtains anchor under the projecting course and leave the frieze and drums clear (1962.812ms)
+✔ river stands avoid an occupied lot, a worn path and steep terrain (421.867125ms)
+✔ two river species leave dry roots, open water, clear streets and a gap across the ford (4689.368417ms)
+✔ the street olive keeps opposing leaves pinned to the shoots in one shadow draw (156.705791ms)
+✔ loose leaves follow the verge while the grass sprouts below grade (133.810375ms)
+✔ the market olive keeps pigment after renaming, with grain confined to wood and continuous seams (56.717ms)
+✔ canopy shelter leaves street wear, masonry contact and open soil byte-for-byte intact (5.508083ms)
+✔ oat ribbons form a single grounded patch from every horizontal angle (3.927583ms)
+✔ ground sprays keep each atlas upright with distinct crown heights and shorter margins (0.367375ms)
+✔ two-sided ground lighting retains baked GI, vertex pigment and existing atlas cutouts (1.634584ms)
+✔ only roots along the shaded face take the sheltered August palette (5604.649708ms)
+✔ ivy and grape foliage flex below a fixed rail while upright grass stays rooted (2.567666ms)
+✔ the north side of a wall shelters more grass, including on rotated houses (121.988792ms)
+✔ opposite walls reserve a continuous walked strip for both grass layers (2.397459ms)
+✔ the low Dipylon drain and both coping stones exclude roots and overhanging blades (0.210209ms)
+✔ street grass groups follow the terrain and stay outside curbs, stairs and civic sites (173.593375ms)
+✔ late-summer crowns retain canopy normals when the drift is compacted around an obstacle (6.381125ms)
+✔ a swept landing, raised step or permanent obstacle keeps the whole plant off the stone (3.405541ms)
+✔ street tufts and late-summer crowns stream with the wind shader and release on travel (30.964875ms)
+✔ five tavern stalks meet live vine nodes and hang clear of the timber (8.498916ms)
+✔ every berry sits on a fork and the complete deterministic canopy fruit fits one small draw (3.970875ms)
+  ✔ solid trunks clear the entire width of residential paths and direct entrances (6.01875ms)
+  ℹ SHA-256 · trunk array fad548566a3e03ef, path export 1dc42c9e1be69f0e
+  ℹ 9027 trunks across 114 traces and 1 direct entrances. Blocked walks 0, worn strips 0, direct points 0. Minimum centreline to bark 0.896 m at trace 5.
+  ✔ summer capers and river Vitex occupy distinct terrain and keep the ford open (3.43475ms)
+  ✔ garden olives leave the near sightlines clear, including the Mouseion overlook (15.554625ms)
+  ✔ grove grass, caper, maquis and lavender root centres clear the worn strips and landings (30.945416ms)
+  ℹ meadow-grove- 159587 centres clear
+  ℹ meadow-caper 332 centres clear
+  ℹ attica-maquis-cards: 11825 centres clear
+  ℹ attica-lavender-cards: 1477 centres clear
+  ✔ living understory reaches all six inner districts and leaves the trunk flares bare (37.438375ms)
+  ℹ kollytos · 1578 trunks, 17451 green grass clumps and 3365 shrubs
+  ℹ melite_koile · 570 trunks, 5900 green grass clumps and 976 shrubs
+  ℹ skambonidai · 542 trunks, 4922 green grass clumps and 758 shrubs
+  ℹ inner_kerameikos · 334 trunks, 3148 green grass clumps and 647 shrubs
+  ℹ industrial_district · 265 trunks, 3005 green grass clumps and 593 shrubs
+  ℹ kydathenaion · 685 trunks, 7025 green grass clumps and 1246 shrubs
+  ✔ distant canopy proxies coincide with the final planted tree positions (1.531584ms)
+  ✔ both crowns of the Mouseion plane leave the white courtyard house clear (0.225959ms)
+  ✖ groves and undergrowth clear the eaves, thresholds and terraces (437.875583ms)
+  ✔ each stone in the verge scans touches soil even on the theatre slopes (61.328042ms)
+  ✔ the flowering stems start in soil and carry a separately tinted corolla (6.562792ms)
+  ✔ the two shrub scans are seated and replace their distant sprays at the same root (59.9735ms)
+  ✔ the exposed trunk keeps its bend and girth at the detail change (8.876292ms)
+  ✔ outer groves meet the visible basin at both detail levels (32.447292ms)
+  ✔ caper bloom preserves the non-GL camera filter (0.258958ms)
+✖ secondary trees and shrubs have both levels of detail, including the far side of the walls (7990.631375ms)
+ℹ the courtyard house gave way to a planned plot
+✔ theatre trellises cut out the same vine silhouette in WebGPU and WebGL (4967.548125ms)
+✔ the two vineyard plots are repeatable and stay within the old trellis budget (204.88375ms)
+✔ the disturbed soil receives light, darkens at each stake and dissolves into the aisles (0.738917ms)
+✔ stakes penetrate the rendered ground and root contacts follow the individual slopes (178.821333ms)
+ℹ tests 137
+ℹ suites 0
+ℹ pass 135
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26273.496542
+✖ failing tests:
+✖ groves and undergrowth clear the eaves, thresholds and terraces (437.875583ms)

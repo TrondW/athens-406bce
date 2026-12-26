@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:58:06.212Z",
+  "task": "services",
+  "who": "topography",
+  "title": "At the fork, let the second cart pass",
+  "paragraph": "west-deck reproduced all 24 independent checks near 256 m. For an imposed rest, an earlier pause clears all 428 local timings and 48 occupied holds. Try a second look at cart 1 approaching from the northwest. On 44 selected adverse full trips, cart 1 contacts go from 40 to 18, both stops disappear and 44 controls keep their controller clearance. The 12 remaining street failures all start from the supplier side. Test the other fork approaches before extending this finding.",
+  "image": "docs/coordination/visuals/west-deck-protect-20261219.png",
+  "caption": "Station, delay and radius controls near 256 m. Earlier waiting protects a quiet arrival. A second look covers one cart 1 direction only.",
+  "source": "docs/coordination/evidence/west-deck-protect.mjs",
+  "hash": "5ea32e4c8018deaf312fac9c1c4adb7cc8e050a57ef21a72fdfe09b0f7e9d543"
+}

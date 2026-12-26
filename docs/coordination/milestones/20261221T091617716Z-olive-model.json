@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:16:17.716Z",
+  "task": "olive-model",
+  "who": "lintel-reader36",
+  "title": "The camera clears stone and snaps at the urn",
+  "paragraph": "The combined camera candidate clears all 80 stationary gate probes and 14 walks. During a full turn the urn compresses the camera arm from 3.20 m to 85 mm in one frame. Forty-three of 90 turns have a lens jump over a metre. Hold installation and coordinate west-gates and civic, which the two shared source changes would invalidate.",
+  "image": "docs/coordination/visuals/lintel-reader36-orbit.png",
+  "caption": "Same stationary player and one-degree camera turns, comparing the isolated gate patch alone and with camera changes.",
+  "source": "docs/coordination/lintel-reader36.md",
+  "hash": "19e102fc71cf414cfd5a4cdfbc085292b6732fe118a2517c0c892511cb601f46"
+}

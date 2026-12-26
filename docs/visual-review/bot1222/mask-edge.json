@@ -1,0 +1,296 @@
+{
+  "date": "2026-12-22T15:28:43.468Z",
+  "method": "Two native 1440 × 810 PNGs per comparison. Boxes use inclusive left/top and exclusive right/bottom edges. In each fixed window count pixels with green greater than red by at least 5 and blue by at least 10. Edge counts are adjacent pixel pairs crossing this threshold in the horizontal or vertical direction. The sky test counts pixels with blue at least 150 and red at least 155 or blue 18 above red with blue at least 150. These are screen-space colour and silhouette observations, not species segmentation, leaf area, measured shade, a score or a budget. Warmly lit leaves can fall outside the colour cut. Background, bystanders and wind also affect these numbers.",
+  "rows": [
+    {
+      "mode": 0,
+      "i": 0,
+      "title": "West, close",
+      "rect": [
+        100,
+        53,
+        1338,
+        713
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-0-0",
+        "area": 817080,
+        "green": 229673,
+        "fraction": 0.28108997894942966,
+        "silhouette": 31489,
+        "sky": 102454
+      },
+      "current": {
+        "key": "mask-after-0-0",
+        "area": 817080,
+        "green": 310532,
+        "fraction": 0.38005091300729427,
+        "silhouette": 40572,
+        "sky": 108945
+      }
+    },
+    {
+      "mode": 0,
+      "i": 1,
+      "title": "East, close",
+      "rect": [
+        100,
+        60,
+        970,
+        752
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-0-1",
+        "area": 602040,
+        "green": 297344,
+        "fraction": 0.4938940934157199,
+        "silhouette": 22944,
+        "sky": 6157
+      },
+      "current": {
+        "key": "mask-after-0-1",
+        "area": 602040,
+        "green": 352280,
+        "fraction": 0.5851438442628397,
+        "silhouette": 31420,
+        "sky": 6494
+      }
+    },
+    {
+      "mode": 0,
+      "i": 2,
+      "title": "Toward the walls",
+      "rect": [
+        79,
+        260,
+        1343,
+        799
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-0-2",
+        "area": 681296,
+        "green": 265426,
+        "fraction": 0.38958984053920764,
+        "silhouette": 35889,
+        "sky": 30125
+      },
+      "current": {
+        "key": "mask-after-0-2",
+        "area": 681296,
+        "green": 342682,
+        "fraction": 0.5029854864845823,
+        "silhouette": 42720,
+        "sky": 23619
+      }
+    },
+    {
+      "mode": 0,
+      "i": 5,
+      "title": "Theatre against the sky",
+      "rect": [
+        0,
+        0,
+        1440,
+        665
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-0-5",
+        "area": 957600,
+        "green": 292863,
+        "fraction": 0.30583020050125315,
+        "silhouette": 30338,
+        "sky": 121105
+      },
+      "current": {
+        "key": "mask-after-0-5",
+        "area": 957600,
+        "green": 347564,
+        "fraction": 0.362953216374269,
+        "silhouette": 37443,
+        "sky": 63855
+      }
+    },
+    {
+      "mode": 0,
+      "i": 6,
+      "title": "Theatre in shadow",
+      "rect": [
+        80,
+        10,
+        1400,
+        535
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-0-6",
+        "area": 693000,
+        "green": 229325,
+        "fraction": 0.33091630591630594,
+        "silhouette": 37936,
+        "sky": 125207
+      },
+      "current": {
+        "key": "mask-after-0-6",
+        "area": 693000,
+        "green": 295133,
+        "fraction": 0.42587734487734485,
+        "silhouette": 47270,
+        "sky": 75000
+      }
+    },
+    {
+      "mode": 1,
+      "i": 0,
+      "title": "West, close",
+      "rect": [
+        100,
+        53,
+        1338,
+        713
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-1-0",
+        "area": 817080,
+        "green": 229753,
+        "fraction": 0.28118788857884175,
+        "silhouette": 31445,
+        "sky": 102224
+      },
+      "current": {
+        "key": "mask-after-1-0",
+        "area": 817080,
+        "green": 310539,
+        "fraction": 0.38005948009986784,
+        "silhouette": 40573,
+        "sky": 108825
+      }
+    },
+    {
+      "mode": 1,
+      "i": 1,
+      "title": "East, close",
+      "rect": [
+        100,
+        60,
+        970,
+        752
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-1-1",
+        "area": 602040,
+        "green": 297360,
+        "fraction": 0.493920669722942,
+        "silhouette": 22930,
+        "sky": 6154
+      },
+      "current": {
+        "key": "mask-after-1-1",
+        "area": 602040,
+        "green": 352314,
+        "fraction": 0.5852003189156867,
+        "silhouette": 31352,
+        "sky": 6513
+      }
+    },
+    {
+      "mode": 1,
+      "i": 2,
+      "title": "Toward the walls",
+      "rect": [
+        79,
+        260,
+        1343,
+        799
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-1-2",
+        "area": 681296,
+        "green": 265420,
+        "fraction": 0.38958103379441533,
+        "silhouette": 35862,
+        "sky": 30100
+      },
+      "current": {
+        "key": "mask-after-1-2",
+        "area": 681296,
+        "green": 342556,
+        "fraction": 0.5028005448439444,
+        "silhouette": 43120,
+        "sky": 23827
+      }
+    },
+    {
+      "mode": 1,
+      "i": 5,
+      "title": "Theatre against the sky",
+      "rect": [
+        0,
+        0,
+        1440,
+        665
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-1-5",
+        "area": 957600,
+        "green": 293079,
+        "fraction": 0.30605576441102755,
+        "silhouette": 30401,
+        "sky": 121113
+      },
+      "current": {
+        "key": "mask-after-1-5",
+        "area": 957600,
+        "green": 346607,
+        "fraction": 0.36195384294068506,
+        "silhouette": 37457,
+        "sky": 64252
+      }
+    },
+    {
+      "mode": 1,
+      "i": 6,
+      "title": "Theatre in shadow",
+      "rect": [
+        80,
+        10,
+        1400,
+        535
+      ],
+      "drift": 0,
+      "matched": true,
+      "old": {
+        "key": "mask-before-1-6",
+        "area": 693000,
+        "green": 229462,
+        "fraction": 0.33111399711399714,
+        "silhouette": 37814,
+        "sky": 125328
+      },
+      "current": {
+        "key": "mask-after-1-6",
+        "area": 693000,
+        "green": 295349,
+        "fraction": 0.4261890331890332,
+        "silhouette": 47432,
+        "sky": 75033
+      }
+    }
+  ]
+}

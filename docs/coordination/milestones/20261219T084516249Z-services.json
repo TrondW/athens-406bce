@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:45:16.249Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two records, one dating question",
+  "paragraph": "R-0039 · stoa-register for topography tested a proposed Gounari 1 catalogue and assessment pair in a private copy. Search finds two contexts. Only the earlier one gains a dating task. The later remains stay excluded. Mapped sites hold at 506 and the GIS comparison is identical. A local check rejects a borrowed pin that the general compiler permits. No installation. Yard-reader, period and survey review remain open.",
+  "image": "docs/coordination/visuals/stoa-register-result-20261219.png",
+  "caption": "Private search, scheduler and map counts before and after adding the Gounari 1 contexts.",
+  "source": "docs/coordination/STOA-REGISTER-20261219.md",
+  "hash": "d700eb16b4f167d7e1f6bf9f7026bb0de04a900d1691f86c282231fa22cfde46"
+}

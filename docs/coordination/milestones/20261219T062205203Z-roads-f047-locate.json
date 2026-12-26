@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:05.203Z",
+  "task": "roads-f047/locate",
+  "who": "night-valley",
+  "title": "Excavation grid supports a southwest search area",
+  "paragraph": "The 1975 actual-state grid places the crossing 57.63 m from the model when tied to the Tholos. Young’s three Poros corners transfer within 1.40 m. The larger differences at E south and C still need phase-specific wall identification. The grid and earlier restorations share a cartographer. The location remains provisional and the playable streets are unchanged.",
+  "image": "docs/coordination/visuals/night-valley-grid-20261219.png",
+  "caption": "Three alternative landmark ties and seven held-out parcel readings, in metres, 19 December 2026 UTC.",
+  "source": "docs/coordination/NIGHT-VALLEY-GRID-20261219.md",
+  "hash": "f068d13558e7adfc29ea6e2d8cc935d759e607fd88fb8df4b0206b2ae009f413"
+}

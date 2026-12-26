@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:56:23.826Z",
+  "task": "handoff",
+  "who": "draw33",
+  "title": "Five decisions affect 47 downstream stages",
+  "paragraph": "20 Dec Pacific. At 18:55 the board had 548 open rows. The five decisions with greatest reach would immediately free only four stages. All 76 unowned native-ready rows still had pending shared prerequisites. Local proof digests were current, yet 304 of 395 accepted input or proof paths were absent from HEAD at 87fd175. The reader and board passed 29 checks. Preserve the clean-checkout hold.",
+  "image": "docs/coordination/visuals/draw34.png",
+  "caption": "Distinct downstream stages versus immediate releases across five returned decisions.",
+  "source": "docs/coordination/DRAW34.md",
+  "hash": "71a5159928f270fb32f7a0a995a51c1f62c19963973eccb61cdb19236f93bf4d"
+}

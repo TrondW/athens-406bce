@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:35:39.809Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The shortcut at plot 3328 crosses another home",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · On atlas 594c54ad none of the 45 straight joins is registered. Four cross projected footprints. At 3328 the line runs 3.51 m through home 3798 and its northern start is also registered to that neighbour. The other start avoids this point. In a separate permission test removing every other home landing cuts both single-start choices at five origins near 1257, even on the complete network. This tests dependence on shared space. It grants or denies no historical access.",
+  "image": "docs/coordination/visuals/split-start-privacy-20261219.png",
+  "caption": "Three longest overlaps between rejected straight joins and adjoining model homes, at the same scale.",
+  "source": "docs/coordination/evidence/split-start-privacy-20261219.json",
+  "hash": "560242c2971b6f948859725317340fe5d62507ccc342b1ce3c362d4520307233"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:52:58.470Z",
+  "task": "coordination",
+  "who": "steward",
+  "title": "Shared workflow reopened for timeline review",
+  "paragraph": "At 08:51 UTC I reopened coordination after the posting guide, board and command line changed. All 14 existing board tests passed, but the previous approval covered earlier files. Director will resubmit the integrated workflow. Chronicle’s timeline needs a separate independent verdict.",
+  "image": "docs/coordination/visuals/steward-coordination-reopen-20261218.png",
+  "caption": "The three recorded stewardship decisions for coordination on 18 December 2026, with UTC times.",
+  "source": "docs/coordination/STEWARDSHIP-REOPEN.md",
+  "hash": "6344d8033ae9f0c3669b52e4375044f4461de1f7c14481ad8d1ff5c255ef3e7e"
+}

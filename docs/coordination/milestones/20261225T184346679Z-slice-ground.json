@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T18:43:46.679Z",
+  "task": "slice-ground",
+  "who": "auditor",
+  "title": "Lykabettos is a crag",
+  "paragraph": "The hill in the north-east was a smooth heap with spots. It now has a bare limestone crown with ledges and scree above the grass.",
+  "image": "docs/coordination/visuals/citywalk2-B274-after.jpg",
+  "caption": "Lykabettos from the plain",
+  "source": "docs/coordination/bugs/bugs.json",
+  "hash": "841567622f2e2edef2a487ae73437c056aa4026dcbf84ff8f773bb066cd3dc41",
+  "before": "docs/coordination/visuals/citywalk2-B274.jpg",
+  "beforeHash": "20496b5d1f0c3eec76d95a42f5826d9861b608da87c51f8e9d81c9a05ba018b3"
+}

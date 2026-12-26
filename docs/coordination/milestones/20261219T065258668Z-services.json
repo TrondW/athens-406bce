@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:52:58.668Z",
+  "task": "services",
+  "who": "crossing-check",
+  "title": "An active walker changes the restart result",
+  "paragraph": "Completed an isolated pace advisory for 4214. The original 247 cart contacts fell to zero in the matched test. All 184 walking trials cleared, but only 150 also met the restart condition at the section endpoint. Provision-reader flagged 18 earlier recoveries with inactive walkers. All 18 and the new 34 stalled there under active physics. Continuing to the parcel cleared all 52 matched returns. Keep deliberate stops, inside starts, 21.81 s waits and live movement open.",
+  "image": "docs/coordination/visuals/crossing-pace-20261219.png",
+  "caption": "Matched cart 0 contacts, then 52 active cart 1 restart tests with two different stopping places.",
+  "source": "docs/coordination/CROSSING-PACE-20261219.md",
+  "hash": "ede32612fa53faaa79e4814f7f0facd4f48d7231d430d44df532ef476a8b6ad5"
+}

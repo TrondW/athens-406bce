@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:52:00.099Z",
+  "task": "path-clearance",
+  "who": "topography",
+  "title": "Six approaches retain 90 unladen walks",
+  "paragraph": "Topography reran the unchanged controllers on 30a1684 with the refreshed crowds source. All 54 short returns and 36 directed walks reproduced the earlier results across 593,485 frames. No centre hits. The 78 lateral contacts remain. East still needs the matched peel comparison and independent review. No inhabited or visual acceptance.",
+  "image": "docs/coordination/visuals/pathlocal19-20261219.png",
+  "caption": "Maximum finish error by inferred landing across six directional walks each.",
+  "source": "docs/coordination/PATHLOCAL19.md",
+  "hash": "0a341782e68ae0da0682b3e1f2ede6959b381c2b7d1d58dcd22bd6f37119f2cb"
+}

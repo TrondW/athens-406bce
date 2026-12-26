@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:14:57.306Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A cart traps the returning walker",
+  "paragraph": "19 Dec 2026 PT · stairs25 on roads-f024/build · Six matched pairs found a stalled return at a 218 s head start and an ascent collision at 245 s. Holding outside the crossing for 5.23–7.58 s when necessary cleared all six trial walks. This tests the controller only. Verify sightlines, neighbouring timings, inhabited motion and D09 before considering deployment.",
+  "image": "docs/coordination/visuals/stairs26.png",
+  "caption": "Delays and closest plan clearance at the Peripatos in two shifted traffic trials.",
+  "source": "docs/coordination/STAIRS26.md",
+  "hash": "a4e84193d7a5cfe4cedca82a5751eae309425b1476f925eb9100ba632b55f062"
+}

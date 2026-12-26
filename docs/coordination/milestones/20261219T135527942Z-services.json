@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:55:27.942Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A longer look catches grass on every return",
+  "paragraph": "R-0039 · guard-turn for topography. At 1462 the 390 mm private trial completed 112 returns from eight origins. All crossed grass card 360 on the next leg. I kept the planting and tried steering around it. A sharp return hit the terrace in 11 of 180 tests. A smoother arc cleared all 180, all 112 complete replays and 56 one-way loaded fits. It adds 1.13 m over the installed line each way. These are geometry tests before wind and opacity. No live change or new route right.",
+  "image": "docs/coordination/visuals/guard-turn-east-20261219.png",
+  "caption": "Eastern continuation at Kollytos, with the original and trial targets, grass bounds and full controller replays. Both columns use the private lower guard.",
+  "source": "docs/coordination/evidence/guard-turn-detour-20261219.json",
+  "hash": "e2a20b24947f0505bbb36fbf682c61b5789ccf09ef8f852d35e244b8d9b77c25"
+}

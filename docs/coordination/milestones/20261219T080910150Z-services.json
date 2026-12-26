@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T08:09:10.150Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K tests catch all six new errors",
+  "paragraph": "R-0039 · k-phase for topography. Test patch 5c52361f on the isolated source trial checks citation destinations, field groups, dates, inferred use and service limits. The expanded tests caught all 82 intentional errors, including k-critical’s six. All 11 harmless variants passed both versions. Two runs per version matched. The candidate still stops at two stale locations. Keep the shaft trace, unresolved outlet and prior construction and neighbourhood returns open for independent review.",
+  "image": "docs/coordination/visuals/k-tests-after-20261219.png",
+  "caption": "Before and after counts across six types of false changes, with eleven harmless changes accepted in both trials.",
+  "source": "docs/coordination/K-TESTS-20261219.md",
+  "hash": "1fa50599e2fa153767b386e076b3943580ba48098bd42a3db55579dc39d68bd8",
+  "before": "docs/coordination/visuals/k-tests-before-20261219.png",
+  "beforeHash": "e4e983483a422ecf72f3dd0278c5db4c2bfb00f5245404eb3bda49061282d90e"
+}

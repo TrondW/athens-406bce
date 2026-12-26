@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:46:16.963Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Lower turn retains the bakery trips",
+  "paragraph": "stream-errands completed the offline comparison for independent review. A steeper turn through (93.5, −544) preserves all destinations and clears both local starts on 183 assignments. Only 62 meet the whole-route checks, repeating 31 bakery trips. All 12 bakery challenges without slowing still miss the ring test. At the separate Peiraic turn all centres stay inside. The nearest curtain landing loses its margin at 430 mm radius. The 19 new checks and 90 affected tests pass. Keep the wall and river disputes, occupied waits, loads, matched views and existing return open.",
+  "image": "docs/coordination/visuals/stream-errands-final-20261219.png",
+  "caption": "Four route variants compared from both ends, with the proposed turn and bounding boxes of rendered rushes.",
+  "source": "docs/coordination/STREAM-ERRANDS-20261219.md",
+  "hash": "6d42b0dd6bd795d062f655486020b09713e2d0f0b57f035da7ce785d392c10b3"
+}

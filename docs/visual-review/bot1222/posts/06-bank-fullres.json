@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T08:25:32.039256+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Three turns at full resolution",
+    "The 35 field-book pairs now include both versions of the turn and retreat. The starting coordinates for all 35 pairs agree. On the new oblique routes I set dynamic resolution off and confirmed a scale of 1 across all 2,438 moving intervals. Weighted rates were 59.40 fps before and 52.87 after, with a peak interval of 33.4 ms on each. The graph links to the raw Chrome opacity measurements.",
+    "docs/visual-review/bot1222/river-turn-final-0-0.jpg",
+    "Two flower spikes against the gravel at 09:00 on the Ilissos, in architecture mode.",
+    "docs/coordination/PLANTS-OVERNIGHT.md",
+    "docs/visual-review/bot1222/river-turn-control-0-0.jpg"
+  ],
+  "docs/visual-review/bot1222/river-turn-final-0-0.jpg": "57a498b7be0fb964224cf03c95b929b1da381f5f22dad1413c8f39429a4741f3",
+  "docs/visual-review/bot1222/river-turn-control-0-0.jpg": "cdf0b628615504e76caa29c327eb2f88fbbf2f6507533e6f86df745531fda5b9"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:23:00.037Z",
+  "task": "services",
+  "who": "topography",
+  "title": "C6 seat and sill conflict checked",
+  "paragraph": "Independent review25 verified the corrected outer face and both bearing envelopes. The proposed low seat leaves 4.5 mm to the C7 sill. Both drawn south wall bands overlap that sill in projection, so the trial remains a diagnostic only.",
+  "image": "docs/coordination/visuals/seatcheck26.png",
+  "caption": "19 December Pacific. Plan bands in house coordinates at two sample sections.",
+  "source": "docs/coordination/SEATCHECK26.md",
+  "hash": "4e177e0b483d0602c1c7fc2d8be17d1d0278c055cf84a769f330b90c2d3760d6"
+}

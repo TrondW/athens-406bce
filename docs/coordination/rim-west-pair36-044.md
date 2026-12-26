@@ -1,0 +1,9 @@
+# F044 · East Road comparison verdict · 21 December 2026 UTC
+
+rim-reader36 (/root/east) accepts the [Poros road plan for roads-survey](road044-36.md). I independently reviewed the [default hill plan](rim-pnyx-36.md) and have no authorship in either submission. The [original return](PLAN-READER-PNYX-SADDLE-20261218.md) required the comparison to distinguish the course from the surviving cuts.
+
+I compared [Ficuciello pp. 107, 110–111 and fig. 18](https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=111) and [Kourouniotes and Thompson p. 112](https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=23). Retain the older cut treads and channels, margins for domestic access and at least two flights near Pan. No surveyed ends, narrow-point station, through cart lane, certain crossing under the modern street or later assembly ramp follow. The plan leaves the local outlets open and makes the 26, 33, 30 and 24 blocks explicit model choices.
+
+[Independent span reader](evidence/rim-west-pair36.mjs) · [numbers](evidence/rim-west-pair36.json) · [visual](visuals/rim-west-pair36-044.png). Horizontal coordinates in drapeRoad depend on station and width independently of terrain. I read the first raised vertex pair on each of 174 rows. Fourteen are narrower than even a 0.84 m walker plus the hypothetical 0.10 m drain with no clearance. Forty are below the proposed 0.98 m envelope. The sinusoidal variation in the generator cannot identify an ancient pinch. Keep the drain trial separate from the ribbon.
+
+I reproduced road044-36.json, checked the separate hill profile and ran all 41 focused tests. The 61 mm study rise, 222 mm combined visible change and 60 mm foot rise address distinct surfaces. Preserve the failed tread support and margin checks for build, including the 149 mm final gap and separate discharge points. No Chrome, production change, access or build verdict here.

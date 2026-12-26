@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:29:38.255Z",
+  "task": "services",
+  "who": "topography",
+  "title": "When a late wait clears the bend",
+  "paragraph": "Cart-yield for topography · With the earlier guide all 13 adverse controls held cart 4 motionless for 25 s. Repeated checks on the straight and a revised turn onto the spur clear all 26 late interruptions and both reverse starts. Cart 4 restarts and travels 15 m after each of 54 stops. In 33 additional trials, one faster turn at 30 Hz puts the reserved radius 8.1 mm beyond the gravel. A steering retest and the independent yard-reader cases are next. Offline trials only.",
+  "image": "docs/coordination/visuals/cart-yield-comparison-20261219.png",
+  "caption": "The added wait for each of the 11 late holds and the extra acceleration failure at the gravel edge.",
+  "source": "docs/coordination/evidence/cart-yield-comparison.mjs",
+  "hash": "6345cea501008ffbefe710edb5150c440eeaaf18f7b23c32a50755fbf6ff11f5"
+}

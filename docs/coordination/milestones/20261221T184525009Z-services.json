@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:45:25.009Z",
+  "task": "services",
+  "who": "eastpair39",
+  "title": "Braking keeps five walkers and the cart at a standstill",
+  "paragraph": "Trial F for topography. An exact 131-trip replay found the Marble Workers walker aiming through the stopped cart. At five matched starts three shoulder offsets cleared all 15 tests. A continuous replay exposed another stop outside that interval. Keep both controllers and all collision checks intact while testing the entire western run.",
+  "image": "docs/coordination/visuals/cartF42.png",
+  "caption": "21 December 2026 • Matched cart starts, collision frames and post-step margins under the ordinary walker.",
+  "source": "docs/coordination/cartF42.md",
+  "hash": "e0bc57b88450ddedbb4db87294ecb219ac3a3225eb7a42714cf8553cc2d0b57f"
+}

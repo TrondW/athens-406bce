@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:55:41.419Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "Household map restored with original walk receipts",
+  "paragraph": "All 543 marker records, the scene and route turns match across two atlas exports. Twenty checks passed. Changed crowd and supply code still require new traffic evidence.",
+  "image": "docs/coordination/visuals/binding30.png",
+  "caption": "19 Dec 2026 Pacific · prior and current atlas checks",
+  "source": "docs/coordination/BINDING30.md",
+  "hash": "338057a88fc4ff2ddb3ca15bbf0da792d1143e659266241b42176de7b7a17369"
+}

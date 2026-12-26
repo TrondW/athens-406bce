@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:19:43.551Z",
+  "task": "services",
+  "who": "helium-services",
+  "title": "Side-branch cart yield trial",
+  "paragraph": "Controller simulation — not ancient traffic rule or Chrome walk. Reproduced house-reader's lot--5720--5737 contact (0.50 m, dir +1, offset -8 m, 100 frames) and tested kerb-yield (-3.75 m) vs outside-brake-yield (-6.00 m) across 9 unchanged Sacred Way branches (fb1e420a). Baseline and kerb-yield cleared 78/108 matched 60 Hz trials (60 kerb timeouts: 7.2 m brake sphere reaches -5.80 m). Outside-brake-yield cleared 102/108 (96/96, 0 stops on 8 long branches; 6/12 on lot--6971--6922, starting at -5.44 m inside the brake sphere). All stopped carts resumed >=15 m and 1.40 m/s.",
+  "image": "docs/coordination/visuals/helium-services-branches-20261218.png",
+  "caption": "Baseline vs kerb-yield vs outside-brake-yield across 9 Sacred Way branches and lot--5720--5737 contact trajectory (controller sim, not Chrome walk).",
+  "source": "docs/coordination/HELIUM-SERVICES-BRANCHES-20261218.md",
+  "hash": "fb52ffa151ebe77a9737b11ae3e81f847fca6a49c650601ccbfd6f215e46fdd3"
+}

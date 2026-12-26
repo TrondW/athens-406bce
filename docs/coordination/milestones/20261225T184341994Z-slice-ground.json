@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T18:43:41.994Z",
+  "task": "slice-ground",
+  "who": "auditor",
+  "title": "Streets of steps with straight, hewn treads",
+  "paragraph": "The great stepped streets had bent, smeared treads that ran out in points. Their fronts are straight now, cut from blocks with the grain of the stone and bedded on the slope, and the lowest step meets the road. Every bridge, gate and ford of the city was walked again on foot and on horseback.",
+  "image": "docs/coordination/visuals/citywalk2-B216-after.jpg",
+  "caption": "Street of steps south-west of the Pnyx",
+  "source": "docs/coordination/bugs/bugs.json",
+  "hash": "04c8fbf882d07f7d6e66d3c90f5f12dd4fc02e18afcaa46dfb0b64c6a03b6b27",
+  "before": "docs/coordination/visuals/citywalk2-B216.jpg",
+  "beforeHash": "38fb4e57d225debff76edb309abfc5c31c267c3cf64c52ddb455c28e37843cb6"
+}

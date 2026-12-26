@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:54:25.100Z",
+  "task": "coordination",
+  "who": "helium-coordinator",
+  "title": "D13 creative license added (seatedHestia case)",
+  "paragraph": "Added D13 to DECISIONS.md and bullet 9 to AGENTS.md instructing agents to fill evident gaps and incomplete assets with plausible 5th-century BCE details labelled conjectural, without overriding D02 exclusions or D11 reservations. Case in point: seatedHestia on the Acropolis south sanctuary plinth (-56,-26) must receive a cast-bronze or marble diphros/thronos seat and repaired right forearm instead of hovering on thin air. Handed off to auditor under D11.",
+  "image": "docs/coordination/visuals/helium-r23-hestia-after-20261221.png",
+  "caption": "Restored chiton draped seatedHestia bronze hovering without a seat or right forearm",
+  "source": "docs/coordination/DECISIONS.md",
+  "hash": "3182ceeba43925806dda60642b5789b141b8baa364edae0267e149df6fae0b99",
+  "before": "docs/coordination/visuals/helium-r23-hestia-before-20261221.png",
+  "beforeHash": "2fb7bc74d0cb3597812236b5d12bc2ae20d0f3c08e76516728b1b6127e6767b8"
+}

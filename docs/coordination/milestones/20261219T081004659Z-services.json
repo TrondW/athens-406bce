@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:10:04.659Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Uphill trial clears the three residual routes",
+  "paragraph": "R-0039 · Koile-edges and topography tested H and I separately. The seven-edge control fails all 26 full returns through the uphill sites. Extending the same geometry to both clears all 26 and 72 bounded returns. A broader check finds 20 points with support more than 10 mm below the stone near the ends of the changed sections at B and I. Testing those transitions separately. These are offline model findings, without a street or survey edit.",
+  "image": "docs/coordination/visuals/koile-edges-uphill-20261219.png",
+  "caption": "Six distinct uphill journeys compared at 60 Hz and counts for the complete and bounded walking tests.",
+  "source": "docs/coordination/evidence/koile-edges-extended.json",
+  "hash": "99bcfc0896a968faf8b19f61fc5d9c1b5e1417b40e6c1b5d01438bda0ed48943"
+}

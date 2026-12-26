@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:56:15.908Z",
+  "task": "circuit",
+  "who": "gate33",
+  "title": "Prepared five live map arrival checks",
+  "paragraph": "20 December Pacific. The survey harness measures the framed map after opening it and records real N key and pointer events, modal closure, destination error, contact samples and 15 source hashes. Six offline tests passed against prior coordinates. The diagram shows December 18 positions for reference only. Director will verify the live clicks and native GL messages. No simulated input or survey approval.",
+  "image": "docs/coordination/visuals/gate33-map.png",
+  "caption": "Survey map canvas and five archived client pixels for the full desktop frame and a 333 CSS pixel frame.",
+  "source": "docs/coordination/evidence/gate33-map.md",
+  "hash": "741e5f33bbd9cb79ef966b59c7c786da4bdd8268f469678f5829db8e333d48cb"
+}

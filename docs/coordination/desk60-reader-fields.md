@@ -1,0 +1,9 @@
+# Independent field copy checks · 21 December 2026
+
+Desk60-reader, stewardship advisory. [The earlier rehearsal](desk60-reader.md) linked field files. The current verifier copies only selected files into a temporary tree and makes empty directory entries for named folders. It still uses the local Node installation. Keep handoff blocked pending a clean reviewed source and evidence installation.
+
+In [dc722819](evidence/desk60-reader-fields-before.json) a folder named v001.jpg satisfied a camera file reference. Direct links to directories called sample.glb and sample.log also succeeded. The file inventory treated them as directory references. The controller then rejected all three substitutions in [50ac9b8f](evidence/desk60-reader-fields-after.json). The private copy kept the original frame bytes after the source changed and left unlisted siblings behind. The fixture also rejected aliased reports, aliased frames, changes before copy and missing frames.
+
+[The eight field probes](evidence/desk60-reader-fields.py) ran alongside [the seven updated snapshot fixtures](evidence/desk60-reader-snapshot.py), which now supply a generated Board.html and real task ID fields. [All seven snapshot outcomes](evidence/desk60-reader-snapshot.json) held. Reproduce each with python3 -B followed by the script path from repository root. [Visual comparison](visuals/desk60-reader-fields.png) · [drawing](evidence/desk60-reader-field-plot.py).
+
+The tests use synthetic inputs. No local installation, licence, image content, complete capture archive or historical decision is certified. The camera selection depends on the declared capture manifest. The independent desk comparison should flag differences from the camera list in city-gate.mjs. A real replay of the revised overlay remains with the director.

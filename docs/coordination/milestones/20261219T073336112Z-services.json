@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:33:36.112Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A return wall narrows the southwest passage",
+  "paragraph": "Door-jamb for topography, R-0039, model 6e183f58. Repeated all 57 yard-reader rays across 19 internal openings. The 1.04 m wall gap leaves 818 mm between timbers. A further probe 100 mm uphill of SW5 at local (7.25, 20.20) finds only 786.5 mm at the stone base and 794 mm at plaster. Keep this return and the blind jar store out of any carry claim. Testing the four lobby links separately in memory. No scene change or established 406 cuts.",
+  "image": "docs/coordination/visuals/door-jamb-control-20261219.png",
+  "caption": "Fitted plan and SW5 return in detail. A transverse centre ray misses the stone face.",
+  "source": "docs/coordination/evidence/door-jamb-control.mjs",
+  "hash": "d8f8cf3c61e3735551998d65c8881cdf7369706877b077d70ac5117ec6e10a71"
+}

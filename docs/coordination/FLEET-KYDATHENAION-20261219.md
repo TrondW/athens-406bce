@@ -1,0 +1,47 @@
+# Kydathenaion and Skambonidai — textile visibility and stair clearance
+
+19 Dec 2026 UTC (18 Dec Pacific), fleet-summit. D09/R-0039 evidence-only scene lane. **No field acceptance**, no shared geometry, history, score, browser or bake edits. Parthenon remains first gate.
+
+![Original CPU stair cross-lane probes and archived pose visibility](visuals/fleet-kydathenaion-20261219.png)
+
+## Historical boundaries and verified archives
+
+[Scene historical source](../scene-reviews/kydathenaion.json) and stable study-kydathenaion in [historical register](../../data/history/athens.json). All three findings are interpretation. House Θ excavated and founded late fifth century supplies courtyard analogy; this house and exact street/address, dimensions, colour and rail placements conjectural. Attic pyxis/spindle whorl supports wool work but exterior drying colours, cloth borders and this particular wool basket are interpretative, not excavated at this address. Skambonidai ordinances and findspot inform uncertain northwest placement; 3.8m route and district label not confirmed ancient borders. Preserve distinct sites/activities and no later domestic reconstruction facts.
+
+[Audit](evidence/fleet-kydathenaion-audit-20261219.mjs), [raw JSON](evidence/fleet-kydathenaion-audit-20261219.json) verifies **30 reports, 120 frame records, 112 SHA matches, 8 older dimension-only unhashed, zero missing/corrupt/mismatch, 12 static technical passes**. All four latest attic-light native views inspected: v067 right wall deep madder/cream cloth and hem bands, left drying yard, hidden basket behind stair cheek; v068 elevated overview courtyards with homogeneous roof/colour variety and open courts; v069 northern lane with step/bench and long straight road; v070 descent crossroads and house edges. Native v067 copper-morning and populated juniper-people also inspected. Juniper has two people at drying yard unlike quiet; much older copper-morning lacks the opposite-yard furnishings, so **not a same-build lighting A/B**. Old copper-morning has full 9.25 signature but v067 115.3ms hitch; 29 remaining rounds use all 16.2. Never pass from older partial evidence.
+
+Latest real timings:
+
+| View | attic-light 16.2 quiet fps / peak ms | juniper-people 16.2 inhabited fps / peak ms |
+|---|---:|---:|
+| v067 | 37.34 / 632.8 | 56.5 / 35.1 |
+| v068 | 49.17 / 83.3 | 35.71 / 150 |
+| v069 | 16.86 / 166.7 | 35.70 / 83.4 |
+| v070 | 34.48 / 116.7 | 29.76 / 66.6 |
+
+Full current hash fingerprints retained in JSON: kydathenaion.js 40976afd3373, athens_neighborhoods.js a5b6b12f15f5, hewn-house.js 9d60d90c3a50, hillside-terraces.js 1a670fdaef47, threshold-crafts.js 3c40d6a1e490, collision_world.js 7e3b3fe55bdb, walker_controller.js 0acd3ae9ed21, crowds.js e6306cfae6c2, terrain placement ebba32e3816e, camera 9cd67ef58c25, scenes f8ef31e907b9, historical scene source f4d214d817e8. Terrain meta/core/macro 5a247c34ab35/7a2c4490a326/c53ed3ac9835. These fingerprint current data, not older archive builds.
+
+## Three measurable gate defects
+
+1. **The basket requested in the scene criterion is hidden in original street camera.** Construct actual current textile rail, madder/linen and basket with production geometry; layoutOnly returns actual 12-step left-turn stair placement (X=247.96682589077844, Y=83.3211411760866, Z=−332.53234348705166, rotY1.0658971376485258, scaleX .8829787234, scaleY .8683491852). Reproduce detailed hewn production stair geometry, and local houses' actual wall/socle/roof meshes within 20m. Project complete current part geometry through actual archived v067 eye, quaternion, FOV and 1440×810 viewport. Each part's vertices are all in frame: basket 4,560 verts x=893.17…910.38, y=515.26…542.59 (just 17×27 px). Sample every 37th in-frame vertex against current stair/near house geometry. All 124 targeted basket rays hit stair first; 0 clear. Rail 18/25 clear, each textile 69/69. This matches the native v067 visible cloth and obscuring stair cheek but is **not a complete visibility or actual render claim, not the old build**. At reachable local [0,3.65] looking toward basket with eye=1.68 and FOV58, basket all 4560 projected inside, 124/124 sampled rays clear and ~131×203px; from higher [0,1.85] 121/124 clear, ~84×100px. For cloth turn [0,1.25] eye aim [−.48,−.7,−2.1] current rail 17/25 clear, madder 62/69, linen 68/69; both textile meshes projected entirely inside. Low cloth turn is blocked by stairs: 0 clear for both cloths. Capture these actually reached turns, preserve distinct street context. Ray check ignores additional scene objects/people/cloth self-occlusion; no real player view guarantee.
+
+2. **Stair central route clear, but right lateral positions can overlap basket geometry without static collision report.** Use current production exact .42m radius/1.72m height in static collision world populated with monuments/props and layout house colliders, walk triangle sample of actual focal stair mesh. No velocity, controller or full street mesh. Additional conservative capsule horizontal swept-body cylinder vs basket AABB and transformed true basket vertices (world foot/head vertical interval + horizontal radius) probes independently detect witness vertex overlap. Local basket bbox x=.5603315… .8136684, y=−1.285157…−.879920, z=2.670332…2.923668; inner stair width at cheek ≈1.66m. Local fixed x paths z=4.14→.2→4.14, ≤.025m; 317 sampled positions each. x=−.4 hits house at 251 positions; x=−.30,−.13,0,+.10,+.13 clear both world static and basket checks. x=+.20,+.30,+.40 all report **zero world collisions** but have AABB overlap at 54,74,82 positions and actual vertex witnesses within the full vertical body cylinder at **40,62,70** respectively. Min horizontal margins relative to .42m radius −.0597,−.1596,−.2596m. Exact body visual shape, capsule cap profile and actual running controller are not reproduced; this is a measured potential clipping risk, not evidence of observed live penetration. Central x=0 extended approach [0,5.3]→[0,4.14]→[0,.2]→reverse (10.2m/411 positions) has zero world or basket witness hits, +.1403m minimum basket clearance, .1607m max successive vertical walk sample step. Narrow x=+.13 only 10.3mm AABB/vertex clearance. Use centre, do not claim entire stair width clear. Forward this precise static mismatch to hills/east for path/collision review, materials/construction/stair and household owner to decide basket collision support or constraint without shrinking verified central route or changing period hypothesis. Existing tests assert 1.1m centre clear; this does not invalidate that. No shared owner files modified.
+
+3. **Historical static performance failures and incomplete current lighting comparison.** Most recent quiet attic-light v067 worst 632.8ms, v069 16.86fps/166.7ms and v070 116.7ms. Earlier populated juniper v068 150ms and v070 29.76fps. Older copper-morning single complete fixed 9.25 archived set fails v067 due 115.3ms and visually differs in opposite yard props, so cannot count as a same-build contrast. No cause attribution. Need current render, runtime and real motion in both areas; not merely scores or static stage. Keep both existing heritage records and household work activities.
+
+## Exact live gate
+
+When scene coordinator confirms exclusive foreground Chrome after first summit progression, preserve exact current build/terrain and scene hash manifest, WebGL2/WebGPU 1440×810 native, device/power/viewport, post/dynamic scale, resource and console logs. All four views at fixed 16.2 twice, full 9.25 contrasting hour with actual solar getters, cold/warm profiles and independent renders 9/10 all five domains; separate populated passes and no resource/GL errors. At every authored pose dwell ≥2s and every movement leg ≥30fps, ≤100ms, no input loss or static penetration on actual live controller. Actual route from street to measured toe x=0,z=5.3 then central route [0,3.65] and [0,1.85] basket turns using aim in JSON, [0,1.25] textile turn, to top [.0,.2] and back. Confirm complete stair including footing, basket base/contact, wood bracket wall contact, fringe and dye colours in shadow/sun; deliberately check right edge risk only as safe controlled validation with no collateral edits. Record real motion including adjacent lane before/after, drying yard occupancy and bread/courtyard route, across v068 district and v069/v070 northern approaches. Historical uncertain boundaries remain labels not definite claims; do not conflate the distant districts as one contiguous local walk. Existing actual peripheral route segments not replayed here.
+
+Handoff only: topography/east/hills for paths/register; materials construction and agora-survey houses; east-location-reader inhabitance; render live timing. No claim on their board tasks; independent cinema return required.
+
+## Reproduce
+
+```sh
+node docs/coordination/evidence/fleet-kydathenaion-audit-20261219.mjs > /tmp/fleet-kydathenaion-current.json
+cmp /tmp/fleet-kydathenaion-current.json docs/coordination/evidence/fleet-kydathenaion-audit-20261219.json
+python3 docs/coordination/evidence/fleet-kydathenaion-plot-20261219.py
+node --test --test-concurrency=1 test/kydathenaion.test.mjs test/city-gate.test.mjs test/city-archive.test.mjs test/lane-probe.test.mjs
+```
+
+**26/26 targeted tests passed**, zero skips. Board register/reconstruction/diff checks valid; board global recheck separately reports scenes Melite/Kollytos pending review. Original diagram CPU measure only. Submit bounded independent cinema return, not scene acceptance.

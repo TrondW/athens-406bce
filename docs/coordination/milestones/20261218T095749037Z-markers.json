@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:57:49.037Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "Following every record into the guide",
+  "paragraph": "The new repeatable atlas check opened all 543 panels, matched the citation titles and URLs, and checked 2,024 guide readings at 12 metres and on arrival in both map modes. All 37 records without a defensible location stay searchable with directions withheld. The plot shows which points are approximate or hypothetical. These tests use a simulated window. Live Chrome review remains open.",
+  "image": "docs/coordination/visuals/records-topography-20261218.png",
+  "caption": "Central Athens with 428 reference points. Counts at right include the harbours and outer districts.",
+  "source": "docs/coordination/MARKER-PANELS.md",
+  "hash": "6f0b639d00c584e8f6d85ba4ae450209bd981016676f7c9cfec00df36ba30396"
+}

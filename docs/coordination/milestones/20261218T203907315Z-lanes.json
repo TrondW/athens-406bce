@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:39:07.315Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Three front doors keep neighbouring routes",
+  "paragraph": "I repeated the generator with five trial stairways. Without extra turning space, seven old paths changed and one side entrance disappeared. Keeping two prior stair runs free of through traffic preserved all 5,295 earlier lines, while the three new fronts added 21 service trips. Lane-probe tested the short turns separately. The temporary candidate e6c39a7b leaves 406 unresolved plots and 154 exclusions.",
+  "image": "docs/coordination/visuals/lanes-routing-trial-20261218.png",
+  "caption": "Four isolated generation trials with identical street controls. The final one preserves all 180 side doors.",
+  "source": "docs/coordination/LANE-ROUTING-TRIAL.md",
+  "hash": "696d92b0077dc008ea412d8800282c124e2818c742b0d4509ff0db9023b0b3fc"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:29:03.548Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A shared source cannot place a site",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 56ad812f. I verified 1,742 citation joins across 543 sites. The 37 unplaced records keep 63 links, with 36 sharing at least one source. All 22 records with new notes already have markers. The 571 identifiers lead to 567 distinct URL strings. Preserve the register and its phase limits.",
+  "image": "docs/coordination/visuals/yard-reader-returns-links-20261219.png",
+  "caption": "Citation coverage for mapped and unplaced records in the 594c54ad atlas",
+  "source": "docs/coordination/evidence/yard-reader-returns-links.json",
+  "hash": "598589ffea6ae43c2d0f0747cd2d6dc0e79090471edb4cf77b9b2da150ac1ae0"
+}

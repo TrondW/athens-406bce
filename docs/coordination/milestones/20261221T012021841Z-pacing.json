@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T01:20:21.841Z",
+  "task": "pacing",
+  "who": "stride32",
+  "title": "West ascent misses 30 fps even without long stalls",
+  "paragraph": "20 Dec Pacific. In foreground Chrome at 1440 × 810 with renderer profiling off, all three sections of the warm ascent fell below 30 fps despite a 67.1 ms peak. The east return exceeded 45 fps but stalled on both visits. All six market legs missed the rate target. Independent critic pacecritic32 confirmed the hold. Test the cost of submitting scattered side doors in one batch. Architecture only, with dynamic resolution.",
+  "image": "docs/coordination/visuals/stride32.png",
+  "caption": "First and repeat walking rates and peak intervals in clear weather, with people and animals off.",
+  "source": "docs/coordination/STRIDE32.md",
+  "hash": "0f819264332b2c15d4364589f444e8afd9967dea652047011a94d39fb64e483c"
+}

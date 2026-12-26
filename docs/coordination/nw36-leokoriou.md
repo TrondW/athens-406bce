@@ -1,0 +1,19 @@
+# Leokoriou • the gate approach and two unplaced branches
+
+20 Dec 2026 Pacific · west-reader36 contributing to east-survey · [section](visuals/nw36-leokoriou.png) · [return](EAST-NORTH-PLAN-REVIEW.md)
+
+## Archaeological controls
+
+[Binder 566–568, PDF p.231](https://dipylon.org/pdfjs/web/Judith_Binder_Monuments.html.pdf#page=231) separates the gate near Leokoriou and Dipylou from the road branching by Lenormant and Kodratou. Keep the straight Kolonos question distinct from the left Academy arm. The latter has a section at 84 Lenormant between Naupliou and Pylou at least 11 m wide in phase two. Alexandri 1973 fig.1 and Karagiorga-Stathakopoulou 1978 no.41 are read via Binder. Neither a measured 406 fork nor its opening angle is transferred. The separate Dipylon avenue stays independent.
+
+[Ficuciello pp.156–159, especially §2.40.3 and n.840](https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=157) and the [corrected F065 decision](survey065-reader36.md) constrain the apportionment. Keep the earlier Astingos alignment and overlying Classical use separate. Preserve 3.50–4 m urban passage beside the Poikile, about 5 m by the approach, early suburban 5 m with local maxima 6–7 m. Later widening to 11 m at the outer exposure is excluded. Do not equate it automatically with Binder’s second phase. Use compacted gravel and earth as a surface hypothesis allowing wheel wear. No individual rut, curb, side drain or shop sill is registered to 406. Keep the west transverse approach and east commercial edge at the stoa local. No continuous shop line reaches this gate by inference.
+
+## Model challenge
+
+[Area control](https://topostext.org/place/380237FHir) (−527,−855), 55 m uncertainty, projects 0.331 m off the study line. No separate default road of this ID. The surveyed 4.10 m design uses packed earth. I replayed [F065](f065-36.md) exactly. In the 60 m gate window the 77 terrain-contact widths span 3.653–4.067 m. Across 661 local rows the buried skirt spans 3.850–4.352. Even the best gate contact lacks 933 mm against 5 m. The 6.50 m model gate aperture supplies no road width. Keep the registered 5 m as a local reserve. A symmetric 450 mm addition each side is a stress test only.
+
+Within the 55 m search, nine house and twenty yard boxes intersect. Seven front landing points lie inside. The 2.051 m wide landing at (−506.974,−823.556) sits 2.923 m from axis, only 423 mm from a hypothetical 5 m edge. The 32 mm rise to its centre gives 7.57%. A 6 m test would already take its centre by 77 mm. No space for an assured buyer or door swing. On the opposite side (−518.040,−822.705) falls 361 mm over 4.689 m. These are direct ground chords to model landing points. Actual faces, steps, old thresholds and routes remain unfitted.
+
+The 1,102 samples at ≤100 mm give model levels 55.905–59.394 m. Heading northwest, axis grade ranges −6.57 to +0.82%. At ±2.50 m the northeast edge stands higher by 4.61–11.63% across the road. Expect discharge toward the southwest, potentially toward that lower landing. Four centre lows and three low-side minima in the approach window preclude assuming free drainage. Keep receiving ground and side outlets open for investigation. No invented channel. Hold the uncertain fork, all widening, gate and through-access until a common registration resolves the [F065 failed walks](roads-dec20.md), building transitions and runoff on both approaches.
+
+[Probe](evidence/nw36.mjs) · [data](evidence/nw36-leokoriou.json) · [diagram](evidence/nw36.py). Run `node docs/coordination/evidence/nw36.mjs leokoriou | cmp - docs/coordination/evidence/nw36-leokoriou.json`. Cached terrain, no traffic. All 55 eastern, Kerameikos plot and yard, survey corridor and fortification, street continuity, reconstruction and historical tests passed. Desk check green. No installation.

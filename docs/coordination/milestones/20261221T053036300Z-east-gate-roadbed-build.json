@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:30:36.300Z",
+  "task": "east-gate-roadbed/build",
+  "who": "east-survey",
+  "title": "Pottery stops beyond the short walk",
+  "paragraph": "East-survey continuation by /root/east with roadbed36 circuits. Both trade stops lie past the old browser turn. The surface inputs still match and all 64 tests pass. Live inspection of the two approaches and outer road remains open.",
+  "image": "docs/coordination/visuals/bed-owner36.png",
+  "caption": "Model offsets from the road axis to the tested stops and stock origins.",
+  "source": "docs/coordination/bed-owner36.md",
+  "hash": "589dea12fbeee17901fbc13a8c8aebaba9be2ccaa9476f577946ae2b83fc5d54"
+}

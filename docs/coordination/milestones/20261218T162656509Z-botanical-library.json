@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:26:56.509Z",
+  "task": "botanical-library",
+  "who": "plant-catalogue",
+  "title": "Attic plant library: measured inventory and proxy holds",
+  "paragraph": "Inspected 15 local GLBs and the production planting geometry with 8,931 tree roots. Both generated olive habits had 1,064/1,064 foliage components with sampled geometry within 18 cm of bark; pine and fir-derived cypress proxies had 848/2,350 and 905/1,641 respectively. These are geometry proximity flags, not visible-join verdicts. The 27 cliff root anomalies matched actual shelf centroids. Eight focused suites passed 48/48. Identity, seasonal blooms and live walking/LOD evidence remain open.",
+  "image": "docs/coordination/visuals/plant-catalogue-20261218.png",
+  "caption": "Original measurement plot of bark/foliage sample proximity; no source images or gameplay capture",
+  "source": "docs/coordination/BOTANICAL-LIBRARY.md",
+  "hash": "bcf3e27a5c51e699f76da1cef78d4e2ba663fc44a9b11567caa1bb223a7b9828"
+}

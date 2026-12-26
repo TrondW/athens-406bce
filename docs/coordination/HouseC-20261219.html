@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Inside House C · Athens</title>
+<style>
+*{box-sizing:border-box}body{font-family:Helvetica,Arial,sans-serif;margin:0;color:#173832;background:#f3eee2;line-height:1.48}
+main{max-width:1510px;margin:0 auto;padding:18px 3.25vw 42px}
+nav,header,.tabs,.legend,.control,footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+nav{font-size:14px;border-bottom:1px solid #a9b2a6;padding-bottom:12px}nav b{margin-right:auto}
+a{color:#005e56;text-underline-offset:3px}p{margin:6px 0 13px}header{margin:24px 0;justify-content:space-between}header p{max-width:53ch;font-size:16px;margin:0;color:#4d6259}
+h1,h2,h3{font:400 29px/1.08 Georgia,serif;margin:10px 0}
+h1{font-size:clamp(37px,4vw,62px);letter-spacing:-.035em;margin:3px 0}h2{font-size:32px}
+sup{font-size:.65em}.stamp,h4{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#00645a;font-weight:700;margin:0}
+.control{justify-content:space-between;margin-bottom:14px}.tabs{gap:6px}
+button,select{font:inherit;color:inherit;border:1px solid #a5b3a9;border-radius:4px;padding:8px 13px;background:#fcfaf3;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#005e56;border-color:#005e56}
+button:hover,select:hover{border-color:#005e56}
+label{font-size:15px;cursor:pointer}input{vertical-align:-4px;width:18px;height:18px;accent-color:#005e56}
+figure{margin:0;min-width:0}figcaption{padding:16px 16px 0;font-size:16px;font-weight:650;color:#005e56}
+article{display:grid;grid-template-columns:1fr 1fr minmax(300px,26%);background:#fcfaf3;border-top:2px solid #173832}
+figure+figure{border-left:1px solid #dad4c7}aside{background:#e1eade;padding:21px}
+svg{width:100%;display:block}[data-id]{cursor:pointer}
+[data-id]:hover>polygon:first-child,[data-id]:focus>polygon:first-child{stroke:#ac4524;stroke-width:6}
+:focus-visible{outline:3px solid #ae4c1c;outline-offset:3px}
+.legend{font-size:14px;gap:4px 20px;padding:10px 0;border-bottom:1px solid #acb5a7}
+.legend strong{color:#ac4524;font-size:21px;vertical-align:-1px}.legend span:last-child strong{color:#254f9d}
+#message{font-size:15px}.read{font-size:14px;border-top:1px solid #9caea2;padding-top:12px;margin-top:14px}
+.path{font-weight:600;color:#005e56}.caution{color:#943814}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin-block:14px 24px}.notes p{font-size:15px}
+footer{padding-top:16px;border-top:1px solid #a9b2a6;font-size:14px}
+@media(max-width:1180px){article{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.read{border-top:0;margin-top:0;padding:0}header p{max-width:68ch}}
+@media(max-width:820px){aside,.notes{display:block}.read{border-top:1px solid #9caea2;padding-top:14px}.control{gap:10px}.tabs{flex-wrap:wrap;font-size:15px}nav b{width:100%}}
+@media(max-width:670px){article{display:flex;flex-direction:column}article figure+figure{border-left:none;border-top:1px solid #dad4c7}aside{order:-1}header{margin:17px 0}h2{font-size:28px}h3{font-size:25px}button,select{font-size:14px}main{padding-inline:3%}.tabs{gap:4px}button{padding:8px}article figure{max-width:520px;width:100%;align-self:center}}
+@media print{nav,footer,.control{display:none}main{padding:0}article{display:grid;grid-template-columns:1fr 1fr}aside{display:block;grid-column:1/-1}figure,section{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<nav aria-label="City research"><b>ATHENS &nbsp; / &nbsp; Excavated houses</b>
+<a href="../Reconstruction.html#agora-industrial-c">Site record</a><a href="../Reconstruction.html#bible">Historical bible</a>
+<a href="Board.html#services">Board</a><a href="timeline.html">Timeline</a><a href="HOUSE-SEQUENCE-20261219.md">Research notes</a></nav>
+<header><div><div class="stamp">Industrial district &nbsp; / &nbsp; Summer 406 BCE</div><h1>Inside House C</h1></div>
+<p>At a bend in the Street of the Marble Workers, a passage led past the front room into a small court. Choose a room to trace its connections and see where our reconstruction differs.</p></header>
+<div class="control"><div class="tabs" role="group" aria-label="Compare with period I">
+<button id="installed">Compare model</button><button id="trial">C5 repair trial</button><button id="late">Later house</button></div>
+<label>Room &nbsp;<select id="room"></select></label>
+<label><input type="checkbox" id="details" checked> Levels</label>
+<label><input type="checkbox" id="strict"> Exclude missing, restored and closed doors</label></div>
+<article>
+<figure><figcaption>01 &nbsp; Early house · likely 406 BCE phase</figcaption><div id="left"></div></figure>
+<figure><figcaption id="heading"></figcaption><div id="right"></div></figure>
+<aside aria-live="polite" aria-atomic="true"><div><div class="stamp" id="number"></div><h2 id="title"></h2><p id="message"></p></div>
+<div class="read" id="before"></div><div class="read" id="after"></div></aside>
+</article>
+<div class="legend"><span>● Entry on selected route</span><span>○ Other opening</span><span><strong>◇</strong> Missing or restored</span><span><strong>×</strong> Blocked or closed</span><span>▧ Restored room</span><span id="wet" hidden><strong>⊙</strong> Later well or cistern</span></div>
+<section class="notes">
+<div><h3>Where people entered</h3><p>The street bends by the northwest corner. Entry from here avoids the earlier roadway along the east. House B constrained the south side. House D shared part of the north wall. The unequal sides and off-centre court make sense in that setting.</p><p>Green rooms show a possible sequence of spaces. The street doorway of C1 is lost. In the model the outer doors are closed. The route display can include these gaps to test the layout. A suggested connection gives no permission to enter.</p></div>
+<div><h3>What the walls tell us</h3><p>Stone bases about 45 cm thick supported sun-dried brick. Interior bases may have stood just 15–20 cm above the floor. One surviving brick corner gave a thickness of 7.5 cm. The full shape of the brick remains uncertain.</p>
+<p>Along the east side of C6–C8 the excavators found poros blocks below ground. A limestone course above them is a reconstruction. Tile fragments probably came from the final roof. The first roof and an upper storey remain open questions. <a href="https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=73">Young, pp. 207–208</a></p></div>
+<div><h3>How to read the plans</h3><p>Each drawing has its own origin. Local X runs across the frontage, Z towards C10. The figures face the same way on the page for comparison. Neither survey drawing has been georeferenced here. Allow about 12 cm per digitised coordinate plus restoration and scale uncertainty.</p>
+<p id="limits"></p><p>See <a href="https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=70">Young, fig. 11</a>, <a href="https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=80">pp. 214–215</a> and <a href="NIGHT-INDUSTRIAL-ROOMS-20261219.md">the room measurements</a>.</p></div>
+</section>
+<footer><b>19 December 2026</b><a href="evidence/house-sequence-plan.json">Measurements</a><a href="HOUSEC-TRIAL-20261218.md">Lane and neighbours</a><a href="HELIUM-HOUSEC-DRAIN-20261218.md">Drain</a><a href="RoomA-20261219.html">Room A</a><a href="WalkAtlas-20261219.html#agora-industrial-c">City map</a><a id="share">Selected view</a></footer>
+<noscript>The plans need JavaScript. The research notes include static plans.</noscript>
+</main>
+<script src="evidence/provision-house-plan-20261219.js"></script>
+<script src="evidence/provision-house-draw.js"></script>
+<script>
+'use strict';
+const el=k=>document.getElementById(k),{plans,drawing,route}=houseDraw;
+const notes={
+ C1:'The passage narrows slightly. C10 and C11 opened from here. The later court expanded over its southern end. The entrance from the street is missing in the early remains.',
+ C2:'The earth court distributed access to the rooms on three sides. A well is possible in the early house. The lining and later pebble paving cannot establish an operating well in 406.',
+ C3:'The report gives a doorway 1.10 m wide. A room for dining is possible. The expected raised border for couches is absent. The plan and published axis names differ on the long dimension.',
+ C4:'In the early house this corner was reached through C5. The door position is restored. The later plan renumbers the corner. The link from C4 to House D belongs to period II and was blocked again in III.',
+ C5:'The only early way into C4 ran through this room. In our model the corner of C3 narrows its approach to at most 32 cm. There is a 12 cm step within the floor.',
+ C6:'An inverted tile drain at floor level suggests washing. A second buried run may have drained the court. Where the early water emerged is unresolved. The model ground covers the outlets.',
+ C7:'Next to the possible washroom, this space may have served for cooking. The later drain arrangement links it back through C6. It gives no early kitchen fixture.',
+ C8:'A Roman building still covered this room. The excavator restored its doorway by analogy with C5. The hatch shows the extent of the interpretation.',
+ C9:'Twenty loomweights and a whorl above the floor suggest weaving. They cannot fix the position of a loom or date daily work here to summer 406. No early spot proves a shared floor with C10.',
+ C10:'In period I the southwestern room opened off the passage. Later it opened off the court. Its early level of 63.09 m should stay local to this room.',
+ C11:'The early openings towards the passage and court nearly face each other. Only about 2 mm of their clear widths overlap directly across the model passage. A carried vessel would have to turn.',
+ C12:'A separate opening by the street may have served a shop. The surviving west jamb is stronger evidence than the proposed use. The later well and cistern do not belong in the early scene.'
+};
+for(const k of Object.keys(notes))el('room').add(new Option(k+' · '+plans.early.rooms[k].use,k));
+function describe(key,id,strict){
+ const plan=plans[key],r=plan.rooms[id],steps=route(key,id,strict),model=['installed','trial'].includes(key);
+ const heading=key==='early'?'Early house':key==='trial'?'Private trial':model?'Current model':'Later house';
+ let line='<h4>'+heading+' · '+id+'</h4>';
+ if(steps)line+='<p class="path">Street → '+steps.map(x=>x.to).join(' → ')+'</p>';
+ else line+='<p class="caution">No route through the retained openings.</p>';
+ if(model){
+  const e=plan.edges.find(x=>x.to===id);
+  line+='Local floor '+r.modelFloorM.toFixed(3)+' m. Between timbers '+e.betweenTimbersM.toFixed(3)+' m. ';
+  if(id==='C5'&&key==='installed')line+='Clay also rises at −0.230 m near C3. ';
+  if(key==='trial')line+='Two proposed steps ease the 428 mm drop. The terrain still covers part of the route.';else line+='The outer doors are shut.';
+ }else{
+  const e=plan.edges.find(x=>x.to===id);
+  line+=r.use+'. '+(r.spotM==null?'No single spot assigned. ':'Spot '+r.spotM.toFixed(2)+' m. ')+(e.widthM!=null?'Reported width '+e.widthM.toFixed(2)+' m. ':'');
+  if(/restor|missing|jamb/.test(e.certainty))line+='Entry evidence is partial.';
+  if(key==='late'&&(id==='C4'||id==='C5'))line+=' The corner changed numbers. Follow its shape.';
+ }
+ return line;
+}
+function show(){
+ const m=/^#(C[1-9]|C1[0-2])-(installed|late|trial)(-strict)?$/.exec(location.hash),id=m?.[1]||'C5',key=m?.[2]||'installed';
+ const opts={details:el('details').checked,strict:!!m?.[3]};
+ el('strict').checked=opts.strict;el('room').value=id;
+ for(const n of ['installed','late','trial'])el(n).setAttribute('aria-pressed',n===key);
+ el('left').innerHTML=drawing('early',id,opts);el('right').innerHTML=drawing(key,id,opts);
+ el('heading').textContent=key==='trial'?'02   C5 repair trial · uninstalled':key==='installed'?'02   Current model · isolated floors':'02   Period III · fourth century BCE';
+ el('number').textContent=id+'   /   early plan';el('title').textContent=plans.early.rooms[id].use;
+ el('message').textContent=notes[id];el('before').innerHTML=describe('early',id,opts.strict);el('after').innerHTML=describe(key,id,opts.strict);
+ el('wet').hidden=key!=='late';el('share').href='#'+id+'-'+key+(opts.strict?'-strict':'');
+ el('limits').textContent=key!=='late'?'The left numbers are printed spot levels. The right numbers are isolated model samples relative to its floor datum. Never subtract one drawing’s readings from the other’s.':'The lower plan represents period III. The connection to House D is crossed out here following the text. Period II intervenes and is not drawn. Blue marks show later water installations.';
+}
+function change(id=el('room').value,key=document.querySelector('button[aria-pressed="true"]').id){
+ history.replaceState(null,'','#'+id+'-'+key+(el('strict').checked?'-strict':''));show();
+}
+for(const k of ['installed','late','trial'])el(k).onclick=()=>change(el('room').value,k);
+for(const k of ['room','strict','details'])el(k).onchange=()=>change();
+for(const k of ['left','right']){
+ el(k).onclick=e=>{const p=e.target.closest('[data-id]');if(p)change(p.dataset.id)};
+ el(k).onkeydown=e=>{const p=e.target.closest('[data-id]');if(!p||!['Enter',' '].includes(e.key))return;
+ e.preventDefault();const id=p.dataset.id;change(id);el(k).querySelector('[data-id="'+id+'"]').focus({preventScroll:true})};
+}
+window.addEventListener('hashchange',show);show();
+</script>
+</body></html>

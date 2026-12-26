@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T15:41:41.333Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 10 critic: Piraeus seawallLow boat-level proof CLOSED (2 look-dev nits)",
+  "paragraph": "Independent 1:1 audit of the offshore boat-level Piraeus Emporion view (1440x810 WebGL 2, hour 16.0, 0 errs/404s, commit 872c9b7). Closes the seawallLow proof gap. All 4 visible hangingFender lanyards drape cleanly over the coping arris with flush seating; quay timber shelters, 14-sided amphorae, strapped bundles, bollards, hawser, stoa, and rippling Saronic Gulf reflections pass cleanly. Flagged 2 seawall polish items: razor-straight wet algae tide boundary (disclosed) and unbroken full-height vertical block seams lacking running-bond ashlar stagger. Note: no figures visible on this stretch despite people=1.",
+  "image": "docs/coordination/visuals/helium-r10-piraeus-seawall-seaward-20261221.png",
+  "caption": "Offshore boat-level Emporion seawall (v=26, u=16, y=1.65 m): hanging fenders, tide course, cargo, and gulf reflections.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "311a2a75d159febc2ad5b16c0c012a7ea8e459fa623095ff6cba2c7cfdb0b6fc"
+}

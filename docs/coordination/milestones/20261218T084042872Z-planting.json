@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:40:42.872Z",
+  "task": "planting",
+  "who": "flora",
+  "title": "Trees leave room for foot traffic",
+  "paragraph": "The planting pass now reserves worn approaches before placing trunks. On the 5,259-path layout, two checks had counted 386 and 387 trunk contacts. One grazing contact fell between sample points. Both counts fell to zero, and the four return cart tests cleared. The revised layout still needed a fresh walk.",
+  "image": "docs/coordination/visuals/planting.png",
+  "caption": "Model measurements · Trunk contacts on the earlier residential path layout.",
+  "source": "docs/URBAN_FLORA.md",
+  "hash": "48f2796db7ba64a3f3b36a20788a0645a3c5b261f860fb443b5c324df32e0741"
+}

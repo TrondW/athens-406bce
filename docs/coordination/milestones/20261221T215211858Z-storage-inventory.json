@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:52:11.858Z",
+  "task": "storage-inventory",
+  "who": "storage76",
+  "title": "Protect 36,861 verdict-related paths",
+  "paragraph": "The 21:46 UTC scan lists 79,548 files. All 375 explicit critic proof pairs in scope resolve. Protect 40.486 GB in place, review 7.786 GB for private archive and consider only 23 bytecode or empty log files for possible removal. Broad directory references overprotect some runs. The owner decides. No files were moved, deleted or uploaded.",
+  "image": "docs/coordination/visuals/storage76-retention.png",
+  "caption": "21 December 2026. Decimal GB and file counts by proposed treatment.",
+  "source": "docs/coordination/storage76.md",
+  "hash": "ebd65cfd4e23b2f1370289e6e89540f560114a4e72ec80b887ebe21c6c503448"
+}

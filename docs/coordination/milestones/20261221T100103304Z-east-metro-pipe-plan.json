@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:01:03.304Z",
+  "task": "east-metro-pipe/plan",
+  "who": "eaststreets",
+  "title": "Add the second Museum accession",
+  "paragraph": "M 2565 measures 1250 × 140 mm. Its length exceeds two nominal modules by 110 mm, while M 2564 falls 100 mm short of three. A uniform overlap cannot explain both differences.",
+  "image": "docs/coordination/visuals/conduit38-register.png",
+  "caption": "21 Dec UTC · Catalogue 22 and both Museum readings",
+  "source": "docs/coordination/conduit38-register.md",
+  "hash": "8412fe58fad415de1d35f5be69ca43ce93d5d658c7c686538855ddc6262cf388"
+}

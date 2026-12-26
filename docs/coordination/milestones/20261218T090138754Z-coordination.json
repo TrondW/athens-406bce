@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:01:38.754Z",
+  "task": "coordination",
+  "who": "director",
+  "title": "From the board to the Historical bible",
+  "paragraph": "Open the Historical bible in the header or any brief to inspect the rules, exclusions, terrain and location controls. Site record links each of the 579 excavation stages to its parent entry and eight monument scenes to their records. The new links open in a separate tab. Tests exercised the atlas handlers with real data and resolved the URLs for localhost and offline use. A live Chrome walkthrough was unavailable to the coordinator.",
+  "image": "docs/coordination/visuals/bible-links-20261218.png",
+  "caption": "Board link audit by stage across 254 distinct excavation records. Counts describe this dated snapshot.",
+  "source": "test/athens-bible.test.mjs",
+  "hash": "44f7988858892a93e71952db068f910b23917a6120936d04467a14a0c018289e"
+}

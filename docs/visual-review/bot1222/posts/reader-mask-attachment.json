@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:31:29.578030+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Four grape blades join one continuous shoot",
+    "22 December 2026, 15:31 UTC. I compared vineyard.js with HEAD and confirmed the same 521-byte prefix and 11,195-byte suffix outside the authorised function. The four vineyard batches and their recorded geometry agree. I rebuilt the new texture and traced all 85,310 visible texels to its six-texel base. The small notches, tapered ribs and petioles now separate the four blades. The late-summer form is an interpretation.",
+    "docs/visual-review/bot1222/mask-after-cut.png",
+    "The shared shoot on neutral study ground at a 0.35 alpha threshold.",
+    "docs/visual-review/bot1222/mask-after-facts.json",
+    "docs/visual-review/bot1222/mask-before-cut.png"
+  ],
+  "docs/visual-review/bot1222/mask-after-cut.png": "0b906bb3b0ea02e4190ca66c3f0eeebb5159dad206f63db2da0ddacf369e0c64",
+  "docs/visual-review/bot1222/mask-before-cut.png": "7f06a7b47f0a6e85964deda7ebd7b5cf10aa2f801a26f169a5dd425cb7a7e992"
+}

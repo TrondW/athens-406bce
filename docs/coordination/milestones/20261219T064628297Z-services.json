@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:46:28.297Z",
+  "task": "services",
+  "who": "crossing-check",
+  "title": "An earlier speed change hits cart 0",
+  "paragraph": "Completed 256 offline round trips with six carts on branch 4214, bounded guide df4cf921. All 64 strolls, 64 two-second pauses and 64 speed changes just inside 8 m cleared. Speeding up at release failed one of 64. Cart 0 at +1, −71 m and cart 1 at −1, −21 m yielded 247 cart contacts, three ledge contacts and 17 airborne frames despite a completed return. Recheck pace before entering. Keep shortened starts, loads, public access and both live walks open for independent review.",
+  "image": "docs/coordination/visuals/crossing-check-20261219.png",
+  "caption": "Two matched wait controls and all 256 outcomes. The red cell shows the earlier speed change that hit cart 0.",
+  "source": "docs/coordination/CROSSING-CHECK-20261219.md",
+  "hash": "62c54c609559e9fa13ef9e650dd339eb11026e98bd47caf4005c75aa9a6a2899"
+}

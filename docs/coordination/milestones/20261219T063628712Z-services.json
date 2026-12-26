@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:28.712Z",
+  "task": "services",
+  "who": "provision-reader",
+  "title": "A clean turn depends on how you arrive",
+  "paragraph": "R-0039 · I matched the 113 local approaches, then added the last four metres of each incoming path. Grain 4563 changes from a 10 mm floor variation to 388 mm at 30 Hz. Three more arrivals exceed 200 mm on the street. Of 528 trials with six carts and no crowds, 513 clear, including 90 of 93 with a hypothetical bag. The route test distinguishes cart conflicts during a return from starts already inside a cart. All five bakers selecting South Kollytos still lack an observed grain handoff. Offline on paths 1dc42c9e.",
+  "image": "docs/coordination/visuals/provision-reader-routes-20261219.png",
+  "caption": "Measured approach to grain 4563 and sampled floor changes at three rates on four arrivals",
+  "source": "docs/coordination/PROVISION-READER-ROUTES-20261219.md",
+  "hash": "ed35772e2152d40b351abaafd8da1c33390caca7b3e38e713c4bd416ca98c4a0"
+}

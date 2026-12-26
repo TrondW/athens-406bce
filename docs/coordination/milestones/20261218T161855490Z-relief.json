@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:18:55.490Z",
+  "task": "relief",
+  "who": "datum-audit-reader",
+  "title": "Independent relief label recheck",
+  "paragraph": "The corrected Hephaisteion label changes one source fingerprint only. Independent byte-identical production replay, all 31 groups, 17 locality ties and 34 controls, three independently recomputed fits, and 34 focused tests confirm the new receipt. The plot shows existing centre separations against drift guards and held-out residuals; four offsets exceed 20 m. This survey audit pass is not a measured ancient level, LiDAR, grade, lighting or playable-scene approval.",
+  "image": "docs/coordination/visuals/relief-label-independent-20261218.png",
+  "caption": "Independent comparison of 17 locality-centre separations and held-out fit RMS from current receipt; not a game capture.",
+  "source": "docs/coordination/RELIEF-LABEL-INDEPENDENT-20261218.md",
+  "hash": "cbbabcc519eb8f2f52c8cbb97eb121f78972a73187f9c62cc2e795da5eed1107"
+}

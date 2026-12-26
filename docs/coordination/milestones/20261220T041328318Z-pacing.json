@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T04:13:28.318Z",
+  "task": "pacing",
+  "who": "lane23",
+  "title": "West climb stalls concentrate before the stairs",
+  "paragraph": "Archived paths place 26 of 28 over-100 ms intervals in the first 15 m. All six walks remain under 30 fps even with zero cost for those frames. Trace sustained city submission on the forecourt before changing geometry. Neither current hardware nor a specific shader is established.",
+  "image": "docs/coordination/visuals/pacing23.png",
+  "caption": "18 December UTC archived climb intervals aligned by metres travelled. The last column is a calculated upper bound at fixed frame count.",
+  "source": "docs/coordination/PACING23.md",
+  "hash": "a512963e9fa32d8c836bfe93f4a2bcaa7d8abcbdfe833a8a19ff2f4229eb0285"
+}

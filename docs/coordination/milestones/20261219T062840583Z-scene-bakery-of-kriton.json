@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:28:40.583Z",
+  "task": "scene-bakery-of-kriton",
+  "who": "fleet-summit",
+  "title": "Bakery board and mill framing audit",
+  "paragraph": "25 rounds, 44 JPEG SHA matches; no varied hour. Native old inside shots cut off mill/board; projected current pin/cup/hopper outside inside, five loaf meshes entirely outside. Repurposed offline study floor point hits fixture 43 samples; board/hopper/oven candidate turns 383/421/481 samples clear, static baker too. 14.85mm pin edge margin, open slit end 6/27 centerline rays, 60 tests pass. No Chrome or live acceptance.",
+  "image": "docs/coordination/visuals/fleet-bakery-20261219.png",
+  "caption": "Original CPU projection and capsule/slit diagram, not a new camera frame.",
+  "source": "docs/coordination/FLEET-BAKERY-20261219.md",
+  "hash": "03ab60a70f8cff5d9b99a2bbee08a681db3c12d607e32de5906b73bf4def08ac"
+}

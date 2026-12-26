@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:30:45.313Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House C and D share one terrain trial",
+  "paragraph": "19 December Pacific. All measured sill centres and D passage points clear in the isolated pair. Six wall edges exceed the allowable cut. The D passage test and terminal support still require correction. Hold both builds for registration and grade.",
+  "image": "docs/coordination/visuals/pair28.png",
+  "caption": "19 December 2026 Pacific. Maximum raw terrain cut along each failing edge.",
+  "source": "docs/coordination/PAIR28.md",
+  "hash": "b847c79f01a3a85b2e67fb02724e84c37c769b7e94065ba7d48bf413a0c011ac"
+}

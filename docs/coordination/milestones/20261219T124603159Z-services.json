@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:46:03.159Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Wait before the ox turns",
+  "paragraph": "Shoulder-cart cleared all 356 immediate short starts, including all four at 84.5 m. Delaying the same approach leaves 36 stops, 11 contacts and 14 further margin failures among 148 trials. Waiting outside the braking radius while traffic keeps moving clears all 588 delayed tests from the two outer anchors. Another 364 trials vary direction, advance, pivot, returns and occupied waits. All 952 guarded circuits clear both rings and both swept envelopes. Whole journeys and displaced approaches are next.",
+  "image": "docs/coordination/visuals/shoulder-cart-trials-20261219.png",
+  "caption": "Short starts against guarded starts at 60 Hz. White marks mean that the original spawn had to move. Every marked case is retained.",
+  "source": "docs/coordination/evidence/shoulder-cart-trials-20261219.jsonl",
+  "hash": "6a531c2557f75d436a608e895ae84a35a67dbe730434c1fdb903cfa0d709d634"
+}

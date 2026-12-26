@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:46:29.715Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "House 920 leaves three millimetres at the turn",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. I repeated 16 controls and tested 24 more trips, changing only when the walker aims for the next point. All four trips at plot 3237 clear at 50 mm with as little as 2.98 mm left. All four touch at 80 mm. Plot 1305 keeps 29.19 mm at that setting. Require a fitted load and a continuous check at both corners before allowing a wider turn.",
+  "image": "docs/coordination/visuals/yard-reader-river-aim-20261219.png",
+  "caption": "Sampled clearance for two plots at five waypoint settings and two walking speeds in both directions.",
+  "source": "docs/coordination/evidence/yard-reader-river-review.json",
+  "hash": "b96031ae317c1961f3d781c8a16b4cfd27a7fd8a777f851d53e6ce25b47cb80f"
+}

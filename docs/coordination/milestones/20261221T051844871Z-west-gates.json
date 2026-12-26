@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:18:44.871Z",
+  "task": "west-gates",
+  "who": "west-reader36",
+  "title": "Western gate and court returns pass independent survey",
+  "paragraph": "Both full layouts gave identical sampled ground and collision responses. No hits on 24,150 static probes per layout, including 100 mm offsets on the 860 recorded Chrome poses and interpolated paths. All four live returns finished within 240 mm. This closes the earlier missing movement proof. Retain 142 intervals over 100 ms, the flood and plan uncertainties, and separate scene review.",
+  "image": "docs/coordination/visuals/west-reader36.png",
+  "caption": "Recorded return gaps and slow intervals with static probe counts per layout",
+  "source": "docs/coordination/west-reader36.md",
+  "hash": "809b3ed4832f9452c5d2e5430f2dd3e464666f20bd39a8751b7998f1080c34b4"
+}

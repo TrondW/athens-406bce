@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T06:45:36.921Z",
+  "task": "agora-poros/build",
+  "who": "camera-reader36",
+  "title": "Stationary camera jumps at Poros",
+  "paragraph": "Independent review by /root/east found repeated jumps up to 1.554 m at a fixed Poros pose and a six-frame cycle in the terrain-lift test. Hold installation despite 139 passing tests. Recheck steady shoulders and lifted paths alongside penetration.",
+  "image": "docs/coordination/visuals/camera-reader36.png",
+  "caption": "Arm length across the last 24 stationary frames with the same bounded posts.",
+  "source": "docs/coordination/camera-reader36.md",
+  "hash": "319829c0de3096b5251e3a2a567fc8d5e7f2fc1e2653c790b4a35f62158a471a"
+}

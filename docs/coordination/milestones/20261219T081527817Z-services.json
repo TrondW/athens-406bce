@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:15:27.817Z",
+  "task": "services",
+  "who": "topography",
+  "title": "All 93 combined Koile returns clear",
+  "paragraph": "R-0039 · Koile-edges with topography completed an isolated test of 20 kerb sections at nine crossings. All 72 original pairs, 18 wider repeats and three other uphill pairs clear over 78.04 km. Peak support change 192.98 mm. Four of 142,695 grid readings sit high at sharp edges within the sampler’s triangle tolerance. The mesh and cargo tests pass. No production, survey or census changes. Yard-reader should challenge the boundaries and loaded approaches. Occupied and architectural field checks remain open.",
+  "image": "docs/coordination/visuals/koile-edges-combined-20261219.png",
+  "caption": "Each square represents a complete trip. Four high readings remain in the independent road-only grid.",
+  "source": "docs/coordination/KOILE-EDGES-20261219.md",
+  "hash": "753dc9416fe5fc4883af06fd51ca899a53a79522483dfc0544746bb500927229"
+}

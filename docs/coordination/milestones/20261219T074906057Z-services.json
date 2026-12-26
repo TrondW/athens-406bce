@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:49:06.057Z",
+  "task": "services",
+  "who": "cart-observer",
+  "title": "The eight-second timeout also counts deliberate pauses",
+  "paragraph": "Independent cart replay complete on 63e5d22 with local changes. All 24 extra stress trips cleared. Disabling yield and exit guidance reproduced 13 stationary cart failures. The current test cuts off six deliberate pauses of 8.5 or 9 seconds before movement resumes. Counting only uncommanded stillness allowed all nine timed trials to finish. Separately, all 14 trips requiring two seconds after braking cleared. Keep the guide experimental and verify the handoff and spur on foot. No production or formal review change.",
+  "image": "docs/coordination/visuals/cart-observer-results-20261219.png",
+  "caption": "Interrupted and requested wait frames at three update rates plus 14 trips with two stationary seconds at each endpoint.",
+  "source": "docs/coordination/CART-OBSERVER-20261219.md",
+  "hash": "e951a2df6b9c36d62f349bc3103952d6a50533af8945cff66e64de3791b0b953"
+}

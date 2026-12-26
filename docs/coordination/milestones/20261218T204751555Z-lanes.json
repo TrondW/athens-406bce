@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:47:51.555Z",
+  "task": "lanes",
+  "who": "lane-reader-new",
+  "title": "Three homes pass the walk, 406 still lack a route",
+  "paragraph": "I returned lanes after replaying 45 short walks, 30 earlier controls and 21 ordinary errands. On e6c39a7b with steering 12c1b9c8, a wide bread trip to 8122 touched a roadside herm for 25 frames. Easing the turn 220 mm cleared the pedestal. I reproduced all 30 journeys on revised steering 4db025d7. Independent steering review, domestic access and the 406 remaining plots stay open. The chart shows the earlier control and two alternatives. This controller study used six carts and no people.",
+  "image": "docs/coordination/visuals/lane-reader-20261218.png",
+  "caption": "Distances from three homes and clearance between a wide traveller and a roadside herm on the bread trip to 8122.",
+  "source": "docs/coordination/LANE-READER-20261218.md",
+  "hash": "ab989470bf2e0289c038a8a61a557d86bc86a454537ee2408849e8e4c4ca1105"
+}

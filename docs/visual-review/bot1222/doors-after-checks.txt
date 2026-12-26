@@ -1,0 +1,350 @@
+Botany doors-after · 2026-12-22T11:54:22.282Z UTC
+SHA-256
+731f5947e3bff02d9d3bc0d9dee58019e212681d13bede829277162bd21f8607  docs/visual-review/bot1222/doors-control.txt
+8d86d435deef5176a1763511fdc70e037990a1a46f9d4e390a6517e00a73881e  src/world/blossom.js
+a35650f9fb10e7af7788f95fe28dc4c4322294db1184db584f53871e8df6b929  src/plants/library.js
+16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989  src/plants/species.js
+42a54259a94624bf72ca965f1ca7a6e3e2c018ca0e4f6e8718c348f94b8ec6f0  data/history/plant-library.psv
+b0965cfc0fbdc3dcc6897e36f8e7b2aab7ebbe41ce400f3d5f365c5bfc0134de  docs/PlantLibrary.html
+dc868423aafca2a28b10dc7c108111e0bd61a8da313c2183f129bf7c27c487c6  docs/PLANT_TODO.md
+45ee1fa974baf931d0c8ef2fcc4a8a7fc2b33736e145beed315b10def846087a  test/plant-overnight.test.mjs
+7bb11dbd68d3456ab5caa9bd4ccb5fb095eaf39752876479b6fa606fe635dc30  docs/visual-review/bot1222/pots-before.jpg
+55e7e9dde345cf6fc4e737d121e27b04646c8ff71bec439fb4fd4922354a4132  docs/visual-review/bot1222/pots-before-detail.jpg
+c06d124a9b682a80aa56874c7abea0d221d8178b20ae149ac19c926dbf51762b  docs/visual-review/bot1222/pots-after.jpg
+bb5b048b1f936cd760063bc4b8c0ea0aecc6b50984a5e97d68ce2dbbd4fae004  docs/visual-review/bot1222/pots-after-detail.jpg
+b416af50c3c02e2a784f05b014bf9ccbc0af92ded52498caedb2f3f198f9e87f  docs/visual-review/bot1222/doors-geometry.json
+2fbc789ed98123ed0d0347af6c28d21ca6f107bee1b38f8b377f9efcb8e66c5c  docs/visual-review/bot1222/doors-limits.json
+8f4340afac2beb30692c34ddd5e3eeaf513120cd7ad0fa8a6afab7e39f3113a7  docs/visual-review/bot1222/doors-anchor.json
+4151462b8a95bbe4e3569c8fd401c9097a7b62da23095364c0fc2b3fec353d5d  docs/visual-review/bot1222/doors-all.json
+bb7b3f330191833a9a1fd725663f9487f3e31f36b53224a2268b7d99eb92f27e  docs/visual-review/bot1222/doors-pixels.json
+ee5e3bb0a413261f031ef9cc785bd49e41499202b8fe857f14523cb73edd5f99  docs/visual-review/bot1222/feet-before-0.json
+4f518ff8346a79d8669b68ba24dc97f91105f5ecb4cbd65757aceca0438f7ec4  docs/visual-review/bot1222/feet-before-1.json
+6d94d390dd87be31b537553d4d297453738c507452fadb9cf5a14211cd798313  docs/visual-review/bot1222/feet-after-0.json
+73f5ff4747fb892feec01086d6171d2a5c10bc1c18399225954916a5a1399b98  docs/visual-review/bot1222/feet-after-1.json
+36421d2ee19ddcacdbcee88f9fb2c9b98dbbc640b37bdfd66acbaac335e7646b  docs/visual-review/bot1222/feet-after-0-0.jpg
+d88caf0e3a53a04db3bde36b6d87d3a8cc2f6010e8da6e79bd2b852d61c6178e  docs/visual-review/bot1222/feet-after-0-1.jpg
+a7545fd3c170eef107b6579a1acbbdf1b7d9e33c00bc00ac656a81f73b0e8647  docs/visual-review/bot1222/feet-after-0-2-turn-0.jpg
+6ffb8d0212bf51e8128c7e5598d988b2bb49490885e83897319cc360674b4220  docs/visual-review/bot1222/feet-after-0-2-turn-1.jpg
+7ceb5409d7dcd6cc3db767da7e0838a84c527a05d57da5bab6253ff181dcd894  docs/visual-review/bot1222/feet-after-0-2-turn-2.jpg
+6fb288c2bd0e91b911e6163cbf8f771388210fb4283f4187a4066263e2aa8cd8  docs/visual-review/bot1222/feet-after-0-2-turn-3.jpg
+a88b25979ac6dcfbff042cc637fc175fe425aa966c6ac5a24960acd43769e371  docs/visual-review/bot1222/feet-after-0-2-turn-4.jpg
+896101390be27248f7f588eb2526da07c61d5fe0ff6730c9b9b1cce5b0a4d4d1  docs/visual-review/bot1222/feet-after-0-2-turn-5.jpg
+edddb8ea872bf682fd60e794ceac43d3164b93ee773abc78f1a6b001a136d53e  docs/visual-review/bot1222/feet-after-0-2.jpg
+88cd7cdbef951f28c1cd0250508a94173dfe589979d9a94e13e73bff250d44a0  docs/visual-review/bot1222/feet-after-0-3-motion-0.jpg
+28c854c7bceed3ac81f4f8953a2bc8c738c21c70e21bce72b5870d3d02cde0d5  docs/visual-review/bot1222/feet-after-0-3-motion-1.jpg
+b00d5abf0b96a2b82cd3a3a9ea7533888a85c3c5373a099be007c3ac4ca7deed  docs/visual-review/bot1222/feet-after-0-3-motion-2.jpg
+5052f814afbd9d2e454cee7d34155a44f336d37cf1d604ac18880c9f955dfb7d  docs/visual-review/bot1222/feet-after-0-3-motion-3.jpg
+e6b59185e19709d0f50f051afdee718757b195aaf2bba4e4a1fbfea0e7938f68  docs/visual-review/bot1222/feet-after-0-3-motion-4.jpg
+1a2df98943330234f7620258da435d53d920c3e90a047d23150fac0b4a9c5d22  docs/visual-review/bot1222/feet-after-0-3-motion-5.jpg
+55492f7b686d9bcfd8ffc8bb81ddfd3c4100e8cff0ec3758903f25c42c199602  docs/visual-review/bot1222/feet-after-0-3.jpg
+772033726522232bcb4837a7d56326770fadace63ffd21fb9bda8bc226c66cb1  docs/visual-review/bot1222/feet-after-0-4.jpg
+73208da9dfe588a75ce183f295cfb4c1d662dd52ffece610fc709c29fd5d381e  docs/visual-review/bot1222/feet-after-0-5.jpg
+9360a1af527fdbc52217b4baf2c2ee2395ffdd99fd8c89f5e6dc50811bd8caea  docs/visual-review/bot1222/feet-after-0-6-turn-0.jpg
+c3c851db77c78fa82581d4f230781ac79eb9279ef2bcd3eb9eac007e5428dfa1  docs/visual-review/bot1222/feet-after-0-6-turn-1.jpg
+2e3a28fb3957b07ce66d6ee262144edef2dd50921d8e40abd92cbd56726ea2db  docs/visual-review/bot1222/feet-after-0-6-turn-2.jpg
+d62b95ce5369ea57ce70992356d4b2893437b4b7f4b804b9d662c09792c2ab83  docs/visual-review/bot1222/feet-after-0-6-turn-3.jpg
+3c65371555523f8129c45b955917114a7e1122c3f6cbd4d4bc450c3ecd73630a  docs/visual-review/bot1222/feet-after-0-6-turn-4.jpg
+3388b84d373843d37ffcb80e4366c71162d15a5bed2ca3c7e57f18c5def49a83  docs/visual-review/bot1222/feet-after-0-6-turn-5.jpg
+2742d9d7fb3eb81de05e84006384874de230542bd8d0658c250e95ee4b4895d8  docs/visual-review/bot1222/feet-after-0-6.jpg
+3644e1bf73cd6aa60f12bb177a48fd4ca6435922a1fa26c8d2ffe1e33f9e9b8d  docs/visual-review/bot1222/feet-after-0-7.jpg
+92468a3931aba89abfbd325e7b00ba3865df0d00e7f8b61865ee2e0c303c0285  docs/visual-review/bot1222/feet-after-0-8-motion-0.jpg
+0094fc20883172040ba99c0826b905de858e363b60dce8d1bb3f980399761c8d  docs/visual-review/bot1222/feet-after-0-8-motion-1.jpg
+ba1b7c866e7142a37ed0e6c0ccbe3380589af143e36a8b8af3c0cac169eca64e  docs/visual-review/bot1222/feet-after-0-8-motion-2.jpg
+b17fcdc47fdf7ce734d377684fffeac589ca939aedd553abe217325cc7d74ad7  docs/visual-review/bot1222/feet-after-0-8-motion-3.jpg
+e79b41904cc0309bb07df1a49374aff6b23f2799dbc029c102ae3e8585a4f0c2  docs/visual-review/bot1222/feet-after-0-8-motion-4.jpg
+c1088ea0040d41b6f8a07aa886f9e2945ecf31041c24253380269e45d68ad107  docs/visual-review/bot1222/feet-after-0-8-motion-5.jpg
+e52a42b41139a334b29e47692f3a46c27baa12870bdbc8e0fddd0ac389909dc2  docs/visual-review/bot1222/feet-after-0-8.jpg
+3eb64c7c1f7be42bfe3c769dc94feb11504d16c7d5f3c6b347f26eb89e6ae519  docs/visual-review/bot1222/feet-after-1-0.jpg
+5a44e7e03a949a27c640c13991333026e2e0f78f8dc5cf3a9d0f5949d7de94de  docs/visual-review/bot1222/feet-after-1-1.jpg
+e75d2af55699d9ae555fadb56430709d4a80143aeb6214ad85ca92ce47074af7  docs/visual-review/bot1222/feet-after-1-2.jpg
+9b6c4a1c13f25e502425f782797ba6041f994bc97f3f00c0397b82f48213b494  docs/visual-review/bot1222/feet-after-1-3.jpg
+d5eab9c7f1a85bbbc75944700de8604fbd48eae692cef9c89b1f9d55477b8e81  docs/visual-review/bot1222/feet-after-1-4.jpg
+ed7fec34362612e09bbe61df25547d574f80398856f6f5d8a60582108aca9133  docs/visual-review/bot1222/feet-before-0-0.jpg
+e143b512b26d181b6b2e7b35179358926e2d76117c398cf1577f9a2b20297019  docs/visual-review/bot1222/feet-before-0-1.jpg
+0b7deb8a6ef5edce5c360ba4f4d21a3ef26e55bc681266cc2e5120b113f5baef  docs/visual-review/bot1222/feet-before-0-2-turn-0.jpg
+61a2ceeb62db3d4e21aa39c3d7f652d3f62abc29f81f9d2d02e19be15d6d7da4  docs/visual-review/bot1222/feet-before-0-2-turn-1.jpg
+cf6821e3684e8785ed66d035460a6d79ce5c9eb71ac6036e61dde429069b71d0  docs/visual-review/bot1222/feet-before-0-2-turn-2.jpg
+276109e46b359b3667941a6784594a44de3aa5460bfdd575dbbec300fd175b97  docs/visual-review/bot1222/feet-before-0-2-turn-3.jpg
+06ec9b62c226e50e8f3d0a2b84e9ad3b0b80806d1614d7f464be06bef4f8239f  docs/visual-review/bot1222/feet-before-0-2-turn-4.jpg
+caa02fbb0d8c7698521852ef5dfc86fd73988e1e8329323e7c05664f406b7b8b  docs/visual-review/bot1222/feet-before-0-2-turn-5.jpg
+4eab1b2b561b5101ec4052ad754702769ce40c176489fbe5ff417d2e13b39ad3  docs/visual-review/bot1222/feet-before-0-2.jpg
+27041ef1909cc223dbdca5df2447649e73380c22719307aab5c5c4c46051a65c  docs/visual-review/bot1222/feet-before-0-3-motion-0.jpg
+393b633fe832d84503278fc9290c1ff98179dd86cec0eb5a6df65608358be732  docs/visual-review/bot1222/feet-before-0-3-motion-1.jpg
+3753b2f86e798e1ce49396be86371f55825897d280239bcf9c2c1b3c4dee789e  docs/visual-review/bot1222/feet-before-0-3-motion-2.jpg
+762a5b98e902f9dddf6e2533403a4c3bdeaa3d57d7254c56eacf00bc8e3a6d59  docs/visual-review/bot1222/feet-before-0-3-motion-3.jpg
+1090faf7f2ab163e8b011b67bd90ade1767f21094514a5354adca8c3e0633ed2  docs/visual-review/bot1222/feet-before-0-3-motion-4.jpg
+658cf388b572e14c2cbca1f1c07ae1ab875a24da417be9bdf6f0dc0a2bf59ee0  docs/visual-review/bot1222/feet-before-0-3-motion-5.jpg
+a5e7b03a4f8ba9d02d397420cc165a8e83d867341df6dc5b81441d99f9affe32  docs/visual-review/bot1222/feet-before-0-3.jpg
+3e6d38be833c91f322c012e9e57a4fc834c2da64453ca9d568988c546a0c5324  docs/visual-review/bot1222/feet-before-0-4.jpg
+e11b45b6a29b8d7d22c05eafc4469e79df27ad72b87e60a85637028b4ddf6c32  docs/visual-review/bot1222/feet-before-0-5.jpg
+fa7bae4927bdf2f23683315024ca954b549633dfd4d80198a652db9c179ea3ff  docs/visual-review/bot1222/feet-before-0-6-turn-0.jpg
+988f25341e061b0acf06ff14ed5c0b7a49777644c1d44f6a56d4ae8ecf38b9de  docs/visual-review/bot1222/feet-before-0-6-turn-1.jpg
+8614c49692f71afefed88e3a12248b65adf174359bdbd493b1a7e9483bd6b7d7  docs/visual-review/bot1222/feet-before-0-6-turn-2.jpg
+00272d67401b3594a8a3ee71c07f78d6a3cf6877456b2a42b77ac3338ccd9fc8  docs/visual-review/bot1222/feet-before-0-6-turn-3.jpg
+e861adb2dbde37a15a83a7598ac6d7ac62c81ac1c25ad8a7c616f1efda061398  docs/visual-review/bot1222/feet-before-0-6-turn-4.jpg
+65cbd82884cf4aeacfd4a9b6c31b22549ccd07c55657ecd359659708bdcf62e1  docs/visual-review/bot1222/feet-before-0-6-turn-5.jpg
+64ce488a7a6713c69559f3f8a47356b099af499fe387404cb3019c3043159d80  docs/visual-review/bot1222/feet-before-0-6.jpg
+ff3c6794f3230428f1b5af6ad04106acbf0174f7507ddab64246b0fb68caa8db  docs/visual-review/bot1222/feet-before-0-7.jpg
+9c5591819427ac81f9d04284e1bee5a7b14e405b99cf08c83210edab296b1d6c  docs/visual-review/bot1222/feet-before-0-8-motion-0.jpg
+890f97207e92b122c44697307e8dbf772312df3e140ae2b5ab6dab041be12506  docs/visual-review/bot1222/feet-before-0-8-motion-1.jpg
+64a26299d61627f1331943c3ed3e01f0d8d5b4dc331d4e1bb7a03c3c57676be4  docs/visual-review/bot1222/feet-before-0-8-motion-2.jpg
+baa61ba0e4669adb13920bbe26be58369daf3d0868679c4f1666e4bf030b34f4  docs/visual-review/bot1222/feet-before-0-8-motion-3.jpg
+f8b949844c026f2dec92517b445cb65da315cf26ab70366f88d7f167d92704a2  docs/visual-review/bot1222/feet-before-0-8-motion-4.jpg
+aec9b391fe7719d5ae5271d8200fc5c499756da4255c0f1997edcf5d50f8abbf  docs/visual-review/bot1222/feet-before-0-8-motion-5.jpg
+744ec01f57a0287a5e9d81bba6ac966d55afc26b9f4cb32a378474dbdc5d20bf  docs/visual-review/bot1222/feet-before-0-8.jpg
+6f13498f05c4eb7391871849d0a088e678501385104e748b5d2466319c363764  docs/visual-review/bot1222/feet-before-1-0.jpg
+a42e8453b55a53f8b7b8229f6fb5fd93d8d5f897a1cec8b29babd26a1b43b0eb  docs/visual-review/bot1222/feet-before-1-1.jpg
+c7410199f7851eccc168513a81e0b702d7732d33c8b4aaf181e1346b927f9a29  docs/visual-review/bot1222/feet-before-1-2.jpg
+28bb7d304bf57e31dd5119e7aa8daf116342a0d03b9f50f952062bc278ad72c2  docs/visual-review/bot1222/feet-before-1-3.jpg
+a2e98110abbd24032fc58a3f189a9f18f984af118186ed668361f4d608b6d792  docs/visual-review/bot1222/feet-before-1-4.jpg
+b16421a6809634b7d9424f65132564baccb79e32451185a59a266a9a5504a995  docs/visual-review/bot1222/doors-before-0-0.jpg
+3a0f0a96a4341647a56b6449f16f898b08fd48e32c26e59040901559aef45f55  docs/visual-review/bot1222/doors-before-0-1-motion-0.jpg
+248cd51570316d97eea6606ae5a9c3a7aa6d5c266171676978c0a4d4b86b63a7  docs/visual-review/bot1222/doors-before-0-1-motion-1.jpg
+70b3c449a870d92eec73861628fa99d561ea1b3ff7ffed8a9374d7f42ff57ba0  docs/visual-review/bot1222/doors-before-0-1-motion-2.jpg
+479e9c7258743de0817161f8a8bb894e3d79234b667e21d4b8a1925cee38bfc7  docs/visual-review/bot1222/doors-before-0-1-motion-3.jpg
+e92803e5bfcf0d131719e9f8149979326bd911e001e383b568f9d416168df004  docs/visual-review/bot1222/doors-before-0-1-motion-4.jpg
+f7eb73bd7bffabae58e1ab1298ba25844cccad848181d96f34ad1231a453a4a2  docs/visual-review/bot1222/doors-before-0-1-motion-5.jpg
+a947b85673333168f1919376c45aa833e2670c5ffa83224d44c5a300ca9f78d8  docs/visual-review/bot1222/doors-before-0-1.jpg
+3f37106a2a138a8b2ff6fd09e116358771be4bac7b9786236b7079d71be4e42f  docs/visual-review/bot1222/doors-before-0-2-turn-0.jpg
+6eb236cff6897484af2619986e739362da1102fcc5a19456d7d00faf4f6d8b6a  docs/visual-review/bot1222/doors-before-0-2-turn-1.jpg
+b6d22c5f95d25964bd0920accd6de7a551c3dc65bba1cfe4349fe30c01c032dc  docs/visual-review/bot1222/doors-before-0-2-turn-2.jpg
+e6c62df3bbd115978cef5956913db6939bc3de1493efd1c13aee587ff2bd56d0  docs/visual-review/bot1222/doors-before-0-2-turn-3.jpg
+1787a3ff53b0033fe6f0f94de98c44e7815bf72c1981f389cb3e545708c3cab2  docs/visual-review/bot1222/doors-before-0-2-turn-4.jpg
+982b33eaf952e93c2fa18cd6bab7f5a7dac49d7a3a8f7f818e983bd5cab5da63  docs/visual-review/bot1222/doors-before-0-2-turn-5.jpg
+cd4b51fb8e695ecc976722d0b50f031572c99ab8745d1404a8d16b7163b41b33  docs/visual-review/bot1222/doors-before-0-2.jpg
+e79faee84088fc47013a331edb203a497b35193994f375349ec2df9230a44109  docs/visual-review/bot1222/doors-before-0-3.jpg
+f28afae57244a7343b5091237c249ee5df93176d7521dfbb74caec3d0bf0e747  docs/visual-review/bot1222/doors-before-0-4-turn-0.jpg
+76422a4fa87461a001e6ecac5cd1de1566f15e67d74a039e2886f83a42f7c1dc  docs/visual-review/bot1222/doors-before-0-4-turn-1.jpg
+a6036d52b53a5dc670b2abf1befeed789e08ee6f588ea3c0dbb29944f27c2ba4  docs/visual-review/bot1222/doors-before-0-4-turn-2.jpg
+2808236c953fe64bc49d0b6aaba4f418e48f1e9484284fda4a6730a9404e1e58  docs/visual-review/bot1222/doors-before-0-4-turn-3.jpg
+b5408f3e69d3d7ac741fc428892d92c3edb176d4530679a23224da173e047e6c  docs/visual-review/bot1222/doors-before-0-4-turn-4.jpg
+957fe5153ca00f22f73e933c590ecd2e8ba74a797bf22231d649a73a2f342546  docs/visual-review/bot1222/doors-before-0-4-turn-5.jpg
+642680a5bb36a5943aa97f3e5ea1b2fdcb0f03e2417d1d700fcbb9262d6cd82e  docs/visual-review/bot1222/doors-before-0-4.jpg
+7434fdd0476fd55338379424fe7040711b740ef5ebec88a34a497e562344bfdd  docs/visual-review/bot1222/doors-before-0-5.jpg
+ef2626766d09b146074486be26a3393514ae164ad6876b3bad467bb5a756f69c  docs/visual-review/bot1222/doors-before-0-6.jpg
+cc820db6c9df644fe57c0977dbe355f40a817d28b3da0e1a4cb09d3567a6bedb  docs/visual-review/bot1222/doors-before-0-7-motion-0.jpg
+77b2e6d9adbc8ad74d6ac0e4840d2e849384b26436257ec8bdc2d74296cdae4a  docs/visual-review/bot1222/doors-before-0-7-motion-1.jpg
+257b77998ac1aad3d15bab79bc77c9d328e662108f35cd3052779c89329aa45d  docs/visual-review/bot1222/doors-before-0-7-motion-2.jpg
+45fc840a6b2d55202532642c6539970c649e3fc5447cee729074ee1b055d0b3f  docs/visual-review/bot1222/doors-before-0-7-motion-3.jpg
+bf0b7264b616ecb41c452b55c18a09eaf5560a1ca1c9c246244b3ccb9ce0ab85  docs/visual-review/bot1222/doors-before-0-7-motion-4.jpg
+e63fcc5bc4a8da82998dfff32f925e2c2ecfd782aa2fefa787039ddf5f46670c  docs/visual-review/bot1222/doors-before-0-7-motion-5.jpg
+32deba553d12289d48361c4e727de73b54e8d318184afbb7e125567f0889c51d  docs/visual-review/bot1222/doors-before-0-7.jpg
+be9e23e237f6a944b6dc70fe0bccc083cb83d92e442a1acbb35007ec5c1b85af  docs/visual-review/bot1222/doors-before-0-8-motion-0.jpg
+0f7e4cff6aa568df2397f3de5318e67bd3acc008f9431c9825cf7127037cd0c4  docs/visual-review/bot1222/doors-before-0-8-motion-1.jpg
+720a6674a0aab5854f817766d5d6f138aef70d2334a5ee5a5071a91a4001538c  docs/visual-review/bot1222/doors-before-0-8-motion-2.jpg
+084b47ebfec963a8d6ea5d7ceb725bf472f73a170f7caa257d1afa7076aac04f  docs/visual-review/bot1222/doors-before-0-8-motion-3.jpg
+32b50cfaf80ec1a03ec433be76387bbca41684e40d7c20e809cb5e5f885b39a9  docs/visual-review/bot1222/doors-before-0-8-motion-4.jpg
+7580ffded578c687a57b504a10a59af0da0d64149a70a9aeb468dcc5ebe642eb  docs/visual-review/bot1222/doors-before-0-8-motion-5.jpg
+252efe789bbc7787b0eb6c9ba8a3a7280000edfa49271f6bfaf3181bbd63ed8f  docs/visual-review/bot1222/doors-before-0-8.jpg
+b16421a6809634b7d9424f65132564baccb79e32451185a59a266a9a5504a995  docs/visual-review/bot1222/doors-before-1-0.jpg
+076aca340fa73afbc590d718c474f817b38755e4da0d27324fcac215f70698cd  docs/visual-review/bot1222/doors-before-1-1.jpg
+3acd7fe28fb674c9be9d1abfcbd087996bd1998eb9abc2486a863d522f1fef1b  docs/visual-review/bot1222/doors-before-1-2.jpg
+4c07ca2aef8ef0dcfd76e7189e7a35373acff8a2deb029dac9874c1683e002f5  docs/visual-review/bot1222/doors-before-1-3.jpg
+081cdf856975aeb6ddf1a3a47ce61820e2d3e95191ee24b7f184077a15982219  docs/visual-review/bot1222/doors-before-1-4.jpg
+dcbab5294a23851188d872663a4fc53817a79a53d312ef918de44406369ccbd1  docs/visual-review/bot1222/doors-before-1-5.jpg
+4e9918fd7b50696e1ef3e3f9b9c14f2a11d5abc0d8bac2a266e69dab29e77814  docs/visual-review/bot1222/doors-before-1-6.jpg
+8c2d2e5e5d5bb616c047bd81696048b679026eb11bda63b735a7d08f8ed27c08  docs/visual-review/bot1222/doors-before-1-7.jpg
+401a10bc3ebf5d5689bfbfd088286d88e25e2bfc3de8a4ea92bc076ebec7473b  docs/visual-review/bot1222/doors-before-1-8.jpg
+1f4b88ac20f0ab070557afb09106d18c446c0c428cb63c6919f88a77b65bb89e  docs/visual-review/bot1222/doors-before-0.json
+875de627b8a1a71af16603fc0796a533347bf31fc8c05fe30b66d96e480f923e  docs/visual-review/bot1222/doors-before-1.json
+ef76b33f4a6db1bf9db2b889cf9c1a73c6759c3a784647ea04583d4b45cc1058  docs/visual-review/bot1222/doors-after-0-1.png
+8835c34f10aa4e3142a981d1840ac78d032b80df3759a10bda6527153fae8c51  docs/visual-review/bot1222/doors-after-0-2.png
+1ebcd8ebd8045b69c97b8b07d28e530a77c209359269cda0efebb67df5f93e68  docs/visual-review/bot1222/doors-after-0-3.png
+384824cca1f51cb118dfc60409c809229bb117cba467b4273674968f5b48dc3b  docs/visual-review/bot1222/doors-after-0-4.png
+9fc4792b2dbf1a719d0968ed2919ab41022f67b00811e2863a5bce9338061bc8  docs/visual-review/bot1222/doors-after-0-5.png
+30ac4abea346495ef12cd77980ed1e1c5d3f0782a2f933e3adfc1176569e8f61  docs/visual-review/bot1222/doors-after-0-6.png
+dbbffd2a3a53a881bcd0b95fec1240cc29b46c52e2e31312261990b21f602e44  docs/visual-review/bot1222/doors-before-0-1.png
+ab69fe8faa0b6fa34e608344e67f72a5d39c3abbaa16c2f7cbf4a0d6722ac244  docs/visual-review/bot1222/doors-before-0-2.png
+3960440a329d8b0392ff566793a218a0f05acd9d137c312f010d346da718f767  docs/visual-review/bot1222/doors-before-0-3.png
+1e073aa649a3c01cd07f8ebddef6f10e726d446bfe147a7a6ac5597c72c7ac05  docs/visual-review/bot1222/doors-before-0-4.png
+2562c548a942b1e600a2f05e58f7a9936ca799d63788ee95f7381670b9d51dfe  docs/visual-review/bot1222/doors-before-0-5.png
+164e63f9876bcf3cd4b2069918c00d27b51287092474ba6d2197d1c74dfbc4e5  docs/visual-review/bot1222/doors-before-0-6.png
+d0f62dbf8fa5b82184af9e7c75e418d408b71909315250cf801a27816aea02f3  docs/visual-review/bot1222/feet-after-0-1.png
+accf94dfa3fc37b134e7e9b43eb29cd7e03436a4c4e75d07c85a503c28f9e704  docs/visual-review/bot1222/feet-after-0-2.png
+23a18c6a9f30772dfbd0c9023d5da54ef952ace9e90d039b1af08971b2e8317b  docs/visual-review/bot1222/feet-after-0-3.png
+6a231c073f3d4b2fddddfa307a13058ed67d6304c3afb66300af2ee5ae6df09d  docs/visual-review/bot1222/feet-after-0-4.png
+a71f7ae6d72671a390adea845994fa757f888791753d42046df69bfd0b3bd1e0  docs/visual-review/bot1222/feet-after-0-5.png
+b8f71aaa32e7cab88a4d4ae1d0863088f7a175b27af6d722db9926862cfb4a06  docs/visual-review/bot1222/feet-after-0-6.png
+0a8dd950b8f9a2ff0e7a525f5be12b15d39278ebb6da3fa891b58f7ef812926e  docs/visual-review/bot1222/feet-before-0-1.png
+29b55e2f339cffea3ab4f00fc5ea964d72982148040d0260f229990597daa712  docs/visual-review/bot1222/feet-before-0-2.png
+e5d431a2c5326ea66e6070e62538c8dd146047bd1afc126136ae4fe52d9379f2  docs/visual-review/bot1222/feet-before-0-3.png
+e3eed6a2c3e51a8c14510a9ab2321f097e9821725f366ea84b194f6ca3caf8c3  docs/visual-review/bot1222/feet-before-0-4.png
+ad19e8698e1e3b15e78c664353d8e1880c3defecf6aedaea4fe7646c2b3d784a  docs/visual-review/bot1222/feet-before-0-5.png
+42311a878311988caefa72b1cbcffa2fe7ef4afe3f6bf89b1c8206c633602f53  docs/visual-review/bot1222/feet-before-0-6.png
+a8c1e5ca529b00c8a415de0fbc7974984a5a9bf9bb7528f572e06f12016de87a  docs/visual-review/bot1222/doors-after-0-0.jpg
+2c809dfc56295100fd489c2bca0ec5c2191b2392e47b33fd9b04f041e15d7462  docs/visual-review/bot1222/doors-after-0-1-motion-0.jpg
+720dde9ae0e5650add60e817e46461d154260197c15f289f0d07084ceb608a60  docs/visual-review/bot1222/doors-after-0-1-motion-1.jpg
+68bb783ff51c2634e565f00ec4dd6575b48adda7685300022c3cb2b8f967f79d  docs/visual-review/bot1222/doors-after-0-1-motion-2.jpg
+efec56366c3998c4f4e03ce96201d62b482c279ed4f7b7bbeac40aa28f6784da  docs/visual-review/bot1222/doors-after-0-1-motion-3.jpg
+3131f990d0294ba75ef02a38f9a29a987e0daa08a28e88a743e02ca6d4c58bf3  docs/visual-review/bot1222/doors-after-0-1-motion-4.jpg
+fd640cfb291e5633cc87f81837e28f9e01da045a2461fa770c42fc12d2d60114  docs/visual-review/bot1222/doors-after-0-1-motion-5.jpg
+d982e41d0d71b1e167ef499caefe045e421d1da795ef3a9bfd8a4595f7073de1  docs/visual-review/bot1222/doors-after-0-1.jpg
+d54accef531cf91ed75e33ec37ca574ae9a412fcd382b50dfebc8261ab97b832  docs/visual-review/bot1222/doors-after-0-2-turn-0.jpg
+8fe5dd8e98ad64fe267ea6a607dd953acff8ce5e0861f4be039e8b7222ba6923  docs/visual-review/bot1222/doors-after-0-2-turn-1.jpg
+a79ba97df058ba8423a79292f0064838d688c5d63e050105c7e7ac53ed60142c  docs/visual-review/bot1222/doors-after-0-2-turn-2.jpg
+9efd1c94445aeca407e31b4bf1d9d2971513614c5e8bebeec00498cb79f0dbeb  docs/visual-review/bot1222/doors-after-0-2-turn-3.jpg
+7fbb266e0f2eb918c8e05cfce72e3649963747c85ef94bca336305b3f6c974c7  docs/visual-review/bot1222/doors-after-0-2-turn-4.jpg
+3653049c17155a085c65e633a16fd044806a85cc5ff0e7df8f8d4d492d8b16d9  docs/visual-review/bot1222/doors-after-0-2-turn-5.jpg
+c42849ab013fd653b9af8ce1a0e22456943c23d7ca0bb3e03a2a30291e55ffeb  docs/visual-review/bot1222/doors-after-0-2.jpg
+1b5a0bf563b80cd84e329e756472c881768810fcd0ee8ca5fb0fb6f685329e0b  docs/visual-review/bot1222/doors-after-0-3.jpg
+47ccc2cd88093b9686f8bc1a6d3603ee56f1c3c9404317b2e5501f7df550d5e2  docs/visual-review/bot1222/doors-after-0-4-turn-0.jpg
+f01f7368cc8f6a172e25cc2153e0dc2e9d9b5a4582eae4370a489979bef36637  docs/visual-review/bot1222/doors-after-0-4-turn-1.jpg
+a463db87c6f0dd25c127495db47c756ee64387b094e70dbdf4c01a0766beb569  docs/visual-review/bot1222/doors-after-0-4-turn-2.jpg
+3ea8057cb079847e3df94489428e3f8bb6506936e0c59757f7336dc330627cb9  docs/visual-review/bot1222/doors-after-0-4-turn-3.jpg
+5709c1c5577b2f4d43338bd16fa03f1d4a9401874316e2a27b563a34fd36e85d  docs/visual-review/bot1222/doors-after-0-4-turn-4.jpg
+8df20c0eadada72e400d2b0dc646f922f041e59397e5f488b6072fd3b254f69e  docs/visual-review/bot1222/doors-after-0-4-turn-5.jpg
+53a827e6722403798523a9f99f9e96167d3e149f79f3d6da37574bd2df98dfc9  docs/visual-review/bot1222/doors-after-0-4.jpg
+b4b0504f34f5c2dfeef5f66da696eb36e22c72d22fe521ef7a99d4cd3f11e9ce  docs/visual-review/bot1222/doors-after-0-5.jpg
+1f9082cad12e4bfaca25c600b61cf8a2055fe7dbdddf3e53651c7a91eeb7506a  docs/visual-review/bot1222/doors-after-0-6.jpg
+95f7f125d01abbaec5193087a56cf170b292cc4d787576664c03d4b758a37d06  docs/visual-review/bot1222/doors-after-0-7-motion-0.jpg
+c79baea7afd6af888d6243ecaf4030e037a71095690dfd5ea751219011457618  docs/visual-review/bot1222/doors-after-0-7-motion-1.jpg
+3803ee506c6aca1f569a94a39917a30c65fba6509d8cb3fb902bd8dabd2be8ba  docs/visual-review/bot1222/doors-after-0-7-motion-2.jpg
+8ab3430351c4e8472ee387c09024ec80582fe9fd4a060e6c38e5e1122a864570  docs/visual-review/bot1222/doors-after-0-7-motion-3.jpg
+eb419553d4bc20d6fd8a38f3da1606fe171bd1813e5ac5d401bc72423cc9540f  docs/visual-review/bot1222/doors-after-0-7-motion-4.jpg
+1001db887fff3fd8cf7be768eb82c14f59d9b700eb488b22ebdb7c040a386195  docs/visual-review/bot1222/doors-after-0-7-motion-5.jpg
+0ae8cd28cf5b893b06ec7429172ac217409ce1a0b5945fc1d999400d86d70dde  docs/visual-review/bot1222/doors-after-0-7.jpg
+f9a547e6aa2a667a117b4171e51af6d6d0524147fd9d173f951784f5437e675e  docs/visual-review/bot1222/doors-after-0-8-motion-0.jpg
+b5b41200c82df11b59ce2884ed1474870cb9197683bac8f448de4af461247627  docs/visual-review/bot1222/doors-after-0-8-motion-1.jpg
+173a62bb1de8c0455a96b1fcffa7d3e7d4427271b2a48bc6d86a0b72f550b6f0  docs/visual-review/bot1222/doors-after-0-8-motion-2.jpg
+027cce6f35f0716bd26c6bf40efe2730dbaa9fb277c31cafc20998576050dd8d  docs/visual-review/bot1222/doors-after-0-8-motion-3.jpg
+60820a1a049349423418709fa6982b404e702a3322ace095948cc10262db247a  docs/visual-review/bot1222/doors-after-0-8-motion-4.jpg
+0bcbfef9f3c3978d904e370879a2a88e182a821da609a656cbcd4754e2616c22  docs/visual-review/bot1222/doors-after-0-8-motion-5.jpg
+e5c54834041f584fb005ad345c96823dbebab6e198561a07b3788a13e175b4b7  docs/visual-review/bot1222/doors-after-0-8.jpg
+b2f5198e5841e84d045989ae9236f8d6cd1b7f1ff8b2b48caa803d053a7549fc  docs/visual-review/bot1222/doors-after-0.json
+826f7ce0769d0242d3efee2eeb5d6177036e3296b00a6af922fd8bc6fb45d7cf  docs/visual-review/bot1222/doors-after-1-0.jpg
+a09a0125b4bcea9b34cc5eed1122cc069d4582315373bdea6302604cff23366a  docs/visual-review/bot1222/doors-after-1-1.jpg
+fbd29b26fbafe231703eff0dd27314994a71497c209606de27342af44554267c  docs/visual-review/bot1222/doors-after-1-2.jpg
+d43f205c36343068f797acb48276020d56883e822820c11faeb505b6ea5bd84d  docs/visual-review/bot1222/doors-after-1-3.jpg
+602a72a4c5ae3eb8afecee091d2931cdfe1224cfa627ae33b7cbddab28143cd7  docs/visual-review/bot1222/doors-after-1-4.jpg
+737fda9226bb86203439bbc2cc78fa51b9e6f6b34a1e1d2c4a6333ce656f9e74  docs/visual-review/bot1222/doors-after-1-5.jpg
+f6c72eb6eee6f6301bf443dceb0de129add668dc7c18834168433ffb3688cb84  docs/visual-review/bot1222/doors-after-1-6.jpg
+dc11eebe262af524b43f632d2c5367d8bd18b7f98e513279871a379ced8bb470  docs/visual-review/bot1222/doors-after-1-7.jpg
+bd7460f67decfecce69645a983cd9a616ca9f5bf72dbb92bd369138b12f7ebc1  docs/visual-review/bot1222/doors-after-1-8.jpg
+3a1c9f4dbace460238a02aef861d124b4f955ada133914fdd7c4e91a24091e93  docs/visual-review/bot1222/doors-after-1.json
+
+✔ board references open the historical bible offline and on the shared local server (2.363375ms)
+✔ each excavation stage links to its own parent record and each linked monument exists (0.484125ms)
+✔ atlas startup resolves the board hash and renders each evidence section (46.151167ms)
+✔ house plots never overlap each other or anything that was there first (3336.862708ms)
+✔ every house fronts a street and no wall of it stands in one (61.51975ms)
+✔ the registered streets and the houses with stories of their own are kept (2.921209ms)
+✔ open blocks have a purpose, and water, a market and a shrine are within a walk (36.879584ms)
+✔ no house is buried in the slope or left hanging over it (193.157875ms)
+✔ party walls meet without crossing, and houses and steps keep off the main roads (240.88ms)
+✔ steep streets climb by even steps that meet the ground at both ends (112.007375ms)
+✔ flowers hang on walls and arbours without standing in a doorway or a building (104.055084ms)
+✔ streets can be walked, and most can be driven (1.894ms)
+✔ the florist has a clear mouth and a substrate below the rim of each vessel on all three shelves (25.81075ms)
+✔ a draped florist shade rides just over each rail and folds down at the open edge (4.304583ms)
+✔ both fruit baskets enclose their packed crop and the slumped sack bears on a broad foot (16.100833ms)
+✔ market and cart sacks carry shaded pleats and darker twine through both layouts (1.472792ms)
+✔ a fallen basket rests on foot and rim with its spill in front of the actual opening (12.859333ms)
+✔ the trader’s loose reeds and curved sherds follow sloping ground without new random draws (1.669208ms)
+✔ the civic urns have a soil surface and each flower stem enters it inside the rim (2.640459ms)
+✔ each secondary flower bunch enters its vessel and the wreaths leave the eave lamp clear (28.635625ms)
+✔ the plank tops meet both rails and all four feet extend through the road (83.001375ms)
+✔ the garland stand blocks both sides of the table without closing the inspection route (0.345167ms)
+✔ the garland display shares one reproducible indexed batch with no degenerate faces (293.456875ms)
+✔ paths aim at a front-facing verge and skip those already at the road (0.797292ms)
+✔ only front entrances turn to a side lane and a direct road always wins (1.603ms)
+✔ paths respect the margin of the road and rotate with the stairs (0.691834ms)
+✔ an obstruction leaves only a landing and repeated stamps never accumulate (1.249625ms)
+✔ zero border prevents streaking beyond the plan when sampled with clamp-to-edge (0.216ms)
+✔ destination paths meet the worn court within its own bounds (0.619125ms)
+✔ opposed landings share a worn passage away from roads and fade before masonry (0.521583ms)
+✔ young ivy fits between shutters and stays on the plaster above the stone cap (43.462625ms)
+✔ two culled ivy batches serve the residential districts and preserve open facades (89.587209ms)
+✔ grape canes wrap both posts and carry green leaves below both ends of the rails (8.1075ms)
+✔ both bible editions and the atlas generator link the current offline register (15.813583ms)
+✔ filters combine, clear, and uncover a hidden plant on direct navigation (1.999833ms)
+✔ every plant the city draws is in the library, and every entry is in use (18.701584ms)
+✔ one change to a species reaches every model of it (1933.852292ms)
+✔ leaf ranges and outlines are complete (0.233333ms)
+✔ embedded forms identify live builders without adding to the plant allowlist (5.976042ms)
+✔ the two texture makers cover every ground card requested in the city (0.695042ms)
+✔ festival and market studies reuse the live meshes at their original offsets (1487.09075ms)
+✔ study specimens include both generated olive habits, the sanctuary tree and split herb draws (322.663ms)
+✔ the street olive, its litter and the water cuttings use the right forms (778.266416ms)
+✔ fig keeps its root and crown at distance across seeded variants (44.51175ms)
+✔ every lobe of a fig leaf faces the supplied normal even at the lowest hang (5.766125ms)
+✔ kitchen beds retain crop order and the original per-plant random streams (1.31375ms)
+✔ crop blades, stems and fruit have consistent winding and a buried base (39.345542ms)
+✔ both cane roots penetrate the mound, the nodes stay on the stem and the fruit rests on earth (21.86275ms)
+✔ two-sided oat and herb templates expose the lit side of their folded blades (55.079958ms)
+✔ oat seed arms share both base corners with the bent culm even under foot pressure (0.257375ms)
+✔ square shrubs keep their measured envelopes, joined leaves and a lighter distant crown (413.584792ms)
+✔ summer scrub and thyme retain their scale and carry every blade through the wind (1348.613041ms)
+✔ summer scrub has two continuous sprays and a plain white texel for stubble (8.421167ms)
+✔ summer scrub never paints the other meadow plants or disposes their material (1.170917ms)
+✔ distant sprays stay opaque at the fork down to the final mip (2.463625ms)
+✔ pasture leaf and seed colours stay within range at maximum stand brightness (0.356916ms)
+✔ the summit thyme keeps its mound on a single light mesh with small terminal pairs (0.591333ms)
+✔ the denser river clumps stay attached through the leaf shader’s wind cycle (22.804916ms)
+✔ every visible lythrum petal and leaf pixel joins its stem or node (22.089417ms)
+✔ low Vitex pairs stay above soil and within all four original crowns (10.79675ms)
+✔ the river flowers keep a continuous axis and leaf socket when the atlas shrinks (22.702291ms)
+✔ hanging vine keeps five seeded canes and connects each leaf and fruit stalk (4.035333ms)
+✔ market fruit stays seated, coloured and at the original height in both versions (38.691334ms)
+✔ five dry sepal tips enclose a cup in both market pomegranate meshes (3.594208ms)
+✔ the hidden fruit support reaches the weave of both tall baskets (22.562833ms)
+✔ civic grass keeps the seeded heights, material inputs and per-instance budgets (2.09525ms)
+✔ grass blades, spent ears and panicle branches share a rooted path through the wind (3.590875ms)
+✔ the 20-face smilo proxy retains leaf cover from every side at the 17 m handoff (2.158792ms)
+✔ door groups keep the fifteen clay profiles, heights and original random streams (63.256625ms)
+✔ every stock, rose and basil shoot meets the soil and lights correctly at both study distances (39.947834ms)
+✔ river stands avoid an occupied lot, a worn path and steep terrain (260.117166ms)
+✔ two river species leave dry roots, open water, clear streets and a gap across the ford (3222.120916ms)
+✔ the street olive keeps opposing leaves pinned to the shoots in one shadow draw (99.537833ms)
+✔ loose leaves follow the verge while the grass sprouts below grade (79.676709ms)
+✔ the market olive keeps pigment after renaming, with grain confined to wood and continuous seams (36.569209ms)
+✔ canopy shelter leaves street wear, masonry contact and open soil byte-for-byte intact (3.316458ms)
+✔ oat ribbons form a single grounded patch from every horizontal angle (3.044625ms)
+✔ ground sprays keep each atlas upright with distinct crown heights and shorter margins (0.270792ms)
+✔ two-sided ground lighting retains baked GI, vertex pigment and existing atlas cutouts (1.08125ms)
+✔ only roots along the shaded face take the sheltered August palette (3798.061042ms)
+✔ ivy and grape foliage flex below a fixed rail while upright grass stays rooted (1.839333ms)
+✔ the north side of a wall shelters more grass, including on rotated houses (87.420125ms)
+✔ opposite walls reserve a continuous walked strip for both grass layers (1.915417ms)
+✔ the low Dipylon drain and both coping stones exclude roots and overhanging blades (0.187792ms)
+✔ street grass groups follow the terrain and stay outside curbs, stairs and civic sites (126.048583ms)
+✔ late-summer crowns retain canopy normals when the drift is compacted around an obstacle (4.283167ms)
+✔ a swept landing, raised step or permanent obstacle keeps the whole plant off the stone (2.967667ms)
+✔ street tufts and late-summer crowns stream with the wind shader and release on travel (23.866875ms)
+  ✔ solid trunks clear the entire width of residential paths and direct entrances (5.633166ms)
+  ℹ SHA-256 · trunk array fad548566a3e03ef, path export 1dc42c9e1be69f0e
+  ℹ 9027 trunks across 114 traces and 1 direct entrances. Blocked walks 0, worn strips 0, direct points 0. Minimum centreline to bark 0.896 m at trace 5.
+  ✔ summer capers and river Vitex occupy distinct terrain and keep the ford open (2.54725ms)
+  ✔ garden olives leave the near sightlines clear, including the Mouseion overlook (5.445875ms)
+  ✔ grove grass, caper, maquis and lavender root centres clear the worn strips and landings (16.613875ms)
+  ℹ meadow-grove- 159587 centres clear
+  ℹ meadow-caper 332 centres clear
+  ℹ attica-maquis-cards: 11825 centres clear
+  ℹ attica-lavender-cards: 1477 centres clear
+  ✔ living understory reaches all six inner districts and leaves the trunk flares bare (31.664416ms)
+  ℹ kollytos · 1578 trunks, 17451 green grass clumps and 3365 shrubs
+  ℹ melite_koile · 570 trunks, 5900 green grass clumps and 976 shrubs
+  ℹ skambonidai · 542 trunks, 4922 green grass clumps and 758 shrubs
+  ℹ inner_kerameikos · 334 trunks, 3148 green grass clumps and 647 shrubs
+  ℹ industrial_district · 265 trunks, 3005 green grass clumps and 593 shrubs
+  ℹ kydathenaion · 685 trunks, 7025 green grass clumps and 1246 shrubs
+  ✔ distant canopy proxies coincide with the final planted tree positions (1.544583ms)
+  ✔ both crowns of the Mouseion plane leave the white courtyard house clear (0.194958ms)
+  ✖ groves and undergrowth clear the eaves, thresholds and terraces (357.017709ms)
+  ✔ each stone in the verge scans touches soil even on the theatre slopes (49.911ms)
+  ✔ the flowering stems start in soil and carry a separately tinted corolla (5.29925ms)
+  ✔ the two shrub scans are seated and replace their distant sprays at the same root (47.9625ms)
+  ✔ the exposed trunk keeps its bend and girth at the detail change (7.160583ms)
+  ✔ outer groves meet the visible basin at both detail levels (24.883667ms)
+  ✔ caper bloom preserves the non-GL camera filter (0.168542ms)
+✖ secondary trees and shrubs have both levels of detail, including the far side of the walls (6148.586166ms)
+ℹ the courtyard house gave way to a planned plot
+ℹ tests 103
+ℹ suites 0
+ℹ pass 101
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17643.091875
+✖ failing tests:
+✖ groves and undergrowth clear the eaves, thresholds and terraces (357.017709ms)

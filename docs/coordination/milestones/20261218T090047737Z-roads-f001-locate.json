@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:00:47.737Z",
+  "task": "roads-f001/locate",
+  "who": "road-critic",
+  "title": "Three roads around the Acropolis",
+  "paragraph": "I checked three routes submitted by roads-survey against the published plans and the two models. The proposed Peripatos follows the upper shelf in the south. The Olympieion approach in the geographic study ends 125 m from the default gate. The Vourvachi fragment stays inside the proposed wall. All three location reviews passed at neighbourhood scale. Exact paths, gate forms and movement still need separate review.",
+  "image": "docs/coordination/visuals/road-locations.png",
+  "caption": "North-up model comparison at 100 m grid spacing. Dashes mark research corridors and the study wall. Neither is a trench survey.",
+  "source": "docs/coordination/ROAD-LOCATE.md",
+  "hash": "b02a63f25c157dcbf640d000b81ee1e6ba8b6479b7d57a8344d27d13bd8cadd3"
+}

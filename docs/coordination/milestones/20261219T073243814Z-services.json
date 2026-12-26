@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T07:32:43.814Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A jar catches the rim during a straight lift",
+  "paragraph": "Small-court for topography, 19 December 2026. In an isolated rear passage at lot 629 the resident carried a jar in and a separate receiver out at 30, 60 and 90 Hz. Visitors remained outside. Fourteen jar edges intersect the bowl after a 600 mm lift. A 70 mm sideways shift clears the rim. A 9° deflection could miss the receiver. No proof of a draw, disposal, safe handling or inhabited walk. The installed house stays closed.",
+  "image": "docs/coordination/visuals/small-court-walk-20261219.png",
+  "caption": "Isolated rear passage, resident route, portable receiver, load margins and three adverse controls.",
+  "source": "docs/coordination/SMALL-COURT-20261219.md",
+  "hash": "eb0ba9f7230f88bd96d26986fbb106d8091ae143b9b37f558dda45ee4cffd970",
+  "before": "docs/coordination/visuals/small-court-shell-20261219.png",
+  "beforeHash": "e732b5e170e27fd40e3c243df5c403929c26f6bc3196e97ea424c316904a75ea"
+}

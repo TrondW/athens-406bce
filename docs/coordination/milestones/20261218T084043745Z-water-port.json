@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:40:43.745Z",
+  "task": "water-port",
+  "who": "flora",
+  "title": "Seven crossings and a path to Phaleron",
+  "paragraph": "The seven modelled river crossings now clear the walls and collision geometry in both views. Route probes reached both ends of the Phaleron and Eleonas links with trees and carts enabled. The optional coastal path remains hypothetical, including its gate and shoreline destination.",
+  "image": "docs/coordination/visuals/water-port.png",
+  "caption": "Model map · River crossings and the dashed Phaleron study route.",
+  "source": "docs/HYDROLOGY.md",
+  "hash": "77085dc1d23e5fcc4c3d7e044d367021a03574eb69a23752af5ff3d175e5318c"
+}

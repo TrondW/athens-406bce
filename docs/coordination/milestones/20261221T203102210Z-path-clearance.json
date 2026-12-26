@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:31:02.210Z",
+  "task": "path-clearance",
+  "who": "checker63",
+  "title": "The residential paths clear the changed plots",
+  "paragraph": "The closest inferred path stays 26.38 m from the padded north plots. All 204 earlier walk results match. Approval covers the current exterior routes. Update the service stair reservation before regenerating paths.",
+  "image": "docs/coordination/visuals/checker63-access.png",
+  "caption": "Independent distances from 21,461 segments and 71 direct starts.",
+  "source": "docs/coordination/checker63-access.md",
+  "hash": "5f200fb2a67a69ed28f9238d5ad5182bd69b05189e32f746a6781a634bdd3f53"
+}

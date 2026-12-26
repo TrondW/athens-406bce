@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:31:10.912740+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Find a climber by site or entrance",
+    "The map in climbers.html links 5,802 presences to ground offsets and 1,989 same-house doors to both detail models. Filter by the 54 newly low first-pass cases, the 34 stair overlaps or the 16 groups with all nine axes on one side of the terrain by over 2 cm. The photographs compare the earlier and corrected pea at Kydathenaion 1-1763. Full-size views and separate ray samples are linked.",
+    "docs/visual-review/bot1222/wall-screen-final-1-1.jpg",
+    "The blue door clears as the canes follow the plaster pier.",
+    "docs/visual-review/bot1222/walls-checked-frames.json",
+    "docs/visual-review/bot1222/wall-screen-first-1-1.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-screen-final-1-1.jpg": "981838db3304e6f3dfe6311ed8d9b8c163f662c9194f9cf12ec007142487865d",
+  "docs/visual-review/bot1222/wall-screen-first-1-1.jpg": "4dbbbc83c5960c6b80b0a3c58b5cef33cf40b1397b9f4e23e3628900120928e7"
+}

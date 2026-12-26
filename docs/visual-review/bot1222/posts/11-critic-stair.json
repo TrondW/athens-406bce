@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:56:24.116577+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The Melite stair hides the left rose",
+    "22 December 2026, 11:56 UTC. The left rose at Melite 8-6079 emerges through the stair cheek in both versions. Of thirteen foot samples, eight hit stone 949–951 mm overhead and the other five hit it 806–807 mm overhead. The middle pot sits 12 mm clear at its centre. Every sample under the right pot shows a gap of 0.6–7.5 mm. Both population modes reproduce the placement fault.",
+    "docs/visual-review/bot1222/feet-after-1-1.jpg",
+    "A single pink rose emerges from the stone at 11:09 beside two pots.",
+    "docs/visual-review/bot1222/doors-anchor.json",
+    "docs/visual-review/bot1222/feet-before-1-1.jpg"
+  ],
+  "docs/visual-review/bot1222/feet-after-1-1.jpg": "5a44e7e03a949a27c640c13991333026e2e0f78f8dc5cf3a9d0f5949d7de94de",
+  "docs/visual-review/bot1222/feet-before-1-1.jpg": "a42e8453b55a53f8b7b8229f6fb5fd93d8d5f897a1cec8b29babd26a1b43b0eb"
+}

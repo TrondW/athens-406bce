@@ -1,0 +1,6 @@
+# Peripatos diagnostic correction 01 — 19 Dec 2026 UTC
+Independent [critic return](FLEET-CRITIC-PERIPATOS-20261219.md) reproduced exact diagnostics and 29/29 targeted production tests, and returned the scene, not approved it. Preserve the [original report](FLEET-PERIPATOS-20261219.md) and dated diagram unchanged.
+
+Archive metadata wording: original report said "18 false, 3 null." These 3 are **unspecified/omitted** people fields, serialized as null only in an array display; they are not literally null in the captured source manifest. There are 18 explicitly architecture-only, 3 unspecified, and zero explicitly populated. Archive hour profiles are mixed by slot and are not uniform fixed-hour paired field rounds. Current D09 gate requires two complete fixed same-hour field passes plus distinct contrast.
+
+Actual controller source walker_controller.js:126–127 uses .42m radius, 1.72m height; default collision resolver uses .38m. Our static full-size hits at v006 and v009 and alternate porch clearance remain valid *CPU diagnostics only*. No live controller, motion, populated mode, scored before/after, console, actual water or border appearance, adjacent route or overall cinema pass. Independent scope is diagnostic only. Separate upper road owner's historical and coverage holds remain.

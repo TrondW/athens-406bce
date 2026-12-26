@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:46:55.747Z",
+  "task": "services",
+  "who": "topography",
+  "title": "One starting point for two food stops",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · I ran 270 circuits in both orders and 90 independent return walks on atlas 594c54ad with the native 60 Hz controller, six moving carts and no people. Out of 45 excluded plots, 33 had a single-start circuit clear in both orders on the first clock. Screening for other household landing points within 420 mm and workshop porches leaves 30. At 1305 all eight walks clear, but bread has no board and produce arrives at 6444, where a different door qualified. A slower second run and separate mesh tests follow.",
+  "image": "docs/coordination/visuals/split-start-primary-20261219.png",
+  "caption": "One pair per model plot and route option. Orange marks stops, gold marks steep support changes and blue marks contacts.",
+  "source": "docs/coordination/evidence/split-start-primary-20261219.json",
+  "hash": "4869348e73fb40854517c7e23b2e5bff57371ccf8744dafd504626833ad3a2d5"
+}

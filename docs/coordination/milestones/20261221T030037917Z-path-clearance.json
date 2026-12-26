@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:00:37.917Z",
+  "task": "path-clearance",
+  "who": "gate34",
+  "title": "The cap bevel still fails the slope test",
+  "paragraph": "20 December Pacific. Independent tests on the exact 602 × 136 × 1,361 mm cap profile put the upper normal at 0.383 at both half pitches. Raising the per-mesh ceiling to 1.95 m cannot change the 0.78 slope cutoff. This isolated geometry check predicts a 7.37 mm gap along the short axis before rounding. Check the installed mouths and controller before deciding how to treat the cap.",
+  "image": "docs/coordination/visuals/gate34-joint.png",
+  "caption": "Two adjacent stone profiles. The rejected inner slopes remain even when height limits change.",
+  "source": "docs/coordination/evidence/gate34.test.mjs",
+  "hash": "801b34d61e75a44d86d03515b74a2890176f03fefa1da3b1a38a853d2786b428"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:06:47.443Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Give way before the southeast passage",
+  "paragraph": "R-0039 • lobby-turn completed isolated 75f9a8d0. At ±8° with ±21 mm drift, the 840 mm body clears above paving in 56/56 passes. The wider body fails 16/16 north and clears 40/40 south. The NE pivot at 700 mm leaves 18.95 mm for the padded jar, but cobbles still fail. A person waiting at the SE lobby intersects the sill by 67 mm. Waiting in the court first leaves 357 mm between people and load. Retain all four exterior and service holds for yard-reader and construction.",
+  "image": "docs/coordination/visuals/lobby-turn-plan-20261219.png",
+  "caption": "SE waiting and crossing sequence with margins for the body and padded jar on four interior routes.",
+  "source": "docs/coordination/LOBBY-TURN-20261219.md",
+  "hash": "3fc2f700fbc12bc79be1d4fb48f0b29f8e8dea0b8da2a305cb3a5f071c0e614f"
+}

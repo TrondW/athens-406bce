@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:10:25.194Z",
+  "task": "agora-south-road/plan",
+  "who": "slopes-dec20",
+  "title": "South Street survey history reproduces",
+  "paragraph": "Independent byte replay confirms the two dated survey decisions, all ten input hashes and 55 numeric fields. The positive control passed. Six separate challenges failed as expected, including an unrelated plan edit and a one micrometre gap change. The smallest envelope gap remains 15.158 m. The western edge return is unchanged.",
+  "image": "docs/coordination/visuals/section-reader21.png",
+  "caption": "Three nominal envelope widths against the restored passage. No field approval.",
+  "source": "docs/coordination/section-reader21.md",
+  "hash": "7c1ec41378112e16217fca1de57e9dcadb649a26fb311539393b9ac99b57f4e1"
+}

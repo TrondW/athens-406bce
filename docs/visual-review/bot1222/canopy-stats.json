@@ -1,0 +1,117 @@
+{
+  "time": "2026-12-22T14:57:41.133Z",
+  "index": "canopy-all.json",
+  "method": "A camera is one session stop. Moving includes one approach and one retreat per stop. Idle is the initial stationary sample excluding gestures. Aggregate fps are frame counts divided by total sample durations from the logs. Percentile by nearest rank from logged frame intervals. Every group retains the minimum measured leg, worst frame and number of misses. Cold load separately gives seconds from navigation to scene readiness. No controller photo captures during measurements.",
+  "control": {
+    "files": [
+      "arbours-control-0",
+      "arbours-control-1",
+      "arbour-range-control-0",
+      "lane-doors-control-0",
+      "lane-strip-control-0",
+      "arbour-piers-control-0"
+    ],
+    "cold": [
+      60.843,
+      39.29,
+      35.332,
+      29.171,
+      30.821,
+      28.67
+    ],
+    "hosts": [
+      3,
+      3,
+      3,
+      2,
+      2,
+      4
+    ],
+    "moving": {
+      "legs": 72,
+      "frames": 12896,
+      "seconds": 275.4733999999999,
+      "avg": 46.81,
+      "min": 13.58,
+      "max": 60,
+      "p95": 50,
+      "peak": 133.4,
+      "misses": 16,
+      "slow": 7,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 36,
+      "frames": 6333,
+      "seconds": 130.29499999999993,
+      "avg": 48.61,
+      "min": 13,
+      "max": 60,
+      "p95": 49.9,
+      "peak": 449.9,
+      "misses": 7,
+      "slow": 11,
+      "scale": [
+        1
+      ]
+    }
+  },
+  "revised": {
+    "files": [
+      "arbours-revised-0",
+      "arbours-revised-1",
+      "arbour-range-revised-0",
+      "lane-doors-revised-0",
+      "lane-strip-revised-0",
+      "arbour-piers-revised-0"
+    ],
+    "cold": [
+      38.565,
+      36.854,
+      36.464,
+      61.085,
+      29.844,
+      28.854
+    ],
+    "hosts": [
+      3,
+      3,
+      3,
+      2,
+      2,
+      2
+    ],
+    "moving": {
+      "legs": 72,
+      "frames": 14141,
+      "seconds": 275.2229999999999,
+      "avg": 51.38,
+      "min": 24.22,
+      "max": 60,
+      "p95": 33.4,
+      "peak": 333.3,
+      "misses": 9,
+      "slow": 4,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 36,
+      "frames": 7051,
+      "seconds": 130.24420000000003,
+      "avg": 54.14,
+      "min": 28.9,
+      "max": 60,
+      "p95": 33.3,
+      "peak": 83.4,
+      "misses": 2,
+      "slow": 0,
+      "scale": [
+        1
+      ]
+    }
+  }
+}

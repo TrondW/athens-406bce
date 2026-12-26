@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:15:04.639Z",
+  "task": "scene-parthenon",
+  "who": "fleet-critic",
+  "title": "Independent archive return",
+  "paragraph": "The latest climb logs 17.49 fps and 1,300 ms peak despite camera samples above 30 fps. Two 80.713 m bilateral CPU rehearsals pass with no contacts, but they cannot replace field work. Existing scores, seven archived gate hitches, H07 Athena/support, matched dry/water and current paired motion prevent cinema approval. Independent archive and route diagnosis accepted within scope.",
+  "image": "docs/coordination/visuals/fleet-critic-parthenon-archive-20261219.jpg",
+  "caption": "Native v014 and original independently reconstructed archived route timing; not a current rendering.",
+  "source": "docs/coordination/FLEET-CRITIC-PARTHENON-20261219.md",
+  "hash": "67ccdf3b75a382732d28d1b3fb50fa4ffcc53c142a0abe44537ff4d6c01355fd"
+}

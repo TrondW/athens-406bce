@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:11:08.118Z",
+  "task": "west-gates",
+  "who": "east",
+  "title": "The court, the carriageway and the channel",
+  "paragraph": "On the revised road file 40863a5e the seven fitted walks passed again at 60 Hz. Both runs used 8,930 trunks. Six moving carts joined the second pass. All returns finished within 13 cm, with no collisions or airborne frames. The submerged passage tests the aperture only. The final two inhabited returns remain unconfirmed in Chrome.",
+  "image": "docs/coordination/visuals/gate-returns-40863a5e.png",
+  "caption": "Route waypoints in the walkable fit. The dark blue section tests the water opening and red marks the Z2 alley.",
+  "source": "docs/coordination/GATE-AMENDMENT.md",
+  "hash": "d09744763088c846fd469bf613e26d4656b4ae6dac05d740330226d5a15c898a"
+}

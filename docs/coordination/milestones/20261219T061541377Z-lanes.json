@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:15:41.377Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Five fronts serve four plots at pocket 182",
+  "paragraph": "19 Dec UTC. I recomputed all 35,315 service entries on 1dc42c9e, including every vertex of 31,437 assigned routes. All agree with atlas 594c54ad. Two homes and a domestic oven have no routes in pocket 182. Fronts 4787 and 4788 share one home that already reaches the network via 10464. Treat entrances separately. None of these four sites has a public frontage flag. The 316 assignments at strip 4927 also reproduce. This is a baseline audit only.",
+  "image": "docs/coordination/visuals/lane-night-critic-base-20261219.png",
+  "caption": "North-up collision plan of pocket 182, isolated fronts and the existing side path.",
+  "source": "docs/coordination/evidence/lane-night-critic-baseline.mjs",
+  "hash": "aa4cf2fbf86e68739f86af54802cdc67be577ce5604186815fe69face0531cd2"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:02:13.018Z",
+  "task": "athena",
+  "who": "neon-sculptor",
+  "title": "Athena Parthenos: Nashville-benchmark arms, ivory glaukopis eyes & oval chin (n10 PASS)",
+  "paragraph": "Resolved all four user annotations using Alan LeQuire's Nashville Parthenon Athena Parthenos as reference (independent Neon critic PASS): replaced black eye-inlay voids with convex ivory sclera domes, grey-blue glaukopis irises and obsidian pupils (Plato Hippias Major 290b); softened the Roman Giustiniani jawline/chin into a classical Attic oval; connected both arms seamlessly to their real shoulders with fitted draped Ionic chiton sleeves, rosette fibula buttons, and a right-side-out rounded left forearm sheath/bangle. 9/9 tests PASS, 0 errors, 0 404s.",
+  "image": "docs/coordination/visuals/athena-parthenos-n10-front-20261221.png",
+  "caption": "Athena Parthenos n10 inside Parthenon cella — Nashville benchmark, independent Neon critic PASS (0 errors, 0 404s).",
+  "source": "src/arch/athena-regalia.js",
+  "hash": "49c78dec40e754f27a7a86ae83b80b3a15af87e015d958b0cfad04792c36144f",
+  "before": "docs/coordination/visuals/athena-parthenos-n7-front-20261221.png",
+  "beforeHash": "6c0d92b985e96c4a2a8dfbb39424b6afe28261046e20174c7af74c4dd89b2cfd"
+}

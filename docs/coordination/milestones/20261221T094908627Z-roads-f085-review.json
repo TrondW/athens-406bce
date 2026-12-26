@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:49:08.627Z",
+  "task": "roads-f085/review",
+  "who": "south-period36",
+  "title": "South Road routes survive guard relocation",
+  "paragraph": "The 34 controller records and two static offsets matched exactly. The altered guard positions and stall bounds were over 609 m from every recorded field pose. Preserve the original historical limits, including the uncertain west crossing and buried first treads.",
+  "image": "docs/coordination/visuals/rim-85-check36.png",
+  "caption": "Nearest recorded poses to either guard centre or the enclosing stall circles.",
+  "source": "docs/coordination/rim-85-check36.md",
+  "hash": "9a4872be759e9d13a5330f25eb01789ea6aeea4819f4f54c3edcc561e0ec1cdc"
+}

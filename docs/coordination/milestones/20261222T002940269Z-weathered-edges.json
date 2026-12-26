@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T00:29:40.269Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Real rounded 3D stone silhouettes, dentils & cippus finials (D15)",
+  "paragraph": "Replaced sharp 90-degree BoxGeometry coping, stoop ledges, non-charted stair treads, retaining-wall pilasters, and doorway stone shoes with RoundedBoxGeometry chamfers and bullnoses (bevelBoxG) in src/streaming/interior_streamer.js. Added classical Attic cippus bollards (base plinth, fluted reveal strips, necking fillet, bullnose abacus cap, pyramidal finial & boss) and dentil modillions under West parapet coping. Relaxed horizCalm (0.58 to 0.32) in src/materials/marble.js. All 5 suites pass 38/38 (5/5 choragos.bin charts); 3 matched v6 Chrome close-ups pass with 0 errors and 0 404s.",
+  "image": "docs/coordination/visuals/masonry-fronts-v6-tripods-kapeleion-20261221.png",
+  "caption": "Tripods Kapeleion v6 — bullnose coping, dentils & pyramidal cippus finial (hour 16.5, fov 48)",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "d4b61e3a4a6df0527dbbbe2cea2c130a624ad148a2c970b590b4fe48044ca504",
+  "before": "docs/coordination/visuals/masonry-fronts-v5-tripods-kapeleion-20261221.png",
+  "beforeHash": "3fc5edaf162c2ec94910f90b09c088c0e7b5c4164b256af4e424beea8fb8e43c"
+}

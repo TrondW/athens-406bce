@@ -1,0 +1,3848 @@
+{
+  "title": "A shared route through the city",
+  "time": "2026-12-22T16:19:09.549Z",
+  "method": "Corrected the first summary, where eyeOffset measured the revised camera from the world origin. This report takes the distance between the two eyes and checks the actual view against the hold endpoint of each record. Raw measurements unchanged. Repeat each site in both population settings in the same current city. Serve the original plant modules and the current modules separately. Architecture uses original then revised. Inhabited uses revised then original. Default renderer at native 1440 by 810, dynamic scale disabled. Stationary samples and forward and reverse keyboard movement each run for at least 3.6 seconds. FPS is total frames over elapsed duration. The 95th percentile uses nearest rank. Eye drift and displacements are metres. Cold navigation times in milliseconds exclude timing legs. Controller jumps, screenshots and turning photos are untimed. City edits and concurrent loads can affect either member of a pair.",
+  "problems": [
+    [
+      "morning-untouched-0",
+      15,
+      "warm",
+      29.31,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      18,
+      "warm",
+      21.84,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      11,
+      "forward",
+      28.9,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      11,
+      "reverse",
+      26.97,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      13,
+      "forward",
+      28.76,
+      50.10000000000582
+    ],
+    [
+      "morning-untouched-0",
+      14,
+      "forward",
+      25.99,
+      50.10000000000582
+    ],
+    [
+      "morning-untouched-0",
+      14,
+      "reverse",
+      23.29,
+      83.39999999999418
+    ],
+    [
+      "morning-untouched-0",
+      15,
+      "forward",
+      24.82,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      15,
+      "reverse",
+      21.65,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-0",
+      18,
+      "forward",
+      16.71,
+      83.39999999999418
+    ],
+    [
+      "morning-untouched-0",
+      18,
+      "reverse",
+      17.46,
+      66.80000000001746
+    ],
+    [
+      "morning-untouched-0",
+      19,
+      "forward",
+      39.27,
+      333.4000000000233
+    ],
+    [
+      "morning-revised-0",
+      18,
+      "warm",
+      14.38,
+      200
+    ],
+    [
+      "morning-revised-0",
+      10,
+      "reverse",
+      29.03,
+      116.60000000000582
+    ],
+    [
+      "morning-revised-0",
+      14,
+      "forward",
+      26.97,
+      66.69999999998254
+    ],
+    [
+      "morning-revised-0",
+      14,
+      "reverse",
+      25.32,
+      50.10000000000582
+    ],
+    [
+      "morning-revised-0",
+      15,
+      "forward",
+      23.12,
+      66.70000000001164
+    ],
+    [
+      "morning-revised-0",
+      15,
+      "reverse",
+      28.35,
+      50.10000000000582
+    ],
+    [
+      "morning-revised-0",
+      18,
+      "forward",
+      13.64,
+      133.40000000002328
+    ],
+    [
+      "morning-revised-0",
+      18,
+      "reverse",
+      19.54,
+      100
+    ],
+    [
+      "morning-revised-0",
+      19,
+      "forward",
+      47.56,
+      250
+    ],
+    [
+      "morning-untouched-1",
+      8,
+      "warm",
+      56.13,
+      100.09999999999127
+    ],
+    [
+      "morning-untouched-1",
+      11,
+      "warm",
+      16.44,
+      233.19999999998254
+    ],
+    [
+      "morning-untouched-1",
+      15,
+      "warm",
+      28.2,
+      83.39999999999418
+    ],
+    [
+      "morning-untouched-1",
+      18,
+      "warm",
+      20.09,
+      133.39999999999418
+    ],
+    [
+      "morning-untouched-1",
+      11,
+      "forward",
+      18.53,
+      133.39999999999418
+    ],
+    [
+      "morning-untouched-1",
+      11,
+      "reverse",
+      14.59,
+      183.39999999999418
+    ],
+    [
+      "morning-untouched-1",
+      14,
+      "forward",
+      21.74,
+      66.69999999998254
+    ],
+    [
+      "morning-untouched-1",
+      14,
+      "reverse",
+      23.12,
+      50.10000000000582
+    ],
+    [
+      "morning-untouched-1",
+      15,
+      "forward",
+      21.57,
+      133.30000000001746
+    ],
+    [
+      "morning-untouched-1",
+      15,
+      "reverse",
+      25.21,
+      66.70000000001164
+    ],
+    [
+      "morning-untouched-1",
+      18,
+      "forward",
+      17.06,
+      66.79999999998836
+    ],
+    [
+      "morning-untouched-1",
+      18,
+      "reverse",
+      16.59,
+      66.79999999998836
+    ],
+    [
+      "morning-untouched-1",
+      19,
+      "forward",
+      36.78,
+      333.29999999998836
+    ],
+    [
+      "morning-revised-1",
+      11,
+      "warm",
+      17.92,
+      133.29999999998836
+    ],
+    [
+      "morning-revised-1",
+      18,
+      "warm",
+      14.65,
+      383.30000000001746
+    ],
+    [
+      "morning-revised-1",
+      10,
+      "forward",
+      36.06,
+      166.60000000000582
+    ],
+    [
+      "morning-revised-1",
+      11,
+      "forward",
+      16.22,
+      183.39999999999418
+    ],
+    [
+      "morning-revised-1",
+      11,
+      "reverse",
+      14.25,
+      200.10000000000582
+    ],
+    [
+      "morning-revised-1",
+      14,
+      "forward",
+      23.67,
+      50.10000000000582
+    ],
+    [
+      "morning-revised-1",
+      14,
+      "reverse",
+      26.42,
+      50.10000000000582
+    ],
+    [
+      "morning-revised-1",
+      15,
+      "forward",
+      23.84,
+      66.69999999998254
+    ],
+    [
+      "morning-revised-1",
+      15,
+      "reverse",
+      23.95,
+      66.70000000001164
+    ],
+    [
+      "morning-revised-1",
+      17,
+      "forward",
+      40.46,
+      266.70000000001164
+    ],
+    [
+      "morning-revised-1",
+      18,
+      "forward",
+      23.95,
+      66.70000000001164
+    ],
+    [
+      "morning-revised-1",
+      18,
+      "reverse",
+      23.23,
+      66.70000000001164
+    ],
+    [
+      "morning-revised-1",
+      19,
+      "forward",
+      45.07,
+      249.90000000002328
+    ]
+  ],
+  "summaries": {
+    "morning-untouched-0": {
+      "name": "morning-untouched-0",
+      "when": "2026-12-22T15:59:21.705Z",
+      "load": 29952,
+      "chrome": [
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "architecture",
+      "raw": "98f8a391f1bda3eae6f94debd1c338b2616f6c2c50a0963b16b442fcd220607c",
+      "backend": {
+        "state": "visible",
+        "dynamic": false,
+        "scale": 1,
+        "ratio": 1,
+        "css": [
+          1440,
+          810
+        ],
+        "buffer": [
+          1440,
+          810
+        ],
+        "stats": []
+      },
+      "hashes": {
+        "city/market-wares.js": "e6ae50bc26c20e7ab24b305cd2bc4445701a54e426f7a48f172cabeeec6522d4",
+        "city/yard-herbs.js": "e3bef8046fbb6fbb012fa0fe3e0bbe420dd99b739a98af1d2b6f3671c05eb65c",
+        "plants/curtains.js": "c33c9e0dc0473d8b1205ef7caa1caaf5297d8a10ffe2544456306f2c1101a116",
+        "plants/scans.js": "f1ebf328b4dc703ea46efdf67aa4fef253b3675fba35f9d30ec2202b85e9b30b",
+        "plants/species.js": "d7f5ba890be228b8c9378248f778a8d883a450a0a99ea49bbcb59d65b8cfe6c1",
+        "world/athens_micro_scatter.js": "a981d489b815c44661be878ff59fb99837e602dcb7b049d626c5959d07264e0f",
+        "world/bank-herbs.js": "890e0db2ff65042dd1ce4c61a8d7ebf9d3e0b35ad91c61d8a4eef69346621565",
+        "world/basin-scrub.js": "db3bd650673ce4a14e9339a0ca055f803d48d6b79ec13dce22139c3e2bb41b14",
+        "world/blossom.js": "28cfdce21a108788d4cfa3bc6aaa9c6fb808c41b9a0b04ff04c5627650c2651c",
+        "world/civic-plants.js": "11d33846b01d26547cf4f155f44eda07d356bfa6acd8f64981fe5e455dcc53ee",
+        "world/field-stubble.js": "6d145a2588c58f51cbd9899aca3abef84554501268b95668fe429a825dd6566c",
+        "world/ilissos-margins.js": "e7fa073464b67126786b326f68abf5245127323b1520e71dea46f4a94e180e54",
+        "world/pasture-scrub.js": "473f53fc94860809fd7d0cfeac6eb51e9e5296b0dafc03dbdbbc17a18e6f121b",
+        "world/street-flora.js": "89614fdfb378105003a8478db2e4b209eacf7ff76f9e5159f2a99188182907b8",
+        "world/vitex.js": "152f06911dfa3a1a87a5d9fa8f81bb5971546e1e22e0617e08920c7ae2384e02",
+        "city/vineyard.js": "3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "stationary": {
+        "n": 20,
+        "count": 3615,
+        "elapsed": 72.414,
+        "fps": 49.92,
+        "min": 21.84,
+        "max": 60,
+        "p95": 33.4,
+        "worst": 99.9,
+        "over100": 0,
+        "low": 2,
+        "failed": 2,
+        "shortest": 0
+      },
+      "onFoot": {
+        "n": 40,
+        "count": 6776,
+        "elapsed": 144.927,
+        "fps": 46.75,
+        "min": 16.71,
+        "max": 60,
+        "p95": 50,
+        "worst": 333.4,
+        "over100": 1,
+        "low": 9,
+        "failed": 10,
+        "shortest": 0.841
+      }
+    },
+    "morning-revised-0": {
+      "name": "morning-revised-0",
+      "when": "2026-12-22T16:04:01.574Z",
+      "load": 34827,
+      "chrome": [
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "mode": "architecture",
+      "raw": "d81f948bf6fbc196c30897a292e40732a0d602ae2d28bb73aff13ae9817f0211",
+      "backend": {
+        "state": "visible",
+        "dynamic": false,
+        "scale": 1,
+        "ratio": 1,
+        "css": [
+          1440,
+          810
+        ],
+        "buffer": [
+          1440,
+          810
+        ],
+        "stats": []
+      },
+      "hashes": {
+        "city/market-wares.js": "4c1615515cae4042e2a7d9e8e6c04ea71cb689f559461b6289181697769d03ba",
+        "city/yard-herbs.js": "ab3882dda19cab059ffddb0333d3ae3666f81f3b0dcd9b556f5ceced56221e7b",
+        "plants/curtains.js": "3ec5d6053baaef4298ebce7a4684c58e7396ac06754a17ce73629c130adef4ac",
+        "plants/scans.js": "7295889c6d56d0e9b57cf6fd2cd1a3071b3a9be6c3390fb2e09c5619ae1a50f3",
+        "plants/species.js": "2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0",
+        "world/athens_micro_scatter.js": "168177d203e28cc922d5bc7c32f7951322d84ff92fa463a730fad695e37ef0ae",
+        "world/bank-herbs.js": "ec4decd2de3816be9b3de9f8308316f2eb254e316d0d67daa1693b209f78ad25",
+        "world/basin-scrub.js": "e62157fda0f9a5b4849950c9e4af19f191b44d70a0129937db85c41a36cda4e1",
+        "world/blossom.js": "59d5e5df8cb359502a1852cb5eb7054de4d4f47230e6c402859af6fdbdca75c4",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/field-stubble.js": "48193da58755ab98e800cae6db47024fbdbc14c3f29301549067653df0c14476",
+        "world/ilissos-margins.js": "47ce439a72b14e01e5c556aa2cef5c50130d81984509228bed243eee0356357c",
+        "world/pasture-scrub.js": "0f20a638f559f59d619916c19d15ece9cd9be0754913f217165c34c606a0406a",
+        "world/street-flora.js": "ffb8ffc3bc618afede292207269b9af7f1a95419b8318d15660032ac867f892d",
+        "world/vitex.js": "03cb1dda2743896b2063bf20d908b48779b546674dba4497e5434462446bc908",
+        "city/vineyard.js": "d3d08ebdc7c074c56ccd191124cd88bbfd01bf870d12b2da5ea6b6ab246ae9e7",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "stationary": {
+        "n": 20,
+        "count": 3715,
+        "elapsed": 72.347,
+        "fps": 51.35,
+        "min": 14.38,
+        "max": 60,
+        "p95": 33.4,
+        "worst": 200,
+        "over100": 7,
+        "low": 1,
+        "failed": 1,
+        "shortest": 0
+      },
+      "onFoot": {
+        "n": 40,
+        "count": 6982,
+        "elapsed": 144.844,
+        "fps": 48.2,
+        "min": 13.64,
+        "max": 60,
+        "p95": 33.4,
+        "worst": 250,
+        "over100": 8,
+        "low": 7,
+        "failed": 8,
+        "shortest": 0.843
+      }
+    },
+    "morning-untouched-1": {
+      "name": "morning-untouched-1",
+      "when": "2026-12-22T16:14:01.047Z",
+      "load": 32306,
+      "chrome": [
+        1,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "mode": "inhabited",
+      "raw": "b425e8d62a3bb9a7209c25a460643294f50b8d29d9fbaa968892d36d13c00e86",
+      "backend": {
+        "state": "visible",
+        "dynamic": false,
+        "scale": 1,
+        "ratio": 1,
+        "css": [
+          1440,
+          810
+        ],
+        "buffer": [
+          1440,
+          810
+        ],
+        "stats": []
+      },
+      "hashes": {
+        "city/market-wares.js": "e6ae50bc26c20e7ab24b305cd2bc4445701a54e426f7a48f172cabeeec6522d4",
+        "city/yard-herbs.js": "e3bef8046fbb6fbb012fa0fe3e0bbe420dd99b739a98af1d2b6f3671c05eb65c",
+        "plants/curtains.js": "c33c9e0dc0473d8b1205ef7caa1caaf5297d8a10ffe2544456306f2c1101a116",
+        "plants/scans.js": "f1ebf328b4dc703ea46efdf67aa4fef253b3675fba35f9d30ec2202b85e9b30b",
+        "plants/species.js": "d7f5ba890be228b8c9378248f778a8d883a450a0a99ea49bbcb59d65b8cfe6c1",
+        "world/athens_micro_scatter.js": "a981d489b815c44661be878ff59fb99837e602dcb7b049d626c5959d07264e0f",
+        "world/bank-herbs.js": "890e0db2ff65042dd1ce4c61a8d7ebf9d3e0b35ad91c61d8a4eef69346621565",
+        "world/basin-scrub.js": "db3bd650673ce4a14e9339a0ca055f803d48d6b79ec13dce22139c3e2bb41b14",
+        "world/blossom.js": "28cfdce21a108788d4cfa3bc6aaa9c6fb808c41b9a0b04ff04c5627650c2651c",
+        "world/civic-plants.js": "11d33846b01d26547cf4f155f44eda07d356bfa6acd8f64981fe5e455dcc53ee",
+        "world/field-stubble.js": "6d145a2588c58f51cbd9899aca3abef84554501268b95668fe429a825dd6566c",
+        "world/ilissos-margins.js": "e7fa073464b67126786b326f68abf5245127323b1520e71dea46f4a94e180e54",
+        "world/pasture-scrub.js": "473f53fc94860809fd7d0cfeac6eb51e9e5296b0dafc03dbdbbc17a18e6f121b",
+        "world/street-flora.js": "89614fdfb378105003a8478db2e4b209eacf7ff76f9e5159f2a99188182907b8",
+        "world/vitex.js": "152f06911dfa3a1a87a5d9fa8f81bb5971546e1e22e0617e08920c7ae2384e02",
+        "city/vineyard.js": "3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "stationary": {
+        "n": 20,
+        "count": 3478,
+        "elapsed": 72.414,
+        "fps": 48.03,
+        "min": 16.44,
+        "max": 60,
+        "p95": 33.4,
+        "worst": 233.2,
+        "over100": 10,
+        "low": 3,
+        "failed": 4,
+        "shortest": 0
+      },
+      "onFoot": {
+        "n": 40,
+        "count": 6548,
+        "elapsed": 144.827,
+        "fps": 45.21,
+        "min": 14.59,
+        "max": 60,
+        "p95": 50,
+        "worst": 333.3,
+        "over100": 14,
+        "low": 8,
+        "failed": 9,
+        "shortest": 0.839
+      }
+    },
+    "morning-revised-1": {
+      "name": "morning-revised-1",
+      "when": "2026-12-22T16:08:39.806Z",
+      "load": 38328,
+      "chrome": [
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        3
+      ],
+      "mode": "inhabited",
+      "raw": "d62bbb536eafd707519df64c9a383443fe11bf3c19c4fdb131d3be342219854c",
+      "backend": {
+        "state": "visible",
+        "dynamic": false,
+        "scale": 1,
+        "ratio": 1,
+        "css": [
+          1440,
+          810
+        ],
+        "buffer": [
+          1440,
+          810
+        ],
+        "stats": []
+      },
+      "hashes": {
+        "city/market-wares.js": "4c1615515cae4042e2a7d9e8e6c04ea71cb689f559461b6289181697769d03ba",
+        "city/yard-herbs.js": "ab3882dda19cab059ffddb0333d3ae3666f81f3b0dcd9b556f5ceced56221e7b",
+        "plants/curtains.js": "3ec5d6053baaef4298ebce7a4684c58e7396ac06754a17ce73629c130adef4ac",
+        "plants/scans.js": "7295889c6d56d0e9b57cf6fd2cd1a3071b3a9be6c3390fb2e09c5619ae1a50f3",
+        "plants/species.js": "2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0",
+        "world/athens_micro_scatter.js": "168177d203e28cc922d5bc7c32f7951322d84ff92fa463a730fad695e37ef0ae",
+        "world/bank-herbs.js": "ec4decd2de3816be9b3de9f8308316f2eb254e316d0d67daa1693b209f78ad25",
+        "world/basin-scrub.js": "e62157fda0f9a5b4849950c9e4af19f191b44d70a0129937db85c41a36cda4e1",
+        "world/blossom.js": "59d5e5df8cb359502a1852cb5eb7054de4d4f47230e6c402859af6fdbdca75c4",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/field-stubble.js": "48193da58755ab98e800cae6db47024fbdbc14c3f29301549067653df0c14476",
+        "world/ilissos-margins.js": "47ce439a72b14e01e5c556aa2cef5c50130d81984509228bed243eee0356357c",
+        "world/pasture-scrub.js": "0f20a638f559f59d619916c19d15ece9cd9be0754913f217165c34c606a0406a",
+        "world/street-flora.js": "ffb8ffc3bc618afede292207269b9af7f1a95419b8318d15660032ac867f892d",
+        "world/vitex.js": "03cb1dda2743896b2063bf20d908b48779b546674dba4497e5434462446bc908",
+        "city/vineyard.js": "d3d08ebdc7c074c56ccd191124cd88bbfd01bf870d12b2da5ea6b6ab246ae9e7",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "stationary": {
+        "n": 20,
+        "count": 3357,
+        "elapsed": 72.431,
+        "fps": 46.35,
+        "min": 14.65,
+        "max": 60,
+        "p95": 49.9,
+        "worst": 383.3,
+        "over100": 4,
+        "low": 2,
+        "failed": 2,
+        "shortest": 0
+      },
+      "onFoot": {
+        "n": 40,
+        "count": 6321,
+        "elapsed": 145.028,
+        "fps": 43.58,
+        "min": 14.25,
+        "max": 60,
+        "p95": 50,
+        "worst": 266.7,
+        "over100": 13,
+        "low": 8,
+        "failed": 11,
+        "shortest": 0.839
+      }
+    }
+  },
+  "pairs": [
+    {
+      "id": "canopy",
+      "mode": 0,
+      "reference": "plane-after-0-0",
+      "i": 0,
+      "pose": [
+        -322,
+        -393,
+        0,
+        0.43,
+        13
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-0.jpg",
+        "sha": "41e63592a2ea37ecfbbc2e1977df4854a2b64e9b39c5f4a477bdea792352ad64",
+        "moving": {
+          "n": 2,
+          "count": 311,
+          "elapsed": 7.233,
+          "fps": 43,
+          "min": 42.86,
+          "max": 43.13,
+          "p95": 33.4,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.99
+        },
+        "warm": {
+          "n": 1,
+          "count": 191,
+          "elapsed": 3.616,
+          "fps": 52.81,
+          "min": 52.81,
+          "max": 52.81,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-0.jpg",
+        "sha": "1232406490dfb40593685e2c289cd4571e4ad61e07de8e7a7644aa1c038ae1a2",
+        "moving": {
+          "n": 2,
+          "count": 433,
+          "elapsed": 7.216,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 6.019
+        },
+        "warm": {
+          "n": 1,
+          "count": 207,
+          "elapsed": 3.617,
+          "fps": 57.24,
+          "min": 57.24,
+          "max": 57.24,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "garden",
+      "mode": 0,
+      "reference": "crops-final-0-0",
+      "i": 1,
+      "pose": [
+        -182.81,
+        611.3,
+        0,
+        -0.62,
+        13
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-1.jpg",
+        "sha": "9b9b36983e45ae038ea53a9b64b47579c35ca7c0adf71766df5bf83eb285d34a",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.964
+        },
+        "warm": {
+          "n": 1,
+          "count": 190,
+          "elapsed": 3.616,
+          "fps": 52.54,
+          "min": 52.54,
+          "max": 52.54,
+          "p95": 50,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-1.jpg",
+        "sha": "1b00da014a19b813326802394ee91680634862bfa81b03b5eb85be155d146002",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.964
+        },
+        "warm": {
+          "n": 1,
+          "count": 207,
+          "elapsed": 3.616,
+          "fps": 57.24,
+          "min": 57.24,
+          "max": 57.24,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "mallow",
+      "mode": 0,
+      "reference": "yards-final-0-0",
+      "i": 2,
+      "pose": [
+        -221.25,
+        187.47,
+        0,
+        -0.71,
+        9
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-2.jpg",
+        "sha": "37837c90e67b5ad047b64dc07cc61b79b70d605494be2fe919ced74049ba6d0a",
+        "moving": {
+          "n": 2,
+          "count": 433,
+          "elapsed": 7.216,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.66
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-2.jpg",
+        "sha": "ec7b5ce44ee6defebf7957aab0c3633abb8550b18d322741db39afa21e12c5bc",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.721
+        },
+        "warm": {
+          "n": 1,
+          "count": 213,
+          "elapsed": 3.616,
+          "fps": 58.9,
+          "min": 58.9,
+          "max": 58.9,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "well",
+      "mode": 0,
+      "reference": "shrub-index-0-2",
+      "i": 3,
+      "pose": [
+        405.75,
+        -523.21,
+        -0.49,
+        -0.05,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-3.jpg",
+        "sha": "e266fbcc9357581bf622565a663bfd5b99a3ba4ad4d18d46c14fe5bbac0f79a2",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.212
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-3.jpg",
+        "sha": "d92c82bcf66bee7b49b20223178fe316fba34825503303b4f29ec11a555800c6",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.213
+        },
+        "warm": {
+          "n": 1,
+          "count": 199,
+          "elapsed": 3.617,
+          "fps": 55.02,
+          "min": 55.02,
+          "max": 55.02,
+          "p95": 33.3,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "thyme",
+      "mode": 0,
+      "reference": "thyme-budget-0-0",
+      "i": 4,
+      "pose": [
+        87,
+        17.25,
+        -0.01,
+        -0.72,
+        11.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-4.jpg",
+        "sha": "31b2b581143627147497ba1f6a263ced3d4094c88629ddd9c93ca6818573bfeb",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.213
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.617,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-4.jpg",
+        "sha": "5699f60aa86982f388fe53e53cf1c8805a9a7f0d66c79e8b294f7dec454374d0",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.212
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "river-recede",
+      "mode": 0,
+      "reference": "river-recede-after-0-1",
+      "i": 5,
+      "pose": [
+        546.16,
+        479.2,
+        -0.115,
+        -0.16,
+        16.6
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-5.jpg",
+        "sha": "ec4a59bd9402ceb0d71c14244b3504b2f3afe62264b6f43d17e7ec62215acae2",
+        "moving": {
+          "n": 2,
+          "count": 319,
+          "elapsed": 7.233,
+          "fps": 44.1,
+          "min": 32.9,
+          "max": 55.3,
+          "p95": 50,
+          "worst": 83.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.511
+        },
+        "warm": {
+          "n": 1,
+          "count": 159,
+          "elapsed": 3.667,
+          "fps": 43.37,
+          "min": 43.37,
+          "max": 43.37,
+          "p95": 50.1,
+          "worst": 83.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-5.jpg",
+        "sha": "9b7144e820489dd42fa3650bc6f9c0c2c16d4a772a1e741c27306263655817d1",
+        "moving": {
+          "n": 2,
+          "count": 336,
+          "elapsed": 7.25,
+          "fps": 46.35,
+          "min": 41.75,
+          "max": 50.92,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.625
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "grape-court",
+      "mode": 0,
+      "reference": "drape-final-0-0",
+      "i": 6,
+      "pose": [
+        -369.6,
+        -289.75,
+        0.063,
+        0.52,
+        13.2
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-6.jpg",
+        "sha": "450da5e92a59265588513808c8561e7746512429a5fd7f936f95bb43afab9362",
+        "moving": {
+          "n": 2,
+          "count": 415,
+          "elapsed": 7.25,
+          "fps": 57.24,
+          "min": 54.5,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.766
+        },
+        "warm": {
+          "n": 1,
+          "count": 212,
+          "elapsed": 3.616,
+          "fps": 58.62,
+          "min": 58.62,
+          "max": 58.62,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-6.jpg",
+        "sha": "0475332b462affa51b5de9e70c64ce07120ffd8cfcb93f6014833cb38fbcfb58",
+        "moving": {
+          "n": 2,
+          "count": 426,
+          "elapsed": 7.233,
+          "fps": 58.9,
+          "min": 57.79,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.766
+        },
+        "warm": {
+          "n": 1,
+          "count": 186,
+          "elapsed": 3.616,
+          "fps": 51.43,
+          "min": 51.43,
+          "max": 51.43,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "market-corrected",
+      "mode": 0,
+      "reference": "fruit-cup-seat-0-6",
+      "i": 7,
+      "pose": [
+        -341.84,
+        -432.55,
+        1.363,
+        -0.227,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-7.jpg",
+        "sha": "4b15facfdf2c4d545cc55f0ab1ebc314089c5c362d9d50bff493c2618d279f14",
+        "moving": {
+          "n": 2,
+          "count": 346,
+          "elapsed": 7.233,
+          "fps": 47.84,
+          "min": 43.41,
+          "max": 52.26,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0.841
+        },
+        "warm": {
+          "n": 1,
+          "count": 174,
+          "elapsed": 3.617,
+          "fps": 48.11,
+          "min": 48.11,
+          "max": 48.11,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-7.jpg",
+        "sha": "47a61384a415bccaf1b56ed5d4c18400f5833fc138f0f3bef801e471dc992070",
+        "moving": {
+          "n": 2,
+          "count": 321,
+          "elapsed": 7.233,
+          "fps": 44.38,
+          "min": 40.65,
+          "max": 48.11,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0.843
+        },
+        "warm": {
+          "n": 1,
+          "count": 163,
+          "elapsed": 3.617,
+          "fps": 45.07,
+          "min": 45.07,
+          "max": 45.07,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "door-herbs",
+      "mode": 0,
+      "reference": "feet-final-0-4",
+      "i": 8,
+      "pose": [
+        -532.037946,
+        -755.072736,
+        0.174455,
+        -0.757582,
+        11.8
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-8.jpg",
+        "sha": "5e9e2c39a00406e99edf4989192368bdd68fda14fdd6ba6e2409379356f42e1b",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 3.684
+        },
+        "warm": {
+          "n": 1,
+          "count": 213,
+          "elapsed": 3.616,
+          "fps": 58.9,
+          "min": 58.9,
+          "max": 58.9,
+          "p95": 16.8,
+          "worst": 49.9,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-8.jpg",
+        "sha": "54275e6a7794747b1def6be40475a8c03ca78e3dc58fb258d39f85866d0677b4",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 3.683
+        },
+        "warm": {
+          "n": 1,
+          "count": 216,
+          "elapsed": 3.617,
+          "fps": 59.72,
+          "min": 59.72,
+          "max": 59.72,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "blue",
+      "mode": 0,
+      "reference": "wall-screen-final-1-1",
+      "i": 9,
+      "pose": [
+        -93.360083,
+        -404.629343,
+        0.456499,
+        -0.105,
+        11.3
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-9.jpg",
+        "sha": "927cc157156043db6b621913bfd02c2b1a05c8546cebc6772148365972fe8d3d",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.708
+        },
+        "warm": {
+          "n": 1,
+          "count": 214,
+          "elapsed": 3.616,
+          "fps": 59.17,
+          "min": 59.17,
+          "max": 59.17,
+          "p95": 16.8,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-9.jpg",
+        "sha": "4f1d3fa8cdd9d1b71dbe4c043d307d5944389261a390d51f4434b9c18759f667",
+        "moving": {
+          "n": 2,
+          "count": 426,
+          "elapsed": 7.233,
+          "fps": 58.9,
+          "min": 57.79,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.708
+        },
+        "warm": {
+          "n": 1,
+          "count": 212,
+          "elapsed": 3.616,
+          "fps": 58.62,
+          "min": 58.62,
+          "max": 58.62,
+          "p95": 16.8,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "mode": 0,
+      "reference": "shrub-final-1-3",
+      "i": 10,
+      "pose": [
+        -40.35,
+        549.35,
+        -1.01,
+        -0.11,
+        8.1
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-10.jpg",
+        "sha": "0b4657e47bac44bc484285c7de336c5439d33e0324331dd0ca73d451699272f7",
+        "moving": {
+          "n": 2,
+          "count": 433,
+          "elapsed": 7.233,
+          "fps": 59.86,
+          "min": 59.73,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.3,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.134
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-10.jpg",
+        "sha": "32b6ceca378b5b777d1ebd9175c79f95a8325be1cac7ef6a3a269e67ff3288f5",
+        "moving": {
+          "n": 2,
+          "count": 221,
+          "elapsed": 7.233,
+          "fps": 30.55,
+          "min": 29.03,
+          "max": 32.08,
+          "p95": 50.1,
+          "worst": 116.6,
+          "over100": 1,
+          "low": 1,
+          "failed": 1,
+          "shortest": 4.064
+        },
+        "warm": {
+          "n": 1,
+          "count": 210,
+          "elapsed": 3.616,
+          "fps": 58.07,
+          "min": 58.07,
+          "max": 58.07,
+          "p95": 16.8,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "hanging",
+      "mode": 0,
+      "reference": "drape-repeat-1-0",
+      "i": 11,
+      "pose": [
+        -385.21,
+        -284.64,
+        0.063,
+        0.14,
+        8
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-11.jpg",
+        "sha": "f3026546ea6732bcdaecc7881d9c919fa10c76d5a56e356946478b50bd3ad2c7",
+        "moving": {
+          "n": 2,
+          "count": 203,
+          "elapsed": 7.266,
+          "fps": 27.94,
+          "min": 26.97,
+          "max": 28.9,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 5.882
+        },
+        "warm": {
+          "n": 1,
+          "count": 143,
+          "elapsed": 3.616,
+          "fps": 39.54,
+          "min": 39.54,
+          "max": 39.54,
+          "p95": 50,
+          "worst": 99.9,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-11.jpg",
+        "sha": "a8724d539f9c1622c7cc54c688dc54f41b6d9f7f31067b37de651bfea0ae3630",
+        "moving": {
+          "n": 2,
+          "count": 314,
+          "elapsed": 7.25,
+          "fps": 43.31,
+          "min": 41.01,
+          "max": 45.62,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.884
+        },
+        "warm": {
+          "n": 1,
+          "count": 180,
+          "elapsed": 3.616,
+          "fps": 49.77,
+          "min": 49.77,
+          "max": 49.77,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "stone",
+      "mode": 0,
+      "reference": "drywalk-after-0-4",
+      "i": 12,
+      "pose": [
+        -283.77,
+        -378.43,
+        0.515,
+        -0.47,
+        10.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-12.jpg",
+        "sha": "593eda0e8cb7ae1bf1e55d5da79593ed9b0ce571158090c0f45f3a90c13752b8",
+        "moving": {
+          "n": 2,
+          "count": 285,
+          "elapsed": 7.25,
+          "fps": 39.31,
+          "min": 38.71,
+          "max": 39.91,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.648
+        },
+        "warm": {
+          "n": 1,
+          "count": 182,
+          "elapsed": 3.616,
+          "fps": 50.32,
+          "min": 50.32,
+          "max": 50.32,
+          "p95": 33.4,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-12.jpg",
+        "sha": "e80ec9cfd77bb6d1e112d9ce2ebb3871d44626ef5325cc282a12c67f336b9505",
+        "moving": {
+          "n": 2,
+          "count": 312,
+          "elapsed": 7.25,
+          "fps": 43.04,
+          "min": 40.37,
+          "max": 45.69,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.556
+        },
+        "warm": {
+          "n": 1,
+          "count": 161,
+          "elapsed": 3.616,
+          "fps": 44.52,
+          "min": 44.52,
+          "max": 44.52,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "harvest",
+      "mode": 0,
+      "reference": "catalogue-repeat-1-7",
+      "i": 13,
+      "pose": [
+        580.05,
+        238.49,
+        0.43,
+        -0.47,
+        9.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-13.jpg",
+        "sha": "a0c8423d13bd1e052bc197000be58c705d5abd806b758b0eb9e5b5291cf39256",
+        "moving": {
+          "n": 2,
+          "count": 215,
+          "elapsed": 7.233,
+          "fps": 29.72,
+          "min": 28.76,
+          "max": 30.69,
+          "p95": 49.9,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 1,
+          "failed": 1,
+          "shortest": 7.485
+        },
+        "warm": {
+          "n": 1,
+          "count": 137,
+          "elapsed": 3.633,
+          "fps": 37.71,
+          "min": 37.71,
+          "max": 37.71,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-13.jpg",
+        "sha": "6d91ed42ae9274f4df8b0b840ce71ceb3e54885b4b3c1585cd729792bcf18856",
+        "moving": {
+          "n": 2,
+          "count": 293,
+          "elapsed": 7.25,
+          "fps": 40.42,
+          "min": 40.37,
+          "max": 40.46,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 7.479
+        },
+        "warm": {
+          "n": 1,
+          "count": 188,
+          "elapsed": 3.616,
+          "fps": 51.98,
+          "min": 51.98,
+          "max": 51.98,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "shade",
+      "mode": 0,
+      "reference": "jar-range-final-0-1",
+      "i": 14,
+      "pose": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-14.jpg",
+        "sha": "423e2097fced33e7255f3561782558e908da2e795e0c0e94e119530f12750a30",
+        "moving": {
+          "n": 2,
+          "count": 179,
+          "elapsed": 7.266,
+          "fps": 24.63,
+          "min": 23.29,
+          "max": 25.99,
+          "p95": 50.1,
+          "worst": 83.4,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.915
+        },
+        "warm": {
+          "n": 1,
+          "count": 113,
+          "elapsed": 3.633,
+          "fps": 31.1,
+          "min": 31.1,
+          "max": 31.1,
+          "p95": 50,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-14.jpg",
+        "sha": "a47193f8266c4244a98015704b7811a63f2e081557695f9b1e77b769a51d847b",
+        "moving": {
+          "n": 2,
+          "count": 190,
+          "elapsed": 7.266,
+          "fps": 26.15,
+          "min": 25.32,
+          "max": 26.97,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.925
+        },
+        "warm": {
+          "n": 1,
+          "count": 120,
+          "elapsed": 3.617,
+          "fps": 33.18,
+          "min": 33.18,
+          "max": 33.18,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "roof",
+      "mode": 0,
+      "reference": "arbours-control-0-1",
+      "i": 15,
+      "pose": [
+        266.9977607365735,
+        -718.219281872612,
+        3.099361045322041,
+        0.24935871766524667,
+        10.62
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-15.jpg",
+        "sha": "df716896f81d4e19d06d7ef03eea3ef12981e624c9545fdeee410eb60546f1cf",
+        "moving": {
+          "n": 2,
+          "count": 170,
+          "elapsed": 7.316,
+          "fps": 23.24,
+          "min": 21.65,
+          "max": 24.82,
+          "p95": 66.6,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.169
+        },
+        "warm": {
+          "n": 1,
+          "count": 106,
+          "elapsed": 3.616,
+          "fps": 29.31,
+          "min": 29.31,
+          "max": 29.31,
+          "p95": 50,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-15.jpg",
+        "sha": "be240554737dea7fc90968a4dcad2269cdf2ba3d2ecc50dac986dd295f150a44",
+        "moving": {
+          "n": 2,
+          "count": 187,
+          "elapsed": 7.266,
+          "fps": 25.73,
+          "min": 23.12,
+          "max": 28.35,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.966
+        },
+        "warm": {
+          "n": 1,
+          "count": 121,
+          "elapsed": 3.633,
+          "fps": 33.3,
+          "min": 33.3,
+          "max": 33.3,
+          "p95": 50,
+          "worst": 66.6,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "mask",
+      "mode": 0,
+      "reference": "mask-before-0-1",
+      "i": 16,
+      "pose": [
+        -647.13,
+        -860.78,
+        0.058,
+        -0.49,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-16.jpg",
+        "sha": "6eac8ad544e7173fc4fa6e09ef99b93b76d8e3e9efd5a45eca9ba8774cb5fc5c",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.351
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.617,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-16.jpg",
+        "sha": "b5b2a31bbdb0eaded48815d5d83f8ef1df63e5733df0c52542107b602c584da3",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.211
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.617,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "pergola",
+      "mode": 0,
+      "reference": "mask-before-0-5",
+      "i": 17,
+      "pose": [
+        63.84,
+        121.59,
+        3.129,
+        0.67,
+        9.25
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-17.jpg",
+        "sha": "791b976a1028880ff55316cfab3b53af8a3879ae84c46dc2894e1bf48043c09e",
+        "moving": {
+          "n": 2,
+          "count": 433,
+          "elapsed": 7.233,
+          "fps": 59.86,
+          "min": 59.72,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.3,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.21
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-17.jpg",
+        "sha": "d249fd44b9db3022736d0ee727595a46c2c3968af76aed2061ce5c0dc797cd9c",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.207
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.617,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "wall-check",
+      "mode": 0,
+      "reference": "mask-before-0-2",
+      "i": 18,
+      "pose": [
+        -646.58,
+        -859.79,
+        -2.31,
+        -0.19,
+        7.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-18.jpg",
+        "sha": "3052cd825da8991d31cdc6ebf13633d29fb5c83da7750e4e7b694a291e2fac95",
+        "moving": {
+          "n": 2,
+          "count": 125,
+          "elapsed": 7.316,
+          "fps": 17.09,
+          "min": 16.71,
+          "max": 17.46,
+          "p95": 66.7,
+          "worst": 83.4,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.229
+        },
+        "warm": {
+          "n": 1,
+          "count": 79,
+          "elapsed": 3.616,
+          "fps": 21.84,
+          "min": 21.84,
+          "max": 21.84,
+          "p95": 66.6,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-18.jpg",
+        "sha": "8f7b5252cdb6bc64f490864da858ac3b7853a66c9d1176dfa48c602e20110a15",
+        "moving": {
+          "n": 2,
+          "count": 121,
+          "elapsed": 7.3,
+          "fps": 16.58,
+          "min": 13.64,
+          "max": 19.54,
+          "p95": 100,
+          "worst": 133.4,
+          "over100": 6,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.466
+        },
+        "warm": {
+          "n": 1,
+          "count": 52,
+          "elapsed": 3.616,
+          "fps": 14.38,
+          "min": 14.38,
+          "max": 14.38,
+          "p95": 116.7,
+          "worst": 200,
+          "over100": 7,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "porch-check",
+      "mode": 0,
+      "reference": "vine-angle-0-7",
+      "i": 19,
+      "pose": [
+        218.14,
+        47.92,
+        -1.039,
+        0.264,
+        8.54
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-0-19.jpg",
+        "sha": "98d3fcda8c582e90166244dc6a34bb3da980ecb5b6cf16f819c6c0cebae45da0",
+        "moving": {
+          "n": 2,
+          "count": 305,
+          "elapsed": 7.25,
+          "fps": 42.07,
+          "min": 39.27,
+          "max": 44.86,
+          "p95": 33.4,
+          "worst": 333.4,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 9.493
+        },
+        "warm": {
+          "n": 1,
+          "count": 200,
+          "elapsed": 3.617,
+          "fps": 55.3,
+          "min": 55.3,
+          "max": 55.3,
+          "p95": 33.3,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-0-19.jpg",
+        "sha": "bd34106f35144d60d578427f6878add7dbcae79b00787783b85afdf743b2cef6",
+        "moving": {
+          "n": 2,
+          "count": 364,
+          "elapsed": 7.233,
+          "fps": 50.32,
+          "min": 47.56,
+          "max": 53.09,
+          "p95": 33.4,
+          "worst": 250,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 9.494
+        },
+        "warm": {
+          "n": 1,
+          "count": 212,
+          "elapsed": 3.616,
+          "fps": 58.62,
+          "min": 58.62,
+          "max": 58.62,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "canopy",
+      "mode": 1,
+      "reference": "plane-after-0-0",
+      "i": 0,
+      "pose": [
+        -322,
+        -393,
+        0,
+        0.43,
+        13
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-0.jpg",
+        "sha": "c08850bfd4e6699c8f36aa3b7946ffe7acbf8f15644647927a50aa313a77b96e",
+        "moving": {
+          "n": 2,
+          "count": 262,
+          "elapsed": 7.266,
+          "fps": 36.06,
+          "min": 31.51,
+          "max": 40.65,
+          "p95": 50,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.996
+        },
+        "warm": {
+          "n": 1,
+          "count": 190,
+          "elapsed": 3.616,
+          "fps": 52.54,
+          "min": 52.54,
+          "max": 52.54,
+          "p95": 33.3,
+          "worst": 83.3,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-0.jpg",
+        "sha": "8f0fb424bb1512cfd2e79d866c22aaec3a5b2eb7b0d66022a740c0284fc14306",
+        "moving": {
+          "n": 2,
+          "count": 287,
+          "elapsed": 7.25,
+          "fps": 39.59,
+          "min": 37.61,
+          "max": 41.56,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 6.016
+        },
+        "warm": {
+          "n": 1,
+          "count": 199,
+          "elapsed": 3.616,
+          "fps": 55.03,
+          "min": 55.03,
+          "max": 55.03,
+          "p95": 33.3,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "garden",
+      "mode": 1,
+      "reference": "crops-final-0-0",
+      "i": 1,
+      "pose": [
+        -182.81,
+        611.3,
+        0,
+        -0.62,
+        13
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-1.jpg",
+        "sha": "183d117a6382291db3db8e08446f39ac02c4a95c29b31a610f980c201f10dfa8",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.964
+        },
+        "warm": {
+          "n": 1,
+          "count": 212,
+          "elapsed": 3.617,
+          "fps": 58.62,
+          "min": 58.62,
+          "max": 58.62,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-1.jpg",
+        "sha": "db05e7fa34c84e23d233a7a16550ade889046bdf385f2f1d01de7a73a537609a",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 5.964
+        },
+        "warm": {
+          "n": 1,
+          "count": 201,
+          "elapsed": 3.617,
+          "fps": 55.58,
+          "min": 55.58,
+          "max": 55.58,
+          "p95": 33.3,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "mallow",
+      "mode": 1,
+      "reference": "yards-final-0-0",
+      "i": 2,
+      "pose": [
+        -221.25,
+        187.47,
+        0,
+        -0.71,
+        9
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-2.jpg",
+        "sha": "1dc7f4fb595758f94c1c92b76c5145e80775db67bdf4a8ee2add23c81a8eae82",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.661
+        },
+        "warm": {
+          "n": 1,
+          "count": 213,
+          "elapsed": 3.616,
+          "fps": 58.9,
+          "min": 58.9,
+          "max": 58.9,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-2.jpg",
+        "sha": "900c68bab931fa610a45d0e1b1e91f73925f57f3547dc56013e8b48f1149be7c",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.731
+        },
+        "warm": {
+          "n": 1,
+          "count": 214,
+          "elapsed": 3.616,
+          "fps": 59.17,
+          "min": 59.17,
+          "max": 59.17,
+          "p95": 16.8,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "well",
+      "mode": 1,
+      "reference": "shrub-index-0-2",
+      "i": 3,
+      "pose": [
+        405.75,
+        -523.21,
+        -0.49,
+        -0.05,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-3.jpg",
+        "sha": "22194479c0c174bff47b021a379d5c7e30948fb0dbd98ba31f2ef070330a89d2",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.216
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.617,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-3.jpg",
+        "sha": "7a9ae1478effc183e3e22923b33115b0fe61483a18356c527282d8af41e8bec1",
+        "moving": {
+          "n": 2,
+          "count": 421,
+          "elapsed": 7.233,
+          "fps": 58.2,
+          "min": 56.41,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.266
+        },
+        "warm": {
+          "n": 1,
+          "count": 216,
+          "elapsed": 3.616,
+          "fps": 59.73,
+          "min": 59.73,
+          "max": 59.73,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "thyme",
+      "mode": 1,
+      "reference": "thyme-budget-0-0",
+      "i": 4,
+      "pose": [
+        87,
+        17.25,
+        -0.01,
+        -0.72,
+        11.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-4.jpg",
+        "sha": "7b588776f736c78dee9b1bc1a5c4e88aadabde10549f27e7a0151a579ab0d802",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.214
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-4.jpg",
+        "sha": "a1657d06e38042f1ab836282988c871e4163b77d079f7c579dfd411834b1f571",
+        "moving": {
+          "n": 2,
+          "count": 376,
+          "elapsed": 7.25,
+          "fps": 51.86,
+          "min": 46.73,
+          "max": 56.98,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.522
+        },
+        "warm": {
+          "n": 1,
+          "count": 197,
+          "elapsed": 3.617,
+          "fps": 54.47,
+          "min": 54.47,
+          "max": 54.47,
+          "p95": 33.3,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "river-recede",
+      "mode": 1,
+      "reference": "river-recede-after-0-1",
+      "i": 5,
+      "pose": [
+        546.16,
+        479.2,
+        -0.115,
+        -0.16,
+        16.6
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-5.jpg",
+        "sha": "2c5fe490fc9ea94f114fc50d4bc52ddfdb9590f27319d236364e62b905463cc5",
+        "moving": {
+          "n": 2,
+          "count": 382,
+          "elapsed": 7.233,
+          "fps": 52.81,
+          "min": 50.6,
+          "max": 55.03,
+          "p95": 33.4,
+          "worst": 49.9,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.376
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-5.jpg",
+        "sha": "74497725806a0f8211daca7ee49f288bea510c831e06b7847d752cd529b78f34",
+        "moving": {
+          "n": 2,
+          "count": 373,
+          "elapsed": 7.233,
+          "fps": 51.57,
+          "min": 44.79,
+          "max": 58.34,
+          "p95": 33.4,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.391
+        },
+        "warm": {
+          "n": 1,
+          "count": 120,
+          "elapsed": 3.616,
+          "fps": 33.18,
+          "min": 33.18,
+          "max": 33.18,
+          "p95": 50,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "grape-court",
+      "mode": 1,
+      "reference": "drape-final-0-0",
+      "i": 6,
+      "pose": [
+        -369.6,
+        -289.75,
+        0.063,
+        0.52,
+        13.2
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-6.jpg",
+        "sha": "b034a95c168cf2ec0bdb14586480831f7e7c4fe34dfa6f7593e3e0e793940c51",
+        "moving": {
+          "n": 2,
+          "count": 411,
+          "elapsed": 7.233,
+          "fps": 56.82,
+          "min": 55.3,
+          "max": 58.34,
+          "p95": 33.3,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.766
+        },
+        "warm": {
+          "n": 1,
+          "count": 183,
+          "elapsed": 3.616,
+          "fps": 50.6,
+          "min": 50.6,
+          "max": 50.6,
+          "p95": 33.4,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-6.jpg",
+        "sha": "2781d3e509cb0bc5ef408ad87abf29fb48dd93db04a63694fbdb53880b11d922",
+        "moving": {
+          "n": 2,
+          "count": 425,
+          "elapsed": 7.233,
+          "fps": 58.76,
+          "min": 57.51,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 1.766
+        },
+        "warm": {
+          "n": 1,
+          "count": 202,
+          "elapsed": 3.617,
+          "fps": 55.85,
+          "min": 55.85,
+          "max": 55.85,
+          "p95": 33.3,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "market-corrected",
+      "mode": 1,
+      "reference": "fruit-cup-seat-0-6",
+      "i": 7,
+      "pose": [
+        -341.84,
+        -432.55,
+        1.363,
+        -0.227,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-7.jpg",
+        "sha": "44e3b125551ab73024f12f69d58bed8c5384e4acfc1b5568192fa5b3dd5d27a3",
+        "moving": {
+          "n": 2,
+          "count": 249,
+          "elapsed": 7.25,
+          "fps": 34.35,
+          "min": 32.75,
+          "max": 35.95,
+          "p95": 33.4,
+          "worst": 66.6,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0.839
+        },
+        "warm": {
+          "n": 1,
+          "count": 128,
+          "elapsed": 3.616,
+          "fps": 35.39,
+          "min": 35.39,
+          "max": 35.39,
+          "p95": 33.4,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-7.jpg",
+        "sha": "f8c5e1c627f41799adcb3497165864a90ec6ee017fe092999c6c97165142fd81",
+        "moving": {
+          "n": 2,
+          "count": 244,
+          "elapsed": 7.233,
+          "fps": 33.73,
+          "min": 33.46,
+          "max": 34.01,
+          "p95": 49.9,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0.839
+        },
+        "warm": {
+          "n": 1,
+          "count": 125,
+          "elapsed": 3.616,
+          "fps": 34.56,
+          "min": 34.56,
+          "max": 34.56,
+          "p95": 50,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "door-herbs",
+      "mode": 1,
+      "reference": "feet-final-0-4",
+      "i": 8,
+      "pose": [
+        -532.037946,
+        -755.072736,
+        0.174455,
+        -0.757582,
+        11.8
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-8.jpg",
+        "sha": "a529b6d4aec8f390222c1686c81edd0a3536cd7641a2554ebf8c8fb24e5341e8",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 3.684
+        },
+        "warm": {
+          "n": 1,
+          "count": 203,
+          "elapsed": 3.616,
+          "fps": 56.13,
+          "min": 56.13,
+          "max": 56.13,
+          "p95": 16.8,
+          "worst": 100.1,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-8.jpg",
+        "sha": "5f44dafa42fb3920beb6517b975f00ee62e6b5868f808ea8ad2613c0184324b0",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 3.682
+        },
+        "warm": {
+          "n": 1,
+          "count": 216,
+          "elapsed": 3.616,
+          "fps": 59.73,
+          "min": 59.73,
+          "max": 59.73,
+          "p95": 16.8,
+          "worst": 33.3,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "blue",
+      "mode": 1,
+      "reference": "wall-screen-final-1-1",
+      "i": 9,
+      "pose": [
+        -93.360083,
+        -404.629343,
+        0.456499,
+        -0.105,
+        11.3
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-9.jpg",
+        "sha": "6d5976e1f8ab6edd36776e171b14b000266641d578e63d5986e821ba52c491bc",
+        "moving": {
+          "n": 2,
+          "count": 394,
+          "elapsed": 7.233,
+          "fps": 54.47,
+          "min": 52.81,
+          "max": 56.13,
+          "p95": 33.3,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.716
+        },
+        "warm": {
+          "n": 1,
+          "count": 213,
+          "elapsed": 3.616,
+          "fps": 58.9,
+          "min": 58.9,
+          "max": 58.9,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-9.jpg",
+        "sha": "8012b1a15d10a630add55d006fed830244b7d6a5241a648275ecbc9360792450",
+        "moving": {
+          "n": 2,
+          "count": 400,
+          "elapsed": 7.233,
+          "fps": 55.3,
+          "min": 51.71,
+          "max": 58.9,
+          "p95": 33.3,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.712
+        },
+        "warm": {
+          "n": 1,
+          "count": 207,
+          "elapsed": 3.617,
+          "fps": 57.24,
+          "min": 57.24,
+          "max": 57.24,
+          "p95": 16.8,
+          "worst": 66.6,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "mode": 1,
+      "reference": "shrub-final-1-3",
+      "i": 10,
+      "pose": [
+        -40.35,
+        549.35,
+        -1.01,
+        -0.11,
+        8.1
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-10.jpg",
+        "sha": "91561f3e033f01cd3b964fceab4617ca487a6d4fe8e50484845766df68f19de9",
+        "moving": {
+          "n": 2,
+          "count": 345,
+          "elapsed": 7.233,
+          "fps": 47.7,
+          "min": 43.21,
+          "max": 52.22,
+          "p95": 33.4,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 4.129
+        },
+        "warm": {
+          "n": 1,
+          "count": 211,
+          "elapsed": 3.616,
+          "fps": 58.34,
+          "min": 58.34,
+          "max": 58.34,
+          "p95": 16.8,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-10.jpg",
+        "sha": "694d91917716182807ea39693565a454691a94322af7a455f32f1fc35cb00696",
+        "moving": {
+          "n": 2,
+          "count": 249,
+          "elapsed": 7.266,
+          "fps": 34.27,
+          "min": 32.48,
+          "max": 36.06,
+          "p95": 33.4,
+          "worst": 166.6,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 4.121
+        },
+        "warm": {
+          "n": 1,
+          "count": 210,
+          "elapsed": 3.617,
+          "fps": 58.07,
+          "min": 58.07,
+          "max": 58.07,
+          "p95": 16.7,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "hanging",
+      "mode": 1,
+      "reference": "drape-repeat-1-0",
+      "i": 11,
+      "pose": [
+        -385.21,
+        -284.64,
+        0.063,
+        0.14,
+        8
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-11.jpg",
+        "sha": "d94d49e75c16b4431b57b6a60aaaa3b718ed42113900b0d907f27dce677204c3",
+        "moving": {
+          "n": 2,
+          "count": 120,
+          "elapsed": 7.25,
+          "fps": 16.55,
+          "min": 14.59,
+          "max": 18.53,
+          "p95": 116.7,
+          "worst": 183.4,
+          "over100": 12,
+          "low": 2,
+          "failed": 2,
+          "shortest": 5.886
+        },
+        "warm": {
+          "n": 1,
+          "count": 60,
+          "elapsed": 3.65,
+          "fps": 16.44,
+          "min": 16.44,
+          "max": 16.44,
+          "p95": 116.7,
+          "worst": 233.2,
+          "over100": 7,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-11.jpg",
+        "sha": "a01a8f37e8612d8a4e130cc2e9f9e51103ba0a1e53c6e48eb6969fea35001a68",
+        "moving": {
+          "n": 2,
+          "count": 112,
+          "elapsed": 7.35,
+          "fps": 15.24,
+          "min": 14.25,
+          "max": 16.22,
+          "p95": 116.7,
+          "worst": 200.1,
+          "over100": 9,
+          "low": 2,
+          "failed": 2,
+          "shortest": 5.874
+        },
+        "warm": {
+          "n": 1,
+          "count": 66,
+          "elapsed": 3.683,
+          "fps": 17.92,
+          "min": 17.92,
+          "max": 17.92,
+          "p95": 100,
+          "worst": 133.3,
+          "over100": 2,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "stone",
+      "mode": 1,
+      "reference": "drywalk-after-0-4",
+      "i": 12,
+      "pose": [
+        -283.77,
+        -378.43,
+        0.515,
+        -0.47,
+        10.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-12.jpg",
+        "sha": "919f6774d1cdd3cdc73efb69ac2442c9415786deaba7ce4a43b0efb0bfbac84a",
+        "moving": {
+          "n": 2,
+          "count": 300,
+          "elapsed": 7.25,
+          "fps": 41.38,
+          "min": 40.18,
+          "max": 42.58,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 9.992
+        },
+        "warm": {
+          "n": 1,
+          "count": 155,
+          "elapsed": 3.616,
+          "fps": 42.86,
+          "min": 42.86,
+          "max": 42.86,
+          "p95": 33.4,
+          "worst": 100,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-12.jpg",
+        "sha": "dbbd47f30f0c0e281b99afb63fc4c9629bb8ddd012a3b84ac7cbcb69c28fe423",
+        "moving": {
+          "n": 2,
+          "count": 255,
+          "elapsed": 7.266,
+          "fps": 35.09,
+          "min": 34.68,
+          "max": 35.51,
+          "p95": 33.4,
+          "worst": 49.9,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 10.03
+        },
+        "warm": {
+          "n": 1,
+          "count": 143,
+          "elapsed": 3.616,
+          "fps": 39.54,
+          "min": 39.54,
+          "max": 39.54,
+          "p95": 33.5,
+          "worst": 50,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "harvest",
+      "mode": 1,
+      "reference": "catalogue-repeat-1-7",
+      "i": 13,
+      "pose": [
+        580.05,
+        238.49,
+        0.43,
+        -0.47,
+        9.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-13.jpg",
+        "sha": "d644b1ba022c60c66da6d2c5256c65061b8f0977cceda402b597d60bf16dc363",
+        "moving": {
+          "n": 2,
+          "count": 310,
+          "elapsed": 7.233,
+          "fps": 42.86,
+          "min": 37.33,
+          "max": 48.39,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 7.479
+        },
+        "warm": {
+          "n": 1,
+          "count": 187,
+          "elapsed": 3.616,
+          "fps": 51.71,
+          "min": 51.71,
+          "max": 51.71,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-13.jpg",
+        "sha": "9c5ecd199896c9e58d6c6c16499c2c032362cbbeb2e95531c05407a0da8a8b1d",
+        "moving": {
+          "n": 2,
+          "count": 263,
+          "elapsed": 7.25,
+          "fps": 36.28,
+          "min": 35.95,
+          "max": 36.61,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 7.471
+        },
+        "warm": {
+          "n": 1,
+          "count": 162,
+          "elapsed": 3.617,
+          "fps": 44.79,
+          "min": 44.79,
+          "max": 44.79,
+          "p95": 33.4,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "shade",
+      "mode": 1,
+      "reference": "jar-range-final-0-1",
+      "i": 14,
+      "pose": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-14.jpg",
+        "sha": "aaa37a0d5b2995e28ae009acee401c18b36c4e7e43ee29d2477a15ba40878d3c",
+        "moving": {
+          "n": 2,
+          "count": 163,
+          "elapsed": 7.266,
+          "fps": 22.43,
+          "min": 21.74,
+          "max": 23.12,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.983
+        },
+        "warm": {
+          "n": 1,
+          "count": 110,
+          "elapsed": 3.65,
+          "fps": 30.14,
+          "min": 30.14,
+          "max": 30.14,
+          "p95": 83.3,
+          "worst": 100,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-14.jpg",
+        "sha": "7e7acc5970c09f7339187cea9414b9d8f7d951063ca4b00846d6b34aaded7801",
+        "moving": {
+          "n": 2,
+          "count": 182,
+          "elapsed": 7.266,
+          "fps": 25.05,
+          "min": 23.67,
+          "max": 26.42,
+          "p95": 50.1,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.857
+        },
+        "warm": {
+          "n": 1,
+          "count": 110,
+          "elapsed": 3.65,
+          "fps": 30.14,
+          "min": 30.14,
+          "max": 30.14,
+          "p95": 50,
+          "worst": 66.6,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "roof",
+      "mode": 1,
+      "reference": "arbours-control-0-1",
+      "i": 15,
+      "pose": [
+        266.9977607365735,
+        -718.219281872612,
+        3.099361045322041,
+        0.24935871766524667,
+        10.62
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-15.jpg",
+        "sha": "030a8dbf30a3b5173fbd4b881f2738e7b72098698b5928396472e09de09f817c",
+        "moving": {
+          "n": 2,
+          "count": 170,
+          "elapsed": 7.266,
+          "fps": 23.4,
+          "min": 21.57,
+          "max": 25.21,
+          "p95": 66.6,
+          "worst": 133.3,
+          "over100": 1,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.089
+        },
+        "warm": {
+          "n": 1,
+          "count": 102,
+          "elapsed": 3.616,
+          "fps": 28.2,
+          "min": 28.2,
+          "max": 28.2,
+          "p95": 50,
+          "worst": 83.4,
+          "over100": 0,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-15.jpg",
+        "sha": "1b133270312aaa427b5d4d9edc92d90a2ba78625dbe90d8975db74822f18dcd1",
+        "moving": {
+          "n": 2,
+          "count": 174,
+          "elapsed": 7.283,
+          "fps": 23.89,
+          "min": 23.84,
+          "max": 23.95,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.083
+        },
+        "warm": {
+          "n": 1,
+          "count": 123,
+          "elapsed": 3.616,
+          "fps": 34.01,
+          "min": 34.01,
+          "max": 34.01,
+          "p95": 50,
+          "worst": 50.1,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "mask",
+      "mode": 1,
+      "reference": "mask-before-0-1",
+      "i": 16,
+      "pose": [
+        -647.13,
+        -860.78,
+        0.058,
+        -0.49,
+        16.75
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-16.jpg",
+        "sha": "23d44550b364df4083f08cb695cd8d76dfa48847e29ac74a2a797e1c3d5a30fe",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.213
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-16.jpg",
+        "sha": "206c0efb1aa28b7504c7ea2190c7b35b0801f5f5c5f2a9b053c0e83d9393fea7",
+        "moving": {
+          "n": 2,
+          "count": 419,
+          "elapsed": 7.25,
+          "fps": 57.8,
+          "min": 55.6,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.306
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "pergola",
+      "mode": 1,
+      "reference": "mask-before-0-5",
+      "i": 17,
+      "pose": [
+        63.84,
+        121.59,
+        3.129,
+        0.67,
+        9.25
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-17.jpg",
+        "sha": "16ad3d85ae6c455b7f29f4138aa8463f256467d6f656c76bf9c9d35bce30aae2",
+        "moving": {
+          "n": 2,
+          "count": 434,
+          "elapsed": 7.233,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.7,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 11.324
+        },
+        "warm": {
+          "n": 1,
+          "count": 217,
+          "elapsed": 3.616,
+          "fps": 60,
+          "min": 60,
+          "max": 60,
+          "p95": 16.8,
+          "worst": 16.8,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-17.jpg",
+        "sha": "e9784473a1d7753f28e9e6f449fa2d8e535d971623319fec73ccd347e6a40111",
+        "moving": {
+          "n": 2,
+          "count": 316,
+          "elapsed": 7.25,
+          "fps": 43.59,
+          "min": 40.46,
+          "max": 46.73,
+          "p95": 33.4,
+          "worst": 266.7,
+          "over100": 2,
+          "low": 0,
+          "failed": 1,
+          "shortest": 11.644
+        },
+        "warm": {
+          "n": 1,
+          "count": 210,
+          "elapsed": 3.616,
+          "fps": 58.07,
+          "min": 58.07,
+          "max": 58.07,
+          "p95": 16.8,
+          "worst": 33.4,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "wall-check",
+      "mode": 1,
+      "reference": "mask-before-0-2",
+      "i": 18,
+      "pose": [
+        -646.58,
+        -859.79,
+        -2.31,
+        -0.19,
+        7.5
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-18.jpg",
+        "sha": "b6ee4acfa0a9e7140558b6efe87a8fb79ba985c94cb8aae84f36309f2403b982",
+        "moving": {
+          "n": 2,
+          "count": 122,
+          "elapsed": 7.25,
+          "fps": 16.83,
+          "min": 16.59,
+          "max": 17.06,
+          "p95": 66.7,
+          "worst": 66.8,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 12.029
+        },
+        "warm": {
+          "n": 1,
+          "count": 73,
+          "elapsed": 3.633,
+          "fps": 20.09,
+          "min": 20.09,
+          "max": 20.09,
+          "p95": 66.8,
+          "worst": 133.4,
+          "over100": 2,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-18.jpg",
+        "sha": "a7a88a64f0a0f519390eb6b7a12ef4af73b1ee7b6cfed93ff831d15c73444dd4",
+        "moving": {
+          "n": 2,
+          "count": 171,
+          "elapsed": 7.25,
+          "fps": 23.59,
+          "min": 23.23,
+          "max": 23.95,
+          "p95": 50.1,
+          "worst": 66.7,
+          "over100": 0,
+          "low": 2,
+          "failed": 2,
+          "shortest": 11.84
+        },
+        "warm": {
+          "n": 1,
+          "count": 53,
+          "elapsed": 3.617,
+          "fps": 14.65,
+          "min": 14.65,
+          "max": 14.65,
+          "p95": 100,
+          "worst": 383.3,
+          "over100": 2,
+          "low": 1,
+          "failed": 1,
+          "shortest": 0
+        }
+      }
+    },
+    {
+      "id": "porch-check",
+      "mode": 1,
+      "reference": "vine-angle-0-7",
+      "i": 19,
+      "pose": [
+        218.14,
+        47.92,
+        -1.039,
+        0.264,
+        8.54
+      ],
+      "eyeOffset": 0,
+      "original": {
+        "file": "morning-untouched-1-19.jpg",
+        "sha": "588fb0f52f0488f8db01a502c7c75e5044643f7216d37d900d3f1705d9d2cb72",
+        "moving": {
+          "n": 2,
+          "count": 282,
+          "elapsed": 7.233,
+          "fps": 38.99,
+          "min": 36.78,
+          "max": 41.2,
+          "p95": 33.4,
+          "worst": 333.3,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 9.489
+        },
+        "warm": {
+          "n": 1,
+          "count": 153,
+          "elapsed": 3.616,
+          "fps": 42.31,
+          "min": 42.31,
+          "max": 42.31,
+          "p95": 33.4,
+          "worst": 49.9,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      },
+      "revised": {
+        "file": "morning-revised-1-19.jpg",
+        "sha": "ae24f3d28db95eabc395df50475b807c75c99d23a89116e8a12a92e54aee5754",
+        "moving": {
+          "n": 2,
+          "count": 352,
+          "elapsed": 7.233,
+          "fps": 48.67,
+          "min": 45.07,
+          "max": 52.26,
+          "p95": 33.4,
+          "worst": 249.9,
+          "over100": 1,
+          "low": 0,
+          "failed": 1,
+          "shortest": 9.492
+        },
+        "warm": {
+          "n": 1,
+          "count": 166,
+          "elapsed": 3.616,
+          "fps": 45.9,
+          "min": 45.9,
+          "max": 45.9,
+          "p95": 33.4,
+          "worst": 33.5,
+          "over100": 0,
+          "low": 0,
+          "failed": 0,
+          "shortest": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:03:22.237Z",
+  "task": "water-port",
+  "who": "water57",
+  "title": "Recorded the quay before cap reduction",
+  "paragraph": "The central and southern quiet walks each passed the cargo, turned along the quay and returned. Both server hashes match the installed seawall model. The image retains the bundle, stone weights and bollard for native-size comparison.",
+  "image": "docs/coordination/visuals/water57-central-before.jpg",
+  "caption": "Quiet city, central exchange at 15:15",
+  "source": "docs/coordination/evidence/water57-before.sha256",
+  "hash": "7b17b76a9e2123a1f9191e1381e1b46c320df3f3fd3cc7666986ca9ff7d85c00"
+}

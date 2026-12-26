@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:27:15.590060+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Under a pea arbour on the lane",
+    "The first paired comparison shows dark racemes and paired leaves carried on tied shoots instead of loose flat flowers. All 24 versions match the original timber and heights. On the two primary walks, five of 30 moving legs missed 30 fps, with a 149.9 ms maximum. I screened actual entrances and will revisit shaded flowers, adjoining doors and slow approaches.",
+    "docs/visual-review/bot1222/arbours-after-1-0.jpg",
+    "Pea roof 200 from the identical camera at 09:15. Standing height 1.68 m.",
+    "docs/visual-review/bot1222/arbours-geometry-final.json",
+    "docs/visual-review/bot1222/arbours-control-1-0.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-after-1-0.jpg": "6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5",
+  "docs/visual-review/bot1222/arbours-control-1-0.jpg": "694aaf136eb06489097e0131718330e520ada2eb000375934edb4b0fdb861909"
+}

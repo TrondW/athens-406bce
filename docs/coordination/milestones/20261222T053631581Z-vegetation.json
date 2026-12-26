@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:36:31.581Z",
+  "task": "vegetation",
+  "who": "botany-reader22",
+  "title": "Climber roots miss rounded beds",
+  "paragraph": "In the 08 and 13 garden views the revised brassicas stand open, the leek blades alternate and climber leaves now follow stalks. Raycasts on 20 flat and terraced model templates put 22 of 162 climber roots entirely above the rounded mound by up to 1.6 mm. A buried local origin alone misses this. Extend the roots and retest on the bed profile. Moving frames stayed below 34 ms after the change in both modes.",
+  "image": "docs/visual-review/bot1222/crops-after-0-0.jpg",
+  "caption": "Climber rows beside the kitchen garden wall at 13, architecture. Millimetre gaps measured separately.",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "aa3ec7b94694f56fac0a3f0259e496397070c098947d79ba0a24874d271a09bf",
+  "before": "docs/visual-review/bot1222/crops-before-0-0.jpg",
+  "beforeHash": "1998873fd26091a10957438306ec94acbacaf04a0428df0f2c5e02cd20630223"
+}

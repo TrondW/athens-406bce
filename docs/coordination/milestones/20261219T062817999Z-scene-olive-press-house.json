@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:28:17.999Z",
+  "task": "scene-olive-press-house",
+  "who": "fleet-copyist",
+  "title": "Press bindings, repairs and load preflight",
+  "paragraph": "Inspected six native stills including sole inhabited archive (116.7ms inside hitch). All 240 actual binding paths tuck ≥5.793mm and rise 8.63–12.92mm; mats 3/6 carry the two reversed stitch groups. Nine stack gaps zero at model precision; sampled roller/beam gap 1.06mm. Ten floor rays match, 232 each stair route/return and 84/78 side approach static samples clear. No live approval; summit field priority.",
+  "image": "docs/coordination/visuals/fleet-press-20261219.png",
+  "caption": "Unwrapped actual binding centerlines and static production room path; original CPU diagnostic",
+  "source": "docs/coordination/FLEET-PRESS-20261219.md",
+  "hash": "bc3ab39a5416db69ed03b698f22878c304f1caa43b7669cc1a399da8bc960a8e"
+}

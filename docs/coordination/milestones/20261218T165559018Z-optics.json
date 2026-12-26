@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:55:59.018Z",
+  "task": "optics",
+  "who": "roads-hills-reader",
+  "title": "Optics source size and archive limits",
+  "paragraph": "Independent CPU-submission diagnostic at 1440 × 810 reproduced native, 79% and 2/3 city sources with full-resolution history and output; both float extension branches and byte fallback checked, 57 focused tests passed. Archive scan found 313/5,862 stills contain scale, none of 1,155 reports contains weather/HDR metadata. Existing JPEGs are not controlled wet/dry or HDR comparisons. Live motion, GPU costs and output verification still require reserved Chrome and separate rendering critic.",
+  "image": "docs/coordination/visuals/optics-validation-20261218.png",
+  "caption": "Original resolution and capture-metadata measurement chart, not game footage",
+  "source": "docs/coordination/OPTICS-VALIDATION-20261218.md",
+  "hash": "ccf9958504dc8157fb8d74e10361003f64e0048cb97c290593f33832dbc9b303"
+}

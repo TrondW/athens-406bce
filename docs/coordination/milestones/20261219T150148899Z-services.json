@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:01:48.899Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Shorter waits still leave a sharp boundary",
+  "paragraph": "Release-wait divided the walk into short sections for topography. With tighter timing bounds the same 443 starts still clear. Their combined home delay falls by a quarter and all 20 close departures fit within 17.44 seconds. The separate 64 edge tests pass too. Two millimetres can still change the wait by 39 seconds. Ten of 36 longer stays reach the limit at home.",
+  "image": "docs/coordination/visuals/release-wait-choices-20261219.png",
+  "caption": "A comparison on the same departure stations, walking orders and announced stays.",
+  "source": "docs/coordination/evidence/release-wait-slice-20261219.jsonl",
+  "hash": "e266e5f666bc31d23bab99adae3a65644feaefbb119a748579a59c92a2380a37"
+}

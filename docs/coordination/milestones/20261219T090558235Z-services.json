@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:05:58.235Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Weight shifts at Kantharos",
+  "paragraph": "wet-carrier for topography · Isolated 406 BCE hypothesis. Integrating the 144 generated hull faces at the trial landing gives 2.591 cubic metres at visual zero. Adding an off-axis 70 kg worker to that reference load puts the deployed steering blade 27.7 mm into the model bed. A hypothetical 52 kg m counter-moment still leaves a 4.8 mm intrusion at 20 kg. These are prescribed load cases, with unknown empty mass and no pitch or waves. Test inboard restraint and moving grips next.",
+  "image": "docs/coordination/visuals/wet-carrier-hull-20261219.png",
+  "caption": "Generated transverse sections and blade clearance by trial load at two assumed weight distributions.",
+  "source": "docs/coordination/evidence/wet-carrier-hull.mjs",
+  "hash": "e751e24b6712fed92b7ef5b63f327b5c305167cf32db96d09d91a42a8ac8adf1"
+}

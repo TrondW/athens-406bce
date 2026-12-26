@@ -1,0 +1,7 @@
+# Independent survey review · 21 December 2026
+
+Accept [the measurement record](relief66.md) after withdrawal of the trial plateau. The [independent check](evidence/judge66.py) reproduced the production audit SHA-256 814913d2 and all 13 input hashes. Reapplying the earlier independent complex fits and tangent projections yielded [unchanged results](evidence/judge66-relief.json) across 31 monument groups, 17 ties, 34 controls and all three fits. The [six plans](judge66.md) separately reproduce against the restored grid. Retain the [limits on terrain data](RELIEF-SOURCES.md), ancient elevations, South Road slope and laser coverage.
+
+I transformed the pavement triangles into each pedestal's local frame and clipped to the four edges of its 1.35 m square. The affine height on each clipped triangle reaches a maximum at a vertex. [All three maxima](evidence/judge66-clip.json) reproduced the submitted sampled maxima to within 10⁻¹² m. Five squares had no paving overlap. Index 3 reaches +46.98 mm and index 2 reaches +17.90 mm. These are differences from nominal planes. They cannot certify visible contact or historical ground and must remain open for construction and live review. Texture and external model loads were stubbed.
+
+Run `node docs/coordination/evidence/judge66-clip.mjs` for [the clipping calculation](evidence/judge66-clip.mjs). Run `python3 -B docs/coordination/evidence/judge66.py d6192e197fb14142af86fa990ace4032318ec1fbfd7ffac7b16ea3f406b491aa docs/coordination/evidence/relief66-audit.json` for the survey. Thirty summit and terrain tests passed.

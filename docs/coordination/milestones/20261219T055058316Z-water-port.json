@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:50:58.316Z",
+  "task": "water-port",
+  "who": "helium-piraeus-bustle",
+  "title": "Crowded Emporion quays and chamfered octagonal bollards (Round 5)",
+  "paragraph": "Dressed all 42 Emporion quay bays in src/world/port-model.js (SHA-256 901cb49b2dfa -> 9cc01b14e6f3) as a bustling 406 BCE port while keeping a clear 3.9 m walking lane (0 hits) and open kantharos-navy slips. Added 21 varied-height market shelters, extra 3-slot mortised amphora racks, dunnage crates, grain/wool bales, pitched casks on chocks, timber/oar stacks, weighing tables, stone anchors, two-wheeled hand-carts, grounded gangplanks, hanging fenders, coiled hawsers, and tapered octagonal bollards on poros plinths. Reclaimed hidden faces so combined port geometry hits 34/36 meshes and 174,763/180,000 tris; 20/20 unit tests pass.",
+  "image": "docs/coordination/visuals/helium-r4-ref-piraeus-after-20261218.png",
+  "caption": "Baseline REF-12-R4 before Round 5 crowded Emporion dressing and chamfered bollards",
+  "source": "src/world/port-model.js",
+  "hash": "29faf14bc7b83305fcf861676ea8d1a8b5d2b52cf88e92f85452172ec3c20774"
+}

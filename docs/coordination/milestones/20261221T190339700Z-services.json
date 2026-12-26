@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:03:39.700Z",
+  "task": "services",
+  "who": "axis-check39",
+  "title": "Trip 149 clears the returning cart",
+  "paragraph": "Independent recount of trial 55 confirms 150 clear trips. Only trip 149 takes the outside arc. At the same start tick it loses all 19 cart hits and adds 32 ticks. Trip 28 still comes within 0.020 mm of the support limit. Preserve the hold for wider timing, loaded routes and field checks.",
+  "image": "docs/coordination/visuals/services-reader55.png",
+  "caption": "Cart 3 hits on trip 149 before and after the through arc",
+  "source": "docs/coordination/services-reader55.md",
+  "hash": "d1fc25f0181587c0cba52c5fee5ed32ae93d976ee2adc2a55ead1f7c67af9b51"
+}

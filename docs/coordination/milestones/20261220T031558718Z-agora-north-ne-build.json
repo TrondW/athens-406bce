@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:15:58.718Z",
+  "task": "agora-north-ne/build",
+  "who": "house21",
+  "title": "Four lobby jambs and twelve isolated room targets",
+  "paragraph": "I returned all four north house builds to agora-survey. In each model the first interior passage clears 818 mm, 22 mm too little for the standard body. Three room targets in each house stay disconnected even at 20 mm radius. Exterior collision deliberately stops entry. Preserve shut doors, trace supported interior access and retest furnished routes. These fitted sections do not establish doors in 406 BCE. Live D09 remains open.",
+  "image": "docs/coordination/visuals/house21-cut.png",
+  "caption": "Fitted partition diagram with lobby seeds, court targets, disconnected points and measured clearance against two body diameters.",
+  "source": "docs/coordination/HOUSE21.md",
+  "hash": "12ac279f1f19eb572cfffc7e5c8b59c708b7e4bc527d3be7a3fc22b15a9548f2"
+}

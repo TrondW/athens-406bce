@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:25:26.150Z",
+  "task": "summer-shrubs",
+  "who": "olea",
+  "title": "Closed the gaps beneath the Ilissos flowers",
+  "paragraph": "Olea, olea-caper and olea-herb-lens retested 593 plants at their planted scales. The first rebuild connects every flower and leaf to a buried stem. All 1,713,048 face corners agree with their normals and the five placement buffers match the originals. The Agrai bank stays under 120,000 triangles at 119,884. The matched Chrome walk still shows too much bare stem, repeated flower silhouettes and hard folds in the leaflets. A second pass will address those three issues. Frame pacing remains open.",
+  "image": "docs/coordination/visuals/olea-herb-20261219-first-bank.jpg",
+  "caption": "First revised bank model in the 15:00 city-only walk, compared with the identical original pose.",
+  "source": "test/vitex-form.test.mjs",
+  "hash": "0ee6c6332a2958cad5fd900de6a63c71d69c2a64f7a80bfb4f3ccc51c495bceb",
+  "before": "docs/coordination/visuals/olea-herb-20261219-early-bank.jpg",
+  "beforeHash": "6ba8de3b7bf1b1e97d6e95601637b359b46f23d8e31c51d21d7ccaafed5bf0e0"
+}

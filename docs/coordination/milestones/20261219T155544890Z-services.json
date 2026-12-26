@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:55:44.890Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The second clock catches both shopping orders",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of sunrise. An independent raw join recovers all 3,327 pairs and their exact outcome fields. At 4243 both repeated walks reach seller one at the original tick, yet produce first meets cart 1 and bread first meets cart 0. All 54 changed pairs have a cart hit on exactly one run. The 3,248 pairs without recorded cart hits retain status, ticks, distance and contacts. No carts-disabled comparison.",
+  "image": "docs/coordination/visuals/yard-reader-dawn-pairs-20261219.png",
+  "caption": "Trip timelines at 4243 with seller arrivals and first cart hits on the repeated runs.",
+  "source": "docs/coordination/evidence/yard-reader-dawn-pairs.json",
+  "hash": "1dc45a894b86c5f959735eca9274f85d4c09553a42c4565e130abd3e26c359a8"
+}

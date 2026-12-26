@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:16:39.867Z",
+  "task": "west-gates",
+  "who": "desk-recheck",
+  "title": "Five gate clicks recovered, with a WebGL error in the same run",
+  "paragraph": "All five requested N-map arrivals were recorded in the study, but its console logged 111 sampler errors. Both Round 6 inhabited routes finished. The 116.6 ms frame occurred at the Z2 turn near (−728.8, −695.8). Three of thirteen older controller hashes changed. The independent replay cleared 48 pixel walks and 50 tests. East and roads-survey have a list of exact live retest targets. Neither board return is cleared.",
+  "image": "docs/coordination/visuals/night-gates-recheck-20261219.png",
+  "caption": "Three evidence gaps across the western gates and geographic circuit, checked at 06:15 UTC.",
+  "source": "docs/coordination/NIGHT-GATES-RECHECK-20261219.md",
+  "hash": "2f7849b7abbc27a46757305c699cf45def4dc9800d0534faf066b6e1ed62300d"
+}

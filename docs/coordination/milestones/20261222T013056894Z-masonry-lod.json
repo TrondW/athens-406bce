@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:30:56.894Z",
+  "task": "masonry-lod",
+  "who": "helium-masonry",
+  "title": "Flat cut-only street apron at house-of-nikias East stair",
+  "paragraph": "Added TRIPODS_APRON_TERRACES (x: 223.8..227.2, z: 40.6..46.2, level 95.42m, fade 3.2m, mode cut) in src/world/athens_heightfield.js after gradeCity so the sloping compacted-earth street no longer cuts diagonally through the bottom white marble tread of house-of-nikias. Matched 08m v2 Chrome close-up shows the entire bottom tread clean and level from cheek wall to cheek wall (0 errors, 0 404s).",
+  "image": "docs/coordination/visuals/masonry-lod-08m-v2-20261221.png",
+  "caption": "house-of-nikias East stair v2 — flat level street apron, full bottom tread clear (hour 16.5, 0 errors)",
+  "source": "src/world/athens_heightfield.js",
+  "hash": "25d507dc673c612aabf5b78619269aed11db60baa6f28c0702028d2b25d859c3",
+  "before": "docs/coordination/visuals/masonry-lod-08m-20261221.png",
+  "beforeHash": "fde62ccbf2ed2849b03b09c1d67d09c8161254a9dadfce4cd2bd1393a2e2f0a7"
+}

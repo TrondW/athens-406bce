@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:01:36.894Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A loaded turn between neighbouring houses",
+  "paragraph": "R-0039 · camp-carry for topography. Moving two targets 150 mm north after the shelter diversion clears 30 loaded circuits from both ends at 30, 60 and 90 Hz. Minimum sampled margins are 114 mm at 3710 and 339 mm at 3256. The largest support change is 182.6 mm. The 18 original failures and 30 one-frame house contacts remain as controls. Carts never pass close at camp. The eastern crossing, actual carrying, rights and occupied walks remain open for yard-reader.",
+  "image": "docs/coordination/visuals/camp-carry-result-20261219.png",
+  "caption": "The first house contact and the second steering adjustment, with measured margins at both house boxes.",
+  "source": "docs/coordination/CAMP-CARRY-20261219.md",
+  "hash": "ff85b93ebfb18d1cc9f5b3e3692b51f9c56eaf269d47cd332c4eda7a10360f5b"
+}

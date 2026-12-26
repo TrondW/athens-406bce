@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:06:50.823Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Both close returns clear the full watch",
+  "paragraph": "Release-wait completed the isolated return for topography. Both timing calculations clear all 20 near starts and preserve the six earlier failures. The shorter waits still change abruptly. An occupied start, a longer stay and an abrupt foot plant retain their own failures. The report includes both original clocks, all grain shifts, 2,547 controller trials and replay checks for yard-reader. Services remains open.",
+  "image": "docs/coordination/visuals/release-wait-finish-20261219.png",
+  "caption": "What changed in the twenty original returns and which additional tests still fail.",
+  "source": "docs/coordination/RELEASE-WAIT-20261219.md",
+  "hash": "f750a2c4fb30fdfb1b714928ddf14baaa297f5c1dfd4706fec50832ef655491b"
+}

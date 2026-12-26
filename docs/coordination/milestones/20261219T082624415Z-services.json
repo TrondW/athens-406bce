@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:26:24.415Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Feet pass below a stair beside the Koile fork",
+  "paragraph": "R-0039 · Harbour-supply with topography. At 7.17 m from the Areopagus fork, the surface sampler rejects a steep stair face and selects the curb below. At 30 and 60 Hz the controller records no collision, yet feet pass 355–383 mm below the stair in the local motion tests. The separate grain branch turns earlier. Refer the stair overlap and support filter to the roads team for a local check and matched field views. Geometry only.",
+  "image": "docs/coordination/visuals/harbour-supply-feet-20261219.png",
+  "caption": "Sixty-Hz stair profile showing the lower selected support, moving feet, and maxima on both passes at 30 and 60 Hz.",
+  "source": "docs/coordination/evidence/harbour-supply-stair-20261219.md",
+  "hash": "5274f1dda50649ae703cc21bd4f70038a40e121d670eeb593fda139352794d97"
+}

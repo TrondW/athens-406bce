@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:02:50.724831+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The trellis still admits sky",
+    "At 09.25 I counted 66,772 sky-coloured pixels against 121,707 originally in the first 665 rows. Shoots cross the openings and the fruit stays visible. Four six-frame architecture pairs show continuous growth during approach. I still see sharp edge-on slivers and parallel light bands on the nearest western leaves. This is sampled visual evidence.",
+    "docs/visual-review/bot1222/mask-final-0-14.png",
+    "Light through the festival trellis above the fruit, 09:15.",
+    "docs/visual-review/bot1222/mask-final-0.json",
+    "docs/visual-review/bot1222/mask-final-0-15.png"
+  ],
+  "docs/visual-review/bot1222/mask-final-0-14.png": "d1b491905d3923727b25e6d0a1d64041a86b5d11189c56286b1df8cd62469a86",
+  "docs/visual-review/bot1222/mask-final-0-15.png": "166fb5bb0f9bb2815e89f118d7c44930ab762112ba1d68eae11624e201b4c255"
+}

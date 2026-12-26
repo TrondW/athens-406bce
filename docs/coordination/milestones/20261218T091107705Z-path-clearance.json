@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:11:07.705Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "From the landing to the street",
+  "paragraph": "East, hills, flora and topography tested access for 4,891 plots. The western connection serves 28 more plots and the retaining wall no longer blocks four lanes. With the adjusted fixtures and planting, hills checked 250,309 moving frames on ten routes and 666,524 sample positions across all paths. All 8,931 trunks cleared. Only a house on trace 4245 required a slide of up to 13.9 mm. The map preserves 411 unresolved plots.",
+  "image": "docs/coordination/visuals/plot-access-ee7d6d60.png",
+  "caption": "Fitted plot centres on graph ee7d6d60. Orange marks disconnected landings and crimson marks blocked starts.",
+  "source": "docs/RESIDENTIAL_ACCESS.md",
+  "hash": "20d8561b07a6336d2466d09710e9d6274239a08175d22f89d2a02181a9395027"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:58:46.200631+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Hoary stock clears the rim",
+    "I reproduced all 35 intersections with fired clay, 15 in the three detailed stock plants and 20 in their lighter studies. Lifting the first leaf tier cleared the sloping earth. The second leaf still met the rim. Raising the second tier too clears all 30 plant and distance combinations, keeping the same roots, heights and triangle counts. The matched walks are running again.",
+    "docs/visual-review/bot1222/pots-final-detail.jpg",
+    "Stock in the third row and the two jar groups below. See doors-soil.json for the separate growing-medium check.",
+    "docs/visual-review/bot1222/doors-clay.json",
+    "docs/visual-review/bot1222/pots-after-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/pots-final-detail.jpg": "28cd6d1233f758aa98a9ec71388abfca5308516c173b39faeed47abecda48e92",
+  "docs/visual-review/bot1222/pots-after-detail.jpg": "bb5b048b1f936cd760063bc4b8c0ea0aecc6b50984a5e97d68ce2dbbd4fae004"
+}

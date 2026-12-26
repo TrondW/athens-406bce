@@ -1,0 +1,21 @@
+# Third Horos • western workshop investigation reserve
+
+20 Dec 2026 Pacific · west-reader36 contributing to east-survey · [schematic](visuals/nw36-kilns-west.png) · [return](EAST-CONTEXT-CONSTRUCTION-REVIEW.md)
+
+## Relative limits and period
+
+Reserve the northern concentration of kiln remains west of Kerameikos Street beneath the later Third Horos monument. Stop southward at the adjacent oil installation. Leave the north and west limits unresolved. Preserve access from the street for study without inserting a particular entrance. No housing, grave, kiln or service trench should be assigned on the authority of this area record. Require a common surveyed street edge and identifiable excavation ties before drawing a parcel. The later tomb locality (−749,−832) with 100 m uncertainty is only a search aid.
+
+[AGO 17197 figs.1–2](https://chronique.efa.gr/?id=17197&r=report) gives the zone and northern concentration. [Lehmann PhDAI 1/2022 §5 pp.41–42 fig.3 group 1](https://publications.dainst.org/journals/PhDAI/article/download/4048/7781#page=4) reports at least three kiln remains in 1940/41 plus a fourth found in 2021. A black glazed Attic skyphos of Corinthian type in one kiln base points to later fifth-century work, perhaps continuing at the fourth-century transition. No secure assignment of the cup to a particular map dot. Keep all four firing sequences open. No simultaneous firing, embers, specific product or standing domes inferred for summer 406.
+
+I sampled the four dark symbols on fig.3, PDF page 5 rasterized to 2370 px tall, crop origin (610,260), x right, y down. The zero and 100 m scale ticks at x 221 and 590 in the separate (120,1000) crop give 0.271 m/px. Pairwise centre separations roughly 4–7 m. Symbol diameters near 10 px make this an order-of-magnitude concentration only. Use neither as chamber sizes nor foundation locations. PDF SHA256 b48e7f269181939e6c18c88ca108347e686a32b90eefa20c6bba6c3fa7a8b58b.
+
+Keep [oil works](https://doi.org/10.34780/efb.v0i3.1006) and AGO 17197 figs.3–4 separate. The stone basin, perimeter tile floor, water channel and southern entry do not supply the pottery plan. Exclude the later basin and neighbouring group 4. Exclude round bath reuse including [Z22](https://chronique.efa.gr/?id=4288&r=report), a drainless later basin, and workshops at Y. Lehmann §7 revises the bath group to the third century BCE. No early kiln wall specification, fuel access, roof bearing, flue, sill level, ramp, floor fall, water source or outlet is secured here. Preserve possible firing floors without fabricating their section.
+
+## Separate model comparison
+
+The search aid sits southwest of the default avenue axis by 14.706 m, southwest of the research axis by 38.240 m. Neither line fixes the excavated edge. Inside the search circle 131 burial footprint components and four house boxes touch the area. These counts cannot identify ancient graves or authorize moving them. No detached kiln footprint meets the circle.
+
+The [artistic yard](../../src/city/kerameikos-yard.js) centre lies 107.378 m from the pin, 55.125 m northeast of the default axis. Its three collision centres, tested with insideKiln, lie +45.173, +54.993 and +64.407 m from the same axis. The first is uncovered, 97.636 m from the pin. The two covered forms admit heat effects. Their collision body radii are 1.570 and 1.398 m versus 0.925 m for the open kiln. Do not identify this yard with group 1, shift it or transfer its arches, materials, tank or fire schedule. Model ground at the three centres rises from 50.104 to 51.504 m. The gap in the west model wall at local u=−15 drops 189 mm over 4 m toward increasing v. All three samples clear the kiln-only check. Full wall, access and runoff remain untested. Default road transverse ground slope ranges +0.57–8.79% toward the southwest low side. Avoid discharging water into the study area. No recovered grade or drain, walking pass or build approval.
+
+[Probe](evidence/nw36.mjs) · [data](evidence/nw36-kilns-west.json) · [drawing](evidence/nw36.py). Run `node docs/coordination/evidence/nw36.mjs kilns-west | cmp - docs/coordination/evidence/nw36-kilns-west.json`. Same eight suites as Leokoriou passed 55 tests. Desk check passed. No live scene changes.

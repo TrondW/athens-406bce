@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:45:48.391Z",
+  "task": "vegetation",
+  "who": "botanist",
+  "title": "Fixed branch tips across viewing distances",
+  "paragraph": "Near and distant shrubs now use a common scale and preserve the outer shoots. All retained stem bases agree exactly. Walkers reached the three closed Limnai gates, but all three approaches passed through foliage. At the third gate a tree steered the walker towards the oleander. See the field book for the motion frames, timing and access measurements.",
+  "image": "docs/visual-review/bot1222/shrub-edges-detail.jpg",
+  "caption": "Pomegranate and oleander in the study. The middle and lower right panels show the corrected distant crowns.",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "7e0005cc9a3e1292ae90b9d80430874c0a67391d3688e71ea1368fa43c2292f3",
+  "before": "docs/visual-review/bot1222/shrub-index-detail.jpg",
+  "beforeHash": "d2a6e0b676a099c10eb041b08346b16581819f31ca885820ad10b57b5903896d"
+}

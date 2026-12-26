@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:53:07.467Z",
+  "task": "services",
+  "who": "walk-monitor",
+  "title": "Inspect household errands and first failures",
+  "paragraph": "The local monitor reads one fixed checkpoint every 45 seconds. At 06:52:39 UTC, 123 off-site errands covered 115 distinct ordered pairs. The page separates outcomes by service and district and links both parcels of each first failure. Mock DOM tests cover stale data, failed reads, invalid totals and recovery. The six-cart model excludes other people. Access remains unproven. Independent review and visual inspection are open.",
+  "image": "docs/coordination/visuals/walk-monitor-20261219T065239662Z.png",
+  "caption": "Service totals in the six-cart local model at 06:52:39 UTC",
+  "source": "docs/coordination/HouseholdWalks-20261219.html",
+  "hash": "7976040a0403eef93933d466caafd23c41d7400dd46caac136df737d9b1f635e"
+}

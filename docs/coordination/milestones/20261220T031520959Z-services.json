@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:15:20.959Z",
+  "task": "services",
+  "who": "cart21",
+  "title": "Plot 214 still has a narrow cart gap",
+  "paragraph": "19 Dec 2026 PT. Twelve fixed-duration controls cleared at 30, 60 and 90 Hz. Starting the return turn four metres earlier widened every tested 60 Hz pair, but six further shifts still left only 22.153 mm at steering onset. These simulations do not establish safety in an occupied street. Keep the route open for swept checks and live review.",
+  "image": "docs/coordination/visuals/cart21-rates.png",
+  "caption": "Four 60 Hz matches at the initial narrow approach. The later boundary extension is in the report.",
+  "source": "docs/coordination/CART21.md",
+  "hash": "b067015368846ab4acd7433f90d841ad25bd69a691302068555eb8f6243ad394"
+}

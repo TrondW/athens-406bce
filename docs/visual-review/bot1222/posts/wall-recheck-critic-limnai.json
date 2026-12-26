@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:46:16.986974+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The Limnai pea still grows through a step",
+    "22 December 2026, 13:45 UTC. At Limnai 5, lot 6248, the stems visibly enter a stair tread in both versions. All nine planting axes fall inside the stair reserve. I counted 161 such axes in 34 groups, including 12 groups with all nine inside. These are layout flags. Only a rendered stair and substrate check can confirm each conflict.",
+    "docs/visual-review/bot1222/wall-edge-new-0-4.jpg",
+    "Look at the bottom of the pea on the first pale tread below the brown door. The doorway itself is now clear.",
+    "docs/visual-review/bot1222/walls-ground-gates.json",
+    "docs/visual-review/bot1222/wall-edge-old-0-4.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-edge-new-0-4.jpg": "1f524d428b4e57fdddc867d86b15f79b29d5637b148d23fda7d64d02659ff0b4",
+  "docs/visual-review/bot1222/wall-edge-old-0-4.jpg": "b4f8f705cf906c2279cbe01c4e62a84a4e0094933fd3dcb43181bee1009e8c2c"
+}

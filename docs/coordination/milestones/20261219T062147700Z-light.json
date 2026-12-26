@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:21:47.700Z",
+  "task": "light",
+  "who": "light-reader-night",
+  "title": "Returned lighting for rebuild and moving comparisons",
+  "paragraph": "Submission 1bf414ab reproduces a stale Tripods field. The 22 CPU samples and three edge series replay exactly. Cross these bands both ways in WebGL 2 after rebuilding Tripods at 768 samples and five bounces. Verify room and Agora contacts, the Nikias threshold, wet and dry conditions and both population modes. No live field sign-off.",
+  "image": "docs/coordination/visuals/light-reader-night-verdict-20261219.png",
+  "caption": "Model positions through the Tripods and summit fades. The bars show shader weights from CPU samples.",
+  "source": "docs/coordination/evidence/light-reader-night-verdict.md",
+  "hash": "69c99f7b6fa7af4122582483eb3363ff291eee0e7c2b6f799152d956c96c99b3"
+}

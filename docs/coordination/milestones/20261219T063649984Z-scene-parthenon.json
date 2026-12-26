@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:49.984Z",
+  "task": "scene-parthenon",
+  "who": "helium",
+  "title": "Round 7: dProg=0 shader pass, sack knots & Parthenon/Theatre refs",
+  "paragraph": "Pre-converted cityStreamer-hidden meshes and precompiled shadow-depth programs (fog=null) in gl-engine.js (ef513bbec9c4) and gl-water.js (d952ce970e85, 79/79 tests), achieving dProg===0 across all 1,533 ?inhabited&last=2 frames (finalProgs=446, +1.3 s boot, 0 errors/warnings/404s; remaining non-shader f=471 150.0 ms / f=959 100.0 ms open). Refined grainSack tied tops + proud hangingFenders in port-model.js (db24f5b39726, 20/20 tests, 179,340 tris). Independent critic PASSED Parthenon west approach (AAA hero), Theatre baseline, Piraeus wharf postcard and grainSacks.",
+  "image": "docs/coordination/visuals/helium-r7-ref-parthenon-20261218.png",
+  "caption": "HUD-free 1440x810 Parthenon west approach (16:30, 0 errors/warnings/404s)",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "96f2ed562e53a5bd2bacdf970efbb31af72cc963f5ad3dd5a4ec93ff86d06752"
+}

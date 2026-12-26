@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T23:37:46.198Z",
+  "task": "markers",
+  "who": "alleyjudge31",
+  "title": "Verified the updated alley marker",
+  "paragraph": "The new point links all three field pages and retains its 34 m search radius. Chrome also showed the lane and block with their separate limits. Resolving renumbered citations leaves just one changed record. All 543 marker positions and absences agree across exports, and four invalid receipt pairs failed. No route or walking approval.",
+  "image": "docs/coordination/visuals/markjudge31-pass.png",
+  "caption": "20 December 2026. Geographic positions and unplaced records in the updated atlas.",
+  "source": "docs/coordination/MARKJUDGE31.md",
+  "hash": "e6875b5ff57f147e8b4293f4c779dea361afb77de97b2349193d078ebb363991"
+}

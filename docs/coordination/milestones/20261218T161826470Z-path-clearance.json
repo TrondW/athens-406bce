@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:18:26.470Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "Checking the fitted depth of four facing stairs",
+  "paragraph": "18 December 2026 UTC. Topography shortened the model stairs facing each other in Kollytos and Skambonidai. On neighbourhood 9bd38a42 I measured their installed profiles and tested every flight at its actual depth. The four stair fronts retreated 325 to 477 mm. All 13 stair checks passed, including grade, soil cover and cheek bedding. The sections document the model before route regeneration. Walking the full approaches and independent review are still required.",
+  "image": "docs/coordination/visuals/path-facing-runs-9bd38a42.png",
+  "caption": "Scaled sections of four modeled flights. Green shows the fitted top surface and rust marks the previous reach.",
+  "source": "docs/coordination/PATH-FACING-STAIRS.md",
+  "hash": "d7f4f7fb888fda16e39eee1dc5a5c4a1f992a20ab3943ee9fb6257f2e7f12f3a"
+}

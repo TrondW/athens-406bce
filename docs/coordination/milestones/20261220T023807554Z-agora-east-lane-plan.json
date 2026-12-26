@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:38:07.554Z",
+  "task": "agora-east-lane/plan",
+  "who": "topography",
+  "title": "Tested the lowest stone at four doorways",
+  "paragraph": "Topography and section20 independently checked 6,380 stone and gravel pairs on 30a1684. Raising each first tread to the existing 185 mm low-corner rise limit leaves 10–60 mm of gravel at the far edge of an 840 mm trial strip. A 1040 mm strip leaves 38–103 mm. These fixed offsets do not rule out walking. Test the landing and gravel together and retain drainage limits.",
+  "image": "docs/coordination/visuals/threshold20.png",
+  "caption": "Remaining uphill-edge cover on four model treads under two hypothetical strip widths.",
+  "source": "docs/coordination/THRESHOLD20.md",
+  "hash": "b695fe5bcc37ddb019d1caa30dfe1284cd810f3c2799fcf2173203aad7c23542"
+}

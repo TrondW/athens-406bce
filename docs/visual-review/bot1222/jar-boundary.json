@@ -1,0 +1,828 @@
+{
+  "when": "2026-12-22T12:19:34.279Z",
+  "procedure": "Restore from the same camera bearing at 81 metres before each reading. Starting at 55 m face the target. Hold W for 3.6 s then S for 8.5 s. Sample resident public-places groups every frame by material and world centre. Record the camera position upon entry and removal separately from the six un-timed moving photographs. A leg that fails to reach a boundary cannot test it.",
+  "locations": [
+    {
+      "f": "jar-range-before-0",
+      "mode": 0,
+      "phase": "before",
+      "i": 0,
+      "lot": "east-1-3570",
+      "seed": 2,
+      "at": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.43457499999977,
+          "position": [
+            641.6779135591036,
+            80.6971385406761,
+            224.9690690595289
+          ],
+          "kind": "flower/pots/2",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 1626,
+          "firstMs": 16.8,
+          "worstNearMs": 33.3
+        },
+        {
+          "name": "back",
+          "at": 65.0931057689882,
+          "position": [
+            648.68062140455,
+            80.44096583736525,
+            238.97448475042074
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.7,
+          "worstNearMs": 33.3
+        }
+      ],
+      "end": {
+        "distance": 70.62863076898822,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-0.jpg",
+          "distance": 54.99760879000525
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-1.jpg",
+          "distance": 53.24061500006165
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-2.jpg",
+          "distance": 51.2440999999999
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-3.jpg",
+          "distance": 49.248275
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-4.jpg",
+          "distance": 47.28901999997939
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-0-motion-5.jpg",
+          "distance": 45.31734499997938
+        }
+      ]
+    },
+    {
+      "f": "jar-range-before-0",
+      "mode": 0,
+      "phase": "before",
+      "i": 1,
+      "lot": "north-gate-1-2089",
+      "seed": 0,
+      "at": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "start": {
+        "distance": 54.99999999999997,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.53427999991709,
+          "position": [
+            226.57004924557853,
+            88.92451332291337,
+            -802.4856649140227
+          ],
+          "kind": "flower/pots/0",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 1626,
+          "firstMs": 16.7,
+          "worstNearMs": 33.5
+        },
+        {
+          "name": "back",
+          "at": 65.73456555538945,
+          "position": [
+            226.3850097095957,
+            88.59348728191966,
+            -818.6848936749535
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.8,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.94786055547183,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-0.jpg",
+          "distance": 54.99708399999996
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-1.jpg",
+          "distance": 53.28098000002069
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-2.jpg",
+          "distance": 51.23306000004126
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-3.jpg",
+          "distance": 49.210325000000125
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-4.jpg",
+          "distance": 46.8888199999793
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-1-motion-5.jpg",
+          "distance": 44.4213800000207
+        }
+      ]
+    },
+    {
+      "f": "jar-range-before-0",
+      "mode": 0,
+      "phase": "before",
+      "i": 2,
+      "lot": "east-4-5628",
+      "seed": 3,
+      "at": [
+        570.5622415727559,
+        81.6483098884926,
+        250.28566790255007
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.44526999997917,
+          "position": [
+            568.4992666410834,
+            81.6483098884926,
+            245.12823057336976
+          ],
+          "kind": "flower/pots/3",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 1881,
+          "firstMs": 16.8,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 57.737908637833996,
+        "resident": true,
+        "kind": "flower/pots/3",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 1881
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-0.jpg",
+          "distance": 54.99675099999999
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-1.jpg",
+          "distance": 53.17264999999983
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-2.jpg",
+          "distance": 51.226849999999565
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-3.jpg",
+          "distance": 49.258280000019695
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-4.jpg",
+          "distance": 47.30282000008111
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-0-2-motion-5.jpg",
+          "distance": 45.2983700000808
+        }
+      ]
+    },
+    {
+      "f": "jar-range-before-1",
+      "mode": 1,
+      "phase": "before",
+      "i": 0,
+      "lot": "east-1-3570",
+      "seed": 2,
+      "at": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.85754499997941,
+          "position": [
+            641.8670714935832,
+            80.68866930184002,
+            225.34738492848783
+          ],
+          "kind": "flower/pots/2",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 1626,
+          "firstMs": 16.7,
+          "worstNearMs": 33.4
+        },
+        {
+          "name": "back",
+          "at": 65.03223262000853,
+          "position": [
+            648.6533981047257,
+            80.44212906050782,
+            238.92003815077138
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.6,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.75233262000832,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-0.jpg",
+          "distance": 54.99999999999999
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-1.jpg",
+          "distance": 53.22094999999991
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-2.jpg",
+          "distance": 51.271355000020506
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-3.jpg",
+          "distance": 49.222744999979504
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-4.jpg",
+          "distance": 47.28108499993836
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-0-motion-5.jpg",
+          "distance": 45.2569699999796
+        }
+      ]
+    },
+    {
+      "f": "jar-range-before-1",
+      "mode": 1,
+      "phase": "before",
+      "i": 1,
+      "lot": "north-gate-1-2089",
+      "seed": 0,
+      "at": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "start": {
+        "distance": 54.99999999999997,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.33038500004089,
+          "position": [
+            226.5723781326858,
+            88.92797739120408,
+            -802.2817832148455
+          ],
+          "kind": "flower/pots/0",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 1626,
+          "firstMs": 33.4,
+          "worstNearMs": 33.4
+        },
+        {
+          "name": "back",
+          "at": 65.42262268016857,
+          "position": [
+            226.3885727186973,
+            88.59939059324469,
+            -818.3729711487275
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 33.3,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.96780768010686,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-0.jpg",
+          "distance": 54.99685279000397
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-1.jpg",
+          "distance": 52.96668500004134
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-2.jpg",
+          "distance": 50.948090000062344
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-3.jpg",
+          "distance": 48.93191000004154
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-4.jpg",
+          "distance": 46.839140000062024
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-before-1-1-motion-5.jpg",
+          "distance": 44.83676000004142
+        }
+      ]
+    },
+    {
+      "f": "jar-range-final-0",
+      "mode": 0,
+      "phase": "final",
+      "i": 0,
+      "lot": "east-1-3570",
+      "seed": 2,
+      "at": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.95379999999994,
+          "position": [
+            641.9101180382273,
+            80.68699021518465,
+            225.43347801777585
+          ],
+          "kind": "flower/pots/2",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 3864,
+          "firstMs": 16.7,
+          "worstNearMs": 33.4
+        },
+        {
+          "name": "back",
+          "at": 65.04586598007792,
+          "position": [
+            648.6594951286999,
+            80.4417289762978,
+            238.93223219872277
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.7,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.76389598009838,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-0.jpg",
+          "distance": 54.99718038999427
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-1.jpg",
+          "distance": 53.149879999917665
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-2.jpg",
+          "distance": 51.1637149999589
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-3.jpg",
+          "distance": 49.161334999938404
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-4.jpg",
+          "distance": 47.167234999938344
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-0-motion-5.jpg",
+          "distance": 45.14449999999998
+        }
+      ]
+    },
+    {
+      "f": "jar-range-final-0",
+      "mode": 0,
+      "phase": "final",
+      "i": 1,
+      "lot": "north-gate-1-2089",
+      "seed": 0,
+      "at": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "start": {
+        "distance": 54.99999999999997,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.50219499997961,
+          "position": [
+            226.57041572019907,
+            88.924717693011,
+            -802.4535820070886
+          ],
+          "kind": "flower/pots/0",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 3855,
+          "firstMs": 33.3,
+          "worstNearMs": 33.4
+        },
+        {
+          "name": "back",
+          "at": 65.43919081984438,
+          "position": [
+            226.38838347753446,
+            88.599870148657,
+            -818.3895382076125
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.6,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.91020081988539,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-0.jpg",
+          "distance": 54.99688636000199
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-1.jpg",
+          "distance": 53.252690000061776
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-2.jpg",
+          "distance": 51.20304499997932
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-3.jpg",
+          "distance": 49.15685000000003
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-4.jpg",
+          "distance": 46.87674499997935
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-1-motion-5.jpg",
+          "distance": 44.812610000041076
+        }
+      ]
+    },
+    {
+      "f": "jar-range-final-0",
+      "mode": 0,
+      "phase": "final",
+      "i": 2,
+      "lot": "east-4-5628",
+      "seed": 3,
+      "at": [
+        570.5622415727559,
+        81.6483098884926,
+        250.28566790255007
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.94310500001989,
+          "position": [
+            568.68415791846,
+            81.6483098884926,
+            245.59045876681498
+          ],
+          "kind": "flower/pots/3",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 4301,
+          "firstMs": 16.7,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 57.73931614724995,
+        "resident": true,
+        "kind": "flower/pots/3",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4301
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-0.jpg",
+          "distance": 54.99691974999999
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-1.jpg",
+          "distance": 53.03050999993803
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-2.jpg",
+          "distance": 51.00121999997887
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-3.jpg",
+          "distance": 48.93087499999896
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-4.jpg",
+          "distance": 46.95091999997826
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-0-2-motion-5.jpg",
+          "distance": 45.00580999993683
+        }
+      ]
+    },
+    {
+      "f": "jar-range-final-1",
+      "mode": 1,
+      "phase": "final",
+      "i": 0,
+      "lot": "east-1-3570",
+      "seed": 2,
+      "at": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "start": {
+        "distance": 54.99999999999999,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.77060499991806,
+          "position": [
+            641.8281907435636,
+            80.68962009270277,
+            225.26962342844715
+          ],
+          "kind": "flower/pots/2",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 3864,
+          "firstMs": 16.7,
+          "worstNearMs": 33.3
+        },
+        {
+          "name": "back",
+          "at": 65.14616527989993,
+          "position": [
+            648.7043503391992,
+            80.44047351521813,
+            239.02194261972193
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 33.3,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 70.73896027998171,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-0.jpg",
+          "distance": 54.99576199000466
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-1.jpg",
+          "distance": 53.07466999997958
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-2.jpg",
+          "distance": 51.109205000020616
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-3.jpg",
+          "distance": 49.13063000002072
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-4.jpg",
+          "distance": 47.1085850000414
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-0-motion-5.jpg",
+          "distance": 45.12483500004147
+        }
+      ]
+    },
+    {
+      "f": "jar-range-final-1",
+      "mode": 1,
+      "phase": "final",
+      "i": 1,
+      "lot": "north-gate-1-2089",
+      "seed": 0,
+      "at": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "start": {
+        "distance": 54.99999999999997,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "events": [
+        {
+          "name": "advance",
+          "at": 49.52323999995876,
+          "position": [
+            226.5701753443726,
+            88.9244752221671,
+            -802.4746256342376
+          ],
+          "kind": "flower/pots/0",
+          "active": true,
+          "mat": "small-kit",
+          "faces": 3855,
+          "firstMs": 33.3,
+          "worstNearMs": 33.3
+        },
+        {
+          "name": "back",
+          "at": 65.71607664237926,
+          "position": [
+            226.38522088981716,
+            88.59245458893224,
+            -818.6664059680321
+          ],
+          "kind": null,
+          "active": false,
+          "mat": null,
+          "faces": 0,
+          "firstMs": 16.7,
+          "worstNearMs": 33.4
+        }
+      ],
+      "end": {
+        "distance": 71.03114664235876,
+        "resident": false,
+        "kind": null,
+        "material": null,
+        "triangles": 0
+      },
+      "frames": [
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-0.jpg",
+          "distance": 54.996952959997955
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-1.jpg",
+          "distance": 53.24095999993859
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-2.jpg",
+          "distance": 51.18268999995901
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-3.jpg",
+          "distance": 49.112344999979484
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-4.jpg",
+          "distance": 47.05924999999998
+        },
+        {
+          "image": "docs/visual-review/bot1222/jar-range-final-1-1-motion-5.jpg",
+          "distance": 45.03789499997933
+        }
+      ]
+    }
+  ]
+}

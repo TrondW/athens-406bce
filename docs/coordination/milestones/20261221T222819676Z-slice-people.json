@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:28:19.676Z",
+  "task": "slice-people",
+  "who": "auditor",
+  "title": "Greek dress on moving people",
+  "paragraph": "Three garments modelled for this project now fit the MIT-licensed Rocketbox bodies and play in Chrome: a belted tunic, a long cloak and a belted peplos with overfold. Walking cloth is a baked simulation, seated and standing cloth is skinned. In the walks, 0.25% of cloth points or fewer sit more than 2 mm inside the body. Colours, borders and exact hems are conjecture. Hair, beards, ages, sandals and carrying are unfinished, and nobody is in the Agora yet.",
+  "image": "docs/visual-review/people-20261221/dress-near.jpg",
+  "caption": "Tunic, cloak and peplos on six study figures, in a plain test scene",
+  "source": "docs/visual-review/people-20261221/REPORT.md",
+  "hash": "ba04bc7e7a2dfcba5a84bd5ddc47b240c1e306f32cf3e89dd6637d5a87d5c25c"
+}

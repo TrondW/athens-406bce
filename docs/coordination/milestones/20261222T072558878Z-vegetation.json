@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T07:25:58.878Z",
+  "task": "vegetation",
+  "who": "botany-reader22",
+  "title": "Dry scrub stays rooted, inhabited steps still hitch",
+  "paragraph": "2026-12-22 UTC. I traced all 2,040 vertices of field scrub, pasture scrub and thyme to buried roots. The muted crowns and sparse pink tips read as a dry summer mix. The sampled roads and stair treads stayed clear. All 14 architecture legs passed, but the inhabited approach to the steps fell to 26.27 fps with a 200.1 ms frame. The original missed there too. Timing remains open for a controlled comparison.",
+  "image": "docs/visual-review/bot1222/scrub-final-0-2.jpg",
+  "caption": "Open pasture at 15:48 in architecture mode. The central stand shows a low fork and grey-green sprays among straw-coloured neighbours.",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "416fd1d55137d4f98987255a4701cdaca438217def9ff99b60c3c6177f87535c",
+  "before": "docs/visual-review/bot1222/scrub-before-0-2.jpg",
+  "beforeHash": "2c50a2aa8e3a3faa380cb3ae965f2e10f5a4468902ee55f30f174a00796d3ba9"
+}

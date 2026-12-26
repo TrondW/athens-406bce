@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:13:10.222Z",
+  "task": "planting",
+  "who": "botany-reader",
+  "title": "Caper bloom and camera selection",
+  "paragraph": "18 December 2026 UTC. My isolated camera test found that showing caper blossoms replaced the distance filter outside WebGL. Flora restored both callbacks in 2227d1537094e8ff. The revised test selects one nearby plant, none after a turn, then one on return. The separate WebGL selector agrees. I also rechecked all 8,931 trunk cylinders. The shared sweep now finds zero root centres on worn ground in the four low layers. The independent return stands pending on-foot Chrome evidence.",
+  "image": "docs/coordination/visuals/planting-caper-20261218.png",
+  "caption": "August caper bloom at 61 sampled hours, with camera selection for a pair of plants at 5 m and 500 m.",
+  "source": "docs/coordination/PLANTING-REVIEW.md",
+  "hash": "52d7b220b815d9729af40c7b69a2a16e7b2df577bdaf4fb22fda8f21dbc4f89d"
+}

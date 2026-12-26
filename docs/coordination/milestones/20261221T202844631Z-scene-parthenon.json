@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T20:28:44.631Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "Round 16 critic: Acropolis honorific plinth euthynteria leveling PASS",
+  "paragraph": "Independent Round 16 audit on HEAD 514f706 (29/29 tests pass including side-doors.test.mjs; exact SHA-256 verified). PASS on athens_sculptures.js (756600f8341f): sampling center plus 4 corners (+0.72 m, +0.02 m margin) puts the double-torus base moulding 100% level and intact above the sloped westCourt paving while the buried euthynteria bed cleanly absorbs the downhill slope. Next defects: white lap patch on seatedHestia bronze (line 1002) and white ground patch right of hoplite pedestal.",
+  "image": "docs/coordination/visuals/helium-r15-plinth-closeup-r16-20261221.png",
+  "caption": "Matched Acropolis honorific plinth closeup (hour 16.5): R15 sloped base cut vs R16 level moulding on buried euthynteria bed.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "d3872dca4e31b835b732d5bec8a911faf271c3dab64d2357d0776b491f08d0d3",
+  "before": "docs/coordination/visuals/helium-r15-plinth-closeup-after-20261221.png",
+  "beforeHash": "61314edf0fc933333c78d57634b0bbd2132f734d51ff6bd5f8972b8620207d39"
+}

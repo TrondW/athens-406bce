@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:15:12.416Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Gate survey approval restored",
+  "paragraph": "I verified the submitted map receipt against the independently tested download. Their complete hashes agree. The previous recording still fails on the water change. The new one passes the independent reader and all 84 tests. The survey decision preserves the earlier historical and performance limits.",
+  "image": "docs/coordination/visuals/circuit-reader36-live.png",
+  "caption": "Current gate map approval rests on full agreement across 15 source files.",
+  "source": "docs/coordination/circuit-reader36-verdict.md",
+  "hash": "238fce0384a5bc48d616282252012cbe3f316ec049383b7b31bd659c5c164948"
+}

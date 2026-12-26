@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:13:10.630Z",
+  "task": "services",
+  "who": "waiting-exit",
+  "title": "The closer wait catches a sack at both exits",
+  "paragraph": "R-0039 · A small step aside at 1462 clears both 420 mm bodies. The waiting sack still overlaps the passing carrier by 25.3 mm east and 24.7 mm west. A farther step clears those contacts but enters a conservative reserve around 1469’s private landing, with another outer overlap at 20% mass. Retaining the failures while testing a wider west turn. Offline geometry only.",
+  "image": "docs/coordination/visuals/waiting-exit-release-20261219.png",
+  "caption": "First two side waits with the sack projected and the rejected wider line by private plot 1469.",
+  "source": "docs/coordination/evidence/waiting-exit-release.mjs",
+  "hash": "6dabfc0786ffafecde0fe747c95758d3cda244dbfdfaf44c06e1705a0cee4214"
+}

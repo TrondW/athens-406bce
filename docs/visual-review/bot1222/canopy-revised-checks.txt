@@ -1,0 +1,835 @@
+Botany canopy-revised · 2026-12-22T15:12:44.860Z UTC
+SHA-256
+59d5e5df8cb359502a1852cb5eb7054de4d4f47230e6c402859af6fdbdca75c4  src/world/blossom.js
+3c018d209dd9583ab79798198543d98e5d96d7b9d821d36b280542d49457ff41  src/plants/library.js
+2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0  src/plants/species.js
+d844adf9ae109666ecff783cbff9c748c236f1f5e98d4a88444ba0bcd70b7e3f  data/history/plant-library.psv
+a4ad38144b89c62df047fc0a0a20c61e6fb351d6ad84b178a0f1def29252be41  docs/PlantLibrary.html
+acd94a2448e06d415a810d20555b5ccc31cda69ebf3b421c2a22f43b5c1d7eb2  test/plant-overnight.test.mjs
+09bd94a5d8283bf16fe0af78cabc92d900ff4ee55b82911be4af22057d4912d9  docs/visual-review/bot1222/arbours-before-detail.jpg
+eeb912e2d667c77a8139c8a7648f4c7141994427662793725232226f4bbf9384  docs/visual-review/bot1222/arbours-before.jpg
+cc5d63c84bbf0f3eb7469faa5dbb97044261916e893c4c38aec9b80de86be10e  docs/visual-review/bot1222/arbours-after-0-0-motion-0.jpg
+a47cf385900874ce91e8fbd8b94417cb68c5f5a759e2be65ff3c6e8884d8e16c  docs/visual-review/bot1222/arbours-after-0-0-motion-1.jpg
+e3d8170ce9f052a51e80560787f2f68443a6641277869318ceaff237e159f80e  docs/visual-review/bot1222/arbours-after-0-0-motion-2.jpg
+cd2a8ec7cc7c49bd51ebc2d67f3c0402118ae9b791523f7619dfa798c37b264e  docs/visual-review/bot1222/arbours-after-0-0-motion-3.jpg
+5da79d5b611e9e7af9b2d1a81c72074a11f5a8506f29f10e5a3005122bbfb77c  docs/visual-review/bot1222/arbours-after-0-0-motion-4.jpg
+43c615fc720d7d788e3740b389e485684e7d13b01b7a78334eed66da235336b6  docs/visual-review/bot1222/arbours-after-0-0-motion-5.jpg
+3a9e5a30e1478db3643f4d714f9db0ca6fd5deefdf28776f1d1a38bbff25296f  docs/visual-review/bot1222/arbours-after-0-0-turn-0.jpg
+5795f2cfd0862c253b19b59cb857e2e43c7a3cc9412d35c87652b4442fdb4040  docs/visual-review/bot1222/arbours-after-0-0-turn-1.jpg
+5557d1092b3c90d3101ccec15cc3f847f7a51c2502c91702b9c22ed124643519  docs/visual-review/bot1222/arbours-after-0-0-turn-2.jpg
+452cecbc03ce7eb27faa0f4cf024a38ab6250559a87d3fb47f68093915917074  docs/visual-review/bot1222/arbours-after-0-0-turn-3.jpg
+b6aecd78ffe0cbbeb3a3a24d88f5043e454bc852bb48cea56fe8b7b4fb62fdeb  docs/visual-review/bot1222/arbours-after-0-0-turn-4.jpg
+f7c0a6f0d2de903a54796d08afa049919bc6620bcf0ad85b81959f8bc816c37e  docs/visual-review/bot1222/arbours-after-0-0-turn-5.jpg
+04479141cb1cd8827af4a3619d65cd59984efcbedbe529f9e0ebba4fb65e548d  docs/visual-review/bot1222/arbours-after-0-0.jpg
+2adaca57aadef2c387a51f6226264ab2ab610a3255999d6f266b0da8e783a68c  docs/visual-review/bot1222/arbours-after-0-1-motion-0.jpg
+618cc752eded78ffd49141d4d9161ecf4804b51b845ef9b239087272b7882e7d  docs/visual-review/bot1222/arbours-after-0-1-motion-1.jpg
+735054e82c4cf578349095419b8fdc75c477d9483762fd197747b057599d2bd2  docs/visual-review/bot1222/arbours-after-0-1-motion-2.jpg
+b0e035958056f88565c8cf6d50713a0a686a2faeab9b9c032c2d2bf49cceee6d  docs/visual-review/bot1222/arbours-after-0-1-motion-3.jpg
+a9b5dc6642029fc45310d488f16f8796760701a145332793a719c0acfcace3b2  docs/visual-review/bot1222/arbours-after-0-1-motion-4.jpg
+661d20f0b6d6a0e5c36f36597c94611b0fdd547d8f4ae20193b43ddc06b7f70d  docs/visual-review/bot1222/arbours-after-0-1-motion-5.jpg
+0c5423a7dca8cc646d00f140257aa1b51090990639c0bb841ccd28362a64147f  docs/visual-review/bot1222/arbours-after-0-1-turn-0.jpg
+af001ef95dd7e28679229e8baeabde566bf5874b8245e1e6f2ae455bfec4562d  docs/visual-review/bot1222/arbours-after-0-1-turn-1.jpg
+85675018efb5c0c05fd98dd7eb54d71b1d6bc37dbdf4ede12b3049f357c451d7  docs/visual-review/bot1222/arbours-after-0-1-turn-2.jpg
+6e2912f8f0c30e07eb513ba3fb9f45e3543ca4938bf36fe6578e62ce350f50ef  docs/visual-review/bot1222/arbours-after-0-1-turn-3.jpg
+2002dadf144d737d0f05dd97d080a80e074d6fa33a486b61738981a185c02e24  docs/visual-review/bot1222/arbours-after-0-1-turn-4.jpg
+87a5055b932b969f6c00f670e1e82c5fe0f5d994ce18a6156b89c61a902b05ad  docs/visual-review/bot1222/arbours-after-0-1-turn-5.jpg
+2c52eb1c97b264cf94472a40fe7ec88ffb33e2efe0cd63d58cc2a9736dbbb82c  docs/visual-review/bot1222/arbours-after-0-1.jpg
+42ef86bb94b81968f74106d6b17918d9fdba709bf81b3d4ed1524d9214953b33  docs/visual-review/bot1222/arbours-after-0-2-motion-0.jpg
+aec02a12c717b2a91f09d91a634c2e88e2350c22492b14db75ed9840bc3c1101  docs/visual-review/bot1222/arbours-after-0-2-motion-1.jpg
+8848210bd8232af8ea6b87a2c337f3cf5f1f6550c6350d81aace408a05cece34  docs/visual-review/bot1222/arbours-after-0-2-motion-2.jpg
+923d47839d96d828244041e57e64316f566ef2a6235405f37bfbe14686f79b02  docs/visual-review/bot1222/arbours-after-0-2-motion-3.jpg
+25b46fa8ef1cdca1438990b78e68fecaac18b747d5c10a4455176908adc095ef  docs/visual-review/bot1222/arbours-after-0-2-motion-4.jpg
+32864d8681837348c260353cfd0694203d0d78f18c4b4a05db60da712d4db1b4  docs/visual-review/bot1222/arbours-after-0-2-motion-5.jpg
+593a2cf0da728588ddaf53f34a1cbf138a61c8f7b0e4388b3ffe008988d86fd9  docs/visual-review/bot1222/arbours-after-0-2.jpg
+500a2184bcab496e0f5ef14ce55316fc71a18bb59c20647acd63037b371e1f23  docs/visual-review/bot1222/arbours-after-0-3-motion-0.jpg
+bf59be86f1275086b55c312e3c50f47dd50f986e6d781b4fc4dcca5a86d57e6c  docs/visual-review/bot1222/arbours-after-0-3-motion-1.jpg
+4ec1f6517289ab473bbd3ff4200167538ba52a98d58167a0221c9ff65e5b4c39  docs/visual-review/bot1222/arbours-after-0-3-motion-2.jpg
+da597e4553e696059f68e3f95426c9381d9f3c4801536719d2c0bbcb61a2c60d  docs/visual-review/bot1222/arbours-after-0-3-motion-3.jpg
+b0020923a0aed326e7f802ded92a4b7b88f696269f55720e8a8bf2feea7e8606  docs/visual-review/bot1222/arbours-after-0-3-motion-4.jpg
+7f5320670ed94bc7113c9d6e6359bdbc1257d8ac5ee02e895f29406449fd873c  docs/visual-review/bot1222/arbours-after-0-3-motion-5.jpg
+63e105f8ce8614869671c66fd84d5eea8a07a70fb211e10f9b11431127757bc5  docs/visual-review/bot1222/arbours-after-0-3.jpg
+736e4a783f31ea1557415c7939ffb06d0f8befd203a409f4fe86322553db60bc  docs/visual-review/bot1222/arbours-after-0-4-motion-0.jpg
+08d627b001617de76f6eb91f1ccaa309c5061109998aec5659829647160e75c0  docs/visual-review/bot1222/arbours-after-0-4-motion-1.jpg
+f24fee141e190f8c6a3cdb76a031f709e4d85cd96c7042c3bb0849ecc0cbc921  docs/visual-review/bot1222/arbours-after-0-4-motion-2.jpg
+374b20f07e5a86386b2f4f25a54ba4490f2494e6d3e7336f12328be7b196c5b4  docs/visual-review/bot1222/arbours-after-0-4-motion-3.jpg
+bac9b2762561588a06223fb9fccf33469cb0f5baff9f01dda4299c7e0bfc0112  docs/visual-review/bot1222/arbours-after-0-4-motion-4.jpg
+3e268d939bb21aee653961468119567462837d9b648e86a10c9efce1d9b107b8  docs/visual-review/bot1222/arbours-after-0-4-motion-5.jpg
+f911eff44263e9c6bffa99a4a616c46efa067539a3dc105083e7565e85680ea1  docs/visual-review/bot1222/arbours-after-0-4.jpg
+96028426d1763fc6d56ad7832d55972477c02ef34aa7612faa09927f78cb87e2  docs/visual-review/bot1222/arbours-after-0-5-motion-0.jpg
+ab4404dfd7b4452b7e0c4b97b71653f88bd7f7051c5b2aedd124e196e4b4c0ac  docs/visual-review/bot1222/arbours-after-0-5-motion-1.jpg
+f3bcd617658b7c20163f25652cbd561b800b769506de6fd3b591c148886a3fea  docs/visual-review/bot1222/arbours-after-0-5-motion-2.jpg
+3ff6b4fab774c7b9341dbaaaefe993079b448bc9eccd0423dae4b45701dfbfd7  docs/visual-review/bot1222/arbours-after-0-5-motion-3.jpg
+be052ead06e7ec9009f60ffb72b0e15839d7dea85f7c46bd97986208414b9321  docs/visual-review/bot1222/arbours-after-0-5-motion-4.jpg
+1212ab485f0c65f39207397b63fdb416879d939a1597d38a1b56736994c739c3  docs/visual-review/bot1222/arbours-after-0-5-motion-5.jpg
+f8debfdb1918fd8f9a0fefaa1b6fa65f698b452ca519f18714e4cb43ff655bb4  docs/visual-review/bot1222/arbours-after-0-5.jpg
+b0dbcd3ecf3649a798267f5975658ec76dd1f66450af18d0ae880a15a3e5b41b  docs/visual-review/bot1222/arbours-after-0-6-motion-0.jpg
+caf634eb94d5af7ecc3b1967405cf990f0ce816e883c22d0fa145672628d9dd9  docs/visual-review/bot1222/arbours-after-0-6-motion-1.jpg
+d9751b38b961e3bb319a4fbf47688fa6da6e908f7d6520f04a6483c515632b4b  docs/visual-review/bot1222/arbours-after-0-6-motion-2.jpg
+be5f7b7db7ddd6cb82572c3f378c3334ec25eaf639ed014e96a4dbdda6a6ca71  docs/visual-review/bot1222/arbours-after-0-6-motion-3.jpg
+0a2e136a43fa40488e1cd1a520c0ca3c4cffd2ba4df7b28b90a6cdc520b64c43  docs/visual-review/bot1222/arbours-after-0-6-motion-4.jpg
+c19f4ad004205f0133c568f5ef4375c5bd8e2be5409641a5ae21c41641ff2efd  docs/visual-review/bot1222/arbours-after-0-6-motion-5.jpg
+000c581d933c5ea8d0c9cfbfc827088fb3b91b871e00c549644f99fbf590531f  docs/visual-review/bot1222/arbours-after-0-6.jpg
+f72594ffda745017eec2908b7271617e32802501d0708b006ea1578ac71eb8b5  docs/visual-review/bot1222/arbours-after-0-7-motion-0.jpg
+0162d9c59568724591d6f1cb874fc8a41a0cd43add74a27a9fd55e68b1e84e2f  docs/visual-review/bot1222/arbours-after-0-7-motion-1.jpg
+78b77ebf0c10c6a4df50e46c6ae28dc93653b96438803df868c56a5f9d93bd01  docs/visual-review/bot1222/arbours-after-0-7-motion-2.jpg
+1517ab26c3f2dbf3143fb13ba4f8c45ad8e84f9c4b735dbcde58cc6f3a0a2f31  docs/visual-review/bot1222/arbours-after-0-7-motion-3.jpg
+bb82b925a1e1e4015c9be8f0fb2fa89ba0c5ff83bc543450d3808d5cc08ddfcb  docs/visual-review/bot1222/arbours-after-0-7-motion-4.jpg
+19dfbd58ce457aac5fcb138900066ac669bb62c1efe27c19fbe1b98098dd5dc0  docs/visual-review/bot1222/arbours-after-0-7-motion-5.jpg
+2b88a3fc40a6755f3e6854fa93fd41a11b3f9ebd79fd119e486f7970fc6f82a1  docs/visual-review/bot1222/arbours-after-0-7.jpg
+003b6b3e3e45929ea22c5dcabe2f4be0e6be9afe4948a81d31444c04bf62a1c4  docs/visual-review/bot1222/arbours-after-0-8-motion-0.jpg
+68a98014c3201b9aec92b091359354ed0a28665db5d08f6db6233d136b9d4f70  docs/visual-review/bot1222/arbours-after-0-8-motion-1.jpg
+837f9aea1c3a04b2e2d91d8dfeb29f2c4ed1a377f296228f4319ef8dba1b1534  docs/visual-review/bot1222/arbours-after-0-8-motion-2.jpg
+282ce776a8da78e6a56683fab085e5ff39d9dd29ee07f1120814027e4fcfcb42  docs/visual-review/bot1222/arbours-after-0-8-motion-3.jpg
+528f87bd84b80783ecb35945c760a39658ec1fa7406e5d877445b669ca7ddd23  docs/visual-review/bot1222/arbours-after-0-8-motion-4.jpg
+6b6b53762b8e3ca58455cd2b06aad2b09249e712c7f1f354d802ab243b8389e0  docs/visual-review/bot1222/arbours-after-0-8-motion-5.jpg
+15219a176dc7884341133501b700cc6b1542a5674086cd940a66fa460e998d38  docs/visual-review/bot1222/arbours-after-0-8.jpg
+4866d5dad39088f8b179ce3f7d7a6e02d5ca8bd9e124cff1e93a68d4459d37d2  docs/visual-review/bot1222/arbours-after-1-0-motion-0.jpg
+2fe0a3b93b81d1a2aa976bd079e9d1b3886cf91835703d10262733e2385ae334  docs/visual-review/bot1222/arbours-after-1-0-motion-1.jpg
+ba485cc6f0192f3c29104d80e1060f18acccffe909635319a480bb2c0244344b  docs/visual-review/bot1222/arbours-after-1-0-motion-2.jpg
+1d86098c39102d74aac9b303f6a464f9b262777dfa7f04149ff1f374dfb005fb  docs/visual-review/bot1222/arbours-after-1-0-motion-3.jpg
+261b3df40815033086ad38d7b5edb99c37643246ff8776c71421d5964940c433  docs/visual-review/bot1222/arbours-after-1-0-motion-4.jpg
+38fc3141b8cc2b11f5b64db896e76882a29e18c7106d06ca3e096969f03199bf  docs/visual-review/bot1222/arbours-after-1-0-motion-5.jpg
+6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5  docs/visual-review/bot1222/arbours-after-1-0.jpg
+49050f824212aafeab31775c96e89b1b089f910f5e7d97c4ac3f423245712545  docs/visual-review/bot1222/arbours-after-1-1-motion-0.jpg
+226c3b6dc48f66411123485dfe9fce47d74545fef75cdf316e975f5df86a1543  docs/visual-review/bot1222/arbours-after-1-1-motion-1.jpg
+d4309331517f88240819280951e303379673092f010a390c5caef30fb29bbcb6  docs/visual-review/bot1222/arbours-after-1-1-motion-2.jpg
+c69482900ab596b783f8057d25ff4c7de70731744a4b9d5438092176b27222f8  docs/visual-review/bot1222/arbours-after-1-1-motion-3.jpg
+57b7099d7b5b9af47bdb91623927c54e5d4db4f20d5276aac3ae07c21c2f8cd2  docs/visual-review/bot1222/arbours-after-1-1-motion-4.jpg
+3f8e3a44e794848bb11128ad864464f08f0f61093af97725da9027690abee1ec  docs/visual-review/bot1222/arbours-after-1-1-motion-5.jpg
+58b88e631b4ea29cf8b6d3dfbe3fe5007206b0182b75d90778efdf493ae82070  docs/visual-review/bot1222/arbours-after-1-1.jpg
+991369e8992ec35268b237980887ed2bf41acd95922e0ae9fbfbacb9ac85a536  docs/visual-review/bot1222/arbours-after-1-2-motion-0.jpg
+8d7f0403781ba4eda11d016052f4b4d8bef8d71d106163734cccdf2265bf7c4d  docs/visual-review/bot1222/arbours-after-1-2-motion-1.jpg
+dd7062f13653a62516891073be89616201bd73ad15f57de7268799a6ecabf3b0  docs/visual-review/bot1222/arbours-after-1-2-motion-2.jpg
+825056c6648cc437ab561c47fe1a6958d9e14a958cf3ab4d9767c5e6f38e687f  docs/visual-review/bot1222/arbours-after-1-2-motion-3.jpg
+f5d1148f964ce376101b73548880c7e6957762646f1bc17813be29b25265efbb  docs/visual-review/bot1222/arbours-after-1-2-motion-4.jpg
+2cee19baceead88b14444e4b53ac29d33a7675f9e6a0a31a4fd81643347f6cac  docs/visual-review/bot1222/arbours-after-1-2-motion-5.jpg
+12918d0ae4192e5b8cc2e77560f0391bdf2d2b85cc635805b09f08af91078ffc  docs/visual-review/bot1222/arbours-after-1-2.jpg
+57899e1ae9f626c3b205ec0ecb910d793378de25cde61c636b2f1066126e635f  docs/visual-review/bot1222/arbours-after-1-3-motion-0.jpg
+2f4e4acc31fcf885b96bf62356e3be413391e418ca1126265b78381fd8cde587  docs/visual-review/bot1222/arbours-after-1-3-motion-1.jpg
+b6140a2438cf9bf679c4b1a83873c7a1806ca0c983d0cc7176c18203dfe03485  docs/visual-review/bot1222/arbours-after-1-3-motion-2.jpg
+e539fe84118565eebecc765d64f15b168a42f349edb6d4d5f1433e29841c8bef  docs/visual-review/bot1222/arbours-after-1-3-motion-3.jpg
+492be2613496e73e2f4a66cd6ea0bfab35c2a4f4a64c715897abd1a4782bf532  docs/visual-review/bot1222/arbours-after-1-3-motion-4.jpg
+550a261917528127deb34b0887b8c02ff7b88a6e4c32d29611df4e0769e4b2f0  docs/visual-review/bot1222/arbours-after-1-3-motion-5.jpg
+f41916650e5d60cbbca3ffd3ea75843fbe359044f782b9baea0cb7deba3dbaf9  docs/visual-review/bot1222/arbours-after-1-3.jpg
+610a83f10e98945533b6a9b7b136e2f1709805b906b2ca4c523803df87e5818c  docs/visual-review/bot1222/arbours-after-1-4-motion-0.jpg
+aab7ed2abeaebdeadb6ed973d6a41d8908d66cebc4abab0ac51649ae88aecc8f  docs/visual-review/bot1222/arbours-after-1-4-motion-1.jpg
+892851050b79fb72937b840b32bbb6227d38c402fd45830828ee443dbeb76975  docs/visual-review/bot1222/arbours-after-1-4-motion-2.jpg
+afa5c679ed5adaf7da047db4773115351c1d225a10812100f9465cf72772425a  docs/visual-review/bot1222/arbours-after-1-4-motion-3.jpg
+79b30575bfebdc2420a32e3b6dfeec6ebecdcf7eee7bd2868cd45e9f30040bd4  docs/visual-review/bot1222/arbours-after-1-4-motion-4.jpg
+4373c9e43802a21de363a2c4be3a02a424dff81bc20af57a85ec7500896917ec  docs/visual-review/bot1222/arbours-after-1-4-motion-5.jpg
+ede42a0cdf95877b0fd4a309e8307ca81aea1be7addfbfaa682d8e9991f8391b  docs/visual-review/bot1222/arbours-after-1-4.jpg
+062934af77e336a66edef8ccec428e0389eea947361c16ce02034a329ff376ac  docs/visual-review/bot1222/arbours-after-1-5-motion-0.jpg
+8b485711d9ef547d289ee0b3c35d5371c0ff1807af3ed7cf60eb5662f6ed49ee  docs/visual-review/bot1222/arbours-after-1-5-motion-1.jpg
+68b23f068d549580476c1d52e512d4d19851d0757946be122adeba18db4f972e  docs/visual-review/bot1222/arbours-after-1-5-motion-2.jpg
+ca1f1c5035dc407cebebaa74d0575daca9ad2be2fc6c2b4fcebc39317be66079  docs/visual-review/bot1222/arbours-after-1-5-motion-3.jpg
+bce926ce105abb235f913e48bbe0759d575e161efe5ce70c5f8fa96c48e0e808  docs/visual-review/bot1222/arbours-after-1-5-motion-4.jpg
+afbeb1cb0a56b2ee6dac2bdbdc79404984ae5be0cdd597c429c5ed9a1cf84e12  docs/visual-review/bot1222/arbours-after-1-5-motion-5.jpg
+97f3dbd55b22d3134bb094d601c05dd13ec1248ad8a2c8512689182eba93fbbb  docs/visual-review/bot1222/arbours-after-1-5.jpg
+2e62839076f452eecdc6f9289346a9327bf44504b4ce4a04187a7d204bf17369  docs/visual-review/bot1222/arbours-after-detail.jpg
+b6c4452276d139c48305bbcc018902c2e38a3a1805d4e702c9193c898d8bd231  docs/visual-review/bot1222/arbours-after.jpg
+bb82a10c356c90e5297957a7424ec3e360aeee7834a39f0d82a1c7bdc886a173  docs/visual-review/bot1222/arbours-final-detail.jpg
+ddf52490d8e6889607308c7b45105c084dc20920dc9ed386652bfea3d9db2582  docs/visual-review/bot1222/arbours-final.jpg
+0ea5f7d5feb8ed02f0fe6de2f9682c9d4758b7198aff579f492a5f04aa3fb220  docs/visual-review/bot1222/arbours-control-0-0-motion-0.jpg
+31b1160c2e25780030d8f02c9d8c2b9536db778d102344c15c587283efa4be3a  docs/visual-review/bot1222/arbours-control-0-0-motion-1.jpg
+249d8a6696a530f6f2ed964e4122b871a322f8a6abda0e654eacba23686e6028  docs/visual-review/bot1222/arbours-control-0-0-motion-2.jpg
+dfaff34cfc612ede24e71575ebf442aac4853076cb4b2af39a1cac9535de7467  docs/visual-review/bot1222/arbours-control-0-0-motion-3.jpg
+73a7f09b75404601496c99caaa0ef7be96b8c32c6d2d489e0bc3776fbd6f9641  docs/visual-review/bot1222/arbours-control-0-0-motion-4.jpg
+ea4a7b246bdd999bbfb0fde19ce300411bdbd0c59617ff0fc494ca9ff3828ac3  docs/visual-review/bot1222/arbours-control-0-0-motion-5.jpg
+ddd5d9b112671c332ff4005d915d659a77caa6192e4a10b7b6a70b5c4baec74f  docs/visual-review/bot1222/arbours-control-0-0-turn-0.jpg
+c38a77f434a46ac8353ceecf57bafdefc0c6c5d105a6596e89e18ec4bf795779  docs/visual-review/bot1222/arbours-control-0-0-turn-1.jpg
+06e6d322df8ee78f2169c276fb475809f6db600f1e2a6947b9d6a1755f3835a9  docs/visual-review/bot1222/arbours-control-0-0-turn-2.jpg
+0a6c77e2e0c731c60b1cecce36849d6d8a784d1ddf9551d1fef5e77f2a4203fa  docs/visual-review/bot1222/arbours-control-0-0-turn-3.jpg
+06c6cdc485121f64f37932d5ffea541929a569a8384adeaa7fe4204f7ac5a462  docs/visual-review/bot1222/arbours-control-0-0-turn-4.jpg
+db677a63def1b6c89ec70ca302c96a569514ecf1413f8121882d0c6dc53d5bec  docs/visual-review/bot1222/arbours-control-0-0-turn-5.jpg
+39c3306d463df9f9e555f02a5d4f99def4016a745668a3f64d288a02807b34f6  docs/visual-review/bot1222/arbours-control-0-0.jpg
+9440153bd099f2a13f98aa7d85fca4624014cfd33762ec5e4ca53666c75d7e59  docs/visual-review/bot1222/arbours-control-0-1-motion-0.jpg
+050afd4257160c8d04e4d0b1e429118a847776f0c08e9814f86f6f02fbd57de0  docs/visual-review/bot1222/arbours-control-0-1-motion-1.jpg
+79f0ea4740d68f8903464744d4ca429a72c34c9640f986d9d103aa547a149548  docs/visual-review/bot1222/arbours-control-0-1-motion-2.jpg
+f19c4ef9b1996ff17629a710b600cbed856d3b6fbc2eb4e60f53f8bf8e9baac1  docs/visual-review/bot1222/arbours-control-0-1-motion-3.jpg
+7e04c40e57e39d3331fb7420d12590612076ce220c382953746e69a41b83fd1f  docs/visual-review/bot1222/arbours-control-0-1-motion-4.jpg
+2f99a14257013dacb63592d2d2eb8cc701871b90922064b6aaeb72db4c159c8a  docs/visual-review/bot1222/arbours-control-0-1-motion-5.jpg
+c8bfe9bcb1ccb9f75839f7950c64665f03404839cdbc800743eb032ddeceaa08  docs/visual-review/bot1222/arbours-control-0-1-turn-0.jpg
+751fc18149a959607b8d966b6341d3c2537e881a222acb754da09f92fc3e27df  docs/visual-review/bot1222/arbours-control-0-1-turn-1.jpg
+4660fff06d9caaaf3ccc920f6bc9ec36fececb80f079a5649b5e4bf6cddfa97d  docs/visual-review/bot1222/arbours-control-0-1-turn-2.jpg
+5f6bd28b4427d89fa2c1357e10454ef469306dce07fa2c48c7e658fc6466cf90  docs/visual-review/bot1222/arbours-control-0-1-turn-3.jpg
+5b88b69e42b7c333d1a79d53976427ab9d6216bab9b8570214c36dde134d3e44  docs/visual-review/bot1222/arbours-control-0-1-turn-4.jpg
+c4d5b48e53cf32b2c1c040af4fbf7fdd3373386a7b6f5423d719edbc7b94e773  docs/visual-review/bot1222/arbours-control-0-1-turn-5.jpg
+ca633bc32042be8894c484afc04723466db5f6d1099401801f23a68a84b6d901  docs/visual-review/bot1222/arbours-control-0-1.jpg
+f5658267034261da81fd23dce4d9e730a47c89be9f1cb0d22bc3dabd8d095c56  docs/visual-review/bot1222/arbours-control-0-2-motion-0.jpg
+5c42cafff9f6b5aae179ed037c0ddeeea14450c6a8058998af6f17d2dacf1f07  docs/visual-review/bot1222/arbours-control-0-2-motion-1.jpg
+afcd6ea988ca9297499c0b2853a2d4b62ee589ddd178976f3fe4ad72e6b4175b  docs/visual-review/bot1222/arbours-control-0-2-motion-2.jpg
+7ec7856c65035a4b90c54d9aec4dedba29b0fd86cf3e48c954fef997c1012ede  docs/visual-review/bot1222/arbours-control-0-2-motion-3.jpg
+bed01d54c7fab9c4e0ac7d8b3a55c4646b518d236436bc4496d049c7447ab9a3  docs/visual-review/bot1222/arbours-control-0-2-motion-4.jpg
+14b033c54f630495bfb373902072669190edd4658c34b3a8e3dece85d1c4e1d6  docs/visual-review/bot1222/arbours-control-0-2-motion-5.jpg
+b835ea26f57fa304c5708383fb0914f8233017a4aca0dfba7d1497eca49fc8e5  docs/visual-review/bot1222/arbours-control-0-2.jpg
+05408c454a3b218a1e5e2ce9a05dde900c42a35cf5f53a66f7d944b50a1cbde5  docs/visual-review/bot1222/arbours-control-0-3-motion-0.jpg
+136266284ecff6ee07a02d3e2f689f69984f79d36b8cb122eb7868f47168e175  docs/visual-review/bot1222/arbours-control-0-3-motion-1.jpg
+1dc477c1757d4a7f6e1ac540c8033f7cba374014d9945c945e8705978b5ebe5e  docs/visual-review/bot1222/arbours-control-0-3-motion-2.jpg
+b127b79bfacc8de64eb3f48c45a80e8502212e40772994a6d64e67d120d00ce6  docs/visual-review/bot1222/arbours-control-0-3-motion-3.jpg
+2e87a534be992cc9b285ded1b915fc78d39fc295595559468bf4c0554feaf649  docs/visual-review/bot1222/arbours-control-0-3-motion-4.jpg
+195ea39059fcf0701223873e0a51f3c1c065a1bb5c3317d0ee230b48b0224d55  docs/visual-review/bot1222/arbours-control-0-3-motion-5.jpg
+010cfb300f7a6753fc64a4c937bcdf0f2cfcccf4c78e06af4d62b65563c2d4ed  docs/visual-review/bot1222/arbours-control-0-3.jpg
+463cc1fe29aa29d807c078cfc0556a174b0dc1935911bb3cc4a336f95540d221  docs/visual-review/bot1222/arbours-control-0-4-motion-0.jpg
+b6109a79c479ca30bb386fed2199363fb1672a9438d370b8793259b3164a3c66  docs/visual-review/bot1222/arbours-control-0-4-motion-1.jpg
+7ad80944314cb76d4d1d93598c0d68bf62d1ec9d7e35555e2a5e05a2d505e430  docs/visual-review/bot1222/arbours-control-0-4-motion-2.jpg
+398c9600d547a1335f1d863176c85731461b4d6f041a8ff26c1e6d74c3c4c5c9  docs/visual-review/bot1222/arbours-control-0-4-motion-3.jpg
+8c0ea650af8c88e9853872cd7ce9266c5bfeb72f2256d1410b6ba8a5d72099a6  docs/visual-review/bot1222/arbours-control-0-4-motion-4.jpg
+61dd5e5877e174d8b59474c2c2dc2d7ca1b452af58dff4184e202a18f71edf1d  docs/visual-review/bot1222/arbours-control-0-4-motion-5.jpg
+1ebe8a75122cee2e6a7069f272c83727fbe3ddcbf88dbeb6a22ae9ff0aef21c2  docs/visual-review/bot1222/arbours-control-0-4.jpg
+27ab6befe85955f4393c6001f794404def166306874fc590a70a86c42bc32329  docs/visual-review/bot1222/arbours-control-0-5-motion-0.jpg
+c8ace29e8c81ed656fc430eeb7ba568ad8459e6cd83c88268e2024c3510972f7  docs/visual-review/bot1222/arbours-control-0-5-motion-1.jpg
+7635ac9bd71d7809f4584e38e7ec95c0fd8a38df4d695d711a11704168393339  docs/visual-review/bot1222/arbours-control-0-5-motion-2.jpg
+548714ecfd0ffaab316d519bdbe66b6a6e7284f1fd14f0cb98b834fdcee4ce72  docs/visual-review/bot1222/arbours-control-0-5-motion-3.jpg
+c1d41e5eaf43824f5c0fe869253991981870c47eb1582e61ba8ec96142ad33f4  docs/visual-review/bot1222/arbours-control-0-5-motion-4.jpg
+63ef2bcf510b5db5993ab5e875da3d5acf5c1be13940c7b770976b1f93a862a1  docs/visual-review/bot1222/arbours-control-0-5-motion-5.jpg
+fb712c1df9e16838758c866c7ec882631889940d8673092b78097d2c19a94c55  docs/visual-review/bot1222/arbours-control-0-5.jpg
+da2640d8c06acd135fc2b784b2173576dfd5dbbd4b1dbdf0f26399ec23a8ff1d  docs/visual-review/bot1222/arbours-control-0-6-motion-0.jpg
+838dc828b76c661fc17476f3e81dc6eb544db72e8f48b7eddb4687cb06f72bef  docs/visual-review/bot1222/arbours-control-0-6-motion-1.jpg
+538b709101b57e0abf901b13087a683b879bd2bf943584310264a30a830eaf14  docs/visual-review/bot1222/arbours-control-0-6-motion-2.jpg
+9aebd3f30270543a6bc7051bca49986d3086f042692144e848c7713a5bede26e  docs/visual-review/bot1222/arbours-control-0-6-motion-3.jpg
+041bcc51ef0043d80a5e1a18d8c2b69e239ac239c691b5d161eee70c6915e033  docs/visual-review/bot1222/arbours-control-0-6-motion-4.jpg
+254eedd6a3383f1c29f2979282d71fe44de5302143fc72bca7b4ffc2be420382  docs/visual-review/bot1222/arbours-control-0-6-motion-5.jpg
+0c8320bba36a314176ec54e5e180fbf07f26b70f12e81c81bf89f202bdf0f8f7  docs/visual-review/bot1222/arbours-control-0-6.jpg
+e648c9ed074fbf66acef66fe73226392eb49d07cf5c5cf783eb01611d87a4b0b  docs/visual-review/bot1222/arbours-control-0-7-motion-0.jpg
+804a3458f0528e49a2196ce83e82f878918a6f6702b48a53acb538d41bc14d31  docs/visual-review/bot1222/arbours-control-0-7-motion-1.jpg
+4f82b377a8f0dd4da2e52d1e6c8404c1a118ebcc0f09f3a0aef15f27bf9061c1  docs/visual-review/bot1222/arbours-control-0-7-motion-2.jpg
+5e2dac4f1e8e253273ec8edfd2bf8ae97b7805fce8f913e8607b423a56571fa2  docs/visual-review/bot1222/arbours-control-0-7-motion-3.jpg
+b96e1bde68b628fc84110c281df6cad7c715b29d12e98297254602c0edecc499  docs/visual-review/bot1222/arbours-control-0-7-motion-4.jpg
+4ce003939346429f11f0c3843d861ecc7a291a4de75f735790408e4872567702  docs/visual-review/bot1222/arbours-control-0-7-motion-5.jpg
+4ff631c42acf77bf1869dc0df86297abfbf1b813f72a44e65b8bafca6cc6494e  docs/visual-review/bot1222/arbours-control-0-7.jpg
+ba1c6cf503dcaeea86d92cba5f1447bb1b695eed04a5518065a54334241940a6  docs/visual-review/bot1222/arbours-control-0-8-motion-0.jpg
+4f6aa067543b53e0d8ed3dface4950ed4610ae553873f65ef32060b19197d1da  docs/visual-review/bot1222/arbours-control-0-8-motion-1.jpg
+18ffdc941296a8ec0251b54eaa1ddcf987bd2f6a9f7b187bd6b149212352377f  docs/visual-review/bot1222/arbours-control-0-8-motion-2.jpg
+84c9147ec9120948b6aa8294e21b37f69f8b3eefb1fbedef9a7cac3e82e1a90a  docs/visual-review/bot1222/arbours-control-0-8-motion-3.jpg
+62eac209f34124dd659bc4ed4e2e3cd082946ced4bf3e4a9995ca4de23d0ff20  docs/visual-review/bot1222/arbours-control-0-8-motion-4.jpg
+8bc3f7027225a45da84ec927cfbf4d1212a0e8d86cb646f49c3c766f542c5d50  docs/visual-review/bot1222/arbours-control-0-8-motion-5.jpg
+dabd77e2c9ff72cf17d2a64abafa569b9dab36a66a9a405adefeb2e4b91034d1  docs/visual-review/bot1222/arbours-control-0-8.jpg
+7e60c726a1e951285bd5f42d03ec08aef25ebaf1082bd6b714734b9a427ebb18  docs/visual-review/bot1222/arbours-control-1-0-motion-0.jpg
+a337bb9335a94f3b3b4b472103b8db3869a3b70efec75599ea9d3f0a9f6947d7  docs/visual-review/bot1222/arbours-control-1-0-motion-1.jpg
+8895ea411fa83ae517820b46bb16f9ced6c87a69b8b61eac1c753679fc875a63  docs/visual-review/bot1222/arbours-control-1-0-motion-2.jpg
+0b32026d428079b3f1d09e1b59f8710f9114074a05bd1c5ef08f4e9f5b624ecd  docs/visual-review/bot1222/arbours-control-1-0-motion-3.jpg
+b876a88360af2d6483c293fe6d6fe9e8c16a01f978eaedebe977f749d79f3c42  docs/visual-review/bot1222/arbours-control-1-0-motion-4.jpg
+2893a4ff18a5f00e07145a7ac08a6d10d63e1df47c1f3de5df81ee95920dafe0  docs/visual-review/bot1222/arbours-control-1-0-motion-5.jpg
+694aaf136eb06489097e0131718330e520ada2eb000375934edb4b0fdb861909  docs/visual-review/bot1222/arbours-control-1-0.jpg
+ec3e65ee40399f08ff04e55777b1b8d9da18eaf351e4af770ac465d59e6c9fbf  docs/visual-review/bot1222/arbours-control-1-1-motion-0.jpg
+d6abf9c2e0063a73337c6a02c49b148d9d07b7d1b3daff176a88ca595c4cb2cc  docs/visual-review/bot1222/arbours-control-1-1-motion-1.jpg
+9e62ec384e3e537f08d4302577a36d0b6d04cd2c22e99a88ab9491beb5463950  docs/visual-review/bot1222/arbours-control-1-1-motion-2.jpg
+5ff207a2d0ce2cdd14a2f9406367809af3cbb3aab712c5dc9d8291b17c597d05  docs/visual-review/bot1222/arbours-control-1-1-motion-3.jpg
+cd5042f262e8eb4199b2c2f9411535762ca71aeff5a0b97342ab10ed2c6f5042  docs/visual-review/bot1222/arbours-control-1-1-motion-4.jpg
+591760e04c20f8db56ca550db0692ea5bf7f5043e12a4e4c60f847c9c695ff68  docs/visual-review/bot1222/arbours-control-1-1-motion-5.jpg
+93318bbdb7e41f60f86ceb38a9b20564817cc6faab3b86489f1d432eabdc9898  docs/visual-review/bot1222/arbours-control-1-1.jpg
+46fa4198edf417dc7fb53a68bd14efc7288c5be769ba7a7b105bed25a1ee9fc4  docs/visual-review/bot1222/arbours-control-1-2-motion-0.jpg
+54687e7a78db3f57a25f797bb33f4b1e6bb97883ea02d2aa649caee662c06545  docs/visual-review/bot1222/arbours-control-1-2-motion-1.jpg
+4b02d8e4522d3c5f4c112388be6a5e127dc75bed925747f18b2a51dda032cc60  docs/visual-review/bot1222/arbours-control-1-2-motion-2.jpg
+332da0e3533e6a2545b16e62d204fb4aff36f8369309c2521772affc0e630bf7  docs/visual-review/bot1222/arbours-control-1-2-motion-3.jpg
+f4738a649c84eb0af4c0c2c785d8c960fdefc9cb4138ff8dc8be8230c8ef6229  docs/visual-review/bot1222/arbours-control-1-2-motion-4.jpg
+e660dc94755be592a13e354c6b68b412201b73aab917097b9f916202b1f578f9  docs/visual-review/bot1222/arbours-control-1-2-motion-5.jpg
+05ad7d31737f33d978f3551ea9b00677ca6eb87ea35636713cdecfc20dc77cb8  docs/visual-review/bot1222/arbours-control-1-2.jpg
+cad674253acc87a052f082064a8f377ba22f9ba55d5b1befb33bd6160b7d51d2  docs/visual-review/bot1222/arbours-control-1-3-motion-0.jpg
+54a974326af8dfc40264af4a1577e65ef520060e35179a2449de60fea4add0b3  docs/visual-review/bot1222/arbours-control-1-3-motion-1.jpg
+007ada715ff2c018ca8565710257c2c7a1ef008c5ff1b4edbdf8961c13a71f16  docs/visual-review/bot1222/arbours-control-1-3-motion-2.jpg
+2dcbe2d31cf77f8a2757283fe51054be96b0dc6ac5c54f7397abef6667a08b1a  docs/visual-review/bot1222/arbours-control-1-3-motion-3.jpg
+28442c9dc39c11712c1e1c747b9f1fdf6d82d3740d5bfc22e08b5b66954bf874  docs/visual-review/bot1222/arbours-control-1-3-motion-4.jpg
+cd10d198dfefcaadfddba4b15aea774425c6dd4c469883d84eb316ddb6e85cbd  docs/visual-review/bot1222/arbours-control-1-3-motion-5.jpg
+ba9712d5957ed4bfd9d49cb86079ca06293b5885b6f0fc978f0d4ca070a05b9c  docs/visual-review/bot1222/arbours-control-1-3.jpg
+144e333c08018be8ba76ffb8ef5a7590b2d1efff5b8b2f115f73ff11d7f6c45a  docs/visual-review/bot1222/arbours-control-1-4-motion-0.jpg
+95f82ecf0f664a03833070709629b4d2cfd74ca3c69dc6ea49863623fc73df87  docs/visual-review/bot1222/arbours-control-1-4-motion-1.jpg
+8ec609387f2e5d0dbd8a9bff697bc1c651008ceaff1e3d10ccace30884efe3d9  docs/visual-review/bot1222/arbours-control-1-4-motion-2.jpg
+1c44c762ee5f2921a68641e88fbe49667cbbc5a350fa055d4e8c9da1fca5cc52  docs/visual-review/bot1222/arbours-control-1-4-motion-3.jpg
+7c75cdb4203f19bc0f47e44b10fd45163aabe3cfcc96077d818c5c47cb985288  docs/visual-review/bot1222/arbours-control-1-4-motion-4.jpg
+26da1971f7303314fafdf05d83be952339a9b75f1a4b54cf0d3227a8df4712d0  docs/visual-review/bot1222/arbours-control-1-4-motion-5.jpg
+7c6c6b740e54665ddc05a7ed3080518d77151390a570aa78ea656f632ff53875  docs/visual-review/bot1222/arbours-control-1-4.jpg
+470d94c83f337ac02b7701f505158cdad168dd1ef9a134aacf8ed1aa571f2eb7  docs/visual-review/bot1222/arbours-control-1-5-motion-0.jpg
+e39ce0382fe05c951bc392880da2d1d68b534a93fe60ace7551936ba8af3e05b  docs/visual-review/bot1222/arbours-control-1-5-motion-1.jpg
+4271ab5ec44624bacebb6c02d93d4aba0634b9765a67ad1c0f551a6d9559ab7f  docs/visual-review/bot1222/arbours-control-1-5-motion-2.jpg
+dd11f62111c13803328c4731db79ce46247238768074f4e94373a7944e04db06  docs/visual-review/bot1222/arbours-control-1-5-motion-3.jpg
+a929eae1b5a3ffd4caf373c9f23fcec7b607fed54e48b675c120ac4f7099d01d  docs/visual-review/bot1222/arbours-control-1-5-motion-4.jpg
+c8540d7fb5d4acb1fe77c90701e83986f9d64d2a228da9ba0d32cdcb66758e72  docs/visual-review/bot1222/arbours-control-1-5-motion-5.jpg
+80e4c73ec427d2f9b61d3ad00c761c59c86231160162dccf0ff19cf700351677  docs/visual-review/bot1222/arbours-control-1-5.jpg
+ac653c06805495f5a4cf9bb63128e8eac2648f7cf4fe45924c61ce15241778c4  docs/visual-review/bot1222/arbours-revised-0-0-motion-0.jpg
+397fe109dd38ed8036b4c3495c7f4cb50b5e0645c056bc3928b08ffb2432560e  docs/visual-review/bot1222/arbours-revised-0-0-motion-1.jpg
+89fd9179c90c775f0b4ad5ed02b61317961b5dd6533e4824b9ece4e80b55bd89  docs/visual-review/bot1222/arbours-revised-0-0-motion-2.jpg
+b3666fa865677d50f51a978dad18987eb9bd5f5689aa24b8bd094692010f3457  docs/visual-review/bot1222/arbours-revised-0-0-motion-3.jpg
+c7fb31f01e15e875c3590319b8ffcdf891bcf8a69ef04a57139327c38d73a3be  docs/visual-review/bot1222/arbours-revised-0-0-motion-4.jpg
+37a4a8c20512aa6f4fd430b7d145b3be70e51bd8ae2597cd7b0a8da2ec10c20a  docs/visual-review/bot1222/arbours-revised-0-0-motion-5.jpg
+fc76726cc9f63e6e7fda8825a1c9362a4e2370f2a3b6394998a4d231ef7a1491  docs/visual-review/bot1222/arbours-revised-0-0-turn-0.jpg
+207fa040d7f4cd4d3355878592c9ba201d797ea230f475a886dccf109fbbc026  docs/visual-review/bot1222/arbours-revised-0-0-turn-1.jpg
+823f3dcf4e938f8fef4ab0dd065f88b1f5428b6d449a94263854d526c5b25175  docs/visual-review/bot1222/arbours-revised-0-0-turn-2.jpg
+059a4019a447d90cffc7c585583a891c11bf8f14f0f3f8d20510bdccf2620cac  docs/visual-review/bot1222/arbours-revised-0-0-turn-3.jpg
+689c95264802c9ba1d7c2e58c5d52833ee4d21f879a240dfc67d8dc230d82ab0  docs/visual-review/bot1222/arbours-revised-0-0-turn-4.jpg
+ea01b75fc4633379a2b3b9af2d429775c22e97bd9b0ce9fbc5658d996e5e13e5  docs/visual-review/bot1222/arbours-revised-0-0-turn-5.jpg
+ba6e0b9f31b6354c98dde95387503d5d36dad79c6a885c48779741348262d344  docs/visual-review/bot1222/arbours-revised-0-0.jpg
+7055b9bd316f93af112b56c7859e97d2aaa8497810f80cf1a91e9a13520f6bf3  docs/visual-review/bot1222/arbours-revised-0-1-motion-0.jpg
+59dbf63de1e97361563af821ff2bfa3e9d4f768f27f4c8976fd0e1e5fdd88116  docs/visual-review/bot1222/arbours-revised-0-1-motion-1.jpg
+0f2ab614daccb7c31c25435bfcc4ba4700271c153d441f5dfb9ea820f248348e  docs/visual-review/bot1222/arbours-revised-0-1-motion-2.jpg
+286629a15d0714524e9f27a4da8df65a62e2f7ed001a4ab20f794f47f0e1bfe9  docs/visual-review/bot1222/arbours-revised-0-1-motion-3.jpg
+01d10f03a2966f5e95121b05c75dbcc848d48de826608ff448286aee50c08dea  docs/visual-review/bot1222/arbours-revised-0-1-motion-4.jpg
+627ef23bf401add3f8d14a166969426977a8c45fe5a69ab3095b95f8c6120589  docs/visual-review/bot1222/arbours-revised-0-1-motion-5.jpg
+4fad89e868579251a9a468ebe2eab799845555f3b3072b336fd2d30bd1e1e25c  docs/visual-review/bot1222/arbours-revised-0-1-turn-0.jpg
+f18a2358e7f9267b54a5c3a9cc6116fd8c87bd6489a758e0c52d70249c4fe406  docs/visual-review/bot1222/arbours-revised-0-1-turn-1.jpg
+fa69eb4f9d5006a9089c035efd2c66953abd19211d84c14ea77a7d08334412e8  docs/visual-review/bot1222/arbours-revised-0-1-turn-2.jpg
+961f89ab6edbfe52a6eca93d8112a578ca1f0b1c6c86a1d92ad42085ef6bc5bf  docs/visual-review/bot1222/arbours-revised-0-1-turn-3.jpg
+0441fe3aad89b404367d322797109eae728d11049fb3930e67b4a27b0a3f9769  docs/visual-review/bot1222/arbours-revised-0-1-turn-4.jpg
+0ac845d71883bae5317aa3a111e52d0f067f03ae8ec4d25156adc8950ba318d2  docs/visual-review/bot1222/arbours-revised-0-1-turn-5.jpg
+304648f20806755f66c4c848287ff715865cee2637b06b4a5f8889013bb1715b  docs/visual-review/bot1222/arbours-revised-0-1.jpg
+6f3e40828acb86d0a2be7eb8715ba7335b72c2c77d4c39dc921593fe6e0f2ea1  docs/visual-review/bot1222/arbours-revised-0-2-motion-0.jpg
+96ee0dab2bdbc5c3919cd18d52e32a5647246f4a1b33368c0265ccbfae194e8f  docs/visual-review/bot1222/arbours-revised-0-2-motion-1.jpg
+61da28ed31cec7182ae487866a0e1b75fddf11a7f0a1d99953daf45735670f75  docs/visual-review/bot1222/arbours-revised-0-2-motion-2.jpg
+bd14f9601cead6a3180e9500de145ad8e8b3c8d476e26eaae00497c018ea5a78  docs/visual-review/bot1222/arbours-revised-0-2-motion-3.jpg
+a0ca08add98113279ddc3428fc060dda43c0632d3a27d7a29bda13193e7bb2c9  docs/visual-review/bot1222/arbours-revised-0-2-motion-4.jpg
+fc55ae0b71563410e215a03453db647f1312c326365c4aa99332f04036251261  docs/visual-review/bot1222/arbours-revised-0-2-motion-5.jpg
+4b69510e3c910bf696d2abbb943653f755cf66980d748ce5b6277b3becb646a4  docs/visual-review/bot1222/arbours-revised-0-2.jpg
+1c3db4b03693915aabfcc6d810e82e10b7032d3530585f33c9c63bc6d92e32fc  docs/visual-review/bot1222/arbours-revised-0-3-motion-0.jpg
+d5bb5d8fabdc9588b1bca71d9124024283c302fc2ca733d7da3a4fdd38ffabde  docs/visual-review/bot1222/arbours-revised-0-3-motion-1.jpg
+d264fe61a00a505136e7971d3f5350827992d0d4487cfdac2b72dcb97fae9a5e  docs/visual-review/bot1222/arbours-revised-0-3-motion-2.jpg
+5785b1428563e27a5c8355d2201c751c1e43f5a4d2dc1d07da15d4cad905df3b  docs/visual-review/bot1222/arbours-revised-0-3-motion-3.jpg
+c958aa22c60f568e6c7979b4d25e736cbd9fda48ae4d0fafed993909c2bdea34  docs/visual-review/bot1222/arbours-revised-0-3-motion-4.jpg
+7cc7bd59c71e29c5d6ec2d49e81ba946931572bbf73866b4d1719173e9dfd794  docs/visual-review/bot1222/arbours-revised-0-3-motion-5.jpg
+d7537bc21ab7689786919c5ba376fa645df22cd9e48985eb525a49a41a4b0903  docs/visual-review/bot1222/arbours-revised-0-3.jpg
+bcb02654e453412dd7705ae7c29ad7efe4cb23ac5cf1ee658d5029fab90e13a2  docs/visual-review/bot1222/arbours-revised-0-4-motion-0.jpg
+16cb90bd75908f1278c75d344637768c9da6925a68996c9ae630aab23805de89  docs/visual-review/bot1222/arbours-revised-0-4-motion-1.jpg
+baee4bc6588a1f8fd86212eb1b48dc988c30b67fa334f1a87548222c5aa438cd  docs/visual-review/bot1222/arbours-revised-0-4-motion-2.jpg
+bff119d2460cb02a7239fcc4315450e75d773c326c8c30b5359644076b19ff66  docs/visual-review/bot1222/arbours-revised-0-4-motion-3.jpg
+500c751c9ce829b972c560ab3997835867a70b461cde1bc9a0666715ad21d434  docs/visual-review/bot1222/arbours-revised-0-4-motion-4.jpg
+ffc7de03dccecf548af3e18b4ce9c04dc37af66f76aa2d0744cad7d70fd32b2a  docs/visual-review/bot1222/arbours-revised-0-4-motion-5.jpg
+5651dd5cd4ffcfb2e1dbce0c293e4178171174a16a53572baa23847e995e1e72  docs/visual-review/bot1222/arbours-revised-0-4.jpg
+f460ddcfee46736fd1db9a1658f0cf8adb42a6b3cef4a20e3b3e93df584e30ec  docs/visual-review/bot1222/arbours-revised-0-5-motion-0.jpg
+d8ea55370315eb3230b95c1111cfc31051c8ed38be78b614db3af6847c707b46  docs/visual-review/bot1222/arbours-revised-0-5-motion-1.jpg
+441a980d5d67c4e70c419be18e2011ecad1e8cba13aa84f41728c5cc1877283f  docs/visual-review/bot1222/arbours-revised-0-5-motion-2.jpg
+f40ba98c2a59448d1f697ea17ed9cc4316133a518bce3bc47c898363286fe38d  docs/visual-review/bot1222/arbours-revised-0-5-motion-3.jpg
+62f70f1b1ced47ce91a6ef2db8ef84e00cf622c47890255148e09415ef593311  docs/visual-review/bot1222/arbours-revised-0-5-motion-4.jpg
+28c56296148d55cc58ca5e606c107242311ae286fb20e54e4606e228fe21a862  docs/visual-review/bot1222/arbours-revised-0-5-motion-5.jpg
+df81ac674b86ea3e278eb513d0e86b52148d61c3bb4679cabf191da1b87011fb  docs/visual-review/bot1222/arbours-revised-0-5.jpg
+4058b2311564d43b1084068df5196697102f497b29b02fba81bf223ff34f585b  docs/visual-review/bot1222/arbours-revised-0-6-motion-0.jpg
+21c58e359a7058960f2dca5676cbf26dc8692a40055d140fbc2f8fd360070e4a  docs/visual-review/bot1222/arbours-revised-0-6-motion-1.jpg
+316e2c2252458a09783b637aa4ef96d415c581e6a43a021c0e7a1d0b966f8727  docs/visual-review/bot1222/arbours-revised-0-6-motion-2.jpg
+b586b7ed8b4a4945094ffc19a24cb99629e2fb904545212ad5b8373583bb433d  docs/visual-review/bot1222/arbours-revised-0-6-motion-3.jpg
+37138c361773f4ae971d6a358cb4bd061eb4789b07b23a09b0a043e244b5dafc  docs/visual-review/bot1222/arbours-revised-0-6-motion-4.jpg
+e91ab0353797879fc6b5cfdbfd7612298479e69f186f796dd80401dbcd27a52a  docs/visual-review/bot1222/arbours-revised-0-6-motion-5.jpg
+612b11c944ed856fd2af71ac64db66f4f295492de0d1e51bbbfd254ce5311de3  docs/visual-review/bot1222/arbours-revised-0-6.jpg
+f1856531fac2a43639174a65e70a233a76ad105266d5ee4620efa0d1568f0c50  docs/visual-review/bot1222/arbours-revised-0-7-motion-0.jpg
+3eb92eb731fb8d9f8a3d7a71746f69e3c006b25d773c1c34598104b5bdc3a366  docs/visual-review/bot1222/arbours-revised-0-7-motion-1.jpg
+4467b15f526cf4234e6c542668ab3004bc48e53e29c27b6dc47c2314c21ef373  docs/visual-review/bot1222/arbours-revised-0-7-motion-2.jpg
+e2ac16da1fe8f10bcdd9bb0d7b87755ec3575af5ec34193fd87a24f47af0941f  docs/visual-review/bot1222/arbours-revised-0-7-motion-3.jpg
+3071567d7a5a2c5fd87bcbe6f49449a559222a1346e04dfe50e15dda056a5ffd  docs/visual-review/bot1222/arbours-revised-0-7-motion-4.jpg
+4d3526a594a5e2eb1adff8622eb7cdbc1c1e755371ffd347f85519b7fa064dcc  docs/visual-review/bot1222/arbours-revised-0-7-motion-5.jpg
+541bd44a4b5cafb8c6e4f84288ac2b2fc76939148368daa7c7e20f02ea280c40  docs/visual-review/bot1222/arbours-revised-0-7.jpg
+df59a244bc4868780657b06e420218cbb41571eec11f7a5f7eac3576513f3180  docs/visual-review/bot1222/arbours-revised-0-8-motion-0.jpg
+fa924817e69f45e1ffdd3884d7f435e818e32865ed4409f82a92c5941965e2d7  docs/visual-review/bot1222/arbours-revised-0-8-motion-1.jpg
+089b0a16411d82527d4f6ac58b3a75c07e1e995fb0ad6178653fb15bf3f9fe93  docs/visual-review/bot1222/arbours-revised-0-8-motion-2.jpg
+cb1f6271cee8dc4fdaac504801bf15a4fa9203a4b19ce4b1fe5a0a4b916e9722  docs/visual-review/bot1222/arbours-revised-0-8-motion-3.jpg
+1f1e3a3bfcadbaf374351c73aeb2f5f167b635fd797fc870a32dce1340285a86  docs/visual-review/bot1222/arbours-revised-0-8-motion-4.jpg
+9b0bf486b3dc965f3edd16815cc604e81878c48eb7ae16a9df1547309c353a81  docs/visual-review/bot1222/arbours-revised-0-8-motion-5.jpg
+62e1edd4232b580a9ffa67195238c6c9dda4e5f31407a45ac894ccb789fae51f  docs/visual-review/bot1222/arbours-revised-0-8.jpg
+6165bffb57b38eb71c035ab0d26c5842ff6758df40015e5f908c20c30e1d54b8  docs/visual-review/bot1222/arbours-revised-1-0-motion-0.jpg
+d968a1b3e867cf695b948593fc119728bae2cea732739452006d050fa1db5bbf  docs/visual-review/bot1222/arbours-revised-1-0-motion-1.jpg
+b3115506e303d2fcf0136d5770c8c1c491cdddd6b3620362a0f073aa1fce3f83  docs/visual-review/bot1222/arbours-revised-1-0-motion-2.jpg
+8e4485868d1d402e4a25757a3e6a5e0caf6c97952d078b4148f9039c67f99e3f  docs/visual-review/bot1222/arbours-revised-1-0-motion-3.jpg
+69f30ed11fdd2833bc2731c5449ea1f3d29640882fc445bf4775a016e314c52b  docs/visual-review/bot1222/arbours-revised-1-0-motion-4.jpg
+a79ae92dae5bc5a81621924bd5866100300444269dd57992ff240095b2ae250a  docs/visual-review/bot1222/arbours-revised-1-0-motion-5.jpg
+f0c7e69d972d89a1f6e3ccd7b4a44b93c90ccf8f838415cea03e2bbe1a2d9b94  docs/visual-review/bot1222/arbours-revised-1-0.jpg
+ff90e6c75c72c4656d4e7456fae09591a9e9c24c5f1bad19201532892109ca97  docs/visual-review/bot1222/arbours-revised-1-1-motion-0.jpg
+765a567920debb5688064cf6744e9d41b31561c7b2d0047d4013b51078808279  docs/visual-review/bot1222/arbours-revised-1-1-motion-1.jpg
+e175e1656d76297f4b968d6ca1be00a1a84bcaa3eb087e108f33ddd4eb155ee5  docs/visual-review/bot1222/arbours-revised-1-1-motion-2.jpg
+9a89f1581dc2dd7c73f5fe4d912b71c361009d7f7b2f7ab1d8d48081a3e5b3b8  docs/visual-review/bot1222/arbours-revised-1-1-motion-3.jpg
+91ec19f0781738f302ef013204f7e9627898bcbbbd941a10bd52ef12e6d01a7a  docs/visual-review/bot1222/arbours-revised-1-1-motion-4.jpg
+00604755e0158cb4281c5376e5b9b2bbd1a9cf92758a51f45fff5c13bfaef73f  docs/visual-review/bot1222/arbours-revised-1-1-motion-5.jpg
+753f734e4cb591b9e1951cd6a086af43c43d0f53492ade5c9fb6422372c694e5  docs/visual-review/bot1222/arbours-revised-1-1.jpg
+ed508a6cc34ea0f8aa5bdc1eddf903f2105a70e27777a98a5f67124a5e3c6ba7  docs/visual-review/bot1222/arbours-revised-1-2-motion-0.jpg
+b6367ebc5d9431dd82e5c0c0f5bca56c76e7a88fb1d99017aba95eb3eb338579  docs/visual-review/bot1222/arbours-revised-1-2-motion-1.jpg
+46669f4655d3786871b77f130ed4ab7db8d4bb3526356fe5e7d3aeeef82f0c41  docs/visual-review/bot1222/arbours-revised-1-2-motion-2.jpg
+474bd383ffdb13d09e89178e9f08843a4aad88e0e6090fd38eea726d6b2fa03a  docs/visual-review/bot1222/arbours-revised-1-2-motion-3.jpg
+126f8aa2f7fc85d5dd888872a1a98f4ff61e9d4073860580c6ed513d4d07d7b0  docs/visual-review/bot1222/arbours-revised-1-2-motion-4.jpg
+05b0c769783187e22ea4a391ff67d1af9ee58f55558f571905955fba998f029e  docs/visual-review/bot1222/arbours-revised-1-2-motion-5.jpg
+23176152251c7ae5c6319bbb154c26d3c2b2c2135f8c0956efc261c518fe06a7  docs/visual-review/bot1222/arbours-revised-1-2.jpg
+e30eb96a450be14e41303caeecc93175bd478a32aae2fee16de16842b441f5a5  docs/visual-review/bot1222/arbours-revised-1-3-motion-0.jpg
+9bb7d0eef3cd7ef0a06ddfe910e8729afd0f873d79813a8cb9b538fc83a31691  docs/visual-review/bot1222/arbours-revised-1-3-motion-1.jpg
+53b58ad270a5e286b4f40748c0808361e88be3c14ca522451e867dee098766f1  docs/visual-review/bot1222/arbours-revised-1-3-motion-2.jpg
+3f6aa00d5404ede3579bd4dffe62e50386a29d0b653c828b650d12d8981bd9fa  docs/visual-review/bot1222/arbours-revised-1-3-motion-3.jpg
+d4d5e2ad068b6ab6b7f7faabe1266cd947cff2f125f0223e8371e440ef291cc3  docs/visual-review/bot1222/arbours-revised-1-3-motion-4.jpg
+4635ecefe2d7d492552a9016d9a5054d2b5f12bbba3fd336156ef9700862a3ed  docs/visual-review/bot1222/arbours-revised-1-3-motion-5.jpg
+63011bc2b24a77ff70d163091a5ba504b10130e8cefa43e093cf309d6e8c7d50  docs/visual-review/bot1222/arbours-revised-1-3.jpg
+8a433516302c71304a2dfa827905de422fbb2cb48dc813f02709985f02c23641  docs/visual-review/bot1222/arbours-revised-1-4-motion-0.jpg
+f9e78a791b8d5e10f10f7661d67829a6ff000a5e2dee0ef11627b639d576e833  docs/visual-review/bot1222/arbours-revised-1-4-motion-1.jpg
+a02b26b91e8ecab211e1fc1f421988bcae8e2734de8980ac0fbc8861bdb6ac0c  docs/visual-review/bot1222/arbours-revised-1-4-motion-2.jpg
+7b849346a4f4b08c30c57114f22a7d77e408fcffbf3eb76380e251f82b6674c1  docs/visual-review/bot1222/arbours-revised-1-4-motion-3.jpg
+c8993269adeaab94c898e09a0731979d54a125a2d1ec9c35cf71f949ac420f70  docs/visual-review/bot1222/arbours-revised-1-4-motion-4.jpg
+85cc591c7b145792a9d1b0b2cf37fec67afd94190f8df2e1ac399ea23f810c6a  docs/visual-review/bot1222/arbours-revised-1-4-motion-5.jpg
+500d626069ea08dc42b42a8648d9274221e4604163144cf9d8117992cb36627c  docs/visual-review/bot1222/arbours-revised-1-4.jpg
+7a097b27a8d3cbfb6c76d222bfb34ecf6011ea6f14aca6aca01331dac9e877f3  docs/visual-review/bot1222/arbours-revised-1-5-motion-0.jpg
+dde167a7a0e0c609fe7f324e46421f6731412de0c769e9a107093f5884e0704b  docs/visual-review/bot1222/arbours-revised-1-5-motion-1.jpg
+2ae6cbef881b28e3fcf623f9882fbe964a824bbcb8a8e02f5a535f3a5220f5c6  docs/visual-review/bot1222/arbours-revised-1-5-motion-2.jpg
+4531249a82338bec8c3e6f5c015fe0f3ad138c19e7aa4bcaafd7084804b92bd8  docs/visual-review/bot1222/arbours-revised-1-5-motion-3.jpg
+18cc4909ce47cedd5f573ab75898475ee6edb4e51304e8fb1f49ffccedf2c397  docs/visual-review/bot1222/arbours-revised-1-5-motion-4.jpg
+2b17d47ba545eb2eca780d536a232b130073461bff54fb892262bbdc0de16018  docs/visual-review/bot1222/arbours-revised-1-5-motion-5.jpg
+4b1c69722611d5c14f0aa3bd3dcf85e2368a2bcb9a0b972bb2ce8b9a6d398a06  docs/visual-review/bot1222/arbours-revised-1-5.jpg
+72f62f63aa7982e900895bc904552eb24d9ce93ab987a13cc082b832db0aa681  docs/visual-review/bot1222/arbours-control-0.json
+0f9001f0b28618c82b392b8caf0f15ad79aadcdad6fcf306a18a3d1a69e51ccb  docs/visual-review/bot1222/arbours-control-1.json
+552d439bfc99c107abc21b11f1850ae6d1fd3077b4409ffd3848a5cc4dc8a987  docs/visual-review/bot1222/arbours-revised-0.json
+78b9372c9f830dbe6653dea6adcf6a91b317106688779ceea0e92edb6e9eead2  docs/visual-review/bot1222/arbours-revised-1.json
+daec96897522731d68ad83a6679bc3c873a9e8d4949f114c0979652ed6c9f186  docs/visual-review/bot1222/canopy-all.json
+3887a5ac6e3d3193247b81d1bf0b241b801cb38334e11772c576588646e75c8a  docs/visual-review/bot1222/canopy-stats.json
+077f3122103d3d27dec54cf1a8b45b92ed586057d8b928286fa07a0b57089070  docs/visual-review/bot1222/canopy-surfaces.json
+e4da5d8792fc7bd248f61a9f71e0a0a45f9b5d54d837811fcb550df0371ccde7  docs/visual-review/bot1222/canopy-geometry.json
+5fb6fa8b121ec30de5838f0aa591e02c91b5f68088c4a2934f03376abe2f3d5c  docs/visual-review/bot1222/canopy-floor.json
+1ec1d9a2e542129efcc26175237117e7d5191b982399623d90005806dbee9c2e  docs/visual-review/bot1222/canopy-flower-colour.json
+d01d110ff6159ddd32cd8e2251733adc762b945cd700c444e108e0c6fdd6ee6b  docs/visual-review/bot1222/canopy-switch.json
+a484e9e6f23a73e9f2b215832c9a2b7fdb1e34ef81cedbf1faf3f7546567451d  docs/visual-review/bot1222/canopy-matched.json
+9f6b8d1130295ae1eddb39999a5f0babdc43a76f42c1f88451250d523bbf3ccf  docs/visual-review/bot1222/arbour-range-control-0-0-away-0.jpg
+9c40a2810da446a3b31a8a4eae2c5c7547a3e477adfbb043199a0e371b18a8e6  docs/visual-review/bot1222/arbour-range-control-0-0-away-1.jpg
+7ae4f1d40ae797c624a2b3a2279cc032e84c2e75d303b91f554f6ace6dce1a10  docs/visual-review/bot1222/arbour-range-control-0-0-away-2.jpg
+10dc8d341a655c047449926cdc990fbf3d918fdc6fb6327252eadf7eb46dedb8  docs/visual-review/bot1222/arbour-range-control-0-0-away-3.jpg
+fe500f76718612ecb7c2680f3d8ad49bf96e2c46448b1bcecb4a34891985ea2d  docs/visual-review/bot1222/arbour-range-control-0-0-away-4.jpg
+a25724af2398fc9739d9e6ab43dc0b5e3e65c5cea90219419c3ee4e00f18b44e  docs/visual-review/bot1222/arbour-range-control-0-0-away-5.jpg
+5d005a7f1e1fade12e179a65ec8c4b886b020b7c7a37911419d2069b91fa9ab6  docs/visual-review/bot1222/arbour-range-control-0-0-away-6.jpg
+db35d8b215ba45fac79d77b23715ada5a1bc54f99d12311eae88a76696c49363  docs/visual-review/bot1222/arbour-range-control-0-0-away-7.jpg
+21fd2af065d67845be1b49b0a1d1f19eaedbae0750425a7ef06cf34b13c08409  docs/visual-review/bot1222/arbour-range-control-0-0-motion-0.jpg
+f2fbed4d1c631e0ff9b5ba58ebdf6f47119d3ac008cda1d5fe7a87cf6a3c3273  docs/visual-review/bot1222/arbour-range-control-0-0-motion-1.jpg
+85e699b32c24c72e865dfdf4e3e6593cc3b24611551b39f45ef333fa73870e2d  docs/visual-review/bot1222/arbour-range-control-0-0-motion-2.jpg
+23b8f2c33657883516f03ba07db597f803c731ff716a2cfa9f60a953e0905b7d  docs/visual-review/bot1222/arbour-range-control-0-0-motion-3.jpg
+57bda8f3281641f628c91615ac326c405605a4eea3efbf7dbdf1112e4e9aa0cc  docs/visual-review/bot1222/arbour-range-control-0-0-motion-4.jpg
+c80501a01570d2a8c4b7a21a49d7584f331509ab0a94ba2e0b5a2a6556e4b239  docs/visual-review/bot1222/arbour-range-control-0-0-motion-5.jpg
+9718a9b3285325231275ede8157ade1335e5c9087cee9442915dd4deca9847e7  docs/visual-review/bot1222/arbour-range-control-0-0-motion-6.jpg
+a85ef32dca89a0b6e19e9ee50877b99b23a1ab2999ad536314e55fa94527c0ce  docs/visual-review/bot1222/arbour-range-control-0-0-motion-7.jpg
+91fdb83ac85f7ce67d1251f4d66834db1a82f41e2de754a889159fe6d3355550  docs/visual-review/bot1222/arbour-range-control-0-0.jpg
+4065c08da05aebd3bbc30c433b68abe9815b0a4fe617531d686d5c045bd2c21f  docs/visual-review/bot1222/arbour-range-control-0-1-away-0.jpg
+aa030733a63c6c7f1a396ce0bb168194be20c579203b3289ec1a943026a1ca7d  docs/visual-review/bot1222/arbour-range-control-0-1-away-1.jpg
+08669b37253aee56f3f2446b976755f1cb8c3e4acc2572ca27e575d814a81da5  docs/visual-review/bot1222/arbour-range-control-0-1-away-2.jpg
+e238cb833791ca3831c439add646c33915b7356108d704726bba5b1397e87178  docs/visual-review/bot1222/arbour-range-control-0-1-away-3.jpg
+f32756e23808b92a23154dcdfac11e29af09713ce68eaf5e13f878112a5eae84  docs/visual-review/bot1222/arbour-range-control-0-1-away-4.jpg
+9bb593a2e4f7b85e711745d7ece6354162cef7d7861034f58dcde73f7476a33b  docs/visual-review/bot1222/arbour-range-control-0-1-away-5.jpg
+a597b2aaeccdd1ce32e88e0d22c9477d9934ea32c5ff2d296ed77e62b05cfb32  docs/visual-review/bot1222/arbour-range-control-0-1-away-6.jpg
+f615abc238bed90a2b23709ed6da5d4b7235806ddfacccee36e1ede69e28474f  docs/visual-review/bot1222/arbour-range-control-0-1-away-7.jpg
+751ccefe22266e3207be85eae18e27445b16442c47a17768a68af6ab1658487a  docs/visual-review/bot1222/arbour-range-control-0-1-motion-0.jpg
+24b731178a10b2b270b8c7819cb15ce2e85d27fe736df83c36afbb67d1ff3893  docs/visual-review/bot1222/arbour-range-control-0-1-motion-1.jpg
+1aebee26049058164b7ab56684c4807a9c7b84449cdf98de39aaa86f7c389d29  docs/visual-review/bot1222/arbour-range-control-0-1-motion-2.jpg
+319da81a2cdfcebf337e53f2279c5b93fa6da44115293405335f28111e56ab15  docs/visual-review/bot1222/arbour-range-control-0-1-motion-3.jpg
+1dc0e4f6f17239f59a90ecde4aff1c2c1a462a71e62f34479bc9fe55ed95942b  docs/visual-review/bot1222/arbour-range-control-0-1-motion-4.jpg
+c6729912dd7623cac6bbeb529da699ee406df9d04cc5b7f5e50a0e6d095812e7  docs/visual-review/bot1222/arbour-range-control-0-1-motion-5.jpg
+35e6f3e9b376bcfef2e7416c11cb727584723139f2d44eab6bde36e94c400618  docs/visual-review/bot1222/arbour-range-control-0-1-motion-6.jpg
+7ad7f148e1577ab357d3f78f554d6e7a67d85152d464896ed7c613844653948e  docs/visual-review/bot1222/arbour-range-control-0-1-motion-7.jpg
+428eddebfc1270f9b8ddf32b3e391bd9095131aeb3ef68010104127b26cf5f4a  docs/visual-review/bot1222/arbour-range-control-0-1.jpg
+42ae0c80134a55fee10b162254ad865147cc771317619a6cedc8608ec969397e  docs/visual-review/bot1222/arbour-range-control-0-2-away-0.jpg
+fbb724ad18e93ad959eaebe9a7fc367fa3bf69c88b0ffe80be7e36062bdfa52b  docs/visual-review/bot1222/arbour-range-control-0-2-away-1.jpg
+02e9c59a458167295c2f1adb67679b4592dd93472c88b13e72ab046b8b831572  docs/visual-review/bot1222/arbour-range-control-0-2-away-2.jpg
+5c7ee9744cf975d22a8f510d6c4d15a5d3786d121734d90ca06e1ca5ed272b46  docs/visual-review/bot1222/arbour-range-control-0-2-away-3.jpg
+4788b8736101b85001968371a4f058393870cd2d4265279d9c947fe0440474ed  docs/visual-review/bot1222/arbour-range-control-0-2-away-4.jpg
+9231882491a903e3468dfe2485f8d7ff34ef6ee300c011f22344f03c0ffcf119  docs/visual-review/bot1222/arbour-range-control-0-2-away-5.jpg
+6e87e1683791823d1c24053a83a62ef8158b925f1e4cc6e6f8cd266e027e6661  docs/visual-review/bot1222/arbour-range-control-0-2-away-6.jpg
+8fc34a2125aeaa0754b749e63e36f552cdd0d2a3987a7a60fab3d1dd965e7f49  docs/visual-review/bot1222/arbour-range-control-0-2-away-7.jpg
+a7dc0ba278af0e998bf3c93e17e2fa3a0ecfa9df71a410ab8ed00daa9f17e1ae  docs/visual-review/bot1222/arbour-range-control-0-2-motion-0.jpg
+4ecd36a78065ff3d6cfd6e50c06efc7606ce7f24fd2e48b6b82ec1819131692a  docs/visual-review/bot1222/arbour-range-control-0-2-motion-1.jpg
+7537a9b127ba712ded0b81524468307a7dc11940a66a101cc675cae6b17e3cf5  docs/visual-review/bot1222/arbour-range-control-0-2-motion-2.jpg
+b92f815cb015da96b86f79561a603427cef8dc80a3b7406c0ec944a8c93a8b21  docs/visual-review/bot1222/arbour-range-control-0-2-motion-3.jpg
+cb7ca9686a54e20e3a01e649ba80a459ba41d58b81366b579a6a5efd37cb72ba  docs/visual-review/bot1222/arbour-range-control-0-2-motion-4.jpg
+894e580db2c019744761559693874cb24358da837bab9902a5f5109797530d62  docs/visual-review/bot1222/arbour-range-control-0-2-motion-5.jpg
+100665a6cf23393d42652d8313e34078d770255b2ec13b0ef48f5d2f4f850e99  docs/visual-review/bot1222/arbour-range-control-0-2-motion-6.jpg
+7bedf8a572d4eb67b4214aa06c422282219aada653e841faeeba8fe07cad0153  docs/visual-review/bot1222/arbour-range-control-0-2-motion-7.jpg
+a7aca5d32ae957279384c44a30f10672fe481cc2f0faad2399395575678be290  docs/visual-review/bot1222/arbour-range-control-0-2.jpg
+6e1d25f44a88f4a41b5855e3f4ab5ba3a6329c6728601ad87de6de3ec3bfb718  docs/visual-review/bot1222/arbour-range-control-0.json
+b1dfdd0f164dba8bc101c556b27d30bd0bb43ef26f76f0859912c71e6d5320ab  docs/visual-review/bot1222/arbour-range-revised-0-0-away-0.jpg
+020be466b3608e9fddbf98ed7435e2238a6be6bdda52d8426294078c908d3acc  docs/visual-review/bot1222/arbour-range-revised-0-0-away-1.jpg
+ab4de2747ed0b59ea01ac09163493bfce3bf6026bf9f8b100cc156417d66c5b0  docs/visual-review/bot1222/arbour-range-revised-0-0-away-2.jpg
+9e762b846335cffd3bf7f78a477939843b278c936dd89ebdfb516b3a31b59685  docs/visual-review/bot1222/arbour-range-revised-0-0-away-3.jpg
+249993016960ee7ed3ea6fe1e176467d0f18d7730c2ebf84a1f391e752170d3f  docs/visual-review/bot1222/arbour-range-revised-0-0-away-4.jpg
+31acdcbc027e4e55703451ebf4663e9b3139340d01f988136a4c527e31674486  docs/visual-review/bot1222/arbour-range-revised-0-0-away-5.jpg
+79f294439d987b244ad16b3c92abbc63d78107d53bd8ff625c55a363b0a4c2ff  docs/visual-review/bot1222/arbour-range-revised-0-0-away-6.jpg
+2709d86ec39ecd0d48c3f5a262671719791fd516bfc18ae316e7134e6cbb5558  docs/visual-review/bot1222/arbour-range-revised-0-0-away-7.jpg
+960e7c136cc04659733d5a00a1c5bc0b351987fc3777fa9d9c2420b39a98219f  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-0.jpg
+d58b353a5af4e9561d465efc64f62a2a275f31a959a13790ffa42bfb447c9846  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-1.jpg
+67abbc07dd5e39e5ade73570452d0c0cb6f5049475bd7a0e73371baf29ed6294  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-2.jpg
+756aca318e9ed11240dd75f08041250ba3ab65a7fed6195b1d3b96bbd75e157e  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-3.jpg
+1f83870cb60d68e3f8e8d6c5a42d8d28ac4b374a20280a51bf82d37759a47628  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-4.jpg
+960cd66974560ab179aae325df8fb4353d34fe43164591099bc346173958d28f  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-5.jpg
+4d701a471e5a357f212a4cac98a717ca51f1b27820b53a05f7a01b3f35704c54  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-6.jpg
+987a67988f426b99b54dd72d79eca380c5108e407a779d49e261e8e4b111e146  docs/visual-review/bot1222/arbour-range-revised-0-0-motion-7.jpg
+e030f444e17eebf6122c306645cc3fa9128e2749d476d0ef8eb702642fdff7fc  docs/visual-review/bot1222/arbour-range-revised-0-0.jpg
+94e5720af9f4ea67e7e34f172fb1bb0bfb9dfb1099358dd1e350650b6b09804d  docs/visual-review/bot1222/arbour-range-revised-0-1-away-0.jpg
+7d449104932f6cf76007ad70629b782f6572da33f32898f9a86c16c0c0e36af5  docs/visual-review/bot1222/arbour-range-revised-0-1-away-1.jpg
+a24603b946b31f193c2c2f017b08e4e96093e30d6db5c225e11b51ea807238ea  docs/visual-review/bot1222/arbour-range-revised-0-1-away-2.jpg
+8bff064ef5144aea5313baaf26158923111874d5f93310928c8a9c165303cc24  docs/visual-review/bot1222/arbour-range-revised-0-1-away-3.jpg
+d9360c98d890c7ea2b649ab2158dc422c85ab885efced87471b9428ac6a32d8c  docs/visual-review/bot1222/arbour-range-revised-0-1-away-4.jpg
+975ad0b00f03c34bd80d768d06ea62a92e97b337100bd81a4f113e5a6e65c74e  docs/visual-review/bot1222/arbour-range-revised-0-1-away-5.jpg
+02bf6c8d8bf12df0f74db9ceec19e0ebc6ec717b9cea7adf3c81a0fb5e953e5e  docs/visual-review/bot1222/arbour-range-revised-0-1-away-6.jpg
+30ab93515f4406f4584d088095e5b655f1257c732a34434419c565ae555e94c6  docs/visual-review/bot1222/arbour-range-revised-0-1-away-7.jpg
+b30609e409abb56ed83a2c80fa87f69a00ed559b2149d5541206c61e83db9fce  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-0.jpg
+a0edaecd715732d14e690b8ba58732b1c2b19f2d28ac1a18fdd3b03cb19edbbd  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-1.jpg
+ca9ef18754fa84774aaf0043f6514984c57b663b965fbea54eefbce6647194f5  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-2.jpg
+a8bdacd93f8d0dfd03c3c5a23dfed7b85f042f98dfa13c52551ac26f9f9f75cb  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-3.jpg
+d6cf454d69fea486f4c0383695bb00d01a86d1768a02909de35cb619d348f19d  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-4.jpg
+dee49db1c40f0f8bf67617aab5c787e1f6451811fdd86dc1c3e2f6ed54a9689e  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-5.jpg
+b96f52795a88cfdf9fdf6a97ba4e0fc30a8ee51391ffe97f15af86545eabe81b  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-6.jpg
+0538bd62e65e0fd7161540ea11e7d3ba767623ce238e70b50c119d5d64d0f08a  docs/visual-review/bot1222/arbour-range-revised-0-1-motion-7.jpg
+7cff9c76d63b7f9ffbbc362a8d80fa7cc4a0b747b9332d5d9442d07843099223  docs/visual-review/bot1222/arbour-range-revised-0-1.jpg
+efdc5d35b1c1ae2a25876ba83390a9da2a9518893c9266f7a2ba1001b2e929c8  docs/visual-review/bot1222/arbour-range-revised-0-2-away-0.jpg
+2f6fbddda2e19e5c3e26ca9c6da84db58953a97ab70bc0ef29d55e16f76a1ac4  docs/visual-review/bot1222/arbour-range-revised-0-2-away-1.jpg
+744e468e23c0de1d81d53b032280f2581bbe256e95b26ae84f71b808d7ca7081  docs/visual-review/bot1222/arbour-range-revised-0-2-away-2.jpg
+3b1fa5bd4cecdad3952c8384a52d1487b121aff27fa407142eac2e0ff9a89f2a  docs/visual-review/bot1222/arbour-range-revised-0-2-away-3.jpg
+19f9d30efed4067b0f2885189d759a037798e721c748600ae83ec44422614ba5  docs/visual-review/bot1222/arbour-range-revised-0-2-away-4.jpg
+29faa023f23776660926857090f95c2451763644a6ca501fc9019dc48515b322  docs/visual-review/bot1222/arbour-range-revised-0-2-away-5.jpg
+d625fcd218addbbba7c45472be031781d09dbc2f6d85373c3b9a4fc494a0e863  docs/visual-review/bot1222/arbour-range-revised-0-2-away-6.jpg
+eac5890b09d22cff9bae6c7a8e5e6522878eb0ceb4ae1fe7540906ae59f3423e  docs/visual-review/bot1222/arbour-range-revised-0-2-away-7.jpg
+a2dc192c997b048858f52e94118740055c47906b7eac364117133d5801eb3e2c  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-0.jpg
+5fd7a35446745012a6f3346cec1b7bb670e76cac748ad28d6deac5637e0cc773  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-1.jpg
+0879fece58731ed46efa4027db33705a1b50853310cb2851920728ae21c72eb2  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-2.jpg
+1cdbb240da0693a571c51d94953dc41c5f20783a4ba0f3504cab7a32fc2bbe8f  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-3.jpg
+950b26cbbad47a0186db4d03204869855783466da902f18aca17cad5a807d829  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-4.jpg
+0ea19bb2c8279a99ace8a835700a52d9783e8ee9cb34892a743eff5a658c05aa  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-5.jpg
+27597ed72732f944e5434ad2093b8a5e22a79d5cb93463e11da5fd0c07f03f36  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-6.jpg
+9aaf6900c9b69ee30e1dd90b37df344846e84dad76fcb88bc66cb7d5a32335c6  docs/visual-review/bot1222/arbour-range-revised-0-2-motion-7.jpg
+2f079dce43d463d764edb9e3478b8d767d1d4559207e8b37f08435d54ac337fc  docs/visual-review/bot1222/arbour-range-revised-0-2.jpg
+b8aabaf014b74ec5e97862846771414085828a9292eccc8d22e330c6e9a1f9ba  docs/visual-review/bot1222/arbour-range-revised-0.json
+972718be2c5c92479bc2210be51d1a0fa4dbd04f206a7acfe70bab1cc88a29ed  docs/visual-review/bot1222/arbour-piers-control-0-0.jpg
+832366361460bd1e5f2f626ee9436dac1ff01a541a040d471c7a478bd3774f9d  docs/visual-review/bot1222/arbour-piers-control-0-1.jpg
+bf0b64d5ca144bf976104eb6937d47ec39d189cefdd80c98d300641735b4ea46  docs/visual-review/bot1222/arbour-piers-control-0-2.jpg
+1729ef698246d7ba92e4def11866594de038e38e614bc38f1021a5f4ff4a0449  docs/visual-review/bot1222/arbour-piers-control-0-3.jpg
+6b88263f58db25c83f620c3e34a235225960ff02917ff3fd0b49cd8893cde866  docs/visual-review/bot1222/arbour-piers-control-0-4.jpg
+259c355a830799e46a532b99825f336dbf39e2a7201c8bbf14c53866ccc66397  docs/visual-review/bot1222/arbour-piers-control-0-5.jpg
+e2ff7f9184e256a7da0debf5d36a1c819b8e7850c18791e5ac6857639b7e13b4  docs/visual-review/bot1222/arbour-piers-control-0-6.jpg
+77febc1a1bc3952d778d2cc54f2c5270f9b5800848962b29f63c4c2c9b5c1471  docs/visual-review/bot1222/arbour-piers-control-0-7.jpg
+44cfdbd200e476a07d6bc11493f436eb8f19fbd362e5c513dc4fef5d11c02f18  docs/visual-review/bot1222/arbour-piers-control-0-8.jpg
+9cc2fad9dc47cf95664e70aca9dfb90c27c2c40bd0727e24be4f5e97212de733  docs/visual-review/bot1222/arbour-piers-control-0-9.jpg
+8e8d5d1387b6419203818dd9648aa71f19c32160c895e2b312d17863c87c2e9e  docs/visual-review/bot1222/arbour-piers-control-0.json
+2f0282ca6f9c64631ab6d92e790c76e653455c65bb47f0387b0f7da5951524d4  docs/visual-review/bot1222/arbour-piers-revised-0-0.jpg
+b320cbe09fc6d68373e88c94b8bd1614491372a85108ad43c4c247c550d16cd8  docs/visual-review/bot1222/arbour-piers-revised-0-1.jpg
+5d3059681924adea69d7d6be53002e71d28e36fc424adbf18ae892b6bb01b440  docs/visual-review/bot1222/arbour-piers-revised-0-2.jpg
+b6e7c64c816e77cc52f727e6753d0df547189928c40a2499018ca47c3482c70b  docs/visual-review/bot1222/arbour-piers-revised-0-3.jpg
+dc19df5a9a3bc871506f216d32a827cfc480b1919a5b94687d2ab6fb5c6ae75d  docs/visual-review/bot1222/arbour-piers-revised-0-4.jpg
+a8818f604e5bc9f7c27756b9c4869246937e38a6d0f2f5becbe0af608f08340e  docs/visual-review/bot1222/arbour-piers-revised-0-5.jpg
+1e566221c8e2b44749bd6c6a33f0254fe6be8137fac5d4eacb57a50917a71456  docs/visual-review/bot1222/arbour-piers-revised-0-6.jpg
+3216bb250360a30da2ad611a639f7151bab41cc1cb07e7782a461c067df679bf  docs/visual-review/bot1222/arbour-piers-revised-0-7.jpg
+59b7d0bf2489c18a37ad223871ce2dba8ef37649fc98fa6184b54aeb5276e73d  docs/visual-review/bot1222/arbour-piers-revised-0-8.jpg
+666d4f03e87c4146a6c287442432b2db00d379722a837f812bf235df062c3a63  docs/visual-review/bot1222/arbour-piers-revised-0-9.jpg
+a8357da1d971ec03445033dedd4d494c50cd8c4ba942f7d9abd0ec9eccc68d8a  docs/visual-review/bot1222/arbour-piers-revised-0.json
+425ea48f9a5c6100c232a04e4b83a9370071adbad12c6e4c545a25ada164d4f8  docs/visual-review/bot1222/lane-doors-control-0-0-motion-0.jpg
+21abce178c1971c051daaadedccd649c157c9e171fd4a6024d5dbbbcffe734ef  docs/visual-review/bot1222/lane-doors-control-0-0-motion-1.jpg
+a2641b3662ef731d485df6f334f41c857d115faf429d7043c3a011c6f9543386  docs/visual-review/bot1222/lane-doors-control-0-0-motion-2.jpg
+a4ad350f929451ac0eb03bc41541247c23105e287aec6fd78e7eb9e5a0709144  docs/visual-review/bot1222/lane-doors-control-0-0-motion-3.jpg
+ff0d3309ef8e21d2346bdc04f729ef18e907d2c008c6e5d3baf70f4c2b2031dc  docs/visual-review/bot1222/lane-doors-control-0-0-motion-4.jpg
+b337af5e048a141c82e82d3772e3401d1cbb59a02e1bbf225b2f96df4c35112d  docs/visual-review/bot1222/lane-doors-control-0-0-motion-5.jpg
+2d1d3bd50105fbe71aaf31a008178cba6650fed6f32494fa313f34750a843aea  docs/visual-review/bot1222/lane-doors-control-0-0.jpg
+75faecf6a86c1f15de8b7187dd03d5dde9c4c7f242c0d6618cbf4493d35b08c8  docs/visual-review/bot1222/lane-doors-control-0-1-motion-0.jpg
+0f1a8b64ee484eebe32b09836e6666993676a6882bccac43b1bad96fc7e5ac1f  docs/visual-review/bot1222/lane-doors-control-0-1-motion-1.jpg
+2efb8720866d1c0d519545c3e5895bd5d1df8aa27b5a96d10a57bfdce652a2af  docs/visual-review/bot1222/lane-doors-control-0-1-motion-2.jpg
+319d4577587aeb7c7c4839699618b94be3397bca31fc4aa6ba8270652064fa42  docs/visual-review/bot1222/lane-doors-control-0-1-motion-3.jpg
+d57dfb13725935ef3c5e5b045ae5d65b10c5dd6dba9e132dc7faf9bf26880833  docs/visual-review/bot1222/lane-doors-control-0-1-motion-4.jpg
+6a114ef044cee1b0938d69344997ac683e371fe3e04b9b51568b3c3069df5d3d  docs/visual-review/bot1222/lane-doors-control-0-1-motion-5.jpg
+f73611fae8bbb065f3e6c668a2a4c47db9e5078a1d36a7c526745fdf89a9a1ba  docs/visual-review/bot1222/lane-doors-control-0-1.jpg
+7e7a69253a132e2448ea5ab019126e4297310f100f5a60294bd9618d3e66a480  docs/visual-review/bot1222/lane-doors-control-0-2-motion-0.jpg
+1bf0afc7a49036eed812dca387633fd627f31589f60a6210f892c68d09c41038  docs/visual-review/bot1222/lane-doors-control-0-2-motion-1.jpg
+0647f25bb39f7193ea6ffdb6b0f799f7a46aa420d6b192f5672bf16694895f8f  docs/visual-review/bot1222/lane-doors-control-0-2-motion-2.jpg
+d9375945d4ced8a7f50fef37bbfd232fc0340cf5a8483ea895933d74d5928a0e  docs/visual-review/bot1222/lane-doors-control-0-2-motion-3.jpg
+16c0bf970596fd154721df930c60060f23745b8cc95bb801b6649a6b3916b7d0  docs/visual-review/bot1222/lane-doors-control-0-2-motion-4.jpg
+2cc17186f6fa90c308f4bc39707505aa1b15e93a55d0364b70cf167cbaf01c7e  docs/visual-review/bot1222/lane-doors-control-0-2-motion-5.jpg
+3514c299cc4a3b734f60cfcd3948b130263e3020c12105e4103938f54c38c695  docs/visual-review/bot1222/lane-doors-control-0-2.jpg
+fc41a6e91387970a0a7c62476f339cfc13d27df14985df4aac1cf5b6de06794c  docs/visual-review/bot1222/lane-doors-control-0-3-motion-0.jpg
+c833dbe8c0d13d8ed703633b5bfe0bdb208ab46bc9374356f5cc5a4d64d14f3d  docs/visual-review/bot1222/lane-doors-control-0-3-motion-1.jpg
+fe9feafcd3b4a72e037713aef6299e4e3c0deb520e831a1bb8d9eea4f112a04d  docs/visual-review/bot1222/lane-doors-control-0-3-motion-2.jpg
+689e1adcc8f03bb05498e3b6e9b9e9d075cc82990de24de9d64d8b864c700e2c  docs/visual-review/bot1222/lane-doors-control-0-3-motion-3.jpg
+20db3c82094a896c6cc7db83415a46737b59d3eafbb2a5a46bbc346f1c10a28e  docs/visual-review/bot1222/lane-doors-control-0-3-motion-4.jpg
+6d836a8ee94d79f7be7b123bc6be6ceca9b9e4f17280322a0568df588013aacc  docs/visual-review/bot1222/lane-doors-control-0-3-motion-5.jpg
+9124f1e1e62a1eeb9ee269588b3f43451c0631b69d433c013fe7e8756cb4631e  docs/visual-review/bot1222/lane-doors-control-0-3.jpg
+9f6d5ba0ea99a4b6d1200b56c84a7a70c9760764f6e96d532de490b9530416c1  docs/visual-review/bot1222/lane-doors-control-0.json
+7382a3077ddda2d262d01b12c227d9d722f3d35b7d568556ea15f39e7e2a9992  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-0.jpg
+1b706da1e5f28bb8a97f5efedac567f2f5eb56fcc8dad707c197fc2eb002a9c0  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-1.jpg
+3f9514e4d928bf7a2b0b8fb73436cd59b564b38227f4b90685af17366b1b3add  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-2.jpg
+fe6043b356e1069b84883c0c7902ebc7460291203ff2a17af8bf52eafab0ce0a  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-3.jpg
+5448838b3c85744611043565b0131b6f4d3f1f18eea87c2739b07a1927409d8d  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-4.jpg
+b928102cf2ef6d1510711e6e827ba50b5a53bd087c8d3550de5cbed938143def  docs/visual-review/bot1222/lane-doors-revised-0-0-motion-5.jpg
+628b484afb63bc8d188f6d0588bc9bbe03e3699e51f5a5fbf2523b65cc92c0a4  docs/visual-review/bot1222/lane-doors-revised-0-0.jpg
+bde2c70ff1e4e41473321da03ce81aa00d993b801db02f9767fa8e8518151ecd  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-0.jpg
+d8233af65e1f148d409073fc81ef3ffdf5ce03e3fe65c08f995e087586476689  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-1.jpg
+1564f9266d35d1d043c64cd7e2de8103304bd67d1a9de355ef1c87805a3ef5fb  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-2.jpg
+22f3caaa03fdc0733f137b8d76d7c2d85040848c7b71a6f46dcb653429666f20  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-3.jpg
+039487d6ab94b658b420ec4802c1b4741f474be52d1875db93c987bec4dcac7d  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-4.jpg
+b2a0eae2697ea8de43f22a3132c4aa1ff9f22a91986d759b8122ca6b9d5affcf  docs/visual-review/bot1222/lane-doors-revised-0-1-motion-5.jpg
+29101fd63db26832db02f0f83e4f23ea2444abeeaaa069886c37d6f2b000a4f4  docs/visual-review/bot1222/lane-doors-revised-0-1.jpg
+a7cac10b3d32328b9db7feb8a260cdc5a5eff256c3afc4ac185f1cc2d011f972  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-0.jpg
+0f9886884eba1c181700a7936952a543efc44b40526d27f5d65fb209f0df2163  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-1.jpg
+7bd1586f73fc865d92fc67c19fb8b5e1c9bb6c6e15875117e92915690f2e173f  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-2.jpg
+def2abbdaa1505daab659a2d5796d6fc073c86c3cbb9e21d9a3329cc171f9f60  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-3.jpg
+a3b0f30fe2e4801661a86ce0847f754a3d010240b90d735ed62892d08284865f  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-4.jpg
+845fb8bd4d2b55405941d968403c59f9880df339fb45a5d3f6d7d1fc72451681  docs/visual-review/bot1222/lane-doors-revised-0-2-motion-5.jpg
+b85400c0af683bad4a303a0747fd0f9fd5eabc94c2a0a0d3f1ccad5c0690b638  docs/visual-review/bot1222/lane-doors-revised-0-2.jpg
+c938201bb0d14ea2b399ac9c3fc6ff48838b49857c06a36bc9cce0a33a3e2d77  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-0.jpg
+cc26393a0a99d1bb8fd0d98b4c0d7c0c8eb493accdd7a87ca0f190322b82ec4a  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-1.jpg
+d553d8eda45e86a947155bd4eb992d5e7fef695cb843af202e8e934b86343c81  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-2.jpg
+0759e556f249d00c9badc25bd010d0c1f480531e3b42ea8849bf82909e3f6d2f  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-3.jpg
+a2da96bc0fa79cd3ac97234a907955a33d67056d518b5fbccf879d2059025564  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-4.jpg
+4db7f5834f5cd2d604acfd1a37d6f3d1f9054712ad0c2db43a3791cc27bf385b  docs/visual-review/bot1222/lane-doors-revised-0-3-motion-5.jpg
+8f34fa59688a6c7028a69665a7a90cc34e5283913151c2cf805ec901e38f0475  docs/visual-review/bot1222/lane-doors-revised-0-3.jpg
+ca91b6f8e15707e791fc1f473f2a92b027edc8fb180346463c69c6aece8cf151  docs/visual-review/bot1222/lane-doors-revised-0.json
+c5fd04b8d3304c3bf0cd094d1bb5c3f91d6cde8408d1d5e39f9a8c8a5cf14aaf  docs/visual-review/bot1222/lane-strip-control-0-0-motion-0.jpg
+cce1d69f40fc42ce675fe243faa992a0480aed26b6cbf04c016344f4217ded47  docs/visual-review/bot1222/lane-strip-control-0-0-motion-1.jpg
+3bfb358128fde6b18ac11640e5f1c53624c50fa251f816914fa951244d7627c4  docs/visual-review/bot1222/lane-strip-control-0-0-motion-2.jpg
+28415505f9b5bc44abb141b8cada5d9bbf51b04c1f8c22ee25f0978fc01ba45e  docs/visual-review/bot1222/lane-strip-control-0-0-motion-3.jpg
+c60cae85020b463ce5935aa9f153ccbca3915f524028510133c3f8b06665bd6a  docs/visual-review/bot1222/lane-strip-control-0-0-motion-4.jpg
+5fc6bf3e763066d5b0dcc35374d129dcc1fbd49270ce9f72cb43af54490628d6  docs/visual-review/bot1222/lane-strip-control-0-0-motion-5.jpg
+6d60f4d2beaccbbfc8433c0110fa7c63d60ab36b4212eb0ee7709663e84f8fc1  docs/visual-review/bot1222/lane-strip-control-0-0.jpg
+857b1171a473c16fa7acaeefd92843b8e20cc24d8a4aa1dcdd2fd9be24847129  docs/visual-review/bot1222/lane-strip-control-0-1-motion-0.jpg
+708d26c614fac8eb75c3b508174fd74c4bfda0d3c9eb96bdd91f0a814927e900  docs/visual-review/bot1222/lane-strip-control-0-1-motion-1.jpg
+3e4b16495f0f3b7443e485d9565ce4dc7d88ae7f58abb457730a43482c8c5c57  docs/visual-review/bot1222/lane-strip-control-0-1-motion-2.jpg
+49c1d3e311be4a5c45bb19ed0177c7c8dada879eed492c96020ca0c43740bd43  docs/visual-review/bot1222/lane-strip-control-0-1-motion-3.jpg
+dad70fbeec60173e129861694b9461fb103cb086cff1eba45781c6bedb97cfd5  docs/visual-review/bot1222/lane-strip-control-0-1-motion-4.jpg
+3159fe579e431b66eac2caf9f8746fa20dce7e79e8ed685ae665a876077f1f9e  docs/visual-review/bot1222/lane-strip-control-0-1-motion-5.jpg
+c8699578e39d772ec68d620e7720267a4167e377ef6da3a247587e0e77dbb283  docs/visual-review/bot1222/lane-strip-control-0-1-turn-0.jpg
+3531e9ee887bc6ab8a8b6130b62813117e58d59a3e6df191713c82671c0f4a81  docs/visual-review/bot1222/lane-strip-control-0-1-turn-1.jpg
+758ebf8af6446db6d9a16f32a1dfd32fff0338cf56b590800cdd94c1ae71d481  docs/visual-review/bot1222/lane-strip-control-0-1-turn-2.jpg
+603f560f08eea570067d2d7ccb38781a6c012b639196d92064750186b1031d3a  docs/visual-review/bot1222/lane-strip-control-0-1-turn-3.jpg
+e10ddf9748b6271d822532ef5e5a9a4244e5a51ac4c6e8115285c5a899ee72e7  docs/visual-review/bot1222/lane-strip-control-0-1-turn-4.jpg
+3ed82c5fbbf2417c38fe915049a72fefcf054836c881b3c16aff90c22a71f5be  docs/visual-review/bot1222/lane-strip-control-0-1-turn-5.jpg
+0a575dd8f97096b8c0d287fb287a5689d4150ec07c67744ee8eb616e7bdb7c3e  docs/visual-review/bot1222/lane-strip-control-0-1.jpg
+b64f620c46951feeb705c2d04c89e447a791c0cb466e6f401c66c7789e0a25ce  docs/visual-review/bot1222/lane-strip-control-0-2-motion-0.jpg
+5f5e2a30d50553220262800308e5b1284dd5bb0ecb8ff9f73bdb6823051778b0  docs/visual-review/bot1222/lane-strip-control-0-2-motion-1.jpg
+2bd55780f0607ffa786092b977dab7d9a277d0406dddd68e17c5dcf9833c800d  docs/visual-review/bot1222/lane-strip-control-0-2-motion-2.jpg
+eff8d3060558703905a5924119867fcdc667e9300fb1b39d7d7c9362a132fcb0  docs/visual-review/bot1222/lane-strip-control-0-2-motion-3.jpg
+bff39921f5c2e743d81a2e77bd11d34799e93f5341dc802cc697d3f4d41d6e29  docs/visual-review/bot1222/lane-strip-control-0-2-motion-4.jpg
+f1b04417971a020610d7b12cc4456b374b55fab64fb6babed177b20350019670  docs/visual-review/bot1222/lane-strip-control-0-2-motion-5.jpg
+9c3cce721c14e98d0c33d43bd3b789a8b150a17e4aa87daca3597d05b199dabc  docs/visual-review/bot1222/lane-strip-control-0-2.jpg
+eeb3a16a6348820abf5266453f1e64d7ed519e28071e5be73b3fbef57bfdf7bb  docs/visual-review/bot1222/lane-strip-control-0-3.jpg
+0ccd4ae0ed1b5b29da20ee718f442938d5333f2c87b35ff1b69b99937d255713  docs/visual-review/bot1222/lane-strip-control-0.json
+4eaaa8c32c930f7c5e223b12900052968a9c10658a6a6c632473eefaaebb1127  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-0.jpg
+b8ee611b91c0b20ebe61be25fd1238f7f48f14bb7c406f46f2be2946352e8c15  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-1.jpg
+e18cda52ba23e6414f64db4d5f33b6b77d8568ca819980799cd09f765d97bb59  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-2.jpg
+7afc7a3ffe44c2e9b6aa91f2d74c3111dc2e871a083bbc251f5279f4f9777f54  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-3.jpg
+3cce1060a6b59d008722f60c17245ac6c4f6bf1ec47110f875c4da1e34be6b79  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-4.jpg
+a741c89737d4e03fa39e9b6b482f9c3ea666f07b8fbecdd12ed37ddb739740c8  docs/visual-review/bot1222/lane-strip-revised-0-0-motion-5.jpg
+c9696cc932d84b2df0183a20626b8f8aeec7ccd91b876e95eede35c0e57a6a18  docs/visual-review/bot1222/lane-strip-revised-0-0.jpg
+f18c4af6e13f9ea79bf8f6abddc0d759b66dcbe40c2203c6728654b2eafefd87  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-0.jpg
+2e9b84a56d4f491a82ab45f0584c9ea5fdcaa0075181fa005bb0c1ffc614af77  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-1.jpg
+92e9ccaedfe8027b86d0026f221af9fb0ae97b3171dd7a45a59a92da60e9a5b1  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-2.jpg
+fe6001fd28f2410f7abb7a06c554fb73afa17478a1b421ff43fa85bc5b6388c4  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-3.jpg
+ceb2493dd71d67ccf678b1e176fbe78685cdf4f5d9672f78f953a13f240b7783  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-4.jpg
+5cfb4e110aadb2ab4479b23b204e83e63648b46b0b2a69928416b34cdce520b6  docs/visual-review/bot1222/lane-strip-revised-0-1-motion-5.jpg
+f5ddea84aff2cff39d62e012bcf73e2cf47b360d2ac25bed9430062b1c53dbd6  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-0.jpg
+392911da93ccc5dff261c345a0a20e3da87ae344ec592b9e29ae1cddb1d87e99  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-1.jpg
+07a70e40925801ec5ca7a4c1cc8617f14f64c3348dc57cf45434953ee0490c29  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-2.jpg
+cd8db62876abe2980c9b0a1691df1de679e3ff1c7b48bd3f6030b3c0858f7942  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-3.jpg
+dd67504ce979c373f4c3b651c5ce5e333d2a4b4b5f05a43c058155f7c8cabe3a  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-4.jpg
+45b2e44e63154884940f5332c185766555e76ed9393931d6d7c4a6c48c9c2c26  docs/visual-review/bot1222/lane-strip-revised-0-1-turn-5.jpg
+62dd0dc5ca76255a0e4808190085823bf87debed986f52a7c997c787eea0b6ca  docs/visual-review/bot1222/lane-strip-revised-0-1.jpg
+b143248cffc116451f1128091d7f421dcd31047daa4cb31f34a61ee1579471cf  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-0.jpg
+fa9030dd1088fe61d675ef0d91479ab6d344fe816a5573b5d454de02f0769e6d  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-1.jpg
+fa50ba4dc20f3c47cc41966ac64de1532aa17be1b00925fd94c5680ef89cc6e8  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-2.jpg
+2e43582851155a6a2342c7574dc6953c6a8dca65494b3c2faf429aefb7afbd2b  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-3.jpg
+d639869188eb8f5427183e054bffc0dc71828c345abadd4b80bd15196148cef0  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-4.jpg
+c9f8853c0a952122d0ed12031483f0db417481693e741dc48125dd1879a82b21  docs/visual-review/bot1222/lane-strip-revised-0-2-motion-5.jpg
+1ee95c43bb1a3b201a1605a99e2abdb2fb38ccb4c56edc080a35a5f8993dea01  docs/visual-review/bot1222/lane-strip-revised-0-2.jpg
+9ba63022eb14b8e6aed61efbd2124f13823784abfefac21e2ed59d4fa0007f9b  docs/visual-review/bot1222/lane-strip-revised-0-3.jpg
+8b0a59743b28ae779a77da03499036a81f335a11939f70b73e7226557d76f96b  docs/visual-review/bot1222/lane-strip-revised-0.json
+cec6ec5e1ac09725ee424affe6039f03763700e04b43d006c2ead459dda26d2c  docs/visual-review/bot1222/lane-strip-first-0-0-motion-0.jpg
+5af13dc3cc71f82f6542fddf99e1a2971aea7d7623dfb90e9ae7d2105899cc5d  docs/visual-review/bot1222/lane-strip-first-0-0-motion-1.jpg
+4f3072287587f0afd484f9613a3ad19e6ca9b586cc9e8961d66d71bcae18e97d  docs/visual-review/bot1222/lane-strip-first-0-0-motion-2.jpg
+25cd69b4103296bb70dfd93983abaceaed84af07a6b50f2f5c79501115526b1d  docs/visual-review/bot1222/lane-strip-first-0-0-motion-3.jpg
+67c11717b12d9b3dacbbd3200005cfafcb30f43101306794fc17a33322a76cc8  docs/visual-review/bot1222/lane-strip-first-0-0-motion-4.jpg
+63dbe4a30b1cb12a650f203196a04b8587db79cb5cbf63061a93775e9af053d8  docs/visual-review/bot1222/lane-strip-first-0-0-motion-5.jpg
+129f84c6096a8f7c5bafe6f1132246bc66b4b21386efb4060fb469964aada99c  docs/visual-review/bot1222/lane-strip-first-0-0.jpg
+1b430aa1bbe4f1485d0ccb9edaaebd0fe5ad3a1f6d25380ae75600d01beae1ab  docs/visual-review/bot1222/lane-strip-first-0-1-motion-0.jpg
+a1c6879bf0bd29303691a688e3b073c9bd4b62d68e486728d94a45cddcae08a6  docs/visual-review/bot1222/lane-strip-first-0-1-motion-1.jpg
+cf93eecedfa52a729529ebc2ab481d3193a89f8a2daf66497dd55188a110495a  docs/visual-review/bot1222/lane-strip-first-0-1-motion-2.jpg
+f9aa890bc911807e846c271c35dc50614a751f4fa4a6dfce08f05a0daf1b45af  docs/visual-review/bot1222/lane-strip-first-0-1-motion-3.jpg
+4de63be5386fbafa209cb67ba46d0d9259e452b1a1f194fd1853c500e614c83c  docs/visual-review/bot1222/lane-strip-first-0-1-motion-4.jpg
+59757cb5216f1ffb273ddbc5a0ad5f9bf57ea2590bb66055491590995de03850  docs/visual-review/bot1222/lane-strip-first-0-1-motion-5.jpg
+762835d8180915a9f7b0bc24593a1e3cd1f3a12124a929888e06622af35ef21f  docs/visual-review/bot1222/lane-strip-first-0-1-turn-0.jpg
+b817a72e0d62be44967eaf4635d338fd7a6a5c4999ecdae051bca3a01c6bca74  docs/visual-review/bot1222/lane-strip-first-0-1-turn-1.jpg
+b40bd91789489be38155f4b3e9a875874d43447f5ca2e313b0684fc17a474231  docs/visual-review/bot1222/lane-strip-first-0-1-turn-2.jpg
+6903c01d0b86f8ce1ed752b7162ad29910e363e924e2df68e43f383708093718  docs/visual-review/bot1222/lane-strip-first-0-1-turn-3.jpg
+c5b387fc401738c86540c07e6e30a27e7c579124c16005608cee354b1cb3c6aa  docs/visual-review/bot1222/lane-strip-first-0-1-turn-4.jpg
+322558aff30ea83b0a2cb383138a2b0580a491da11ef7d388d95af59f3e09653  docs/visual-review/bot1222/lane-strip-first-0-1-turn-5.jpg
+b3129b4cb31114f2e271999bb3b9159f16e6b97a967f2f3e0b667189dd96333d  docs/visual-review/bot1222/lane-strip-first-0-1.jpg
+dca4b52429336a91b1647970bdd4843def795cdea5c4c89817083cf02d33467b  docs/visual-review/bot1222/lane-strip-first-0-2-motion-0.jpg
+86ba5374f510f7e13fe2d116c204b1a8b42ee28f6b6d953014d2927fcb527d16  docs/visual-review/bot1222/lane-strip-first-0-2-motion-1.jpg
+feee3b5a99d63524cfd8fabcf0f72dcd8a06320f40e439159dacd5c498d76b89  docs/visual-review/bot1222/lane-strip-first-0-2-motion-2.jpg
+5c59d6053d9060b6cec4f7ef6a883097c3311a7142e32dc2bc4b0bc7d9ffdb13  docs/visual-review/bot1222/lane-strip-first-0-2-motion-3.jpg
+dc59003e584c4de2f542ae7b22b0dd63db1b3984d8a6fcf7a6f6d3643a1deb00  docs/visual-review/bot1222/lane-strip-first-0-2-motion-4.jpg
+9695c1c0c6e11b97935da0966a842cf754d820e0d8126f8cbebc68edc4ab7981  docs/visual-review/bot1222/lane-strip-first-0-2-motion-5.jpg
+df4530ecc199a02dae6e28631d47410c9802ba31abfe192771bb88944b4f4a76  docs/visual-review/bot1222/lane-strip-first-0-2.jpg
+b1a190a891a4164a4612d5f02938df604746757a463d55d376683050fb419483  docs/visual-review/bot1222/lane-strip-first-0-3.jpg
+b5b0feda9b71b52a91358c87647bea7ceb8d3300321e41270336c5814ac6d514  docs/visual-review/bot1222/lane-strip-first-0.json
+c5fca927c5343d11a5486f6c72fa7c342a20146b70e921a6e48646b49631b3f7  docs/visual-review/bot1222/arbour-clip-first.json
+320da2264c6496426c6588f429d5dad933b38c4e37320e3b0061fc875b811271  docs/visual-review/bot1222/arbour-clip-revised.json
+a3a3e2a67189ec34e41e969e49ff18fd066dbed6751fcb26624b4dfaaab6bba6  docs/visual-review/bot1222/arbour-matched-0-0.jpg
+fc32cca6827880a8ce249319a559c025cd413aa4bf8e33ae6ad4aac46c732e23  docs/visual-review/bot1222/arbour-matched-0-1.jpg
+bc03e806f01191def2c329368b7523d94a12546438cb5228ad9681d2665988b8  docs/visual-review/bot1222/arbour-matched-0-10.jpg
+a30e8eb4056999dc7a4c5319a1c9cbcd427c7617a4293930a12041bd935d0a79  docs/visual-review/bot1222/arbour-matched-0-11.jpg
+2569740f29f8b6d1c630d0ad10d1d22853ad186b46bcb070ea6eb75a5cccc23c  docs/visual-review/bot1222/arbour-matched-0-12.jpg
+56a56fda5135462ee5300a09cb55f863afae976fdbc481a0f085481d4f0047c5  docs/visual-review/bot1222/arbour-matched-0-13.jpg
+8bcb3009a707b4e4bc7859f07c5eba51282eeefed552ab94df5ea60f32cd8545  docs/visual-review/bot1222/arbour-matched-0-2.jpg
+aa2392df82f594be3e6b4c055c6a8adf67de5ecc8443236a694fbbdde8ace092  docs/visual-review/bot1222/arbour-matched-0-3.jpg
+c112f34e43e351d02ac4b3c354c4d97b2853d4ceea9771bf3178dbbf5936de69  docs/visual-review/bot1222/arbour-matched-0-4.jpg
+242ebfb45740f37e693600f61ebab2211bb19ded570800560f163db613d12879  docs/visual-review/bot1222/arbour-matched-0-5.jpg
+61a3b3dfd31f1d4ac88626143f5ca3bab7f51870958585c88fd20c94f96a6d68  docs/visual-review/bot1222/arbour-matched-0-6.jpg
+42aaa58d6879b15076afe467e2e6ff354e9860846af7393e1f6c9fd5d16018ef  docs/visual-review/bot1222/arbour-matched-0-7.jpg
+78111cfd0977621992551caaf3afecb065b19517f9b06adab082d25840a1db9b  docs/visual-review/bot1222/arbour-matched-0-8.jpg
+59bc96a2f01f78827631acf05d2c313d97e2b33b773176752176124ebf88ac91  docs/visual-review/bot1222/arbour-matched-0-9.jpg
+c677504f4868af4ca8ea94133bb45cf477f8124ca82d68f47f2191c0f73bfc22  docs/visual-review/bot1222/arbour-matched-0.json
+c67daa182aca832a8e0a3cbb2453174c175dfcc7ef2d3f8ae090783f166fc742  docs/visual-review/bot1222/arbour-rim-0-0.jpg
+16a33ef2ac64057ddaac17af48d82a467c5da72e1a126a8eeeb1df1b69bbd915  docs/visual-review/bot1222/arbour-rim-0-1.jpg
+b9fa640277062c7144b7d4f71b46856db396361b45c351ef00fa624d33d68db7  docs/visual-review/bot1222/arbour-rim-0-0.png
+3084b953609b97de6c35278d5fceca7db39f6d737083116efd769deea49485b4  docs/visual-review/bot1222/arbour-rim-0-1.png
+d1c54d59fd63b5b1cabe9fbd888faed0fb4a2f3e61053448fac9f823a15b3187  docs/visual-review/bot1222/arbour-rim-0.json
+ae93b5a2ec395f19093ce5919935ec5e8a9113ea6eb18d5d1e352c67aa0727c9  docs/visual-review/bot1222/arbour-admitted-0-0.jpg
+ffab239864e038e9418ae89ec12548d667577277dbba9bc2ede9cc3b83623701  docs/visual-review/bot1222/arbour-admitted-0-1.jpg
+0b4f6d1a0ec09fc4252df2314c3c2e3738a84cd841e39afbcb6417a13b4843e1  docs/visual-review/bot1222/arbour-admitted-0-10.jpg
+ab68c7f8a94b0a106ccb7d6c5fd7c864c3d289d1c1bfc38f9e00a3616580c5fb  docs/visual-review/bot1222/arbour-admitted-0-11.jpg
+9e8c167084d1005dce6c6a868a71121c84adbc221f472d9f6904742d6e4f2971  docs/visual-review/bot1222/arbour-admitted-0-12.jpg
+87bce0179a018df172ed68af53d246c2a8d6ffc21eabe3a50b39d78daf86a83c  docs/visual-review/bot1222/arbour-admitted-0-13.jpg
+82085ca764ac144b34e3a24b0c7ad6b57bd640c7bd91e6d9afe4666d64096ee9  docs/visual-review/bot1222/arbour-admitted-0-2.jpg
+1c4edd00645d283ad5b57b42995e096656bfb11cf94f426099775bb49c2ed20f  docs/visual-review/bot1222/arbour-admitted-0-3.jpg
+cdbf83e4cc4a90f79cc671b9fc40635563c5dfaedb491e01c5056310a48525a9  docs/visual-review/bot1222/arbour-admitted-0-4.jpg
+d627d0d3f4b5c88ff99e6a7ddbad43237da45f57dbc1fbd51d3ead9813e7cb97  docs/visual-review/bot1222/arbour-admitted-0-5.jpg
+db0ae0eef517646a63c613b3b8d8a87fa4ed117f20ac5d29f7ad6658d9d4cadf  docs/visual-review/bot1222/arbour-admitted-0-6.jpg
+820de877a7d45e5ccfd7bfbf694d07c55172b08e6e5d06be5af86589c9a0286a  docs/visual-review/bot1222/arbour-admitted-0-7.jpg
+efa1f6157c83c512446aef94fa83122ed4581eb14cdc5f067b18393f6de3805d  docs/visual-review/bot1222/arbour-admitted-0-8.jpg
+fc076fd1f6301c5388314c38db9eb80a36ab7975acb27ee7be5da230ec1d8e2f  docs/visual-review/bot1222/arbour-admitted-0-9.jpg
+ed4167ccc0f60d9f11b1cdad29bf9e7c1b4c4a902a040bdad8ef155b9a676006  docs/visual-review/bot1222/arbour-admitted-0.json
+987ef8933abdf364200ef289cbd7d4aa5ed086337ca71a6ce1744f5d46201d99  docs/visual-review/bot1222/arbour-walks.html
+75b5abf92c60cd1fbc3f766e50da947f6df4f2f2a2aa13e242190d9b88009f23  docs/visual-review/bot1222/arbours.html
+deac536e979522f854f474f74b18167e3a5c6a76e3ce891cfd998fa7c5b77fa1  docs/visual-review/bot1222/canopy-revised-detail.jpg
+
+✔ board references open the historical bible offline and on the shared local server (2.352708ms)
+✔ each excavation stage links to its own parent record and each linked monument exists (0.515459ms)
+✔ atlas startup resolves the board hash and renders each evidence section (47.091458ms)
+✔ house plots never overlap each other or anything that was there first (3485.857875ms)
+✔ every house fronts a street and no wall of it stands in one (60.187917ms)
+✔ the registered streets and the houses with stories of their own are kept (2.799333ms)
+✔ open blocks have a purpose, and water, a market and a shrine are within a walk (35.571833ms)
+✔ no house is buried in the slope or left hanging over it (162.218541ms)
+✔ party walls meet without crossing, and houses and steps keep off the main roads (249.073625ms)
+✔ steep streets climb by even steps that meet the ground at both ends (121.380833ms)
+✔ flowers hang on walls and arbours without standing in a doorway or a building (107.826125ms)
+✔ streets can be walked, and most can be driven (2.093166ms)
+✔ the florist has a clear mouth and a substrate below the rim of each vessel on all three shelves (26.39225ms)
+✔ a draped florist shade rides just over each rail and folds down at the open edge (4.223084ms)
+✔ both fruit baskets enclose their packed crop and the slumped sack bears on a broad foot (16.410833ms)
+✔ market and cart sacks carry shaded pleats and darker twine through both layouts (1.608958ms)
+✔ a fallen basket rests on foot and rim with its spill in front of the actual opening (14.055458ms)
+✔ the trader’s loose reeds and curved sherds follow sloping ground without new random draws (1.747666ms)
+✔ distant water, high banks and steep ground cannot produce a tended patch (0.396625ms)
+✔ proximity is a tapered opportunity, never a ring of automatic irrigation (0.129167ms)
+✔ shade can carry dry heads, while bright exposed growth needs a local source (0.622125ms)
+✔ the carrying screen includes rotated house corners, landings and the full jar width (0.102959ms)
+✔ an inner yard without a collider, unserved fountain and public shaft cannot supply a plot (2.952458ms)
+✔ the civic urns have a soil surface and each flower stem enters it inside the rim (2.916916ms)
+✔ each secondary flower bunch enters its vessel and the wreaths leave the eave lamp clear (22.317375ms)
+✔ the plank tops meet both rails and all four feet extend through the road (86.375459ms)
+✔ the garland stand blocks both sides of the table without closing the inspection route (0.422333ms)
+✔ the garland display shares one reproducible indexed batch with no degenerate faces (328.158ms)
+✔ paths aim at a front-facing verge and skip those already at the road (0.763708ms)
+✔ only front entrances turn to a side lane and a direct road always wins (2.01125ms)
+✔ paths respect the margin of the road and rotate with the stairs (0.732459ms)
+✔ an obstruction leaves only a landing and repeated stamps never accumulate (1.285833ms)
+✔ zero border prevents streaking beyond the plan when sampled with clamp-to-edge (0.225334ms)
+✔ destination paths meet the worn court within its own bounds (0.552167ms)
+✔ opposed landings share a worn passage away from roads and fade before masonry (0.524291ms)
+✔ young ivy fits between shutters and stays on the plaster above the stone cap (44.819542ms)
+✔ two culled ivy batches serve the residential districts and preserve open facades (87.006042ms)
+✔ grape canes wrap both posts and carry green leaves below both ends of the rails (5.719959ms)
+✔ both bible editions and the atlas generator link the current offline register (22.912125ms)
+✔ filters combine, clear, and uncover a hidden plant on direct navigation (2.288541ms)
+✔ every plant the city draws is in the library, and every entry is in use (17.363625ms)
+✔ one change to a species reaches every model of it (2101.476333ms)
+✔ leaf ranges and outlines are complete (0.262583ms)
+✔ embedded forms identify live builders without adding to the plant allowlist (6.308375ms)
+✔ the two texture makers cover every ground card requested in the city (0.734084ms)
+✔ festival and market studies reuse the live meshes at their original offsets (1548.179541ms)
+✔ study specimens include both generated olive habits, the sanctuary tree and split herb draws (383.847417ms)
+✔ the street olive, its litter and the water cuttings use the right forms (725.967334ms)
+✔ fig keeps its root and crown at distance across seeded variants (43.724208ms)
+✔ every lobe of a fig leaf faces the supplied normal even at the lowest hang (6.527666ms)
+✔ kitchen beds retain crop order and the original per-plant random streams (1.959625ms)
+✔ crop blades, stems and fruit have consistent winding and a buried base (40.870292ms)
+✔ both cane roots penetrate the mound, the nodes stay on the stem and the fruit rests on earth (22.761334ms)
+✔ two-sided oat and herb templates expose the lit side of their folded blades (57.124625ms)
+✔ oat seed arms share both base corners with the bent culm even under foot pressure (0.295042ms)
+✔ square shrubs keep their measured envelopes, joined leaves and a lighter distant crown (475.957875ms)
+✔ summer scrub and thyme retain their scale and carry every blade through the wind (1416.115375ms)
+✔ summer scrub has two continuous sprays and a plain white texel for stubble (8.804333ms)
+✔ summer scrub never paints the other meadow plants or disposes their material (1.244833ms)
+✔ distant sprays stay opaque at the fork down to the final mip (2.529417ms)
+✔ pasture leaf and seed colours stay within range at maximum stand brightness (0.357667ms)
+✔ the summit thyme keeps its mound on a single light mesh with small terminal pairs (0.528291ms)
+✔ the denser river clumps stay attached through the leaf shader’s wind cycle (22.623042ms)
+✔ every visible lythrum petal and leaf pixel joins its stem or node (22.297583ms)
+✔ low Vitex pairs stay above soil and within all four original crowns (11.840125ms)
+✔ the river flowers keep a continuous axis and leaf socket when the atlas shrinks (22.661375ms)
+✔ hanging vine keeps five seeded canes and connects each leaf and fruit stalk (4.257709ms)
+✔ market fruit stays seated, coloured and at the original height in both versions (40.76425ms)
+✔ five dry sepal tips enclose a cup in both market pomegranate meshes (3.516167ms)
+✔ the hidden fruit support reaches the weave of both tall baskets (24.170167ms)
+✔ civic grass keeps the seeded heights, material inputs and per-instance budgets (2.02825ms)
+✔ grass blades, spent ears and panicle branches share a rooted path through the wind (3.907708ms)
+✔ the 20-face smilo proxy retains leaf cover from every side at the 17 m handoff (2.716375ms)
+✔ door groups keep the fifteen clay profiles, heights and original random streams (69.720125ms)
+✔ every stock, rose and basil shoot meets the soil and lights correctly at both study distances (42.115708ms)
+✔ only basal stalks pierce the soil and no leaf cuts the clay of any jar (79.910334ms)
+✔ wall canes hold every leaf and retain their silhouette at the detail change (1108.46125ms)
+✔ climbers at doors keep a clear approach from either side (116.567292ms)
+✔ distant pea flowers keep the area of the close racemes (130.486583ms)
+✔ lane arbours keep the original frame, tips and a connected roof above the walking line (574.60825ms)
+✔ trained side shoots leave previously clear doorway approaches open (120.979209ms)
+✔ the first historical tripod and its offerings follow the same sloping foundation (67.271333ms)
+✔ the ivy adds no draw call, receives no hanging garland sway and has stable vertex data (300.4875ms)
+✔ the five grapevines emerge from masonry outside both roadways (2834.3335ms)
+✔ each civic ivy curtain starts inside a real coping and trails against the retaining face (689.941625ms)
+✔ the summit curtains anchor under the projecting course and leave the frieze and drums clear (1957.542459ms)
+✔ river stands avoid an occupied lot, a worn path and steep terrain (270.059625ms)
+✔ two river species leave dry roots, open water, clear streets and a gap across the ford (3549.610333ms)
+✔ the street olive keeps opposing leaves pinned to the shoots in one shadow draw (103.987667ms)
+✔ loose leaves follow the verge while the grass sprouts below grade (88.205083ms)
+✔ the market olive keeps pigment after renaming, with grain confined to wood and continuous seams (37.413791ms)
+✔ canopy shelter leaves street wear, masonry contact and open soil byte-for-byte intact (3.34775ms)
+✔ oat ribbons form a single grounded patch from every horizontal angle (2.302958ms)
+✔ ground sprays keep each atlas upright with distinct crown heights and shorter margins (0.201375ms)
+✔ two-sided ground lighting retains baked GI, vertex pigment and existing atlas cutouts (1.019917ms)
+✔ only roots along the shaded face take the sheltered August palette (4807.347333ms)
+✔ ivy and grape foliage flex below a fixed rail while upright grass stays rooted (2.799417ms)
+✔ the north side of a wall shelters more grass, including on rotated houses (134.771584ms)
+✔ opposite walls reserve a continuous walked strip for both grass layers (2.561ms)
+✔ the low Dipylon drain and both coping stones exclude roots and overhanging blades (0.228375ms)
+✔ street grass groups follow the terrain and stay outside curbs, stairs and civic sites (178.200041ms)
+✔ late-summer crowns retain canopy normals when the drift is compacted around an obstacle (5.887958ms)
+✔ a swept landing, raised step or permanent obstacle keeps the whole plant off the stone (3.594833ms)
+✔ street tufts and late-summer crowns stream with the wind shader and release on travel (34.075042ms)
+  ✔ solid trunks clear the entire width of residential paths and direct entrances (5.321917ms)
+  ℹ SHA-256 · trunk array fad548566a3e03ef, path export 1dc42c9e1be69f0e
+  ℹ 9027 trunks across 114 traces and 1 direct entrances. Blocked walks 0, worn strips 0, direct points 0. Minimum centreline to bark 0.896 m at trace 5.
+  ✔ summer capers and river Vitex occupy distinct terrain and keep the ford open (2.448208ms)
+  ✔ garden olives leave the near sightlines clear, including the Mouseion overlook (5.253375ms)
+  ✔ grove grass, caper, maquis and lavender root centres clear the worn strips and landings (16.936125ms)
+  ℹ meadow-grove- 159587 centres clear
+  ℹ meadow-caper 332 centres clear
+  ℹ attica-maquis-cards: 11825 centres clear
+  ℹ attica-lavender-cards: 1477 centres clear
+  ✔ living understory reaches all six inner districts and leaves the trunk flares bare (29.943834ms)
+  ℹ kollytos · 1578 trunks, 17451 green grass clumps and 3365 shrubs
+  ℹ melite_koile · 570 trunks, 5900 green grass clumps and 976 shrubs
+  ℹ skambonidai · 542 trunks, 4922 green grass clumps and 758 shrubs
+  ℹ inner_kerameikos · 334 trunks, 3148 green grass clumps and 647 shrubs
+  ℹ industrial_district · 265 trunks, 3005 green grass clumps and 593 shrubs
+  ℹ kydathenaion · 685 trunks, 7025 green grass clumps and 1246 shrubs
+  ✔ distant canopy proxies coincide with the final planted tree positions (2.479333ms)
+  ✔ both crowns of the Mouseion plane leave the white courtyard house clear (0.215083ms)
+  ✖ groves and undergrowth clear the eaves, thresholds and terraces (373.618459ms)
+  ✔ each stone in the verge scans touches soil even on the theatre slopes (51.182167ms)
+  ✔ the flowering stems start in soil and carry a separately tinted corolla (5.482375ms)
+  ✔ the two shrub scans are seated and replace their distant sprays at the same root (49.4265ms)
+  ✔ the exposed trunk keeps its bend and girth at the detail change (7.34125ms)
+  ✔ outer groves meet the visible basin at both detail levels (27.654875ms)
+  ✔ caper bloom preserves the non-GL camera filter (0.196709ms)
+✖ secondary trees and shrubs have both levels of detail, including the far side of the walls (8052.934334ms)
+ℹ the courtyard house gave way to a planned plot
+✔ theatre trellises cut out the same vine silhouette in WebGPU and WebGL (4582.160167ms)
+✔ the two vineyard plots are repeatable and stay within the old trellis budget (199.407458ms)
+✔ the disturbed soil receives light, darkens at each stake and dissolves into the aisles (0.645667ms)
+✔ stakes penetrate the rendered ground and root contacts follow the individual slopes (180.53025ms)
+ℹ tests 123
+ℹ suites 0
+ℹ pass 121
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19389.5635
+✖ failing tests:
+✖ groves and undergrowth clear the eaves, thresholds and terraces (373.618459ms)

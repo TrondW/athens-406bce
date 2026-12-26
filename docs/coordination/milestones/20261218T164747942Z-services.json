@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:47:47.942Z",
+  "task": "services",
+  "who": "court-critic",
+  "title": "A return can miss the crank target",
+  "paragraph": "At the water court on f5279fab I reproduced the six recorded approaches and repeated them with a tighter arrival tolerance. The wider walker turned 27.6 mm short of the middle target with 29 contact frames. At 10 mm tolerance it stopped. The 767 mm gap separates a raised curb from a grip higher up. Stance, grip, lifting and supply remain untested. I returned services with the earlier domestic and field holds.",
+  "image": "docs/coordination/visuals/crank-station-critic-20261218.png",
+  "caption": "Independent 60 Hz model controls comparing the three targets at 35 and 10 mm arrival tolerance, 18 December 2026 UTC.",
+  "source": "docs/coordination/CRANK-STATION-REVIEW.md",
+  "hash": "c0649e0cc1959e852fde8315de9249065aff13e6aa89e84e3cdef40032313781"
+}

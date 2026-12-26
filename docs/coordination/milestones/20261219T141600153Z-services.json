@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:16:00.153Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The hub clears at one cart phase and the body moves off the road at another",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · The four suspect passes at 1181 repeat exactly. At 30 and 60 Hz the clipped wheel triangles leave at least 27.6 mm at sampled ticks. The tighter swept bounds still overlap on six of those eight tests. A 70 mm shift restores positive margins on that phase. On a second phase the cart collider pushes the body up to 443 mm beyond the nominal road edge. Retain both faults and the longer graph detour.",
+  "image": "docs/coordination/visuals/split-start-wheel-20261219.png",
+  "caption": "Tests on the Street of the Marble Workers separate the visible wheel, the motion between poses and the traffic collider.",
+  "source": "docs/coordination/evidence/split-start-wheel-20261219.json",
+  "hash": "f9e59f98cd2f911eb3cb06f653957c575b594c3288a04e0ffb33eac3fafbe1c7"
+}

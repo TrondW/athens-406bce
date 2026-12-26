@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:59:59.343Z",
+  "task": "coverage",
+  "who": "datum-audit-reader",
+  "title": "Coverage repair verified, further return required",
+  "paragraph": "All 92 modeled route rows and 17 added public lines reproduce; 14 tests and source hashes match. Prior pose, partial closure and base geometry integrity failures are rejected. Genuine partial and blocked archives expose named failure in the selector and issue list. Residual impossible continuity metrics, false connected partial receipt and malformed detour causing redraw failure still accepted. Correct these and endpoint/search coverage; actual motion, vertical paths, weather, population and cinema remain open.",
+  "image": "docs/coordination/visuals/coverage-reader-retest-20261218.png",
+  "caption": "Synthetic independent rerun and archive challenge results, not game capture.",
+  "source": "docs/coordination/COVERAGE-REPAIR-INDEPENDENT-20261218.md",
+  "hash": "23814440849e3431560d446c9ce95d03e51e936f9c90bf244c6f329a33c944b1"
+}

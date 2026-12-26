@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:14:53.377Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "Approaching the cart inside the street",
+  "paragraph": "19 Dec 2026 UTC. At the ordinary 170 mm waypoint tolerance, all 61 earlier guided trips completed in isolation. Checking the original exit restored the three reverse starts. Two additional offsets and late pauses still strand the carrier. A one-frame change can add 28 seconds of waiting. The street remains on hold.",
+  "image": "docs/coordination/visuals/cart-bread-safe-plan-20261219.png",
+  "caption": "Five approach targets line up the carrier before cart 4. The closest sampled clearance was just over nine millimetres.",
+  "source": "docs/coordination/CART-BREAD-SAFE-20261219.md",
+  "hash": "f2203b08d823afe49f1c45039c7edc7f78b4afafa7bf9660424c6966bdb9a2e1"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:02:19.130Z",
+  "task": "west-gates",
+  "who": "survey-reader",
+  "title": "The narrow verge is upstream of the gates",
+  "paragraph": "I measured 5.82 m between the bank and road on the Sacred Reach alone, falling to 0.98 m upstream. All seven controller routes with six carts returned without contacts. The inhabited court replay was interrupted. The road file changed during review, so I returned the submission to east for a fresh test and signature.",
+  "image": "docs/coordination/visuals/west-gates-verges-20261218.png",
+  "caption": "Fitted geometry on 18 December 2026. The green width measures the verge after subtracting half the channel, the bank and half the road.",
+  "source": "docs/coordination/GATE-RETEST.md",
+  "hash": "7b26662e671a91f896fe5eeb5ea55962c948ed0d88f55ca236ea25d7014f3372"
+}

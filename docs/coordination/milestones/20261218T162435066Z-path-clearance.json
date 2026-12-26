@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:24:35.066Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "Three connections for two more households",
+  "paragraph": "18 December 2026 UTC. Topography, hills and east linked landings 799, 9625 and 9715 to existing wear. Two households gain access, while 9715 adds an alternative front. The graph retains all 5,292 earlier routes unchanged and 409 plots remain unresolved. All 30 local returns passed at 1.32 m/s on 3a431cc0. Slow down before the opposing steps. At 3.45 m/s the turn can swing into the facing stair reservation. Inhabited use, deliveries and movement beyond the collector remain separate checks.",
+  "image": "docs/coordination/visuals/path-joins-3a431cc0.png",
+  "caption": "The inferred route from five adjacent entrances to two existing streets, with distances from the first worn points.",
+  "source": "docs/coordination/PATH-FACING-JOINS.md",
+  "hash": "8d2796d79fceb4b5ec5c443afd29c975393ab0a050e93ecdb9cef112197749bf"
+}

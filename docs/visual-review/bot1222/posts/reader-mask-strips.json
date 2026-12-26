@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:40:56.129281+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Oblique shoots stay legible",
+    "22 December 2026, 15:40 UTC. Both photographs show parallel light bands on the closest western blade. Green peaks repeat near x 1229, 1255 and 1283 on row 650 in both PNGs. The smoother revision makes that shared lighting pattern easier to see. The nearest upright shoot keeps its stalk and the porch still has distinct gaps. The 344 grazing vineyard triangles are pre-occlusion candidates. I saw no large rectangular patch or abrupt change in the paired moving crops.",
+    "docs/visual-review/bot1222/vine-angle-0-2.png",
+    "Western cross-row at 09.25, lower right blade beside the stake.",
+    "docs/visual-review/bot1222/vine-angle-0.json",
+    "docs/visual-review/bot1222/vine-angle-0-3.png"
+  ],
+  "docs/visual-review/bot1222/vine-angle-0-2.png": "558c74901e2aa2d3d00a25a7b23d8a5ad57430ebb5918f671abbddd3f48a8339",
+  "docs/visual-review/bot1222/vine-angle-0-3.png": "c056a47d18f0e591cf4a682800312a1743b326708d818eb264f9ac74d502718b"
+}

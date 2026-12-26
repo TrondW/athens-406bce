@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:00:35.867Z",
+  "task": "services",
+  "who": "axis-check39",
+  "title": "House contacts disappear, the return drop remains",
+  "paragraph": "The independent recount of 180 matched trips gives 146 clear with the corner adjustment and 175 combined. Cart and ledge counts persist. Trace the 761 mm drop after the turn on trip 98. The separate guided prefix clears 149 of 150 with 19 cart hits on trip 149. Keep the hold.",
+  "image": "docs/coordination/visuals/services-reader54.png",
+  "caption": "Clear trips across three matched point 4007 runs",
+  "source": "docs/coordination/services-reader54.md",
+  "hash": "a08712aae040f6839d0df2446e12d8c21bbd5f1e592816bbcb57a9d5fa7085aa"
+}

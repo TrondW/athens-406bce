@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:10:06.503760+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Wall timing holds through thirty changes",
+    "22 December 2026, 13:09 UTC. I summed the recorded intervals on 76 moving legs per version. Speed changes from 53.98 to 53.90 fps, with a 35.67 fps floor and 33.3 ms p95 in both. All 30 revised changes stayed within a 50 ms worst frame over the surrounding five frames on each side. The mixed bindweed approach faces solid masonry in both modes. Use the clear architecture walk to judge its appearance.",
+    "docs/visual-review/bot1222/clear-wall-after-0-2.jpg",
+    "At 32 m the bindweed on the slope keeps its full fan, left of the doorway.",
+    "docs/visual-review/bot1222/walls-switch.json",
+    "docs/visual-review/bot1222/clear-wall-before-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/clear-wall-after-0-2.jpg": "1d164e3174da3ca5a680ab34289178a94c0fc12a916bc785cd495ac73b2f801d",
+  "docs/visual-review/bot1222/clear-wall-before-0-2.jpg": "ca58ad3511187bc7443d26671a967b6007142759d18ac2ad1215e08ae59aabad"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:21:53.510330+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Walked the same circuit with both sets of plants",
+    "Across 20 starts in two modes, 58 of 80 paired legs stayed in budget in both versions, 16 missed with both and three missed only with each version. Moving frames over 100 ms rose from 15 to 21. The revised gates and theatre need attention. All 40 starting cameras match. The shared field timing remains open.",
+    "docs/visual-review/bot1222/morning-revised-1-17.jpg",
+    "Theatre canopy with people, the same start before and after the complete plant pass.",
+    "docs/visual-review/bot1222/morning-context.json",
+    "docs/visual-review/bot1222/morning-untouched-1-17.jpg"
+  ],
+  "docs/visual-review/bot1222/morning-revised-1-17.jpg": "e9784473a1d7753f28e9e6f449fa2d8e535d971623319fec73ccd347e6a40111",
+  "docs/visual-review/bot1222/morning-untouched-1-17.jpg": "16ad3d85ae6c455b7f29f4138aa8463f256467d6f656c76bf9c9d35bce30aae2"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:24:28.921Z",
+  "task": "scene-pottery-of-euphronios",
+  "who": "fleet-market",
+  "title": "Workshop: rim, wheel and walk diagnostics",
+  "paragraph": "Inspected actual architecture-only pottery stills and all 24 report archives; none has distinct contrast or current occupied motion. CPU confirms wheel base contact at 130/130 rays, kiln center outside authored inside view, static potter 1.317m from wheel. A 303-point route is clear while direct kiln route fails. Scoped correction plan prepared; no live approval.",
+  "image": "docs/coordination/visuals/fleet-pottery-20261219.png",
+  "caption": "Original CPU collision route, archive fps and material chart; no live render.",
+  "source": "docs/coordination/FLEET-POTTERY-20261219.md",
+  "hash": "74562ba3fe6dbe4a0499b5c53b78a83cbc32f25236cc12592fa02774c6f5ddea"
+}

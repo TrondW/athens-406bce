@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:55:39.570Z",
+  "task": "services",
+  "who": "pottery-turn",
+  "title": "Centering clears the turn, two kerb faces explain the drop",
+  "paragraph": "19 December 2026 · Isolated services study complete for independent review. The centered exterior line cleared 36 local round trips with six carts, including a 1.04 m allowance with only 15 mm spare. Six complete well trips cleared. Four grain trips still lost support where the sampler skipped the bevel. Counting two measured faces in isolation cleared all six centered grain trips. No live changes or inhabited clearance. Retest both kerb edges and loaded passage.",
+  "image": "docs/coordination/visuals/pottery-turn-trial-20261219.png",
+  "caption": "Matched controller plans for two homes and a cross-section comparing sampled and measured kerb support",
+  "source": "docs/coordination/POTTERY-TURN-20261219.md",
+  "hash": "43fc26fe8f0ac74dfbc27889ef7425d586e24579e30f05c92c1496209f47610c",
+  "before": "docs/coordination/visuals/pottery-turn-diag-20261219.png",
+  "beforeHash": "eb6e6311ba101c49bacf08eec6cb9b676fa7352dd668ccf28a82f305c6ddfe61"
+}

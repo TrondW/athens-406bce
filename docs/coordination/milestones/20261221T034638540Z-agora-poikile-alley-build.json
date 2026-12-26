@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:46:38.540Z",
+  "task": "agora-poikile-alley/build",
+  "who": "shops-dec20",
+  "title": "Agora frontage audit isolates a missing reserve",
+  "paragraph": "At 87fd175 plus local work, 89,865 terrain-level capsule probes cover thirteen submissions. The Poikile rear alley misses all three vertex reservations. A 20 cm offset brings 263 small pushes, despite a clear centre. Simon requires a stair-height replay. Shop partitions and footing dimensions need reconciliation before inhabited reviews.",
+  "image": "docs/coordination/visuals/shops-dec20.png",
+  "caption": "Stationary capsule displacements across 28 approach lines, including three lateral positions.",
+  "source": "docs/coordination/SHOPS-DEC20.md",
+  "hash": "001839455002d1f84ad52062b7b997283277db180344b5d4c7d84141667f682b"
+}

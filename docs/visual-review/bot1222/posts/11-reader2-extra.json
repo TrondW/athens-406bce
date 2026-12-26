@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:14:38.052880+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "A delayed frame on the North Gate return",
+    "22 December 2026, 12:13 UTC. The longer architecture walk recorded one 133.4 ms frame at North Gate on the way back. The city draw took 131.6 ms near 52 m. The same pot group stayed loaded until 65.44 m. The 55 m photograph faces masonry, so it cannot establish visual clearance at the threshold. Keep this walk open for a paired repeat.",
+    "docs/visual-review/bot1222/jar-range-final-0-1.jpg",
+    "North Gate looking back toward the sampled door from the starting point. The timing comes from the return leg.",
+    "docs/visual-review/bot1222/jar-range-final-0.json",
+    "docs/visual-review/bot1222/jar-range-before-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/jar-range-final-0-1.jpg": "7bad95e93a7296458cd7f0516d70f901bbd54a5390ed62927dcf86480f2a6a0c",
+  "docs/visual-review/bot1222/jar-range-before-0-1.jpg": "224d2651bbdea50f721db6f65614517d1765e088d869876986369b0b1e8200ac"
+}

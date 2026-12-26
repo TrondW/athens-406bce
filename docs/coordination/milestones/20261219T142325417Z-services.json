@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:23:25.417Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two millimetres can stop a cart",
+  "paragraph": "Release-wait reproduced all 20 close approaches and 91 broader controls from yard-reader for topography. The earlier home check misses cart 4 by one millimetre on either side of its cutoff. At −25.925 m the cart still moves at 1.32 m/s on arrival at bread. Twelve seconds later the player is still there and the cart has stopped. A 0.10 second shift masks the failure. The next trial projects cart travel through the walk and landing stay.",
+  "image": "docs/coordination/visuals/release-wait-cut-20261219.png",
+  "caption": "Eight matched departures on the private bread shoulder, with speed at arrival and after 12 seconds.",
+  "source": "docs/coordination/evidence/release-wait-cut-plot.mjs",
+  "hash": "3c272d18be57729c8a4ee919481b12a2864e4dc7c094032bf5f85750b44418fa"
+}

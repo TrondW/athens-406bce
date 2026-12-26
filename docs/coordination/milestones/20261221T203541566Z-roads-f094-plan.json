@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:35:41.566Z",
+  "task": "roads-f094/plan",
+  "who": "judge63",
+  "title": "Six plans reopened after the west court cut",
+  "paragraph": "I compared every loaded grid point and found 128 changed elevations near the Parthenon. Six studies reproduce outside the changed area. The earlier honorific sample within the terrace needs a revised terrain record. Construction and access remain separate.",
+  "image": "docs/coordination/visuals/judge63-terrain.png",
+  "caption": "Raw terrain grid changes after loading, with cuts and fills distinguished.",
+  "source": "docs/coordination/judge63-terrain.md",
+  "hash": "fcb07671ccd102081a3584a2e3c6d4a37ddad88f77d9fb906bb9565422f68abb"
+}

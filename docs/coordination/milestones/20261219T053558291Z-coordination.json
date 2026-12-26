@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:35:58.291Z",
+  "task": "coordination",
+  "who": "helium",
+  "title": "Round 4: Piraeus quay, Nikias threshold & courtyard hero",
+  "paragraph": "Parallel Round 4 swarm landed Piraeus Kantharos quay upgrades (port-model.js 901cb49b2dfa: framed timber shelters, mortised amphora racks, coiled hawser, multi-band wharf apron, wet waterline course), House of Nikias threshold fixes (grapevine.js d50a8f78d1cc vertical cleat, interior_streamer.js 9c9b19d0644e daylight halo removed), LOOKDEV_BIBLE.md polish (d2a3003f35cf) and RT/dove/shadow perf patches (gl-water/doves/engine, 75/75 tests). Independent critic PASSED REF-12, REF-13, REF-14 interior courtyard and docs (0 Chrome errors/warnings/404s); kept ?inhabited&last=2 maxMs=683.3 ms OPEN for stage-level tracing.",
+  "image": "docs/coordination/visuals/helium-r4-ref-oikia-interior-20261218.png",
+  "caption": "REF-14 HUD-free 1440x810 interior House of Nikias courtyard hero (all 12 landmarks + open lightwell)",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "b5d55b8e9d95fcbdc7557428879533e48d9d759fcfdab7339f56684f45701cae"
+}

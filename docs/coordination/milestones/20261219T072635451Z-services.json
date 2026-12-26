@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:26:35.451Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The court posts leave 818 mm",
+  "paragraph": "At the southwest court, two timber posts narrow the plaster opening from 1,040 to 818 mm. Rays across all 19 interior openings at three heights give the same result. The nominal walker exceeds this by 22 mm before a load. The independent plan and GLB dimensions agree. The jar comparison at cutting D changes sign under the marked reading stress. Keep the sealed store and date limits open. Installed mesh measurement on 6e183f58, no walk or ancient width claim.",
+  "image": "docs/coordination/visuals/yard-reader-gap-20261219.png",
+  "caption": "A horizontal section of the southwest court compares plaster and timber with the two walking widths.",
+  "source": "docs/coordination/evidence/yard-reader-probe.json",
+  "hash": "601fcb9a74a8edc7a8d17a6bba8ebeeb1477ab04d4ce2f9e53e18713412f3ac5"
+}

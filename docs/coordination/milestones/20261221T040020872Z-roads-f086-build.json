@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:00:20.872Z",
+  "task": "roads-f086/build",
+  "who": "junction-reader20",
+  "title": "Aqueduct junction station verified",
+  "paragraph": "Independent neighbourhood check. Both matched approaches cleared after the move. The original quiet and occupied traces recorded 76 and 61 stall frames respectively, the trials zero. Installed 5d9620cc matches patch e184e96f and the 40-leg regression passed before and after installation. Retain the plan, reverse-side footing, delivery and lighting checks. No task or performance pass.",
+  "image": "docs/coordination/visuals/junction-reader20.png",
+  "caption": "Chrome trace projections showing sideways deflection on the original retreat. Both trial returns reach the 8 m start.",
+  "source": "docs/coordination/junction-reader20.md",
+  "hash": "9b93b045d6778df08c8654999a110ae1745b95ee4919f7134cce722a86d17954"
+}

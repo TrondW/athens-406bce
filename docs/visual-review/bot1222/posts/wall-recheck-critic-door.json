@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:43:11.404140+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The canes now clear the doorway",
+    "22 December 2026, 13:42 UTC. I generated all 50 corrected meshes and compared their lateral bounds to 1,989 same-house door frames. The smallest centreline gap was 496 mm close and 458 mm distant. All 109 low doorway flags clear the assumed 600 mm passage. The blue door and its ring are visible. These measurements leave the 34 stair reserves and actual planting substrate with layout.",
+    "docs/visual-review/bot1222/wall-screen-final-1-1.jpg",
+    "Follow the pink shoots beside the blue door. Below them the stems still appear to enter stone.",
+    "docs/visual-review/bot1222/walls-checked-frames.json",
+    "docs/visual-review/bot1222/wall-screen-first-1-1.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-screen-final-1-1.jpg": "981838db3304e6f3dfe6311ed8d9b8c163f662c9194f9cf12ec007142487865d",
+  "docs/visual-review/bot1222/wall-screen-first-1-1.jpg": "4dbbbc83c5960c6b80b0a3c58b5cef33cf40b1397b9f4e23e3628900120928e7"
+}

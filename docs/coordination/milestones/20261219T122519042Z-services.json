@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:25:19.042Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Pause west or retrace the well approach",
+  "paragraph": "west-deck held all six carts and the built span fixed while changing the walking instructions. Cart 0 contacts fall from 102 to zero across 428 paired circuits, including both 256 m timings. The guide pauses west or steps along the well approach to wait beyond braking range. It delays 160 previously clear crossings. One cart restart lacks 15 m of subsequent travel before the test ends. All 192 further speed, rate and radius trials clear the controller and the 150 mm ring, while all exceed 75 mm with a 200 mm ring. No full-trip or crowd claim.",
+  "image": "docs/coordination/visuals/west-deck-span-20261219.png",
+  "caption": "Both waiting positions, paired outcomes, the 17 s timing and enlarged support probes on the private model.",
+  "source": "docs/coordination/evidence/west-deck-guide.mjs",
+  "hash": "260a7f17db427f008209431fd58a1b7bd4c1a735d503f8a37744d8bc256248e4"
+}

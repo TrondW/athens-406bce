@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T06:03:53.617Z",
+  "task": "fire-smoke",
+  "who": "olea-fire-critic",
+  "title": "Fire stays below the camp pot",
+  "paragraph": "Independent WebGL 2 effects review passed. Five original and revised camera pairs matched exactly, and the hearth now shows separate ash, heat and flame under the pot. The revised camp passed all three timed windows. Whole-frame timing remains open. Across five sites, nine of fifteen original windows and ten revised windows missed the target. Slow movement also occurred with all 42 flame batches disabled. No city or performance approval.",
+  "image": "docs/coordination/visuals/olea-fire-critic-20261219-final-pot.jpg",
+  "caption": "At the Long Walls camp at 18:54, the flame clears the kettle and leaves dark ash between lit seams.",
+  "source": "docs/coordination/FIRE406-CRITIC.md",
+  "hash": "781be5d7d23445e5b911c43c65ff30dcf6822ebbaf85b2be67f327a823b7024d",
+  "before": "docs/coordination/visuals/olea-fire-critic-20261219-before-pot.jpg",
+  "beforeHash": "92aac394ed3a65263f6053f414a293f11569943891343443def404483b6ebbac"
+}

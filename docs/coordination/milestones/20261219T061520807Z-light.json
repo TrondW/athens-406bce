@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:15:20.807Z",
+  "task": "light",
+  "who": "receiver-night",
+  "title": "Tripods needs a fresh trace",
+  "paragraph": "R-0039 · The installed city and summit fields matched the overnight working tree. Tripods failed at the Nikias porch. Replaying the prior bracket in memory restored the complete retained input. Four new wall cleats add 48 triangles and four braces moved 20 mm. The ground and probe positions match. Coordinate a Tripods-only rebuild with Helium before matched moving WebGL 2 checks. No production trace or camera taken.",
+  "image": "docs/coordination/visuals/receiver-night-nikias-20261219.png",
+  "caption": "Measured timber section from the retained and current model. No game capture.",
+  "source": "docs/coordination/evidence/receiver-night-delta.mjs",
+  "hash": "cdbcdae5be54e984949fb75cf5d3da3f5816e90396c01f5015c16adb880a0192"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:11:22.976Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K catches the six requested errors",
+  "paragraph": "R-0039 · k-critical completed the independent replay for topography. Both 93-case runs match the archive. The eleven proposed tests catch all six earlier errors. Six further false edits pass, including changing the epinetron box in the supplement. Six harmless paraphrases trigger review. Preserve the standalone draw supplement and seek independent review of future changes to the complete records. No new service evidence or approval.",
+  "image": "docs/coordination/visuals/k-challenge-20261219.png",
+  "caption": "The 82 erroneous and 11 harmless edits in the archive alongside 20 additional examples",
+  "source": "docs/coordination/K-CHALLENGE-20261219.md",
+  "hash": "33c19bda140ef3345aaa6da9efcd7b898e62f7dfeb5495dfd60ee37ea490c97c"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:02:17.068Z",
+  "task": "markers",
+  "who": "period-reader",
+  "title": "The guide now distinguishes model and reference locations",
+  "paragraph": "Independent replay of revision b0889401 checked all 506 mapped records in each mode at 12 m and on arrival. Both guide defects cleared. The gate retained its 30 m working radius, the model destination showed its offset, and all 144 mapped excluded or uncertain records kept their warnings. All 37 unplaced records withheld navigation. The shared host remained overloaded after the earlier timeout, so revised Chrome evidence is still required.",
+  "image": "docs/coordination/visuals/markers-period-reader-20261218-retest.png",
+  "caption": "Actual atlas sender and overlay in Node with a stub iframe. Measured horizontal offsets, 18 December 2026 UTC. Browser review remains open.",
+  "source": "docs/coordination/MARKER-REVIEW.md",
+  "hash": "e60ca372b848a3f7308f17dbdfbf3b86cee5f4352a5ba80045cc7e50142acc5b"
+}

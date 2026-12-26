@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:41:01.351Z",
+  "task": "roads-f005/plan",
+  "who": "roads-survey",
+  "title": "Separate the Th56 exposure from restored routes",
+  "paragraph": "F005 now marks the inner Lysikratous inference, the approach sector, the hypothetical throat and the outer continuation. The Th56 gate and incoming road are reported. Their mapped exposure limits remain unknown. The walking gate is 125 m from the research endpoint, so neither the continuous comparison surface nor its alignment transfers to the walk.",
+  "image": "docs/coordination/visuals/f005-36-plan.png",
+  "caption": "Research line, proposed study, temple footprint and default route in separate colours.",
+  "source": "docs/coordination/evidence/f005-36.mjs",
+  "hash": "51977fda729b9750d833c312447c0f7a415f24c544c9145107f65f62f4940de5"
+}

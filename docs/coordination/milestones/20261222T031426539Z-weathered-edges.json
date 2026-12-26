@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T03:14:26.539Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Muted terracotta tiles & weathered slate-blue streetWood",
+  "paragraph": "Warmed and weathered the terracotta roof-tile variant in src/materials/marble.js (base 0xaa7455, vein 0x6f4a35, rough 0.78, weather 0.62, ochre 0.42) and muted the three brightest slate-blue entries in streetWood in src/city/athens_neighborhoods.js (0x63767e, 0x667d7e, 0x7a8a90) while preserving D20's painted pigment range. Matched live Chrome v2 frame passes with 0 errors and 0 404s.",
+  "image": "docs/coordination/visuals/weathered-edges-dipylon-v2-20261221.png",
+  "caption": "Kerameikos tower v2 — weathered slate-blue door/shutters & dustier matte terracotta tiles",
+  "source": "src/city/athens_neighborhoods.js",
+  "hash": "acdf9c308247863cdf73f61d0bd2e62677322575cc1da9946552deeac322a9df",
+  "before": "docs/coordination/visuals/weathered-edges-dipylon-v1-20261221.png",
+  "beforeHash": "ee00cd4a7a6dd802e7d33601c91814d50eeb263bc35918bc919329a7c2693f23"
+}

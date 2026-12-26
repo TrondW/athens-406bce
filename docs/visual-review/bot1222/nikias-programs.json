@@ -1,0 +1,2134 @@
+{
+  "date": "2026-12-22T16:32:28.155Z",
+  "evidence": "draw-review.json",
+  "hash": "7534250c091262de38cf5eddcd74bec6179ec8908eb417012ef13bf4fffee6ce",
+  "method": "For each moving leg take the render call with the longest CPU duration. Count programs first recorded after page readiness. Join GL calls above 1 ms by object and material to find the containing scene group. Sum only getProgramInfoLog intervals that belong to the interior of the House of Nikias. These calls are included in draw and render time. New records cannot distinguish work by the driver from waiting for work submitted previously. No GL call or program was suppressed.",
+  "rows": [
+    {
+      "source": "draw-untouched-architecture",
+      "site": "East wall",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 67.9,
+            "eye": [
+              -645.3838275818011,
+              54.22463355433947,
+              -858.6995329273357
+            ],
+            "t": 40938,
+            "main": 18526230,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 70.4,
+            "eye": [
+              -643.2509200091341,
+              54.25394907211682,
+              -856.7551096638972
+            ],
+            "t": 47059.20000001788,
+            "main": 18831484,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-architecture",
+      "site": "First porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 340.1,
+            "eye": [
+              220.69532093070399,
+              97.7201979287807,
+              45.421593093044436
+            ],
+            "t": 54662.10000002384,
+            "main": 4886392,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 12,
+            "seen": 12,
+            "draws": 294.3,
+            "logs": 12,
+            "houseInfo": 264.5,
+            "allInfo": 264.5,
+            "fractionPct": 77.77,
+            "anyInfo": [
+              {
+                "object": 13973,
+                "material": 9916,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 28.7,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13974,
+                "material": 9917,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.6,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13996,
+                "material": 9922,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 31.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13997,
+                "material": 9923,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 21.2,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14008,
+                "material": 9926,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 26.7,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14009,
+                "material": 9927,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 27.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14012,
+                "material": 9929,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 28.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14015,
+                "material": 9931,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14024,
+                "material": 9937,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 21.1,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14027,
+                "material": 9940,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14033,
+                "material": 9920,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17.2,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14033,
+                "material": 9920,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 1.1,
+                "gl": "getProgramInfoLog"
+              }
+            ],
+            "programs": [
+              {
+                "object": 13973,
+                "material": 9916,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 31.8,
+                "program": 254
+              },
+              {
+                "object": 13974,
+                "material": 9917,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.9,
+                "program": 255
+              },
+              {
+                "object": 13996,
+                "material": 9922,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 34.5,
+                "program": 256
+              },
+              {
+                "object": 13997,
+                "material": 9923,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23.4,
+                "program": 257
+              },
+              {
+                "object": 14008,
+                "material": 9926,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 30,
+                "program": 258
+              },
+              {
+                "object": 14009,
+                "material": 9927,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 30.6,
+                "program": 259
+              },
+              {
+                "object": 14012,
+                "material": 9929,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 31.5,
+                "program": 260
+              },
+              {
+                "object": 14015,
+                "material": 9931,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.6,
+                "program": 261
+              },
+              {
+                "object": 14024,
+                "material": 9937,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 24.8,
+                "program": 262
+              },
+              {
+                "object": 14027,
+                "material": 9940,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.6,
+                "program": 263
+              },
+              {
+                "object": 14033,
+                "material": 9920,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.3,
+                "program": 264
+              },
+              {
+                "object": 14033,
+                "material": 9920,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 1.3,
+                "program": 166
+              }
+            ],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 36.1,
+            "eye": [
+              216.47067620176082,
+              98.1561088336403,
+              47.798402050199215
+            ],
+            "t": 60204.10000002384,
+            "main": 5724124,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-architecture",
+      "site": "Repeat porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 32.5,
+            "eye": [
+              218.51159421131885,
+              97.90970671047184,
+              47.70137902596931
+            ],
+            "t": 65635.5,
+            "main": 6121590,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 33.1,
+            "eye": [
+              216.11741886136855,
+              98.19297785375122,
+              48.006234845995316
+            ],
+            "t": 72458,
+            "main": 6447825,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-architecture",
+      "site": "Oleander gate",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 27.5,
+            "eye": [
+              -39.851677566857894,
+              76.37844409746533,
+              549.037023899193
+            ],
+            "t": 77788.70000001788,
+            "main": 4740244,
+            "grape": 0,
+            "shrubs": 33054,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 37.5,
+            "eye": [
+              -42.397148538678266,
+              76.69693341494164,
+              552.563606925009
+            ],
+            "t": 83426.30000001192,
+            "main": 5519730,
+            "grape": 0,
+            "shrubs": 46754,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-architecture",
+      "site": "East wall",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 75,
+            "eye": [
+              -637.6494574619919,
+              54.279840646081205,
+              -851.6486464371184
+            ],
+            "t": 49648.09999999404,
+            "main": 17154990,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 68,
+            "eye": [
+              -645.5463000861503,
+              54.22430496235378,
+              -858.8476477923089
+            ],
+            "t": 53648.59999999404,
+            "main": 18934624,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-architecture",
+      "site": "First porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 389.2,
+            "eye": [
+              220.70134533200752,
+              97.71886909438282,
+              45.418454478128545
+            ],
+            "t": 60303.90000000596,
+            "main": 5580038,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 12,
+            "seen": 12,
+            "draws": 336.1,
+            "logs": 11,
+            "houseInfo": 305.9,
+            "allInfo": 305.9,
+            "fractionPct": 78.6,
+            "anyInfo": [
+              {
+                "object": 13973,
+                "material": 9918,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 34.2,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13974,
+                "material": 9919,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 26.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13996,
+                "material": 9924,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 36.1,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 13997,
+                "material": 9925,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 30.7,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14008,
+                "material": 9928,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 32.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14009,
+                "material": 9929,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 35.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14012,
+                "material": 9931,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 30.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14015,
+                "material": 9933,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.8,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14024,
+                "material": 9939,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 21.6,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14027,
+                "material": 9942,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.6,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 14033,
+                "material": 9922,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17.5,
+                "gl": "getProgramInfoLog"
+              }
+            ],
+            "programs": [
+              {
+                "object": 13973,
+                "material": 9918,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 37.3,
+                "program": 255
+              },
+              {
+                "object": 13974,
+                "material": 9919,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 29,
+                "program": 256
+              },
+              {
+                "object": 13996,
+                "material": 9924,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 39.4,
+                "program": 257
+              },
+              {
+                "object": 13997,
+                "material": 9925,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 33,
+                "program": 258
+              },
+              {
+                "object": 14008,
+                "material": 9928,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 35.6,
+                "program": 259
+              },
+              {
+                "object": 14009,
+                "material": 9929,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 38.6,
+                "program": 260
+              },
+              {
+                "object": 14012,
+                "material": 9931,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 33.6,
+                "program": 261
+              },
+              {
+                "object": 14015,
+                "material": 9933,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23.1,
+                "program": 262
+              },
+              {
+                "object": 14024,
+                "material": 9939,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 24,
+                "program": 263
+              },
+              {
+                "object": 14027,
+                "material": 9942,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.8,
+                "program": 264
+              },
+              {
+                "object": 14033,
+                "material": 9922,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.5,
+                "program": 265
+              },
+              {
+                "object": 14033,
+                "material": 9922,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 1.2,
+                "program": 166
+              }
+            ],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 28.1,
+            "eye": [
+              216.03743045682236,
+              98.20088253195776,
+              48.05329462889934
+            ],
+            "t": 65962.5,
+            "main": 6544532,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-architecture",
+      "site": "Repeat porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 31.5,
+            "eye": [
+              218.72717634248292,
+              97.88917038362497,
+              47.57454503861673
+            ],
+            "t": 71278.79999998212,
+            "main": 6139553,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 32.9,
+            "eye": [
+              215.24200673140422,
+              98.27942255346326,
+              48.52126830642478
+            ],
+            "t": 78358.5,
+            "main": 6635263,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-architecture",
+      "site": "Oleander gate",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 28.5,
+            "eye": [
+              -39.83035010681637,
+              76.37728954082593,
+              549.023628986903
+            ],
+            "t": 83462.5,
+            "main": 4821183,
+            "grape": 0,
+            "shrubs": 90162,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 65.7,
+            "eye": [
+              -39.914420813385526,
+              76.55982166874293,
+              551.0061801050452
+            ],
+            "t": 88248.5,
+            "main": 5034223,
+            "grape": 0,
+            "shrubs": 102559,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-inhabited",
+      "site": "East wall",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 68.1,
+            "eye": [
+              -645.2285588779151,
+              54.22697615773848,
+              -858.5579852654546
+            ],
+            "t": 37488.70000001788,
+            "main": 19661914,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 65,
+            "eye": [
+              -637.0179676986468,
+              54.278868830825495,
+              -851.0729612071502
+            ],
+            "t": 41108.20000001788,
+            "main": 18416958,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-inhabited",
+      "site": "First porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 270.1,
+            "eye": [
+              220.63984189665564,
+              97.73182056911338,
+              45.455512387408085
+            ],
+            "t": 51355.30000001192,
+            "main": 5094862,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 12,
+            "seen": 12,
+            "draws": 227.1,
+            "logs": 11,
+            "houseInfo": 203.1,
+            "allInfo": 203.1,
+            "fractionPct": 75.19,
+            "anyInfo": [
+              {
+                "object": 16060,
+                "material": 11335,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.9,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16061,
+                "material": 11336,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 15.8,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16083,
+                "material": 11341,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 24.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16084,
+                "material": 11342,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 16.3,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16095,
+                "material": 11345,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16096,
+                "material": 11346,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 21.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16099,
+                "material": 11348,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.9,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16102,
+                "material": 11350,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 15.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16111,
+                "material": 11356,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16114,
+                "material": 11359,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 15.1,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 16120,
+                "material": 11339,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 13.4,
+                "gl": "getProgramInfoLog"
+              }
+            ],
+            "programs": [
+              {
+                "object": 16060,
+                "material": 11335,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 25.2,
+                "program": 418
+              },
+              {
+                "object": 16061,
+                "material": 11336,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17.7,
+                "program": 419
+              },
+              {
+                "object": 16083,
+                "material": 11341,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 27.1,
+                "program": 420
+              },
+              {
+                "object": 16084,
+                "material": 11342,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.1,
+                "program": 421
+              },
+              {
+                "object": 16095,
+                "material": 11345,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 22.9,
+                "program": 422
+              },
+              {
+                "object": 16096,
+                "material": 11346,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23.9,
+                "program": 423
+              },
+              {
+                "object": 16099,
+                "material": 11348,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 24.1,
+                "program": 424
+              },
+              {
+                "object": 16102,
+                "material": 11350,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17.3,
+                "program": 425
+              },
+              {
+                "object": 16111,
+                "material": 11356,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.7,
+                "program": 426
+              },
+              {
+                "object": 16114,
+                "material": 11359,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 16.9,
+                "program": 427
+              },
+              {
+                "object": 16120,
+                "material": 11339,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 14.1,
+                "program": 428
+              },
+              {
+                "object": 16120,
+                "material": 11339,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 1.1,
+                "program": 187
+              }
+            ],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 39.9,
+            "eye": [
+              216.6933948448708,
+              98.14101795845235,
+              47.66736942049627
+            ],
+            "t": 56849.90000000596,
+            "main": 7687953,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-inhabited",
+      "site": "Repeat porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 32.3,
+            "eye": [
+              218.1983091034056,
+              97.93152128782968,
+              47.885694855858645
+            ],
+            "t": 62227.90000000596,
+            "main": 7427801,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 86.2,
+            "eye": [
+              218.47454928028174,
+              97.96478998615063,
+              46.61945826981785
+            ],
+            "t": 68532.5,
+            "main": 7017477,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": [
+              {
+                "ms": 23.5,
+                "gl": "bufferSubData"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-untouched-inhabited",
+      "site": "Oleander gate",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 38.9,
+            "eye": [
+              -36.478675360013604,
+              76.27302247512144,
+              548.4370055971855
+            ],
+            "t": 77679.10000002384,
+            "main": 4694310,
+            "grape": 0,
+            "shrubs": 33054,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 49.1,
+            "eye": [
+              -42.42896093501523,
+              76.70014405753433,
+              552.5886646419856
+            ],
+            "t": 80468.60000002384,
+            "main": 5564551,
+            "grape": 0,
+            "shrubs": 46754,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-inhabited",
+      "site": "East wall",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 70,
+            "eye": [
+              -645.5243087901187,
+              54.22209508982875,
+              -858.8275998595502
+            ],
+            "t": 44994.30000001192,
+            "main": 19436908,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 66.1,
+            "eye": [
+              -636.9279673701831,
+              54.278782576713645,
+              -850.9909141767849
+            ],
+            "t": 48721.70000001788,
+            "main": 17717056,
+            "grape": 37876,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-inhabited",
+      "site": "First porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 302,
+            "eye": [
+              220.6427234231927,
+              97.73049605129562,
+              45.45505349866956
+            ],
+            "t": 58934.20000001788,
+            "main": 5960944,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 12,
+            "seen": 12,
+            "draws": 251.5,
+            "logs": 11,
+            "houseInfo": 225.9,
+            "allInfo": 225.9,
+            "fractionPct": 74.8,
+            "anyInfo": [
+              {
+                "object": 15812,
+                "material": 11337,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 24.7,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15813,
+                "material": 11338,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15835,
+                "material": 11343,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 25.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15836,
+                "material": 11344,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.5,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15847,
+                "material": 11347,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15848,
+                "material": 11348,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23.8,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15851,
+                "material": 11350,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 23.7,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15854,
+                "material": 11352,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.4,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15863,
+                "material": 11358,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.8,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15866,
+                "material": 11361,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 17,
+                "gl": "getProgramInfoLog"
+              },
+              {
+                "object": 15872,
+                "material": 11341,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 15,
+                "gl": "getProgramInfoLog"
+              }
+            ],
+            "programs": [
+              {
+                "object": 15812,
+                "material": 11337,
+                "name": "interior-wall-lining:andron_courtyard",
+                "substance": "classical-fresco:7a261d",
+                "parents": [
+                  "interior-wall-lining:andron_courtyard",
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 27.4,
+                "program": 419
+              },
+              {
+                "object": 15813,
+                "material": 11338,
+                "name": "",
+                "substance": "Well water",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 19.5,
+                "program": 420
+              },
+              {
+                "object": 15835,
+                "material": 11343,
+                "name": "",
+                "substance": "attic-mosaic:10.0x3.3",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 28.3,
+                "program": 421
+              },
+              {
+                "object": 15836,
+                "material": 11344,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.4,
+                "program": 422
+              },
+              {
+                "object": 15847,
+                "material": 11347,
+                "name": "",
+                "substance": "stone:pentelic",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 25.6,
+                "program": 423
+              },
+              {
+                "object": 15848,
+                "material": 11348,
+                "name": "",
+                "substance": "stone:ashlarWall",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 26.8,
+                "program": 424
+              },
+              {
+                "object": 15851,
+                "material": 11350,
+                "name": "",
+                "substance": "stone:timber",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 26.2,
+                "program": 425
+              },
+              {
+                "object": 15854,
+                "material": 11352,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.4,
+                "program": 426
+              },
+              {
+                "object": 15863,
+                "material": 11358,
+                "name": "",
+                "substance": "Tripods:hearth-billets",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 20.8,
+                "program": 427
+              },
+              {
+                "object": 15866,
+                "material": 11361,
+                "name": "",
+                "substance": "Tripods:hearth-coals",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 18.9,
+                "program": 428
+              },
+              {
+                "object": 15872,
+                "material": 11341,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 16.1,
+                "program": 429
+              },
+              {
+                "object": 15872,
+                "material": 11341,
+                "name": "",
+                "substance": "",
+                "parents": [
+                  "streamed-interior:house-of-nikias",
+                  "athens-enterable-precinct-and-interiors",
+                  "athens-world-root"
+                ],
+                "ms": 1.1,
+                "program": 187
+              }
+            ],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 33.6,
+            "eye": [
+              215.90153937546984,
+              98.21120222498568,
+              48.13324377682048
+            ],
+            "t": 64681.70000001788,
+            "main": 7984034,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-inhabited",
+      "site": "Repeat porch",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 35.2,
+            "eye": [
+              219.9902758457816,
+              97.76538054389096,
+              46.43958068031891
+            ],
+            "t": 70634.09999999404,
+            "main": 6212359,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 25.4,
+            "eye": [
+              215.28631257630948,
+              98.27245084632065,
+              48.495201735220505
+            ],
+            "t": 77066.5,
+            "main": 7816815,
+            "grape": 2856,
+            "shrubs": 0,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    },
+    {
+      "source": "draw-revised-inhabited",
+      "site": "Oleander gate",
+      "phases": [
+        {
+          "phase": "forward",
+          "longest": {
+            "ms": 27.4,
+            "eye": [
+              -37.24254592024877,
+              76.23467153142767,
+              547.6124150266778
+            ],
+            "t": 83177.5,
+            "main": 4767940,
+            "grape": 0,
+            "shrubs": 102559,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        },
+        {
+          "phase": "reverse",
+          "longest": {
+            "ms": 40.1,
+            "eye": [
+              -39.54505438314472,
+              76.54063948791946,
+              550.7561862389081
+            ],
+            "t": 86682.5,
+            "main": 5076539,
+            "grape": 0,
+            "shrubs": 102559,
+            "count": 0,
+            "seen": 0,
+            "draws": 0,
+            "logs": 0,
+            "houseInfo": 0,
+            "allInfo": 0,
+            "fractionPct": 0,
+            "anyInfo": [],
+            "programs": [],
+            "otherGL": []
+          }
+        }
+      ]
+    }
+  ]
+}

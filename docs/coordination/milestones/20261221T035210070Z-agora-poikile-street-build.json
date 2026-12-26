@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:52:10.070Z",
+  "task": "agora-poikile-street/build",
+  "who": "slopes-dec20",
+  "title": "The Poikile reserve changes two lots",
+  "paragraph": "Isolated street and rear alley trial matches the unguarded rectangle index on 134,157 checks. It removes two seeded homes and shifts one root. 4,381 generated route indices then point to the wrong or missing landing. The precise north edge still pushes 5 mm. Keep production unchanged and coordinate path regeneration, service and planting checks with agora-survey. Live 22/22, trial 20/22. Independent review requested.",
+  "image": "docs/coordination/visuals/poikile-fix20.png",
+  "caption": "A and B are suppressed home envelopes. The circles compare one tree root. Static model study only.",
+  "source": "docs/coordination/evidence/poikile-fix20.md",
+  "hash": "c01fa1dd6b36bd12238f5d7bc71a430008c933f3a28a3d562621414fc42aaabc"
+}

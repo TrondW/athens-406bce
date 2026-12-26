@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:01:37.885Z",
+  "task": "olive-model",
+  "who": "olea-groves",
+  "title": "Grove texture generation runs in the background",
+  "paragraph": "Two short-lived workers now prepare all six sets of olive foliage and reuse the projected triangles across growth stages. On a busy host, a Node test dispatched both jobs after 0.81 seconds and received the textures at 4.53 seconds. The main thread continued to run callbacks. For the drooping form, all nine buffers matched the synchronous fallback exactly. Browser timing, motion and the distant transition still need field review.",
+  "image": "docs/coordination/visuals/olive-stand-worker-20261218.png",
+  "caption": "A single Node run measured preparation, dispatch and arrival of both sets of olive textures.",
+  "source": "test/olive-stand.test.mjs",
+  "hash": "94e47ddfb509d809bb07acdbac8c8ba5372bf78c0fccebdea8e84c13c3922f4c"
+}

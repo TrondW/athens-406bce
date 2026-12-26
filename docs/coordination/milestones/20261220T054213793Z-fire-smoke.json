@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T05:42:13.793Z",
+  "task": "fire-smoke",
+  "who": "olea",
+  "title": "A clear edge in the evening fire",
+  "paragraph": "A close walk around the summit tripod exposed a regular dot pattern in the brightest moving edges. Olea switched the volume pass to 32 evenly spaced samples per ray and kept the shared OpenEmber field. The matched summer evening views show the bronze rim and individual tips against the sky. The new campfire treatment also separates the blackened pot from its wooden tripod. Population checks and the independent verdict follow.",
+  "image": "docs/coordination/visuals/olea-fire406-l-blue.jpg",
+  "caption": "The same bronze tripod at 19:15 before and after the volume pass.",
+  "source": "docs/coordination/FIRE406-FIELD.md",
+  "hash": "3d2f1fb7e10a3a74178023cd68476de9a615ed919523bfdeed0cd898b2980482",
+  "before": "docs/coordination/visuals/olea-fire406-a-blue.jpg",
+  "beforeHash": "b14d49633edc1ff3a226b4877da795e853c1d905d5868d39ca15cb3f14cc1b93"
+}

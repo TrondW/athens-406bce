@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:51:05.898Z",
+  "task": "pacing",
+  "who": "draw33",
+  "title": "Eight batches pass isolated clipping checks",
+  "paragraph": "20 Dec Pacific. In the in-memory renderer candidate 10ac9cb86b01, 10 trial checks and 44 existing checks passed. Replaying the warm walks through the eight selected meshes reproduced 22,083 triangles per ascent frame and 54,369 near the jar. Crossing triangles survived and the original meshes returned for synthetic shadow and reflected views. No production edits. Hold for live Chrome timing and review.",
+  "image": "docs/coordination/visuals/draw33trial.png",
+  "caption": "Offline replay for eight selected meshes only, stock versus isolated candidate.",
+  "source": "docs/coordination/DRAW33TRIAL.md",
+  "hash": "3f20456244e994c513f43b8405e505501bb99fbf8f10e01c392eb34cb13d5502"
+}

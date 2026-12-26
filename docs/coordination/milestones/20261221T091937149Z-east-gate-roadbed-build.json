@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:19:37.149Z",
+  "task": "east-gate-roadbed/build",
+  "who": "east-survey",
+  "title": "Guard and pottery conflict reproduced",
+  "paragraph": "Director Chrome captured six guard suppressions across the original turns. East-survey continuation by /root/east reproduced them exactly. An isolated post move and eight fixture bounds remove the overlaps. One low-rate counter contact remains. Retain the build for independent and live review.",
+  "image": "docs/coordination/visuals/guard36.png",
+  "caption": "Recorded guard distance and isolated replay at the same evening buyer poses.",
+  "source": "docs/coordination/guard36.md",
+  "hash": "98bbeac3852f82c8ea8ab67bb3da413e33805cc0f555a4c4881c4dbf9f6949b5"
+}

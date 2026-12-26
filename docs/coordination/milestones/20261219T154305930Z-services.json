@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:43:05.930Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Ten of sixteen supports fail at 16 percent",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. At 6477 the revised stance clears the four-point force test at 15 and 15.5 percent of body mass. At 16 percent the same 10 kg sack puts ten of sixteen worker cases outside those points, though the shortened sole still fits. A closer stance restores that pressure margin at 16 percent and narrows the arm gap to 2.34 mm. Entry into it still needs testing.",
+  "image": "docs/coordination/visuals/yard-reader-morning-load-20261219.png",
+  "caption": "Table of the smallest pressure margin across four ankle offsets and five loads, alongside the arm gap remaining at each stance.",
+  "source": "docs/coordination/evidence/yard-reader-morning-load.json",
+  "hash": "bddff2b6a8e54a0a97094209f169bf01ae173768345f8b762ce04dc35198e436"
+}

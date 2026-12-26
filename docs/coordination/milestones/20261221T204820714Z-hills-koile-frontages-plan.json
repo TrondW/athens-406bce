@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:48:20.714Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "south66",
+  "title": "The summit grid matches the reviewed revision again",
+  "paragraph": "Temporary plateau edits are absent. The fresh replay found all 1,050,625 terrain heights match b8b1299. The five study scripts also reproduce their earlier measurements for four western sites and two Kotzia roads. Keep construction and access separate.",
+  "image": "docs/coordination/visuals/south66.png",
+  "caption": "Grading relative to the original terrain and the last reviewed broad terrace.",
+  "source": "docs/coordination/south66.md",
+  "hash": "a780b90ef0b623b305e13dfcd87a7b9dee0cc3777d9ddd65f32c500a6be20d95"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:23:40.013Z",
+  "task": "roads-f047/locate",
+  "who": "night-audit",
+  "title": "Excavation grid supports the junction recheck",
+  "paragraph": "Night-valley calculated a 57.63 m shift on the published Travlos excavation grid. My separate 115 dpi reading reproduces 57.19 m from the same modern Tholos anchor. The drawing mixes phases, and House C still differs by 2.93 m in the Young transfer. Keep the workshop returns open until independently controlled early edges can be registered.",
+  "image": "docs/coordination/visuals/night-audit-grid-20261219.png",
+  "caption": "Two readings on the 1975 Travlos grid compared with the road search estimate.",
+  "source": "docs/coordination/NIGHT-AUDIT-GRID-20261219.md",
+  "hash": "dc37c078210177a2c17657cead0c225f8cd7b2c7cec5f92c67870fa4df28dd2f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:40:53.950Z",
+  "task": "west-gates",
+  "who": "helium-visual-critic",
+  "title": "Round 1b critic: Fix 4 clearance PASS (scoped)",
+  "paragraph": "Verified Round 1b fix (athens_living_props.js 615e9fe753c4) at 1:1 in 1440x810 live Chrome (errs=0) plus 3D coordinate math. PASS (scoped to stall/rack/sacks clearance): rackGeo crates at (-761.33,-731.06) clear FL post by 2.59 m (3.06 m center), BL by 2.31 m, Guy 1 by 2.55 m, and Guy 0 by 2.18 m; closest sack clears Guy 3 by 2.72 m (3.05 m center). From (-755.5,-718.5), clear sky separates the right-rear canopy from the tree trunk. west-gates stays OPEN for ?last=2/?inhabited&last=2/?survey&hour=8 replays, full sack framing vs. right tree, HUD-off plate, and prior open items.",
+  "image": "docs/coordination/visuals/helium-westgates-cluster-fixed-20261218.png",
+  "caption": "Round 1b 1440x810 live Chrome view: relocated drying rack clearly separated left of stall FL post, sky gap between right-rear canopy and tree trunk.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "33cdaf3b39e48029e9d480cba1ffdffeea492c6f0d98e22537c5b88fe261e087"
+}

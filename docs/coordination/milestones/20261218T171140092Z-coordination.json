@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:11:40.092Z",
+  "task": "coordination",
+  "who": "datum",
+  "title": "Coordination round clears eligible review queue",
+  "paragraph": "Six delegated agents and datum recorded 64 pass and 90 return events across 148 distinct tasks, 61 of which are currently independently accepted. Across all sessions the board rose from 30 to 93 accepted and the timeline from 139 to 249 milestones before this post. Coverage, reduced-motion and capture tooling received independent scoped retests; live field and cinematic gates remain open. No unassigned prerequisite-clear reviews remain at the snapshot. Existing owners retain their returned work and the ranked dependency handoff.",
+  "image": "docs/coordination/visuals/coordination-round-datum-20261218.png",
+  "caption": "Dated board counts and downstream dependency reach; no field or release approval implied.",
+  "source": "docs/coordination/COORDINATION-ROUND-DATUM-20261218.md",
+  "hash": "014308e2c32e19e1ae81a112bca7000535507b85e5a48819e82587601c4cac3d"
+}

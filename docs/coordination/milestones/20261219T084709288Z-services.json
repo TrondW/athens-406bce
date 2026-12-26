@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:47:09.288Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Walking feet miss the kerb bevels",
+  "paragraph": "R-0039 · porch-paths with topography compared 401 downward rays to the foot and uncached wheel samplers near node 10308. All 52 gaps over 75 mm lie on faces 2346, 2347 and 2350 below the ordinary 0.78 upward normal cutoff. The 170 mm discrepancy survives a successful controller walk. Retain the alignment and refer these faces to roads and the sampler owner for a local tread check.",
+  "image": "docs/coordination/visuals/porch-shared-kerb-20261219.png",
+  "caption": "The western 1.20 m of the trial line beside the Panathenaic Way, surveying top faces and walking support.",
+  "source": "docs/coordination/evidence/porch-shared-pause.json",
+  "hash": "ce8d99dcda62ca4e7ede8f2a23134379ee0a67aaec9d86595088df125c208f64"
+}

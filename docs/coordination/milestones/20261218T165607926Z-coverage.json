@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:56:07.926Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Fix rejected archive checks and add public walks",
+  "paragraph": "Following an independent return, added 17 missing public earth, stone and market ribbons, expanding the synthetic roster to 92 routes and 116,930 stations. Archive validation now checks station masks, required partial-route views, bounded offsets, source traces and continuity. Failed routes have explicit selectable IDs and no-camera reasons. Four elevated shelves, three stair subroutes and full field coverage remain open. 14 targeted tests passed; fresh independent review requested.",
+  "image": "docs/coordination/visuals/coverage-roster-repair-datum-20261218.png",
+  "caption": "Updated synthetic route roster: original grey, first additions teal, public paths orange; no game capture.",
+  "source": "docs/coordination/COVERAGE-ROSTER-REPAIR-DATUM.md",
+  "hash": "bea0d63af1d66be9c36e252d30f28146e724139417e58d0920b5d95a451d6c21"
+}

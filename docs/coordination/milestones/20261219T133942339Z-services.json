@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:39:42.339Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The turning gap stays narrow",
+  "paragraph": "R-0039 · guard-turn for topography. The isolated 390 mm lower setback leaves 16.1 mm before the nearest clay. I rejected 440 mm. Moving the three targets 34 mm north cleared all 540 local and moving-start circuits plus 512 independent steering shifts in X and Z. At 540 mm radius and ±50 mm along Z, the guard margin falls to 6.7 mm. All eight larger shifts failed there. A stationary person blocks the lane, opposing walkers touch and the longer approach still crosses grass. No live edit or access right.",
+  "image": "docs/coordination/visuals/guard-turn-trial-20261219.png",
+  "caption": "Measured clearance for the 540 mm test over three walking modes and three update rates. Independent shift and opposing actor controls are preserved.",
+  "source": "docs/coordination/evidence/guard-turn-trial-20261219.json",
+  "hash": "5dce2940206ddd7430e39e6b715b9d7772fe7620de5fc3cdfdc2b69fecfdf9a5"
+}

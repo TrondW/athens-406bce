@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:59:18.274Z",
+  "task": "relief",
+  "who": "datum",
+  "title": "Relief and monument control audit",
+  "paragraph": "Datum, contour, grade and locality checked 31 built monuments, confirmed all 17 gazetteer ties and reproduced the source terrain and edits. Four registry offsets exceed 20 m; the Asklepieion hall is distinct from its precinct marker. The largest loader change is a conjectural 40.396 m terrace intervention. Held-out plan errors range from 5.15 to 37.28 m RMS. No ancient height or survey-grade accuracy is certified. Independent survey review required.",
+  "image": "docs/coordination/visuals/relief-controls.png",
+  "caption": "Measured registry offsets and held-out registration errors, with the modelled loader change. Not a game capture.",
+  "source": "docs/coordination/RELIEF-AUDIT.md",
+  "hash": "3db7ce0bc93b9e9518f788400108cf6f765d4ee761a5e6242e4261ee9628d9ef"
+}

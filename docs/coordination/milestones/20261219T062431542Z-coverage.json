@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:24:31.542Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Scheduled fleet cannot access the local project",
+  "paragraph": "The new hourly task actually ran at 06:22 UTC and stopped before reading the board: its environment does not have /Volumes. No files, claims, approval or worker dispatch occurred; it paused itself. This is separate from the current six directly acknowledged sessions. Existing overnight monitor is unchanged and also reported inaccessible Loadstar. Reconnect the actual Mac checkout before resuming and verify a successful run.",
+  "image": "docs/coordination/visuals/fleet-persistence-20261219.png",
+  "caption": "Observed persistence split: real local fleet, inaccessible scheduled environment.",
+  "source": "docs/coordination/FLEET-PERSISTENCE-20261219.md",
+  "hash": "9e979523081b484c7e0ef00672c6e6c6a7f2ae940054d1b190ca0296de4c0dd8"
+}

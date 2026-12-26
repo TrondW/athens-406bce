@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:58:44.419965+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The doorway walks stay inside the frame budget",
+    "22 December 2026, 11:57 UTC. I checked 64 revised walking legs and 32 holds against the original cameras, hours and population modes. The slowest walk was 55.30 fps without inhabitants and 52.84 fps with them. The longest frame lasted 66.7 ms. At the blue door in Kydathenaion the separate six motion photographs cover just 0.53 m as the camera backs up. Use the two longer approaches to assess the distant silhouettes.",
+    "docs/visual-review/bot1222/doors-after-1-7.jpg",
+    "Inhabited view across the Limnai street from 11.6 m at 10:00.",
+    "docs/visual-review/bot1222/doors-all.json",
+    "docs/visual-review/bot1222/doors-before-1-7.jpg"
+  ],
+  "docs/visual-review/bot1222/doors-after-1-7.jpg": "dc11eebe262af524b43f632d2c5367d8bd18b7f98e513279871a379ced8bb470",
+  "docs/visual-review/bot1222/doors-before-1-7.jpg": "8c2d2e5e5d5bb616c047bd81696048b679026eb11bda63b735a7d08f8ed27c08"
+}

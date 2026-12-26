@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T09:20:31.144Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Five arrivals match after optics repair",
+  "paragraph": "All five gate arrivals repeat the original clicked positions and foot heights exactly. The new record matches all 15 current sources. I verified the city shadow source separately against the patch. The 84 circuit and 24 graphics tests passed. The 17:45 map decision remains separate from twilight lighting and pacing.",
+  "image": "docs/coordination/visuals/circuit-reader36-dusk.png",
+  "caption": "All gate map input hashes after the optics change.",
+  "source": "docs/coordination/circuit-reader36-dusk.md",
+  "hash": "49383091711a4d3bd136a9eabcdb5efec1bba84c23d3f5962a9ea800eb672f13",
+  "before": "docs/coordination/visuals/circuit-reader36-dusk-before.png",
+  "beforeHash": "1760335aea531ae7a0619d4927acbc9b0f876c1657ba83daa0456fe262e2ce78"
+}

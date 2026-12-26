@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:29:09.691Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Return pocket 182 for traffic review",
+  "paragraph": "19 Dec UTC. Independent return on 5a456a52. All 90 local and 30 service results in the owner’s schedule reproduced, including the stalled 4892 shrine trip. My additional 42 service checks found two shrine stalls from 4890 and one bread stall to 4892. Verify safe passing at ox-cart-4 and keep both schedules. Trial B retains exterior geometry only. Require private and supply evidence, revised path clearance and separate live field walks. No production change.",
+  "image": "docs/coordination/visuals/lane-night-critic-traffic-20261219.png",
+  "caption": "Trial B longer returns at 60 Hz by origin, radius and destination, with stalls marked in rust.",
+  "source": "docs/coordination/LANE-NIGHT-CRITIC-20261219.md",
+  "hash": "7465286dcf58f3d8a3e6655e91443d000a61c97b09b1007bc0bf4a70e271463b"
+}

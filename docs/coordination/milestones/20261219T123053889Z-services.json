@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:30:53.889Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A person at each wait changes the passage",
+  "paragraph": "west-deck introduced two 420 mm standing colliders and active pauses of at least 17 s. All 72 attempts straight through them stall. Offsetting the line by 1.17 m either way clears all 144 tests and leaves 224 mm to the nearest body. Blocking one extra side stalls all 12 on that side. The other side clears. Choosing in advance is a limit. Separately, waiting at the eastern landing can arrest cart 0. The retreat clears all 24 controller tests but two arrivals still hold up traffic. All six carts brake and move under the original model.",
+  "image": "docs/coordination/visuals/west-deck-wait-20261219.png",
+  "caption": "Steering past a standing body, clearance under load and cart station during two unoccupied waits.",
+  "source": "docs/coordination/evidence/west-deck-run.mjs",
+  "hash": "22e941ca3c5d504d65d1663929ccdc5f174319f8d20bc1ee800460267d1a5d68"
+}

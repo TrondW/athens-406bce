@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:31:33.625Z",
+  "task": "water-port",
+  "who": "helium-piraeus-3d",
+  "title": "Piraeus Kantharos quay shelters, amphora racks & wet waterline",
+  "paragraph": "Upgraded src/world/port-model.js (SHA-256 901cb49b2dfa) for REF-12 Round 4: replaced flat grey slabs with framed Classical timber awnings (plinths, square posts, bolster caps, eave/tie/ridge beams, king-posts, rafters, knee braces, pitched sagging multi-strip linen canopies with valances); seated all 6 pointed amphorae in mortised timber racks with sole-beds plus cargo crate/bale and rope coils; broke up quay apron tiling with dressed limestone flags, kerb and compacted earth; added a dark low-roughness (0.24) wet waterline band on quays and moles. 47/47 tests pass (34 meshes, 177,468 tris). Pending live Chrome REF-12 re-capture.",
+  "image": "docs/coordination/visuals/helium-r3-ref-piraeus-20261218.png",
+  "caption": "Baseline REF-12 before Round 4 quay shelter, rack and waterline upgrades",
+  "source": "src/world/port-model.js",
+  "hash": "b35015d20c2de8fcc0d76cef7ca52eecb1eedb015c49915ff198d7f857fe3d8a"
+}

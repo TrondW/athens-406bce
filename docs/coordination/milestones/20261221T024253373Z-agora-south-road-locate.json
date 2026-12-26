@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:42:53.373Z",
+  "task": "agora-south-road/locate",
+  "who": "routes33",
+  "title": "A shared lift clears four steps but leaves floors unsupported",
+  "paragraph": "20 Dec Pacific. A numerical 1.15 m lift of the north block keeps the four lowest steps 150–179 mm above trial gravel. Both lanes meet the existing surface at V 38.5. At V 38 the required lifts conflict, while V 40 inherits a steep shoulder. Current soil falls up to 3.48 m below the raised floor slab. Keep the grade return open pending bedding, retaining, drainage and motion tests. No model edits.",
+  "image": "docs/coordination/visuals/routes33.png",
+  "caption": "West and east lane centre heights against installed gravel, with raised entry steps in orange.",
+  "source": "docs/coordination/ROUTES33.md",
+  "hash": "f0d0dcaa3fd6b6c5d071adbb325059739c7d2f56101a9b4ba6971c3745ae80fd"
+}

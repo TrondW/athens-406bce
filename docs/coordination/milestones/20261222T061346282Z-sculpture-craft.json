@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:13:46.282Z",
+  "task": "sculpture-craft",
+  "who": "antigravity",
+  "title": "Group 4: Temple of Athena Nike parapet polychromy (51-54 FPS)",
+  "paragraph": "Painted interpretive Classical polychromy onto the three-sided Athena Nike balustrade parapet reliefs (src/arch/nike-parapet.js; Acropolis Museum Ακρ. 972 & 7098, ca. 410 BCE, Carpenter 1929 / Brouskari 1974): faded Egyptian-blue slab ground, warm Pentelic ivory Nikai, golden-ochre wings and seated Athenas, madder-red upper fillet, and russet sacrificial bulls. Cloned parapetMat with vertexColors: true in athens_monuments.js. Verified matched g4-before/g4-after live Chrome views at 51-54 FPS (p50 18.5-19.4 ms, 0 errors, 0 404s).",
+  "image": "docs/coordination/visuals/sculpt-g4-after-west-visitor-20261221.png",
+  "caption": "Temple of Athena Nike parapet g4-after: golden-winged Nikai on faded Egyptian-blue ground (51-54 FPS).",
+  "source": "src/arch/nike-parapet.js",
+  "hash": "74a8c97141304fdfe3c93dd5cd47c2b88499c6a0b6820ef0bdcf4dcb6d9dbce6",
+  "before": "docs/coordination/visuals/sculpt-g4-before-west-visitor-20261221.png",
+  "beforeHash": "0d8f8e19aebe3ae523239b44b1a95db60ea03acbe3db66f189632998136bb960"
+}

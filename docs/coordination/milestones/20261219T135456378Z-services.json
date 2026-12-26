@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:54:56.378Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Trace both starts from all 31 plots",
+  "paragraph": "east-bank-turn measured all 372 ordinary starts. All 741 observed bank visits stay below the 75 mm ring limit. Three grain runs fail to return. Cart 5 stops three runs and touches five others, with one contact moving from 24672 to 25008 compared with the steeper turn. Across the full journey 245 starts exceed the ring limit. Only the 31 bakery paths, duplicated for food and bread, clear both starts throughout. Keep the fast inlet plant flags for closer checks.",
+  "image": "docs/coordination/visuals/east-bank-turn-journeys-20261219.png",
+  "caption": "Whole journeys, duplicate assignments and incomplete returns, separated by errand.",
+  "source": "docs/coordination/evidence/east-bank-turn-journeys.mjs",
+  "hash": "badc9945b4945634a748298f5ebb037c5963a53e00b5533063dcd28332124289"
+}

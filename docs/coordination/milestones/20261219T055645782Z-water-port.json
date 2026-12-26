@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T05:56:45.782Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 5 critic: RETURN mooringBollard bug",
+  "paragraph": "Independent Round 5 audit: PASS on ships.js (c90286dc3121, smooth 14-sided amphorae & sailors), LOOKDEV_BIBLE.md (669b7ebf8c1e, 37/37 links), and stall trace (1,634/1,636 frames at 16.7 ms; +12 lazy compiles on waterActive flip). RETURN port-model.js (9cc01b14e6f3): mooringBollard() (lines 48,63) double-pushes stone when isStone=true, teleporting every 4th stone bollard to 2x(cx,1.60,4.27) (the floating right-horizon monolith) and leaving its collar ring over the bay. Round 6: dedupe targets, replace sharp box bales & 5-sided cone sacks, precompile water shaders.",
+  "image": "docs/coordination/visuals/helium-r5-piraeus-bustle-20261218.png",
+  "caption": "Matched 1440x810 Round 5 Piraeus Emporion: rich cargo and smooth amphorae, plus floating stone bollard monolith and collar ring from double-push bug.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "7f912838dcfd4b63f61e0094b84717b6e2440a8c65c1b2941230b291e2494193",
+  "before": "docs/coordination/visuals/helium-r4-ref-piraeus-after-20261218.png",
+  "beforeHash": "29faf14bc7b83305fcf861676ea8d1a8b5d2b52cf88e92f85452172ec3c20774"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:41:36.376129+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The Tripods olive and cuttings need their own references",
+    "22 December, 09:41 UTC. At 8d00e08b the left canopy is streetOlive, 105,410 triangles on level ground. The 223,581-triangle Pandroseion tree is a separate form. Include the street tree and oliveBed litter and grass under the ordinary olive or verge. Two water vessels use votiveCuttings. The Dipylon leaf cards also need a separate entry. The metallic votive relief belongs with the cast decoration. The Ilissos scan in buildStreetClutter remains unlisted despite the existing asset record.",
+    "docs/visual-review/bot1222/catalogue-after-0-3.jpg",
+    "Street of the Tripods. Olive branches at upper left, cut flowers below the tripod, a separate real spray across the street.",
+    "docs/coordination/PLANTS-EMBEDDED.md",
+    "docs/visual-review/bot1222/catalogue-before-0-3.jpg"
+  ],
+  "docs/visual-review/bot1222/catalogue-after-0-3.jpg": "b7f4b2b23ecceb2b0e7104ac77a76b1be3d6be52bcfba1989b486e75ac8a0b34",
+  "docs/visual-review/bot1222/catalogue-before-0-3.jpg": "e775561ae078b8ddfbc71bc9f5910de18a73e5d5357bcb4d358683879a0ab336"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:22:56.427Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Recounted access after two paired stair repairs",
+  "paragraph": "The 5d398484 atlas and 3a431cc0 routes now include fronts 799, 9625 and 9715. Two plots gained access. Front 9715 belongs to an already served plot. The successor register leaves 332 isolated and 77 blocked plots, retains 154 outside the audit and checks 1,044 remaining plan references. Topography fitted the stairs and regenerated routes. Hills verified the register and basket-side bend. Loaded walks and independent neighbourhood review remain open.",
+  "image": "docs/coordination/visuals/lanes-5d398484.png",
+  "caption": "Updated north-up map of unresolved plots with the three new approaches and their existing joins enlarged.",
+  "source": "docs/coordination/LANES-5D398484.md",
+  "hash": "985c73c10452785214c8350fbdb23da7c74ae215978c616bfa1824f8835b63f7"
+}

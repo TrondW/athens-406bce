@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight rooms at Gounari 1 · Piraeus</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3eee2;color:#153939;font-family:Helvetica,Arial,sans-serif;line-height:1.47}
+main{max-width:1460px;margin:auto;padding:22px 4vw 40px}nav,header,.controls,.spread,.stepper,.ruler,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{font-size:14px;border-bottom:1px solid #a9b2a6;padding:0 0 14px}nav strong{margin-right:auto}a{color:#08685e;text-decoration-thickness:1px;text-underline-offset:3px}
+header{justify-content:space-between;margin:23px 0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+h1{font-size:clamp(34px,4.1vw,65px);letter-spacing:-.035em}h2{font-size:33px}h3{font-size:28px;margin:22px 0 12px}
+p{margin:10px 0}header p{max-width:43ch;margin:0;color:#526962;font-size:16px}.tag,.flag{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#08685e}.flag{color:#9c3819}
+button,select,input,output{font:inherit;color:inherit;accent-color:#08685e;font-variant-numeric:tabular-nums}button,select{cursor:pointer}
+button,select{background:#fcf9f0;border:1px solid #a3aea0;padding:9px 15px;border-radius:5px}button:hover{border-color:#08685e;background:#e5ece2}button[aria-pressed=true]{background:#08685e;color:white;border-color:#08685e}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #bc561c;outline-offset:3px}[data-room]{cursor:pointer}[data-room]:hover>rect:first-of-type,[data-room]:focus>rect:first-of-type{stroke:#b4441c;stroke-width:4px}
+.spread{justify-content:space-between;border-bottom:2px solid #153939;padding-bottom:12px}.controls{gap:6px}.controls button{font-weight:600}input[type=checkbox]{width:18px;height:18px;vertical-align:-4px}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,27%);gap:0;align-items:stretch;background:#fcf9f0}aside{background:#e2e9df;border-left:1px solid #a7b6a8;padding:24px}
+aside h2{margin:12px 0}aside p{font-size:15px}.stepper{justify-content:space-between;gap:3px}.stepper button{padding:5px 10px}
+#diagram{overflow:auto;overscroll-behavior-inline:contain}svg{width:100%;height:auto;min-width:700px;display:block}#chart{align-self:center;min-width:0;padding-block:16px}
+.ruler{margin:8px 6.8%;border-top:1px solid #d9d5c2;padding-top:16px;font-size:15px;justify-content:space-between}label{cursor:pointer}input[type=range]{max-width:140px;vertical-align:middle}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:15px;font-variant-numeric:tabular-nums}dd{margin:0;font-weight:bold;text-align:right}
+.note{color:#913c20;border-top:1px solid #a7b6a8;padding-top:15px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin:5px 0 14px}.more p{font-size:16px;max-width:72ch}footer{border-top:1px solid #a9b2a6;padding-top:18px;font-size:14px}
+.hint{display:none;color:#526962;font-size:14px;margin:0 18px}.serial{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:1120px){article{display:block}aside{border:0;border-top:1px solid #a7b6a8}.stepper,dl{max-width:400px}header p{max-width:64ch}}
+@media(max-width:770px){main{padding:16px 3vw}nav strong{width:100%}nav{gap:12px}.hint{display:block}.more{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;width:100%}header{margin:18px 0}button,select{font-size:15px}aside{padding:18px}.ruler{margin-inline:18px}}
+@media print{nav,.controls,.ruler,.stepper,.hint,footer{display:none}article{display:block}svg{min-width:0}aside{border:0}#chart{padding:0}main{padding:0}.more{display:block}}
+</style></head>
+<body><main>
+<nav aria-label="Research links"><strong>ATHENS &nbsp; / &nbsp; Excavation studies</strong>
+<a href="../Reconstruction.html#bible">Historical bible</a><a href="Board.html#services">Board</a><a href="timeline.html">Timeline</a><a href="STOA-SOURCES-20261219.md">Source notes</a></nav>
+<header><div><p class="tag">Piraeus &nbsp; · &nbsp; Gounari 1</p><h1>Eight rooms by the harbour</h1></div>
+<p>The excavation gives a sequence of room sizes. Explore the measurements and see why a road, a grain shop and a position on the ancient shore are still open questions.</p></header>
+<div class="spread"><div class="controls" role="group" aria-label="Diagrams">
+<button data-page="rooms">Room plan</button><button data-page="masonry">Stonework</button><button data-page="portico">Portico</button><button data-page="shore">Shoreline</button>
+</div><label id="showLate"><input type="checkbox" id="late"> Show later remains</label></div>
+<article>
+<div id="chart"><p class="hint">Scroll across the drawing to see its full width.</p>
+<div id="diagram" tabindex="0" aria-label="Scaled study, scroll horizontally on small screens"></div>
+<div class="ruler" id="settings">
+<label>Divider &nbsp;<input type="range" step="0.01" min="0.55" max="0.65" value="0.60" id="width"> <output id="readout" for="width">0.60 m</output></label>
+<label><input type="checkbox" id="rear"> Align at the rear</label>
+<button id="reset">Reset</button></div>
+<div class="ruler" id="port" hidden>
+<label>Test the 4.50 m offset at the &nbsp;<select id="ref"><option value="inner">inner edge</option><option value="axis">centre</option><option value="outer">outer edge</option></select></label>
+<span>Assumed width 1.95 m</span></div></div>
+<aside><div id="details" aria-live="polite" aria-atomic="true"></div>
+<div class="stepper" id="turn"><button id="west">← West</button><a id="anchor" href="#room-7">Room link</a><button id="east">East →</button></div>
+<p class="note"><b>Summer 406 BCE · held</b><br>No dated floor, service entrance or geographic anchor has been assigned to these rooms.</p></aside>
+</article>
+<div class="more"><section><h3 id="why"></h3><p id="reason"></p></section><section><h3>Read the evidence</h3><p id="sources"></p></section></div>
+<footer><span class="flag">Study only</span><span>19 December 2026</span><a href="HARBOUR-SUPPLY-20261219.md">Carrier route</a>
+<a href="QUAY-TRANSFER-20261219.md">Ship to shore</a><a href="STOA-REGISTER-20261219.md">Record proposal</a>
+<a href="evidence/provision-stoa-metrics-20261219.js" download>Measurements</a><button id="save">Save drawing as SVG</button></footer>
+<noscript>Open the source notes for all eight pairs of dimensions. Enable JavaScript to vary the assumptions.</noscript>
+</main>
+<script src="evidence/provision-stoa-metrics-20261219.js"></script><script src="evidence/provision-stoa-plan.js"></script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),d=longStoaStudy,r=d.report,c=d.coastal;
+const pages=[...document.querySelectorAll('button[data-page]')];
+const link=(url,txt)=>'<a href="'+url+'">'+txt+'</a>';
+const cite=(i,txt)=>link(d.sources[i].url,txt);
+const fields=arr=>'<dl>'+arr.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const tag=t=>'<div class="tag">'+t+'</div>';
+let tab='rooms', selected=7;
+function update(scroll=false){
+ const thickness=+$('width').value,ref=$('ref').value,late=$('late').checked,rear=$('rear').checked;
+ const rooms=tab==='rooms',post=tab==='portico';
+ for(const page of pages)page.setAttribute('aria-pressed',page.dataset.page===tab);
+ $('settings').hidden=$('turn').hidden=!rooms;
+ $('port').hidden=!post;$('showLate').hidden=!rooms&&!post;$('readout').value=thickness.toFixed(2)+' m';
+ const chart=$('diagram'),last=chart.scrollLeft;
+ chart.innerHTML=stoaDraw.render({tab,selected,thickness,ref,late,rear});
+ const el=chart.querySelector('[data-room="'+selected+'"]');
+ chart.scrollLeft=scroll?(el?el.getBoundingClientRect().left-chart.getBoundingClientRect().left+chart.scrollLeft+(el.getBoundingClientRect().width-chart.clientWidth)/2:0):last;
+ let side,why,reason,sources;
+ const main=cite(0,'Petritaki, ADelt 61, p. 200');
+ if(rooms){
+  const {units,unused}=stoaDraw.course(thickness),t=units[selected-1];
+  side=tag('From the east · '+t.id+' / 8')+'<h2>Room '+selected+'</h2>'+fields([['Width',t.width.toFixed(2)+' m'],['Depth',t.depth.toFixed(2)+' m'],['Nominal area',t.area.toFixed(3)+' m²']])+
+   '<p>In this test the room spans '+t.start.toFixed(2)+' to '+t.stop.toFixed(2)+' m from the chosen east edge. The seven dividers leave the row '+Math.abs(unused).toFixed(2)+' m '+(unused>0?'short of':'beyond')+' the exposure.</p>'+
+   '<p>'+(late?((t.lateFloor?'Roman floor fragments are reported here. ':'No floor remnant is listed here. ')+(t.lateUnion?'Rooms 7 and 8 were combined in the final phase.':'Hatching shows rooms with later finds. Their exact extent is unknown.')):'Select a room in the drawing. Depths differ by up to half a metre. The alignment switch moves the unmatched spans.')+'</p>';
+  $('west').disabled=selected===8;$('east').disabled=selected===1;$('anchor').href='#room-'+selected;
+  why='Why the last quarter metre matters';
+  reason='The eight widths add to 22.75 m. Seven approximate 0.60 m walls give 26.95 m. The excavator records 27.20 m of exposure. Filling the difference with an end wall or a passage would invent evidence. The slider tests a ±5 cm change in wall width. This range is an illustration.';
+  sources=main+' numbers the rooms from the east. The second dimension is interpreted as width along the row. '+cite(3,'Steinhauer, pp. 234 and 240')+' describes five pairs, each 4 m and 2 m wide. Taken literally that requires 30 m before partitions. Keep the two readings separate.';
+ }else if(tab==='masonry'){
+  side=tag('Construction')+'<h2>Widths at different levels</h2><p>The rear foundation steps towards the portico. Small stone chips pack the north side. Two courses of the base survive in places. The upper one belongs to the last phase.</p><p>A header turns its short end out. A stretcher presents its long side. The diagram shows measured widths only. No courses are stacked to suggest a recovered height.</p>';
+  why='Was there a street behind the rooms?';
+  reason='Crushed marly limestone on the north side may be the bed of a road. Its width, date and connection to the rooms remain unknown. A continuous foundation here cannot prove or rule out an entrance above it.';
+  sources=main+' places this trace to the north. The '+cite(2,'English excavation summary')+' places it south. This study follows the Greek report and records the disagreement. The diagram compares a rear foundation with a front course at a different level.';
+ }else if(post){
+  const offset={inner:0,axis:.975,outer:1.95}[ref];
+  side=tag('South of T1')+'<h2>The missing reference line</h2>'+fields([['Inner edge in test',(4.5-offset).toFixed(3)+' m'],['Outer edge in test',(6.45-offset).toFixed(3)+' m']])+
+   '<p>The position changes with the part of T13 chosen as the end of the measurement. The east–west spans are centred for comparison only.</p><p>'+(late?'T10 probably dates to the Roman period. The report places it over T13 with about 0.35 m of chips between them. The hatched course tests a nominal offset of 3.90 m.':'A Classical foundation can tell us where a portico stood in relation to the rooms. It gives no column spacing or entrance positions.')+'</p>';
+  why='Why the two distances differ';
+  reason='The report says T10 follows the inner edge of T13. Neither distance has a precise measurement reference. Their 0.60 m difference cannot establish a later move of the colonnade.';
+  sources=main+' relates the depth of T13 to the second foundation course of T4. All depths refer to modern Gounari pavement. They give no ancient water level or finished floor elevation.';
+ }else{
+  side=tag('Model check')+'<h2>Where the fit fails</h2>'+c.controls.map((o,i)=>'<p>'+link(o.url,i?'B · OpenStreetMap via Mapcarta':'A · ToposText')+'<br><span class="serial">'+o.lat.toFixed(5)+'° N, '+o.lon.toFixed(5)+'° E</span><br>'+(-o.offset).toFixed(2)+' m into model water</p>').join('')+
+   '<p>These are modern location references. The nearest point on a simplified model shore gives a discrepancy, with no correction direction for the ancient harbour.</p>';
+  why='Which city wall?';
+  reason='At Gounari 1 the report projects a wall about 7 m away. Another reconstruction gives 5 m. No curtain was demonstrated on the plot. A georeferenced excavation plan and a dated shoreline are needed before drawing a street or moving the shore.';
+  sources=main+' refers to Gounari 3. The cited '+cite(1,'ADelt 55, p. 95, fig. 1')+' gives Gounari 5 in both heading and caption. The two addresses may refer to one exposure. '+link('evidence/harbour-supply-locators-20261219.md','Map data and projection tests')+'.';
+ }
+ $('details').innerHTML=side;$('why').textContent=why;$('reason').textContent=reason;$('sources').innerHTML=sources;
+}
+function visit(){
+ const name=location.hash.slice(1),m=/^room-([1-8])$/.exec(name);
+ tab=pages.some(b=>b.dataset.page===name)?name:'rooms';
+ if(m)selected=+m[1];
+ update(true);
+}
+function room(id,key=false){
+ selected=id;history.replaceState(null,'','#room-'+id);update(true);
+ if(key)$('diagram').querySelector('[data-room="'+id+'"]').focus({preventScroll:true});
+}
+for(const b of pages)b.onclick=()=>{location.hash=b.dataset.page==='rooms'?'room-'+selected:b.dataset.page};
+$('west').onclick=()=>room(Math.min(8,selected+1));$('east').onclick=()=>room(Math.max(1,selected-1));
+$('diagram').onclick=e=>{const g=e.target.closest('[data-room]');if(g)room(+g.dataset.room)};
+$('diagram').onkeydown=e=>{const g=e.target.closest('[data-room]');if(!g)return;
+ const m={'ArrowLeft':1,'ArrowRight':-1,'Enter':0,' ':0};if(!Object.hasOwn(m,e.key))return;
+ e.preventDefault();room(Math.min(8,Math.max(1,+g.dataset.room+m[e.key])),true)};
+for(const k of ['late','width','rear','ref'])$(k).oninput=()=>update();
+$('reset').onclick=()=>{$('width').value='.60';$('rear').checked=$('late').checked=false;room(7)};
+$('save').onclick=()=>{
+ const svg=$('diagram').querySelector('svg').cloneNode(true);
+ svg.insertAdjacentHTML('afterbegin','<title>Gounari 1 · local study only · 19 December 2026</title><desc>Petritaki ADelt 61 p. 200. No ground tie or secure operation in 406 BCE. See Gounari-20261219.html for sources.</desc>');
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+ const a=document.createElement('a');a.href=url;a.download='Gounari-'+tab+'-20261219.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+window.addEventListener('hashchange',visit);visit();
+</script>
+</body></html>

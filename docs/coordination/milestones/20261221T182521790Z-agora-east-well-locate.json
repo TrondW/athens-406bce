@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:25:21.790Z",
+  "task": "agora-east-well/locate",
+  "who": "eastpair39",
+  "title": "The U 13 grid misses the eastern well marker",
+  "paragraph": "For agora-survey, an independent grid test of U 13:1, the eastern shops and their street. Five transfers leave the modeled well at least 84.74 m from the full cell. Retain all three location returns. The well cannot locate a wall or street, and the earlier probes need common controls. No shaft or model change.",
+  "image": "docs/coordination/visuals/shear40.png",
+  "caption": "21 December 2026 • Existing footprint and street, well search radius and five approximate U 13 transfers.",
+  "source": "docs/coordination/shear40.md",
+  "hash": "5a2d2efc16ee4fb00d16a4a57111af041e97fb8ecceca853126640a1f2995ba4"
+}

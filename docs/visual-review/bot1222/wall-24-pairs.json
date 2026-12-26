@@ -1,0 +1,1432 @@
+{
+  "utc": "2026-12-22T13:40:04.416Z",
+  "method": "All 24 primary viewpoints in the corrective wall round. Earlier captures vary by pair as tagged. The last capture uses the same corrected builder at every site. Time the stationary view and both moving legs independently of photographs. Nearest-rank p95 from recorded frame intervals in ms. Mean fps is frames divided by pooled duration. Drift measures stationary eye distance in metres. Clear-wall-after uses only the first of five sites. A controller can be blocked. Timings remain included. A distance change does not establish visibility or substrate contact.",
+  "summary": {
+    "base-moving-original": {
+      "n": 38,
+      "frames": 9393,
+      "seconds": 186.525,
+      "mean": 50.36,
+      "min": 32.48,
+      "peakFps": 60,
+      "p95_ms": 33.4,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 133.3,
+      "over100": 1,
+      "misses": [
+        [
+          "wall-door-before-0-1.jpg",
+          "forward",
+          32.48,
+          133.3000000000029
+        ]
+      ],
+      "shortest_m": 1.776
+    },
+    "base-moving-first": {
+      "n": 10,
+      "frames": 2461,
+      "seconds": 41.065,
+      "mean": 59.93,
+      "min": 59.45,
+      "peakFps": 60,
+      "p95_ms": 16.7,
+      "p95LegMax_ms": 16.8,
+      "worst_ms": 50.1,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0.827
+    },
+    "base-moving-all": {
+      "n": 48,
+      "frames": 11854,
+      "seconds": 227.591,
+      "mean": 52.08,
+      "min": 32.48,
+      "peakFps": 60,
+      "p95_ms": 33.4,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 133.3,
+      "over100": 1,
+      "misses": [
+        [
+          "wall-door-before-0-1.jpg",
+          "forward",
+          32.48,
+          133.3000000000029
+        ]
+      ],
+      "shortest_m": 0.827
+    },
+    "base-stationary-original": {
+      "n": 19,
+      "frames": 3867,
+      "seconds": 68.731,
+      "mean": 56.26,
+      "min": 39.36,
+      "peakFps": 60,
+      "p95_ms": 33.3,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 100,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    },
+    "base-stationary-first": {
+      "n": 5,
+      "frames": 1081,
+      "seconds": 18.083,
+      "mean": 59.78,
+      "min": 59.17,
+      "peakFps": 60,
+      "p95_ms": 16.7,
+      "p95LegMax_ms": 16.8,
+      "worst_ms": 33.4,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    },
+    "base-stationary-all": {
+      "n": 24,
+      "frames": 4948,
+      "seconds": 86.814,
+      "mean": 57,
+      "min": 39.36,
+      "peakFps": 60,
+      "p95_ms": 33.2,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 100,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    },
+    "last-moving-original": {
+      "n": 38,
+      "frames": 9346,
+      "seconds": 186.51,
+      "mean": 50.11,
+      "min": 32.35,
+      "peakFps": 60,
+      "p95_ms": 33.4,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 66.7,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 1.781
+    },
+    "last-moving-first": {
+      "n": 10,
+      "frames": 2459,
+      "seconds": 41.048,
+      "mean": 59.9,
+      "min": 59.45,
+      "peakFps": 60,
+      "p95_ms": 16.7,
+      "p95LegMax_ms": 16.8,
+      "worst_ms": 50.1,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0.829
+    },
+    "last-moving-all": {
+      "n": 48,
+      "frames": 11805,
+      "seconds": 227.558,
+      "mean": 51.88,
+      "min": 32.35,
+      "peakFps": 60,
+      "p95_ms": 33.4,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 66.7,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0.829
+    },
+    "last-stationary-original": {
+      "n": 19,
+      "frames": 3849,
+      "seconds": 68.731,
+      "mean": 56,
+      "min": 37.88,
+      "peakFps": 60,
+      "p95_ms": 33.3,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 100,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    },
+    "last-stationary-first": {
+      "n": 5,
+      "frames": 1080,
+      "seconds": 18.083,
+      "mean": 59.73,
+      "min": 58.9,
+      "peakFps": 60,
+      "p95_ms": 16.8,
+      "p95LegMax_ms": 16.8,
+      "worst_ms": 33.4,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    },
+    "last-stationary-all": {
+      "n": 24,
+      "frames": 4929,
+      "seconds": 86.813,
+      "mean": 56.78,
+      "min": 37.88,
+      "peakFps": 60,
+      "p95_ms": 33.3,
+      "p95LegMax_ms": 33.4,
+      "worst_ms": 100,
+      "over100": 0,
+      "misses": [],
+      "shortest_m": 0
+    }
+  },
+  "timings": [
+    {
+      "key": "wall-edge-old-0",
+      "time": "2026-12-22T13:05:46.202Z",
+      "initialMs": 28312,
+      "hashes": {
+        "world/blossom.js": "9839960a60ff63ae97f2eba2c6a64e6eb5cc8c34f87dce28cb9ea394f362b002",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-edge-new-0",
+      "time": "2026-12-22T13:24:47.779Z",
+      "initialMs": 32472,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-edge-old-1",
+      "time": "2026-12-22T13:08:15.486Z",
+      "initialMs": 33933,
+      "hashes": {
+        "world/blossom.js": "9839960a60ff63ae97f2eba2c6a64e6eb5cc8c34f87dce28cb9ea394f362b002",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-edge-new-1",
+      "time": "2026-12-22T13:27:29.098Z",
+      "initialMs": 35490,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-screen-first-1",
+      "time": "2026-12-22T13:09:28.045Z",
+      "initialMs": 34871,
+      "hashes": {
+        "world/blossom.js": "1a1d1dc27ff2a5cf54d4ab2a099ca568a484b9e9f716d079093c543988b63a28",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-screen-final-1",
+      "time": "2026-12-22T13:28:37.940Z",
+      "initialMs": 33228,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-door-before-0",
+      "time": "2026-12-22T13:10:56.189Z",
+      "initialMs": 30898,
+      "hashes": {
+        "world/blossom.js": "9839960a60ff63ae97f2eba2c6a64e6eb5cc8c34f87dce28cb9ea394f362b002",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-door-after-0",
+      "time": "2026-12-22T13:34:13.317Z",
+      "initialMs": 29579,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "door-far-old-1",
+      "time": "2026-12-22T13:19:06.400Z",
+      "initialMs": 36635,
+      "hashes": {
+        "world/blossom.js": "9839960a60ff63ae97f2eba2c6a64e6eb5cc8c34f87dce28cb9ea394f362b002",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "door-far-new-1",
+      "time": "2026-12-22T13:31:27.536Z",
+      "initialMs": 31729,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "wall-screen-return-1",
+      "time": "2026-12-22T13:16:57.498Z",
+      "initialMs": 35828,
+      "hashes": {
+        "world/blossom.js": "1a1d1dc27ff2a5cf54d4ab2a099ca568a484b9e9f716d079093c543988b63a28",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "clear-wall-after-0",
+      "time": "2026-12-22T12:45:36.647Z",
+      "initialMs": 29994,
+      "hashes": {
+        "world/blossom.js": "1a1d1dc27ff2a5cf54d4ab2a099ca568a484b9e9f716d079093c543988b63a28",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    },
+    {
+      "key": "clear-wall-final-0",
+      "time": "2026-12-22T13:30:24.319Z",
+      "initialMs": 32862,
+      "hashes": {
+        "world/blossom.js": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "host": 3
+    }
+  ],
+  "shots": [
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 0,
+        "path": "wall-edge-old-0-0.jpg",
+        "sha": "dd73d64e5fdb71d6cc055fbee44266044525f897a91672e46ea28cb7d7c60725",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -329.558846,
+          -726.037614,
+          0.223299,
+          -0.084,
+          11.5
+        ],
+        "eye": [
+          -329.558846,
+          68.04162656378907,
+          -726.037614
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 0,
+        "path": "wall-edge-new-0-0.jpg",
+        "sha": "a3e45d60af717cd68fce1b2d12ee0c8826c6cd2acb1f9dbec4fd2ef56eb74e80",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -329.558846,
+          -726.037614,
+          0.223299,
+          -0.084,
+          11.5
+        ],
+        "eye": [
+          -329.558846,
+          68.04162656378907,
+          -726.037614
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 1,
+        "path": "wall-edge-old-0-1.jpg",
+        "sha": "111fbddbce78f907c3d2d867a96b442f1cdddebb686a81f02650a892c225a653",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -80.969244,
+          -338.20376,
+          -2.541419,
+          -0.082,
+          9.45
+        ],
+        "eye": [
+          -80.969244,
+          73.0092540069271,
+          -338.20376
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 1,
+        "path": "wall-edge-new-0-1.jpg",
+        "sha": "1f1707ec4e4d7540803c90b78ed6d3cef7e19af3f4cc10487d5a9d67b4b091df",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -80.969244,
+          -338.20376,
+          -2.541419,
+          -0.082,
+          9.45
+        ],
+        "eye": [
+          -80.969244,
+          73.0092540069271,
+          -338.20376
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 2,
+        "path": "wall-edge-old-0-2.jpg",
+        "sha": "9b63dde290658a97c795d11997bdedffc865faf5d32bcc0b78213edd11ef4df8",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -743.938423,
+          -256.791543,
+          -2.221338,
+          -0.32,
+          13.45
+        ],
+        "eye": [
+          -743.938423,
+          92.63582935565591,
+          -256.791543
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 2,
+        "path": "wall-edge-new-0-2.jpg",
+        "sha": "27064d8455728fefcfb77973df12f04f78589d6547b2c9c1c5b829df7b02a83e",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -743.938423,
+          -256.791543,
+          -2.221338,
+          -0.32,
+          13.45
+        ],
+        "eye": [
+          -743.938423,
+          92.63582935565591,
+          -256.791543
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 3,
+        "path": "wall-edge-old-0-3.jpg",
+        "sha": "62e04515afe1bc6357394cbb9f35141844748e6690951a0d69b7a01d4ee246fa",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -926.181828,
+          -204.74404,
+          -1.317959,
+          -0.061,
+          15.7
+        ],
+        "eye": [
+          -926.181828,
+          77.1565587070145,
+          -204.74404
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 3,
+        "path": "wall-edge-new-0-3.jpg",
+        "sha": "c1e1d70ed5dbc2f4fa50f82324cb584b5fc26900b50b371a85b8f5cfb7cae4b1",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -926.181828,
+          -204.74404,
+          -1.317959,
+          -0.061,
+          15.7
+        ],
+        "eye": [
+          -926.181828,
+          77.1565587070145,
+          -204.74404
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 4,
+        "path": "wall-edge-old-0-4.jpg",
+        "sha": "b4f8f705cf906c2279cbe01c4e62a84a4e0094933fd3dcb43181bee1009e8c2c",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          333.711424,
+          418.193978,
+          2.593459,
+          -0.123,
+          15.75
+        ],
+        "eye": [
+          333.711424,
+          77.02263017388022,
+          418.193978
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 4,
+        "path": "wall-edge-new-0-4.jpg",
+        "sha": "1f524d428b4e57fdddc867d86b15f79b29d5637b148d23fda7d64d02659ff0b4",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          333.711424,
+          418.193978,
+          2.593459,
+          -0.123,
+          15.75
+        ],
+        "eye": [
+          333.711424,
+          77.02263017388022,
+          418.193978
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 5,
+        "path": "wall-edge-old-0-5.jpg",
+        "sha": "c843a3c6244fbd863cbdf4824be630e3a10a88d82882c3822894423271703cbc",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -740.471751,
+          283.488999,
+          -2.568002,
+          -0.294,
+          10.4
+        ],
+        "eye": [
+          -740.471751,
+          90.14229436633228,
+          283.488999
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 5,
+        "path": "wall-edge-new-0-5.jpg",
+        "sha": "5e27df72660612c88d5b9ba7d18b8aeba04c8e760c134c0191d72d2d0d3c8304",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -740.471751,
+          283.488999,
+          -2.568002,
+          -0.294,
+          10.4
+        ],
+        "eye": [
+          -740.471751,
+          90.14229436633228,
+          283.488999
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-0",
+        "i": 6,
+        "path": "wall-edge-old-0-6.jpg",
+        "sha": "6f18c8960f1a54c0f6efe5de749b64d0de3bc81022d8015db07cb6cc3595689e",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -611.847593,
+          255.555386,
+          2.565432,
+          -0.65,
+          10.35
+        ],
+        "eye": [
+          -611.847593,
+          114.03697964750572,
+          255.555386
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-0",
+        "i": 6,
+        "path": "wall-edge-new-0-6.jpg",
+        "sha": "37969ec03d1b53e9a672453a818425df589e064263c0ee5de7e9eaae5ba794cf",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -611.847593,
+          255.555386,
+          2.565432,
+          -0.65,
+          10.35
+        ],
+        "eye": [
+          -611.847593,
+          114.03697964750572,
+          255.555386
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-1",
+        "i": 0,
+        "path": "wall-edge-old-1-0.jpg",
+        "sha": "d8208a3ee015989811cc02fa260357a65a59a805420a873b598f6b5cd25383a4",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          -328.801033,
+          -727.725991,
+          0.511196,
+          -0.014,
+          15.45
+        ],
+        "eye": [
+          -328.801033,
+          68.0821198919873,
+          -727.725991
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-1",
+        "i": 0,
+        "path": "wall-edge-new-1-0.jpg",
+        "sha": "dbd7cfda42aaf1cff48a2ab4f27c8aa59b2c02bbd2074278f868d1e06e615383",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -328.801033,
+          -727.725991,
+          0.511196,
+          -0.014,
+          15.45
+        ],
+        "eye": [
+          -328.801033,
+          68.0821198919873,
+          -727.725991
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-edge-old-1",
+        "i": 1,
+        "path": "wall-edge-old-1-1.jpg",
+        "sha": "2b4a96b6e46eaaea8c4302dbbe17674012bc19884c2f5e6639891df0682f04b8",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          442.148081,
+          188.862242,
+          2.909896,
+          -0.07,
+          14.95
+        ],
+        "eye": [
+          442.148081,
+          79.82965053217612,
+          188.862242
+        ]
+      },
+      "last": {
+        "key": "wall-edge-new-1",
+        "i": 1,
+        "path": "wall-edge-new-1-1.jpg",
+        "sha": "2a4f8ec9b44b4d2055723565aa40df88012182beaec3e2d8cb475c9a0fadc13c",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          442.148081,
+          188.862242,
+          2.909896,
+          -0.07,
+          14.95
+        ],
+        "eye": [
+          442.148081,
+          79.82965053217612,
+          188.862242
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-screen-first-1",
+        "i": 0,
+        "path": "wall-screen-first-1-0.jpg",
+        "sha": "ff614994d6ee14123949bb2e38a96ca4ef8c220d424199c84e40d0eaaf8336cf",
+        "people": "1",
+        "version": "first",
+        "pose": [
+          283.400769,
+          449.27919,
+          -1.067965,
+          -0.085,
+          16.6
+        ],
+        "eye": [
+          283.10581545527384,
+          78.53205891098365,
+          449.37459729745666
+        ]
+      },
+      "last": {
+        "key": "wall-screen-final-1",
+        "i": 0,
+        "path": "wall-screen-final-1-0.jpg",
+        "sha": "ff614994d6ee14123949bb2e38a96ca4ef8c220d424199c84e40d0eaaf8336cf",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          283.400769,
+          449.27919,
+          -1.067965,
+          -0.085,
+          16.6
+        ],
+        "eye": [
+          283.10581545527384,
+          78.53205891098365,
+          449.37459729745666
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-screen-first-1",
+        "i": 1,
+        "path": "wall-screen-first-1-1.jpg",
+        "sha": "4dbbbc83c5960c6b80b0a3c58b5cef33cf40b1397b9f4e23e3628900120928e7",
+        "people": "1",
+        "version": "first",
+        "pose": [
+          -93.360083,
+          -404.629343,
+          0.456499,
+          -0.105,
+          11.3
+        ],
+        "eye": [
+          -93.360083,
+          69.76650337715007,
+          -404.629343
+        ]
+      },
+      "last": {
+        "key": "wall-screen-final-1",
+        "i": 1,
+        "path": "wall-screen-final-1-1.jpg",
+        "sha": "981838db3304e6f3dfe6311ed8d9b8c163f662c9194f9cf12ec007142487865d",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -93.360083,
+          -404.629343,
+          0.456499,
+          -0.105,
+          11.3
+        ],
+        "eye": [
+          -93.360083,
+          69.76650337715007,
+          -404.629343
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-screen-first-1",
+        "i": 2,
+        "path": "wall-screen-first-1-2.jpg",
+        "sha": "87251a861c5c1e866a70596fe953681ccaf9171ea9826d3613dde5aaabcf1ba9",
+        "people": "1",
+        "version": "first",
+        "pose": [
+          -312.912155,
+          -847.685061,
+          -1.401134,
+          -0.081,
+          8.9
+        ],
+        "eye": [
+          -312.912155,
+          69.51295374351727,
+          -847.685061
+        ]
+      },
+      "last": {
+        "key": "wall-screen-final-1",
+        "i": 2,
+        "path": "wall-screen-final-1-2.jpg",
+        "sha": "b2457ee3f56563248990f3914884f39fc7c6c2590470739e49491f4c6aeba845",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -312.912155,
+          -847.685061,
+          -1.401134,
+          -0.081,
+          8.9
+        ],
+        "eye": [
+          -312.912155,
+          69.51295374351727,
+          -847.685061
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-door-before-0",
+        "i": 0,
+        "path": "wall-door-before-0-0.jpg",
+        "sha": "4e607a9c8ad6a4821d2417f6c06cb97c6aed3c2f7f4f25063014d053c461ad95",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          705.3689631457039,
+          34.950980896712885,
+          1.5182132651839548,
+          -0.022310209143392806,
+          14.45
+        ],
+        "eye": [
+          705.3689631457039,
+          90.81124601887706,
+          34.950980896712885
+        ]
+      },
+      "last": {
+        "key": "wall-door-after-0",
+        "i": 0,
+        "path": "wall-door-after-0-0.jpg",
+        "sha": "898865d23d1efaa7f791bef9fcdd9aff5cd044f005e9dbfb6a658d8d0d1849b6",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          705.3689631457039,
+          34.950980896712885,
+          1.5182132651839548,
+          -0.022310209143392806,
+          14.45
+        ],
+        "eye": [
+          705.3689631457039,
+          90.81124601887706,
+          34.950980896712885
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-door-before-0",
+        "i": 1,
+        "path": "wall-door-before-0-1.jpg",
+        "sha": "1dfc37babeb9033ccfda56062c4b698ccdeedc15e1e418a7f7a251c292f0634b",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          212.3395094608525,
+          -798.9220587709406,
+          2.786606260429575,
+          -0.048815245845603566,
+          11.2
+        ],
+        "eye": [
+          212.3395094608525,
+          87.86783091455996,
+          -798.9220587709406
+        ]
+      },
+      "last": {
+        "key": "wall-door-after-0",
+        "i": 1,
+        "path": "wall-door-after-0-1.jpg",
+        "sha": "078c8464fc2a6e089eaefd5dc56046a0ac1d977bd169c52cd367cc40b0722d4e",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          212.3395094608525,
+          -798.9220587709406,
+          2.786606260429575,
+          -0.048815245845603566,
+          11.2
+        ],
+        "eye": [
+          212.3395094608525,
+          87.86783091455996,
+          -798.9220587709406
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-door-before-0",
+        "i": 2,
+        "path": "wall-door-before-0-2.jpg",
+        "sha": "2cc6a416f7357cefd00dfa2953d9c5e2e49792452527895631548cf3abc544f3",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          323.05653933815825,
+          -757.8804011440083,
+          2.7866062604295747,
+          -0.014337901864095526,
+          15.15
+        ],
+        "eye": [
+          323.05653933815825,
+          93.67434502054101,
+          -757.8804011440083
+        ]
+      },
+      "last": {
+        "key": "wall-door-after-0",
+        "i": 2,
+        "path": "wall-door-after-0-2.jpg",
+        "sha": "be923e225a3cf206e1ae87d980c6b766c57c266b005488e0105c2e27a2ff307b",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          323.05653933815825,
+          -757.8804011440083,
+          2.7866062604295747,
+          -0.014337901864095526,
+          15.15
+        ],
+        "eye": [
+          323.05653933815825,
+          93.67434502054101,
+          -757.8804011440083
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-door-before-0",
+        "i": 3,
+        "path": "wall-door-before-0-3.jpg",
+        "sha": "d55fe1419c37efb48a71d365cced53f391f0264eb871b440d3ce3edc0708bf95",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          -102.65542515877199,
+          674.8433330248432,
+          0.19586884347881922,
+          -0.03983588734318766,
+          10.5
+        ],
+        "eye": [
+          -102.65542515877199,
+          76.07920014198041,
+          674.8433330248432
+        ]
+      },
+      "last": {
+        "key": "wall-door-after-0",
+        "i": 3,
+        "path": "wall-door-after-0-3.jpg",
+        "sha": "444c47d3a75b3e9383437bbdafd131774f872fd93cb82f8e5771de108a6e7cf6",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -102.65542515877199,
+          674.8433330248432,
+          0.19586884347881922,
+          -0.03983588734318766,
+          10.5
+        ],
+        "eye": [
+          -102.65542515877199,
+          76.07920014198041,
+          674.8433330248432
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-door-before-0",
+        "i": 4,
+        "path": "wall-door-before-0-4.jpg",
+        "sha": "48bfbe97f3e9570e24fe3097377a00f9557966e8d20b616cb8a94535051c5149",
+        "people": "0",
+        "version": "original",
+        "pose": [
+          595.200405571168,
+          -509.84019140340206,
+          2.124650719266694,
+          -0.04233241175044929,
+          15.65
+        ],
+        "eye": [
+          595.200405571168,
+          110.19734668551455,
+          -509.84019140340206
+        ]
+      },
+      "last": {
+        "key": "wall-door-after-0",
+        "i": 4,
+        "path": "wall-door-after-0-4.jpg",
+        "sha": "df7149657f77ba96633f36a696af5ec4588ef05b6940104ac5a06ba633142618",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          595.200405571168,
+          -509.84019140340206,
+          2.124650719266694,
+          -0.04233241175044929,
+          15.65
+        ],
+        "eye": [
+          595.200405571168,
+          110.19734668551455,
+          -509.84019140340206
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "door-far-old-1",
+        "i": 0,
+        "path": "door-far-old-1-0.jpg",
+        "sha": "013d2dde58376faf80d47077c8bf70b343684e853adbe87627647cd35ec98952",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          -314.6807266281688,
+          -430.60616202709343,
+          -1.1659045405098138,
+          0.01806870216550539,
+          12.38
+        ],
+        "eye": [
+          -314.6807266281688,
+          57.46005621320503,
+          -430.60616202709343
+        ]
+      },
+      "last": {
+        "key": "door-far-new-1",
+        "i": 0,
+        "path": "door-far-new-1-0.jpg",
+        "sha": "eabc4d4d78868199fd4207ad7f6660b4534c943bfc6dbdd886e1bd8c9f925f74",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -314.6807266281688,
+          -430.60616202709343,
+          -1.1659045405098138,
+          0.01806870216550539,
+          12.38
+        ],
+        "eye": [
+          -314.6807266281688,
+          57.46005621320503,
+          -430.60616202709343
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "door-far-old-1",
+        "i": 1,
+        "path": "door-far-old-1-1.jpg",
+        "sha": "5d112be86bf771eaf257c2faa5edc4f036cbfe09d5b04fc5e47a8cf9db472cd7",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          -195.27916074907915,
+          -126.83643459830526,
+          1.7875468811915385,
+          0.0067409296247226145,
+          15.56
+        ],
+        "eye": [
+          -195.27916074907915,
+          99.61030621568,
+          -126.83643459830526
+        ]
+      },
+      "last": {
+        "key": "door-far-new-1",
+        "i": 1,
+        "path": "door-far-new-1-1.jpg",
+        "sha": "7c863953e260c16aa74f63252170845768a8dc4c3b78462b2bf4ac513d896695",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -195.27916074907915,
+          -126.83643459830526,
+          1.7875468811915385,
+          0.0067409296247226145,
+          15.56
+        ],
+        "eye": [
+          -195.27916074907915,
+          99.61030621568,
+          -126.83643459830526
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "door-far-old-1",
+        "i": 2,
+        "path": "door-far-old-1-2.jpg",
+        "sha": "d0d6e53eed90587a777250c4fb813483483587ec3095d5d5b98175b4552095d6",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          449.53370503412935,
+          81.4481356708704,
+          0.21589004267306275,
+          0.057665152589233916,
+          10.25
+        ],
+        "eye": [
+          449.53370503412935,
+          89.0443079588148,
+          81.4481356708704
+        ]
+      },
+      "last": {
+        "key": "door-far-new-1",
+        "i": 2,
+        "path": "door-far-new-1-2.jpg",
+        "sha": "6498b293d820db9764575ab37fed9dbe14916c69d4ab6429a545560681303e38",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          449.53370503412935,
+          81.4481356708704,
+          0.21589004267306275,
+          0.057665152589233916,
+          10.25
+        ],
+        "eye": [
+          449.53370503412935,
+          89.0443079588148,
+          81.4481356708704
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "door-far-old-1",
+        "i": 3,
+        "path": "door-far-old-1-3.jpg",
+        "sha": "cfab715bb6b4cdd7a65db3c05927d75e418726a9601c200e594c1ebc5ef8b602",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          -192.41497249544312,
+          586.403428589274,
+          0.7316979106534219,
+          0.06470181240084326,
+          14.46
+        ],
+        "eye": [
+          -192.0201105233895,
+          81.49694272144501,
+          586.7291991210343
+        ]
+      },
+      "last": {
+        "key": "door-far-new-1",
+        "i": 3,
+        "path": "door-far-new-1-3.jpg",
+        "sha": "45a6bf686177a89f15100947191fa8b16bb3549bae15ffad1946a4837d3a1046",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -192.41497249544312,
+          586.403428589274,
+          0.7316979106534219,
+          0.06470181240084326,
+          14.46
+        ],
+        "eye": [
+          -192.0201105233895,
+          81.49694272144501,
+          586.7291991210343
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "door-far-old-1",
+        "i": 4,
+        "path": "door-far-old-1-4.jpg",
+        "sha": "331a9f3f760026d85b7b40558507ac99d794d50341a8d6a2051532a187881e56",
+        "people": "1",
+        "version": "original",
+        "pose": [
+          -431.16987614759853,
+          -539.8379599767181,
+          -0.11366894587394268,
+          0.022750404149398752,
+          10.8
+        ],
+        "eye": [
+          -431.16987614759853,
+          58.87254937367983,
+          -539.8379599767181
+        ]
+      },
+      "last": {
+        "key": "door-far-new-1",
+        "i": 4,
+        "path": "door-far-new-1-4.jpg",
+        "sha": "ff0bb44cd80fcda8f24567fb3b6ff208a11b718a152b789d01f9d61e00e0f338",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          -431.16987614759853,
+          -539.8379599767181,
+          -0.11366894587394268,
+          0.022750404149398752,
+          10.8
+        ],
+        "eye": [
+          -431.16987614759853,
+          58.87254937367983,
+          -539.8379599767181
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "wall-screen-return-1",
+        "i": 0,
+        "path": "wall-screen-return-1-0.jpg",
+        "sha": "9475cd128f56ba24c11d1b5f7a0d129a2391622027fc44c1cc5da708eab0d7fd",
+        "people": "1",
+        "version": "first",
+        "pose": [
+          285.256704,
+          448.258453,
+          -1.067965,
+          0.041,
+          16.6
+        ],
+        "eye": [
+          285.256704,
+          78.61705627457357,
+          448.258453
+        ]
+      },
+      "last": {
+        "key": "wall-screen-final-1",
+        "i": 3,
+        "path": "wall-screen-final-1-3.jpg",
+        "sha": "b44e1a0fb7ebc5bce5c6eb29d40888e8f070bdf0633ed5a5447a2a7db912d91e",
+        "people": "1",
+        "version": "corrected",
+        "pose": [
+          285.256704,
+          448.258453,
+          -1.067965,
+          0.041,
+          16.6
+        ],
+        "eye": [
+          285.256704,
+          78.61705627457357,
+          448.258453
+        ]
+      },
+      "drift": 0
+    },
+    {
+      "base": {
+        "key": "clear-wall-after-0",
+        "i": 0,
+        "path": "clear-wall-after-0-0.jpg",
+        "sha": "ad6c9b3da7165f1ef7314000085e72419e8d8413f40939b02cfd2646db2f3d70",
+        "people": "0",
+        "version": "first",
+        "pose": [
+          -269.64442114447417,
+          180.52395072545093,
+          0.23185876811155898,
+          0.06757710863290214,
+          14.7
+        ],
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ]
+      },
+      "last": {
+        "key": "clear-wall-final-0",
+        "i": 0,
+        "path": "clear-wall-final-0-0.jpg",
+        "sha": "a12e665d4afdad588868d90f120f615575928706b00837f1f27551db060c61e1",
+        "people": "0",
+        "version": "corrected",
+        "pose": [
+          -269.64442114447417,
+          180.52395072545093,
+          0.23185876811155898,
+          0.06757710863290214,
+          14.7
+        ],
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ]
+      },
+      "drift": 0
+    }
+  ]
+}

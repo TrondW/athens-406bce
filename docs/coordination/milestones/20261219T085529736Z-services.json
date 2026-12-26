@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:55:29.736Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Which landing did the visitor reach?",
+  "paragraph": "Across the 30,556 off-site assignments, the first and last points belong to the correct plots. In 4,381 cases a visitor reaches a different landing from the one chosen when starting at the destination. The first 6,250 motion checks include 857 such journeys. A trip that completes at that landing still needs a public approach to the seller.",
+  "image": "docs/coordination/visuals/provision-path-20261219.png",
+  "caption": "Assignments arriving at an alternate landing by service and a separate checkpoint on 6,250 walk records.",
+  "source": "docs/coordination/PROVISION-PATH-20261219.md",
+  "hash": "351a6a055c4fb1d1f459b0bbac731cf1655504ffd4f45bcee05d977c6f27a427"
+}

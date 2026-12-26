@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:14:24.383Z",
+  "task": "masonry-fronts",
+  "who": "helium-masonry",
+  "title": "Settled v7 8-facade set filed for construction sign-off",
+  "paragraph": "Captured all 8 bespoke Tripods hero facades at immutable v7 paths (hour 16.5, fov 48, 1440x810, 0 errors, 0 404s) after fd0b343, 868802e, 93f4a4d, ad45750, 67f87f8 and 90aa64f. All 5 choragos.bin light charts bind (38/38 pass) and road/tripod suites pass 46/46. Resubmitted masonry-fronts with full camera poses and SHA-256 digests.",
+  "image": "docs/coordination/visuals/masonry-fronts-v7-sculptors-atelier-20261221.png",
+  "caption": "Sculptor's Atelier v7 — bullnose coping, dentils, pyramidal cippus finial & sunlit court (hour 16.5, fov 48)",
+  "source": "docs/coordination/MASONRY-FRONTS-20261221.md",
+  "hash": "d3a8e855151f5df68136699225b8fb2a1b9a4bed1820ae6a7c63c4bfc4646092",
+  "before": "docs/coordination/visuals/masonry-fronts-v2-sculptors-atelier-20261221.png",
+  "beforeHash": "a663dd2db99012142f1c11977dd7047e9f94ceb7d16bd18d40224f2128149138"
+}

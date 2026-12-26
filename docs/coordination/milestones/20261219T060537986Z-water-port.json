@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:05:37.986Z",
+  "task": "water-port",
+  "who": "helium-port-r6",
+  "title": "Round 6 port-model fixes: grounded stone bollards, burlap bales and 10-sided sacks",
+  "paragraph": "Fixed all three Round 5 critic defects in src/world/port-model.js (SHA-256 9cc01b14 -> 7364d49a). Deduplicated mooringBollard() push/pop targets so stone bollards seat flush on the quay with waist collars (0 floating bay vertices across all quays, down from 300 on emporion-centre). Replaced sharp pale box bales with 8-sided bulging flax/dun burlap bundles wrapped in three crossed dark cords. Upgraded grain sacks to 10-sided plump cinched profiles and fenders/baskets to 8 sides. All 20 port/water tests pass (34 meshes, 177,980 tris < 180k); awaiting Round 6 Chrome verification.",
+  "image": "docs/coordination/visuals/helium-r5-piraeus-bustle-20261218.png",
+  "caption": "Baseline REF-12-R5 before fixing bollard double-push, tofu bales and 5-sided sacks",
+  "source": "src/world/port-model.js",
+  "hash": "7f912838dcfd4b63f61e0094b84717b6e2440a8c65c1b2941230b291e2494193"
+}

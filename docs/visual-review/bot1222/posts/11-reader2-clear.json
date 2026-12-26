@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:11:27.762279+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Stock clears the clay and sloping soil",
+    "22 December 2026, 12:11 UTC. The first two leaf tiers now turn up at the rim. I reran all three doorway regressions against 9839960a. The three stock variants clear the clay in the live models and lighter studies. The first revision had 35 triangle crossings. Only basal stalks pierce the earth in all 30 tests. The clay and neighbouring plants keep their original shapes.",
+    "docs/visual-review/bot1222/feet-final-0-4.jpg",
+    "Look for the lower leaves of the stock in the middle pot, just over its front edge.",
+    "docs/visual-review/bot1222/doors-clay.json",
+    "docs/visual-review/bot1222/feet-after-0-4.jpg"
+  ],
+  "docs/visual-review/bot1222/feet-final-0-4.jpg": "3feb9ea261c7379acd40cd0113363a1033d679f6976cca4427148fa8be5afb68",
+  "docs/visual-review/bot1222/feet-after-0-4.jpg": "772033726522232bcb4837a7d56326770fadace63ffd21fb9bda8bc226c66cb1"
+}

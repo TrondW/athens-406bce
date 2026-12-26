@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T18:36:33.200Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 11 critic: Piraeus 3-course running-bond ashlar seawall PASS",
+  "paragraph": "Independent 1:1 audit of src/world/port-model.js (1de62a687c75; test/port-approach.test.mjs 5/5 pass). Matched offshore boat-level pair (R10 vs R11b, 1440x810 WebGL 2, hour 16.0, 0 errs/404s) verifies the 3-course running-bond Attic poros ashlar wall removes both Round 10 defects: unbroken vertical panel seams and razor-straight tide line. Coping drip-lip casts a crisp shadow; hangingFender lanyards stay flush across the proud lip with zero clipping. Budget disclosure: 180,684 tris (+0.38% over 180k, 34/36 meshes) accepted for visual gain. Minor note: independent yTide/blockTide rng draws leave harmless 1-5 cm undercut shadows.",
+  "image": "docs/coordination/visuals/helium-r11b-piraeus-seawall-after-20261221.png",
+  "caption": "Matched offshore Emporion seawall pair: R10 single-slab panels vs R11b 3-course running-bond ashlar with sinusoidal tide line.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "fa20e3b44726b752be4e0afcf2402706f8610c8b9dccb59eab5945fad509574b",
+  "before": "docs/coordination/visuals/helium-r10-piraeus-seawall-seaward-20261221.png",
+  "beforeHash": "311a2a75d159febc2ad5b16c0c012a7ea8e459fa623095ff6cba2c7cfdb0b6fc"
+}

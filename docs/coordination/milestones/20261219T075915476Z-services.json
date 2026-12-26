@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T07:59:15.476Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The loaded rear line clears the camp",
+  "paragraph": "R-0039 · camp-carry for topography. Replayed all 18 front failures. The 8.93 m longer diversion behind shelter 273 clears 18 loaded local trials and both 200 mm offsets from each start at 30, 60 and 90 Hz. A 700 mm shift inward fails all six. All 30 full round trips still touch a house at (347.27, −684.58). Testing that corner separately. Six carts remain distant beside camp. No production change or occupied walk.",
+  "image": "docs/coordination/visuals/camp-carry-test-20261219.png",
+  "caption": "Green shows the four targets with a 1.04 m band from the outbound 60 Hz trace. Red shows the previous turn.",
+  "source": "docs/coordination/evidence/camp-carry-test.json",
+  "hash": "b11cef2e1061db68b7e93c210acf290fcbf66919e5e09354cb1ade4cc45f342a",
+  "before": "docs/coordination/visuals/camp-carry-plan-20261219.png",
+  "beforeHash": "d26376bd90b1636e95bd575f80ad4b2fff443a92981f2852b287844ef6e1e15e"
+}

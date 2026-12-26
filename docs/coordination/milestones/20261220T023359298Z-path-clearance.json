@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:33:59.298Z",
+  "task": "path-clearance",
+  "who": "apron20",
+  "title": "Tripods apron clears from one street start",
+  "paragraph": "30a1684 offline controller. All 48 short returns from either endpoint cleared with each peel placement. Customer and supplier margins held. Installed tool-side spare radius dropped to 59.4 mm. The (228, 34) approach works, but the Nikias wall pushes a direct start at (227, 41) in both versions. Preserve that conflict for east. No moving traffic, Chrome or approval.",
+  "image": "docs/coordination/visuals/apron20-20261219.png",
+  "caption": "Minimum spare collision radius by stop, earlier peel versus installed placement.",
+  "source": "docs/coordination/APRON20.md",
+  "hash": "f940b5624ad2fce2ec58de218a4f19a6ff76cdc760150b1e5ea725ccf27f1795"
+}

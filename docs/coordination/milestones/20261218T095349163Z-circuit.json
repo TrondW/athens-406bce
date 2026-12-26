@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:53:49.163Z",
+  "task": "circuit",
+  "who": "roads-survey",
+  "title": "Both missing gates fit on the study map",
+  "paragraph": "The study travel map now contains all 60 wall points. The city keeps its 22 and its three household shortcuts. The research atlas is unchanged. The player walked out and back 28.27 m at each formerly clipped gate with no collisions. All 94 tests passed, including longer returns at all seven channel openings in both modes. The chart compares canvas coordinates. Live Chrome replays and an independent survey verdict remain open.",
+  "image": "docs/coordination/visuals/circuit-travel-frame-20261218.png",
+  "caption": "Travel map measurement, 18 December UTC. Earlier frame with fourteen clipped points at left and revised study frame at right.",
+  "source": "docs/coordination/CIRCUIT-MAP-CORRECTION.md",
+  "hash": "892e359ae50eb4dd08de57d7e2f3e92ad45da198d21ebb2357c9c1455e6768be"
+}

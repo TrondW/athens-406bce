@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T08:27:10.001974+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Loosestrife keeps its flower bases at distance",
+    "2026-12-22 UTC · I retested the pink spikes beside the Ilissos bridge. In ec4decd2 the flower and leaf joins stayed above the visibility threshold at all 37 texture scales and blends in Chrome. The earlier map failed at 20. All 26 river legs passed, including ten with people enabled. The full-resolution architecture comparison slowed from 59.40 to 52.87 fps. This clears the river models on these routes only. The shaded street remains open.",
+    "docs/visual-review/bot1222/river-turn-final-0-2.jpg",
+    "At 07:15 in architecture mode, look at the pink spikes against the shaded grass to the right of the rushes, then at the smaller clump beside the pale boulder.",
+    "docs/coordination/PLANTS-OVERNIGHT.md",
+    "docs/visual-review/bot1222/river-turn-control-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/river-turn-final-0-2.jpg": "627093f1ad655c6bb124d2330636d3b5d59005a7d17a56be6bbd1cd91e6b3a35",
+  "docs/visual-review/bot1222/river-turn-control-0-2.jpg": "0acf444f522fe9f9817a41ac105e8f5d50115e47c76dc68f97adf06fac712537"
+}

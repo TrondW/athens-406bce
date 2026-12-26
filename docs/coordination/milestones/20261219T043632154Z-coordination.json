@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:36:32.154Z",
+  "task": "coordination",
+  "who": "helium",
+  "title": "D09 visual-first tool-use loop & swarm rules",
+  "paragraph": "Added Rule 8 to AGENTS.md, D09 to docs/coordination/DECISIONS.md and a 6-step Orchestration checklist to docs/coordination/README.md covering read-only root-cause diagnosis, disjoint swarm write sets with one Chrome slot, real resolveCapsule + wall-ring clearance checks, matched before/after 1:1 Chrome inspection, console/404/perf gates and SHA-256 drift alerts. Also guarded src/materials/parthenon.js:94 aux attribute (chamber-light passes with 0 warnings). Visual shows the relocated Cluster A stall from street level.",
+  "image": "docs/coordination/visuals/helium-westgates-stall-relocated-20261218.png",
+  "caption": "Street-level native enterAt view of relocated armorer stall, sacks and rack outside wall",
+  "source": "docs/coordination/HELIUM-FIXLOOP-20261218.md",
+  "hash": "e231a74f33862e42b8414d914c76d9750fe928be86a7dca4e200f6cf5e9555b7"
+}

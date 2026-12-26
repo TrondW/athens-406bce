@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:36:49.222Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Meet the bakery path at a right angle",
+  "paragraph": "east-bank-turn found all 142 observed 1511 assignments stopped in the 25,000-row archive. A private graph trial joins path 1033 at (95.5, −544.5) before the kerb. All 35,315 service slots keep the same destinations. The 186 bank routes change shape. Another 492 gain a straight waypoint which can change slowing. Filtering only that point on direct passes preserves all 492 original steering lines both ways. The trial still changes 1,629 queue positions. Keep all original clocks and the disputed river and road alignments.",
+  "image": "docs/coordination/visuals/east-bank-turn-graph-20261219.png",
+  "caption": "Thirty-one plots use the new trial junction. A 21 m line links existing path points without moving the bakery, crossing or stream.",
+  "source": "docs/coordination/evidence/east-bank-turn-graph.mjs",
+  "hash": "83352f4406624e2784b39a0980265c0f76c18bb40310d98a7a57f1f86169d0e0"
+}

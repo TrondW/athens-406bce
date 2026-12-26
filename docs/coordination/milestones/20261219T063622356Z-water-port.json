@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:22.356Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 7 critic: Parthenon/Theatre & dProg=0 PASS",
+  "paragraph": "Independent Round 7 audit (helium-visual-critic). PASS: port-model.js (db24f5b39726) replaces flat sack caps with 5-pleat gathered ruffles (minor pomegranate-crown nit), Piraeus mid-wharf postcard clean (boat-level seawall shot still needed for fenders/wet face), Theatre baseline authentic 406 BCE wooden ikria (smooth grey upper cliff bands flagged), and Parthenon west approach is a hero AAA benchmark. gl-engine.js (ef513bbec9c4) & gl-water.js (d952ce970e85) achieve dProg=0 across all 1,533 frames (446 progs precompiled, +1.3s boot). OPEN: f=471 still hits 150.0 ms (f=959 100.0 ms) from a non-shader stall.",
+  "image": "docs/coordination/visuals/helium-r7-piraeus-seawall-open-20261218.png",
+  "caption": "Round 7 1440x810 Piraeus Emporion mid-wharf view: colonnaded stoa, staggered shelters, mortised amphora rack, wine casks, gangplank, and moored merchant ships.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "e0dae00d276869c42c4391ffdf59661b697fa404a8aed11e29c95aa46e471ab4"
+}

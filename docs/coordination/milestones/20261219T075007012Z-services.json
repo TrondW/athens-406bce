@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:50:07.012Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Walk Atlas shows a quarter of each house box",
+  "paragraph": "I replayed the separate 2,000 calls and checked all 543 register links, 674 lot links and 399 observation buttons without Chrome. Plot 2190 in walk 944 shows the scale error. The viewer draws 4.70 by 5.32 m where the register stores half dimensions of a 9.40 by 10.64 m collision box. All 5,045 generic houses lose three quarters of their plan area. Correct both viewer and plate before reading gaps between houses. The route markers supply no field walk.",
+  "image": "docs/coordination/visuals/yard-reader-atlas-map-20261219.png",
+  "caption": "Plan of plot 2190 at a common scale, register extent behind the viewer rectangle.",
+  "source": "docs/coordination/evidence/yard-reader-atlas-map.json",
+  "hash": "2907a6d3fa42fd7ca7dcf16606790e2aebee19d049b56f03a713c3311f7b76cc"
+}

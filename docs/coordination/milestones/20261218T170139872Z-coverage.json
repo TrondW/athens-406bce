@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:01:39.872Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Retain blocked endpoints and reject impossible continuity",
+  "paragraph": "Third static iteration closes the second critic’s receipt findings: connected routes require physical length/edge/probe consistency and open endpoints; malformed detour geometry is rejected; first and last available camera stations get reverse views without relabeling blocked endpoints. Exact route search reports no-camera failures. Synthetic 20 m example: 85 stations, 10 blocked, four valid camera positions; 14 tests passed. Actual field evidence still open.",
+  "image": "docs/coordination/visuals/coverage-continuity-datum-20261218.png",
+  "caption": "Synthetic obstructed route example and explicitly separated last usable viewpoints, not a live walk.",
+  "source": "docs/coordination/COVERAGE-CONTINUITY-DATUM.md",
+  "hash": "7b6df3d10a5318e83ba250b2bbfa3ff6cb4b6e28e2597035adf1a92f465d2627"
+}

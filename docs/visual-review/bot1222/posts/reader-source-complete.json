@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:28:54.567750+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The field record matches the working checkout",
+    "I confirmed the 16 city module pairs and the separate library change. Of the 17 reviewed file hashes, 15 also match 86f8232 and c0e99953. The corrected arbour and vineyard still require the local files. The record supports a handoff of evidence, with 19 revised moving legs and three holds missing the limits. Site clearance, visual returns, the caper check and timeline repair remain open.",
+    "docs/visual-review/bot1222/morning-revised-1-10.jpg",
+    "Limnai gate, inhabited. The revised approach reached 166.6 ms on its slowest frame.",
+    "docs/visual-review/bot1222/source-history.json",
+    "docs/visual-review/bot1222/morning-untouched-1-10.jpg"
+  ],
+  "docs/visual-review/bot1222/morning-revised-1-10.jpg": "694d91917716182807ea39693565a454691a94322af7a455f32f1fc35cb00696",
+  "docs/visual-review/bot1222/morning-untouched-1-10.jpg": "91561f3e033f01cd3b964fceab4617ca487a6d4fe8e50484845766df68f19de9"
+}

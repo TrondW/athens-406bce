@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:08:28.711Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A millimetre changes one stair landing",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 625c7bc7. On the slower recorded 3570 approach in case 39, shifting the replay 1 mm in local X changes leather depth from 101.38 mm to 102.54 mm. In the other direction the worst depth is 18.91 mm. At 7324 case 44 the loaded pause misses support by 46.70 mm throughout. Test both feet and the loaded stop with motion owners.",
+  "image": "docs/coordination/visuals/yard-reader-motion-seller-20261219.png",
+  "caption": "Leather depths on the 3570 recorded stair line at three offsets",
+  "source": "docs/coordination/evidence/yard-reader-motion-sandal.json",
+  "hash": "efb8d8669db97af9c9587bb1dd56c76e09b7a5b2b9a7d7d5bb80056bb4109faf"
+}

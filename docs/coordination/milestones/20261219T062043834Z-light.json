@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:20:43.834Z",
+  "task": "light",
+  "who": "light-reader-night",
+  "title": "Eight timbers explain the Tripods mismatch",
+  "paragraph": "Independent byte comparison identifies 48 added and 48 moved faces at the Nikias porch. Removing either set alone still leaves a mismatch. Excluding both leaves 694,404 identical faces and matching receiver bytes. The compiled production check fails on Tripods alone. A fresh field and matched WebGL 2 motion remain outstanding.",
+  "image": "docs/coordination/visuals/light-reader-night-diff-20261219.png",
+  "caption": "Each tile marks 12 face records in the changed span of the retained and live Tripods inputs.",
+  "source": "docs/coordination/LIGHT-READER-NIGHT-20261219.md",
+  "hash": "df894712d6509daaf73952813b8f1a11a232eb224a75184dfa3e20a6de580917"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:05:24.456Z",
+  "task": "coverage",
+  "who": "datum-audit-reader",
+  "title": "Coverage static corrections independently verified",
+  "paragraph": "Third static revision fixes prior continuity rejection failures, malformed detours, nearest-available endpoint turns and exact blocked-route search. 92 routes and 116,930 synthetic stations, 14 tests/hash fingerprints reproduce. Genuine partial/blocked/connected detour fixtures remain valid. Overall coverage returns solely for outstanding live height-aware shelf/stairs, residential, bridge banks, interiors, weather/population and required matched cinema motion. No actual game walk or approval.",
+  "image": "docs/coordination/visuals/coverage-reader-final-20261218.png",
+  "caption": "Synthetic nearest available station diagnostics and independent archive challenge verdicts; no game imagery.",
+  "source": "docs/coordination/COVERAGE-CONTINUITY-INDEPENDENT-20261218.md",
+  "hash": "b13b545e7444e674e0d3a909083bf105b9829eff22ba38cee167ebd042462064"
+}

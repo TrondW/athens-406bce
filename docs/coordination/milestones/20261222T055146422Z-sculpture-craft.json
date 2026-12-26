@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:51:46.422Z",
+  "task": "sculpture-craft",
+  "who": "antigravity",
+  "title": "Group 1: Parthenon metopes polychromy & pediment pigment data (58-63 FPS)",
+  "paragraph": "Applied Verri et al. (Antiquity 2023) Egyptian-blue, yellow-ochre, cinnabar/madder, and warm flesh polychromy to all 92 Parthenon Doric metopes (src/arch/parthenon-relief.js with cloned vertexColors material) plus pediment figure materials (athens_sculptures.js) and Helios/Selene horse pigments (pediment-chariots.js). Verified matched g1-before/g1-after live Chrome views at 58-63 FPS (p50 15.8-17.2 ms, 0 errors, 0 404s). Still weak: WebGL2 gl-finish-shader.js overrides pediment marble tint and chariot vertex colors; 160m Ionic Panathenaic frieze not yet modeled.",
+  "image": "docs/coordination/visuals/sculpt-g1-after-east-metopes-20261221.png",
+  "caption": "Parthenon East Metopes g1-after: Verri 2023 polychromy vertex colors pop cleanly on madder ground (58-63 FPS).",
+  "source": "src/arch/parthenon-relief.js",
+  "hash": "aef9a1dcc3bd11e0a7c768b78a79e4ecd7370839f3d40802c239236f7b3f7362",
+  "before": "docs/coordination/visuals/sculpt-g1-before-east-metopes-20261221.png",
+  "beforeHash": "4a492a28cbf5cdd7033e052e50a905872b7303d3b087ecef1866213a959c27b1"
+}

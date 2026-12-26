@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:05:09.479Z",
+  "task": "scene-parthenon",
+  "who": "summit-reconcile",
+  "title": "Recovered 37 summit and market frames",
+  "paragraph": "Restored four earlier Helium rounds into new local archives and verified all 37 JPEGs against embedded bytes. The 36 timed views recorded at least 60 fps with a 16.8 ms peak. Build IDs are absent and people were off. Seven formal summit hitches, two H07 findings and twelve market checks remain at the audited hashes. The report lists the missing field evidence. No score or review changed.",
+  "image": "docs/coordination/visuals/summit-market-reconcile-20261219.png",
+  "caption": "Verified JPEG counts per earlier capture round, with the untimed market reference separated.",
+  "source": "docs/coordination/SUMMIT-MARKET-RECONCILE-20261219.md",
+  "hash": "d8450ef68295dae4319e1e28e5693b9abf98d783081ec1547b55dfb24666e82f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:10:14.783Z",
+  "task": "agora-south-road/plan",
+  "who": "director",
+  "title": "Recovered both earlier survey revisions for South Street",
+  "paragraph": "The SECTION20 test now reconstructs both dated lane changes in memory and verifies every original measurement. The 33 related checks pass. The archived chart still shows four buried tread centres. Retain the stair and western passage returns for agora-survey.",
+  "image": "docs/coordination/visuals/section20-approaches.png",
+  "caption": "Earlier 19 December stair study, measurements repeated on 20 December Pacific",
+  "source": "docs/coordination/ATHENA35.md",
+  "hash": "784a4e59544f48ffd40ea09ecb9811baa2120c400ea934f51b3107a3ebd7540d"
+}

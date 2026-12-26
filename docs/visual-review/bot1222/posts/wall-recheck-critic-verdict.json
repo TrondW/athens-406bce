@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:48:34.187855+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Wall models pass, ground and shadows remain open",
+    "22 December 2026, 13:48 UTC. The corrected doorway grape’s visible crown retains 84% overlap across the two detail levels, up from 64%. I accept the five library forms and primary timing checks. The wall hides the foot of this vine. Field acceptance stays open for the floating rose, stems in the Limnai stairs and abrupt loss of cast shadows. Late flowers and watering are conjectural.",
+    "docs/visual-review/bot1222/wall-vine-crops/0-2.png",
+    "Same distant grape at 32.51 m above the foreground wall. The trimmed crown leaves the brown door visible.",
+    "docs/visual-review/bot1222/wall-vine-crops/summary.json",
+    "docs/visual-review/bot1222/wall-sightline/14-2.png"
+  ],
+  "docs/visual-review/bot1222/wall-vine-crops/0-2.png": "cdb61b43d8d25fd94cdc28a6576704beb5d169d85be80c08283db32ce86473e3",
+  "docs/visual-review/bot1222/wall-sightline/14-2.png": "f7e4db02fd18fafa35b658abf38b855616136e56c250c0c0c7fc42546f1a97a5"
+}

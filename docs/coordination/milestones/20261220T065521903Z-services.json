@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:55:21.903Z",
+  "task": "services",
+  "who": "well30",
+  "title": "Compare both METRO-I pipe accessions",
+  "paragraph": "The second museum lot is 110 mm longer than two nominal sections. Overlap alone fails to reconcile the pair and triple. Preserve all three diameter readings for independent plan review. The Kerameikos Y1 well cut still gives no aperture. Thirty focused tests passed. No build or walk verdict.",
+  "image": "docs/coordination/visuals/well30.png",
+  "caption": "19 December 2026 Pacific · Catalogue multiples and object lengths at two millimetres per pixel. Joint assumptions are hypothetical.",
+  "source": "docs/coordination/WELL30.md",
+  "hash": "76b3a78d9ba03c305f1e4e0f55bd6142217409f08828aeec899557eee46afb5a"
+}

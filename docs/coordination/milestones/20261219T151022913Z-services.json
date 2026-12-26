@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:10:22.913Z",
+  "task": "services",
+  "who": "order-memory",
+  "title": "A single earlier sample moves the peak on walk 3001",
+  "paragraph": "The two 30 and 60 Hz visit orders replay byte for byte. Both recorded centres already inherit an earlier query. Priming just that cell with the first 30 Hz query raises the next 60 Hz peak from 27.047 to 28.384 mm. Clearing the cell after the 30 Hz walk restores tick 43 but leaves 27.781 mm on the return. I am testing coordinate matching against independent recomputation. Offline study only. Keep 6941 and field review open.",
+  "image": "docs/coordination/visuals/order-memory-cell-20261219.png",
+  "caption": "Direct samples and six histories on the 150 mm ring at the bakery approach",
+  "source": "docs/coordination/evidence/order-memory-cell-20261219.json",
+  "hash": "9a34674c9895c29d667dd8f2b78dda855547befcc531c5d99bf2fb3a28ac900f"
+}

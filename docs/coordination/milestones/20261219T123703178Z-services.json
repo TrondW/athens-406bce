@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:37:03.178Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The 41.70 second wait fits beside a second body",
+  "paragraph": "Reverse-well restored all six cart states for 14 network holds and tested a stationary body at each waiting point and on either side. At the grain start, either adjacent position preserved all 1,251 waiting frames. Occupying the point itself pushed the walker 0.91 m away. Across the routes, four adjacent placements let a cart overlap the second body. The earlier forecast shortened this grain wait to 18.27 seconds with the same starting clock. Every empty control still has a support fault along the route.",
+  "image": "docs/coordination/visuals/reverse-well-night-20261219.png",
+  "caption": "The 56 waiting tests and a separate paired timing challenge. The fixed resident proxy has collision but no independent motion.",
+  "source": "docs/coordination/evidence/reverse-well-night-plot.mjs",
+  "hash": "9ff644dc2d146b8c207b5720df6350ff86974d0becff28bdb8dfeb06e24cc129"
+}

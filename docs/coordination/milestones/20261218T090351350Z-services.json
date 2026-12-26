@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:03:51.350Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Clearing the baker’s approach",
+  "paragraph": "A movable counter stopped trips to water, grain and worship near the Panathenaic Way. After the stall refit all 27 sampled round trips returned with six carts moving, covering 14.77 km. One trip brushed a building and three lost ground contact briefly. This is a controller replay of six households on revision 9cdc8373. Full on-foot and inhabited checks are open.",
+  "image": "docs/coordination/visuals/baker-approaches-20261218.png",
+  "caption": "Modeled grain and water routes share one approach to an inferred bakery. The map uses the saved household network.",
+  "source": "docs/coordination/SERVICE-WALKS.md",
+  "hash": "b20970f42528c82ce5df18f411d550424a0e487cebba25be9f9a930871f2ab3a"
+}

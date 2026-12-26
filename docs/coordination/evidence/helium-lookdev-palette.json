@@ -1,0 +1,675 @@
+{
+  "schema": "athens-lookdev-palette-v1",
+  "measured_by": "helium-bible-refs",
+  "date": "2026-12-19",
+  "luminance_formula": "BT.709 sRGB code values (0-255): Y = 0.2126*R + 0.7152*G + 0.0722*B",
+  "ui_wrapper_canvas_bbox": [
+    240,
+    73,
+    1200,
+    613
+  ],
+  "frames": [
+    {
+      "id": "REF-01",
+      "path": "docs/visual-review/gateway.png",
+      "sha256_12": "6ef9473372b0",
+      "size_bytes": 1966409,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "Acropolis / Sacred Olive Gateway",
+      "srgb_luma_bt709": {
+        "p02": 85.7,
+        "p10": 109.4,
+        "p50": 200.8,
+        "p90": 213.1,
+        "p98": 217.0,
+        "mean": 175.1,
+        "mean_rgb": [
+          182.9,
+          174.3,
+          160.4
+        ]
+      }
+    },
+    {
+      "id": "REF-02",
+      "path": "docs/visual-review/olive.png",
+      "sha256_12": "39bbd96f5762",
+      "size_bytes": 2730803,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "Acropolis / Sacred Olive & East Colonnade",
+      "srgb_luma_bt709": {
+        "p02": 21.6,
+        "p10": 35.3,
+        "p50": 105.9,
+        "p90": 179.3,
+        "p98": 207.6,
+        "mean": 104.2,
+        "mean_rgb": [
+          115.3,
+          103.4,
+          79.0
+        ]
+      }
+    },
+    {
+      "id": "REF-03",
+      "path": "docs/visual-review/street.png",
+      "sha256_12": "e9d494a8b129",
+      "size_bytes": 2670940,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "Street of the Tripods / Urban Market Lane",
+      "srgb_luma_bt709": {
+        "p02": 24.0,
+        "p10": 58.6,
+        "p50": 127.0,
+        "p90": 198.7,
+        "p98": 205.8,
+        "mean": 128.6,
+        "mean_rgb": [
+          143.5,
+          126.2,
+          108.1
+        ]
+      }
+    },
+    {
+      "id": "REF-04",
+      "path": "docs/visual-review/damon.png",
+      "sha256_12": "dbfa0eaf4ff1",
+      "size_bytes": 2466374,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "Tripods / Shop Frontage & Cart Grounding",
+      "srgb_luma_bt709": {
+        "p02": 31.9,
+        "p10": 66.2,
+        "p50": 152.6,
+        "p90": 204.5,
+        "p98": 210.4,
+        "mean": 147.3,
+        "mean_rgb": [
+          166.6,
+          144.2,
+          120.7
+        ]
+      }
+    },
+    {
+      "id": "REF-05",
+      "path": "docs/visual-review/myrto.png",
+      "sha256_12": "136f9f4b361f",
+      "size_bytes": 2598470,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "Tripods / Plaster, Shade Cloth & Roofs",
+      "srgb_luma_bt709": {
+        "p02": 28.2,
+        "p10": 71.2,
+        "p50": 143.8,
+        "p90": 200.5,
+        "p98": 208.2,
+        "mean": 141.9,
+        "mean_rgb": [
+          162.7,
+          138.7,
+          112.1
+        ]
+      }
+    },
+    {
+      "id": "REF-06",
+      "path": "docs/visual-review/theatre.png",
+      "sha256_12": "4f5b67d62bc6",
+      "size_bytes": 2903224,
+      "dimensions": [
+        1440,
+        813
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          813
+        ],
+        "crop_wh": [
+          1440,
+          813
+        ]
+      },
+      "label": "South Slope / Theatre of Dionysus",
+      "srgb_luma_bt709": {
+        "p02": 24.4,
+        "p10": 37.1,
+        "p50": 110.4,
+        "p90": 169.4,
+        "p98": 181.2,
+        "mean": 106.7,
+        "mean_rgb": [
+          126.8,
+          103.6,
+          79.1
+        ]
+      }
+    },
+    {
+      "id": "REF-07",
+      "path": "docs/visual-review/previous-street.png",
+      "sha256_12": "ac06660617dd",
+      "size_bytes": 1485358,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "crop_wh": [
+          1280,
+          720
+        ]
+      },
+      "label": "Legacy Baseline (HUD + Lysicrates anachronism)",
+      "srgb_luma_bt709": {
+        "p02": 26.6,
+        "p10": 49.9,
+        "p50": 122.4,
+        "p90": 192.8,
+        "p98": 206.1,
+        "mean": 120.8,
+        "mean_rgb": [
+          145.1,
+          117.0,
+          87.3
+        ]
+      }
+    },
+    {
+      "id": "REF-08",
+      "path": "docs/coordination/visuals/helium-westgates-cluster-fixed-20261218.png",
+      "sha256_12": "33cdaf3b39e4",
+      "size_bytes": 1707956,
+      "dimensions": [
+        1440,
+        810
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1440,
+          810
+        ],
+        "crop_wh": [
+          1440,
+          810
+        ]
+      },
+      "label": "Kerameikos / Western Gates Dry Verge Stall",
+      "srgb_luma_bt709": {
+        "p02": 25.0,
+        "p10": 58.8,
+        "p50": 140.1,
+        "p90": 198.1,
+        "p98": 211.9,
+        "mean": 132.2,
+        "mean_rgb": [
+          135.7,
+          132.2,
+          121.6
+        ]
+      }
+    },
+    {
+      "id": "REF-09",
+      "path": "docs/coordination/visuals/helium-westgates-last2-after-20261218.png",
+      "sha256_12": "e0aa709b836b",
+      "size_bytes": 661905,
+      "dimensions": [
+        1440,
+        810
+      ],
+      "region": {
+        "mode": "viewport_crop",
+        "bbox": [
+          240,
+          73,
+          1200,
+          613
+        ],
+        "crop_wh": [
+          960,
+          540
+        ]
+      },
+      "label": "Kerameikos / Eridanos Channel (After Fix)",
+      "srgb_luma_bt709": {
+        "p02": 44.0,
+        "p10": 60.0,
+        "p50": 135.2,
+        "p90": 215.8,
+        "p98": 235.2,
+        "mean": 133.8,
+        "mean_rgb": [
+          132.5,
+          134.1,
+          134.4
+        ]
+      },
+      "full_frame_luma_bt709": {
+        "p02": 30.2,
+        "p10": 30.2,
+        "p50": 30.2,
+        "p90": 191.0,
+        "p98": 229.4,
+        "mean": 78.4,
+        "mean_rgb": [
+          72.9,
+          80.1,
+          77.9
+        ]
+      }
+    },
+    {
+      "id": "REF-10",
+      "path": "docs/coordination/visuals/helium-circuit-survey-after-20261218.png",
+      "sha256_12": "7519bf26ae60",
+      "size_bytes": 676693,
+      "dimensions": [
+        1440,
+        810
+      ],
+      "region": {
+        "mode": "viewport_crop",
+        "bbox": [
+          240,
+          73,
+          1200,
+          613
+        ],
+        "crop_wh": [
+          960,
+          540
+        ]
+      },
+      "label": "Attic Watercourse / Gate Study Hills",
+      "srgb_luma_bt709": {
+        "p02": 54.8,
+        "p10": 70.6,
+        "p50": 108.5,
+        "p90": 161.1,
+        "p98": 177.0,
+        "mean": 112.5,
+        "mean_rgb": [
+          110.1,
+          112.7,
+          118.0
+        ]
+      },
+      "full_frame_luma_bt709": {
+        "p02": 30.2,
+        "p10": 30.2,
+        "p50": 30.2,
+        "p90": 151.1,
+        "p98": 176.0,
+        "mean": 69.3,
+        "mean_rgb": [
+          63.3,
+          71.0,
+          70.9
+        ]
+      }
+    },
+    {
+      "id": "REF-09-BEFORE",
+      "path": "docs/coordination/visuals/helium-westgates-last2-20261218.png",
+      "sha256_12": "6e6ee393fd13",
+      "size_bytes": 686130,
+      "dimensions": [
+        1440,
+        810
+      ],
+      "region": {
+        "mode": "viewport_crop",
+        "bbox": [
+          240,
+          73,
+          1200,
+          613
+        ],
+        "crop_wh": [
+          960,
+          540
+        ]
+      },
+      "label": "Kerameikos / Eridanos Channel (Before Fix, D09 catch)",
+      "srgb_luma_bt709": {
+        "p02": 34.0,
+        "p10": 41.5,
+        "p50": 106.2,
+        "p90": 215.1,
+        "p98": 234.1,
+        "mean": 118.7,
+        "mean_rgb": [
+          120.1,
+          118.6,
+          115.7
+        ]
+      },
+      "full_frame_luma_bt709": {
+        "p02": 30.2,
+        "p10": 30.2,
+        "p50": 30.2,
+        "p90": 184.8,
+        "p98": 229.1,
+        "mean": 71.7,
+        "mean_rgb": [
+          67.4,
+          73.2,
+          69.5
+        ]
+      }
+    },
+    {
+      "id": "REF-08-ALT",
+      "path": "docs/coordination/visuals/helium-westgates-stall-relocated-20261218.png",
+      "sha256_12": "e231a74f3386",
+      "size_bytes": 1322468,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "region": {
+        "mode": "full_frame",
+        "bbox": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "crop_wh": [
+          1280,
+          720
+        ]
+      },
+      "label": "Kerameikos / Stall Relocated (1280x720)",
+      "srgb_luma_bt709": {
+        "p02": 17.7,
+        "p10": 34.6,
+        "p50": 143.3,
+        "p90": 218.9,
+        "p98": 230.3,
+        "mean": 134.7,
+        "mean_rgb": [
+          140.0,
+          134.4,
+          122.3
+        ]
+      }
+    }
+  ],
+  "measured_swatches": {
+    "pentelic_marble_step": {
+      "source": "docs/visual-review/gateway.png",
+      "bbox": [
+        250,
+        690,
+        450,
+        740
+      ],
+      "hex": "#decfb4",
+      "rgb": [
+        222,
+        207,
+        180
+      ],
+      "std": [
+        1.2,
+        1.9,
+        3.1
+      ]
+    },
+    "pentelic_marble_lit": {
+      "source": "docs/visual-review/gateway.png",
+      "bbox": [
+        950,
+        350,
+        1080,
+        420
+      ],
+      "hex": "#e0d2b8",
+      "rgb": [
+        224,
+        210,
+        184
+      ],
+      "std": [
+        17.3,
+        29.2,
+        32.7
+      ]
+    },
+    "aegean_sky_upper": {
+      "source": "docs/visual-review/gateway.png",
+      "bbox": [
+        40,
+        40,
+        140,
+        100
+      ],
+      "hex": "#51678a",
+      "rgb": [
+        81,
+        103,
+        138
+      ],
+      "std": [
+        1.4,
+        1.4,
+        1.3
+      ]
+    },
+    "lime_plaster_lit": {
+      "source": "docs/visual-review/street.png",
+      "bbox": [
+        1310,
+        320,
+        1410,
+        380
+      ],
+      "hex": "#d7c2a9",
+      "rgb": [
+        215,
+        194,
+        169
+      ],
+      "std": [
+        5.0,
+        8.3,
+        11.4
+      ]
+    },
+    "poros_tomb_wall": {
+      "source": "docs/coordination/visuals/helium-westgates-cluster-fixed-20261218.png",
+      "bbox": [
+        1210,
+        440,
+        1300,
+        490
+      ],
+      "hex": "#a48b6f",
+      "rgb": [
+        164,
+        139,
+        111
+      ],
+      "std": [
+        39.7,
+        31.5,
+        27.6
+      ]
+    },
+    "dry_grass_verge": {
+      "source": "docs/coordination/visuals/helium-westgates-cluster-fixed-20261218.png",
+      "bbox": [
+        100,
+        470,
+        220,
+        520
+      ],
+      "hex": "#999176",
+      "rgb": [
+        153,
+        145,
+        118
+      ],
+      "std": [
+        12.5,
+        9.7,
+        10.3
+      ]
+    },
+    "dry_hill_grass_ref10": {
+      "source": "docs/coordination/visuals/helium-circuit-survey-after-20261218.png",
+      "bbox": [
+        300,
+        230,
+        400,
+        270
+      ],
+      "hex": "#878563",
+      "rgb": [
+        135,
+        133,
+        99
+      ],
+      "std": [
+        18.2,
+        11.8,
+        12.7
+      ]
+    },
+    "wet_coping_reflection": {
+      "source": "docs/coordination/visuals/helium-westgates-last2-after-20261218.png",
+      "bbox": [
+        850,
+        445,
+        920,
+        470
+      ],
+      "hex": "#3b546a",
+      "rgb": [
+        59,
+        84,
+        106
+      ],
+      "std": [
+        7.6,
+        4.6,
+        9.0
+      ]
+    },
+    "flat_pink_ember_defect_ref08": {
+      "source": "docs/coordination/visuals/helium-westgates-cluster-fixed-20261218.png",
+      "bbox": [
+        786,
+        410,
+        824,
+        414
+      ],
+      "pixel_count": 101,
+      "hex": "#ffd2be",
+      "rgb": [
+        255,
+        210,
+        190
+      ]
+    }
+  }
+}

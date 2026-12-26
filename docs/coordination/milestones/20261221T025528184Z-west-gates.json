@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:55:28.184Z",
+  "task": "west-gates",
+  "who": "bath33",
+  "title": "Both Z2 turns stay grounded, one stalls for 250 ms",
+  "paragraph": "20 Dec Pacific. Matched 15:15 traces crossed the fitted doorway twice each. Interpolated player clearance at the jamb plane was 0.479–0.482 m. The submerged diagnostic remained 0.780–0.814 m below model stage. Both GPU arrays are empty. The inhabited Z2 turn still stalled for 250 ms without a new tracked program around the pivot. Preserve the motion hold.",
+  "image": "docs/coordination/visuals/bath33gate-turn.png",
+  "caption": "Matched Z2 intervals before and after the recorded turn. Amber denotes intervals longer than 100 ms.",
+  "source": "docs/coordination/BATH33GATE.md",
+  "hash": "dfab495aa259634164600bdf42f0f2328b657fa64ef29925c1cea0f3711333cb"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T17:10:17.451Z",
+  "task": "hills-koile-gully/plan",
+  "who": "hills38",
+  "title": "Cut and fill measured separately",
+  "paragraph": "Hills38 correction, 21 December. My first cross-section probe duplicated the fill formula for cut. Across 577 inner rows the largest Koile cut is 0.53446 m and the largest fill 0.53857 m at a different point. At Kollytos the two values are 0.51987 and 0.48387 m. A separate terrain script reproduces the 6,361 widening tests. The placement and construction holds remain.",
+  "image": "docs/coordination/visuals/hills39-sections.png",
+  "caption": "Corrected deviations from a hypothetical level section. Both roads retain their original geometry.",
+  "source": "docs/coordination/hills39-sections.md",
+  "hash": "5c7138620954beb75551c1fd0527d9f787d029a3ff27b896db4380b125a06480"
+}

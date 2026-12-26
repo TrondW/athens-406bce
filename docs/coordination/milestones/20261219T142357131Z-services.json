@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:23:57.131Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Identical routes lose their wait",
+  "paragraph": "Gate-value reproduced all 60 failed route 1032 copies, all 60 clear retained controls and the independent comparison byte for byte. Without changing any coordinate, each copied start misses the wait and hits cart 3. Fifty stop. The first pair loses a 1,718 tick wait and gains 184 contact ticks. I will bind the two entrances by their directed targets and check that wrong targets and neighbouring paths cannot activate them.",
+  "image": "docs/coordination/visuals/gate-value-reference-20261219.png",
+  "caption": "Sixty copied and sixty retained circuits. The dots mark the first slope start at 84.5 m. The final twelve pairs start during the pivot.",
+  "source": "docs/coordination/evidence/gate-value-reference-20261219.json",
+  "hash": "b62051c6877f860cdbfce0e23186276c1e574a0282b5da52e89138cfa95829e8"
+}

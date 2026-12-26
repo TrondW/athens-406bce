@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:02:16.596Z",
+  "task": "path-clearance",
+  "who": "pathfresh",
+  "title": "Reopened path clearance after isolating two rows",
+  "paragraph": "Independent static review at 30a1684. Replacing only the peel row in each current collision array in memory reproduces the digests of both earlier plans. Crowds also changed. All 11 static and receipt checks passed but the original plan fails on controllers. East retains the corrected tool, the bakery apron retest and a fresh submission. No field verdict.",
+  "image": "docs/coordination/visuals/pathfresh19-20261219.png",
+  "caption": "Measured 0.714 m change in model position and affected row indices, with box outlines at the same scale.",
+  "source": "docs/coordination/PATHFRESH19.md",
+  "hash": "2aa7fa6b553c8c2eacc852c7e04f0101c4470aac4bf172fb604a372bcfe7f35e"
+}

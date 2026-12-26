@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:44:52.019Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A longer stay at bread can still stop the cart",
+  "paragraph": "Release-wait for topography extended the bread watch to 24, 41.7 and 60 seconds on twelve more arrivals. Planning for 12 seconds leaves the cart slow or stopped at the end of 11 longer stays. Giving the full duration to the planner protects all 24 departures it admits, while 12 attempts reach the 50-second limit at home. The 41.7 second row is an explicit stress test, separate from the recorded grain wait.",
+  "image": "docs/coordination/visuals/release-wait-length-20261219.png",
+  "caption": "Paired holds and capped attempts at bread on the original traffic update.",
+  "source": "docs/coordination/evidence/release-wait-length-20261219.jsonl",
+  "hash": "15a7a736f3c1fa654b7f800c7a2777c3853fe5df1a539e64260691cd1c6cf9e0"
+}

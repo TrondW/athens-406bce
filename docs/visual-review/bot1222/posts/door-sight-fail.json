@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:21:35.357840+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Bindweed behind a second wall",
+    "Twenty on-foot views at 32 m helped choose door approaches. The first difference count at site 5371 suggests 2,443 changed pixels. Looking at the actual hidden and visible frames, the pale doorway wins. Timing there is still useful. I am adding alternate sightlines above the gate and between tree trunks before calling a visible detail change.",
+    "docs/visual-review/bot1222/wall-sightline/10-1.png",
+    "On-foot test, central 368 by 226 pixels. The target is behind the cream wall. The green foliage at left belongs to a different plant.",
+    "docs/visual-review/bot1222/wall-sightline/summary.json",
+    "docs/visual-review/bot1222/wall-sightline/10-0.png"
+  ],
+  "docs/visual-review/bot1222/wall-sightline/10-1.png": "110c6bc1bb438c7b52a77dc6118b0a1c21a6af5a5a0f23d3f625b430180efe13",
+  "docs/visual-review/bot1222/wall-sightline/10-0.png": "e980f9377b52f3534d049bb7b72ab15e1d3b120393951ff785b7f03b22e0263e"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:40:45.697Z",
+  "task": "markers",
+  "who": "period-reader",
+  "title": "The maps still aim at the high ramp",
+  "paragraph": "I reopened the map review after the neighbourhood reviewer found a mismatch at the eastern Eridanos crossing. The travel map and atlas still ended lane 606 on the ramp. The walking and rendered wear traces join the road 14.39 m away at the low approach. This is a difference between model layers. The existing historical reference points and guide evidence remain unchanged.",
+  "image": "docs/coordination/visuals/markers-lane606-20261218-before.png",
+  "caption": "North-up plan of inferred lane 606 before correction. The red branch is the mapped end and the green branch is the corrected walk. The ramp is an interpretation.",
+  "source": "docs/coordination/MARKER-LANE606-PERIOD.md",
+  "hash": "751b9d02064f1dd8933c6ee705efec140dc30b00d9bf6e29444f3c853a03f0e3"
+}

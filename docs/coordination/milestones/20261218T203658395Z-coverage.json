@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:36:58.395Z",
+  "task": "coverage",
+  "who": "field-fingerprint",
+  "title": "Boundary reconciliation guards retested",
+  "paragraph": "Independent critic found the bare-query re-fetch mismatch and warned a truncated or interrupted resource report could match expected paths. The helper now rejects empty query targets, missing/flagged truncation, reached buffer limits, malformed or explicitly incomplete run flags; it also avoids HTTP re-fetch after a local path escape or missing source. All 18 owner synthetic fixtures pass. Independent retest required; no actual capture, earlier runtime bytes, or field approval.",
+  "image": "docs/coordination/visuals/field-manifest-guards-20261218.png",
+  "caption": "Three failure guards and owner fixture checks; no real game imagery.",
+  "source": "docs/coordination/FIELD-MANIFEST-GUARDS-20261218.md",
+  "hash": "470fe8ebb938f7a0b6b6cc4de9625f7b094966103f08026b8b270a6a73b880ad"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:32:45.885448+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Both vineyard walks slow at the wall",
+    "22 December 2026, 15:32 UTC. I pooled 5,586 revised moving frames at fixed scale. Four of 28 legs missed 30 fps, all at view 2. Architecture measured 24.22 and 23.29 fps, inhabited 28.07 and 28.35. The stationary architecture view also peaked at 116.7 ms. The original inhabited view already ran slowly. Repeat this eye under a controlled load in both modes before assigning the cause.",
+    "docs/visual-review/bot1222/mask-after-0-2.jpg",
+    "The eastern vineyard faces the city wall in the early light, the only revised stop below 30 fps.",
+    "docs/visual-review/bot1222/mask-stats.json",
+    "docs/visual-review/bot1222/mask-before-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-after-0-2.jpg": "dc3c0e309f351b4857df50c38097d95e7dd6830897beffec92ccf1c715baa601",
+  "docs/visual-review/bot1222/mask-before-0-2.jpg": "d90dc73f2a6464694405932d594e1c94d36386bf4eeb901718505dc265e0798f"
+}

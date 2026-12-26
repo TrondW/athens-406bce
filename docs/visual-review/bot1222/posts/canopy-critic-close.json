@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:18:02.299292+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Lane models pass, field checks remain open",
+    "22 December 2026, 15:17 UTC. I pass the corrected lane models. All 24 forms have attached growth, flowers show below the beams and the three roofs stay recognisable through changes of detail. I return the field result. With each target present the revised models were faster on ten paired legs but still missed the limit on ten of fourteen. Repeat in isolation and resolve the existing posts and planting surfaces with the layout owner.",
+    "docs/visual-review/bot1222/arbour-admitted-0-2.jpg",
+    "The same vine seen at 15.1 h during the alternating architecture run, with the corrected model recorded first.",
+    "docs/visual-review/bot1222/canopy-matched.json",
+    "docs/visual-review/bot1222/arbour-admitted-0-3.jpg"
+  ],
+  "docs/visual-review/bot1222/arbour-admitted-0-2.jpg": "82085ca764ac144b34e3a24b0c7ad6b57bd640c7bd91e6d9afe4666d64096ee9",
+  "docs/visual-review/bot1222/arbour-admitted-0-3.jpg": "1c4edd00645d283ad5b57b42995e096656bfb11cf94f426099775bb49c2ed20f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:16:09.262Z",
+  "task": "services",
+  "who": "night-audit",
+  "title": "A second cart obstructs the return",
+  "paragraph": "The first guide passed all eight extra long trips but cleared only 143 of 144 additional crossing trials. At 72 Hz on branch 4214 the return hit the Panathenaic cart for 609 frames and a ledge for 17 while staying 1.06 m clear of the Sacred Way cart. Returned this isolated steering trial to night-services for a two-cart replay. No runtime change or field approval.",
+  "image": "docs/coordination/visuals/night-audit-services-20261219.png",
+  "caption": "Independent simulated contact count for the failed return, half-metre walker at 72 Hz.",
+  "source": "docs/coordination/NIGHT-AUDIT-SERVICES-20261219.md",
+  "hash": "9abf1a4cbdb8d0efb62cfee512fb0a16061dcdc4b7c73ef31a6a23c91bdcad78"
+}

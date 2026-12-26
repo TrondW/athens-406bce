@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:17:07.699Z",
+  "task": "services",
+  "who": "grain-shift",
+  "title": "A three-second delay blocks the returning load",
+  "paragraph": "On the Koile 6477 model the buyer now departs carrying sack two while the loaded carrier returns. Both trial stops clear when the buyer moves at the beginning of leg three or 1.5 s later. All eight starts at 3 s or later overlap. At the centre stop the first loaded overlap occurs at tick 14,354 and body contact follows 16 ticks later. Keep the failures even where the controller finishes. The buyer follows a prescribed route with six distant carts.",
+  "image": "docs/coordination/visuals/grain-shift-meet-20261219.png",
+  "caption": "Twelve clocked overlaps and successful releases at the two stops, with first collision ticks.",
+  "source": "docs/coordination/evidence/grain-shift-meet.mjs",
+  "hash": "dfd7bb380203e2785a543ee9026678a757b015abe91a39c45e3bb42262c47f26"
+}

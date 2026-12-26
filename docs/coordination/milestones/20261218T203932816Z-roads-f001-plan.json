@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:39:32.816Z",
+  "task": "roads-f001/plan",
+  "who": "upper-shelf-reader",
+  "title": "Independent upper Peripatos collision challenge",
+  "paragraph": "Reproduced the submitted matched controller trials: authored centre 106/256 retaining-contact frames, proposed tapered north offset 0/0. Separate 5 cm sampling found 93/8,101 ordinary capsule contacts on centre and 0/8,211 on offset, including larger radius stress probes. At the western wall the actual mesh ray is 0.257 m from centre. The named shelf is up to 0.224 m below sampled footing near the terrain start. Keep the original failure and historical and live-field holds; offset is diagnostic only.",
+  "image": "docs/coordination/visuals/peripatos-upper-reader-20261218.png",
+  "caption": "Original measured collision / mesh-ray schematic, CPU static subset, not gameplay imagery or approved route.",
+  "source": "docs/coordination/PERIPATOS-UPPER-INDEPENDENT-20261218.md",
+  "hash": "60ebab02539807864fabb9357887060a510e989387427fe1db13f7e8984fb25f"
+}

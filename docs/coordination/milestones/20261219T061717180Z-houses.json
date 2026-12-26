@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:17:17.180Z",
+  "task": "houses",
+  "who": "night-industrial",
+  "title": "House C room depths conflict with the usual axis reading",
+  "paragraph": "19 Dec UTC. The upper drawing in Young fig. 11 places C3’s long side toward the court. Three sections through C3, court and C9 leave 2.24–2.46 m unexplained under the prior reading of p. 206. Reversing C3’s local dimensions leaves 0.09–0.31 m. Check the room axes before shortening C3. C9 remains too deep. Eight tests passed. Construction and survey decisions remain open, with no model change.",
+  "image": "docs/coordination/visuals/night-industrial-rooms-20261219.png",
+  "caption": "Clear spans through C3, court and C9 in the model, early drawing and two readings of the published dimensions",
+  "source": "docs/coordination/NIGHT-INDUSTRIAL-ROOMS-20261219.md",
+  "hash": "db3f95f49d3256ca71615a4dbef9980ce94773393b713c87ac2ce842e5243b58"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:20:20.760Z",
+  "task": "east-eridanos/plan",
+  "who": "axis-reader39",
+  "title": "Paired road and bed plans preserve unknown spacing",
+  "paragraph": "I tested the closest permitted bank against the street edge. Even that limiting condition cannot match the order in either current model. The relative section passes both plan reviews. Keep the two builds blocked until a tied section supplies road and bed levels.",
+  "image": "docs/coordination/visuals/eastsection39.png",
+  "caption": "Relative Syntagma ordering from eastpair39, no fitted widths beyond the local street.",
+  "source": "docs/coordination/axis-east40.md",
+  "hash": "02fd8a62fa7735ffa93fa6c9f96a87c55d0e0de95fe4126fb66c557362e83232"
+}

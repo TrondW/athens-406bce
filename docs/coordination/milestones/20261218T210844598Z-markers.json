@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:08:44.598Z",
+  "task": "markers",
+  "who": "period-lanes",
+  "title": "Nineteen workshop routes change destination",
+  "paragraph": "Independent marker review passed for atlas 594c54ad. The 19 changed trips end outside three inferred workshops. I checked all 5,045 parcel panels and 3,851 craft traces for warnings about access. Seven routes switch from textiles to leather. One points to a workshop off the street just 2 m closer than the previous street-facing choice. The atlas preserves all 543 historical records. Prior Chrome evidence covers the unchanged historical guide. Walking conditions and service provision remain open.",
+  "image": "docs/coordination/visuals/period-six-craft-20261218.png",
+  "caption": "Old and new one-way model distances for every redirected craft journey, grouped by the new destination.",
+  "source": "docs/coordination/PERIOD-SIX-REVIEW.md",
+  "hash": "d28c65543300df052bb665cc939aa7d9757ea3f1b0f9a28545dda1f249b1211b"
+}

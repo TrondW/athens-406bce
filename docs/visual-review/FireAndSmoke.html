@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire &amp; smoke · Athens, 406 BCE</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ash:#c9bfaf;--rule:#494039;--heat:#fac089}
+body{margin:0;background:#151311;color:#fff6e5;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1440px,94vw,max(760px,calc((100svh - 252px)*16/9)));margin:clamp(14px,3.5vh,48px) auto}
+header,nav,footer,.modes{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+small,time{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--heat)}
+h1{font:normal clamp(34px,4.6vw,62px)/1.1 Baskerville,"Iowan Old Style",Georgia,serif;letter-spacing:-.035em;margin:4px 0}
+button,a{font:inherit;color:var(--ash);cursor:pointer;text-decoration:none}
+button{background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 0}
+nav{justify-content:flex-start;gap:0 clamp(14px,2vw,28px);margin:10px 0 15px;border-bottom:1px solid var(--rule)}
+button[aria-pressed=true],button:hover,a:hover{color:#fff5e4;border-color:var(--heat)}
+.modes{border:1px solid var(--rule);gap:0}
+.modes button{padding:8px 14px;border:0;font-size:14px}
+.modes button[aria-pressed=true]{background:#f3c090;color:#2a1a10}
+figure{margin:0;position:relative;aspect-ratio:16/9;background:#211c18;overflow:hidden}
+img,video,input,#pair{width:100%;height:100%;position:absolute;inset:0;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+i{position:absolute;inset:0 auto 0 var(--cut);width:1px;background:white;box-shadow:0 0 10px #000}
+i:after{content:'‹   ›';position:absolute;top:50%;translate:-50% -50%;border-radius:50%;color:#382415;background:#fff4df;text-align:center;width:38px;font:25px/38px Georgia;white-space:pre}
+input{opacity:0;cursor:ew-resize}
+#pair:focus-within{outline:3px solid var(--heat);outline-offset:-3px}
+b{position:absolute;top:12px;left:12px;font:500 12px system-ui;background:#140f0be0;padding:5px 10px}
+#new{left:auto;right:12px}
+footer{margin-top:14px;align-items:baseline}
+p{color:var(--ash);margin:0;max-width:76ch}
+a{color:var(--heat);border-bottom:1px solid #866443;white-space:nowrap}
+time{letter-spacing:.1em;margin-right:1em;font-weight:600}
+@media(max-width:740px){nav{font-size:14px;margin-top:8px}button{padding:6px 0}footer{font-size:14px}b{top:5px;left:5px}#new{right:5px}}
+</style>
+<main>
+  <header>
+    <div><small>Athens &nbsp; · &nbsp; Summer 406 BCE</small><h1>Fire &amp; smoke</h1></div>
+    <div class="modes" role="group" aria-label="Viewing mode">
+      <button id="motion">In motion</button><button id="compare">Before &amp; after</button>
+    </div>
+  </header>
+  <nav aria-label="Visit a fire"></nav>
+  <figure>
+    <video muted playsinline controls loop aria-label="Walk beside the fire"></video>
+    <div id="pair" hidden>
+      <img id="after" alt="">
+      <img id="before" alt="">
+      <i aria-hidden="true"></i><b id="old">Before</b><b id="new">After</b>
+      <input type="range" min="0" max="100" value="45" aria-label="Share of the original view" aria-describedby="caption">
+    </div>
+  </figure>
+  <footer><p aria-live="polite"><time></time><span id="caption"></span></p><a id="walk">Walk here ↗</a></footer>
+</main>
+<script>
+const studies=[
+  ['Acropolis','blue',19.25,'10.82,-48.5,-1.10,.08','The tip breaks apart in the evening air. Watch for the orange light just inside the bronze rim.'],
+  ['Theatre','shrine',18.3,'108.64,153.81,.73,.024','Above the bed of charcoal, flame and smoke rise at different speeds.'],
+  ['Gate','torch',19,'-160.85,-878.13,-2.82,.3','The narrow flame lifts clear of the wall bracket. A few sparks rise past the masonry.'],
+  ['Long Walls','pot',18.9,'-1034.7,-189.28,.082,-.46','A cooking fire stays low beneath the pot. The dark pieces of charcoal glow along their edges.'],
+  ['Parthenon','temple',14,'-1.1795,3.0087,1.79664,.085','In the east chamber each wick burns at its own pace. Compare the three tips against the columns.'],
+  ['Agora','cense',15,'-367.8,-468.95,0,.155','Follow the incense as it narrows at the mouth of the bowl, twists and disperses above the awnings.'],
+  ['Tripods','oven',14,'217.4,45.8,.56,.22','A thin trail of smoke leaves the oven flue and drifts across the shaded wall.']
+];
+const $=s=>document.querySelector(s), video=$('video'),slider=$('input');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let film=!reduced,chosen=0;
+function split(){
+  $('#pair').style.setProperty('--cut',slider.value+'%');
+  $('#old').hidden=slider.value<20;
+  $('#new').hidden=slider.value>80;
+  slider.setAttribute('aria-valuetext',slider.value+'% before');
+}
+function view(index){
+  chosen=index;
+  const [title,id,hour,pose,description]=studies[index];
+  const file='fire406/'+id;
+  video.pause();
+  for(const [i,button] of [...$('nav').children].entries())button.setAttribute('aria-pressed',i===index);
+  $('#motion').setAttribute('aria-pressed',film);
+  $('#compare').setAttribute('aria-pressed',!film);
+  $('#walk').href='../../?spot='+pose+'&hour='+hour+'&people=0&animals=0';
+  $('time').textContent=new Date(Math.round(hour*60)*60000).toISOString().slice(11,16);
+  $('#caption').textContent=description+(film?'':' Drag the divider to compare.');
+  $('#pair').hidden=film;
+  video.hidden=!film;
+  if(film){
+    video.poster=file+'-after.jpg';
+    video.setAttribute('aria-label',title+' · '+description);
+    video.src=file+'.mp4';
+    video.play().catch(()=>{ /* Native controls remain available. */ });
+  }else{
+    for(const age of ['before','after']){
+      $('#'+age).src=file+'-'+age+'.jpg';
+      $('#'+age).alt=title+' · '+age;
+    }
+    slider.value=45;
+    split();
+  }
+}
+studies.forEach(([name],i)=>{
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>view(i);
+  $('nav').append(button);
+});
+slider.oninput=split;
+$('#compare').onclick=()=>{film=false;view(chosen)};
+$('#motion').onclick=()=>{film=true;view(chosen)};
+view(0);
+</script>
+</html>

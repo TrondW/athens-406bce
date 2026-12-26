@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:40:19.076Z",
+  "task": "agora-poros/build",
+  "who": "camera36",
+  "title": "Camera trial clears sharp turns and low ceilings",
+  "paragraph": "A swept shoulder, immediate pull-in and bounded pivot cleared all 18,432 turn probes at the Poros gate. Earlier overlap affected 5,036 turns. All 72 ceiling checks and 139 affected tests passed. Keep this isolated pending independent and live review of motion, performance and shared inputs.",
+  "image": "docs/coordination/visuals/camera36.png",
+  "caption": "Control and trial camera sphere overlaps at each gate post and a parallel test wall, using bounded posts in both runs.",
+  "source": "docs/coordination/camera36.md",
+  "hash": "f8cde8a0b88f3ed94702c8b8dc72db8d379dc51c641ae9f224900e6bedb60e5c"
+}

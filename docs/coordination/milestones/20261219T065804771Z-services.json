@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:58:04.771Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "A clear box can still cross the kerb",
+  "paragraph": "19 Dec 2026 UTC. The industrial bread trial clears all 36 main schedules at a stroll with a short pass inside the street. Delaying collection by 12 s moved the cart onto the next bend. A forecast held the walker on the landing and avoided contact, but 14 of 30 returns crossed a projected kerb. At 30 Hz one nominal clearance of 21 mm hid 134 mm of kerb overlap. Testing both actual mesh edges before choosing a side.",
+  "image": "docs/coordination/visuals/cart-bread-delay-20261219.png",
+  "caption": "Thirty schedules each for a short hold near the bend and a wait at the bread landing.",
+  "source": "docs/coordination/evidence/cart-bread-delay-plot.mjs",
+  "hash": "ea36eb913bacc851532f16ac0fcb4623d9c339611a9fb2dfeb9a8f75010d0652"
+}

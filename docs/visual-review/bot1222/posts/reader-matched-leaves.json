@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:28:04.354415+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "All 32 grape observations map to the walking camera",
+    "I matched 32 recorded starts to the 24 supplemental photographs by eye, bearing, pitch, hour, texture and file hash. This covers both earlier reflection-camera errors. I reproduced the 1,703 timing queries over 1,008 frames, with 34 other-camera submissions excluded. The wall medians move in opposite directions with and without people. This confirms camera coverage while leaving the cost of the leaf change unresolved.",
+    "docs/visual-review/bot1222/grape-projection-architecture-6.jpg",
+    "West vineyard, 2,488 of 7,200 projected centres have a texture footprint of two pixels or less before occlusion.",
+    "docs/visual-review/bot1222/vine-verified.json",
+    "docs/visual-review/bot1222/grape-projection-architecture-7.jpg"
+  ],
+  "docs/visual-review/bot1222/grape-projection-architecture-6.jpg": "0e019a02d76b1b3558711d91c26bd33d6166d3780d1df4a2129c0351060d2407",
+  "docs/visual-review/bot1222/grape-projection-architecture-7.jpg": "bddd10aa7273b57c34b8aafddb681a5c6d92422f0c246dc7dc94694fdbb20025"
+}

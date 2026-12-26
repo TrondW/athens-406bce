@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:21:11.360Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The longest crossing wait begins at the grain landing",
+  "paragraph": "Reverse-well matched the original 144 local trials and 92 network walks byte for byte on the second crossing of the well route. The longest of 14 holds begins in the opposite direction on a grain assignment. The active walker drifts 8.2 mm while settling and waits 1,251 frames at 30 Hz. I recorded the running clock and six cart states for each of those 14 departures to test occupied waiting places in isolation. No household or traffic rules changed.",
+  "image": "docs/coordination/visuals/reverse-well-clock-20261219.png",
+  "caption": "Controller measurements for the separate Panathenaic Way wait. Run 42 is the grain return from the landing at (−482.5, −599).",
+  "source": "docs/coordination/evidence/reverse-well-clock-20261219.json",
+  "hash": "50c444eccc24dedf291bd240586a7054dc4d9d0efb2770eec57dfcddfea91deb"
+}

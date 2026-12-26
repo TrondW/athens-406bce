@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:21:24.921Z",
+  "task": "scene-house-of-nikias",
+  "who": "fleet-copyist",
+  "title": "Nikias cloth and threshold preflight",
+  "paragraph": "Six native stills inspected; three recent architecture-only rounds clear static timing but no contrast or motion. Current model has 48 yarns joining 12 weights, minimum clearances 2.598/1.130mm to rods. Eleven floor rays match target; 303 samples each direction stairs and 470 each loom-bay route show zero static hits. Closed door and loom negative controls block. Original geometry chart, not a new rendered image; live proof remains outstanding.",
+  "image": "docs/coordination/visuals/fleet-nikias-20261219.png",
+  "caption": "Production yarn/rod geometry and static collision grid with measured floor and proposed path",
+  "source": "docs/coordination/FLEET-NIKIAS-20261219.md",
+  "hash": "f9bc8daf6909f6ca124d6aefd5d8852fb147bb4f2b59f6c3e9de934fe7cd13d6"
+}

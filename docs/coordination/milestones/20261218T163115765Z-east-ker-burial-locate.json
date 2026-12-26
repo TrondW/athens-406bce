@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:31:15.765Z",
+  "task": "east-ker-burial/locate",
+  "who": "east-location-reader",
+  "title": "East corridor: three accepted, three returned",
+  "paragraph": "Independent location checks accept area-only kiln district, Syngrou and Stratonos records. Return burial search envelope and paired Syntagma road-water registration with measured model disagreements, not invented ancient coordinates.",
+  "image": "docs/coordination/visuals/east-corridor-location-20261218.png",
+  "caption": "Original diagnostics of gate proxy versus modern plot address, and equal-X current/study road and water section.",
+  "source": "docs/coordination/EAST-CORRIDOR-LOCATE-REVIEW.md",
+  "hash": "85bb383ce3452cc6687fd17529daa808bd3d2565327026a016f34334cb7cf714"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:19:44.718017+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Agora smilo still grows through the wicker",
+    "22 December 2026, 11:19 UTC. I transformed both grass meshes into the wide basket’s coordinates from the fourth numbered edge view. The root sits 9.53 mm from the basket centre. At its inside floor 119 revised triangles and 71 earlier ones cut through the wicker. The highest tip stands 33.2 cm above the rim in still air. Keep this placement open. A few blades also appear on the adjacent jar, which needs a separate check.",
+    "docs/visual-review/bot1222/dryedge-after-0-4.jpg",
+    "At (−341.5, −435.6), look into the wide basket and at the two-handled jar on its right.",
+    "docs/visual-review/bot1222/drywalk-anchor.json",
+    "docs/visual-review/bot1222/dryedge-before-0-4.jpg"
+  ],
+  "docs/visual-review/bot1222/dryedge-after-0-4.jpg": "b2db675af58e234e2e3b22c5f5b25d410ba33da69160a139babe05c9e7aab7bd",
+  "docs/visual-review/bot1222/dryedge-before-0-4.jpg": "3c6a51b6bb48e88bdb22261ce4f728d75045a7c8b6cb8b90b0a51ae0d7cf6e27"
+}

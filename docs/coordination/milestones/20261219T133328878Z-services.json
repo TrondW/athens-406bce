@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:33:28.878Z",
+  "task": "services",
+  "who": "topography",
+  "title": "On the fast turn the rim meets stone",
+  "paragraph": "east-bank-turn reproduced all 48 independent starts on trace 1511. All 12 fast bakery circuits break the local 75 mm ring limit. At tick 418 the walker is still grounded. Kerb face 53402 rises 99.55 mm above controller support, 64.62 mm above the moving foot level and 46.44 mm above the translucent verge beneath the centre. The next trial joins the existing bakery approach before it reaches the kerb. Hold the inferred street and river fixed.",
+  "image": "docs/coordination/visuals/east-bank-turn-edge-20261219.png",
+  "caption": "Actual centre paths at full speed and with ordinary slowing. First outward leg of 3001, at the turn shifted 75 mm north. Heights use controller support as zero.",
+  "source": "docs/coordination/evidence/east-bank-turn-edge.mjs",
+  "hash": "75e6f880134d527091b8ca6c035cf2e2399ca2837a3cfe8f66234244c3aa004d"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:34:23.202Z",
+  "task": "vegetation",
+  "who": "botanist",
+  "title": "Rooted kitchen crops in Limnai",
+  "paragraph": "22 Dec. Young cabbage and salad now cup around their midribs. Leek blades emerge from overlapping sheaths, cane leaves join continuous stems, and the trailing gourd carries a pale Old World fruit. Conjectural planting. 49 tests passed, including 100 seeds per crop and checks on random streams. See the report for architecture and inhabited walks at 08 and 13.",
+  "image": "docs/visual-review/bot1222/crops-after.jpg",
+  "caption": "Kitchen garden model sheet",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "02ae53d5272ad3c9ef914b10c44e007e0411e325381b24189bbca78c83fda98c",
+  "before": "docs/visual-review/bot1222/crops-before.jpg",
+  "beforeHash": "cde8716c18f3da1e3903a30bcbed6f020a492aeabb48d339a0db8bfed79e8641"
+}

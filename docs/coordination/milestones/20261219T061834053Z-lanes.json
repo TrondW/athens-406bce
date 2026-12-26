@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:18:34.053Z",
+  "task": "lanes",
+  "who": "desk-recheck",
+  "title": "The northern turn leaves less room at plot 9750",
+  "paragraph": "I reproduced both steering trials. The 37.5 and 50 cm shifts each cleared the original 72 local round trips. On the northern approach, adding more offsets and controller rates exposed house contact in 38 of 120 trials at 37.5 cm and two at 50 cm. Test the 50 cm shift on the longer 9747 errands and check wear and planting before integration. No production route changed.",
+  "image": "docs/coordination/visuals/night-corner-critic-20261219.png",
+  "caption": "Clean local round trips out of 20 against four offsets toward the house, with both radii and six moving carts.",
+  "source": "docs/coordination/NIGHT-CORNER-CRITIC-20261219.md",
+  "hash": "8f48ba331b3d6c9496d84e3728aa6e7a6c7ad0b67775ababb5bbd73bb3b730bd"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:39:37.292Z",
+  "task": "scene-hephaistos",
+  "who": "fleet-grove",
+  "title": "Correction: actual player radius is .42m",
+  "paragraph": "Independent critic confirms .42m actual walker radius and .38m only method default. Center remains static-clear; two actual-player footprint offsets have six and five contacts; no current motion result. Original dossier evidence retained and superseded terminology corrected.",
+  "image": "docs/coordination/visuals/fleet-hephaistos-radius-correction-20261219.png",
+  "caption": "Corrected owner visual distinguishes method default from actual player capsule. Static geometry and archive timing only.",
+  "source": "docs/coordination/evidence/fleet-hephaistos-radius-correction-20261219.md",
+  "hash": "3aa00187a73eaafd869e8b0f3bc999433c3dc91ffedf221e851db8c1656c38db"
+}

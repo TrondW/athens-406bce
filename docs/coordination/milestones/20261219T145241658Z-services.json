@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:52:41.658Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The second sack stops every third approach",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. At 6477 the next 24 runs at 48 and 75 Hz all leave the first delivery on the stand and complete a second deposit. With both sacks retained the third approach stops every time. In twelve cases the forward cargo check acts before the hips touch. Require a visible stock transfer and a fresh return alongside a buyer.",
+  "image": "docs/coordination/visuals/yard-reader-river-receipt-20261219.png",
+  "caption": "The extra load check and direct capsule contact on third returns to the counter at 6477.",
+  "source": "docs/coordination/evidence/yard-reader-river-stock.json",
+  "hash": "820fb23607b455de55ef0ac16ad77af848fd68f9fba533b9b7646ee85136973f"
+}

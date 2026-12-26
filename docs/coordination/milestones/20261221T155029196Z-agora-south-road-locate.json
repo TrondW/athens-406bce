@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T15:50:29.196Z",
+  "task": "agora-south-road/locate",
+  "who": "agora38",
+  "title": "South Street stair anomaly traced to the previous underside",
+  "paragraph": "The rejected lift misses 115 tread samples. The one unexplained joint at 470 mm returns the higher stone’s underside under the sampler’s tolerance. The two top faces exceed the terrain cap. Preserve installed levels and require coupled ground, fill, drainage and approach checks before reconsidering this section.",
+  "image": "docs/coordination/visuals/tread38.png",
+  "caption": "Exact ray edges and tolerant sampling at the southwest door, installed and trial.",
+  "source": "docs/coordination/tread38.md",
+  "hash": "7e39d9aa2a2afd95584ac9f810022f77a4c9c8188691307bef7ab2f813cab62e"
+}

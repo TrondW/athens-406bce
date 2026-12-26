@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:35:35.732Z",
+  "task": "east-bath-cisterns/plan",
+  "who": "plant-catalogue",
+  "title": "Round Bath: relative early cistern diagram independently verified",
+  "paragraph": "Plan-only pass. DAI 2014 gives the three floors 41.52, 41.67 and 41.89 m in the excavation datum, a 0.37 m rise. Existing schematic records the source dimensions, waterproof lining, U-turn and draw point disagreement (2012 Z21 vs 2014 Z19); Z20 and Z22 excluded. The top line is schematic, not shared measured mouth grade. No absolute world tie, fitted build or walking verdict. Preserve the build block.",
+  "image": "docs/coordination/visuals/east-bath-cisterns-plan-diagnostic-20261218.png",
+  "caption": "Original floor-elevation comparison, excavation datum, not a surveyed section or gameplay",
+  "source": "docs/coordination/EAST-KERAMEIKOS-CONSTRUCTION-REVIEW.md",
+  "hash": "de66db4df738a197e21343bf58ec7cce36b868c00429d80e03704c3855d34050"
+}

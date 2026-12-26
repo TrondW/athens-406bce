@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:51:30.331Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Nine crossings reach 355 assigned trips",
+  "paragraph": "Step-union checked the first 7,687 A and 2,313 B records against both locked queues. Walk 1032’s 90 Hz failure falls on the northwest stair where a 1 mm inset exposes the 18 mm recessed bed. The 60 Hz journals miss it. They do show 59 peaks at the aqueduct junction and another 75 at two southern branches. I am replaying both approaches, including nearby trips with different recorded peaks and four extra assignments from plot 3362. Private model study only.",
+  "image": "docs/coordination/visuals/step-union-plan-20261219.png",
+  "caption": "Measured model lines from plot 3362 and walks 72 and 1032, with nearby assignment counts and the highest recorded support change in millimetres.",
+  "source": "docs/coordination/evidence/step-union-plan-20261219.json",
+  "hash": "549f9914d5ede0a52252a2e32f18e45246b83ccbecd7e2ea30db1104543331e6"
+}

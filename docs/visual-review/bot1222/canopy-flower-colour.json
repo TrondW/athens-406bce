@@ -1,0 +1,202 @@
+{
+  "time": "2026-12-22T14:46:23.344511+00:00",
+  "method": "Measured in the supplied 1440 \u00d7 810 JPEGs without resizing. Pixel columns 500 to 939 inclusive, rows 265 to 484 inclusive. Count red minus green over 20, blue minus green over 8, twice blue greater than red. Includes any background satisfying the same criterion. Check camera settings and report eye separation from the original. Cells give counts over 96800 pixels each.",
+  "control": {
+    "rows": [
+      {
+        "file": "arbours-control-0-0.jpg",
+        "hits": 27703,
+        "eyeDrift": 0.0,
+        "sha256": "39c3306d463df9f9e555f02a5d4f99def4016a745668a3f64d288a02807b34f6"
+      },
+      {
+        "file": "arbours-control-0-1.jpg",
+        "hits": 10743,
+        "eyeDrift": 0.0,
+        "sha256": "ca633bc32042be8894c484afc04723466db5f6d1099401801f23a68a84b6d901"
+      },
+      {
+        "file": "arbours-control-0-3.jpg",
+        "hits": 31183,
+        "eyeDrift": 0.0,
+        "sha256": "010cfb300f7a6753fc64a4c937bcdf0f2cfcccf4c78e06af4d62b65563c2d4ed"
+      },
+      {
+        "file": "arbours-control-0-4.jpg",
+        "hits": 16963,
+        "eyeDrift": 0.0,
+        "sha256": "1ebe8a75122cee2e6a7069f272c83727fbe3ddcbf88dbeb6a22ae9ff0aef21c2"
+      },
+      {
+        "file": "arbours-control-0-7.jpg",
+        "hits": 11390,
+        "eyeDrift": 0.0,
+        "sha256": "4ff631c42acf77bf1869dc0df86297abfbf1b813f72a44e65b8bafca6cc6494e"
+      },
+      {
+        "file": "arbours-control-0-8.jpg",
+        "hits": 27173,
+        "eyeDrift": 0.0,
+        "sha256": "dabd77e2c9ff72cf17d2a64abafa569b9dab36a66a9a405adefeb2e4b91034d1"
+      },
+      {
+        "file": "arbours-control-1-0.jpg",
+        "hits": 29444,
+        "eyeDrift": 0.0,
+        "sha256": "694aaf136eb06489097e0131718330e520ada2eb000375934edb4b0fdb861909"
+      },
+      {
+        "file": "arbours-control-1-1.jpg",
+        "hits": 12579,
+        "eyeDrift": 0.0,
+        "sha256": "93318bbdb7e41f60f86ceb38a9b20564817cc6faab3b86489f1d432eabdc9898"
+      },
+      {
+        "file": "arbours-control-1-3.jpg",
+        "hits": 36732,
+        "eyeDrift": 0.0,
+        "sha256": "ba9712d5957ed4bfd9d49cb86079ca06293b5885b6f0fc978f0d4ca070a05b9c"
+      },
+      {
+        "file": "arbours-control-1-5.jpg",
+        "hits": 18668,
+        "eyeDrift": 0.0,
+        "sha256": "80e4c73ec427d2f9b61d3ad00c761c59c86231160162dccf0ff19cf700351677"
+      }
+    ],
+    "hits": 222578,
+    "proportion": 0.22993595041322315
+  },
+  "after": {
+    "rows": [
+      {
+        "file": "arbours-after-0-0.jpg",
+        "hits": 517,
+        "eyeDrift": 0.0,
+        "sha256": "04479141cb1cd8827af4a3619d65cd59984efcbedbe529f9e0ebba4fb65e548d"
+      },
+      {
+        "file": "arbours-after-0-1.jpg",
+        "hits": 447,
+        "eyeDrift": 0.0,
+        "sha256": "2c52eb1c97b264cf94472a40fe7ec88ffb33e2efe0cd63d58cc2a9736dbbb82c"
+      },
+      {
+        "file": "arbours-after-0-3.jpg",
+        "hits": 441,
+        "eyeDrift": 0.0,
+        "sha256": "63e105f8ce8614869671c66fd84d5eea8a07a70fb211e10f9b11431127757bc5"
+      },
+      {
+        "file": "arbours-after-0-4.jpg",
+        "hits": 637,
+        "eyeDrift": 0.0,
+        "sha256": "f911eff44263e9c6bffa99a4a616c46efa067539a3dc105083e7565e85680ea1"
+      },
+      {
+        "file": "arbours-after-0-7.jpg",
+        "hits": 842,
+        "eyeDrift": 0.0,
+        "sha256": "2b88a3fc40a6755f3e6854fa93fd41a11b3f9ebd79fd119e486f7970fc6f82a1"
+      },
+      {
+        "file": "arbours-after-0-8.jpg",
+        "hits": 906,
+        "eyeDrift": 0.0,
+        "sha256": "15219a176dc7884341133501b700cc6b1542a5674086cd940a66fa460e998d38"
+      },
+      {
+        "file": "arbours-after-1-0.jpg",
+        "hits": 403,
+        "eyeDrift": 0.0,
+        "sha256": "6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5"
+      },
+      {
+        "file": "arbours-after-1-1.jpg",
+        "hits": 434,
+        "eyeDrift": 0.0,
+        "sha256": "58b88e631b4ea29cf8b6d3dfbe3fe5007206b0182b75d90778efdf493ae82070"
+      },
+      {
+        "file": "arbours-after-1-3.jpg",
+        "hits": 450,
+        "eyeDrift": 0.0,
+        "sha256": "f41916650e5d60cbbca3ffd3ea75843fbe359044f782b9baea0cb7deba3dbaf9"
+      },
+      {
+        "file": "arbours-after-1-5.jpg",
+        "hits": 867,
+        "eyeDrift": 0.0,
+        "sha256": "97f3dbd55b22d3134bb094d601c05dd13ec1248ad8a2c8512689182eba93fbbb"
+      }
+    ],
+    "hits": 5944,
+    "proportion": 0.006140495867768595
+  },
+  "revised": {
+    "rows": [
+      {
+        "file": "arbours-revised-0-0.jpg",
+        "hits": 1843,
+        "eyeDrift": 0.0,
+        "sha256": "ba6e0b9f31b6354c98dde95387503d5d36dad79c6a885c48779741348262d344"
+      },
+      {
+        "file": "arbours-revised-0-1.jpg",
+        "hits": 1518,
+        "eyeDrift": 0.0,
+        "sha256": "304648f20806755f66c4c848287ff715865cee2637b06b4a5f8889013bb1715b"
+      },
+      {
+        "file": "arbours-revised-0-3.jpg",
+        "hits": 968,
+        "eyeDrift": 0.0,
+        "sha256": "d7537bc21ab7689786919c5ba376fa645df22cd9e48985eb525a49a41a4b0903"
+      },
+      {
+        "file": "arbours-revised-0-4.jpg",
+        "hits": 1102,
+        "eyeDrift": 0.0,
+        "sha256": "5651dd5cd4ffcfb2e1dbce0c293e4178171174a16a53572baa23847e995e1e72"
+      },
+      {
+        "file": "arbours-revised-0-7.jpg",
+        "hits": 1478,
+        "eyeDrift": 0.0,
+        "sha256": "541bd44a4b5cafb8c6e4f84288ac2b2fc76939148368daa7c7e20f02ea280c40"
+      },
+      {
+        "file": "arbours-revised-0-8.jpg",
+        "hits": 2174,
+        "eyeDrift": 0.0,
+        "sha256": "62e1edd4232b580a9ffa67195238c6c9dda4e5f31407a45ac894ccb789fae51f"
+      },
+      {
+        "file": "arbours-revised-1-0.jpg",
+        "hits": 3681,
+        "eyeDrift": 0.0,
+        "sha256": "f0c7e69d972d89a1f6e3ccd7b4a44b93c90ccf8f838415cea03e2bbe1a2d9b94"
+      },
+      {
+        "file": "arbours-revised-1-1.jpg",
+        "hits": 1740,
+        "eyeDrift": 0.0,
+        "sha256": "753f734e4cb591b9e1951cd6a086af43c43d0f53492ade5c9fb6422372c694e5"
+      },
+      {
+        "file": "arbours-revised-1-3.jpg",
+        "hits": 1616,
+        "eyeDrift": 0.0,
+        "sha256": "63011bc2b24a77ff70d163091a5ba504b10130e8cefa43e093cf309d6e8c7d50"
+      },
+      {
+        "file": "arbours-revised-1-5.jpg",
+        "hits": 2358,
+        "eyeDrift": 0.0,
+        "sha256": "4b1c69722611d5c14f0aa3bd3dcf85e2368a2bcb9a0b972bb2ce8b9a6d398a06"
+      }
+    ],
+    "hits": 18478,
+    "proportion": 0.01908884297520661
+  }
+}

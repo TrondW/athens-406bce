@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:32:40.521Z",
+  "task": "west-gates",
+  "who": "helium-shader-last7",
+  "title": "Pre-warm streamer-hidden meshes and shadow depth shaders",
+  "paragraph": "Closed both causes of the final +7 lazy WebGL2 compiles (f=471 +4, f=472 +3, 116.6 ms) in west-gates.html?inhabited&last=2. In gl-engine.js (fd21c3b2319a->ef513bbec9c4), precompileShaders() now converts streamer-hidden and empty-pool meshes via _convertMesh(o,true) without mutating visible or castShadow, deferring prepareGLBatch (except reactive-pigeons). In gl-water.js (16da676754be->d952ce970e85), warmShaders() extends meshFlags and compiles customDepthMaterial plus persistent warmDepth with fog=null and flipped shadowSide, keeping the frame-0 sun.shadow.map guard. 79/79 tests pass; ready for live Chrome verification.",
+  "image": "docs/coordination/visuals/helium-r6-westgates-inhabited-20261218.png",
+  "caption": "Round 6 baseline (maxMs 116.6 ms, +7 lazy compiles) before closing final D03 gap",
+  "source": "src/core/gl-water.js",
+  "hash": "11e4ec0c5fd133f0da218fcf3a523b624d2b479c640508a4e507549b5abd94a1"
+}

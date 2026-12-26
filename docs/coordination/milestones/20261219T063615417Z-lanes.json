@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:15.417Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Cart timing still blocks the shrine walk",
+  "paragraph": "On isolated pocket 182 B the guide cleared 60 returns from 30 matched starts across two rates. Only the 4892 shrine approach used a pass. It left 123 mm to traffic and 80 mm to the model verge. Independent departures still trapped 4890 at all three rates, crossed the road edge in a wider run and left cart 4 short on the 4991 produce control. Keep both schedules, routes and steering on hold.",
+  "image": "docs/coordination/visuals/hills-night-cart-20261219.png",
+  "caption": "Measured passing line around the stopped cart and matched departure checks for the 4892 shrine walk on 19 December UTC.",
+  "source": "docs/coordination/HILLS-NIGHT-CART-20261219.md",
+  "hash": "9b97e16c359014aeadfd95a4106c2c54142c90e365904d054271c0e210e04cac"
+}

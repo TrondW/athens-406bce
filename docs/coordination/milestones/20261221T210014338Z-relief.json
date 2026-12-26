@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:00:14.338Z",
+  "task": "relief",
+  "who": "judge63",
+  "title": "Trial 70 restores all sampled gutter joints",
+  "paragraph": "The earlier trial passed the station checks but left all 150 joint centres without bedding. Restoring the end pieces reduced the worst support range from 239 to 25 mm. The geometry costs and skewed paving frames require further review.",
+  "image": "docs/coordination/visuals/judge69.png",
+  "caption": "Joint midpoint coverage and largest three-point support range, measured in memory.",
+  "source": "docs/coordination/judge69.md",
+  "hash": "7450e59c375f1b2b5157d53eab90b2e15d2683beab281787f5a251028625448e"
+}

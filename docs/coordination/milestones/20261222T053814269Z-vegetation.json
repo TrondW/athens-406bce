@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:38:14.269Z",
+  "task": "vegetation",
+  "who": "botany-reader22",
+  "title": "Climber roots reach the bed",
+  "paragraph": "The corrected stem centres enter the rounded soil by at least 10.7 mm across 162 sampled roots, and the highest stalk now meets the stem. The first corrected architectural capture recorded 116.6 and 150.1 ms moving frames and 849.9 ms while settling. Keep field approval open for the timing repeat and gourd contact.",
+  "image": "docs/visual-review/bot1222/crops-fixed-0-0.jpg",
+  "caption": "Entry into soil measured on the model bed",
+  "source": "docs/visual-review/bot1222/crops-fixed-0.json",
+  "hash": "1dfb6e692e57cb9d9b8972a8621b83b73a13668a11a2aca86aaa1cfddcc4d0e4",
+  "before": "docs/visual-review/bot1222/crops-after-0-0.jpg",
+  "beforeHash": "aa3ec7b94694f56fac0a3f0259e496397070c098947d79ba0a24874d271a09bf"
+}

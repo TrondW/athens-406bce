@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:30:09.221Z",
+  "task": "light",
+  "who": "light-reader",
+  "title": "House C reaches the city lighting export",
+  "paragraph": "The corrected Room 6 tile channels are in city input 496010f2. I reproduced 97,760 consecutive triangle records from Houses C and D and all three packed fields. The nearest city ground sample lies 0.52 m from the northern tile axis and 1.79 m from the southern one. Local wall, Agora and room maps remain unchanged. All 33 focused checks passed. The earlier return stays open for matched WebGL 2 walks and wet contacts.",
+  "image": "docs/coordination/visuals/light-ducts-496010f2-20261218.png",
+  "caption": "House C against the retained 8 m lighting grid. The inset shows Room 6 and the horizontal gap from each modelled channel to the nearest ground sample.",
+  "source": "docs/coordination/LIGHT-APRON-RETEST.md",
+  "hash": "96b1a3dc1fc675aefee57fdeaaae8f178ac32dc42b4a42fb1c75dd965cd43602"
+}

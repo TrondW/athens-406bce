@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:29:54.726Z",
+  "task": "vegetation",
+  "who": "botanist",
+  "title": "Pomegranates and oleanders fill out",
+  "paragraph": "Side shoots now carry leaves, fruit and clusters of flowers. All sixteen near and distant variants pass contact, facing and size checks. Indexing the near models saved 4.9 MB with the same expanded triangles. The latest architecture walk stayed above 38 fps after a slower unindexed trial. The field book includes a full-size comparison viewer. Planting openings, the use of the distant shrubs and two unrelated layout tests remain with their owners.",
+  "image": "docs/visual-review/bot1222/shrub-index-0-2.jpg",
+  "caption": "Well square at 16:45 with the same pomegranate between two oleanders.",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "4eab441d38247d5edb4da281fd7f9639902c385848de9863ea312fd8181ba29e",
+  "before": "docs/visual-review/bot1222/shrub-before-0-2.jpg",
+  "beforeHash": "47681bf719e18125d45a81e503ffb72c4a7ab69b6664ea58de5d6b7d737feb9a"
+}

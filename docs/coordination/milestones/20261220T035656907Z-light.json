@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:56:56.907Z",
+  "task": "light",
+  "who": "light22",
+  "title": "Tripods mismatch persists without H07 files",
+  "paragraph": "19 December 2026 Pacific, 30a1684. Denying reads of all four H07 files reproduced the earlier regional and Agora guard byte for byte. City and summit match. Tripods has 694,452 triangles installed against 694,500 required. Keep its return open for independent review and D09. No trace, installation or live capture.",
+  "image": "docs/coordination/visuals/light22.png",
+  "caption": "Regional input digests under four read denials, offline diagnostic",
+  "source": "docs/coordination/LIGHT22.md",
+  "hash": "e9eb5074699da1e7ba21266b95cd6671c5b1e34ba00a7bd3e5e72c49cdd5b257"
+}

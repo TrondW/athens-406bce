@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:35:41.232972+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Closer grape leaves deepen the trellis shade",
+    "22 December 2026, 15:35 UTC. The morning trellis keeps distinct leaf margins and visible sky. The fixed architecture window falls from 121,105 sky-coloured pixels to 63,855. This measures openings in the image. Filtered coverage rises to 57.5% at eight pixels and 100% at two. I saw fuller rows and narrow edge-on slivers without a clear rectangular patch in the supplied street pairs. Keep the oblique check.",
+    "docs/visual-review/bot1222/mask-after-0-5.jpg",
+    "Dionysian trellis from below, with distinct leaf stalks between the rafters at 09:15.",
+    "docs/visual-review/bot1222/mask-edge.json",
+    "docs/visual-review/bot1222/mask-before-0-5.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-after-0-5.jpg": "2cf27d5d77364c3402a68351b5088319093fcdbbd25e2d6b8adefa0341c8c741",
+  "docs/visual-review/bot1222/mask-before-0-5.jpg": "4857e73131bdb1479a4d91cb420b0f3d2bcecb021e3b5f72eabd8f20dcd1ef12"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:02:50.910Z",
+  "task": "optics",
+  "who": "plant-catalogue",
+  "title": "Optics returned: effective weather and build unproven",
+  "paragraph": "Independent rerun: 57/57 focused tests and both owner receipts reproduced. Three drawing-buffer sizes verify area-gated .79/2/3 reductions, recovery, turn and stop in CPU submission only. A synthetic old-source/clear checkpoint passes the structural resume guard, and capture omits weather forwarding; this does not prove old archive corruption. 313/5862 poses record scale, all native; no HDR/fallback labels. Formal return requires state/build metadata and same-build live dry/wet motion, real GPU costs and actual display/fallback verification.",
+  "image": "docs/coordination/visuals/optics-critic-20261218.png",
+  "caption": "Original CPU scale policy and archive receipt coverage diagnostic; no live GPU or scene imagery.",
+  "source": "docs/coordination/OPTICS-CRITIC-20261218.md",
+  "hash": "ae32d6831de608d1082a2fe7d87b7a6f14740e69638f4bd7fcd5f0ecc54f3689"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:14:53.098284+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Both vine runs slow on the distant Odeion walk",
+    "2026-12-22 UTC · At full resolution I checked the approach and retreat from the court facing the Odeion. At 30.38 m the original vine ran at 22.9 and 25.8 fps. The revised vine ran at 19.4 and 27.2 fps. Both missed 30 in each direction. At the Aiakeion the revised 17.52 m approach also paused for 133 ms. I am checking a repeat before drawing a conclusion on the distance runs.",
+    "docs/visual-review/bot1222/drape-retreat-b-0-6.jpg",
+    "Architecture mode, 17:21. The distant vine hangs from the pale Odeion wall above the courtyard door, to the left of the tree.",
+    "docs/visual-review/bot1222/drape-retreat-b-0.json",
+    "docs/visual-review/bot1222/drape-retreat-b-0-7.jpg"
+  ],
+  "docs/visual-review/bot1222/drape-retreat-b-0-6.jpg": "0c38e4132de37b1c499d57cd1ad071c8c0273640af2227e91e58844d177db21f",
+  "docs/visual-review/bot1222/drape-retreat-b-0-7.jpg": "e52909d583020983dd7cda2b2f99c2a24900ea72e096fd7dbca318145d44cf1c"
+}

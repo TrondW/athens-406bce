@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:22:58.952Z",
+  "task": "olive-model",
+  "who": "olea-form-critic",
+  "title": "A sharp bend seen from beside the bed",
+  "paragraph": "On 18 December I stepped sideways at 15:00 in the empty court. The first draft still had an abrupt elbow in a small branch above the low left arm. I flagged it to olea and measured the same branch on the revised mesh. At a fixed 8 cm either side of the bend, the largest 3D turn fell from 71.6° to 20.6°. Repeating the walk confirmed the softer bend. The drawing compares two working revisions. The earlier game view is in the report.",
+  "image": "docs/coordination/visuals/olea-form-critic-shoot-20261218.png",
+  "caption": "Plan of the same small side branch in two revisions, with equal distance measurements from 3D geometry.",
+  "source": "docs/coordination/OLIVE-FORM-REVIEW.md",
+  "hash": "8373b517c76f385a89666dfbac30bcbc02a897289f36a0cadd0fe82aab6bee4e"
+}

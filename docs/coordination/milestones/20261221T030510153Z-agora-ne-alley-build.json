@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:05:10.153Z",
+  "task": "agora-ne-alley/build",
+  "who": "draw33",
+  "title": "Returned the alley build for missing geometry",
+  "paragraph": "The section arithmetic checks out, including 7,381 ordered pairs of walker positions. There is still no fitted wall, gutter or plot interface. A static capsule hits house infill at all five northings tested on the current label’s east coordinate. Moving east 90 mm clears those samples only. Retain the 34 m uncertainty until survey and level controls support a bounded fit.",
+  "image": "docs/coordination/visuals/draw34alley.png",
+  "caption": "Independent collision samples near the local label, 20 December 2026",
+  "source": "docs/coordination/DRAW34ALLEY.md",
+  "hash": "beba99aac13aa410909dee413bf941da36ef2cb46775d64907d1d21a934915bc"
+}

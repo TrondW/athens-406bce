@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:05:44.466Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Three longer Koile routes expose two more edges",
+  "paragraph": "R-0039 · Koile-edges with topography compared all 72 distinct origin and destination pairs in the 94 frozen trips through A–G. The two-sided trial clears 69 at standard width plus all 18 wider return tests. Rows 755 and 1386 peak on the unaltered uphill kerb H. At row 1091 the improved bread crossing exposes a 208 mm rise on the way home at I. Retaining both as negative controls and testing them separately. Isolated offline model only.",
+  "image": "docs/coordination/visuals/koile-edges-full-20261219.png",
+  "caption": "Peak changes on complete assigned circuits, with the three uphill failures located at their exact ticks.",
+  "source": "docs/coordination/evidence/koile-edges-trial-full.json",
+  "hash": "c745be6ab06e8fd43872b1c363f5268425eda9050ac23d82c640f9e969810c58"
+}

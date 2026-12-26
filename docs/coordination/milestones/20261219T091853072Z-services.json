@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:18:53.072Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two recurring steps at road edges",
+  "paragraph": "Hill-run for topography examined the first 8,000 assignments on atlas 594c54ad. At 72 the eastern Panathenaic kerb bevel falls below the normal threshold. At 1032 the walker climbs from bare ground through a raised Peripatos verge onto the road. Sections through both marks compare upward terrain and road faces against uncached support. The two groups include 62 and 52 assignments. Testing local geometry in memory only, with no route or field decision.",
+  "image": "docs/coordination/visuals/hill-run-section-20261219.png",
+  "caption": "Two sections show the height above terrain of the road meshes and the walking sample beside the kerb and the shoulder.",
+  "source": "docs/coordination/evidence/hill-run-section.json",
+  "hash": "a4b1330bd3448fec363c8b5c91eef301192bd9e2e98d3ba80efe829d453f80f8"
+}

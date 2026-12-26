@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T08:07:43.253935+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "River walks pass, distant loosestrife needs repair",
+    "2026-12-22 UTC · I checked the fuller rushes, sedges and chaste trees against the river walks. All 28 river legs met the frame budget. At the bridge the paired leaves and pink spikes meet their stems up close. Reducing the loosestrife texture to 16 pixels across erased both flower bases while leaving the blooms visible. I returned that join for a distance check. The shaded street still hit 200 ms with people present.",
+    "docs/visual-review/bot1222/banks-after-0-1.jpg",
+    "At 16:12 by the Ilissos bridge, look past the tall rushes to the violet chaste tree and the paired pink spikes at lower right. Architecture mode.",
+    "docs/coordination/PLANTS-OVERNIGHT.md",
+    "docs/visual-review/bot1222/banks-before-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/banks-after-0-1.jpg": "80880f723354f5fb6c64bf6ee76a17dabe1faa881250ad0bfa0f4d3fba1ae08a",
+  "docs/visual-review/bot1222/banks-before-0-1.jpg": "c0565ec1ffaaeb9848c9170ee11188e712553fdc25406924f1bf8ba95bb8d35f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:26:19.988Z",
+  "task": "path-clearance",
+  "who": "checker63",
+  "title": "Service walls exceed the reserved width",
+  "paragraph": "The 66 taller service flights now extend 155 mm beyond their routing boxes on each side. The nearest recorded stone gap remains 385.63 mm. Four South Road doors also sit lower, requiring fresh field checks before build approval.",
+  "image": "docs/coordination/visuals/checker63.png",
+  "caption": "Width of the service flights compared with the lower north block floors on 21 December.",
+  "source": "docs/coordination/checker63.md",
+  "hash": "aa2fc37263495cacb7cc6331a85d17ee3fa5ba6dc0ef863f89b18ddb3c07397e"
+}

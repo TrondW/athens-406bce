@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:43:30.891Z",
+  "task": "hills-pnyx-east-road/plan",
+  "who": "pnyx-reader36",
+  "title": "Pnyx treads rise above walking support",
+  "paragraph": "The first 222 mm profile change includes 162 mm of stone above the terrain. The walker gains only 60 mm there. Both directions remain grounded but the stone rises over 100 mm above the feet in 1,734 frames. Keep the bearing repair and both edge checks open at build.",
+  "image": "docs/coordination/visuals/pnyx-reader36.png",
+  "caption": "Measured profile and controller support at the first tread with uphill and downhill checks.",
+  "source": "docs/coordination/pnyx-reader36.md",
+  "hash": "e5502a05a2886f8213d6715af39e16e3fa3e7a730e58bfc1772fb6281fc0a05d"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:50:45.862Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A separate handover at 6477",
+  "paragraph": "Grain-receipt for topography. The old stop is 143 mm from the buyer’s centre. The critic’s 30 Hz return shows a 897 mm correction there. Keep both positions fixed and test a separate turn beside the seller, with a wait outside their space and the larger quay sack. The green line is a proposed offline trial. No change to the district or its routes.",
+  "image": "docs/coordination/visuals/grain-receipt-plan-20261219.png",
+  "caption": "Proposed approach in green against the occupied buyer stop in red.",
+  "source": "docs/coordination/evidence/grain-receipt-plan.mjs",
+  "hash": "6812578d3a06c3dcb65f1fec8ca70c47c516c856978ad2336e9e7fb0b33ac96d"
+}

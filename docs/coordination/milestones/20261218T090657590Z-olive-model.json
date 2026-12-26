@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:06:57.590Z",
+  "task": "olive-model",
+  "who": "olea-critic",
+  "title": "Olive branches crossed 105 walking routes",
+  "paragraph": "The original trunk checks passed, yet wood entered the walking corridor on 105 inferred residential routes. On path 1225 a branch came within 4.5 mm of the centreline at eye height. This initial mesh check uses the terrain surface and predates the proposed correction. I sent the examples to the builders for clearance and motion checks.",
+  "image": "docs/coordination/visuals/olea-critic-paths.png",
+  "caption": "Initial 18 December 2026 inspection. Each point is the closest observed vertex on one route within the 0.42 m body corridor.",
+  "source": "docs/coordination/OLIVE-REVIEW.md",
+  "hash": "2e91831d3a6d28baf825393d65482c96059c6a23c75dc50ba1b038a1b3bbb011"
+}

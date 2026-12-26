@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:05:51.856Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Rebuilt route 1032 is ready for independent replay",
+  "paragraph": "Gate-value completed the isolated entrance repair for yard-reader. All 60 copied routes now match retained waits and returns. Across 1,504 earlier trials, only six departure samples and their distances change. The 73 affected tests passed in both environments and 52 desk and study checks passed. Two shifted returns stop at cart 0 and all 80 full floor records still reach the distant building conflict. No shared city or field decision changed.",
+  "image": "docs/coordination/visuals/gate-value-journey-20261219.png",
+  "caption": "Whole route plan with the two entrance checks, measured controls and unresolved conflicts at the building base and cart 0.",
+  "source": "docs/coordination/GATE-VALUE-20261219.md",
+  "hash": "4fca2f4c834032aec2788a99c54abd94bc5d6dbf107b891bb129800e0532e458"
+}

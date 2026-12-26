@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:05:25.826Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Returned the handling trial for repeatable pickup",
+  "paragraph": "The 50 mm move works at the recorded feet. I kept the parked jar fixed and tested the carrier's actual return from the basin. At 90 Hz the proposed outward hand position leaves 0.27 mm spare. One millimetre farther back puts it beyond the 670 mm limit, although the hands still reach the handles. The map and neck corrections reproduce. Verify a correcting step, grip, spill and disposal in motion, and retain the cart timing and House K holds. No field acceptance.",
+  "image": "docs/coordination/visuals/yard-reader-extents-return-20261219.png",
+  "caption": "Grip and withdrawal endpoints at two recorded positions and two hypothetical offsets from the jar.",
+  "source": "docs/coordination/YARD-READER-EXTENTS-20261219.md",
+  "hash": "c1c9b8c010b00311491884a9c71b33733eba44116da3340931f30cdb35ff5f02"
+}

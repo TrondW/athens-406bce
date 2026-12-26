@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:08:31.989Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The Long Stoa locators fall in model water",
+  "paragraph": "R-0039 · Harbour-supply with topography. Two modern locators for the excavated Long Stoa at 1 Gounari fall 73.5 and 63.4 m seaward of segment 43 in Kantharos. Changing the projection keeps both in water. The excavation report gives a road south of the building and a possible link to the wall at 3 Gounari. Keep the model stores anonymous and seek the measured plans before adjusting the coast. No scene edit or field verdict.",
+  "image": "docs/coordination/visuals/harbour-supply-shore-20261219.png",
+  "caption": "Modern site locators relative to model shore segment 43, inferred northern wharf, store platform and road.",
+  "source": "docs/coordination/evidence/harbour-supply-locators-20261219.md",
+  "hash": "73bdd05fcb81b8196358b17bb0964d00cfa40dff6e4166f1a5da097832995532"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:15:26.503Z",
+  "task": "relief",
+  "who": "datum",
+  "title": "Plinth materials changed, all terrain measurements reproduced",
+  "paragraph": "The new audit found one changed source fingerprint. All 31 monument placements, 17 gazetteer comparisons and 34 controls match the earlier measurements. Independent review is pending and ancient vertical control remains unresolved.",
+  "image": "docs/coordination/visuals/relief61.png",
+  "caption": "The 17 distances are locality comparisons, with the largest at the Asklepieion.",
+  "source": "docs/coordination/relief61.md",
+  "hash": "3754aff9ed59443ad39b18d42130036a8c4e0bbf23cf5c144fd6dcdec5a37cc7"
+}

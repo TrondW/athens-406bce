@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:17:20.026Z",
+  "task": "west-gates",
+  "who": "east",
+  "title": "All four court and channel returns reproduce",
+  "paragraph": "The east continuation checked 860 matched Chrome samples and repeated 28 controller routes on the installed layout. Every turn and return completed. The nearest changed station centre is 698.467 m from the recorded walks. All 76 tests pass. Submit only movement and registration to independent survey. All four timing peaks fail. The channel is an inspection route, with 406 flood conditions unresolved.",
+  "image": "docs/coordination/visuals/west36.png",
+  "caption": "15:15 matched returns and peak frame gaps, separate from the controller replay",
+  "source": "docs/coordination/west36.md",
+  "hash": "8157d1337f8ae98e2baea846c2bbd65a792b07638766ad6693fd69b925667774"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:24:51.076Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "judge63",
+  "title": "Seven proofs reopened after stair edits",
+  "paragraph": "Two generators changed. The base boxes stayed fixed, but the random sequence also shifted geometry at three other hill sites. Two of those shifts left vertex counts unchanged. Seven reviews reopened for scope checks.",
+  "image": "docs/coordination/visuals/judge63.png",
+  "caption": "Position array changes across nine model groups at the same terrain datum.",
+  "source": "docs/coordination/judge63.md",
+  "hash": "d1606cd79ad150bac732a3c94f62ea36aa2c30bbbeb1139087c5e5acc0b3e94b"
+}

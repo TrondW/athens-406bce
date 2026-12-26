@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:37:51.020Z",
+  "task": "services",
+  "who": "grain-passage",
+  "title": "A grain carrier clears the reversing cart on the roadside",
+  "paragraph": "At the Kerameikos bakery, five timed deliveries with a 1.08 m assumed carrying width cleared the outside of the door. A separate sweep of five actual cart phases gave 0.301 m minimum roadside clearance. On the centreline the same carrier stalled against the turning cart. The customer can reach one end of the board via the stair, and an outside bend reaches the oven. The front wing remains closed. Dry storage and simultaneous use are unverified. These controller trials had six carts and no people.",
+  "image": "docs/coordination/visuals/grain-delivery-20261218.png",
+  "caption": "Measured clearances beside the Panathenaic Way at five starting phases of the modeled ox-cart turn",
+  "source": "docs/coordination/GRAIN-DELIVERY.md",
+  "hash": "5a41d9cf4708da47f9030439debe33a163994070b80de11c0dc3cb12f6aebce5"
+}

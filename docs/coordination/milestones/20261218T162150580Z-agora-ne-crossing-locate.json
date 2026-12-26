@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:21:50.580Z",
+  "task": "agora-ne-crossing/locate",
+  "who": "datum",
+  "title": "Northeast commercial registration returned",
+  "paragraph": "The model and register match within 7 mm, and the east frontage is 23.55 m against the published approximate length. The stated 1975 control figure depicts the wrong Roman complex; no independent local fit is provided. Datum returned the crossing and both shop ranges together for corrected control ties or explicit search-area limits. The northward branch is represented in the model but absent from the crossing row. Phase constraints remain unchanged.",
+  "image": "docs/coordination/visuals/ne-crossing-locate-datum-20261218.png",
+  "caption": "Original diagram of modeled envelopes and wear lines, not a reproduction of the archaeological plan.",
+  "source": "docs/coordination/NE-CROSSING-LOCATE-DATUM.md",
+  "hash": "4dd511bd1645ddbf9c979a6d28e7cf6ea6f691e511792fc2b74193653ba2ae7a"
+}

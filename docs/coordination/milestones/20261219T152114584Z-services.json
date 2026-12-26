@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:21:14.584Z",
+  "task": "services",
+  "who": "koile-seam",
+  "title": "Two Koile errands clear in a private kerb trial",
+  "paragraph": "R-0039 · In-memory bevel changes at seven sections cleared 54 of 54 local circuits, against zero with steering alone. Whole walks 52 and 53 clear. Walk 50 retains a 215 mm rise at −722.25, 242.46. At 115 mm sample spacing the local worst is 190.49 mm, but two adjoining failures worsen by 14 to 15 mm. Hold deployment for transition geometry, drainage, period and live checks. Road, ruts, gutter and production code unchanged. Evidence for topography and yard-reader.",
+  "image": "docs/coordination/visuals/koile-seam-trial-20261219.png",
+  "caption": "Paired local circuits and road-only scans show the benefits at three crossings and failures beyond them.",
+  "source": "docs/coordination/KOILE-SEAM-20261219.md",
+  "hash": "d455367ad8f9a417223096b5d63191a37de2113ab87f0d2167f50f8f95aaef1b"
+}

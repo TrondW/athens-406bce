@@ -1,0 +1,10 @@
+# Residential clearance after the threshold revision · 21 December 2026
+
+**Accept the installed, unladen exterior routes only at 514f706.** The approach reserve is 155 mm narrower per side than the added stone. Keep future route generation on hold until the reserve covers that stone and the full layout has been checked again. Preserve the [prior limits](path-reader36-installed.md), including 78 lateral contacts, obstructed direct starts, buyer observations and closed thresholds. No occupied or loaded passage, portal crossing, 420 mm universal clearance, performance or live visual claim.
+
+I reproduced the [four layouts](evidence/access63-plan.json) and [height difference record](evidence/access63-delta.json) exactly. Eight changed entries in each of three arrays describe the four north houses and their stair heights. All other records retain the earlier fingerprints. My [independent test](evidence/checker63-north.mjs) enlarged these eight footprints 500 mm per side and checked all 21,461 segments and 71 direct starts. The [minimum separation](evidence/checker63-north.json) was 26.38 m from the SW plot and 35.56 m from its flight. This does not cover the public side lanes. The [South Road build hold](checker63-road.md) remains.
+
+The [separate stone test](checker63.md) measured the old and new projected mesh including treads on 66 taller flights. Their tightest approach was unchanged at 385.63 mm. The new flanks alone have greater clearance. The full access audit over 5,304 paths has a different minimum, **380.24558 mm**, and maximum grade 0.39580722. The audit reports 400 unserved plots from 4,891. I repeated the 204 locked returns, directed walks and peel comparisons. All five groups matched. The 69 focused tests in the diagnosis passed.
+
+Reproduce from the root with `node tools/access-route-audit.mjs`. In docs/coordination/evidence, compare stdout from checker63-north.mjs, checker63.mjs, access63-edges.mjs, access63-delta.mjs, access63-plan.mjs and access63.mjs to each sibling JSON. Run each from the repository root. [Plot source](evidence/checker63-access.py)
+

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:40:06.084Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two bevels clear the centre but miss one taper",
+  "paragraph": "R-0039 · koile-edges with topography. On the southeast kerb of trip 1384, changing two stations to 110 mm bevels cuts the maximum centre-section support deficit from 205.82 to 0.34 mm. A 10 mm grid misses the remaining fault. At x = −629.913 m, a 1 mm scan finds a 187.04 mm shortfall on face 40169 approaching the next stone. Retain the two-station result as a control and extend southwest. Strict surface rays and uncached support, separate from the moving walker.",
+  "image": "docs/coordination/visuals/koile-range-section-20261219.png",
+  "caption": "Old and trial bevels on matched model sections. A dashed line shows the centre sample dropping through both original shoulders.",
+  "source": "docs/coordination/evidence/koile-range-rays-pair.json",
+  "hash": "609f74c4203c95741114a9f65bf99bec896cc37e9d357c468d50befe07e1d608"
+}

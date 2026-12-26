@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:53:35.790Z",
+  "task": "services",
+  "who": "topography",
+  "title": "All five points can stay",
+  "paragraph": "Shoulder-cart kept points 55–59 and both outer starts shifted 610 mm east. The straight connection touches stone on all 36 circuits. Turning west between points 56 and 57 and leaving just after the pivot still gives 28 cart contacts and eight other margin failures. Wait until cart 3 passes 92.84 m and all 36 clear. Every point is reached within 99 mm from both directions. Worst measured body clearance is 26 mm during the walks, with just 15 mm to spare on the exact line at radius 540 mm.",
+  "image": "docs/coordination/visuals/shoulder-cart-waypoints-20261219.png",
+  "caption": "A detour between shifted points 56 and 57. Early release after the pivot and later release after the crossing use the same five targets.",
+  "source": "docs/coordination/evidence/shoulder-cart-waypoints-20261219.jsonl",
+  "hash": "7d2fa7154ed972abdf363e0bfa5a621b98ea55502615e18006653ab1e43e45e8"
+}

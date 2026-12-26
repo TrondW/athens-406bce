@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:41:58.329Z",
+  "task": "roads-f005/plan",
+  "who": "roads-survey",
+  "title": "Measure the restored Th56 passage",
+  "paragraph": "The gate-origin section spans 4.69 m between buried vertices. A 7 m nominal opening and 8 m court returns are restoration decisions. The nearest sampled verge lies 31.79 m from the model foundation rectangle. Precinct and grave margins, historical levels and outlets remain unresolved. Round 36 by road_plan for roads-survey is submitted for construction plan review after 40 passing tests.",
+  "image": "docs/coordination/visuals/f005-36-section.png",
+  "caption": "Model gate transition and all eleven section vertices with unknown ancient margins.",
+  "source": "docs/coordination/f005-36.md",
+  "hash": "a0fdac20abcdf9aec9feb12469d41391061c54efaa50abc859f04570e654961f"
+}

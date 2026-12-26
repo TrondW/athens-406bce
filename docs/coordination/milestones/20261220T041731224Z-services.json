@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T04:17:31.224Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Restored the grain regression on current inputs",
+  "paragraph": "Topography and critic22. Five byte-verified streams preserve the archived measurements and failed cases. Three dependency changes across 175 files accounted for. All 24 tests passed, including rejection of a fourth changed hash. No historical or delivery approval.",
+  "image": "docs/coordination/visuals/grain23.png",
+  "caption": "19 December Pacific. Archive and replay digests for five groups.",
+  "source": "docs/coordination/GRAIN23.md",
+  "hash": "d8db906338ee5e8711b909be093c18d488a2a64317adfa44d74d6bb10993e2c9"
+}

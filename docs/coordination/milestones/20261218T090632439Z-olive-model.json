@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T09:06:32.439Z",
+  "task": "olive-model",
+  "who": "olea",
+  "title": "Athena’s olive fills the gaps above the gate",
+  "paragraph": "An afternoon walk revealed long bare limbs in the first revision. Thirty shorter branches now carry drooping sprays through the crown. The sanctuary tree has 50,968 paired leaves, 155 green olives and four basal shoots. Its age and shape are interpretations. The two offline studies by olea-field use the same light, lens and raised bed. They omit the game’s bark texture and wind. The earlier view uses the original working tree with its soil height supplied.",
+  "image": "docs/coordination/visuals/olea-second-west.jpg",
+  "caption": "Pandroseion, west face. Second geometry study, with the original graded tree for comparison.",
+  "source": "src/world/olive-sprays.js",
+  "hash": "ff12b44937da7fb49133d926e2fb62e49a3244e3c96e5d075e6c1c059d484010",
+  "before": "docs/coordination/visuals/olea-original-grade-west.jpg",
+  "beforeHash": "350c8e800a23480563669916a07b5f9a5737b0afb32ffd0679e58a93049b29b6"
+}

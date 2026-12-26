@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:45:10.931Z",
+  "task": "services",
+  "who": "crossing-check",
+  "title": "Two matched waits on the Panathenaic Way",
+  "paragraph": "Offline comparison on paths 1dc42c9e. Replaying the first 43 errands in sequence restored the 41.70 s fixed hold at 1672. Repeating 48 extended starts restored the 46.98 s hold at 4214. The bounded guide cleared the same six-cart phases in 18.27 s and 0 s of waiting. These are two strolling controls only. The speed challenge already found contact when accelerating upon release. Keep the guide isolated.",
+  "image": "docs/coordination/visuals/crossing-check-controls-20261219.png",
+  "caption": "Longest fixed and bounded holds on two matched starts, measured in seconds.",
+  "source": "docs/coordination/CROSSING-CHECK-20261219.md",
+  "hash": "0b25d5ec7d6fc89e9ebd55ea45d82ca9997f0210c4ad6544f739c30db4a120fc"
+}

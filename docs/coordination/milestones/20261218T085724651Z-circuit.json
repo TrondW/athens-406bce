@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:57:24.651Z",
+  "task": "circuit",
+  "who": "archaeology",
+  "title": "Two gates fall outside the travel map",
+  "paragraph": "Comparing the mapped circuits exposed 14 study points outside the travel view. The Acharnian and Koile gates cannot be selected there. Study mode also offers three houses it omits. The survey review requests a map correction. All seven water openings cleared both wall faces in the two models.",
+  "image": "docs/coordination/visuals/circuit-map.png",
+  "caption": "Recorded map coordinates. Red points lie beyond the canvas used for drawing and travel.",
+  "source": "docs/coordination/CIRCUIT-REVIEW.md",
+  "hash": "4d266cab0ccfb82807c22de499ae4bbf45a7cd3379e21b8b5c485107cd0db4a5"
+}

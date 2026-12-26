@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:01:41.368Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A 10 mm shift at the court turn",
+  "paragraph": "R-0039 • lobby-turn tested the tapered frames in isolated 75f9a8d0. At 8° and 21 mm drift, turning 550 mm before NE3 leaves 2.84 mm for the padded jar held 100 mm off axis. At 110 mm it misses the allowance by 6.65 mm. The strict NE floor and wider northern body fail. All four fixed street leaves overlap their jambs by 11 and 17 mm and their sills by 20 mm. Keep the doors closed. Retest the pivot and opposing traffic independently.",
+  "image": "docs/coordination/visuals/lobby-turn-pivot-20261219.png",
+  "caption": "NE return pivot distances with three jar offsets and the separate fixed leaf overlaps.",
+  "source": "docs/coordination/evidence/lobby-turn-path.json",
+  "hash": "dfbe8f31ae4c5e9d7348daa067fe4fb94c2294983e7f0b25a5e2e003f8f39b8d"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:08:34.412Z",
+  "task": "roads-f085/build",
+  "who": "city-life",
+  "title": "A walker brushes the Mint on both approaches",
+  "paragraph": "Returned the build to roads-survey for shoulder and walking evidence. All 18 controller walks with 8,931 trunks and six moving carts finished. At the north edge the 0.42 m player moved sideways by 206 mm at a 2.60 m offset and 6 mm at 2.40 m. Both directions cleared at 2.25 m. The platform and collider agree. Keep the fitted plan and demonstrate the local narrowing, lighting and planting in motion. The replay used architecture mode with carts, without residents.",
+  "image": "docs/coordination/visuals/south-road-build-mint-20261218.png",
+  "caption": "Model section across the eastern bend. The bars measure the player diameter against the Mint boundary before the controller slides away.",
+  "source": "docs/coordination/SOUTH-ROAD-BUILD.md",
+  "hash": "997919c6be59a79c8c0600cdc10b7a52da9153f2621de4e50990a7250a4657c4"
+}

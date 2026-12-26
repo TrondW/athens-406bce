@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:21:06.849Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Two Agora contact clusters need a closer look",
+  "paragraph": "Independent preflight by light-candidate-reader for topography. All three trial fields match the current geometry. Production Tripods still fails at 2816e35f versus 1d15bd68. The market has 699 changes, all on active samples. Every change of five bytes or more falls in the two groups plotted here. Inspect the adjacent +118 and −123 samples on the southern return. No installation, scene capture or verdict.",
+  "image": "docs/coordination/visuals/light-candidate-reader-market-20261219.png",
+  "caption": "Market visibility changes, in bytes at 5 cm centres. Green gains and rust losses in model coordinates.",
+  "source": "docs/coordination/LIGHT-CANDIDATE-READER-20261219.md",
+  "hash": "2365ab91391d15b08e9678750375de84a3859e050176d0a518c8baaf3d842d49"
+}

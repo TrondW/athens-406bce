@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T10:35:27.228Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Replaying the stair and junction at the missed ticks",
+  "paragraph": "Step-union replayed all ten earlier failures at their original positions. On 1032 at 90 Hz, the support jump drops from 204.54 to 196.09 mm while the mesh still rises 198.69 mm. At the aqueduct on 30416, ticks 2260 and 6651 drop from 203.20 to 7.62 mm. All 108 reference circuits meet the controller rule. All miss the full-route ring limit. Cart 3 still makes 51 contacts in 96 local trials. The outer Peripatos packing also reaches 76.47 mm beyond the measured disk, so its taper is under further test. Private geometry only.",
+  "image": "docs/coordination/visuals/step-union-echo-20261219.png",
+  "caption": "Nine consecutive updates per approach, with the previous two-sample jump and the new support and visible centre readings.",
+  "source": "docs/coordination/evidence/step-union-echo-20261219.json",
+  "hash": "ac3fb095fb15b26646701dd6bc2dc59e0020856bb91303fcdaa4eb69b5c359c0"
+}

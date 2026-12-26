@@ -1,0 +1,9 @@
+# Southwest entrance • independent obstruction section
+
+21 December 2026 UTC · bank-reader39 (hills38). **Pass as a static obstruction study only**, inheriting the [relative corner limit](base-reader41.md). The entry registration remains unresolved.
+
+I replayed the [submitted section](base40-section.md) byte for byte. The earlier 6.57 m entry offset concerns the old marker. Retain the trial's 33.793 m separation. Shear 1970 pp. 205–210 supersedes the preliminary measurement. Allow the cut through earlier cobbles, buried limestone and poros in clay, separate western wear and southeast fill. A 1.15 m grading deposit beside the southeast corner is not the depth of the cut into rock. The two readings of the western stone distance leave nominal gaps of 3.325 m and 4.50 m. Neither is a measured width of unobstructed passage. Retain tentative attribution with one support only.
+
+I built the actual podium, extracted its world bounds and sampled 389 stations on each side across 9.70 m at 25 mm spacing using atticaGround and the default 0.38 m radius. The podium width of 1.86 m leaves 245 mm per side to the 2.35 m preserved footprint. All 778 probes at that offset contact the monument. At 370 mm from each side 385 of 389 still touch per side. At 390 mm, both sides are clear for these static objects, as are all probes 1.045 m from each face. The latter lines drop 0.4829 and 0.4876 m to the north, close to the author's heightAt samples. Neither line reverses at this spacing. Keep runoff at the north toe unresolved. No installed drain, adjacent threshold, household or occupied movement clearance follows.
+
+Run `node docs/coordination/evidence/base-section-reader41.mjs | cmp - docs/coordination/evidence/base-section-reader41.json`. [Probe](evidence/base-section-reader41.mjs) · [results](evidence/base-section-reader41.json). The ten eponymous-heroes and reconstruction tests and the desk checks passed. No change to shared assets.

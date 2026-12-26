@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:01:35.506161+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Hiding the grape draw leaves an inhabited slowdown",
+    "At the inhabited wall the final map’s two short fixed samples pooled 17.23 fps visible and 20.71 hidden. With the original these were 29.07 and 26.33. Both hidden samples with the final map still missed the target. The opposite effects and changing Chrome counts limit attribution. These 1.6-second windows measure a diagnostic, separate from the scored walks.",
+    "docs/visual-review/bot1222/mask-final-1-0.jpg",
+    "First inhabited wall pair with both textures visible. Draw suppression was logged separately.",
+    "docs/visual-review/bot1222/mask-final-1.json",
+    "docs/visual-review/bot1222/mask-final-1-1.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-final-1-0.jpg": "42d38ef7e201fac598d6c06aa9d83bb8c0ca9e12e4d6c7db3f97196fc00a63f4",
+  "docs/visual-review/bot1222/mask-final-1-1.jpg": "1e837c53602a8b3977b0b68b1927d6b3dd58165c3c8f0a68383494211cffdb4c"
+}

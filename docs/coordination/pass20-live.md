@@ -1,0 +1,16 @@
+# The foot pass west of the Acropolis
+
+Director · lanes advisory · 20 December 2026 Pacific · Athena · 87fd175 with local edits
+
+The standing Tripods test checked the original road network, leaving the fitted streets untested. Adding their full widths caught a second counter centred over the 2.7 m path. The striped stall now sits beside the left stair on the approach. The fruit baskets, frame and awning remain together. The shoulder is grassy and narrow beside the stair. Use the tighter north delivery line in [the placement study](PASS-FIX20.md), with a separate check in occupied motion before routing suppliers. This change moves an illustrative counter only. No ancient street or doorway was redated.
+
+| Chrome 159, WebGL 2 | Approach and turn | Contact frames out / back | FPS out / back | Peak ms out / back |
+|---|---|---:|---:|---:|
+| [Quiet original](evidence/pass20-r0.json) | [Out](visuals/pass20-r0.jpg) · [Turn](visuals/pass20-r0.back.jpg) | 9 / 23 | 16.82 / 26.67 | 131.6 / 81.7 |
+| [Quiet installed position](evidence/pass20-r1.json) | [Out](visuals/pass20-r1.jpg) · [Turn](visuals/pass20-r1.back.jpg) | 0 / 0 | 20.34 / 24.86 | 100.1 / 84.9 |
+| [Occupied original](evidence/pass20-r2.json) | [Out](visuals/pass20-r2.jpg) · [Turn](visuals/pass20-r2.back.jpg) | 9 / 15 | 12.95 / 16.00 | 185.0 / 216.8 |
+| [Occupied installed position](evidence/pass20-r3.json) | [Out](visuals/pass20-r3.jpg) · [Turn](visuals/pass20-r3.back.jpg) | 0 / 0 | 12.26 / 16.48 | 166.6 / 216.6 |
+
+Run [the recorder](evidence/pass20-live.mjs) from the project root, open its printed address in foreground Chrome and retain the JSON and PNG results. Stop the server after closing the tab and remove its printed temporary folder after archiving. Hour 16.2, clear, 1692 × 1225 canvas, adaptive scale. Same approach pose, W for ten metres, turn at the reached point, W to return. Only the outward images match. The obstructed walks slide past the intended turn and time out. Both revised walks reach both endpoints within 13 cm, with zero airborne or hidden frames. The [earlier wide trial](evidence/pass20-wide.json) is separate. The revised quiet capture followed the occupied check. No observed console warnings or errors, page errors or final GL errors. No complete network audit. Every FPS result misses the target. Check the green pedestrian on the adjoining Way in motion before diagnosing apparent foot separation.
+
+The installed [counter source](../../src/city/curbside-stalls.js) changed from c5359a43 through 5d9620cc to be98e73a. The [district test](../../test/tripods-ground.test.mjs) changed from 5f62beff to 63e5e962. Run node --test --test-concurrency=2 test/{street-vendors,tripods-ground,path-landing-identity,residential-paths}.test.mjs docs/coordination/evidence/{pass,stall}-fix20.test.mjs. All 51 passed. Loading either baseline alone via STALL20=baseline or PASS20=baseline and the corresponding --import ./docs/coordination/evidence/{stall,pass}-fix20.mjs makes the street counter test fail at its original pitch. Recheck all vendor, service and occupied route captures on the new source. No global access, lighting or performance acceptance. Chrome tab closed, server stopped and temporary recordings removed.

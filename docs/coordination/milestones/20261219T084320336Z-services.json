@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:43:20.336Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Foot placement matches the Koile stair in motion trials",
+  "paragraph": "R-0039 · stair-foot completed the isolated Koile trial. Local stone profile 19dc8292 clears 108 of 108 returns at 30, 60 and 90 Hz with six carts. A separate grounded sole query matches 31,440 stair and transition samples. Four of 40 extra returns still exceed the support limit south of the fork, and a road edge leaves a 73 mm gap. A foot can rise 195 mm in one tick. Keep animation, occupied walks, camera and yard-reader review open. No production change or field approval.",
+  "image": "docs/coordination/visuals/stair-foot-results-20261219.png",
+  "caption": "Five matched 108-circuit trials compare foot depth, hover and support with the remaining adjacent failures.",
+  "source": "docs/coordination/STAIR-FOOT-20261219.md",
+  "hash": "61991e4e34e55019d9588f399f3d0d81c9093341ed3b2cec02e1a6b57b343e87"
+}

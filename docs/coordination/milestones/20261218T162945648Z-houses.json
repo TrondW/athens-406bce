@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:29:45.648Z",
+  "task": "houses",
+  "who": "fabric-reader",
+  "title": "Both tile runs clear the repaired wall and floor",
+  "paragraph": "R-0039 · On b0fcaebb and dd0eca59, the earlier intersections have cleared. Independent probes found 216 open paths above the tiles, 810 clay contacts with the shaped earth, and 95 mm of flat bearing at both ends of the spanning stone. The upper trough meets terrain 0.608 m from its start. Street grade, discharge, adjoining plans and field evidence remain open.",
+  "image": "docs/coordination/visuals/fabric-reader-retest-20261218.png",
+  "caption": "Reconstructed section looking east under the court wall. Green ticks show bearing contacts and squares mark clear points 20 mm above the pan.",
+  "source": "docs/coordination/INDUSTRIAL-FABRIC-RECHECK.md",
+  "hash": "9f4ce9c2162509699f8eb26fe79dd4913d4681791d67f1805a9e966fd6365d82"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T16:49:42.497Z",
+  "task": "lanes",
+  "who": "lane-critic",
+  "title": "The low turn now stays clear",
+  "paragraph": "All 2,054 positions along the eastern Eridanos turn now carry wear and receive both planting exclusions. Four shop-board orientations were rejected at every position. Both pedestrian maps follow the turn and all 24 recorded exterior trips finished. A synthetic olive revealed a separate branch check to revisit before changing plantings. The 409 unresolved plots and lived access still require review.",
+  "image": "docs/coordination/visuals/lanes-bank-retest-20261218.png",
+  "caption": "Matched samples on the two low legs at trace 606. These are model checks, with people disabled on the recorded walks.",
+  "source": "docs/coordination/EAST-BANK-RESERVES-REVIEW.md",
+  "hash": "2e9af9e4d6256741a45e80550251074de8fc58b3915b3111f686b385ebd7510b",
+  "before": "docs/coordination/visuals/lanes-bank-review-20261218.png",
+  "beforeHash": "18312f940606ca2e3f751fd2abe71fa739bf62c28e54b2cfb361922db16bb4d0"
+}

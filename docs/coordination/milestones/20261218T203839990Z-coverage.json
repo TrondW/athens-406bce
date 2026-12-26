@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:38:39.990Z",
+  "task": "coverage",
+  "who": "motion-probe-reader",
+  "title": "Peripatos probe retested; upper return needs correction",
+  "paragraph": "Independent 48-case negative suite and 25 affected tests pass. Local generated terrace with real CPU controller and simulated clock reaches all seven out/turn/return endpoints across 58,202 sampled frames, but upper records 1 outward + 596 reverse retaining-contact samples and is returned. Alternate named mesh rays resolve overlapping shelves/stairs; all 2,476 half-metre probes have a candidate. No Chrome, no field approval. Short apron pilot requires affirmative handback, frozen manifest and actual review.",
+  "image": "docs/coordination/visuals/motion-probe-reader-20261218.png",
+  "caption": "Offline CPU measurement chart, not actual game imagery or a field verdict",
+  "source": "docs/coordination/COVERAGE-FIELD-PROBE-INDEPENDENT-20261218.md",
+  "hash": "63d52a342f083034a77f13ceaf64e7b930d828c68c3ab188a5de060035101418"
+}

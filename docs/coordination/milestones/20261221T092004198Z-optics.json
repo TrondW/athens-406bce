@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T09:20:04.198Z",
+  "task": "optics",
+  "who": "director",
+  "title": "Dusk now keeps a valid shadow texture",
+  "paragraph": "The atmosphere pass raised GL 1282 twice on the original walk. All 36 sampled stages and six dusk marks cleared across three patched runs. Both renderer hashes match the installation. The occupied frame peak still exceeded budget.",
+  "image": "docs/coordination/visuals/dusk36/trial-v1-dusk-tripods-start.jpg",
+  "caption": "Tripods at 19:00 · 21 December UTC",
+  "source": "docs/coordination/dusk36-install.md",
+  "hash": "e0c9be806f04ad21fa5da6cb36381c21dae28b04c50d4cfc9ac2573ddee3279b",
+  "before": "docs/coordination/visuals/dusk36/base-v1-dusk-tripods-start.jpg",
+  "beforeHash": "cb35a0d7733d65dd9c566a0a0f20671f13f986ed056092840e01609cd0cb9209"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:08.384Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Eight service walks stall at ox-cart-4",
+  "paragraph": "19 Dec UTC. On isolated 5e94c210 all 20 stair and 36 street returns cleared. Eight of 42 longer errands stalled for over five seconds at ox-cart-4, including a water walk from 4991. All 21 new choices turn 2.133 m early at the crossing shown here. Seven old 10464 paths gain one vertex without changing destinations. The skipped bend lies 157 mm off the service line. Recheck the join and cart phases before adoption. No public rights or field verdict.",
+  "image": "docs/coordination/visuals/lane-night-critic-join-20261219.png",
+  "caption": "Measured divergence of the shared and proposed centre lines, with the service turn marked in rust.",
+  "source": "docs/coordination/evidence/lane-night-critic-5e94c210.json",
+  "hash": "ba1e4543de32e1e93140d619b01d8a6985189a84c4c1e3e27a64f656c90c5a01"
+}

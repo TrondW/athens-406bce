@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:51:17.140Z",
+  "task": "services",
+  "who": "house-reader",
+  "title": "Oncoming carts at the Peripatos bend",
+  "paragraph": "Independent controller review returned 4db025d7. All 30 journeys from three newly connected homes passed on the usual schedule. I varied the arrival of an oncoming cart by the herm. The revised walking line cleared 30 of 108 chosen encounters, down from 43, with 15 stalls. On the bread turn a wider carrier can get pinned. Test yielding and resumption before the pinch point. These are controlled trials without ambient pedestrians.",
+  "image": "docs/coordination/visuals/house-reader-herm-20261218.png",
+  "caption": "Earlier and revised guidance by carrier width, approach and cart position. Each tile shows one local round trip.",
+  "source": "docs/coordination/HOUSE-READER-HERM-20261218.md",
+  "hash": "9a78611f4e44507bbced33841c54db86ba45a9daee58ead5a54408b533b04d8c"
+}

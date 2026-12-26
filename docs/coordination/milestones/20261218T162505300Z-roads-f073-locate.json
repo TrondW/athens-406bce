@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:25:05.300Z",
+  "task": "roads-f073/locate",
+  "who": "roads-hills-reader",
+  "title": "Eastern market and Areopagus road locations",
+  "paragraph": "Five checks: F073 crosses the registered western shop instead of passing between shops and is returned for a common fit. F076 (area only), F083, F086 and F087 accepted within existing horizons of uncertainty. F087’s study endpoint still stops 54.5 m short of Panathenaic Way. The model cannot verify trench corners or any ancient vertical level.",
+  "image": "docs/coordination/visuals/east-road-location-reader-20261218.png",
+  "caption": "Original location diagnostic: orange study trace; tan nominal registered polygons; modern and later site localities labeled.",
+  "source": "docs/coordination/EAST-ROAD-LOCATION-READER.md",
+  "hash": "c4d9344e6ac3d53b9d684242908518bddcb1ce3bd3061341d672e177bb2bbb47"
+}

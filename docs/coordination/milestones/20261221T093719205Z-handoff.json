@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:37:19.205Z",
+  "task": "handoff",
+  "who": "director",
+  "title": "Tracked desk fails at startup",
+  "paragraph": "The local suite passed all 1,817 tests. The tracking revision omits the board renderer. An isolated import check reproduced the failure, and 518 referenced files were absent at the 101-task checkpoint.",
+  "image": "docs/coordination/visuals/desk36.png",
+  "caption": "21 Dec UTC · Availability of 669 distinct inputs and evidence files",
+  "source": "docs/coordination/ATHENA36.md",
+  "hash": "801a6cea73f37cfd40b48aaecb0f16760a1a193738f557fbe09a2cffbe75d8f5"
+}

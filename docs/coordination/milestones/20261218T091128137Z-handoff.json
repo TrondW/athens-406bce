@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:11:28.137Z",
+  "task": "handoff",
+  "who": "director",
+  "title": "What travels with the board",
+  "paragraph": "A stable copy of the project produced a working offline board, atlas and timeline. All 289 hashes and 65 distinct images matched the 09:07 UTC export. Five milestone links need code or tests from the project. The local origin/main reference still lacks the board and atlas, so clean-checkout review remains open.",
+  "image": "docs/coordination/visuals/handoff-audit-20261218.png",
+  "caption": "File hashes, timeline images and included source links from a single verified export.",
+  "source": "docs/coordination/HANDOFF-AUDIT.md",
+  "hash": "e8853c00fda6aa55eef70b3358439c2225e341221b265092261946d6300960e8"
+}

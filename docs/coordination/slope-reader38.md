@@ -1,0 +1,19 @@
+# Independent construction review • 21 December 2026 UTC
+
+Both planning studies resolve the [section and runoff return](HILL-TERRACE-PLAN-DATUM.md) at the level of testable designs. Accept the plans only. Hold physical drainage, architecture, collision, movement in both directions and inhabited review. No production edits.
+
+I checked [Burnouf pp.71–76](https://athenswesternhills.org/wp-content/uploads/Burnouf_text-73-100.pdf) and the [1849 survey history](https://dipylon.org/en/2018/06/10/emile-burnouf/). The eroded room cuts, occasional stairs and water features justify testing terraces. Neither a complete elevation nor a simultaneous house count follows. The [Classical plateau summary](https://athenswesternhills.org/en/2018/12/05/5th-4th-c-bc/) supports the area. [Thompson and Scranton p.315](https://www.ascsa.edu.gr/uploads/media/hesperia/146915.pdf#page=47) describes an interrupted roadside channel. No link from these roofs is established. Leka p.233 was available as indexed text only. Neither plate registers a surviving corner here. Keep all eight modeled rooms, their rock seats and superstructures interpretive.
+
+## [Koile section](terrace-koile37.md) • [receiver challenge](visuals/slope-reader38-koile.png)
+
+201 rear stations per bay reproduce −467 to +437 and −420 to +520 mm relative to each sill. Separate stepped supports are necessary on both downhill ends. Existing toes overlap the path by 60 mm while last drops exceed 268 mm. Accept the longer 12 and 13 rise sections and apron for investigation. **Refit the three terminal steps before construction.** I cast 25 vertical rays across each 1.20 m return at v=7.46. All hit road-koile_road, 83.89–84.09 mm and 83.03–83.74 mm above the respective raw ground ties. Do not bury the toe. Recompute each tread across the full width to the actual edge and check side cheeks, road layers and both walking directions. Survey logged this hold.
+
+Tile extrema leave 62 mm in projection. Three runs at 10 mm or finer spacing including both margins fall at least 19.71%. Require erosion protection. At the downhill radius the surrounding terrain still stands 30–50 mm above the terminal invert. A level extension would emerge after 400–410 mm. Keep the separate 200 mm radius soak trials conditional on actual bed, absorption, cleaning and safe overflow away from the lower home and steps.
+
+## [Pnyx section](terrace-pnyx37.md) • [receiver challenge](visuals/slope-reader38-pnyx.png)
+
+The rear ranges confirm separate cut and backed returns. Five toes miss by 60–370 mm. Only bay 3 crosses its path boundary. Retain the six continuous links to path centres in the trial, including the transverse transition across the full flight. Check the western turn and all six final drops under motion before release. Clay clearances across the two rows are 213, 158, 218 and 123 mm. All eight proposed strips fall at least 8.03% across the sampled lines. Protect the narrow bearing margins against undercutting. Even at the downstream edge of each receiver ground is 58–64 mm higher than the invert, rounded outward. A level extension would emerge after 790–940 mm, beyond the path margin at 460 mm. Reject open extensions. Confirm absorption and contained overflow before installing any roof or drain.
+
+## Verification
+
+[Probe](evidence/slope-reader38.mjs) and [results](evidence/slope-reader38.json) regenerate live geometry from cached terrain and use the submitted coordinates as trials. [Plots](evidence/slope-reader38.py) compare horizontal extension to nearest path distance. Road source hashes start 40863a5e and 89fecd9c for athens_roads and koile. Owner replay matched byte for byte. 52 tests passed across hill-sites, pnyx, historical-register, reconstruction, residential-paths, koile-6978 and koile-load. Both desk and reconstruction checks passed. No hydraulic or live walk certification.

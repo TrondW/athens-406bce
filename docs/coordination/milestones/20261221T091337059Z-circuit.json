@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T09:13:37.059Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "New gate recording matches every input",
+  "paragraph": "The new recording restores agreement for all 15 sources including water reflections. All five trusted mouse events reach the expected gate positions in the independent reader. The earlier recording still fails on the changed source. All 84 tests pass on the new receipt. Existing frame timing and network limitations remain.",
+  "image": "docs/coordination/visuals/circuit-reader36-live.png",
+  "caption": "Recorded and current hashes from the 09:06 UTC map repeat.",
+  "source": "docs/coordination/circuit-reader36-live.md",
+  "hash": "238fce0384a5bc48d616282252012cbe3f316ec049383b7b31bd659c5c164948",
+  "before": "docs/coordination/visuals/circuit-reader36-drift.png",
+  "beforeHash": "0f569abdda87f1e5451c09e29c94061cbadc4253bc4bca6dc16a8e7e3ad3627e"
+}

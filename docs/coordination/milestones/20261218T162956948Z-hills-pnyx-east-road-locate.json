@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:29:56.948Z",
+  "task": "hills-pnyx-east-road/locate",
+  "who": "datum-audit-reader",
+  "title": "Pnyx and Nymphs approach locations",
+  "paragraph": "Three location checks pass within documented corridor limits: Pnyx East Road matches 10 vertices and Pan pin separation is 5.43 m, while its endpoint remains 49.20 m from the modeled speaking terrace. Nymphs route matches to 0.025 m, Zeus access shares its entrance; A and B confirm 1.39 m northward separation, B 2 m north of D. All 37 tests pass. No precise ancient entrance, boundary, drain outlet or walking proof follows.",
+  "image": "docs/coordination/visuals/hills-approach-reader-20261218.png",
+  "caption": "Current model lines and relative shrine control diagram, no on-foot capture.",
+  "source": "docs/coordination/HILLS-APPROACH-LOCATION-READER-20261218.md",
+  "hash": "bde1516a1445e58e95b6a12e1451296a7207a83451badc6f6f98b5d9048886c8"
+}

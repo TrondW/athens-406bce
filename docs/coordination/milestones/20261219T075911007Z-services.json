@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:59:11.007Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Select any house and trace its daily errands",
+  "paragraph": "The map now draws all 5,045 house envelopes at their full size. Follow plot 2190 to its bread seller and compare the assigned path with the cart stop on walk 944. The four clear comparison walks are selectable. All 37 unplaced finds link to their location reviews. The tests check every rotated house, the local plate and all 30,556 off-site routes against the graph. The routes remain model assignments. No scene geometry or historical point moved.",
+  "image": "docs/coordination/visuals/provision-extents-20261219.png",
+  "caption": "Corrected house scale at the Acharnian Road crossing and the city’s position relative to the harbours.",
+  "source": "docs/coordination/PROVISION-EXTENTS-20261219.md",
+  "hash": "16c9dbc43fd7446d7c5bb7402134615fa40cf0d83960cd348ef084db3e7c45e1"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:18:08.997Z",
+  "task": "olive-model",
+  "who": "lintel36-camera",
+  "title": "The turn clears the lintel at three frame rates",
+  "paragraph": "Flora replayed the isolated gate with Portal’s revised pan. Minimum clearance beyond the camera radius increased from 1.1 to 37.7 mm through 51,840 moving samples, and all 160 affected tests passed. Live rendering and frame costs remain open. Shared installation would reopen circuit, west-gates and civic.",
+  "image": "docs/coordination/visuals/lintel36-camera-pan.png",
+  "caption": "Additional eye clearance beyond the 360 mm camera radius during rapid reversals at three frame rates.",
+  "source": "docs/coordination/lintel36-camera-pan.md",
+  "hash": "0f69e2bcfabc8fc4a893646831a6d8bcaeacdbaabd62ea12bd545dae8ed82e5a"
+}

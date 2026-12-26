@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:24:31.985390+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Vine stalks survive the texture change",
+    "Chrome WebGL2 sampled 1,025 points on each stalk segment at quarter steps through the smallest mip. Fifteen of 29 original levels had a gap in the straight stem. All 37 revised levels cleared the 0.35 threshold along eight segments. The two-pixel level fills the card, so the far view still matters. Texture construction took a median 10.3 ms in 16 browser trials. No new material or sampler was added.",
+    "docs/visual-review/bot1222/mask-after-cut.png",
+    "Flat texture study with the same middle vine colour, bilinear filtering and 0.35 alpha threshold.",
+    "docs/visual-review/bot1222/vine-mips.json",
+    "docs/visual-review/bot1222/mask-before-cut.png"
+  ],
+  "docs/visual-review/bot1222/mask-after-cut.png": "0b906bb3b0ea02e4190ca66c3f0eeebb5159dad206f63db2da0ddacf369e0c64",
+  "docs/visual-review/bot1222/mask-before-cut.png": "7f06a7b47f0a6e85964deda7ebd7b5cf10aa2f801a26f169a5dd425cb7a7e992"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T11:17:59.201Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A route beneath the upper storey at Kollytos",
+  "paragraph": "R-0039 · door-privacy for topography. Plot 1462 alone gets a 320 mm setback on the low rear collider in memory. The high guard stays. The lower guard retains at least 271 mm beyond the sampled house parts. With the revised bend, all 112 returns from both ends of 56 assignments clear motion and the local triangle check, against none on the original. Steering alone and the setback alone fail. At 478 and 2221 controller success still conceals overlaps. Keep both open. No shared change or field verdict.",
+  "image": "docs/coordination/visuals/door-privacy-motion-20261219.png",
+  "caption": "Matched local turns at 420 mm radius, with three speeds of approach and both starts. Green sloping edge is the experimental low guard.",
+  "source": "docs/coordination/evidence/door-privacy-pocket-20261219.json",
+  "hash": "be4b4efa8a6d9cea89c56199eccc0b2295ae9c2224dcacfa48eddf0192f184fd",
+  "before": "docs/coordination/visuals/door-privacy-scan-20261219.png",
+  "beforeHash": "88ca129b70b6d8bd3f03b9cd2e4dffa9234ce8b6f9bdb67c06ab35d5a2e88ce1"
+}

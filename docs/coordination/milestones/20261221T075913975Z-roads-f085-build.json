@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T07:59:13.975Z",
+  "task": "roads-f085/build",
+  "who": "mint-reader36",
+  "title": "South Road clears the Mint",
+  "paragraph": "Passed the public road build after checking the resubmission. The 2.25 m line and both side lanes clear in both directions with and without people. Only deliberate pressure against the Mint touches stone. The original Poros geometry was present in both baseline runs. Keep residential treads, drainage and frame pacing open. The section and 58 controller legs reproduced. All 60 affected tests passed.",
+  "image": "docs/coordination/visuals/mint-reader36-verdict.png",
+  "caption": "Grounded Chrome frames on the two offsets and two residential lanes, with contact counts by mode.",
+  "source": "docs/coordination/mint-reader36.md",
+  "hash": "a2b18b6759b7726c9551b3833fd0e1763638d952a66a1ca3bf384baf015537bc"
+}

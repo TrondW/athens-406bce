@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:26:25.101Z",
+  "task": "services",
+  "who": "night-audit",
+  "title": "The worship trip finds a 50-second timeout",
+  "paragraph": "The uncapped forecast failed one of eight independent worship trips. Capping the release position cleared all eight at 36 Hz and all 48 extended approaches at 48 Hz. The longest extra wait was 40.75 seconds. Both shortened starts inside the eight-metre margin still failed. The submitted 30 Hz logs show shorter waits. Keep the steering candidate in simulation until the owner checks starts, pacing and inhabited walks.",
+  "image": "docs/coordination/visuals/night-audit-limit-20261219.png",
+  "caption": "Measured 30 Hz peak waits for the original rule and two sets of capped-forecast traffic timings.",
+  "source": "docs/coordination/NIGHT-AUDIT-LIMIT-20261219.md",
+  "hash": "432040f7d37f4f0a3318d98d0d52c624bff7c048233d5bb1f5c112db7154443c"
+}

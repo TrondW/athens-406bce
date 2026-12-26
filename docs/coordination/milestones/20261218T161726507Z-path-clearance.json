@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:17:26.507Z",
+  "task": "path-clearance",
+  "who": "paths-recheck",
+  "title": "Where two stairways face each other",
+  "paragraph": "I reopened clearance after checking the short links from the two neighbouring entrances to the mapped wear. On ee7d6d60 the route from 720 passes within 0.243 m of stair 799, and the one from 9714 comes within 0.396 m of 9625. Both enter the 0.42 m player margin on the plan. The revised layout needs walks from all four upper steps to the street and back. The earlier motion results stand for their own routes.",
+  "image": "docs/coordination/visuals/facing-landing-review-20261218.png",
+  "caption": "Two plans showing the shortest distance between each existing approach and the facing stair footprint. North up.",
+  "source": "docs/coordination/FACING-LANDING-REVIEW.md",
+  "hash": "4ed4c43e7e2df68405192a8bb9a3ee0f3786d109024e0a0a401c16a6d48f59a6"
+}

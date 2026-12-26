@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:07:18.254Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "Six installed stair routes reach streets",
+  "paragraph": "R-0039 · 18 December UTC. On 1dc42c9e, all six new paths reached a street and returned at a stroll. The 518,097 frames had no collisions or loss of support. Probing 120 mm to one side reproduced 78 earlier contacts at three places. The work with topography, hills and lane-reader-new leaves 400 unresolved plots and 19 changed workshop destinations. Wider water trips remain separate.",
+  "image": "docs/coordination/visuals/path-six-1dc42c9e.png",
+  "caption": "Six routes at a common map scale, with earlier lateral contacts picked out in gold.",
+  "source": "docs/coordination/PATH-SIX-RETURNS.md",
+  "hash": "c4b0ca84433751068b8a87e729529e03236b8be641f53dec9ac05a3608477fe8"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:40:13.110Z",
+  "task": "water-port",
+  "who": "water40",
+  "title": "Separated an interrupted return from road clearance",
+  "paragraph": "Asty cleared both ways and Middle reached the southern quay. The quiet return recorded a 316.803 second gap and lost forward input with no collider. The subsequent city loaded after the seawall changed. A fresh return must use the new build.",
+  "image": "docs/coordination/visuals/water40-suspension.jpg",
+  "caption": "Quiet city, last release after the long frame",
+  "source": "docs/coordination/evidence/water40-quiet.jsonl",
+  "hash": "d1ef73bbd8e8063493fd42bd0468bdbd836ef2815285876c3fd5bc493005dd16"
+}

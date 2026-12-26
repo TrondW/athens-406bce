@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:16:14.898Z",
+  "task": "scene-tripods",
+  "who": "fleet-tripods",
+  "title": "Tripods archive and support audit",
+  "paragraph": "Reviewed both archived native nine-view sets. Recovery fails timing, includes a population log error, and has no verified motion/contrast. Current 390 offering ring vertices pass contact and the 35.503m stock route clears listed obstacles; eight scoped tests pass. The diagram is not live game evidence. Summit holds first capture slot; independent cinema critic requested.",
+  "image": "docs/coordination/visuals/fleet-tripods-audit-20261219.png",
+  "caption": "Matched archived FPS and actual model stock-route/support diagram; not live acceptance.",
+  "source": "docs/coordination/FLEET-TRIPODS-20261219.md",
+  "hash": "584644f393609d4d31f1553ff21a72436a154cbf0e561b70fdf0bac3d45586b7"
+}

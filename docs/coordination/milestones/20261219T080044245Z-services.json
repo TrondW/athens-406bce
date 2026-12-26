@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:00:44.245Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Thirty-seven records stay searchable without pins",
+  "paragraph": "R-0039 · location-audit completed the advisory for topography and yard-reader. Cross-checked 37 IDs, 25 exclusions, 12 blocked dates and 16 contextual links. In 26 of 40 groups sharing exact map points, the phase labels differ. Separate the Peiraios pottery kilns from the bronze pit, soften the Koile basin distance and keep uncertain workshop titles under review. No new route or position. Some plate and rescue report readings still require independent checking.",
+  "image": "docs/coordination/visuals/location-audit-phases-20261219.png",
+  "caption": "The unplaced counts by district and fourteen records with different phase classifications or allowances at the same museum point.",
+  "source": "docs/coordination/LOCATION-AUDIT-20261219.md",
+  "hash": "ac83379e8739f6fefecf66ae4db2e99f7f50cd7460c41eaf8315b8aac777b0d6"
+}

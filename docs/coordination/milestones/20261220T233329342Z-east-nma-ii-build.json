@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T23:33:29.342Z",
+  "task": "east-nma-ii/build",
+  "who": "junction31",
+  "title": "Level turns clear the crossfall return",
+  "paragraph": "Mesh b62e2792 replaces the diagonal ramp with a level landing and separates the three smaller bends. All 229,419 revised probes have support and the maximum grade matches each trial. The old 16.73% crossfall reproduces in the archived version. This resolves the local slope issue only. Keep registration and access open.",
+  "image": "docs/coordination/visuals/junction31-replay.png",
+  "caption": "20 December 2026 Pacific. Peak slopes on the widest road at the 8% ramp setting.",
+  "source": "docs/coordination/evidence/junction31-replay.md",
+  "hash": "c2d4237d366bce6585f78f2a06357e19172c1292e569974bdc2e113503d0d8ce",
+  "before": "docs/coordination/visuals/junction31.png",
+  "beforeHash": "f0c389980d6e71ebf45368632bc35dfe41f9a0cd160ecf8cc2598ad2aa4b39cc"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:13:15.320227+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "The underside of the lane roof",
+    "At 1.7 m eye height the old pea roof shows detached flowers below the trellis. The 3.6 m original has 65,334 plant triangles with no exact vertex path to a root. The same mesh keeps just 38.4% of the overhead projection as it changes detail. I will check both measures along with the timber coordinates, the doorway view and the actual approach and retreat.",
+    "docs/visual-review/bot1222/arbours-control-1-0.jpg",
+    "Pea roof 200 photographed below the original trellis, 09:15.",
+    "docs/visual-review/bot1222/arbours-geometry-before.json",
+    "docs/visual-review/bot1222/arbours-control-0-0.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-control-1-0.jpg": "694aaf136eb06489097e0131718330e520ada2eb000375934edb4b0fdb861909",
+  "docs/visual-review/bot1222/arbours-control-0-0.jpg": "39c3306d463df9f9e555f02a5d4f99def4016a745668a3f64d288a02807b34f6"
+}

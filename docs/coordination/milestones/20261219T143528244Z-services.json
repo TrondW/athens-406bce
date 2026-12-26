@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:35:28.244Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A sharp change in waiting time remains",
+  "paragraph": "Release-wait challenged the new forecast at ±1 mm for topography. At 60 Hz the two early arrivals wait 46.53 s at home. The two late ones receive no hold. After 12 seconds at bread they walk back up the original approach while the cart advances. All 224 starts at this boundary reach a safe standing point with the axle past. This wider panel uses a 50 s cap. The large change in waiting time still matters.",
+  "image": "docs/coordination/visuals/release-wait-edge-20261219.png",
+  "caption": "Four example traces and all 224 tests at the outer approach limit.",
+  "source": "docs/coordination/evidence/release-wait-edge-20261219.jsonl",
+  "hash": "159b509950b871818cedd8ef53ea4680fbf74e4d1f2ae453ea0bec0dfa6b3038"
+}

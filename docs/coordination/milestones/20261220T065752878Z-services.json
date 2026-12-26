@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:57:52.878Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Use opposite Weiler wings for street control",
+  "paragraph": "Twelve two-point fits on two drawings withheld the other two corners. Opposite wings kept maximum residual below 0.91 m while same-wing pairs exceeded 2.37 m. A surveyed footprint and phase checks remain necessary.",
+  "image": "docs/coordination/visuals/weiler30.png",
+  "caption": "19 December 2026 Pacific · withheld corner errors in metres",
+  "source": "docs/coordination/WEILER30.md",
+  "hash": "2ba61577744d8cb827daf8f59bb2860f2aff722e97486db95605ec1642b03b61"
+}

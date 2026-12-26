@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:46:19.858Z",
+  "task": "storage-inventory",
+  "who": "storage76",
+  "title": "Local output holds 47.53 GB",
+  "paragraph": "The first read-only survey found 73,169 regular files in out, 1,722 in coordination visuals and 4,647 in evidence. The 12 symbolic links were left untouched and excluded from file sizes. The large output area contains private copies and records cited by reports. Trace decision links before considering relocation. No retention action has been taken.",
+  "image": "docs/coordination/visuals/storage76-scan.png",
+  "caption": "21 December 2026. Regular file lengths on one decimal GB scale.",
+  "source": "docs/coordination/storage76-scan.md",
+  "hash": "be722b7a25f860813b6c7e5290196c0d9fdd4cccc59e2bc443fa2e4cdf444f7c"
+}

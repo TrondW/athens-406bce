@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:17:33.285Z",
+  "task": "masonry",
+  "who": "helium-masonry",
+  "title": "Skambonidai solid wing, drip basin & bypass map",
+  "paragraph": "Reproduced eave-reader.mjs at lot--2273--7542 (59.873 mm rear clay offset, 16.50 m² sky, 12/12 sightlines blocked) and mapped the solid 3.842 m front wing, doorways, eave drip overflow and bypasses at capsule radii 0.42 m and 0.50 m. No uncut path reaches the court hollow (5.80 m of the proposed turn lies inside the wing; 22.87 L ponds to the 69.151 m east wall base, 0.514 m above exterior grade). A 1.05 m dogleg blocks all straight rays for r=0.42 m, while a 1.20 m cut for r=0.50 m leaks diagonally. Exterior east bypass clears at 13.44/13.68 m (no gate). Read-only diagnostic; masonry remains open.",
+  "image": "docs/coordination/visuals/helium-masonry-eave-20261218.png",
+  "caption": "Annotated plan, rear-eave section A-A' (59.873 mm clay lip inset), trapped-basin section B-B', and r=0.42/0.50 m bypass table for lot--2273--7542 (git 63e5d223b9a8).",
+  "source": "docs/coordination/HELIUM-MASONRY-EAVE-20261218.md",
+  "hash": "705428816aadd70af5300e0dfb06f838f82481f5e9ad95d64ce5742092b5d8f0"
+}

@@ -4,7 +4,7 @@
 
 ## First five minutes
 
-Use the same Athens checkout for claims. Run these commands from its root with a recent Node release and the [project dependencies and terrain](../../README.md#run-locally). Do not reinstall dependencies over a running worker. The local tree may include newer work than a Git checkout.
+Use the same Athens checkout for claims. Run these commands from its root with a recent Node release and the [project dependencies and terrain](../../README.md#run-locally). Do not reinstall dependencies over a running worker. Reports, registers and the activity log are in git. Most pictures, measurements and one-off capture scripts under `evidence/`, `visuals/` and `out/` are not: they stay in the shared folder on disk, so a fresh clone shows gaps in the timeline and lacks part of the proof behind a verdict. Add a file that code, a test or a guide names with `git add -f`.
 
 ```sh
 git status --short

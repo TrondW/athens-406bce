@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:15:16.013Z",
+  "task": "services",
+  "who": "provision-reader",
+  "title": "Cart 4 stays stopped after refusal",
+  "paragraph": "R-0039 · On guide 66e153a2, six carts and an active walker, 15 of 26 late changes of pace cleared the industrial bend. The other 11 correctly refused both sides without contact. In every refusal cart 4 stayed still for a further 25 seconds. Recheck yielding or retreat through a restart and a completed return. This is an independent offline control, with live and occupied checks open.",
+  "image": "docs/coordination/visuals/provision-reader-bread-late-20261219.png",
+  "caption": "Two pickup delays with a pause or ordinary walking interval after the second approach forecast",
+  "source": "docs/coordination/evidence/provision-reader-bread-late-20261219.md",
+  "hash": "f567e045242dddf4ff2cc4520946f528440873ea8a6759e8fcafa2892ff65c62"
+}

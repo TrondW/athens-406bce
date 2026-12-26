@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:29:38.135Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The full braking distance costs more than twenty seconds",
+  "paragraph": "Release-wait projected the 7.2 m brake radius along the walking line for topography. The first guard holds the walker at home until the axle leaves this area. All 20 close starts now clear, but the longest pause reaches 21.23 seconds and none of the ten immediate starts fits the original cap. The next test credits only the time the walker must take to reach the road.",
+  "image": "docs/coordination/visuals/release-wait-band-20261219.png",
+  "caption": "The private shoulder and the interval of potentially conflicting axle positions.",
+  "source": "docs/coordination/evidence/release-wait-first-20261219.jsonl",
+  "hash": "b5c305b506be88b9c6b9370639bd7da80c0475539e521345374f8011fc15d268"
+}

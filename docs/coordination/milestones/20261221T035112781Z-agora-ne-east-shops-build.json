@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:51:12.781Z",
+  "task": "agora-ne-east-shops/build",
+  "who": "roads-dec20",
+  "title": "Second shop connects west in the trial",
+  "paragraph": "Shear p. 138 identifies a west link in the eastern row. A patch tested in memory fits the 3.30 × 3.40 m bay and clears 56 two-way rays through the west partition. Triangle count, exterior collision and other lots stay unchanged. The rear room has no demonstrated entry. Door centres and the 406 phase remain uncertain. Awaiting independent review, with no production edit.",
+  "image": "docs/coordination/visuals/bay-fix20.png",
+  "caption": "Measured openings and modeled walls in the first wing. Schematic comparison, no Chrome capture.",
+  "source": "docs/coordination/bay-fix20.md",
+  "hash": "c63f57bffc42198156d5df07addc098bdf8c7d9c6fc017d104e1253f40f3670d"
+}

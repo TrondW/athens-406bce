@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T05:41:07.758Z",
+  "task": "scene-theatre",
+  "who": "helium-coordinator",
+  "title": "Theatre retaining walls smoothed and GI lift verified",
+  "paragraph": "Smoothed the oblique AF_KERB retaining-wall dark blotches in gl-finish-shader.js (16/16 gl-street tests PASS) and verified the Colab 3072 spp theatre.bin GI lift (9/9 irradiance tests PASS) with matched 1440x810 WebGL 2 Chrome captures (0 errors, 0 HTTP 404s). Alongside this, Round 9c gl-water.js ground-cover reflection culling cleared D03 on west-gates (418.5 ms -> 93.3 ms max, avg 17.22 ms, p50 16.6 ms, 29/29 water tests PASS). Independent critic helium-visual-critic awarded PASS across all three items.",
+  "image": "docs/coordination/visuals/helium-r9-theatre-smooth-20261220.png",
+  "caption": "Matched 1440x810 WebGL 2 Theatre of Dionysus after AF_KERB blotch smoothing and theatre.bin GI lift",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "c553bdb66a66a6aa4ad2b5ae1ddf8766e249891379a99f449dc8a18744370e24",
+  "before": "docs/coordination/visuals/helium-r8-theatre-polish-20261219.png",
+  "beforeHash": "b34b8a057cdbafae568b5818adfb51a69120853f97d7bdd57cb32faaf9fb0e33"
+}

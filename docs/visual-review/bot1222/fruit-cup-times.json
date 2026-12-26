@@ -1,0 +1,226 @@
+{
+  "method": "WebGL 2. No screenshot during timed keys. Each leg is a real forward or reverse key press. Distances are horizontal displacements, not commanded speed. Measured on shared hardware, with other active jobs possible. No causal interpretation of start times. Process counts include ordinary Chrome windows. The 95th percentile uses the nearest rank of the stored intervals in milliseconds. Thresholds use unrounded worst intervals. FPS as logged to two decimals.",
+  "date": "2026-12-22T10:46:30.831Z",
+  "walks": [
+    {
+      "f": "fruit-cup-seat-0",
+      "subset": "original",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.501,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 6,
+        "seconds": 19.28,
+        "frames": 1157,
+        "average": 60,
+        "floor": 60,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "worst_ms": 16.800000000017462,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 12,
+        "seconds": 38.58,
+        "frames": 2315,
+        "average": 60,
+        "floor": 60,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "worst_ms": 16.800000000017462,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0.843
+      }
+    },
+    {
+      "f": "fruit-cup-seat-0",
+      "subset": "revised",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.501,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 6,
+        "seconds": 19.3,
+        "frames": 1152,
+        "average": 59.69,
+        "floor": 58.14,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.400000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 12,
+        "seconds": 38.58,
+        "frames": 2306,
+        "average": 59.77,
+        "floor": 57.83,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 49.900000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0.843
+      }
+    },
+    {
+      "f": "fruit-cup-seat-1",
+      "subset": "original",
+      "mode": "inhabited",
+      "initialLoadSeconds": 31.369,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 8,
+        "seconds": 25.73,
+        "frames": 1535,
+        "average": 59.65,
+        "floor": 58.14,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.400000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 16,
+        "seconds": 51.5,
+        "frames": 2792,
+        "average": 54.22,
+        "floor": 41.04,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 33.3,
+        "worst_ms": 33.5,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0.843
+      }
+    },
+    {
+      "f": "fruit-cup-seat-1",
+      "subset": "revised",
+      "mode": "inhabited",
+      "initialLoadSeconds": 31.369,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 8,
+        "seconds": 25.72,
+        "frames": 1516,
+        "average": 58.95,
+        "floor": 53.13,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 50,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 16,
+        "seconds": 51.46,
+        "frames": 2781,
+        "average": 54.04,
+        "floor": 40.94,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 33.3,
+        "worst_ms": 33.40000000002328,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0.843
+      }
+    }
+  ]
+}

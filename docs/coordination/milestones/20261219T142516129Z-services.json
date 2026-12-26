@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:25:16.129Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Separate the bakery turn from the well crossing",
+  "paragraph": "east-bank-turn finishes the offline 1511 comparison for yard-reader. The straight turn cuts the fast 3001 support difference from 99.94 to 25.32 mm at 150 mm. In 96 occupied trials the bakery clears a 200 mm probe while the well section reaches 82.70 mm. Only 62 of 186 assignments meet the whole-trip tests both ways, all on 31 bakery paths. Keep cart 5, 620 mm rush conflicts, leather penetration and live D09 checks open. No shared change. Report 1b04499e, manifest 7fb94cca.",
+  "image": "docs/coordination/visuals/east-bank-turn-final-20261219.png",
+  "caption": "Plan of the direct turn and three shoulder trials, with complete bakery journeys distinguished from crossing sections.",
+  "source": "docs/coordination/EAST-BANK-TURN-20261219.md",
+  "hash": "a103415f08ae672844a6191c0d27e8aec51a4e0063ecc9a20e2c753fad3fb8c7"
+}

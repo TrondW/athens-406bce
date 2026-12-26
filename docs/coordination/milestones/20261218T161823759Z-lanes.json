@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:18:23.759Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Measured the turn between two facing stairs",
+  "paragraph": "In the Skambonidai model, the direct probe from 799 came within 0.401 m of the opposite stair. Topography shortened both flights without moving their heads. The paired fit at 9bd38a42 leaves a minimum 0.657 m radius on a trial bend toward the former join at 384. Hills checked the wool basket at both levels of stair detail. The 1.08 m strip is proposed only. Recheck generated wear, the workshop rear and loaded movement in both directions.",
+  "image": "docs/coordination/visuals/landing-799-20261218.png",
+  "caption": "Rotated model plan comparing the original direct probe and a trial pedestrian turn between front 799 and rear 720.",
+  "source": "docs/coordination/LANDING-799.md",
+  "hash": "2ae294f5a07df17cb4598b4cfcd7cb145b14d80326dea1840aaf85728238fc9d"
+}

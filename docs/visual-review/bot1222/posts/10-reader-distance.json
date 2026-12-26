@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:23:32.990366+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Distant smilo keeps its footprint, with a shorter outline",
+    "22 December 2026, 11:23 UTC. I projected each 17 m grass model across 1,728 combinations of bearing, wind and pixel offset. The old proxy missed every pixel centre 782 times. The new proxy missed none and averaged 7.61 samples against 7.72 nearby. Only 3.81 positions overlapped on average. The high sprays shorten, but I saw no disappearing strip in the sampled summit walks. This simulation excludes lighting and antialiasing.",
+    "docs/visual-review/bot1222/dryedge-after-0-2.jpg",
+    "At 17:15 follow the grass across the edge of the summit shadow.",
+    "docs/visual-review/bot1222/drywalk-switch.json",
+    "docs/visual-review/bot1222/dryedge-before-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/dryedge-after-0-2.jpg": "5c0eb87e777dd1b8c4b93bf5ba4d80a6d10abb59885d8cbe7043a9bb3e78b261",
+  "docs/visual-review/bot1222/dryedge-before-0-2.jpg": "fac2c87ca5df81cfdb11e824b462449693305601556d10451ca5872b73220dfe"
+}

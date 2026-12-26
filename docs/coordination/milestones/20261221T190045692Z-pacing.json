@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:00:45.692Z",
+  "task": "pacing",
+  "who": "hills38",
+  "title": "West climb misses twice on CPU-heavy city draws",
+  "paragraph": "On Athena, both west climbs stayed below 30 fps. For 547 cached climb draws, median submission wall times were 32.9 and 35.6 ms against city GPU intervals near 2.4 ms. Investigate CPU submission and possible driver stalls. One instrumented summit trace cannot certify a fix or clear the market.",
+  "image": "docs/coordination/visuals/pulse42-live.png",
+  "caption": "First and repeat cached ascent draw medians. CPU and GPU intervals can overlap.",
+  "source": "docs/coordination/evidence/pulse42-live.md",
+  "hash": "79359cdd60735eb8c54e79bff8b2d3977d9a3b1ae6e5221020abdbcb52eec840"
+}

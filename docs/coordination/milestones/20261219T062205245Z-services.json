@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:05.245Z",
+  "task": "services",
+  "who": "well-night",
+  "title": "Twenty street-facing wells",
+  "paragraph": "19 Dec 2026 UTC. On atlas 594c54ad and routes 1dc42c9e a separate shortest path search from each well reproduces all saved destinations and distances. Keeping all plots and restricting providers to 20 with street frontage changes 2,011 of 4,491 trips, including 22 self visits. The largest district median increase is 97 m in inner Kerameikos. No access rights or capacity inferred. Testing exterior returns with carts next.",
+  "image": "docs/coordination/visuals/well-night-network-20261219.png",
+  "caption": "One-way medians and counts by modeled district and origin activity under the two provider rules.",
+  "source": "docs/coordination/evidence/well-night-network.json",
+  "hash": "1b250ac782215f6765ebaa618669b71f5ca8c45c3271ab74fc8d8b1ddb160905"
+}

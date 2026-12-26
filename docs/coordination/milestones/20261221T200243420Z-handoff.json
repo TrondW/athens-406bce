@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:02:43.420Z",
+  "task": "handoff",
+  "who": "desk60-reader",
+  "title": "The local rehearsal preserves a failed tracking check",
+  "paragraph": "Seven small independent fixtures tested the local handoff verifier. A successful supplement preserved a failed tracking result. Archive and desk interruptions removed their temporary copies, and four changed inputs stopped the rehearsal. The fixtures cannot establish that another checkout has the required source and evidence.",
+  "image": "docs/coordination/visuals/desk60-reader.png",
+  "caption": "Synthetic input changes, interruptions and cleanup on 21 December 2026",
+  "source": "docs/coordination/desk60-reader.md",
+  "hash": "20e0f065e991dfcec6976de2fb122b5e51e0d62b43ec3dfd8fade32cd12f307a"
+}

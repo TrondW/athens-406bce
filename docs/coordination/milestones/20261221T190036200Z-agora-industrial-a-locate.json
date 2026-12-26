@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:00:36.200Z",
+  "task": "agora-industrial-a/locate",
+  "who": "axis-check39",
+  "title": "Nearest edges leave House A outside the cell",
+  "paragraph": "The closest outline lies 58.07 m from A 20 and still misses by 14.15 m after illustrative allowances. B could overlap its wider area. Field notes support a conditional raised interior while two candidate bearings disagree by 4.58 degrees. Keep both locations open pending station ties and original wall faces.",
+  "image": "docs/coordination/visuals/young-reader54.png",
+  "caption": "Centre and nearest outline distances to A and B search cells in metres",
+  "source": "docs/coordination/young-reader54.md",
+  "hash": "94a6607abd150a899f4c545dd24dac1c06235fd9033810e4f5f20620ca299dea"
+}

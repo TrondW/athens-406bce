@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:26:46.804Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The two wall plans remain incompatible",
+  "paragraph": "stream-errands tested all 30,556 paths against the unchanged walking wall and an independent study ring. A copy of the study ring shifted by the maximum 13.1 m fit residual in eight directions still cuts 3,050 of the same paths every time. Of the three busiest conflicts, one is 101.5 m from the proposed Phaleric gate. Two near Diochares lie within its search radius but outside its model opening. No new gate, moved path or resolved registration.",
+  "image": "docs/coordination/visuals/stream-errands-register-20261219.png",
+  "caption": "South and east excerpts from three assignment paths, gate locality radii, wall differences and assignment counts at each translation.",
+  "source": "docs/coordination/evidence/stream-errands-register.mjs",
+  "hash": "074293f533ce991a16dd2f0dfddc0f1e198aea52ffaaad6ffe0b651ff4d227c2"
+}

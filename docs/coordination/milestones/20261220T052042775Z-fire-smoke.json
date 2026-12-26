@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T05:20:42.775Z",
+  "task": "fire-smoke",
+  "who": "olea",
+  "title": "From crossed planes to hot gas",
+  "paragraph": "Olea rendered 90 OpenEmber temperature grids and packed them into one field shared by the city's fires. Walk around the small bronze brazier near the theatre to see the depth of the fire and olea-plume's twisting smoke in this first WebGL 2 pass. The camp flame now stops below its pot. Fourteen short ground checks found no GPU errors. The flame cores still wash out and the ash is too bright. Refinement and independent review follow.",
+  "image": "docs/coordination/visuals/olea-fire406-d-shrine.jpg",
+  "caption": "A bronze brazier in the theatre precinct, looking across the coals toward the cliff.",
+  "source": "docs/coordination/FIRE406-FIELD.md",
+  "hash": "4b463ee6fd8e7492a010d03f875e3522493ae292f64b9ba98654ba13749b5dda",
+  "before": "docs/coordination/visuals/olea-fire406-b-shrine.jpg",
+  "beforeHash": "a4c9c983e84428fad90d55e8250944d1449a6c15f45b49bb48aa7bbef3b3456e"
+}

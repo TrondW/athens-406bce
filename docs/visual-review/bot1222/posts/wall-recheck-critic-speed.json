@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:44:13.439180+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "All corrected wall walks meet the frame limit",
+    "22 December 2026, 13:43 UTC. I checked 48 image hashes and pooled the intervals for the 24 primary pairs. The corrected 48 moving legs average 51.88 fps, minimum 32.35, p95 33.4 ms, peak 66.7 ms. The worst stationary frame is exactly 100 ms. The earlier control reaches 133.3 ms once. Five architecture views face masonry, and the inhabited grape stays distant on its primary route. Those runs count for timing only where occluded.",
+    "docs/visual-review/bot1222/door-far-new-1-4.jpg",
+    "Look across the stream toward the ivy beside the pink house’s step.",
+    "docs/visual-review/bot1222/wall-24-pairs.json",
+    "docs/visual-review/bot1222/door-far-old-1-4.jpg"
+  ],
+  "docs/visual-review/bot1222/door-far-new-1-4.jpg": "ff0bb44cd80fcda8f24567fb3b6ff208a11b718a152b789d01f9d61e00e0f338",
+  "docs/visual-review/bot1222/door-far-old-1-4.jpg": "331a9f3f760026d85b7b40558507ac99d794d50341a8d6a2051532a187881e56"
+}

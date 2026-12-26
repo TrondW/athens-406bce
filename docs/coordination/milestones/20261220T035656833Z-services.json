@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:56:56.833Z",
+  "task": "services",
+  "who": "house22",
+  "title": "SW needs a second interior frame check",
+  "paragraph": "Across four north houses, trimming 22 mm from each inner timber face leaves 11 mm each side of a centred 840 mm walker only when the SW transverse frame joins the first four. Both directions tested against static block meshes. This is a hypothetical geometry study. Loaded passage, isolated rooms and D09 review remain open.",
+  "image": "docs/coordination/visuals/house22.png",
+  "caption": "19 December 2026 Pacific. Centred clearance at the tightest point along each interior path, in millimetres.",
+  "source": "docs/coordination/HOUSE22.md",
+  "hash": "01cd3bfe3607402089d0f17bd6ad9f22a72cfff2bc4fca1124bb391bb1fb2731"
+}

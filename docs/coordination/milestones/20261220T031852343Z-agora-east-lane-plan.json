@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:18:52.343Z",
+  "task": "agora-east-lane/plan",
+  "who": "topography",
+  "title": "North entrances still fail at three outer edges",
+  "paragraph": "Topography and house21 reproduced the centred 1.04 m fit at four entrances with a trial 5.5% cross slope. This requires a different datum. Only NW holds across 1.50 m. Keep the current build pending shoulder, drainage and D09 checks. No dated threshold or walkability claim.",
+  "image": "docs/coordination/visuals/landing21.png",
+  "caption": "First rise above the sampled lane in mm for two widths, 19 December 2026",
+  "source": "docs/coordination/LANDING21.md",
+  "hash": "01cc522830760eacd5bd55e3d47491cdae147f7ea6e1f31e517aed23ef1ee0a6"
+}

@@ -1,0 +1,93 @@
+{
+  "time": "2026-12-22T15:28:43.279Z",
+  "index": "mask-all.json",
+  "method": "A camera is one session stop. Moving includes one approach and one retreat per stop. Idle is the initial stationary sample excluding gestures. Aggregate fps are frame counts divided by total sample durations from the logs. Percentile by nearest rank from logged frame intervals. Every group retains the minimum measured leg, worst frame and number of misses. Cold load separately gives seconds from navigation to scene readiness. No controller photo captures during measurements.",
+  "before": {
+    "files": [
+      "mask-before-0",
+      "mask-before-1"
+    ],
+    "cold": [
+      29.489,
+      35.112
+    ],
+    "hosts": [
+      2,
+      2
+    ],
+    "moving": {
+      "legs": 28,
+      "frames": 5615,
+      "seconds": 101.29520000000002,
+      "avg": 55.43,
+      "min": 28.48,
+      "max": 60,
+      "p95": 33.3,
+      "peak": 383.4,
+      "misses": 3,
+      "slow": 1,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 14,
+      "frames": 2867,
+      "seconds": 50.63139999999998,
+      "avg": 56.620000000000005,
+      "min": 35.12,
+      "max": 60,
+      "p95": 33.3,
+      "peak": 33.5,
+      "misses": 0,
+      "slow": 0,
+      "scale": [
+        1
+      ]
+    }
+  },
+  "after": {
+    "files": [
+      "mask-after-0",
+      "mask-after-1"
+    ],
+    "cold": [
+      29.412,
+      31.265
+    ],
+    "hosts": [
+      2,
+      2
+    ],
+    "moving": {
+      "legs": 28,
+      "frames": 5586,
+      "seconds": 101.34600000000005,
+      "avg": 55.120000000000005,
+      "min": 23.29,
+      "max": 60,
+      "p95": 33.3,
+      "peak": 50.1,
+      "misses": 4,
+      "slow": 0,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 14,
+      "frames": 2830,
+      "seconds": 50.68100000000001,
+      "avg": 55.84,
+      "min": 28.37,
+      "max": 60,
+      "p95": 33.3,
+      "peak": 116.7,
+      "misses": 1,
+      "slow": 2,
+      "scale": [
+        1
+      ]
+    }
+  }
+}

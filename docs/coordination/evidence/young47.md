@@ -1,0 +1,51 @@
+# Houses A and B on the Agora findspot grid
+
+21 December 2026 Pacific · Roads contributing to agora-survey · independent review requested from survey
+
+**Use the two excavation areas for research only.** The control for House A is the A 20 findspot cell. For B the evidence identifies a part of the street and deposits on opposite sides of a wall in A–B 19–20. Those cells overlap. They do not define two parcel boundaries, a street alignment, a doorway or the date of the current ground. Keep both installed polygons returned. No change to the city, registers or terrain is proposed in this evidence packet.
+
+![Grid locations and wall checks](../visuals/young47.png)
+
+## Independent context references
+
+Rodney S. Young, [Hesperia 20 (1951), pp. 191–195](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=57) and [p. 197 notes 81–82](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=63). I followed the inventory numbers to the American School's Agora excavation catalogue and field books. These provide contextual controls independently of the fitted A/B corner. They document the same excavation and should not be counted as separate modern surveys.
+
+| Control | Catalogue and section ΞΞ | Extent of evidence |
+|---|---|---|
+| A | [A 20:6](https://www.agathe.gr/id/agora/deposit/a%2020:6) explicitly equates the Brown House with published A. [P 17137](https://www.agathe.gr/id/agora/object/p%2017137) is lot 109 at 105–107 / ΛΔ–ΛΘ, [P 19880](https://www.agathe.gr/id/agora/object/p%2019880) is lot 124. | Both are assigned to early floor fill. The register groups multiple construction phases. The [10 July 1946 notes, pp. 537–538](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-3-73) separate different components of layer VI and raise a later interpretation for the water-laid sand. [Pages 539–540](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-3-74) describe the provisional ground level. Do not identify the sherd with either face of the bedding trench. |
+| East of B | [P 17224](https://www.agathe.gr/id/agora/object/p%2017224) at 95–98 / ΛΔ–ΛΖ and [P 17432](https://www.agathe.gr/id/agora/object/p%2017432) at 94–98 / ΛΓ–ΛΖ, lot 29, [A–B 19–20:2](https://www.agathe.gr/id/agora/deposit/a-b%2019-20:2). | Young assigns these to the street side. [Field pp. 679–680](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-4-45) follow the sandy layer VII between the polygonal wall and drain. The larger deposit also contains later filling. |
+| West of B | [P 17291](https://www.agathe.gr/id/agora/object/p%2017291) and [P 17290](https://www.agathe.gr/id/agora/object/p%2017290) at 99–102 / ΛΘ–ΜΓ and [P 17226](https://www.agathe.gr/id/agora/object/p%2017226) and [P 17225](https://www.agathe.gr/id/agora/object/p%2017225) at 99–102 / ΛΘ–ΜΒ, lot 42, layer IV. | [Field pp. 663–664](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-4-37) relate the western face to layer IV. Do not merge [P 17278](https://www.agathe.gr/id/agora/object/p%2017278), 95–98 / ΛΗ–ΜΒ, lot 36, layer VI, with these four simply because it appears in the same note. |
+
+The ΞΞ excavation designations are recorded exactly as ranges. Their station conversion to the later Agora grid is not established here. We do not turn the sherd positions into wall pins. The spatial units used below are the broader letter-number cells in the deposit identifiers.
+
+### The western floor and earlier street
+
+The excavator's [section ΞΞ 4, p. 675](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-4-43) labels the interior west layer IV, exterior east VII and a separate east III at the later drain. [Page 686](https://www.agathe.gr/id/agora/notebookpage/%CE%9E%CE%9E-4-48) takes IV and VII as the surfaces associated with this wall and measures down from the surviving top. I read approximately 0.30 and 1.25 m respectively, giving 0.95 m of relief. The excavator makes that association conditional. The section is schematic. No slope or absolute scale was extracted from the drawing. Young's final account gives 0.30 and 1.20 m, a difference of 0.90 m. The 0.05 m discrepancy remains. The nearby 63.48 west and 62.55 east figures on [Young fig. 7](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=55) give 0.93 m. They are offset observations, without proof of the same station, floor episode or a common vertical datum with the game. Keep the raised interior relationship. No invented steps, threshold or ancient elevation at summer 406 BCE.
+
+## A direct check on the published grid
+
+I read [Travlos' actual-state grid in Meritt 1996 fig. 5, p. 142](https://www.ascsa.edu.gr/uploads/media/hesperia/148455.pdf#page=22) at 167 dpi for the column heads and 835 dpi for the southwest detail. The [earlier grid experiment](../NIGHT-VALLEY-GRID-20261219.md) supplies the Tholos reference at 37.974874 N, 23.721934 E, the 100 m bar and the north correction. Origin 37.9715 N, 23.7267 E with east-positive X, south-positive Z and up-positive Y, metres. The sole Tholos tie is a locality reference. This 1975 drawing shows several phases. Use the derived centres below only to find the cells in the research layer.
+
+| Search | Centre X, Z | Cell half diagonal | Current polygon centroid to nearest cell edge | Under stress after present uncertainty |
+|---|---|---:|---:|---:|
+| A 20 | −541.72, −200.44 | 14.08 m | 61.11 m | 17.19 m still outside |
+| A–B 19–20 | −531.63, −210.41 | 28.27 m | 34.26 m | 6.89 m overlap possible |
+
+The stress test sums 8 full-size 167 dpi pixels, 2% scale, 2° rotation at each centre and the current 28 or 26 m search allowance. It is a sensitivity test. It does not cover the modern geographic tie, field convention, excavation area outside a cell, phase identification or systematic map error. B's deposit includes both sides of a wall. Preserve the full deposit bounds instead of confining B to a 26 m circle. The A and B centres differ by about 14 m because of different cell sizes, not because that spacing was measured between houses.
+
+**Independent reading of the A/B joint.** Use Poppler 835 dpi crop X140 Y4150 W1320 H1460. Top left pixels increase right and down. The candidate A/B intersection is (592,1045). The projected B/C meeting is (738,893). This gives a 21.80 m run and an acute angle of about 63° toward the break at (644,1061). Do not treat the composite plate's short thick strokes as distinct jamb faces. The corresponding locations near (−542.50, −199.93) and (−527.30, −215.55) are diagnostic axes. The latter lies under or beside later occupation. Young measured from A's inside face and reports more than 21.50 m, with a further unknown extension south. This is not direct confirmation of wall length.
+
+- Tie only A/B to [the earlier figure 7 comparison](../NIGHT-INDUSTRIAL-20261219.md), retaining its north and scale. The joint at C differs by 0.76 m and the southwest C corner by 0.11 m. The candidate interior stub of B misses by 1.84 m and may be a different wall. A partition and west jamb candidates miss by 0.52 and 0.64 m. This is a local cross-check with shared underlying archaeology.
+- Hold those ends out entirely. Using the grid's street crossing with [Young fig. 1](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=2), 210 dpi full-page pixels (508,1544), (1325,388) and projected (1123,632), north down, 30 m over 442 px, gives misses of 3.37 m at A/B and 5.09 m at B/C. The B/C corner is covered by T. The second point is an intersection hypothesis, not an excavated corner pin. Do not erase the discrepancy with a rotation or fit.
+
+### Testing the clipped corner
+
+[Young pp. 190–193, figs. 7–9](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=56) distinguish the surviving northern edge of the corner from tooling farther south. On the fig. 7 raster at width 3200 rotated 180° crop X1060 Y2710, project the retained northern tip proxy (510,693) onto the north wall's heading from the independent prior trial. The east jamb at (441,709) is 1.41 m from that proxy. This is consistent within drawing uncertainty with the reported 1.50 m return. It does not solve the whole wall. The western abutment proxy (160,762) gives 7.13 m and even moving each pick six pixels per axis leaves at least 6.79 m. The jamb interval remains about 1.12 m versus the published 1.25 m. The interior partition proxy at (291,765) requires 0.67 m to be subtracted from the projected outside span to yield the reported 3.90 m clear room. Assigning a conjectural half metre would instead give 4.07 m.
+
+The wedge divergence on fig. 9 at 940 px page width, (216,794) to (557,754), is about 6.7° against the nearly horizontal later line. The corresponding fig. 7 proxy (511,694) to (538,920) gives about 6.8° against the vertical. The north face heading implies a steeper rotation of about 11.3° for an exactly square corner. The two drawings support a divergence without fixing the original bearing and face. Do not transplant the later drain, infer an eastern gate, shift the C/D doors or close the unknown southern boundary.
+
+## Review and downstream effects
+
+[Source script](young47.mjs) and [results](young47.json). Source drawings and notebook images were read in memory and are not redistributed. Run from the project root with `node docs/coordination/evidence/young47.mjs`. The register remained at SHA-256 `abd9f3f450a90cd9e73570ad685f3446a978cedfb3114fa0de4d51edfab336d9`. A changed-hash simulation without file writes makes 33 currently accepted stages stale, including all four stages of roads-f085. The precise set is recorded under impact and depends on the live board. Coordinate any regeneration and rechecks first. This evidence grants no build, access, lane, terrain or visual approval. See [Axiscritic28](../AXISCRITIC28.md) for the unresolved lane and grade transfer, [Draw34C](../DRAW34C.md) for the door conflict and [Boundary28](../BOUNDARY28.md) for the relative B/C trial.
+
+Recheck with `node --test --test-concurrency=1 docs/coordination/evidence/young47.test.mjs test/industrial-houses.test.mjs test/agora-quarters.test.mjs test/reconstruction.test.mjs test/athens-board.test.mjs test/industrial-access.test.mjs`. All 35 checks passed on the evidence and unchanged model.

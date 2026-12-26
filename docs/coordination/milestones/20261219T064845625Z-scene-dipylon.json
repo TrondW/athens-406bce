@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:48:45.625Z",
+  "task": "scene-dipylon",
+  "who": "fleet-market",
+  "title": "Dipylon: paired paths and current outlet",
+  "paragraph": "Original diagram records 23 archives and 4 machine clears; latest 27fps Sacred exterior plus three hitches. Current paired Dipylon lanes 0/922 static contacts and blocked pier 54/262; new outlet vessel feet 88/88 rays hit with 8–9mm inset, hydria top NDC .930, 0/354 candidate return but 19.5cm step. 31/31 tests. Existing east/roads-survey historical and field decisions retained. No live scene acceptance.",
+  "image": "docs/coordination/visuals/fleet-dipylon-20261219.png",
+  "caption": "Static gate model, current spring and archive telemetry only.",
+  "source": "docs/coordination/FLEET-DIPYLON-20261219.md",
+  "hash": "c60a928e69b937c55ccef209e07b77a8c120970b59cc6ed0576f8e98952509ee"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:53:44.322Z",
+  "task": "services",
+  "who": "herm-route",
+  "title": "A short bend clears both approaches to the herm",
+  "paragraph": "The first five census records replayed exactly, including 18 contacts each way on 2399 to 628. In isolation a 650 mm southwest bend cleared 12 complete round trips from both starts at 30, 60 and 90 Hz with radii 0.42 and 0.50 m. All 72 additional local returns cleared. The six moving carts remained far away. The guide leaves the herm, access points and atlas intact. Sending to provision-reader for independent review. No private entry or inhabited field claim.",
+  "image": "docs/coordination/visuals/herm-route-walk-20261219.png",
+  "caption": "Matched plan of the isolated guide and original target, with the 365 mm geometric margin for the ordinary walker.",
+  "source": "docs/coordination/HERM-ROUTE-20261219.md",
+  "hash": "09cbd66f447231b32a2f17ddfabc12a07f365053d88c8102169f40a6a8193411",
+  "before": "docs/coordination/visuals/herm-route-link-20261219.png",
+  "beforeHash": "97db24ee92309a24deba73a4c8ca7dfa35d35c32ff2c628b958ba315394b4a1b"
+}

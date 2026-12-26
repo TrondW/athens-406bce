@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:30:55.248Z",
+  "task": "path-clearance",
+  "who": "path-reader36",
+  "title": "All 204 route outcomes repeat",
+  "paragraph": "The guard and stall update changes the crowd source hash in each recording. Only one additional field changed, the local run timestamp. All residential and bakery results match, including the earlier side contacts and obstructed direct starts. The exterior route verdict stands.",
+  "image": "docs/coordination/visuals/path-reader36-installed.png",
+  "caption": "Run counts and frames in all five fresh recordings.",
+  "source": "docs/coordination/path-reader36-installed.md",
+  "hash": "627e3112191290ad40f16a9369cbbd4944ee40f5465dbfcd2824dabc296fbc8e"
+}

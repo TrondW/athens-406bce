@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:20:30.041Z",
+  "task": "services",
+  "who": "order-memory",
+  "title": "An earlier flat sample can conceal an uneven footprint",
+  "paragraph": "On repeating the 16 trial inputs in each order, three 6941 starts changed. Across 19 centre readings the largest shift was +5.125 mm at 60 Hz tick 3588. The earlier sample passed the flatness test and the affected centre would have failed it. Replaying the two coordinates alone reproduced the shift. The 200 mm bridge ramp objection is separate and remains open. No shared changes.",
+  "image": "docs/coordination/visuals/order-memory-repeat-20261219.png",
+  "caption": "Height differences on the second pass at four cells in three partial well trips.",
+  "source": "docs/coordination/evidence/order-memory-repeat-20261219.json",
+  "hash": "26c76e19822b20fc20cf807fac1bf8d0b515cacb3558dae187c59a1147aafde4"
+}

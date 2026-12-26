@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T00:22:08.285Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Tripods doorway plaques, shutters & pads differentiated (D13/D15)",
+  "paragraph": "Across the non-choragos Tripods hero facades, widened asymmetric shutter swing angles with per-building flip, alternated doorway votive pinax side/height/clay tint by archetype (omitted on tripods-kapeleion), and moved porch vessel pads to weathered Attic limestone while keeping choragos-house-south east-side coping and pads in trimGeos so all 5 baked choragos.bin light charts match (doorway-herm, facade, house-socle, rafter-stock, workshop-craft 38/38 PASS).",
+  "image": "docs/coordination/visuals/masonry-fronts-v3-pottery-of-euphronios-20261221.png",
+  "caption": "Pottery of Euphronios v3 — terracotta pinax right, varied shutter swing, weathered limestone coping/pads (hour 16.5, fov 48)",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "4e28939608fba1bdf3549c5d315db492ba3df6750744b8b12f4042de22368282",
+  "before": "docs/coordination/visuals/masonry-fronts-v2-pottery-of-euphronios-20261221.png",
+  "beforeHash": "ac05465e940ab1bf286d2d17e16ff1755fb7d5d32b9a9d049bc8fad5861aa419"
+}

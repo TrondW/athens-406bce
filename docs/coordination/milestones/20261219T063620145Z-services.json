@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:20.145Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "One cart still held at the well",
+  "paragraph": "19 Dec 2026 UTC. Completed the isolated cart 4 study with 26 installed water routes in both directions and five matched timing rules. Waiting from 12 m let all 52 walkers finish without contact, but one wagon failed the 15 m release check. Longer waits introduced new contacts or timeouts. Hold guide 46fa262f for provision-reader, the independent 4890 side-entry failure and live shoulder checks. No scene edits.",
+  "image": "docs/coordination/visuals/cart-supply-exit-20261219.png",
+  "caption": "Four side approaches compared across five waiting rules with six carts at 30 Hz.",
+  "source": "docs/coordination/CART-SUPPLY-20261219.md",
+  "hash": "85da31359668b536708e0eac5dc5153b7b837d10c72be039a24cdca031bd94f0"
+}

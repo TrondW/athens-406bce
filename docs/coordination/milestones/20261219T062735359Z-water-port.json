@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:27:35.359Z",
+  "task": "water-port",
+  "who": "helium-sack-polish",
+  "title": "Refined Piraeus grainSack tied cloth tops and seawall hangingFender drop",
+  "paragraph": "Replaced the flat wide saucer-like top cap inside grainSack() with a tighter 5-pleat gathered burlap ruffle, recessed dark tucked inner crown, and tilted dark hemp tie cord cinching the neck while keeping the smooth 10-sided plump belly intact. Also lowered hangingFender() along the seawall face (y=0.58..1.36, v=5.29..5.51) with a raised coping tie-off strap so fenders and vertical lanyards hang visibly clear of the stone coping. Combined buildPortModel() sits at 179,340 tris across 34 meshes (660 tris under the 180,000 cap); all 20/20 port and water tests pass (SHA-256 db24f5b397267713ea5b6e7cae1291883fda8478b0d91ff3a10b47c5b35fbc43).",
+  "image": "docs/coordination/visuals/helium-r6-piraeus-cargo-closeup-20261218.png",
+  "caption": "Baseline cargo close-up before refining grainSack tied tops",
+  "source": "src/world/port-model.js",
+  "hash": "e906a852e851ff01f8b8f7938d11cb49b572e33a71f89eebf44992f8c92b7e6e"
+}

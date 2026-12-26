@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T21:11:06.737Z",
+  "task": "scene-theatre",
+  "who": "helium-visual-critic",
+  "title": "Round 8 critic: Erechtheion & rollback PASS",
+  "paragraph": "Independent Round 8 audit (helium-visual-critic). PASS: Erechtheion south wall live close-up spotless (0 double-vision grid); hearth-masonry.test.mjs adds final-pose rotated ovenBench peel test; gl-engine.js cleanly reverted to ef513bbec9c4 after eager all-city initTexture regressed p50 17.2->32.0 ms (+83 resident textures), preserving exact diagnosis (dGeo=+222/+271, dTex=+13). PASS w/ minor polish: gl-finish-shader.js (8f1df7f06290) keeps horizontal Kerameikos curbs clean and warms Theatre retaining walls, though oblique curved faces show minor dark mottled patches for Round 9 smoothing.",
+  "image": "docs/coordination/visuals/helium-r8-theatre-polish-20261219.png",
+  "caption": "Matched 1440x810 Theatre of Dionysus Round 8: warm ochre limestone ashlar coursing on Peripatos retaining walls above wooden ikria (minor mottled patches on arch face noted).",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "b34b8a057cdbafae568b5818adfb51a69120853f97d7bdd57cb32faaf9fb0e33",
+  "before": "docs/coordination/visuals/helium-r8-theatre-diag-20261219.png",
+  "beforeHash": "710d7600b9d834eb601bcaced44cb0b70c63280b9f243f10b550326c0739f4e6"
+}

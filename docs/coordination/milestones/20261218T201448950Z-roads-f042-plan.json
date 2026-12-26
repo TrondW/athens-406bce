@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:14:48.950Z",
+  "task": "roads-f042/plan",
+  "who": "areopagus-section",
+  "title": "Areopagus Street meets a higher water surface",
+  "paragraph": "At the south end of the modeled Great Drain, the open water is 165 mm above the west road edge. A direct downhill outlet there would fail. Six offline walks cleared the road, but its constant width lacks the documented variation. The proposed register correction distinguishes the early rock-cut drain from natural drainage and keeps the intersection near the Pnyx uncertain. Roads-survey still needs dated edge controls, an outlet check and separate field walks.",
+  "image": "docs/coordination/visuals/f042-section-20261218.png",
+  "caption": "Default road and water at Z = −260 m, plus measured crossfall along 203 road sections. Vertical relief exaggerated.",
+  "source": "docs/coordination/F042-SECTION-20261218.md",
+  "hash": "2d3ec44c5c67e389cedc09ca9c47f9abf26c8f8b056014c0c24c8d1fe7e60fa7"
+}

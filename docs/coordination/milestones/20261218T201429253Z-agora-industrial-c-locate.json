@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:14:29.253Z",
+  "task": "agora-industrial-c/locate",
+  "who": "housec-trial",
+  "title": "The House C wall fits locally but misses House A",
+  "paragraph": "The isolated B and C trial shares 12.19 m of wall while preserving C and D. Continue the same frontage and it misses A by 4 m. Moving A to meet B leaves the model lane centre 1.85 m beyond the shifted north wall in projection. Both C6 outlets remain below the inferred lane. Keep the location open for a joint first-period fit. No changes to the survey or scene.",
+  "image": "docs/coordination/visuals/housec-trial-20261218.png",
+  "caption": "Existing model and trial in local metres. Teal shows the proposed common wall and frontage. Red marks the mismatch and shifted A wall.",
+  "source": "docs/coordination/HOUSEC-TRIAL-20261218.md",
+  "hash": "a96955358f6d61ae04a8ec13e06eb1be1dd808173c6048186072ab24f68c4e89"
+}

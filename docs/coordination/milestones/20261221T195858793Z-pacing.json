@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:58:58.793Z",
+  "task": "pacing",
+  "who": "pulse60",
+  "title": "Separate city selection from draw submission",
+  "paragraph": "The summit timing harness now splits the renderer into measured intervals and brackets two instrumented visits with standard controls. All 36 focused tests passed. The pictured values come from a synthetic clock. No live result or quality change yet.",
+  "image": "docs/coordination/visuals/pulse60-preflight.png",
+  "caption": "Synthetic 26-unit render showing nested draw and upload clocks on 21 December 2026",
+  "source": "docs/coordination/evidence/pulse60-preflight.md",
+  "hash": "4ec213203790915820574258f6f11fea2081bd983eb220f8cdb0ef3342a41cab"
+}

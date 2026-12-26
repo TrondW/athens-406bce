@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:06:58.861Z",
+  "task": "light",
+  "who": "topography",
+  "title": "West Gates spike moved and Tripods still differs",
+  "paragraph": "Topography and west checked the earlier timings and the current lighting export at 30a1684. Channel draw rose from 96.6 to 169.4 ms at matching XZ and shadow. Frame 478 alone compares two locations. Keep the rollback. Four lock inputs changed while the isolated regional receipt still reproduces. Installed Tripods remains stale. Restored the private desk through 969 milestones with two rechecks. No live capture or bake.",
+  "image": "docs/coordination/visuals/round9-preflight-20261219.png",
+  "caption": "Archived spike durations by route and render stage, with the Z2 sample separated from Channel.",
+  "source": "docs/coordination/ROUND9-PREFLIGHT-20261219.md",
+  "hash": "bd63f5324a21dfca40e30f17cd2ad03efea0354ffe50b685412ed673cc7690fe"
+}

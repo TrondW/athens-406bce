@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:05:17.406Z",
+  "task": "agora-south-road/locate",
+  "who": "sillcheck19",
+  "title": "Crossfall cannot expose both northern steps",
+  "paragraph": "At 30a1684 the dense model section leaves the NW and NE lowest treads buried by at least 712 and 352 mm even with level side lanes and favourable 5.5% transverse grades. Preserving the west control and nondecreasing road profile needs a front cut of at least 2.763 m at NW. Three checks passed. This bounds model alternatives only. Keep the 13 m tie and installation hold.",
+  "image": "docs/coordination/visuals/sillcheck19-bound.png",
+  "caption": "Road to lowest tread drop compared with the maximum fall on both transverse segments. Model sensitivity only.",
+  "source": "docs/coordination/SILLCHECK19.md",
+  "hash": "21e804687aecfdfd8d1b4e9a073851ae1f96dc97c092cb3e789e0463bce86c19"
+}

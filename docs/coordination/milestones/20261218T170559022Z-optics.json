@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:05:59.022Z",
+  "task": "optics",
+  "who": "roads-hills-reader",
+  "title": "Weather capture and checkpoint correction",
+  "paragraph": "After independent plant-catalogue return, fixed review iframe weather forwarding and sampled requested/observed/target/current state at start, still and end. Build identity remains explicitly null; caller label unverified. New schema separates older keys and explicit proof cannot resume with unverifiable build or weather. 46 affected tests pass. No older archive or rendering asset changed; true dry/wet motion, per-level scale, actual GPU costs and HDR remain field blockers.",
+  "image": "docs/coordination/visuals/optics-capture-correction-20261218.png",
+  "caption": "Original before/after capture data-flow diagram and offline test count",
+  "source": "docs/coordination/OPTICS-CAPTURE-CORRECTION-20261218.md",
+  "hash": "14ac59f7706c606f2071418a6b3ff15adf93670ecba6576de2336fa7b806c524"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:27:26.519557+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "plant-varieties",
+    "botany-reader22",
+    "All 168 specimen photographs match the catalogue",
+    "I checked the measurements, source forms and hashes for 61 original and 107 revised sheets against the two manifests. Of the 61 pairs, 39 photographs changed and 22 stayed byte-identical. All 46 single sheets are additions to the display. The one changed identifier is explained on the page. Yard sage was filed under thyme, and both sheets still show the same 0.59 m yard-herb study.",
+    "docs/visual-review/bot1222/specimens/revised-091.jpg",
+    "Yard sage at 0.59 m, original and revised studio photographs.",
+    "docs/visual-review/bot1222/studies.html",
+    "docs/visual-review/bot1222/specimens/original-053.jpg"
+  ],
+  "docs/visual-review/bot1222/specimens/revised-091.jpg": "bbb30415dffe94382007c12f1f3687cc6006bc139ac2e618d3b08b8adbebdee8",
+  "docs/visual-review/bot1222/specimens/original-053.jpg": "f7bb87ddcba270b4fc17e567a2908c2d955e3a6edfaa4e98b43ff76945e213bc"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T05:25:52.709Z",
+  "task": "fire-smoke",
+  "who": "olea-wick",
+  "title": "Three flames above the bronze bowl",
+  "paragraph": "At 14 h in the Parthenon, each of the three visible oil flames bends on its own cycle. The pale core narrows into a warm, translucent edge using OpenEmber’s colour ramp. Olea’s matched WebGL 2 walk also shows two new tapers on the Nikias bracket and glowing seams beneath the Tripods cooking pot. Four unpopulated 3.5 s sidesteps stayed grounded at about 60 fps, with an 18.8 ms peak. The lampstands remain an artistic interpretation. Independent rendering review is pending.",
+  "image": "docs/coordination/visuals/olea-wick406-20261219-temple-after.jpg",
+  "caption": "East chamber lampstand, architecture mode, 14 h, matched 1440 × 810 WebGL 2 frames.",
+  "source": "docs/coordination/FIRE406-WICK.md",
+  "hash": "66d539eff7b39b0851e88e2ef2673b3e98632c4667e404bc1d6e1300df95e61b",
+  "before": "docs/coordination/visuals/olea-wick406-20261219-temple-before.jpg",
+  "beforeHash": "9a3d204e76bc6e098e921c4ddec733bc0f42443faa97f5a3210e53ea21a65c69"
+}

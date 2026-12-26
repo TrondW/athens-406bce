@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:53:41.986Z",
+  "task": "circuit",
+  "who": "bath33",
+  "title": "Whole-loop rates hide nine slow departures",
+  "paragraph": "20 Dec Pacific. All ten study returns finished within 0.24 m, grounded and without logged contacts. Splitting at each recorded turn shows nine outward legs under 30 fps and eight loops with peaks above 100 ms. The morning Thriasian return reached 883 ms. The revised Node carving preload passed unexpected URL, damaged data, recovery and cache checks. Keep the live timing and pointer review open.",
+  "image": "docs/coordination/visuals/bath33gate-circuit.png",
+  "caption": "Five study routes at two hours, comparing outward, return and combined rates with peak intervals.",
+  "source": "docs/coordination/BATH33GATE.md",
+  "hash": "262a5a670967b6ed985525c78f4f0fd8c68fc2601058d4164176c8eeb6ca2e70"
+}

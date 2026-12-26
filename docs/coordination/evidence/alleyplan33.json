@@ -1,0 +1,41 @@
+{
+  "id": "agora-ne-alley",
+  "scope": "Local section and source comparison only",
+  "target": "Summer 406 BCE",
+  "frame": "Nominal west margin at x = 0, east positive in metres. No northing origin or world transform.",
+  "reported": {
+    "direction": "approximately north–south",
+    "widthEstimate": 2.20,
+    "widthIncludesGutter": null,
+    "west": "Curved stone gutter by early wall fragment beneath later court",
+    "east": "House J side, early edge alignment unknown",
+    "roadMetalFound": false,
+    "source": "Section Ω (1971), pp. 22–24 and Shear (1973), pp. 151–152"
+  },
+  "unknown": {
+    "groundY": null, "bearing": null, "longitudinalGrade": null, "crossfall": null,
+    "wallHeight": null, "wallBase": null, "wallFabric": null,
+    "gutterWidth": null, "gutterDepth": null, "gutterRadius": null,
+    "gutterInvertY": null, "outlet": null, "flowDirection": null,
+    "surfaceMaterial": null, "northEnd": null, "southEnd": null, "summerOperation": null
+  },
+  "trial": {
+    "westernReferenceX": 0, "nominalEasternX": 2.2,
+    "outlineOnly": true, "worldTransform": null, "links": [],
+    "entrances": [], "flowEdges": [], "collisionSurfaces": [], "worldMeshes": []
+  },
+  "comparisonOnly": {
+    "phase": "Fourth century BCE",
+    "moveEastApprox": 7, "widthApprox": 2.5, "porosGutterWidthApprox": 0.55,
+    "exclude": ["expanded G", "eastward realignment", "branching poros gutter", "restored gates and doors"]
+  },
+  "drawing": {
+    "source": "Shear 1973, PDF page 29, figure 5, mixed periods",
+    "sha256": "cf020fa6b255a225e92e10e39883c34579b7dead9522a65a3dad0583c708d311",
+    "pageHeightPx": 3750, "barPx": [841,1899], "barMetres": 20,
+    "cropOriginPx": [1090,935],
+    "columnOrder": ["crop row", "west band left", "west band right", "east band left", "east band right"],
+    "candidateCutsPx": [[250,228,266,624,662],[335,205,242,635,673],[413,203,238,642,677],[544,214,251,655,689]],
+    "measurement": "Approximate visible ink limits. The pairing and phase of individual segments are provisional. No extrapolation across gaps."
+  }
+}

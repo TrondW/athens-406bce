@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T23:38:24.321Z",
+  "task": "roads-f085/plan",
+  "who": "junction31",
+  "title": "South Road plan verified against the revised survey",
+  "paragraph": "The terraced alley date changes no South Road control. All nine agree within 5.374 mm and the two lanes keep their four closed fronts. The plan passes with 14 m uncertainty. A 420 mm radius still overlaps the Mint corner by 6.47 mm at the 2.40 m offset. Keep the built shoulder, street grade, drainage and occupied approaches open.",
+  "image": "docs/coordination/visuals/roadplan31.png",
+  "caption": "20 December Pacific. Static clearance from Mint corner by north offset, in millimetres.",
+  "source": "docs/coordination/ROADPLAN31.md",
+  "hash": "7d5f41a0ac9522d7b3f57627f3846cf1de25b25edb415e87d864576ef96a6ac7"
+}

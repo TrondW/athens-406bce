@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T04:36:31.774Z",
+  "task": "west-gates",
+  "who": "helium",
+  "title": "Submerged Eridanos stall cleared & relocated",
+  "paragraph": "Relocated the armorer stall (-724,-754; 1.16m from Eridanos), sacks (-720,-751; 0.39m) and drying rack (-727.5,-757; 3.00m) outside THEMISTOCLEAN_WALL_RING to (-757,-729), (-753,-725) and (-761,-729) (35.9m from Eridanos, 22.7m from wall, 11.8m outside road edge, resolveCapsule r=3.6m clear). Chrome ?last=2 (WebGL 2, architecture) completed with 0 errors/warnings, 59.65 FPS, max 83.3 ms and a clear channel. Independent review pending; ?inhabited&last=2 not re-run.",
+  "image": "docs/coordination/visuals/helium-westgates-last2-after-20261218.png",
+  "caption": "Matched ?last=2 Channel probe after relocating armorer stall, sacks and rack out of Eridanos",
+  "source": "docs/coordination/HELIUM-FIXLOOP-20261218.md",
+  "hash": "e0aa709b836b98535ed602a3dc93262d7a297168287b9b7bc6de1100f7bd6b0d",
+  "before": "docs/coordination/visuals/helium-westgates-last2-20261218.png",
+  "beforeHash": "6e6ee393fd13cb94fe844751add98f00408d5d608f362195fbd96c2389277ab7"
+}

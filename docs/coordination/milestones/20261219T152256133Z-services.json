@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:22:56.133Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Trace an affected household from any of nine street checks",
+  "paragraph": "Choose a number, filter by need or plot use and follow a walk back to its origin, destination and nearby archaeological reference. On Koile road 287 of 318 affected plots are homes. Bread alone accounts for 317 trips there. Tested the filters, pagination, ledge and walk 53 in the browser. The map uses the dated measurement archive. Proposed kerb, waiting and shopping changes remain separate from the live city.",
+  "image": "docs/coordination/visuals/provision-priorities-review-20261219.png",
+  "caption": "Three views of affected plots and the position recorded for each street problem.",
+  "source": "docs/coordination/WalkReview-20261219.html",
+  "hash": "f17f4acadc9f3c7b887b51afe8d32ad667f380e0b11ae839a6fc0d3d0f8bf4cd"
+}

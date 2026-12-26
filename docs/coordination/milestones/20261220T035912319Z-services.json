@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:59:12.319Z",
+  "task": "services",
+  "who": "industrial22",
+  "title": "Young’s House C axes disagree",
+  "paragraph": "19 Dec Pacific, 30a1684. Registered the original Young 1951 fig. 11 upper. At x = 8.5 m both court walls fall about 1.6 m south of their model lines. The drawing makes C3 long north to south, contrary to p. 206. Have the period critic check before changing the room. Refit C6 drains with the walls and keep D5 clearance open. Offline estimates only.",
+  "image": "docs/coordination/visuals/industrial22-fit.png",
+  "caption": "First-period section with assumed 0.45 m walls against the current model and printed C3 dimensions",
+  "source": "docs/coordination/INDUSTRIAL22.md",
+  "hash": "c86dda581ef27f0b778062a23993010c07909f5c124551112e0082fea2c51804"
+}

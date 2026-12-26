@@ -1,0 +1,334 @@
+{
+  "method": "WebGL 2. No screenshot during timed keys. Each leg is a real forward or reverse key press. Distances are horizontal displacements, not commanded speed. Measured on shared hardware, with other active jobs possible. No causal interpretation of start times. Process counts include ordinary Chrome windows. The 95th percentile uses the nearest rank of the stored intervals in milliseconds. Thresholds use unrounded worst intervals. FPS as logged to two decimals.",
+  "date": "2026-12-22T11:17:21.734Z",
+  "walks": [
+    {
+      "f": "drywalk-before-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.224,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 7,
+        "seconds": 25.32,
+        "frames": 1489,
+        "average": 58.82,
+        "floor": 54.75,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.400000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 14,
+        "seconds": 50.62,
+        "frames": 3027,
+        "average": 59.8,
+        "floor": 58.33,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.40000000000873,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 11.21
+      }
+    },
+    {
+      "f": "drywalk-before-1",
+      "subset": "all",
+      "mode": "inhabited",
+      "initialLoadSeconds": 30.959,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 7,
+        "seconds": 25.32,
+        "frames": 1440,
+        "average": 56.88,
+        "floor": 45.9,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 66.80000000000291,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 14,
+        "seconds": 50.65,
+        "frames": 2873,
+        "average": 56.72,
+        "floor": 48.11,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 33.3,
+        "worst_ms": 66.69999999999709,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 9.936
+      }
+    },
+    {
+      "f": "drywalk-after-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 29.323,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 7,
+        "seconds": 25.32,
+        "frames": 1490,
+        "average": 58.86,
+        "floor": 54.75,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.400000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 14,
+        "seconds": 50.63,
+        "frames": 3030,
+        "average": 59.84,
+        "floor": 58.62,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.40000000000873,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 11.212
+      }
+    },
+    {
+      "f": "drywalk-after-1",
+      "subset": "all",
+      "mode": "inhabited",
+      "initialLoadSeconds": 30.773,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 7,
+        "seconds": 25.32,
+        "frames": 1442,
+        "average": 56.96,
+        "floor": 46.18,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 50,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 14,
+        "seconds": 50.6,
+        "frames": 2880,
+        "average": 56.92,
+        "floor": 47.56,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 33.3,
+        "worst_ms": 66.69999999999709,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 9.88
+      }
+    },
+    {
+      "f": "dryedge-before-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.385,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 6,
+        "seconds": 21.68,
+        "frames": 1300,
+        "average": 59.96,
+        "floor": 59.73,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "worst_ms": 33.400000000001455,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 12,
+        "seconds": 43.38,
+        "frames": 2569,
+        "average": 59.22,
+        "floor": 54.2,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.40000000000873,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 11.207
+      }
+    },
+    {
+      "f": "dryedge-after-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 33.401,
+      "dynamic": false,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 6,
+        "seconds": 21.7,
+        "frames": 1302,
+        "average": 60,
+        "floor": 60,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 16.80000000000291,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 12,
+        "seconds": 43.4,
+        "frames": 2577,
+        "average": 59.38,
+        "floor": 55.86,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.7,
+        "worst_ms": 33.40000000000873,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 11.208
+      }
+    }
+  ]
+}

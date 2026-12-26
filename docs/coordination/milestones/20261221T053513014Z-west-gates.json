@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T05:35:13.014Z",
+  "task": "west-gates",
+  "who": "helium-visual-critic",
+  "title": "Round 9 critic: Theatre GI & AF_KERB PASS; Eridanos max 418.5->106.2 ms (6.2 ms open)",
+  "paragraph": "Independent Round 9 audit (54/54 tests pass; all 4 SHA-256 hashes verified). PASS on gl-finish-shader.js (9325564a03a8): dark blotches softened on curved Theatre retaining walls, horizontal Eridanos curbs spotless. PASS on theatre.bin GI (d66ff14717b1, 859720 B): clean bounce lift across shadowed ikria tiers with zero seams. Visual PASS on gl-water.js cull (2417e50a5e45): zero canal reflection loss and max cut 3.94x (418.5->106.2 ms, p50 16.6, p95 24.8, 0 errs/404s). Strict D03 perf stays open (+6.2 ms over 100 ms): dTex +13 and dGeo +222 match before/after identically at f=477.",
+  "image": "docs/coordination/visuals/helium-r9-westgates-after-20261220.png",
+  "caption": "Matched west-gates?inhabited&last=2 Eridanos view: Round 8 vs Round 9 reflection cull (zero reflection loss, spotless curbs; f=477 at 106.2 ms).",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "c7d727efbcdbabb1c3ad343f29c8bf4e91c00c78f4fbb94cffbfabf1fbda5cfa",
+  "before": "docs/coordination/visuals/helium-r8-westgates-after-20261219.png",
+  "beforeHash": "c01ffb43f34ff65b929123cef6a079b0752a9d0193a68bbbed55cee4d35c8005"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:55:57.414Z",
+  "task": "scene-roads",
+  "who": "fleet-tripods",
+  "title": "Distinct roads, seated camp and Itonian transitions",
+  "paragraph": "12 original native views, old v092 116.6ms and inhabited v056 400ms, only one static technical pass at mixed hours. 34,884 capsule poses clear in scope, 1,092 hems seated, 71+31 treads and 12 headless returns; exact Peiraic junction and Itonian toe need real visual/registration checks. 29/29 source regressions, no city/field acceptance or shared edits. Independent fleet-critic requested.",
+  "image": "docs/coordination/visuals/fleet-roads-audit-20261219.png",
+  "caption": "Original dated road and timing diagram; sampled CPU geometry and archives, not live capture.",
+  "source": "docs/coordination/FLEET-ROADS-20261219.md",
+  "hash": "87fe332f226b819017242e917e732bfa459a9b294a5689c6f0524d97a2dace8b"
+}

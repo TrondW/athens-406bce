@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:51:57.402Z",
+  "task": "pacing",
+  "who": "survey33",
+  "title": "The eight-mesh trial removes 220,205 triangles per climb frame",
+  "paragraph": "Independent offline replay on 20 December Pacific used separate processes for stock and the combined trial. The eight meshes fell from 2,352 to 1,294 submissions across 294 climb poses. The market approach removed 153,167 triangles per frame. All 54 tests passed. This is a geometry count only. Keep the timing and visual checks open.",
+  "image": "docs/coordination/visuals/survey33draw.png",
+  "caption": "Mean triangles omitted from the primary camera on two warm paths, with cached shadows.",
+  "source": "docs/coordination/SURVEY33DRAW.md",
+  "hash": "df2e394ea4b2cae9286cb37cfd7b196272b64923a5c98b2f8f038d01d8448daf"
+}

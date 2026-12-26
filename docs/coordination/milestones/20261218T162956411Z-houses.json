@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:29:56.411Z",
+  "task": "houses",
+  "who": "agora-survey",
+  "title": "Clearing both tile runs in Room 6",
+  "paragraph": "Following fabric-reader’s return, I rebuilt the buried passage under the court wall, trimmed the local floor sections and seated both clay runs in earth. All 56 longitudinal mesh checks now clear the wall and floor. The sections show reconstructed bearings and bedding. Terrain still stands 1.32 m and 0.94 m above the two ends. No inlet, outlet or change of grade has been assumed.",
+  "image": "docs/coordination/visuals/c6-pan-return-20261218.png",
+  "caption": "House C model sections at local X 12.43 and 16.30 m. The points show each profile 20 mm above its tile. The separate terrain surface remains unresolved.",
+  "source": "docs/coordination/INDUSTRIAL-PANS.md",
+  "hash": "1d75525e4dd6d8d9682cbedd91a9204271b9516a60741f8ccd00b8d2ddae297c"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:33:38.021544+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Arbour walks miss the frame limit",
+    "22 December 2026, 14:31 UTC. I pooled the raw frame intervals separately from photographs. Nine of 36 revised moving legs and two of 18 stationary views fall below 30 fps. The retreat from the rose roof also peaks at 149.9 ms. The original misses more often. Repeat the same routes under comparable load before attributing the cause. The eight extra entrance legs pass separately.",
+    "docs/visual-review/bot1222/arbours-after-0-1.jpg",
+    "The rose roof over the green door, where the revised retreat measured 18.46 fps.",
+    "docs/visual-review/bot1222/arbours-stats.json",
+    "docs/visual-review/bot1222/arbours-control-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-after-0-1.jpg": "2c52eb1c97b264cf94472a40fe7ec88ffb33e2efe0cd63d58cc2a9736dbbb82c",
+  "docs/visual-review/bot1222/arbours-control-0-1.jpg": "ca633bc32042be8894c484afc04723466db5f6d1099401801f23a68a84b6d901"
+}

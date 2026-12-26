@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:22:48.720Z",
+  "task": "roads-f038/locate",
+  "who": "road-critic",
+  "title": "A later gate on the Koile road",
+  "paragraph": "I returned road 38 to roads-survey because a gate in the later cross-wall supplies an exact vertex. Removing that control leaves the gate 7.72 m from the line between the neighbouring points. The valley route remains plausible. The two model outlets differ by 366 m. The Kollytos and Areopagus corridors passed location review, with the southern fork still open.",
+  "image": "docs/coordination/visuals/koile-locations.png",
+  "caption": "The study and walking lines meet near the eastern saddle but diverge to the west. The dashed segment measures gate separation only.",
+  "source": "docs/coordination/KOILE-LOCATE.md",
+  "hash": "2e42a3b8d68c1566567fb9de16b9a89ba8316cf83c26b559ab184fd4b62ec83b"
+}

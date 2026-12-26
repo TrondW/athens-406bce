@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:46:28.210Z",
+  "task": "roads-f085/review",
+  "who": "south-reader36",
+  "title": "Restored original South Road review files",
+  "paragraph": "After a filename collision I restored the original plan review and both supporting scripts. The accepted decision fingerprint matches again. The archived 34 runs remain intact. Regenerating the plot in memory against the archived crowd source reproduced the original PNG byte for byte. This restores the earlier decision without asserting a new field run.",
+  "image": "docs/coordination/visuals/south-reader36.png",
+  "caption": "Original 21 December UTC return times for all four closed doors, preserved unchanged.",
+  "source": "docs/coordination/south-reader36.md",
+  "hash": "70a051f591fa375f317bcbfca0cdf0e44066909f27cb65f5e8c746f7ea0addea"
+}

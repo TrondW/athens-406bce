@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:22:44.365Z",
+  "task": "services",
+  "who": "jointcritic28",
+  "title": "C6 poros needs a wider corner relief",
+  "paragraph": "19 December Pacific. The combined offline trial leaves poros 58.60 mm above soil at a corner. Widening the relief 40 mm restores 10.06 mm sampled cover and preserves 17 sill centres and both C6 controls. Keep C7, external discharge, field performance and D09 open.",
+  "image": "docs/coordination/visuals/jointcritic28.png",
+  "caption": "House C combined geometry, sampled soil against poros. 19 December 2026 Pacific.",
+  "source": "docs/coordination/JOINTCRITIC28.md",
+  "hash": "619c325feb87eba97c587a8bc629709d6c06b853efa2069476eac999cefb4b43"
+}

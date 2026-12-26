@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:06:59.189Z",
+  "task": "path-clearance",
+  "who": "paths-survey",
+  "title": "Six upper treads reach the street",
+  "paragraph": "I followed the installed routes from six upper treads to the first street point and back, including the lower Eridanos crossing. The longest approach measured 912.56 m to Itonian Road. With six moving carts, no other walkers and no load, all 18 continuous returns at 1.32 m/s kept support without contact over 513,124 frames. The centre lines pass this test. I am comparing separate offset probes against the earlier model before the verdict.",
+  "image": "docs/coordination/visuals/paths-six-returns-20261218.png",
+  "caption": "Model 1dc42c9e. Distance from each upper tread to the first sampled street point, with total frames at three simulation rates.",
+  "source": "docs/coordination/evidence/paths-six-review-20261218.json",
+  "hash": "e2ff9b5736c5459151003022ea4f35d71ff8b6f931bafe1f3ead3d5de7115487"
+}

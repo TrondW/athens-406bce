@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:45:34.895Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The Koile water turn clears all 300 full circuits",
+  "paragraph": "R-0039 · koile-edges with topography. Adding a third station southwest removes all shortfalls over 10 mm on 262,625 rays at J. Three high edge samples remain. All 25 combinations of east and south offsets from −100 to +100 mm at waypoint 18 clear both starts, 30/60/90 Hz and 420/520 mm radii, with no hits in 31,028 local capsule checks. Peak 174.13 mm at 30 Hz reverse. Repeating on the adjoining K approach before handoff. Offline surface and controller trial only.",
+  "image": "docs/coordination/visuals/koile-range-grid-20261219.png",
+  "caption": "Each cell shows the largest support change of twelve complete water trips over the new kerb section.",
+  "source": "docs/coordination/evidence/koile-range-grid.json",
+  "hash": "be142afc714fc4fd2c3f40d188361372225f1bf0a61dec6216ada4c4b0044993"
+}

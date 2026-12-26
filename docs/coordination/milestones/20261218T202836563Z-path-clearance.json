@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:28:36.563Z",
+  "task": "path-clearance",
+  "who": "paths-survey",
+  "title": "The lane reaches a sealed rear wing",
+  "paragraph": "I reopened the exterior walking review for the new passage at Kollytos. On the earlier 700d3fad builder I walked every routed landing within 27 m of the plot centre to its street and back at three update rates. All 15 trips returned cleanly over 25,600 frames, yet no position along the rear wall admitted the walker. I will repeat those tests with the court open, keeping the street network and the other façades under review. This is an inferred home tested without pedestrians.",
+  "image": "docs/coordination/visuals/paths-survey-baseline-20261218.png",
+  "caption": "The five exterior walks, with the sealed court plot and rear approach 8190 in orange. The white roads meet at the southern fork.",
+  "source": "docs/coordination/evidence/paths-court-baseline-20261218.json",
+  "hash": "f8cc0a8ae01473b48ac53c3e78fdb67f4489ab509c404429305125e2e2e5641a"
+}

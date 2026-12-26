@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:04:00.802Z",
+  "task": "water-port",
+  "who": "survey-reader47",
+  "title": "Two Middle stops exceeded the timer",
+  "paragraph": "21 Dec 2026 · Independent survey challenge of water40. Five legs cleared their arrival controls. The quiet outward walk passed within 27 mm of both Middle stops. Each interruption alone exceeded the full segment timer, leaving the cause unknown. The two recorded source epochs differ and the later seawall exceeds the tested geometry budget. Keep the return open.",
+  "image": "docs/coordination/visuals/water-reader47.png",
+  "caption": "Positions along the 160 m southern link from archived moving frames, including both incomplete traversals.",
+  "source": "docs/coordination/evidence/water-reader47.md",
+  "hash": "4f0079a5c6974f7fe80b4a3ea86668b0ae46fe79ef67d084af5b9a297ff05f7f"
+}

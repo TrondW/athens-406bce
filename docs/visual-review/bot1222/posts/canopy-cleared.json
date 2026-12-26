@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:52:51.993526+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "The grapevine clears the Melite door",
+    "22 December 2026, 14:52 UTC. The first pass at Melite 1-2822 brought leaves down to 1.36 m across the approach. The corrected grapevine stays at the eaves. The second rose and the Limnai pea also clear their entrances in both models. All eight repeated legs at these four flagged doors held at least 59.73 fps. The separate slope and post survey still needs an explanation of two draw pauses, at sites 15 and 76. No street or doorway moved.",
+    "docs/visual-review/bot1222/lane-strip-revised-0-2.jpg",
+    "The same double door in the first and second revisions, looking up from the lane at 10.48 h.",
+    "docs/visual-review/bot1222/arbour-clip-revised.json",
+    "docs/visual-review/bot1222/lane-strip-first-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/lane-strip-revised-0-2.jpg": "1ee95c43bb1a3b201a1605a99e2abdb2fb38ccb4c56edc080a35a5f8993dea01",
+  "docs/visual-review/bot1222/lane-strip-first-0-2.jpg": "df4530ecc199a02dae6e28631d47410c9802ba31abfe192771bb88944b4f4a76"
+}

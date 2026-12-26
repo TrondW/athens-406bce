@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:48:56.116Z",
+  "task": "roads-f041/plan",
+  "who": "approach-reader36",
+  "title": "Accept the Kollytos plan with both forks open",
+  "paragraph": "Independent plan accepted after replay and 848 extra static branch samples. The 26.47% initial mesh crossfall differs from 22.14% on the walkable floor. Both need relief work. Keep the southern forks, localized wheel wear, pedestrian branches and buried supply separate. No build verdict.",
+  "image": "docs/coordination/visuals/approach-reader36-041.png",
+  "caption": "Independent model section measurements along the generated route in metres.",
+  "source": "docs/coordination/approach-reader36.md",
+  "hash": "2189c1014430a9726cdd02f540625a77d176dc150a6ab13152b0c285a6806e64"
+}

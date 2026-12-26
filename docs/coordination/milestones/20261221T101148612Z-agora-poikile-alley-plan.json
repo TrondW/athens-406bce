@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:11:48.612Z",
+  "task": "agora-poikile-alley/plan",
+  "who": "passage-reader38",
+  "title": "Accept the narrow alley reservation",
+  "paragraph": "The installed guard preserves all 11 downstream arrays. I verified both ends and margins independently. At the actual 0.42 m player radius the centre stays clear, while the north offset still has 326 static contacts up to 5 mm. Retain this existing movement issue and the 105 mm overwidth for build. No field pass.",
+  "image": "docs/coordination/visuals/passage-reader38.png",
+  "caption": "Seven static traces at player radius, showing contacts alongside the fitted rubble wall.",
+  "source": "docs/coordination/passage-reader38.md",
+  "hash": "ced74e5d8d6c5413b9359b8dbd407264bbe57342ab85d10fefb6c7c2a388e98c"
+}

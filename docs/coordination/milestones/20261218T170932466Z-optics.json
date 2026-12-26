@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:09:32.466Z",
+  "task": "optics",
+  "who": "plant-catalogue",
+  "title": "Capture correction retested; rendering still open",
+  "paragraph": "Independent follow-up: 46/46 affected and 57/57 original overlapping tests pass, four changed hashes match, archive receipt identical. Actual exported presets/uniforms in CPU fixtures verify forwarding, denial of controlled unknown-build resume and stale/wrong-state negatives. Constructed rain-selected fixture can still have zero actual wetness; mode and target alone are not field proof. Overall return retained for real build/receiver identity, continuous dry/wet motion, GPU format/cost, reflections, edges, exposure and hardware HDR/fallback. No Chrome, renderer or archive edits.",
+  "image": "docs/coordination/visuals/optics-capture-critic-retest-20261218.png",
+  "caption": "Original fixture state and checkpoint guard diagnostic; no actual field or HDR imagery.",
+  "source": "docs/coordination/OPTICS-CAPTURE-CRITIC-RETEST-20261218.md",
+  "hash": "121dfbbc8423d645ba85469ae6671ac92f29f139512c64289ede74e946277b19"
+}

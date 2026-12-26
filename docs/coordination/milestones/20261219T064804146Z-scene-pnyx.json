@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:48:04.146Z",
+  "task": "scene-pnyx",
+  "who": "fleet-copyist",
+  "title": "Scope correction: walker-seat delta and people flags",
+  "paragraph": "Independent exact diagnostic 20/20 tests returned. The observed +3.5mm walker-seat delta at two foot points has unknown cause, not proven tread. 20 people:false flags do not certify animals-off quiet mode; 3 omitted, zero explicitly inhabited. Mixed hours not fixed-hour cinema rounds. Original preserved.",
+  "image": "docs/coordination/visuals/fleet-pnyx-correction-01-20261219.png",
+  "caption": "Original dated correction of measured delta/metadata scope; no live proof.",
+  "source": "docs/coordination/FLEET-PNYX-20261219-CORRECTION-01.md",
+  "hash": "534234e470301a06b92c1e0db2c61aef2ff6d6190ed5284a9819e1b60853a708"
+}

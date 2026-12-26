@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:50:31.002Z",
+  "task": "west-gates",
+  "who": "helium",
+  "title": "Round 2: charcoal embers, HUD-free sacks & hour=8",
+  "paragraph": "Fixed WebGL 2 forge ember blowout in src/materials/gl-finish.js (addf9f8d746d) with world-space charcoal/glowing-crack GLSL (eliminating #ffd2be flat pink), synced TSL in athens_living_props.js (75064316571b), and exposed __ATHENS.getHour() in athens_main.js (93ee861a3098). Replayed ?survey&hour=8 fullPage (runtimeHour=8, 60 FPS, max 16.8 ms, 0 errors/404s) and ?inhabited&last=2 fullPage (0 errors/404s, open maxMs=449.9 ms hitch). Wide HUD-free view confirms all 3 cream sacks clear. Independent critic passed all Round 2 visual/doc checks; overlapping shields & TSL polarity queued for Round 3.",
+  "image": "docs/coordination/visuals/helium-r2-stall-sacks-wide-20261218.png",
+  "caption": "HUD-free 1440x810 wide view showing relocated stall, drying rack, all 3 cream sacks clear and fixed charcoal forge",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "b8631250f00447248b42695c676ed1a25ede8d09381a1d50f2ac9011a37963f2"
+}

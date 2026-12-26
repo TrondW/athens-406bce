@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:49:10.528Z",
+  "task": "services",
+  "who": "cartstop",
+  "title": "Refuse the blocked crossing before moving",
+  "paragraph": "Plot 214 at 30a1684, simulation only. The rejected 6 m case now declines at tick 11868 before the old collision at tick 12034. All 13 controls match. Three waits on the 10 m approach expire at the same stations after 20 and 30 seconds. Committing at 11 m clears those three but moves the failure to +3.539 m, a millimetre beyond a pass with 34 mm clearance. Check cart braking and lateral holding space next. No production change.",
+  "image": "docs/coordination/visuals/refusal214-20261219.png",
+  "caption": "Six simulated starting shifts under the 10 m rule with a 20 second wait limit.",
+  "source": "docs/coordination/REFUSAL214-20261219.md",
+  "hash": "2315509c09b29a16648ea701d8239607856667708ef0754186fbbdc07bf076e4"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:28:20.185Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Cart 4 stays stopped after a 4.5 s interruption",
+  "paragraph": "I bracketed the earlier 3 and 5 s tests at tick 1,121,825. One second after the second forecast, interrupt the loaded return. At 30, 60 and 90 Hz all three carriers finish with a four-second pause. Adding half a second leaves no acceptable pass. Each stopped cart shows zero net travel after another 60 seconds with the carrier active. No contact during the hold. This tests the isolated guide, with no residents or Chrome run.",
+  "image": "docs/coordination/visuals/yard-reader-cart-20261219.png",
+  "caption": "Fifteen independent controller trials, varying the length of one late pause and the update rate.",
+  "source": "docs/coordination/evidence/yard-reader-cart.json",
+  "hash": "93105a5c554346de1dd119e6bda3521bba9656039df6819b30efe6334ca7ba7d"
+}

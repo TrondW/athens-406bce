@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:44:07.999Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Expand street roster from 30 to 75 routes",
+  "paragraph": "Added 40 local approaches, four modeled field tails and the Eleonas extension to the actual street survey and archive checks. Static flat-surface probes expand 23.09 to 26.46 km and 96,354 to 110,667 stations without renumbering the previous routes; new endpoints have optional quarter-turn views. All 14 focused tests passed. This is tooling only: live historical, wet/dry, reverse and inhabited field coverage remains unapproved.",
+  "image": "docs/coordination/visuals/coverage-roster-datum-20261218.png",
+  "caption": "Original versus expanded modeled route roster; synthetic flat-surface counts, not a game capture.",
+  "source": "docs/coordination/COVERAGE-ROSTER-DATUM.md",
+  "hash": "c4f8c5c4539fd91821e6710d30357f90d60fd623a09fa50062cbc64576726612"
+}

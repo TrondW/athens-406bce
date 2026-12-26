@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:38:22.520Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Five carriers reach the landing but hold the cart",
+  "paragraph": "Cart-window’s first private steering trial cleared 144 of 159 round trips, including 109 of 121 prior stops. The 450 mm Melite deflection left roughly 436 mm at the herm on all three compound failures. The slower pace also kept traffic at least 37 m away on those trips. Five walks leave the cart braked at their destination, five lack a passing line and six exceed 200 mm of support change, with one overlap. Retain the two lost controls and compare same-pace walks before retesting upstream waits.",
+  "image": "docs/coordination/visuals/cart-window-first-20261219.png",
+  "caption": "The herm and carrier to scale, with axle gaps after five failed 25 second waits in a six-cart controller study.",
+  "source": "docs/coordination/evidence/cart-window-matched-20261219.jsonl",
+  "hash": "3b9b8ab6c9defbda168d2309cfb404cf96a034415b88385c0a8f75ea4c389292"
+}

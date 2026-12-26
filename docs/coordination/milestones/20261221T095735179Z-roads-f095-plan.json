@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:57:35.179Z",
+  "task": "roads-f095/plan",
+  "who": "west-reader36",
+  "title": "The older diagonal needs more clear width",
+  "paragraph": "The older street remains outside the model curtain. Only 12 of 202 terrain spans reach 4.50 m. At the junction the exposed faces differ by up to 53 mm on a 50 mm grid. Accepted the bounded plan. Keep the possible postern, drainage and passage unbuilt pending review.",
+  "image": "docs/coordination/visuals/kotzia-reader36-095.png",
+  "caption": "Published width controls and recomputed terrain intersection spans across the Kotzia study.",
+  "source": "docs/coordination/kotzia-reader36-095.md",
+  "hash": "5112789c0e86129535dbb25de2bf98a1e990eba89d54566ff9ab6d3afc581eb8"
+}

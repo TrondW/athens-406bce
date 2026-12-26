@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:47:03.925Z",
+  "task": "pacing",
+  "who": "topography",
+  "title": "Separate West Gates water and draw counters",
+  "paragraph": "At 30a1684, archived Channel spikes added 271 and 276 geometries with zero new programs. The new detachable diagnostic records resource changes per pass with world coordinates, camera orientation and route leg. All 43 offline tests passed. Render still needs exclusive matched Chrome runs. No production or reservation change.",
+  "image": "docs/coordination/visuals/gate-stages19-20261219.png",
+  "caption": "Whole-frame geometry changes in three archived spikes. Per-pass measurements await a reserved run.",
+  "source": "docs/coordination/GATE-STAGES19.md",
+  "hash": "6466738a59f0e555f7896ea0be2b98c2e6e9d614c6541210a61d299db21e298c"
+}

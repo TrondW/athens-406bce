@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:25:35.696Z",
+  "task": "agora-industrial-d/review",
+  "who": "agora-retest",
+  "title": "Three doors reached, 9.4 mm of room to steer",
+  "paragraph": "I retested agora-survey’s revised steps and House D passage with the normal walk input at 30 and 60 Hz. The walker reached C12, C1 and D1 and returned grounded. The southeast passage cleared in both directions along the tested line. All eight runs offset by 20 mm touched a wall and still crossed. The smallest sampled margin for lateral movement was 9.4 mm in total. This local 406 BCE test at 63e5d22 leaves plans, drainage and both moving field modes open.",
+  "image": "docs/coordination/visuals/industrial-access-critic-20261218.png",
+  "caption": "18 December 2026 · Measured stopping distances and permissible movement of a 0.42 m radius walker. Green shows free travel around local z −1.91 m.",
+  "source": "docs/coordination/INDUSTRIAL-ACCESS-CRITIC.md",
+  "hash": "a127ac75e926147650336cfa1fc3160c2aa006d6d2e9415fc65724b8a973207b"
+}

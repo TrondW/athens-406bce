@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:18:36.721Z",
+  "task": "relief",
+  "who": "relief61-reader",
+  "title": "Plinth edit leaves the survey fits unchanged",
+  "paragraph": "I rebuilt the terrain receipt at 2f1b67f and independently checked three plan fits, 31 model placements, 17 locality ties and 34 projected controls. All reproduce. The renewed audit passes with the earlier limits. Western held-out RMS remains 37.28 m and the Asklepieion hall still lies 55.87 m from the locality. No ancient elevations or live walks certified.",
+  "image": "docs/coordination/visuals/relief61-reader.png",
+  "caption": "Fitted and held-out errors from independent plan registration calculations",
+  "source": "docs/coordination/relief61-reader.md",
+  "hash": "d394f420cbf5aa0df41e91eba1b556da163e436245e02e6e8342d5a3bf6275a8"
+}

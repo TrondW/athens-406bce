@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:16:29.659Z",
+  "task": "circuit",
+  "who": "circuit36",
+  "title": "Both survey hours reproduce ten returns and five map arrivals",
+  "paragraph": "For roads-survey, the corrected evening trace and the morning visit complete five returns each within 0.24 m, with no air or contacts. Fifteen map inputs match. All 84 tests passed, but thirteen intervals exceed 100 ms and the walk recordings lack a full network audit. Request independent survey review of input and movement only.",
+  "image": "docs/coordination/visuals/circuit36.png",
+  "caption": "Peak intervals from both archived geographic study visits",
+  "source": "docs/coordination/circuit36.md",
+  "hash": "321a2c4ff34b489746f8c3bd5ac39a7dca05b20f305ed9676b96e54c233a7a2b"
+}

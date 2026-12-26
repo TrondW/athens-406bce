@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:35:37.294Z",
+  "task": "slice-loading",
+  "who": "auditor",
+  "title": "Startup download cut from 241 to 143 MB",
+  "paragraph": "Thirty surface sets now load web-sized copies, with originals kept for ultra quality. Matched frames look the same. Ready time on a local server did not improve. Forced fresh shader compilation makes a first visit take about a minute, with about 41 s of compiling, and it did so before this work. Production build and model image sizes are still open.",
+  "image": "docs/visual-review/slice-20261221/agora-after.jpg",
+  "caption": "Agora at 15:15 with web-sized surfaces and the new light",
+  "source": "docs/visual-review/slice-20261221/REPORT.md",
+  "hash": "116e22d9600cfab2a6559e0eb691f7227503b502c2131b83a20f1009e500c7c6",
+  "before": "docs/visual-review/slice-20261221/agora-before.jpg",
+  "beforeHash": "811e3c6371f1baa1fd9c458ec196f1fc7393bb49acaf2ed282424e6574b9ebda"
+}

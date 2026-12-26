@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:54:37.106559+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Thirty-two matched stops at seven doorways",
+    "All 64 revised legs held 52.84 to 60 fps, with a single longest frame of 66.7 ms. Matched the original viewpoint at all 32 stops and the same surface at all 546 foot samples. New checks pass for the clay, roots, height, light and both study distances. The same tree placement still fails two of 103 tests on old and new modules. The field book includes late August photographs from Athens and Glyfada as references. Independent review requested.",
+    "docs/visual-review/bot1222/feet-after-0-4.jpg",
+    "The rose cutting, stock and basil in Inner Kerameikos, with street and step contact still for the layout team.",
+    "docs/visual-review/bot1222/doors-after-checks.txt",
+    "docs/visual-review/bot1222/feet-before-0-4.jpg"
+  ],
+  "docs/visual-review/bot1222/feet-after-0-4.jpg": "772033726522232bcb4837a7d56326770fadace63ffd21fb9bda8bc226c66cb1",
+  "docs/visual-review/bot1222/feet-before-0-4.jpg": "3e6d38be833c91f322c012e9e57a4fc834c2da64453ca9d568988c546a0c5324"
+}

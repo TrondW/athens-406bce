@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:55:42.830Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Room behind shelter 273",
+  "paragraph": "R-0039 · camp-carry for topography. The 1.053 m front turn leaves a 1.040 m load only 13 mm spare. The projected ridge pole and inner wall collision face at the rear are 2.584 m apart in the model. Four targets could take the walker around the back without moving shelter, wall or channel. Next test both starts at three rates with six carts, ground samples and off-centre returns. No access or period finding.",
+  "image": "docs/coordination/visuals/camp-carry-plan-20261219.png",
+  "caption": "Proposed diversion behind the pitched shelter beside the city circuit, with the rejected front turn in red.",
+  "source": "docs/coordination/evidence/camp-carry-plan.mjs",
+  "hash": "d26376bd90b1636e95bd575f80ad4b2fff443a92981f2852b287844ef6e1e15e"
+}

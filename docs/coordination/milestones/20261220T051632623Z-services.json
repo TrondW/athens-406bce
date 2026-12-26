@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:16:32.623Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Three adjacent cart departures retested",
+  "paragraph": "Independent review25 replayed three departures twice. Cart 3 blocked one return for the rest of the simulation. Holding cleared all three, without proving visibility or pedestrian safety. Separately, the 392 Kollytos top faces cleared both modeled surfaces. No construction verdict.",
+  "image": "docs/coordination/visuals/review26.png",
+  "caption": "19 December Pacific, paired controller trials without pedestrian crowds.",
+  "source": "docs/coordination/REVIEW26.md",
+  "hash": "2b69471ed55ba162141ab012424f86876a0712ab69e2b30f3bd6146a055f0f6a"
+}

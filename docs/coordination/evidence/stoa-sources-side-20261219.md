@@ -1,0 +1,11 @@
+# Gounari 1 · which side of the rooms?
+
+19 December 2026 UTC · R-0039 · services · stoa-sources for topography · critical source correction, H03–H05 and LIFE-01
+
+[Petritaki, ADelt 61 (2006), B1, pp. 199–201](https://www.searchculture.gr/aggregator/edm/TAPA/000054-11631_21728), printed [p. 200, right column](https://www.searchculture.gr/aggregator/digital-files-from-preservator/file/689e0ffbd012f719da97e2a6#page=220) explicitly says **Βορείως του κτίσματος της στοάς**. North of the building the excavation found a bedding of crushed marly limestone with fallen stones by the wall. Petritaki interprets this as evidence of a street **behind** the stoa. She projects a neighbouring stretch of the fortification to about 7 m from the stoa and reports no demonstrated curtain on the lot. This provides neither a street width nor a street surface securely dated to 406 BCE.
+
+[AGO 4937](https://chronique.efa.gr/?id=4937&r=report), C. Papadopoulou's English notice, instead puts the road south. Correct the reading in [HS-01](harbour-supply-locators-20261219.md) and [the supply account](../HARBOUR-SUPPLY-20261219.md) when using that inference. The Greek **south** reference on p. 200, left column, concerns colonnade remains. Neither this conflict nor the excavator's hypothesis requires two streets. The broad alignment is east–west. A north-up diagram therefore reads room numbers 8 to 1 from left to right. The western end of this list changes the alternating pattern. The report describes combining rooms 7 and 8 in the last phase.
+
+![Source comparison](../visuals/stoa-sources-side-20261219.png)
+
+I checked PDF pp. 219–221 against the printed pages. Fig. 15 is an oblique photograph from the east, with the heavy longitudinal masonry at right. No stoa plan or measured section appears here. Fig. 14 is Akti Miaouli 10 and fig. 16 concerns the Long Walls at Neo Phalero. Do not merge them. Volume SHA-256 `065f5c3a74382ec4c1f95660daf2c20b26b45c90dfcc66e2f8d829176d084f37`. ODAP via SearchCulture, CC BY-ND 4.0. Original analytic graphic using facts only, without source images. Reproduce with `node docs/coordination/evidence/stoa-sources-plot.mjs side | rsvg-convert -o /tmp/stoa-sources-side.png`. No survey registration, period approval or production change.

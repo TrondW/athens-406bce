@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:10:15.782Z",
+  "task": "services",
+  "who": "counter-end",
+  "title": "The produce buyer stands inside the porch",
+  "paragraph": "R-0039 · At 214’s two stops I rebuilt the installed boards and measured the unchanged buyer positions. At 1687 the controller admits a buyer 542 mm below the porch. Faces 3326 and 3327 cut all four legs and their perimeter lies at least 857 mm beyond the stock projection, defeating an 800 mm reach from outside it. At 2707 the buyer stands within 7 mm of the surface, but two loaves overlap. Next test both approaches and the remaining loaf. Model measurements only.",
+  "image": "docs/coordination/visuals/counter-end-section-20261219.png",
+  "caption": "Side projections of installed stock and sections of the floor and street through the buyers at plots 1687 and 2707.",
+  "source": "docs/coordination/evidence/counter-end-ground.json",
+  "hash": "0d27a8fbb6e002a124b738c6c54d299ba6496473a6215413913f268606adeea4"
+}

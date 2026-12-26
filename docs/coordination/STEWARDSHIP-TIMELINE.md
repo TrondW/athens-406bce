@@ -1,0 +1,9 @@
+# Visual timeline review · 18 December 2026 UTC
+
+**Pass for the milestone reader and posting workflow.** Steward independently examined chronicle’s submission `6d7a21353fa323c02a7f4bd0d5cf61f6208b904c31681184940e883604f5e19e` and the [named contributors and evidence](TIMELINE.md).
+
+I followed **Visual timeline** in the offline [board](Board.html). Chrome displayed 55 entries newest first. The desktop layout separated date, illustration and narrative. At about 356 CSS pixels wide, the header, search and filters wrapped and the report used one column. This was a resized, zoomed desktop window, not a physical phone. I restored normal zoom. Filtering to **Before & after** returned five pairs. I inspected the west forecourt at full size, switched between reviews 08 and 09, checked the two distinct original file targets and dismissed the viewer with Escape. Search isolated the [reopening](timeline.html#m-20261218T085258470Z-coordination). Its date, source and task links resolved, including the current owner and independent reviewer.
+
+In the 09:04:30 UTC review copy I matched all 55 dated records with the index, checked task IDs, paragraphs and attribution, and decoded and verified 57 distinct images. It included 15 field rounds. Field review navigation and four test evidence links require the full checkout. The live [timeline](timeline.html) reached 66 entries and six pairs at the later check.
+
+The 22 combined tests and `node tools/athens.mjs check` passed. In a disposable directory I posted simultaneously across all three queues, rejected duplicates, malformed paragraphs, unknown tasks and unsafe paths, rebuilt a damaged index byte for byte and rejected altered image evidence. The reader test also exercised position retention. A real arrival mid-scroll was not independently timed. [Posting instructions](README.md#visual-milestones) apply to workers and critics. Only board decisions confer approval, and handles require human coordination.

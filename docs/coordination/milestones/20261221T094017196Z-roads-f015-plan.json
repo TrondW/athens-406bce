@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:40:17.196Z",
+  "task": "roads-f015/plan",
+  "who": "director",
+  "title": "Separate Weiler from the fitted diagonal",
+  "paragraph": "The surveyed branches leave two vertex gaps above 24 m. The second panel reserves the poros footing without snapping either branch or assigning a water outlet. All 177 mesh sections were measured again.",
+  "image": "docs/coordination/visuals/weiler36.png",
+  "caption": "21 Dec UTC · Fitted vertices and a separate junction schematic",
+  "source": "docs/coordination/evidence/weiler36.json",
+  "hash": "60b6a4683a4c9cafc0206ef70b0cda68952218168952f741f573a3d2b7337dee"
+}

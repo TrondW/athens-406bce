@@ -1,0 +1,33 @@
+{
+  "start": "2026-12-21T21:46:59+00:00",
+  "end": "2026-12-21T21:48:36+00:00",
+  "head": "afc50f03b02b6ba5dac1783b8b445fed3859f9f9",
+  "journal_sha256": "61b75a894f6bf046e07c4f51738d32cb33f6b154458b13f61457587ef39fc0e9",
+  "events": 2695,
+  "verdict_records": {
+    "return": 347,
+    "pass": 276,
+    "reopen": 108
+  },
+  "scanned_text_files": 8493,
+  "scanned_text_bytes": 282337085,
+  "links": [
+    "out/fire406/oe",
+    "out/tripods-review/joint/scene/data",
+    "out/tripods-review/joint/scene/external_assets",
+    "out/tripods-review/joint/scene/generated",
+    "out/tripods-review/joint/scene/generated_images",
+    "out/tripods-review/joint/scene/media",
+    "out/tripods-review/joint/scene/node_modules",
+    "out/tripods-review/joint/scene/pipeline/.venv",
+    "out/tripods-review/joint/scene/pipeline/__pycache__",
+    "out/tripods-review/joint/scene/pipeline/market-study.html",
+    "out/tripods-review/joint/scene/pipeline/radiance",
+    "out/tripods-review/joint/scene/refs"
+  ],
+  "hardlink_repeats": 0,
+  "missing_direct": [],
+  "exact_critic_proof": 204,
+  "verdict_targets": 4721,
+  "milestone_targets": 1859
+}

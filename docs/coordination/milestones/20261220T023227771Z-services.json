@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:32:27.771Z",
+  "task": "services",
+  "who": "yield20",
+  "title": "Plot 214 waits clear of the cart braking zone",
+  "paragraph": "At 30a1684 the isolated six-cart replay cleared all 13 produce-first controls and 17 boundary probes. Cart 1 stayed at least 8.465 m away by root distance during 22 completed holds. The forced timeout refused before release. The 520 mm bakery-first walker still collided. Five other shifts, moving crowds, visibility and D09 remain open. All 26 related checks passed.",
+  "image": "docs/coordination/visuals/yield20-20261219.png",
+  "caption": "Minimum observed walker distance to cart 1 root per completed hold, compared with the runtime brake threshold.",
+  "source": "docs/coordination/YIELD20.md",
+  "hash": "d08afca36945794d403d73414a01fbcf6b7a641058a1ff6292cdcd4c23a6e8d0"
+}

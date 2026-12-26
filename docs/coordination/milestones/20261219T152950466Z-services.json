@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:29:50.466Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Lower Koile has 321 distinct pairs",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. The offline WalkReview module returned all 1,493 events across 191 table pages and selected the intended row in each combined filter test. At lower Koile, 638 individual trips represent 321 origin and destination pairs across 318 plots. Count repeated trips separately when setting the repair order. This checks the data and links only.",
+  "image": "docs/coordination/visuals/yard-reader-morning-page-20261219.png",
+  "caption": "The nine groups split into distinct pairs and further trips for the same pair.",
+  "source": "docs/coordination/evidence/yard-reader-morning-page.json",
+  "hash": "14f662ccff37826d42d2807f2d636dc1c02778f795eadcfaab7b882989fe31ad"
+}

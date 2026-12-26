@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:28:09.776Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Second wave: ten independent scene diagnostics, third wave claimed",
+  "paragraph": "All five second-wave submissions independently reproduced and were returned with exact field gates. Current source/archive mismatches include Choragos couch count, tavern material description, masked loom geometry and the off-frame kiln. At 06:27 UTC fifteen actual scene claims and ten owner blocks were recorded; five workers claimed the next scenes and twenty remain unclaimed. No cinematic pass claimed; director acknowledged distinct lanes.",
+  "image": "docs/coordination/visuals/fleet-wave2-20261219.png",
+  "caption": "Journal-derived snapshot of the second wave returns and third wave claims.",
+  "source": "docs/coordination/FLEET-WAVE2-20261219.md",
+  "hash": "f0cc8c75e9edf96c34030d1022fce4f5664df68cb5b3df33cf5acec9dae071ff"
+}

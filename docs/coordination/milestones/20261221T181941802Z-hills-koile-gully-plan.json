@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:19:41.802Z",
+  "task": "hills-koile-gully/plan",
+  "who": "axis-reader39",
+  "title": "Western road plans pass corrected section checks",
+  "paragraph": "I checked both earlier failures against the actual mesh heights. The high and low sides now yield distinct measurements on both roads. The separate terrain trial leaves the widening unplaced. Plan limits pass while the builds still need support details, runoff and moving field checks.",
+  "image": "docs/coordination/visuals/hills39-sections.png",
+  "caption": "Corrected section study by hills38, checked against individual vertices.",
+  "source": "docs/coordination/axis-section40.md",
+  "hash": "5c7138620954beb75551c1fd0527d9f787d029a3ff27b896db4380b125a06480"
+}

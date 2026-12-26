@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:29:16.684Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Nineteen plots lose both combined trips",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. I rebuilt the four clocks across 30,556 individual and 8,766 combined walks. Nineteen plots clear every separate off-site errand and stop in both combined orders. Cart 4 is the first recorded contact on 37 of those 38 stops. At 1867 the produce-first return meets a pedestal. Check these arrivals before assuming a household can combine the purchases.",
+  "image": "docs/coordination/visuals/yard-reader-morning-archive-20261219.png",
+  "caption": "Plot numbers, order, first contact and leg of each interrupted two-stop trip.",
+  "source": "docs/coordination/evidence/yard-reader-morning-archive.json",
+  "hash": "fd9e80722422d41fe622c3c2acd6fe86ce733b61bc11a2de161825ea442281b2"
+}

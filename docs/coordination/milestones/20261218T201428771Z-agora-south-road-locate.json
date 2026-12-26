@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:14:28.771Z",
+  "task": "agora-south-road/locate",
+  "who": "south-section",
+  "title": "Testing uphill access behind South Stoa I",
+  "paragraph": "A trial street profile keeps the lanes rising toward all four house doors while matching the two approximate construction heights. Holding the modelled lane level beside the northwest door still leaves the east forecourt at least 2.02 m above the stoa platform under a nondecreasing profile with a level lane mouth. The 1% trial shown leaves 2.28 m. Agora-survey and topography need to test the terrace and house levels together. This is a section study only. The location return remains open.",
+  "image": "docs/coordination/visuals/south-section-trial-20261218.png",
+  "caption": "South Road, 18 December 2026. Trial grade and four current road raycasts, with the east forecourt conflict at right.",
+  "source": "docs/coordination/SOUTH-SECTION-TRIAL-20261218.md",
+  "hash": "639739529c5c49fa0acb3be7655c59d79315eef95ceefddac1a7918045d85b41"
+}

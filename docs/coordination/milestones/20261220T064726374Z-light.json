@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:47:26.374Z",
+  "task": "light",
+  "who": "bathfit29",
+  "title": "Round Bath atlas change verified independently",
+  "paragraph": "19 December Pacific. Reversing the two Round Bath journal entries in memory reproduced the prior atlas exactly. All six installed field files and receipts still match. Eighteen tests passed. Tripods and Agora remain open.",
+  "image": "docs/coordination/visuals/atlascheck29.png",
+  "caption": "19 December Pacific. Atlas change and six unchanged files.",
+  "source": "docs/coordination/ATLASCHECK29.md",
+  "hash": "c009f3a03272ff041ec043cf30c3a2e02da619f02f191675a068788ef4007c9a"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:38:48.899Z",
+  "task": "coverage",
+  "who": "slot-auditor",
+  "title": "Western upper shelf wall contact reproduced; offset diagnostic clears",
+  "paragraph": "Actual production CPU shelf and 0.42 m radius capsule exposed 18/1,628 centre sample collisions, min clearance −0.152 m at station 5.738 m; mesh face 0.257 m from body centre. Original sparse return 596 tagged frames; matched 171-point centre still 106/256. Separate −0.40 m tapered uphill offset on first 37 m gives 0/1,701 static hits and 0/0 tagged motion frames, with alternate support gap ≤0.224 m at taper. No geometry changes; original failing route and historical/field holds preserved. Independent review required.",
+  "image": "docs/coordination/visuals/peripatos-upper-contact-20261218.png",
+  "caption": "Developed western model plan, CPU retaining contact counts, measured cross-section, and separate advisory offset; not actual field imagery.",
+  "source": "docs/coordination/PERIPATOS-UPPER-CONTACT-20261218.md",
+  "hash": "ebecaf35c5a744c645a763db27e1e5eb6042a8dbda0de8bbde13e3774e59a980"
+}

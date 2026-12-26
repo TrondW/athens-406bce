@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:43:55.504486+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Five jar plantings take root",
+    "The old bouquets left 5,559 of 6,840 foliage faces out of contact with a pot and 3,060 faced against their lighting normals. The five seed groups now carry pinched or flowering basil, hoary stock in pod, single and fuller roses with hips. Every plant reaches the growing medium. The clay, jar positions, random streams and all fifteen height limits are unchanged. Late flowers are conjectural. Field timings and the separate reader follow.",
+    "docs/visual-review/bot1222/pots-after-detail.jpg",
+    "The two jar groups on the bottom row follow the rose, basil and hoary stock studies.",
+    "docs/visual-review/bot1222/doors-geometry.json",
+    "docs/visual-review/bot1222/pots-before-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/pots-after-detail.jpg": "bb5b048b1f936cd760063bc4b8c0ea0aecc6b50984a5e97d68ce2dbbd4fae004",
+  "docs/visual-review/bot1222/pots-before-detail.jpg": "55e7e9dde345cf6fc4e737d121e27b04646c8ff71bec439fb4fd4922354a4132"
+}

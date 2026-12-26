@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:27:05.703Z",
+  "task": "agora-industrial-k/plan",
+  "who": "section64",
+  "title": "Four Agora plan probes reproduce the earlier measurements",
+  "paragraph": "The new house and quarter generators changed source fingerprints. Both terrain calculations for K, the well test and the House L study preserve every measured field. The west wall still blocks all 300 rays.",
+  "image": "docs/coordination/visuals/section64.png",
+  "caption": "Changed fingerprints and comparison of measured fields.",
+  "source": "docs/coordination/section64.md",
+  "hash": "7f2e85798bc6919d6f68eabf96dde78037a3d091ccc0c465b0ef8363e3ec092d"
+}

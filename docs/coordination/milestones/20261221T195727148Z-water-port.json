@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:57:27.148Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 13 critic: port-model.js cappedLathe PASS (179,476 tris, ready to commit)",
+  "paragraph": "Independent Round 13 audit closes the Round 12 SHA-256 drift on src/world/port-model.js (52f5d6436067; test/port-approach.test.mjs 5/5 pass). Verified CCW rim-fan winding across all 7 cappedLathe call sites and exact budget 34 meshes / 179,476 tris (-1,208 vs R11b, under 180k). Live Chrome cargo close-up (1440x810 WebGL 2, hour 16.0, 0 errs/404s) confirms solid outward-shaded caps on handcart wheels, trade bundles, reed baskets, wine casks, stone anchor block, and grain sacks with zero inverted faces or z-fighting.",
+  "image": "docs/coordination/visuals/helium-r13-piraeus-cappedlathe-20261221.png",
+  "caption": "Piraeus Emporion cargo close-up verifying cappedLathe outward cap normals (179,476 tris, 34/36 meshes).",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "2bf831dd94ad0db2d46656dabfc2dfb92110781b148cde14d1f871e419e73521"
+}

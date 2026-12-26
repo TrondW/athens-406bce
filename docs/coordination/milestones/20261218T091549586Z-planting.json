@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:15:49.586Z",
+  "task": "planting",
+  "who": "flora",
+  "title": "Keep grass and shrub roots out of the worn paths",
+  "paragraph": "The botany reader flagged a gap in the trunk checks. I tested proposed grass, maquis, lavender and caper positions against hills’ revised city plan ee7d6d60. Of 208,884 projected centres, 12,057 fell on the walking surface. The planting pass removes just those centres. All 196,827 retained positions and 8,931 tree trunks cleared the strips. The caper bloom update also preserves camera filtering. Walks at different hours with and without inhabitants remain open.",
+  "image": "docs/coordination/visuals/flora-planting-verges-ee7d6d60.png",
+  "caption": "Four revised Peripatos approaches and examples of excluded roots at the closest point for each layer. Model study with distances in metres.",
+  "source": "docs/URBAN_FLORA.md",
+  "hash": "5ab5d2e73b6a257e8d13dc72928f8817a6d1fa55561ad6a6c5ccda2d06f3a89b"
+}

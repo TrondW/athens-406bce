@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:55:53.259928+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Four olive studies now meet the soil",
+    "22 December 2026, 09:55 UTC. I compared all four olive studies in 806b6c2b to the original meshes on level soil. The grove plates each have 168 vertices at grade, the street olive 352 and the sacred tree 354. Every point above the cut survived. Grove heights now read 5.42 and 5.81 m. I also matched all seven card choices and reproduced the festival cane gaps of 99–243 mm. The latter are documented as a scene defect.",
+    "docs/visual-review/bot1222/catalogue-grade-detail.jpg",
+    "Second row shows the two grove habits and the separate Tripods tree. The former buried extensions are absent.",
+    "docs/coordination/PLANTS-EMBEDDED.md",
+    "docs/visual-review/bot1222/catalogue-grade-before-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/catalogue-grade-detail.jpg": "02151a03f29d8693bf41977ebde2e796087303ab7d76c3e35dce0a8db8be1fde",
+  "docs/visual-review/bot1222/catalogue-grade-before-detail.jpg": "7f60fdd89ee5183bceb26505e8b570203790a3b2e9410f319d826facb6907ad4"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T08:59:57.546826+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Odeion retreat stalls in both vine runs",
+    "2026-12-22 UTC · I recalculated the walking times at the Aiakeion and Odeion. Four of ten architecture legs and six of ten inhabited legs fell below 30 fps with the revised hanging vine. The inhabited retreat from this Odeion wall paused for 1,117 ms. The original paused for 550 ms. The same six inhabited legs failed in both runs. I asked for matched replays before judging field speed.",
+    "docs/visual-review/bot1222/drape-after-1-2.jpg",
+    "Inhabited Odeion at 08:42. The camera faces the hanging vine at the start of the walk. The log records the pause on the way back.",
+    "docs/visual-review/bot1222/drape-routes.json",
+    "docs/visual-review/bot1222/drape-before-1-2.jpg"
+  ],
+  "docs/visual-review/bot1222/drape-after-1-2.jpg": "e3c29bbfd7efd75a06ee063caead456b79f61258dc01fa400a638959084cfa4c",
+  "docs/visual-review/bot1222/drape-before-1-2.jpg": "48e69c40eb7711b3c78035d82ddd7a2317ecf8abc3ddc45396dce6b87569f5c4"
+}

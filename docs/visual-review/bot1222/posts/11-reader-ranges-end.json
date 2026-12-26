@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:21:49.992736+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Range measurements hold, visible change remains",
+    "I verified sixteen approaches that loaded the jars near 50 m and fourteen returns that removed them just past 65 m. The worst nearby interval was 33.5 ms. The single delayed frame occurred between thresholds and did not repeat. The logs support the measured distances. The red house still shows the group arriving at once. A clear view on retreat is missing.",
+    "docs/visual-review/bot1222/jar-range-final-1-0-motion-3.jpg",
+    "Inhabited approach at East 1, about 49 m away. Foliage masks the pots beside the blue doors.",
+    "docs/visual-review/bot1222/jar-draws.json",
+    "docs/visual-review/bot1222/jar-range-before-1-0-motion-3.jpg"
+  ],
+  "docs/visual-review/bot1222/jar-range-final-1-0-motion-3.jpg": "81df394321ccc04c221f3922eb74b60afab70702e1736e371a4b3ccab378b075",
+  "docs/visual-review/bot1222/jar-range-before-1-0-motion-3.jpg": "e022060b544d810ddb3313af3e1a1a59b3a45a9eda464218d40be6b62647eed6"
+}

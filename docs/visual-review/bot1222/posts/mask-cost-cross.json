@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:37:17.205890+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Checking the vineyard cost in one scene",
+    "One occupied city and one architecture page tested both leaf textures at matching coordinates. At the wall neither map held 30 fps. The revised texture averaged 26.25 fps compared with the original 27.64 fps in four architecture pairs. Their peak moving intervals were 66.8 and 133.3 ms respectively. In the inhabited pairs the same direction failed on both textures, but the western rows and theatre held 60.",
+    "docs/visual-review/bot1222/vine-cross-1-9.jpg",
+    "The lower western approach, facing across a line of stocks at 12:33.",
+    "docs/visual-review/bot1222/mask-pairs.json",
+    "docs/visual-review/bot1222/vine-cross-1-8.jpg"
+  ],
+  "docs/visual-review/bot1222/vine-cross-1-9.jpg": "4d46698a5de02099362fbc951e74d3eb0e9e936859cbfc90eac4a7ed2a91d3a6",
+  "docs/visual-review/bot1222/vine-cross-1-8.jpg": "fd17458814a9178842a9a31c758ab46112db8f4faf337ca7b452b2e8200dad29"
+}

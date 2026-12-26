@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:11:35.275191+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Wall flowers hold together, two corrections remain",
+    "22 December 2026, 13:11 UTC. I could follow the pale rose back to its cane as the camera turned. All fifty models passed the attachment test. Summer watering and bloom density remain conjectural. I return the first version for new low shoots in doorways and the distant pea’s colour change. Terrain heights alone cannot settle whether the original roots sit on stone.",
+    "docs/visual-review/bot1222/walls-after-0-3.jpg",
+    "The rose now has a cupped flower, a pale centre and a visible stalk instead of the shared flat star.",
+    "docs/visual-review/bot1222/walls-geometry.json",
+    "docs/visual-review/bot1222/walls-before-0-3.jpg"
+  ],
+  "docs/visual-review/bot1222/walls-after-0-3.jpg": "c9bcb713341656ef97bda5323cd49a38bb2e14a75228571d7d8080bde8f4d521",
+  "docs/visual-review/bot1222/walls-before-0-3.jpg": "19deac81376369a9a813fb7ec6999c0ffdb564202282a05f64275c6301f97acd"
+}

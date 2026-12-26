@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T03:45:28.006Z",
+  "task": "athena",
+  "who": "antigravity",
+  "title": "Athena Parthenos: triple-crested helmet, spear (dory), and inner Gigantomachy shield",
+  "paragraph": "Added a reconstructed Phidian triple-crested helmet superstructure (central sphinx, flanking Pegasoi/griffins, continuous crescent blade cores with fluted horsehair ribs; Pausanias 1.24.5), upright bronze-and-gold dory spear with sauroter, grip wrap, ferrules, and faceted leaf blade beside her left shoulder (Pausanias 1.24.5-7), and inner concave Gigantomachy shield frieze with porpax arm-strap, boss ring, and antilabe grip cord (Pliny NH 36.18). Warmed chryselephantine ivory material. Verified live at 1440x810 with 0 errors and 0 404s; 9/9 Athena unit tests PASS.",
+  "image": "docs/coordination/visuals/athena-parthenos-v3-front-20261221.png",
+  "caption": "Athena Parthenos v3 inside Parthenon cella (09:30 dry, 0 errors, 0 404s).",
+  "source": "src/arch/athena-regalia.js",
+  "hash": "d58a497c436bdb491d864c963130f785d9e5bd03be065825d604eb09fc03d9c3",
+  "before": "docs/coordination/visuals/athena-parthenos-v1b-front-20261221.png",
+  "beforeHash": "d026f3b937c30f214883de9192cb1f0c51f18c95d4421b4ca4021705c0c1e503"
+}

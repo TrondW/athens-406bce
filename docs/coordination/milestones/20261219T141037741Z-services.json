@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:10:37.741Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Fit both sandals and test the turn under load",
+  "paragraph": "east-bank-turn fitted both soles at 454 fast poses. Across the 3001 turn the worst gap over solid ground falls from 59.83 to 1.78 mm. The 6941 road edge still poses a problem. In a separate 23.2 s movement around the bakery corner, the pressure margin exceeds 35 mm for a 10 percent load but turns negative at 25 percent. Retain the original leather defect of 18.90 mm and the separate flush underside trial.",
+  "image": "docs/coordination/visuals/east-bank-turn-turn-20261219.png",
+  "caption": "Static probes on two support layers at left, minimum signed margins for the separate loaded turn at right.",
+  "source": "docs/coordination/evidence/east-bank-turn-turn.mjs",
+  "hash": "237f457f14a9bb6a92011af0c30f619a27e400ad3b5e946cc45bfbb5cc7ec638"
+}

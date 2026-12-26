@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:57:46.171Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Five walks stop in front of the same cart",
+  "paragraph": "Topography and walk-monitor checked a fixed set of 150 household errands, including 138 distinct pairs. Six moving carts and a single walker produced 106 clear returns, eight contacts, 31 floor changes and five stops. All five stops involved cart 4. The first round favours long routes. The linked monitor shows subsequent results. Private access, movement with crowds and the right to use a well remain open.",
+  "image": "docs/coordination/visuals/provision-census-150-20261219.png",
+  "caption": "Prescribed routes and observed failures for the first 150 tests. North is up. Counts include overlapping map positions.",
+  "source": "docs/coordination/PROVISION-CENSUS-20261219.md",
+  "hash": "efdd1a6bfe2817fc5d4e53be1601879f73c6b0a79dbf54bde4f71ea51ff2171b"
+}

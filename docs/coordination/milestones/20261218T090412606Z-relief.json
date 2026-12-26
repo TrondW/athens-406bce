@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:04:12.606Z",
+  "task": "relief",
+  "who": "relief-review",
+  "title": "Independent terrain survey audit approved",
+  "paragraph": "Independent reproduction matched all 31 built origins and 17 gazetteer ties, and checked 34 locked controls and three plan fits. The chart measures the difference between two horizontal projections, not historical error. The 28,175 edited core nodes include a −40.396 m modelled terrace change. Approval covers the provenance and measurement audit only; the ancient vertical datum, scan ingestion, South Road grade and lighting remain open.",
+  "image": "docs/coordination/visuals/relief-review-controls-20261218.png",
+  "caption": "Independent projection discrepancies from the current reference inputs; no ancient survey accuracy implied.",
+  "source": "docs/coordination/RELIEF-REVIEW.md",
+  "hash": "8fa38cb7519e8e6d96a142b4af90acebafa7a667491151b1b9e136a18e198a5e"
+}

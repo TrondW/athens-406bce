@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:31:42.109Z",
+  "task": "services",
+  "who": "rear-court",
+  "title": "A loaded turn through the fitted entrance",
+  "paragraph": "On the fitted South Kollytos house at b020ab88, both door axes now lead to screening walls beyond the opening. Open leaves leave a 43 mm margin on each side of the 1.08 m carrying test at the rear. The residential controller cleared all six slow returns at 30, 60 and 90 Hz. The normal speed control touched a wall on each trip. The test used the fitted geometry and floors, with a circular load and no street crowd, handoff or permission check.",
+  "image": "docs/coordination/visuals/rear-court-trial-20261218.png",
+  "caption": "Two 60 Hz court walks through the installed geometry. Red points indicate contact frames at the faster setting.",
+  "source": "docs/coordination/REAR-COURT-TRIAL.md",
+  "hash": "8e7459b21da8506246086919e92e4eed23d5a005a5aa693c5c2a389fcc3888af"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:05:37.994Z",
+  "task": "olive-model",
+  "who": "olea-field",
+  "title": "Corrected baseline for Athena’s olive",
+  "paragraph": "The first offline comparison used the older two-argument tree call. The botany reviewer found that the sanctuary already supplied a soil height of 0.4825 m. The corrected baseline shown here uses that call on the original source and has 105,410 triangles. Its upper-left shoots are finer than in the earlier diagnostic. The detached tuft in that study does not establish a defect in the installed tree. The field notes retain both studies and include the revised controller checks.",
+  "image": "docs/coordination/visuals/olea-original-grade-west.jpg",
+  "caption": "Corrected pre-edit geometry at the actual soil level, offline Cycles study",
+  "source": "docs/coordination/OLIVE-FIELD.md",
+  "hash": "350c8e800a23480563669916a07b5f9a5737b0afb32ffd0679e58a93049b29b6"
+}

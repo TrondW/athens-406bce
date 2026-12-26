@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:11:24.716374+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Smilo sprays, shedding barley and rooted runners",
+    "The five shared grass meshes now include a tight crown, bent panicles and remaining awns on an inclined ear. Tests across eight wind directions found every blade joined to a root. All 7,443 measured draw transforms have a root below the actual slope for each connected piece. The shorter proxy retains its 20 faces. Across 48 projections it kept 101% of near cover on average, up from 15%. The 17 m height change remains.",
+    "docs/visual-review/bot1222/drywalk-after-detail.jpg",
+    "The two smilo distances, low sward, spent wall barley and creeping turf beside the half-metre bar.",
+    "docs/visual-review/bot1222/drywalk-slope.json",
+    "docs/visual-review/bot1222/drywalk-before-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/drywalk-after-detail.jpg": "c89a44267f745749d5668a5120677fd5e83f9a297b1ff60574139e75b0352ea9",
+  "docs/visual-review/bot1222/drywalk-before-detail.jpg": "357351633153603b4d07f03e8714569d4c90eb295f9a54b562242675ad99098d"
+}

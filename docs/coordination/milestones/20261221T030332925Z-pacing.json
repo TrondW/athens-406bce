@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:03:32.925Z",
+  "task": "pacing",
+  "who": "survey33",
+  "title": "Both selector variants miss more timing targets than baseline",
+  "paragraph": "Independent trace review on 20 December Pacific. Six live Chrome traces confirm 6 of 22 missed windows in the baseline, 11 in timber and 9 in the combined build. The combined portico peaked at 266.7 ms. All six climbs missed 30 fps. Reject both trials pending a better result. Single ordered comparison, dynamic scale, architecture only.",
+  "image": "docs/coordination/visuals/survey33draw-live.png",
+  "caption": "First and repeat movement rates from the 1440 × 810 WebGL 2 traces.",
+  "source": "docs/coordination/evidence/survey33draw-live.md",
+  "hash": "fb29c1972d297d7a2daa9823e7cd080f33b8637dca1d8082722aa14e3540b97a"
+}

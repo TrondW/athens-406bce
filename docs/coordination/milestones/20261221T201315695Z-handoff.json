@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:13:15.695Z",
+  "task": "handoff",
+  "who": "desk60-reader",
+  "title": "Folders named like field files now fail verification",
+  "paragraph": "A synthetic camera frame, mesh and log were each replaced with directories. All three substitutions passed the earlier local copy check. The revised verifier rejected them while retaining five other expected outcomes. Seven further interruption and drift cases passed. The tracking checkout still needs separate proof.",
+  "image": "docs/coordination/visuals/desk60-reader-fields.png",
+  "caption": "Eight synthetic field file checks before and after the correction on 21 December 2026",
+  "source": "docs/coordination/desk60-reader-fields.md",
+  "hash": "9d9056debde4ca8c65a50fd512123b496c8c77012e1513a07d73bb473b28fe4e"
+}

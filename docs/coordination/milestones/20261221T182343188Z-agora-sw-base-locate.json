@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:23:43.188Z",
+  "task": "agora-sw-base/locate",
+  "who": "base40",
+  "title": "The southwest entrance already has a foundation",
+  "paragraph": "The existing model reproduces the eight metre interval at the Aiakeion. Its centre lies 31.10 m from the old atlas marker. I tested both possible western boundary offsets and the northward grade without adding another monument. The entry axis still misses this trial by 33.79 m.",
+  "image": "docs/coordination/visuals/base40.png",
+  "caption": "Local comparison of the restoration marker and the model trial. The dashed lines are alternatives.",
+  "source": "docs/coordination/base40.md",
+  "hash": "ccff4e162e3e3d0e8791492e85a72779d2d85460e3a93cfc3e8d1944654337aa"
+}

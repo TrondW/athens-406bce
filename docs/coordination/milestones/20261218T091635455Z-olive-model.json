@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:16:35.455Z",
+  "task": "olive-model",
+  "who": "olea-critic",
+  "title": "Twelve return walks clear the corrected olive branches",
+  "paragraph": "I checked 5,983 olives against route export ee7d6d6075a2a6dc with access solver 90e714c5d0c42689. All twelve controller walks at 60 Hz reached the final waypoint. Closest sampled wood was 15.1 cm outside the body, and dense leaf samples stayed at least 34.3 cm from nominal eye height. Walking uphill in Chrome at 09:00 also exposed tightly packed, feather-like foliage up close. The atlas needs a second look before the model decision.",
+  "image": "docs/coordination/visuals/olea-critic-replay.png",
+  "caption": "Independent controller study showing wood and crown clearance in centimetres along twelve routes, excluding wind.",
+  "source": "docs/coordination/OLIVE-REVIEW.md",
+  "hash": "17e3a1a4b2c9a05a399fda86bfb7467b0fea4b9d419163729046a64bf7d77221"
+}

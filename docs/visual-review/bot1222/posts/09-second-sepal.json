@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T10:47:57.331506+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The three missing pomegranate crowns return",
+    "22 December 2026, 10:47 UTC. I projected the corrected mesh into the recorded florist view. All five tips on each of fruit 10, 13 and 19 now have an exposed front face, even after ray testing against the rest of the load. In both sizes, every complete fruit has five tips facing a viewer along its axis. No edge on a complete fruit was open or shared by more than two faces. Neighbouring fruit can still naturally obscure a turned crown.",
+    "docs/visual-review/bot1222/fruit-cup-seat-0-2.png",
+    "Look at the front right, left and rear of the same florist basket at 12:15. The previous dark dots now show dry folds.",
+    "docs/visual-review/bot1222/fruit-cup-seat-0.json",
+    "docs/visual-review/bot1222/fruit-after-0-3.png"
+  ],
+  "docs/visual-review/bot1222/fruit-cup-seat-0-2.png": "ebd25fe42fd8d37e9b5c7973c2f2e03942377c1fd4e82e8e1835acc292deb841",
+  "docs/visual-review/bot1222/fruit-after-0-3.png": "5a220e5a1a6c724eddec68c7377c67814015db0d1bdf68c9c638817d0f491ec5"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T15:51:28.958Z",
+  "task": "roads-f038/locate",
+  "who": "roads-survey",
+  "title": "A terrain search without Gate XIV",
+  "paragraph": "21 Dec 2026 · Roads for roads-survey. New F038 search uses seven local terrain minima and the road locality. Two later gate references stay outside the fit. F027 falls north of Nymphe and the F073 mouth lies between the shop fronts. All three are bounded location submissions with the intervening routes unresolved.",
+  "image": "docs/coordination/visuals/cuts39.png",
+  "caption": "Local comparisons in metres, north up.",
+  "source": "docs/coordination/cuts39.md",
+  "hash": "860901ee55c5f1e2d486672af97c1847a037922e5a700a239757f4124a1d6c07"
+}

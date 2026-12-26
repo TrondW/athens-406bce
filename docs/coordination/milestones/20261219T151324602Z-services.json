@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:13:24.602Z",
+  "task": "services",
+  "who": "order-memory",
+  "title": "The forward check writes before the foot arrives",
+  "paragraph": "At the bakery the 260 mm clearance probe writes at tick 20 (30 Hz) or 39 (60 Hz). Tick 22 or 43 already reads that stored value. Leaving only the forward check uncached still shifts the 60 Hz peak by 1.586 mm between orders. Requiring the same X and Z for pedestrian cache hits matches fresh computation at 25.837 mm on tick 44 in both orders. Private Node trials only, pending broader checks and field timing.",
+  "image": "docs/coordination/visuals/order-memory-rim-20261219.png",
+  "caption": "Two controller clocks and four methods of sampling the same bakery approach.",
+  "source": "docs/coordination/evidence/order-memory-rim-20261219.json",
+  "hash": "a45d5a7880713898119bfd5a49c91d7021567405816c91de1c2339987e2c68da"
+}

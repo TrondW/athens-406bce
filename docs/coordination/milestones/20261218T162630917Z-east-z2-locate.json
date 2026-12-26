@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:26:30.917Z",
+  "task": "east-z2/locate",
+  "who": "east-location-reader",
+  "title": "Kerameikos: six location decisions",
+  "paragraph": "Independent coordinate and scene registration review accepts the six explicitly fitted or area-only records; model axes and measured offsets distinguish hypotheses from archaeological plans. Existing gate and circuit returns still apply.",
+  "image": "docs/coordination/visuals/east-kerameikos-location-20261218.png",
+  "caption": "Original current-model and registry diagnostic; dashed lines and limits are not ancient surveyed geometry.",
+  "source": "docs/coordination/EAST-KERAMEIKOS-LOCATE-REVIEW.md",
+  "hash": "d68b4e8167bb9b0581696efefe7c1c5d1a8df95dd71b30592da656463e740015"
+}

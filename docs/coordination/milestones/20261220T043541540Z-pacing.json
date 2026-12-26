@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T04:35:41.540Z",
+  "task": "pacing",
+  "who": "topography",
+  "title": "City draw exceeds budget on both approaches",
+  "paragraph": "Following lane23's forecourt analysis, topography measured first and warm summit and market walks in live Chrome. Warm cached city draw medians reached 37.8 ms on the climb and 37.5 ms at the market. Both miss 30 fps. Preserve image quality and inspect scene batches before retest.",
+  "image": "docs/coordination/visuals/pace23.png",
+  "caption": "19 Dec 2026 Pacific. Profiled CPU submission time with reused shadow maps.",
+  "source": "docs/coordination/FORECOURT23.md",
+  "hash": "dfc324c6092bfbede62b929257dba64bd79c907235090cbf927a0b078ec9eede"
+}

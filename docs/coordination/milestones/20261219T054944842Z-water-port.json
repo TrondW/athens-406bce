@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:49:44.842Z",
+  "task": "water-port",
+  "who": "helium-ships-smooth",
+  "title": "Smooth 14-sided Attic amphorae and articulated ship mariners",
+  "paragraph": "Upgraded amphora() and ship crew in src/city/ships.js (a6096ac1 -> c90286dc). Amphorae now use a 14-sided smooth-shaded indexed lathe preserving exact rack fit (base Y=0, toe r=0.02, belly r=0.24 at h=0.50) with concave neck, rolled lip, and paired curved handles (232 tris, +104/jar; 0 flipped normals). Replaced stiff peg crew with articulated Classical Attic mariners in 4 muted palettes, belted chitoniskos/exomis, dark hair or conical felt pilos, and 5 deck-grounded working poses (178 tris/sailor, +2). Optimized hull cross-sections and trireme oars (-6,198 tris across 15 vessels). Live Chrome check and 180k port budget sync pending.",
+  "image": "docs/coordination/visuals/helium-r4-ref-piraeus-after-20261218.png",
+  "caption": "Baseline REF-12-R4 before smoothing amphorae and upgrading Attic ship crew silhouettes",
+  "source": "src/city/ships.js",
+  "hash": "29faf14bc7b83305fcf861676ea8d1a8b5d2b52cf88e92f85452172ec3c20774"
+}

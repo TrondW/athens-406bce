@@ -1,0 +1,70 @@
+{
+  "generatedUtc": "2026-12-19T04:52:47.650Z",
+  "hashes": {
+    "src/city/athens_living_props.js": "b25d2df2a8fc",
+    "src/materials/gl-finish.js": "addf9f8d746d",
+    "src/athens_main.js": "93ee861a3098",
+    "src/city/market-pitches.js": "d16a843aff34"
+  },
+  "consoleErrorCount": 0,
+  "targetWarnCount": 0,
+  "httpErrors": [],
+  "shots": [
+    {
+      "key": "shieldsFixed",
+      "path": "docs/coordination/visuals/helium-r3-shields-fixed-20261218.png",
+      "x": -757.2,
+      "z": -724.5,
+      "yaw": 0.26448838254923257,
+      "pitch": -0.1,
+      "hour": 17.75,
+      "pos": {
+        "x": -757.2,
+        "z": -724.5,
+        "feetY": 47.63
+      }
+    },
+    {
+      "key": "refAgora",
+      "path": "docs/coordination/visuals/helium-r3-ref-agora-20261218.png",
+      "x": -335,
+      "z": -435,
+      "yaw": 0.94,
+      "pitch": 0.01,
+      "hour": 16,
+      "pos": {
+        "x": -335,
+        "z": -435,
+        "feetY": 55.78
+      }
+    },
+    {
+      "key": "refPiraeus",
+      "path": "docs/coordination/visuals/helium-r3-ref-piraeus-20261218.png",
+      "x": -7293,
+      "z": 3035,
+      "yaw": 2.35,
+      "pitch": -0.02,
+      "hour": 16.5,
+      "pos": {
+        "x": -7293,
+        "z": 3035,
+        "feetY": 1.6
+      }
+    },
+    {
+      "key": "refCourtyard",
+      "path": "docs/coordination/visuals/helium-r3-ref-courtyard-20261218.png",
+      "x": 224,
+      "z": 43.3,
+      "yaw": -1.7,
+      "pitch": 0.03,
+      "hour": 10,
+      "pos": {
+        "x": 224,
+        "z": 43.3,
+        "feetY": 95.8
+      }
+    }
+  ]
+}

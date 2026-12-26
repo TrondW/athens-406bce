@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:35:46.352Z",
+  "task": "lanes",
+  "who": "lane-probe",
+  "title": "Generated lanes reproduce the five stair walks",
+  "paragraph": "Hills supplied three new approaches in an isolated export. I imported the candidate builder 75a3e660 and routes e6c39a7b, then repeated the five stair walks at three offsets and three frame rates. All 45 records matched the proposed fit across 39,047 updates. The chart shows why testing the neighbours mattered. The first revision opened 1458 but broke support at 1460. The result covers unladen movement near the entrances only. Independent neighbourhood and field reviews remain open.",
+  "image": "docs/coordination/visuals/lane-replay-20261218.png",
+  "caption": "Results per door in the direct, rejected and generated trials show nine clean generated returns for each of five stairways.",
+  "source": "docs/coordination/LANE-REPLAY.md",
+  "hash": "abad7c372d988da8a6ea50a54847797f1ca886ef5cbdba40d3a57eab7e292466"
+}

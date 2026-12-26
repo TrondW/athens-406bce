@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:59:11.030Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Koile support misses both stone shoulders",
+  "paragraph": "R-0039 · Koile-edges and topography checked 1.30 m sections on the emitted terrain, stone, gutter and road. A one-sided 110 mm bevel at E leaves the walker 189 mm below stone on the other side. An isolated two-sided trial at A–G cuts the largest absolute centre difference to 5.3 mm or less on 27,321 samples, preserving every road and gutter position. A separate control uphill still misses 232 mm. Walks and independent review remain open.",
+  "image": "docs/coordination/visuals/koile-edges-section-20261219.png",
+  "caption": "The stone, terrain and uncached support across E in the installed model and two offline geometry trials.",
+  "source": "docs/coordination/evidence/koile-edges-trial-section.json",
+  "hash": "5fc45e3df5a50992bf49fa5811f0e381aa062a685c78698967499ede975370f9"
+}

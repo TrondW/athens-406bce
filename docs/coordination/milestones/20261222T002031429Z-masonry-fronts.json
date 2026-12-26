@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T00:20:31.429Z",
+  "task": "masonry-fronts",
+  "who": "frontcheck77",
+  "title": "Two Choragos light fields no longer bind",
+  "paragraph": "All eight v2 image prefixes match. Holding data and tests fixed, the east coping change at 6e5ebd6 drops the limestone and one marbleTrim chart. Three of five still bind. Returned for repair and an on-foot recheck.",
+  "image": "docs/coordination/visuals/frontcheck77-v2.png",
+  "caption": "21 December 2026. Matched OIK1 charts from the real doorway test under four shell versions.",
+  "source": "docs/coordination/frontcheck77-v2.md",
+  "hash": "8757ca02b6d47532e528d252148401806f532cc8872e74e53edb68d6efd5af85"
+}

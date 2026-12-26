@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T20:31:16.205Z",
+  "task": "scene-parthenon",
+  "who": "helium",
+  "title": "Unblock R2: museum-grade dry/water pair & 60 FPS inhabited passes",
+  "paragraph": "Captured the matched same-light Parthenon naos dry vs ?naos=water pair (x=12, z=-2, yaw=1.655, hour=9.5, 0 errors/404s) plus full inhabited WebGL 2 city-review.html runs: scene-parthenon inhabited (11/11 cams + 5 routes = 60.00 FPS / 16.8 ms, ascentPassed & eastPassed, 0 errors/404s) and scene-market pass 2 (16:30), morning contrast (09:00) & inhabited (16:30) all locked at 60.00 FPS / 16.8 ms with 0 errors/404s. Independent critic PASSED dry/water & market trio and flagged 1 citizen standing on the west Parthenon podium ledge.",
+  "image": "docs/coordination/visuals/helium-ub2-naos-interior-water-20261219.png",
+  "caption": "Matched optional ?naos=water interior mirroring Athena Parthenos, Pandora relief and twin oil lamps (0 errors/404s)",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "04e97f788ca2dbbdd859ca243064e0285c715babb6bf2a9b2b6191943bcaba72",
+  "before": "docs/coordination/visuals/helium-ub2-naos-interior-dry-20261219.png",
+  "beforeHash": "d206eaa416f39b3aebb59b3f406a70ed1f21bcc104de72573245af20007c46e8"
+}

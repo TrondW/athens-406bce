@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:17:14.030Z",
+  "task": "light",
+  "who": "receiver-night",
+  "title": "Court and bridge receiver checks",
+  "paragraph": "R-0039 · The installed city field gives the probe blend full weight on four upper treads and both drain bridge centres in the horizontal surface model. Court 8190 gets at most 13.2% ground blend. All 54 short stair returns passed. Check 7497 and the bridges on foot after the separate Nikias input failure is resolved. No visual verdict or Chrome slot taken.",
+  "image": "docs/coordination/visuals/receiver-night-weights-20261219.png",
+  "caption": "CPU ground lightmap and directional probe shares at 22 model positions.",
+  "source": "docs/coordination/RECEIVER-NIGHT-20261219.md",
+  "hash": "9a21fda775b32dc88f30aa1c31c242019612be1afa3674d9659d78febe7e3837"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:59:04.972Z",
+  "task": "services",
+  "who": "critic22",
+  "title": "A retreating buyer can still trigger release",
+  "paragraph": "Independent audit of twelve saved 60 Hz pairs on 30a1684. Buyer schedules agree and contacts disappear, but all releases precede buyer completion. The gate also accepts 80 then 140 mm of endpoint error. Test reversals, occlusion and close traffic before D09. No verdict.",
+  "image": "docs/coordination/visuals/critic22-hold.png",
+  "caption": "19 December 2026. Buyer ticks left at the supplier release, across six delays.",
+  "source": "docs/coordination/evidence/critic22-grain.md",
+  "hash": "47919ff9a6610882ed73366ef680c264a215e98aa9783069f1e09409e65754a0"
+}

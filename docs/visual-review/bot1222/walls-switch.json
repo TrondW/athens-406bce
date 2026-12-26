@@ -1,0 +1,3076 @@
+{
+  "time": "2026-12-22T13:01:23.566Z",
+  "method": "Starting beyond the changeover, settle at 32 m for 3.6 s, walk toward the plant for 3.6 s, then step back for 8.5 s. Use the actual world transform and local-flower mesh kind on each frame. The ±5 frame maximum includes the switch itself. Six photographs per approach on the mixed route and eight in each direction on the second route, taken on untimed walks. Measurements can be valid where a tree partially masks a wall.",
+  "rows": [
+    {
+      "file": "wall-range-before-0",
+      "i": 0,
+      "target": "pea",
+      "seed": 0,
+      "xy": [
+        149.08016589515975,
+        191.07554294201645
+      ],
+      "eye": [
+        177.4883109015255,
+        87.16513807478648,
+        176.34539367945644
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3534
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/0",
+          "m": 29.66101500006172,
+          "count": 54680,
+          "mat": "small-kit",
+          "frame": 36,
+          "ms": 16.7,
+          "peak": 33.3
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/0/far",
+          "m": 36.433244952879456,
+          "count": 3534,
+          "mat": "small-kit",
+          "frame": 271,
+          "ms": 16.7,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 46.66611293487696,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3534
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-0.jpg",
+          "distance": 32.00000000000001,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-1.jpg",
+          "distance": 30.461760000041124,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-2.jpg",
+          "distance": 28.492499999999993,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-3.jpg",
+          "distance": 26.530830000020554,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-4.jpg",
+          "distance": 24.57813000002058,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-0-motion-5.jpg",
+          "distance": 22.585065000061675,
+          "model": "flower/pea/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-0",
+      "i": 1,
+      "target": "rose",
+      "seed": 0,
+      "xy": [
+        -429.95,
+        -292.29283678106924
+      ],
+      "eye": [
+        -397.95,
+        63.41253122559365,
+        -292.29283678106924
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3084
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/0",
+          "m": 29.74105499991782,
+          "count": 46622,
+          "mat": "small-kit",
+          "frame": 44,
+          "ms": 16.7,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/0/far",
+          "m": 36.125164999959736,
+          "count": 3084,
+          "mat": "small-kit",
+          "frame": 306,
+          "ms": 16.6,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 36.21338971728842,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3084
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-1.jpg",
+          "distance": 30.49073999995875,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-2.jpg",
+          "distance": 28.65050999993815,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-3.jpg",
+          "distance": 26.81027999991761,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-4.jpg",
+          "distance": 24.97073999995871,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-1-motion-5.jpg",
+          "distance": 23.130854999917744,
+          "model": "flower/rose/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-0",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 4,
+      "xy": [
+        670.3545617457964,
+        -33.7560514192654
+      ],
+      "eye": [
+        701.2270040254039,
+        92.89981026248365,
+        -42.17580840461299
+      ],
+      "start": {
+        "distance": 32.000000000000014,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2304
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/4",
+          "m": 29.925975000000207,
+          "count": 38722,
+          "mat": "small-kit",
+          "frame": 24,
+          "ms": 33.3,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/4/far",
+          "m": 36.14535932701474,
+          "count": 2304,
+          "mat": "small-kit",
+          "frame": 116,
+          "ms": 33.4,
+          "peak": 33.5
+        }
+      ],
+      "end": {
+        "distance": 55.1184648369476,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2304
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-0.jpg",
+          "distance": 31.995916790006902,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-1.jpg",
+          "distance": 30.120899999999814,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-2.jpg",
+          "distance": 28.092644999979125,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-3.jpg",
+          "distance": 26.58450567600868,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-4.jpg",
+          "distance": 26.37488273710354,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-2-motion-5.jpg",
+          "distance": 26.184809970072756,
+          "model": "flower/bindweed/4"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-0",
+      "i": 3,
+      "target": "vine",
+      "seed": 0,
+      "xy": [
+        -468.2960435582267,
+        -483.2417130303653
+      ],
+      "eye": [
+        -449.69642135921555,
+        66.88936397718444,
+        -457.20224195174984
+      ],
+      "start": {
+        "distance": 31.99999999999999,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/0",
+          "m": 29.73418446913528,
+          "count": 18308,
+          "mat": "small-kit",
+          "frame": 54,
+          "ms": 16.7,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/0/far",
+          "m": 36.01803719467652,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 295,
+          "ms": 16.6,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 48.43690100434184,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-0.jpg",
+          "distance": 31.99999999999999,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-1.jpg",
+          "distance": 30.54407724262327,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-2.jpg",
+          "distance": 29.173573200717204,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-3.jpg",
+          "distance": 27.352515948542948,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-4.jpg",
+          "distance": 25.4528160001129,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-3-motion-5.jpg",
+          "distance": 23.544526969783423,
+          "model": "flower/vine/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-0",
+      "i": 4,
+      "target": "ivy",
+      "seed": 0,
+      "xy": [
+        313.7190779366422,
+        257.24894002223266
+      ],
+      "eye": [
+        345.3974617337995,
+        89.03042083309431,
+        261.77442342182667
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/0",
+          "m": 29.557515000061947,
+          "count": 17604,
+          "mat": "small-kit",
+          "frame": 31,
+          "ms": 33.4,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/0/far",
+          "m": 36.32203438893028,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 210,
+          "ms": 33.3,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 47.97751438894981,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-0.jpg",
+          "distance": 31.996542560002098,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-1.jpg",
+          "distance": 30.23716500006176,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-2.jpg",
+          "distance": 28.2254700000823,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-3.jpg",
+          "distance": 26.102340000061652,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-4.jpg",
+          "distance": 24.03027000008225,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-0-4-motion-5.jpg",
+          "distance": 21.953715000061813,
+          "model": "flower/ivy/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-1",
+      "i": 0,
+      "target": "pea",
+      "seed": 0,
+      "xy": [
+        149.08016589515975,
+        191.07554294201645
+      ],
+      "eye": [
+        177.4883109015255,
+        87.16513807478648,
+        176.34539367945644
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3534
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/0",
+          "m": 29.766930000020455,
+          "count": 54680,
+          "mat": "small-kit",
+          "frame": 31,
+          "ms": 16.7,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/0/far",
+          "m": 36.41421378972143,
+          "count": 3534,
+          "mat": "small-kit",
+          "frame": 243,
+          "ms": 16.6,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 46.66390112052556,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3534
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-0.jpg",
+          "distance": 31.996031,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-1.jpg",
+          "distance": 30.252344999979485,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-2.jpg",
+          "distance": 28.315169999979542,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-3.jpg",
+          "distance": 26.181689999958987,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-4.jpg",
+          "distance": 24.151364999959007,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-0-motion-5.jpg",
+          "distance": 22.172100000000203,
+          "model": "flower/pea/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-1",
+      "i": 1,
+      "target": "rose",
+      "seed": 0,
+      "xy": [
+        -429.95,
+        -292.29283678106924
+      ],
+      "eye": [
+        -397.95,
+        63.41253122559365,
+        -292.29283678106924
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3084
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/0",
+          "m": 29.94356999997939,
+          "count": 46622,
+          "mat": "small-kit",
+          "frame": 40,
+          "ms": 16.7,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/0/far",
+          "m": 36.13416517556374,
+          "count": 3084,
+          "mat": "small-kit",
+          "frame": 298,
+          "ms": 16.6,
+          "peak": 16.8
+        }
+      ],
+      "end": {
+        "distance": 36.21354738786879,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3084
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-1.jpg",
+          "distance": 30.41932500000007,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-2.jpg",
+          "distance": 28.503194999979655,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-3.jpg",
+          "distance": 26.615009999938707,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-4.jpg",
+          "distance": 24.725100000000452,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-1-motion-5.jpg",
+          "distance": 22.82311499995916,
+          "model": "flower/rose/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-1",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 4,
+      "xy": [
+        670.3545617457964,
+        -33.7560514192654
+      ],
+      "eye": [
+        701.2270040254039,
+        92.89981026248365,
+        -42.17580840461299
+      ],
+      "start": {
+        "distance": 32.000000000000014,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2304
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/4",
+          "m": 29.914589999959134,
+          "count": 38722,
+          "mat": "small-kit",
+          "frame": 23,
+          "ms": 33.3,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/4/far",
+          "m": 36.271928755324346,
+          "count": 2304,
+          "mat": "small-kit",
+          "frame": 112,
+          "ms": 16.6,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 55.11429557539399,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2304
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-0.jpg",
+          "distance": 31.995800960002285,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-1.jpg",
+          "distance": 30.093300000000095,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-2.jpg",
+          "distance": 28.054349999999953,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-3.jpg",
+          "distance": 26.56641394206104,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-4.jpg",
+          "distance": 26.365215652695632,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-2-motion-5.jpg",
+          "distance": 26.17282593432734,
+          "model": "flower/bindweed/4"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-1",
+      "i": 3,
+      "target": "vine",
+      "seed": 0,
+      "xy": [
+        -468.2960435582267,
+        -483.2417130303653
+      ],
+      "eye": [
+        -449.69642135921555,
+        66.88936397718444,
+        -457.20224195174984
+      ],
+      "start": {
+        "distance": 31.99999999999999,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/0",
+          "m": 29.812238505849248,
+          "count": 18308,
+          "mat": "small-kit",
+          "frame": 51,
+          "ms": 16.7,
+          "peak": 33.3
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/0/far",
+          "m": 36.236349394635035,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 288,
+          "ms": 16.7,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 48.42719472497965,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-0.jpg",
+          "distance": 31.998081560001584,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-1.jpg",
+          "distance": 30.513167479740954,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-2.jpg",
+          "distance": 29.019713197590264,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-3.jpg",
+          "distance": 27.11196878391439,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-4.jpg",
+          "distance": 25.196405029868757,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-3-motion-5.jpg",
+          "distance": 23.270874143460755,
+          "model": "flower/vine/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-before-1",
+      "i": 4,
+      "target": "ivy",
+      "seed": 0,
+      "xy": [
+        313.7190779366422,
+        257.24894002223266
+      ],
+      "eye": [
+        345.3974617337995,
+        89.03042083309431,
+        261.77442342182667
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/0",
+          "m": 29.44676999997931,
+          "count": 17604,
+          "mat": "small-kit",
+          "frame": 29,
+          "ms": 33.3,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/0/far",
+          "m": 36.553919222140685,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 196,
+          "ms": 33.3,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 47.96548422220308,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-0.jpg",
+          "distance": 31.99548415999762,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-1.jpg",
+          "distance": 30.12849000006164,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-2.jpg",
+          "distance": 28.02468000002036,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-3.jpg",
+          "distance": 25.908794999979005,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-4.jpg",
+          "distance": 23.82361500006115,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-before-1-4-motion-5.jpg",
+          "distance": 21.859530000019753,
+          "model": "flower/ivy/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-0",
+      "i": 0,
+      "target": "pea",
+      "seed": 0,
+      "xy": [
+        149.08016589515975,
+        191.07554294201645
+      ],
+      "eye": [
+        177.4883109015255,
+        87.16513807478648,
+        176.34539367945644
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2916
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/0",
+          "m": 29.77313999995899,
+          "count": 50966,
+          "mat": "small-kit",
+          "frame": 34,
+          "ms": 16.7,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/0/far",
+          "m": 36.178280464698105,
+          "count": 2916,
+          "mat": "small-kit",
+          "frame": 268,
+          "ms": 16.6,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 46.66580173344314,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2916
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-0.jpg",
+          "distance": 31.997753239996605,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-1.jpg",
+          "distance": 30.303405000020568,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-2.jpg",
+          "distance": 28.357949999999978,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-3.jpg",
+          "distance": 26.428710000041153,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-4.jpg",
+          "distance": 24.48773999995893,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-0-motion-5.jpg",
+          "distance": 22.476044999979504,
+          "model": "flower/pea/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-0",
+      "i": 1,
+      "target": "rose",
+      "seed": 0,
+      "xy": [
+        -429.95,
+        -292.29283678106924
+      ],
+      "eye": [
+        -397.95,
+        63.41253122559365,
+        -292.29283678106924
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4178
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/0",
+          "m": 29.570625000000064,
+          "count": 46414,
+          "mat": "small-kit",
+          "frame": 47,
+          "ms": 16.7,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/0/far",
+          "m": 36.16701432491755,
+          "count": 4178,
+          "mat": "small-kit",
+          "frame": 308,
+          "ms": 16.7,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 36.21292627606268,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4178
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-1.jpg",
+          "distance": 30.490739999958805,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-2.jpg",
+          "distance": 28.59323999995877,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-3.jpg",
+          "distance": 26.753355000020235,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-4.jpg",
+          "distance": 24.91312499999958,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-1-motion-5.jpg",
+          "distance": 23.015624999999147,
+          "model": "flower/rose/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-0",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 4,
+      "xy": [
+        670.3545617457964,
+        -33.7560514192654
+      ],
+      "eye": [
+        701.2270040254039,
+        92.89981026248365,
+        -42.17580840461299
+      ],
+      "start": {
+        "distance": 32.000000000000014,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3826
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/4",
+          "m": 29.752095000082125,
+          "count": 28156,
+          "mat": "small-kit",
+          "frame": 26,
+          "ms": 33.4,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/4/far",
+          "m": 36.51519492105252,
+          "count": 3826,
+          "mat": "small-kit",
+          "frame": 119,
+          "ms": 16.7,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 55.15002045059637,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3826
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-0.jpg",
+          "distance": 31.995800959990735,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-1.jpg",
+          "distance": 30.162644999979175,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-2.jpg",
+          "distance": 28.082639999958545,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-3.jpg",
+          "distance": 26.58038573324236,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-4.jpg",
+          "distance": 26.37106996292394,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-2-motion-5.jpg",
+          "distance": 26.176703289077633,
+          "model": "flower/bindweed/4"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-0",
+      "i": 3,
+      "target": "vine",
+      "seed": 0,
+      "xy": [
+        -468.2960435582267,
+        -483.2417130303653
+      ],
+      "eye": [
+        -449.69642135921555,
+        66.88936397718444,
+        -457.20224195174984
+      ],
+      "start": {
+        "distance": 31.99999999999999,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/0",
+          "m": 29.617652338394755,
+          "count": 23192,
+          "mat": "small-kit",
+          "frame": 56,
+          "ms": 16.7,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/0/far",
+          "m": 36.0131522214134,
+          "count": 2224,
+          "mat": "small-kit",
+          "frame": 295,
+          "ms": 16.7,
+          "peak": 16.8
+        }
+      ],
+      "end": {
+        "distance": 48.43615452762269,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-0.jpg",
+          "distance": 31.99999999999999,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-1.jpg",
+          "distance": 30.524483684957488,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-2.jpg",
+          "distance": 29.163908750214166,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-3.jpg",
+          "distance": 27.2849880319149,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-4.jpg",
+          "distance": 25.44531187794505,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-3-motion-5.jpg",
+          "distance": 23.54702659373508,
+          "model": "flower/vine/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-0",
+      "i": 4,
+      "target": "ivy",
+      "seed": 0,
+      "xy": [
+        313.7190779366422,
+        257.24894002223266
+      ],
+      "eye": [
+        345.3974617337995,
+        89.03042083309431,
+        261.77442342182667
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/0",
+          "m": 29.33188500004132,
+          "count": 23380,
+          "mat": "small-kit",
+          "frame": 33,
+          "ms": 33.3,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/0/far",
+          "m": 36.403940720136035,
+          "count": 2664,
+          "mat": "small-kit",
+          "frame": 210,
+          "ms": 33.4,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 47.95212572017606,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-0.jpg",
+          "distance": 31.99691975000004,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-1.jpg",
+          "distance": 30.302369999979614,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-2.jpg",
+          "distance": 28.266869999979793,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-3.jpg",
+          "distance": 26.18790000000037,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-4.jpg",
+          "distance": 24.14550000000029,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-0-4-motion-5.jpg",
+          "distance": 22.051005000020925,
+          "model": "flower/ivy/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-1",
+      "i": 0,
+      "target": "pea",
+      "seed": 0,
+      "xy": [
+        149.08016589515975,
+        191.07554294201645
+      ],
+      "eye": [
+        177.4883109015255,
+        87.16513807478648,
+        176.34539367945644
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2916
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/0",
+          "m": 29.98634999999998,
+          "count": 50966,
+          "mat": "small-kit",
+          "frame": 28,
+          "ms": 16.7,
+          "peak": 50
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/0/far",
+          "m": 36.06304254499194,
+          "count": 2916,
+          "mat": "small-kit",
+          "frame": 233,
+          "ms": 16.7,
+          "peak": 33.3
+        }
+      ],
+      "end": {
+        "distance": 46.666006858240834,
+        "resident": true,
+        "kind": "flower/pea/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2916
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-0.jpg",
+          "distance": 31.997519959992882,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-1.jpg",
+          "distance": 30.282359999938272,
+          "model": "flower/pea/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-2.jpg",
+          "distance": 28.285844999979478,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-3.jpg",
+          "distance": 26.25655499991784,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-4.jpg",
+          "distance": 24.2521049999179,
+          "model": "flower/pea/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-0-motion-5.jpg",
+          "distance": 22.281119999979577,
+          "model": "flower/pea/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-1",
+      "i": 1,
+      "target": "rose",
+      "seed": 0,
+      "xy": [
+        -429.95,
+        -292.29283678106924
+      ],
+      "eye": [
+        -397.95,
+        63.41253122559365,
+        -292.29283678106924
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4178
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/0",
+          "m": 29.98013999995885,
+          "count": 46414,
+          "mat": "small-kit",
+          "frame": 38,
+          "ms": 16.7,
+          "peak": 33.3
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/0/far",
+          "m": 36.168160352583904,
+          "count": 4178,
+          "mat": "small-kit",
+          "frame": 306,
+          "ms": 16.6,
+          "peak": 33.3
+        }
+      ],
+      "end": {
+        "distance": 36.19448912441279,
+        "resident": true,
+        "kind": "flower/rose/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4178
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-1.jpg",
+          "distance": 30.41656500006178,
+          "model": "flower/rose/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-2.jpg",
+          "distance": 28.52596500006166,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-3.jpg",
+          "distance": 26.613630000020578,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-4.jpg",
+          "distance": 24.66955500002075,
+          "model": "flower/rose/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-1-motion-5.jpg",
+          "distance": 22.78516500006174,
+          "model": "flower/rose/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-1",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 4,
+      "xy": [
+        670.3545617457964,
+        -33.7560514192654
+      ],
+      "eye": [
+        701.2270040254039,
+        92.89981026248365,
+        -42.17580840461299
+      ],
+      "start": {
+        "distance": 32.000000000000014,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3826
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/4",
+          "m": 29.629964999959114,
+          "count": 28156,
+          "mat": "small-kit",
+          "frame": 26,
+          "ms": 33.3,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/4/far",
+          "m": 36.70783829751942,
+          "count": 3826,
+          "mat": "small-kit",
+          "frame": 117,
+          "ms": 33.4,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 55.13231508380065,
+        "resident": true,
+        "kind": "flower/bindweed/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3826
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-0.jpg",
+          "distance": 31.995604310002395,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-1.jpg",
+          "distance": 30.09502500000029,
+          "model": "flower/bindweed/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-2.jpg",
+          "distance": 28.083675000000316,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-3.jpg",
+          "distance": 26.581265580014875,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-4.jpg",
+          "distance": 26.376872927623484,
+          "model": "flower/bindweed/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-2-motion-5.jpg",
+          "distance": 26.175539302256407,
+          "model": "flower/bindweed/4"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-1",
+      "i": 3,
+      "target": "vine",
+      "seed": 0,
+      "xy": [
+        -468.2960435582267,
+        -483.2417130303653
+      ],
+      "eye": [
+        -449.69642135921555,
+        66.88936397718444,
+        -457.20224195174984
+      ],
+      "start": {
+        "distance": 31.99999999999999,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/0",
+          "m": 29.82532740786298,
+          "count": 23192,
+          "mat": "small-kit",
+          "frame": 52,
+          "ms": 16.6,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/0/far",
+          "m": 36.4573447061829,
+          "count": 2224,
+          "mat": "small-kit",
+          "frame": 286,
+          "ms": 16.6,
+          "peak": 16.8
+        }
+      ],
+      "end": {
+        "distance": 48.54229455019517,
+        "resident": true,
+        "kind": "flower/vine/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-0.jpg",
+          "distance": 31.998055189995263,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-1.jpg",
+          "distance": 30.501237671119508,
+          "model": "flower/vine/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-2.jpg",
+          "distance": 28.999374940504413,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-3.jpg",
+          "distance": 27.09142612246106,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-4.jpg",
+          "distance": 25.176897481491533,
+          "model": "flower/vine/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-3-motion-5.jpg",
+          "distance": 23.277583068422746,
+          "model": "flower/vine/0"
+        }
+      ]
+    },
+    {
+      "file": "wall-range-after-1",
+      "i": 4,
+      "target": "ivy",
+      "seed": 0,
+      "xy": [
+        313.7190779366422,
+        257.24894002223266
+      ],
+      "eye": [
+        345.3974617337995,
+        89.03042083309431,
+        261.77442342182667
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/0",
+          "m": 29.350514999958637,
+          "count": 23380,
+          "mat": "small-kit",
+          "frame": 31,
+          "ms": 33.4,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/0/far",
+          "m": 36.53837587986059,
+          "count": 2664,
+          "mat": "small-kit",
+          "frame": 191,
+          "ms": 33.4,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 48.09760087986101,
+        "resident": true,
+        "kind": "flower/ivy/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-0.jpg",
+          "distance": 31.995403160002443,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-1.jpg",
+          "distance": 30.14263499993829,
+          "model": "flower/ivy/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-2.jpg",
+          "distance": 28.04951999997935,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-3.jpg",
+          "distance": 26.091644999979234,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-4.jpg",
+          "distance": 24.06614999999973,
+          "model": "flower/ivy/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/wall-range-after-1-4-motion-5.jpg",
+          "distance": 22.019955000020197,
+          "model": "flower/ivy/0"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-before-0",
+      "i": 0,
+      "target": "pea",
+      "seed": 4,
+      "xy": [
+        -276.99760350307093,
+        149.38024013725638
+      ],
+      "eye": [
+        -269.64442114447417,
+        95.83125676437378,
+        180.52395072545093
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/pea/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3144
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/4",
+          "m": 29.628239999959057,
+          "count": 53890,
+          "mat": "small-kit",
+          "frame": 42,
+          "ms": 16.6,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/4/far",
+          "m": 36.157534742131155,
+          "count": 3144,
+          "mat": "small-kit",
+          "frame": 309,
+          "ms": 16.6,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 47.76712974211017,
+        "resident": true,
+        "kind": "flower/pea/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3144
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-1.jpg",
+          "distance": 31.58335500002053,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-2.jpg",
+          "distance": 30.95096999997942,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-3.jpg",
+          "distance": 30.318585000041146,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-4.jpg",
+          "distance": 29.570625000000092,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-5.jpg",
+          "distance": 28.9372050000207,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-6.jpg",
+          "distance": 28.246169999979585,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-motion-7.jpg",
+          "distance": 27.500625000000163,
+          "model": "flower/pea/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-0.jpg",
+          "distance": 33.999795222263124,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-1.jpg",
+          "distance": 34.63252522228369,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-2.jpg",
+          "distance": 35.32252522228369,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-3.jpg",
+          "distance": 36.074970222263076,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-4.jpg",
+          "distance": 36.7611752222836,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-5.jpg",
+          "distance": 37.44979522226299,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-6.jpg",
+          "distance": 38.100120222262994,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-0-away-7.jpg",
+          "distance": 38.811855222304146,
+          "model": "flower/pea/4/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-before-0",
+      "i": 1,
+      "target": "rose",
+      "seed": 2,
+      "xy": [
+        -64.93606011903356,
+        428.98177195384926
+      ],
+      "eye": [
+        -91.42002760775314,
+        84.55702088677226,
+        446.9428261004311
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/rose/2/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2814
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/2",
+          "m": 29.65998000002051,
+          "count": 44252,
+          "mat": "small-kit",
+          "frame": 39,
+          "ms": 16.7,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/2/far",
+          "m": 36.17834280228088,
+          "count": 2814,
+          "mat": "small-kit",
+          "frame": 266,
+          "ms": 16.6,
+          "peak": 33.4
+        }
+      ],
+      "end": {
+        "distance": 47.955607802239896,
+        "resident": true,
+        "kind": "flower/rose/2/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2814
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-0.jpg",
+          "distance": 32.00000000000001,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-1.jpg",
+          "distance": 31.682242309979873,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-2.jpg",
+          "distance": 30.947175000000033,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-3.jpg",
+          "distance": 30.085364999958884,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-4.jpg",
+          "distance": 29.279444999979454,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-5.jpg",
+          "distance": 28.563914999958897,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-6.jpg",
+          "distance": 27.872534999938335,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-motion-7.jpg",
+          "distance": 27.19150500002057,
+          "model": "flower/rose/2"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-0.jpg",
+          "distance": 34.12941199995885,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-1.jpg",
+          "distance": 34.95016699997937,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-2.jpg",
+          "distance": 35.665351999917654,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-3.jpg",
+          "distance": 36.41917699991764,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-4.jpg",
+          "distance": 37.16058199993819,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-5.jpg",
+          "distance": 37.838851999917615,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-6.jpg",
+          "distance": 38.615101999917655,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-1-away-7.jpg",
+          "distance": 39.52590199991771,
+          "model": "flower/rose/2/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-before-0",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 0,
+      "xy": [
+        -226.51001204287869,
+        -233.16650915862422
+      ],
+      "eye": [
+        -206.3787296376568,
+        74.83926557569804,
+        -258.04082259078154
+      ],
+      "start": {
+        "distance": 31.999999999999982,
+        "resident": true,
+        "kind": "flower/bindweed/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2394
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/0",
+          "m": 29.583045000082247,
+          "count": 40302,
+          "mat": "small-kit",
+          "frame": 45,
+          "ms": 16.7,
+          "peak": 33.4
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/0/far",
+          "m": 36.276650175605326,
+          "count": 2394,
+          "mat": "small-kit",
+          "frame": 299,
+          "ms": 16.7,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 41.29679919645452,
+        "resident": true,
+        "kind": "flower/bindweed/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2394
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-0.jpg",
+          "distance": 31.999999999999982,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-1.jpg",
+          "distance": 31.73928764003651,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-2.jpg",
+          "distance": 31.077240000061664,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-3.jpg",
+          "distance": 30.3699900000617,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-4.jpg",
+          "distance": 29.6917199999795,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-5.jpg",
+          "distance": 29.036565000061746,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-6.jpg",
+          "distance": 28.367610000041193,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-motion-7.jpg",
+          "distance": 27.693135000041217,
+          "model": "flower/bindweed/0"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-0.jpg",
+          "distance": 34.05739742009618,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-1.jpg",
+          "distance": 34.72048742015792,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-2.jpg",
+          "distance": 35.439467420178616,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-3.jpg",
+          "distance": 36.175352420116965,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-4.jpg",
+          "distance": 36.87949742009646,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-5.jpg",
+          "distance": 37.59295742013758,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-6.jpg",
+          "distance": 38.020611751682196,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-2-away-7.jpg",
+          "distance": 38.196537451859186,
+          "model": "flower/bindweed/0/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-before-0",
+      "i": 3,
+      "target": "vine",
+      "seed": 4,
+      "xy": [
+        481.58257776626596,
+        88.36417117360166
+      ],
+      "eye": [
+        450.93213663918914,
+        89.3099327074812,
+        79.16903883547856
+      ],
+      "start": {
+        "distance": 31.999999999999986,
+        "resident": true,
+        "kind": "flower/vine/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/4",
+          "m": 29.743124999999853,
+          "count": 18308,
+          "mat": "small-kit",
+          "frame": 44,
+          "ms": 16.6,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/4/far",
+          "m": 36.12585499991817,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 306,
+          "ms": 16.7,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 47.91346999998014,
+        "resident": true,
+        "kind": "flower/vine/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-0.jpg",
+          "distance": 31.999999999999986,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-1.jpg",
+          "distance": 31.749899989946396,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-2.jpg",
+          "distance": 31.180394999979544,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-3.jpg",
+          "distance": 30.60562500000011,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-4.jpg",
+          "distance": 30.030509999938406,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-5.jpg",
+          "distance": 29.455394999979553,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-6.jpg",
+          "distance": 28.880625000000165,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-motion-7.jpg",
+          "distance": 28.305509999938515,
+          "model": "flower/vine/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-0.jpg",
+          "distance": 34.22835499991749,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-1.jpg",
+          "distance": 34.8034699999792,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-2.jpg",
+          "distance": 35.436544999979205,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-3.jpg",
+          "distance": 36.068239999958664,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-4.jpg",
+          "distance": 36.70338499993807,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-5.jpg",
+          "distance": 37.33335499991747,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-6.jpg",
+          "distance": 37.96677499999974,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-3-away-7.jpg",
+          "distance": 38.598124999999776,
+          "model": "flower/vine/4/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-before-0",
+      "i": 4,
+      "target": "ivy",
+      "seed": 4,
+      "xy": [
+        -290.785636754659,
+        -75.19043148824404
+      ],
+      "eye": [
+        -309.1364317742855,
+        109.77049120196483,
+        -101.40585294485332
+      ],
+      "start": {
+        "distance": 31.999999999999986,
+        "resident": true,
+        "kind": "flower/ivy/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/4",
+          "m": 29.570624999999993,
+          "count": 17604,
+          "mat": "small-kit",
+          "frame": 47,
+          "ms": 16.7,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/4/far",
+          "m": 36.29283500004103,
+          "count": 684,
+          "mat": "small-kit",
+          "frame": 308,
+          "ms": 16.6,
+          "peak": 16.8
+        }
+      ],
+      "end": {
+        "distance": 47.96625500002041,
+        "resident": true,
+        "kind": "flower/ivy/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 684
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-0.jpg",
+          "distance": 31.999999999999986,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-1.jpg",
+          "distance": 31.748999000000005,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-2.jpg",
+          "distance": 31.12277999991774,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-3.jpg",
+          "distance": 30.490394999979443,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-4.jpg",
+          "distance": 29.9107949999795,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-5.jpg",
+          "distance": 29.225625000000043,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-6.jpg",
+          "distance": 28.532519999979463,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-motion-7.jpg",
+          "distance": 27.843900000000037,
+          "model": "flower/ivy/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-0.jpg",
+          "distance": 34.07941990888042,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-1.jpg",
+          "distance": 34.77045490881874,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-2.jpg",
+          "distance": 35.51496490885986,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-3.jpg",
+          "distance": 36.20496490885987,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-4.jpg",
+          "distance": 36.894964908859876,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-5.jpg",
+          "distance": 37.58599990879812,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-6.jpg",
+          "distance": 38.27461990888039,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-before-0-4-away-7.jpg",
+          "distance": 38.910454908818636,
+          "model": "flower/ivy/4/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-after-0",
+      "i": 0,
+      "target": "pea",
+      "seed": 4,
+      "xy": [
+        -276.99760350307093,
+        149.38024013725638
+      ],
+      "eye": [
+        -269.64442114447417,
+        95.83125676437378,
+        180.52395072545093
+      ],
+      "start": {
+        "distance": 32,
+        "resident": true,
+        "kind": "flower/pea/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2876
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/pea/4",
+          "m": 29.57062500000004,
+          "count": 50400,
+          "mat": "small-kit",
+          "frame": 43,
+          "ms": 16.7,
+          "peak": 33.3
+        },
+        {
+          "key": "reverse",
+          "to": "flower/pea/4/far",
+          "m": 36.243160010018514,
+          "count": 2876,
+          "mat": "small-kit",
+          "frame": 313,
+          "ms": 16.6,
+          "peak": 16.8
+        }
+      ],
+      "end": {
+        "distance": 47.627815010038375,
+        "resident": true,
+        "kind": "flower/pea/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2876
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-0.jpg",
+          "distance": 32,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-1.jpg",
+          "distance": 31.583010000041057,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-2.jpg",
+          "distance": 30.82159499997934,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-3.jpg",
+          "distance": 30.024644999979323,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-4.jpg",
+          "distance": 29.4032999999999,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-5.jpg",
+          "distance": 28.770224999999964,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-6.jpg",
+          "distance": 28.136460000041083,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-motion-7.jpg",
+          "distance": 27.444389999958865,
+          "model": "flower/pea/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-0.jpg",
+          "distance": 34.19272271990375,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-1.jpg",
+          "distance": 34.88272271990374,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-2.jpg",
+          "distance": 35.62930271992426,
+          "model": "flower/pea/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-3.jpg",
+          "distance": 36.37726271986257,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-4.jpg",
+          "distance": 37.128327719924236,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-5.jpg",
+          "distance": 37.87594271988315,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-6.jpg",
+          "distance": 38.5707727199037,
+          "model": "flower/pea/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-0-away-7.jpg",
+          "distance": 39.26905271992423,
+          "model": "flower/pea/4/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-after-0",
+      "i": 1,
+      "target": "rose",
+      "seed": 2,
+      "xy": [
+        -64.93606011903356,
+        428.98177195384926
+      ],
+      "eye": [
+        -91.42002760775314,
+        84.55702088677226,
+        446.9428261004311
+      ],
+      "start": {
+        "distance": 32.00000000000001,
+        "resident": true,
+        "kind": "flower/rose/2/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4043
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/rose/2",
+          "m": 29.902860000041162,
+          "count": 45301,
+          "mat": "small-kit",
+          "frame": 35,
+          "ms": 16.7,
+          "peak": 33.3
+        },
+        {
+          "key": "reverse",
+          "to": "flower/rose/2/far",
+          "m": 36.341899320094406,
+          "count": 4043,
+          "mat": "small-kit",
+          "frame": 268,
+          "ms": 33.3,
+          "peak": 33.3
+        }
+      ],
+      "end": {
+        "distance": 47.97702432009455,
+        "resident": true,
+        "kind": "flower/rose/2/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 4043
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-0.jpg",
+          "distance": 32.00000000000001,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-1.jpg",
+          "distance": 31.615094999979444,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-2.jpg",
+          "distance": 30.893009999938304,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-3.jpg",
+          "distance": 30.019469999979506,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-4.jpg",
+          "distance": 29.290829999917886,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-5.jpg",
+          "distance": 28.555634999938487,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-6.jpg",
+          "distance": 27.871154999917877,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-motion-7.jpg",
+          "distance": 27.152175000000124,
+          "model": "flower/rose/2"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-0.jpg",
+          "distance": 33.90291799983579,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-1.jpg",
+          "distance": 34.656397999856374,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-2.jpg",
+          "distance": 35.50854799985633,
+          "model": "flower/rose/2"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-3.jpg",
+          "distance": 36.210277999876915,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-4.jpg",
+          "distance": 36.96617299985637,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-5.jpg",
+          "distance": 37.851097999856414,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-6.jpg",
+          "distance": 38.6894479998564,
+          "model": "flower/rose/2/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-1-away-7.jpg",
+          "distance": 39.445342999835844,
+          "model": "flower/rose/2/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-after-0",
+      "i": 2,
+      "target": "bindweed",
+      "seed": 0,
+      "xy": [
+        -226.51001204287869,
+        -233.16650915862422
+      ],
+      "eye": [
+        -206.3787296376568,
+        74.83926557569804,
+        -258.04082259078154
+      ],
+      "start": {
+        "distance": 31.999999999999982,
+        "resident": true,
+        "kind": "flower/bindweed/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3917
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/bindweed/0",
+          "m": 29.992215000061556,
+          "count": 28807,
+          "mat": "small-kit",
+          "frame": 37,
+          "ms": 16.8,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/bindweed/0/far",
+          "m": 36.00025021997098,
+          "count": 3917,
+          "mat": "small-kit",
+          "frame": 290,
+          "ms": 16.7,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 41.40967604079763,
+        "resident": true,
+        "kind": "flower/bindweed/0/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 3917
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-0.jpg",
+          "distance": 31.999999999999982,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-1.jpg",
+          "distance": 31.719311959924237,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-2.jpg",
+          "distance": 30.994784999938197,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-3.jpg",
+          "distance": 30.34169999999993,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-4.jpg",
+          "distance": 29.602364999958883,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-5.jpg",
+          "distance": 28.89994499997946,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-6.jpg",
+          "distance": 28.189934999938345,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-motion-7.jpg",
+          "distance": 27.51821999997948,
+          "model": "flower/bindweed/0"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-0.jpg",
+          "distance": 33.96111949983569,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-1.jpg",
+          "distance": 34.747029499876845,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-2.jpg",
+          "distance": 35.46324949985622,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-3.jpg",
+          "distance": 36.151869499835726,
+          "model": "flower/bindweed/0"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-4.jpg",
+          "distance": 36.87740449987693,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-5.jpg",
+          "distance": 37.59224449983583,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-6.jpg",
+          "distance": 38.00287825414931,
+          "model": "flower/bindweed/0/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-2-away-7.jpg",
+          "distance": 38.179043760231885,
+          "model": "flower/bindweed/0/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-after-0",
+      "i": 3,
+      "target": "vine",
+      "seed": 4,
+      "xy": [
+        481.58257776626596,
+        88.36417117360166
+      ],
+      "eye": [
+        450.93213663918914,
+        89.3099327074812,
+        79.16903883547856
+      ],
+      "start": {
+        "distance": 31.999999999999986,
+        "resident": true,
+        "kind": "flower/vine/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/vine/4",
+          "m": 29.628930000020254,
+          "count": 23192,
+          "mat": "small-kit",
+          "frame": 46,
+          "ms": 16.5,
+          "peak": 16.8
+        },
+        {
+          "key": "reverse",
+          "to": "flower/vine/4/far",
+          "m": 36.240745009858365,
+          "count": 2224,
+          "mat": "small-kit",
+          "frame": 308,
+          "ms": 16.6,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 47.91313000989968,
+        "resident": true,
+        "kind": "flower/vine/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2224
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-0.jpg",
+          "distance": 31.999999999999986,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-1.jpg",
+          "distance": 31.749599840053644,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-2.jpg",
+          "distance": 31.180395000082278,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-3.jpg",
+          "distance": 30.606315000061752,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-4.jpg",
+          "distance": 30.030510000041257,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-5.jpg",
+          "distance": 29.456430000020674,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-6.jpg",
+          "distance": 28.880280000020694,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-motion-7.jpg",
+          "distance": 28.307235000041338,
+          "model": "flower/vine/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-0.jpg",
+          "distance": 34.22318000002074,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-1.jpg",
+          "distance": 34.80071000004137,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-2.jpg",
+          "distance": 35.37375500002072,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-3.jpg",
+          "distance": 36.06306499995896,
+          "model": "flower/vine/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-4.jpg",
+          "distance": 36.70235000000006,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-5.jpg",
+          "distance": 37.33370000000004,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-6.jpg",
+          "distance": 37.96677500000005,
+          "model": "flower/vine/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-3-away-7.jpg",
+          "distance": 38.592950000000066,
+          "model": "flower/vine/4/far"
+        }
+      ]
+    },
+    {
+      "file": "clear-wall-after-0",
+      "i": 4,
+      "target": "ivy",
+      "seed": 4,
+      "xy": [
+        -290.785636754659,
+        -75.19043148824404
+      ],
+      "eye": [
+        -309.1364317742855,
+        109.77049120196483,
+        -101.40585294485332
+      ],
+      "start": {
+        "distance": 31.999999999999986,
+        "resident": true,
+        "kind": "flower/ivy/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "events": [
+        {
+          "key": "forward",
+          "to": "flower/ivy/4",
+          "m": 29.56717499999996,
+          "count": 23376,
+          "mat": "small-kit",
+          "frame": 47,
+          "ms": 16.7,
+          "peak": 16.7
+        },
+        {
+          "key": "reverse",
+          "to": "flower/ivy/4/far",
+          "m": 36.322607555555656,
+          "count": 2664,
+          "mat": "small-kit",
+          "frame": 308,
+          "ms": 16.6,
+          "peak": 16.7
+        }
+      ],
+      "end": {
+        "distance": 47.99464755551467,
+        "resident": true,
+        "kind": "flower/ivy/4/far",
+        "visible": true,
+        "material": "small-kit",
+        "triangles": 2664
+      },
+      "photos": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-0.jpg",
+          "distance": 31.999999999999986,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-1.jpg",
+          "distance": 31.640625,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-2.jpg",
+          "distance": 31.00996500006165,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-3.jpg",
+          "distance": 30.26062499999999,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-4.jpg",
+          "distance": 29.5137,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-5.jpg",
+          "distance": 28.77160500002064,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-6.jpg",
+          "distance": 28.075740000061767,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-motion-7.jpg",
+          "distance": 27.325710000041305,
+          "model": "flower/ivy/4"
+        }
+      ],
+      "away": [
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-0.jpg",
+          "distance": 34.108639999958974,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-1.jpg",
+          "distance": 34.803469999979555,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-2.jpg",
+          "distance": 35.49278000002067,
+          "model": "flower/ivy/4"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-3.jpg",
+          "distance": 36.180710000041216,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-4.jpg",
+          "distance": 36.8731250000001,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-5.jpg",
+          "distance": 37.5624350000412,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-6.jpg",
+          "distance": 38.24863999995893,
+          "model": "flower/ivy/4/far"
+        },
+        {
+          "file": "docs/visual-review/bot1222/clear-wall-after-0-4-away-7.jpg",
+          "distance": 38.95036999997957,
+          "model": "flower/ivy/4/far"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:21:47.614Z",
+  "task": "scene-choragos-house-south",
+  "who": "fleet-summit",
+  "title": "Rehearsal layout drift and doorway route map",
+  "paragraph": "26 archived rounds, 46 matched JPEG hashes, 6 dimensional only; all hour 15.25. Latest views show 3 couches, current model one and chest/stool while source record still says 3. Current CPU 11m axial route 369 samples clear; naïve deeper walk intersects table in 33 positions, three turned route candidates clear, all tested doorway lanes clear from sampled t=.95. 57 tests passed. No Chrome or live acceptance; source wording and live repeats pending independent review.",
+  "image": "docs/coordination/visuals/fleet-choragos-20261219.png",
+  "caption": "Original current collision-grid and route/door measurement; not a screenshot.",
+  "source": "docs/coordination/FLEET-CHORAGOS-20261219.md",
+  "hash": "3f0bfca83f6b6aa7fd801edaee1f0bcc4668eb586ac5d64871dcbb17aaa58bef"
+}

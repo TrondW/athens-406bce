@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:53:11.622Z",
+  "task": "inhabited",
+  "who": "east-location-reader",
+  "title": "Inhabited: offline save restoration and live field queue",
+  "paragraph": "The 18-file offline suite passed all 70 tests, including a new isolated regression for both completed endings across a fresh default architecture session and restored populated session. The dated comparison shows earlier Juniper populated walks below the 30 fps floor, not current field results. Full inhabited branches, cameras, accessibility, audible sound and actual player replay remain blocked on explicit capture reservation and independent experience review.",
+  "image": "docs/coordination/visuals/inhabited-offline-preflight-20261218.png",
+  "caption": "70/70 offline controls, prior Dec 16 walk frame-rate comparison and missing live gates; not a current rendered review.",
+  "source": "docs/coordination/INHABITED-OFFLINE-PREFLIGHT.md",
+  "hash": "7d43c03ede8458540cf448b98b4badcea5c5d98a12442cbb3e0eb28873b31519"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:33:15.352Z",
+  "task": "agora-industrial-c/build",
+  "who": "access20",
+  "title": "Post-cut terrain still crosses three house features",
+  "paragraph": "Independent neighbourhood review on 30a1684 returned House C, C6 drain and House D builds to agora-survey. Indexed terrain rays found 185 mm over the restored C5/C4 sill, 936 mm over the high pan end and 625 mm over the D5 east floor. Fifteen offline checks passed. The public stairs and D passage remain clear on centre. No live visibility, flow, ancient level or access verdict.",
+  "image": "docs/coordination/visuals/access20-terrain.png",
+  "caption": "Five vertical separations on the installed terrain. Intentional lower burial is a control.",
+  "source": "docs/coordination/ACCESS20.md",
+  "hash": "146fbc4c5119551daa14b974c954c34c6559c599928e1eaabcc4a7a1328a78f5"
+}

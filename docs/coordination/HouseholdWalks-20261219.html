@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household walks · Athens in 406 BCE</title>
+<link rel="icon" href="data:,">
+<style>
+:root{background:#f8f5eb;color:#173936;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--green:#006a59;--rust:#a73a23;--muted:#535f59;--rule:1px solid #c7ccbd}
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 4vw 44px;max-width:1260px;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:.2em}
+a:hover,a:focus-visible{color:var(--rust)}
+header,nav,#capture,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px}
+header{border-bottom:1px solid;padding-bottom:14px}
+strong,h3{color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+h1,h2{font:normal 30px/1.12 Georgia,serif;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(38px,5vw,62px);margin:24px 0 7px}
+p,footer,time,details{color:var(--muted);margin:6px 0 16px}
+footer,#capture,details{font-size:14px}
+#capture{padding:11px 0;border-block:var(--rule);overflow-wrap:anywhere}
+#state{font-weight:650;color:var(--green)}
+#state.warn{color:var(--rust)}
+.metrics,.groups,#first{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px}
+.metrics{margin:22px 0 10px}
+output{font-size:22px;display:block}
+output b{font-size:32px;letter-spacing:-.03em}
+progress{width:100%;height:8px;border:0;display:block;margin:5px 0;background:#daddcf;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#daddcf}
+progress::-webkit-progress-value{background:var(--green)}
+#outcomes{display:flex;gap:8px 24px;flex-wrap:wrap;padding:12px 0;border-block:var(--rule)}
+#outcomes span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--tone);margin-right:7px}
+#outcomes b{font-size:19px}
+h2{margin:22px 0 12px}
+#first{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:16px}
+article{border-left:3px solid var(--tone);padding-left:13px;overflow-wrap:anywhere}
+h3{margin:0 0 5px;color:var(--tone)}
+article div{font-size:14px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;padding:6px 4px;border-bottom:var(--rule)}
+th:first-child{text-align:left;padding-left:0}
+tbody th{font-weight:400}
+thead{color:var(--muted);font-size:13px}
+summary{cursor:pointer;color:var(--green)}
+details,footer{margin-top:20px}
+footer{border-top:var(--rule);padding-top:15px}
+time{margin:0}
+@media(max-width:980px){.groups{grid-template-columns:1fr;gap:0}}
+@media(max-width:650px){body{padding:16px}nav{font-size:14px;gap:8px 14px}.metrics{grid-template-columns:1fr}table,thead{font-size:12px}table{table-layout:fixed}th:first-child{width:26%}td,th{overflow-wrap:anywhere}td,th{padding:7px 2px}thead th{writing-mode:vertical-rl;text-align:left}thead th:first-child{writing-mode:horizontal-tb;vertical-align:bottom}#outcomes{gap:4px 16px}}
+</style>
+<header><strong>Athens &nbsp; / &nbsp; Summer 406 BCE</strong><nav>
+<a href="FoodApproaches-20261219.html">Food approaches</a>
+<a href="Board.html#services">Services</a>
+<a href="timeline.html">Timeline</a>
+<a href="../Reconstruction.html#bible">Historical bible</a>
+</nav></header>
+<main>
+<h1>Household walks</h1>
+<p>One walker tests assigned errands out and back in the local model with six moving carts and no other people.</p>
+<div id="capture" role="status"><span id="state">Reading the local checkpoint…</span><time id="stamp"></time>Read every 45 seconds</div>
+<noscript>Enable JavaScript and open this page on the local Athens server to view measurements.</noscript>
+<div id="report" hidden>
+<div class="metrics">
+<section><strong>Scheduled off-site errands</strong><output id="errands"></output><progress aria-label="Errands checked" id="tasks"></progress></section>
+<section><strong>Distinct origin–destination pairs</strong><output id="pairs"></output><progress aria-label="Ordered pairs checked" id="routes"></progress></section>
+</div>
+<p>Two services can share one journey. Counts include failed checks. The queue excludes <b id="same"></b> on-site assignments and <b id="omitted"></b> parcels with no assignments. This test cannot establish household access.</p>
+<div id="outcomes"></div>
+<h2>First failure of each kind</h2>
+<div id="first"></div>
+<div class="groups"><section><h2>By service</h2><table aria-label="Checks by service" id="services"></table></section>
+<section><h2>By origin district</h2><table aria-label="Checks by origin district" id="districts"></table></section></div>
+</div>
+<details><summary>How to read the results</summary>
+<p>Each errand gets one result. A stopped walk missed a target, failed to turn or ended over 17 cm from home. Contact covers collisions, spawn shifts and airborne frames. Support flags a floor height change over 20 cm in one frame. A shared endpoint requires no walking. Clear means the walker passed these checks.</p>
+<p>The sequence alternates long and short trips across districts, services and roles. Early results cannot predict the final rate. The routes follow inferred paths between parcels. Access rights, the final step to a seller, carrying goods and movement through crowds still need review.</p>
+</details>
+</main>
+<footer>19 December 2026 · Residential paths 1dc42c9e · Local run 06:45:53 UTC<nav><a href="../../tools/household-census.mjs">Test method</a><a href="HISTORY.md">History</a></nav></footer>
+<script>
+'use strict';
+const dir='out/reconstruction/provision-1dc42c9e-20261219T064553958Z';
+const names=['water','worship','grain','food','craft','bread','produce'];
+const colors={clear:'#006a59',contact:'#a73a23',support:'#896019',stopped:'#533e67','shared endpoint':'#45616e'};
+const keys=Object.keys(colors), pairTotal=26128; // Fixed run manifest, all assignments scheduled.
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const title=s=>s.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+function add(parent,tag,text=''){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+function valid(p){
+  const record=o=>o&&typeof o==='object'&&!Array.isArray(o);
+  const counts=row=>record(row)&&Object.entries(row).every(([key,n])=>keys.includes(key)&&count(n));
+  const lot=id=>/^lot--?\d+--?\d+$/.test(id);
+  return p.dir===dir&&p.started==='2026-12-19T06:45:53.958Z'&&typeof p.updated==='string'&&Date.parse(p.updated)>=Date.parse(p.started)
+    &&new Date(p.updated).toISOString()===p.updated
+    &&typeof p.mode==='string'&&/^(running|paused|time limit|stopped by owner|stopped while paused|changed inputs .+|complete)$/.test(p.mode)&&p.scheduled===30556&&p.available===p.scheduled
+    &&(p.mode!=='complete'||p.checked===p.scheduled)
+    &&p.same===881&&p.omitted===554&&count(p.checked)&&p.checked<=p.scheduled
+    &&count(p.distinctPairs)&&p.distinctPairs<=Math.min(p.checked,pairTotal)
+    &&p.distinctPairs>=Math.max(Math.ceil(p.checked/2),p.checked-(p.scheduled-pairTotal))
+    &&counts(p.statuses)&&Object.values(p.statuses).reduce((a,b)=>a+b,0)===p.checked
+    &&[p.byService,p.byDistrict,p.firstFailure].every(record)
+    &&Object.keys(p.byService).every(k=>names.includes(k))
+    &&[p.byService,p.byDistrict].every(group=>Object.values(group).every(counts)
+      &&keys.every(k=>Object.values(group).reduce((n,row)=>n+(row[k]||0),0)===(p.statuses[k]||0)))
+    &&Object.keys(p.firstFailure).every(k=>keys.includes(k)&&k!=='clear'&&p.statuses[k])
+    &&keys.slice(1).every(k=>{
+      const row=p.firstFailure[k];
+      return !p.statuses[k]||(row?.status===k&&lot(row.id)&&lot(row.to)&&count(row.k)
+        &&p.byService[names[row.k]]?.[k]&&p.byDistrict[row.district]?.[k]&&typeof row.district==='string'&&typeof row.id==='string'&&typeof row.to==='string');
+    });
+}
+function breakdown(id,label,group){
+  const table=el(id);
+  table.replaceChildren();
+  const head=table.createTHead().insertRow();
+  for(const key of [label,'checked',...keys])add(head,'th',key==='shared endpoint'?'Shared':title(key)).scope='col';
+  const body=table.createTBody();
+  for(const [name,row] of Object.entries(group)){
+    const tr=body.insertRow();
+    add(tr,'th',title(name)).scope='row';
+    add(tr,'td',fmt(Object.values(row).reduce((a,b)=>a+b,0)));
+    for(const key of keys)add(tr,'td',fmt(row[key]||0));
+  }
+}
+function render(p){
+  for(const [id,bar,n,total] of [['errands','tasks',p.checked,p.scheduled],['pairs','routes',p.distinctPairs,pairTotal]]){
+    el(id).replaceChildren();
+    add(el(id),'b',fmt(n));
+    el(id).append(' / '+fmt(total)+'  ·  '+(100*n/total).toFixed(2)+'%');
+    el(bar).max=total;
+    el(bar).value=n;
+  }
+  for(const id of ['same','omitted'])el(id).textContent=fmt(p[id]);
+  el('outcomes').replaceChildren();
+  for(const key of keys){
+    const item=add(el('outcomes'),'span');
+    item.style.setProperty('--tone',colors[key]);
+    add(item,'b',fmt(p.statuses[key]||0));
+    item.append(' '+key);
+  }
+  const first=el('first');
+  first.replaceChildren();
+  for(const [key,row] of Object.entries(p.firstFailure)){
+    const card=add(first,'article');
+    card.style.setProperty('--tone',colors[key]);
+    add(card,'h3',key+' · '+names[row.k]);
+    add(card,'a',row.id).href='../Reconstruction.html#'+row.id;
+    card.append(' → ');
+    add(card,'a',row.to).href='../Reconstruction.html#'+row.to;
+    const issue=key==='support'&&Number.isFinite(row.jump)?Math.round(row.jump*1000)+' mm floor change':Object.keys(row.contacts||{}).join(', ');
+    add(card,'div',[title(row.district),issue].filter(Boolean).join(' · '));
+  }
+  if(!first.childElementCount)first.textContent='No failures recorded in this checkpoint.';
+  breakdown('services','Service',p.byService);
+  breakdown('districts','District',p.byDistrict);
+  el('stamp').dateTime=p.updated;
+  el('stamp').textContent='Captured '+p.updated.slice(0,19).replace('T',' ')+' UTC';
+  el('report').hidden=false;
+}
+let last,failed=false;
+function status(){
+  const age=last?Date.now()-Date.parse(last.updated):0;
+  const warning=[];
+  if(failed)warning.push('Read failed');
+  if(age>=180000)warning.push('Stale checkpoint');
+  if(age<0)warning.push('Check local clock');
+  const state=el('state');
+  state.className=warning.length?'warn':'';
+  state.textContent=warning.length?warning.join(' · ')+(last?' · Last valid counts shown':' · Open on the local Athens server'):last?'Recorded mode · '+last.mode:'Reading the local checkpoint…';
+}
+async function poll(){
+  try{
+    const response=await fetch('../../'+dir+'/progress.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error();
+    const p=await response.json();
+    if(!valid(p)||last&&(Date.parse(p.updated)<Date.parse(last.updated)||p.checked<last.checked||p.distinctPairs<last.distinctPairs))throw Error();
+    if(!last||JSON.stringify(last)!==JSON.stringify(p))render(p);
+    last=p;
+    failed=false;
+  }catch{failed=true}
+  status();
+}
+poll();
+setInterval(poll,45000);
+setInterval(status,5000);
+document.addEventListener('visibilitychange',status);
+</script>
+</html>

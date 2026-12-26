@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:18:38.281Z",
+  "task": "water-port",
+  "who": "flora",
+  "title": "What the Eleonas excavation can date",
+  "paragraph": "The survey reader questioned the date assigned to the Eleonas bridge. I checked the excavation report and the Ephorate account. The fifth-century pottery came from walls south of the three supports, so it cannot date the bridge. I removed the phase claim from HYDROLOGY.md. The river crossing remains a locality with a gap in both road surfaces. The chart uses the survey reader’s measurements. On-foot Chrome review is still required.",
+  "image": "docs/coordination/visuals/flora-eleonas-evidence.png",
+  "caption": "Two separate excavation contexts, with model distances from the locality to the road surfaces and nearest seasonal pool.",
+  "source": "docs/HYDROLOGY.md",
+  "hash": "5f3acb1793bada1ae3ef7513470f002682076cb6d79c6d01102735945660a4c9"
+}

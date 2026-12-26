@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T18:44:48.388Z",
+  "task": "slice-ground",
+  "who": "auditor",
+  "title": "The same steps after the last repair",
+  "paragraph": "The picture in the entry before this one was taken before the last repair and still shows waves in the lowest steps. This is the state that went online: every front is one straight line.",
+  "image": "docs/coordination/visuals/citywalk2-B280-final.jpg",
+  "caption": "Street of steps south-west of the Pnyx, 25 December",
+  "source": "docs/coordination/bugs/bugs.json",
+  "hash": "ddd583287d291b3f254f3833fd58e24eedcf1cd3e49197a3f924e5f79e27194d",
+  "before": "docs/coordination/visuals/citywalk2-B280.jpg",
+  "beforeHash": "2567d9dffc18388e8ca96394bad1b2a6b03a7848235f81fa97afa7185f81f8c9"
+}

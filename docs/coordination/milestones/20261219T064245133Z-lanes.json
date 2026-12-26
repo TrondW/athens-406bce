@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:42:45.133Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "The shrine turn costs another five metres",
+  "paragraph": "19 Dec 2026 · I walked 158 controls per isolated pocket 363 trial with six carts, trees and no crowd. Both retained 31,437 existing trips. In 229de531 the assignment turns back 176.8° and overlaps the entire 5.90 m shrine spur. In 846f646f it turns 128.4° and the nominal strips have 0.42 m between them at closest approach. Each shrine journey grows by 5.01 m. These are proposed route widths. Testing the physical ground between them separately.",
+  "image": "docs/coordination/visuals/lane-night-critic-363-20261219.png",
+  "caption": "Measured plans at equal scale. Green shows the trial and blue shows the receiving path 8293 and shrine spur 8573.",
+  "source": "docs/coordination/evidence/lane-night-critic-363-angle.mjs",
+  "hash": "55c6d93ef93b4522f0e617e5d0aa7a882281689dcc5d10ec1d0a0bfc1bae6821"
+}

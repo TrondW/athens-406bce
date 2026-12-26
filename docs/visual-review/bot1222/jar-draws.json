@@ -1,0 +1,2484 @@
+{
+  "when": "2026-12-22T12:19:34.415Z",
+  "note": "Cold separate pages for range trials. Paired page reuses existing meshes with only a per-frame choice of jar geometry, in the order 0/1/1/0/0/1. Each key samples arrival, the 50 m admission or 65 m removal is read from the actual world transform. Nearest render by midpoint time. Sum of rounded d intervals may differ slightly from absolute CPU times. A long city draw can include driver waits.",
+  "rows": [
+    {
+      "name": "jar-range-before-0",
+      "index": 0,
+      "variant": 0,
+      "id": "east-1-3570",
+      "chrome": 3,
+      "eye": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "setting": [
+        644.1668472838393,
+        229.94693650899967,
+        0.46364760900080815,
+        -0.008242389426848145,
+        11.2
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 54.19,
+          "longest": 33.400000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.1668472838393,
+              80.59382865316108,
+              229.94693650899967
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 47.34,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.43457499999977,
+              "frame": 74,
+              "triangles": 1626,
+              "nearbyMs": 33.3
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.0856887493823,
+              80.59558194882254,
+              229.78461944008578
+            ],
+            "distance": 54.81852399999998,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.39416000004057,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": []
+        },
+        {
+          "key": "reverse",
+          "fps": 47.67,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.0931057689882,
+              "frame": 330,
+              "triangles": 0,
+              "nearbyMs": 33.3
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              638.4009260284515,
+              80.8628132336119,
+              218.41509399822584
+            ],
+            "distance": 42.10700812004356,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.62863076898822,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-before-0",
+      "index": 1,
+      "variant": 0,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.64,
+          "longest": 83.30000000000291,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.1,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.53427999991709,
+              "frame": 65,
+              "triangles": 1626,
+              "nearbyMs": 33.5
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50811067470926,
+              88.82232016388038,
+              -807.9080578815999
+            ],
+            "distance": 54.957026709970265,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.702934999937504,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": [
+            {
+              "distance": 52.8880249999996,
+              "ms": 25.799999982118607,
+              "faces": 14346322,
+              "calls": 2619
+            },
+            {
+              "distance": 51.181654999917384,
+              "ms": 25.400000005960464,
+              "faces": 14034268,
+              "calls": 2523
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.98,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.73456555538945,
+              "frame": 276,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.6518636025355,
+              89.03933331825203,
+              -795.3232524207382
+            ],
+            "distance": 42.37140024991696,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.94786055547183,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.16349055538971,
+              "ms": 25.5,
+              "faces": 14084445,
+              "calls": 2538
+            },
+            {
+              "distance": 51.41948055545143,
+              "ms": 25.400000005960464,
+              "faces": 14057227,
+              "calls": 2539
+            },
+            {
+              "distance": 51.507800555430904,
+              "ms": 26.69999998807907,
+              "faces": 14062859,
+              "calls": 2542
+            },
+            {
+              "distance": 51.60060555545147,
+              "ms": 25.599999994039536,
+              "faces": 14056814,
+              "calls": 2544
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-range-before-0",
+      "index": 2,
+      "variant": 0,
+      "id": "east-4-5628",
+      "chrome": 3,
+      "eye": [
+        570.5622415727559,
+        81.6483098884926,
+        250.28566790255007
+      ],
+      "setting": [
+        570.5622415727559,
+        250.28566790255007,
+        0.38050637711236457,
+        -0.022637863076180077,
+        10.25
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 52.81,
+          "longest": 33.40000000000873,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              570.5622415727559,
+              81.6483098884926,
+              250.28566790255007
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 46.73,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.44526999997917,
+              "frame": 78,
+              "triangles": 1881,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              570.5498854940824,
+              81.6483098884926,
+              250.25477770586662
+            ],
+            "distance": 54.966730239986944,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.68533999995816,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1881
+          },
+          "near52": [
+            {
+              "distance": 51.97722499999981,
+              "ms": 26.30000001192093,
+              "faces": 9528903,
+              "calls": 1912
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 49.2,
+          "longest": 33.40000000000873,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              565.8783520794055,
+              81.6483098884926,
+              238.57594416917826
+            ],
+            "distance": 42.3882415699551,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1881
+          },
+          "ends": {
+            "distance": 57.737908637833996,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1881
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-final-0",
+      "index": 0,
+      "variant": 1,
+      "id": "east-1-3570",
+      "chrome": 3,
+      "eye": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "setting": [
+        644.1668472838393,
+        229.94693650899967,
+        0.46364760900080815,
+        -0.008242389426848145,
+        11.2
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.95,
+          "longest": 33.400000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.1668472838393,
+              80.59382865316108,
+              229.94693650899967
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 47.01,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.95379999999994,
+              "frame": 68,
+              "triangles": 3864,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.095006605648,
+              80.59530735606793,
+              229.80325515261686
+            ],
+            "distance": 54.839359360014384,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.47351000004083,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3864
+          },
+          "near52": []
+        },
+        {
+          "key": "reverse",
+          "fps": 46.06,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.04586598007792,
+              "frame": 318,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              638.4311728817182,
+              80.86107037279837,
+              218.4755877047594
+            ],
+            "distance": 42.17464214005349,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3864
+          },
+          "ends": {
+            "distance": 70.76389598009838,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-final-0",
+      "index": 1,
+      "variant": 1,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 55.02,
+          "longest": 33.400000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.37,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.50219499997961,
+              "frame": 67,
+              "triangles": 3855,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50806221062464,
+              88.82231393616853,
+              -807.9123006548494
+            ],
+            "distance": 54.96126976000702,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.67740500002069,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "near52": [
+            {
+              "distance": 52.79384000006156,
+              "ms": 26.19999998807907,
+              "faces": 14348769,
+              "calls": 2620
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.44,
+          "longest": 133.40000000000146,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.43919081984438,
+              "frame": 269,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65272837972842,
+              89.04142696479431,
+              -795.2475457697211
+            ],
+            "distance": 42.295688659999605,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "ends": {
+            "distance": 70.91020081988539,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.01232581988508,
+              "ms": 26.100000023841858,
+              "faces": 14083554,
+              "calls": 2536
+            },
+            {
+              "distance": 51.19000081988506,
+              "ms": 25.200000017881393,
+              "faces": 14080651,
+              "calls": 2536
+            },
+            {
+              "distance": 51.27797581988509,
+              "ms": 25.5,
+              "faces": 14073181,
+              "calls": 2536
+            },
+            {
+              "distance": 51.36664081994676,
+              "ms": 25.599999994039536,
+              "faces": 14055837,
+              "calls": 2535
+            },
+            {
+              "distance": 51.45530581990565,
+              "ms": 25.099999994039536,
+              "faces": 14060759,
+              "calls": 2539
+            },
+            {
+              "distance": 51.54259081994683,
+              "ms": 25.299999982118607,
+              "faces": 14062926,
+              "calls": 2541
+            },
+            {
+              "distance": 51.96935581990565,
+              "ms": 132.80000001192093,
+              "faces": 14007745,
+              "calls": 2540
+            },
+            {
+              "distance": 52.314355819905686,
+              "ms": 26.099999994039536,
+              "faces": 14024623,
+              "calls": 2540
+            },
+            {
+              "distance": 52.40509081984403,
+              "ms": 25.5,
+              "faces": 14010182,
+              "calls": 2539
+            },
+            {
+              "distance": 52.833925819885074,
+              "ms": 26.30000001192093,
+              "faces": 14043857,
+              "calls": 2536
+            },
+            {
+              "distance": 52.92500581990562,
+              "ms": 34.5,
+              "faces": 14061795,
+              "calls": 2539
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-range-final-0",
+      "index": 2,
+      "variant": 1,
+      "id": "east-4-5628",
+      "chrome": 3,
+      "eye": [
+        570.5622415727559,
+        81.6483098884926,
+        250.28566790255007
+      ],
+      "setting": [
+        570.5622415727559,
+        250.28566790255007,
+        0.38050637711236457,
+        -0.022637863076180077,
+        10.25
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.09,
+          "longest": 33.5,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              570.5622415727559,
+              81.6483098884926,
+              250.28566790255007
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 48.11,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.94310500001989,
+              "frame": 73,
+              "triangles": 4301,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              570.5508026470764,
+              81.6483098884926,
+              250.25707058835164
+            ],
+            "distance": 54.96919974999995,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.747094999977676,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 4301
+          },
+          "near52": [
+            {
+              "distance": 51.98171000004063,
+              "ms": 26.599999994039536,
+              "faces": 10001610,
+              "calls": 2017
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 48.26,
+          "longest": 33.40000000000873,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              565.9067721567058,
+              81.6483098884926,
+              238.6469943624369
+            ],
+            "distance": 42.46476497000921,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 4301
+          },
+          "ends": {
+            "distance": 57.73931614724995,
+            "resident": true,
+            "kind": "flower/pots/3",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 4301
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-before-1",
+      "index": 0,
+      "variant": 0,
+      "id": "east-1-3570",
+      "chrome": 3,
+      "eye": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "setting": [
+        644.1668472838393,
+        229.94693650899967,
+        0.46364760900080815,
+        -0.008242389426848145,
+        11.2
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 51.98,
+          "longest": 33.5,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.1668472838393,
+              80.59382865316108,
+              229.94693650899967
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 44.24,
+          "longest": 49.900000000001455,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.85754499997941,
+              "frame": 65,
+              "triangles": 1626,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.0925117575105,
+              80.59536677319285,
+              229.79826545634194
+            ],
+            "distance": 54.833780709985454,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.513875000000425,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": []
+        },
+        {
+          "key": "reverse",
+          "fps": 45.09,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.03223262000853,
+              "frame": 309,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              638.4471185910352,
+              80.86141548717168,
+              218.50747912339048
+            ],
+            "distance": 42.210297830033134,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.75233262000832,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-before-1",
+      "index": 1,
+      "variant": 0,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 52.54,
+          "longest": 33.5,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 39.54,
+          "longest": 50,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.33038500004089,
+              "frame": 68,
+              "triangles": 1626,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.508114945963,
+              88.82231766667705,
+              -807.9076839560161
+            ],
+            "distance": 54.956652759992494,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.69776000004078,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": [
+            {
+              "distance": 52.70034499997935,
+              "ms": 25.5,
+              "faces": 14580468,
+              "calls": 2662
+            },
+            {
+              "distance": 52.188710000041006,
+              "ms": 25.099999994039536,
+              "faces": 14169957,
+              "calls": 2558
+            },
+            {
+              "distance": 51.932719999979284,
+              "ms": 25.299999982118607,
+              "faces": 14119456,
+              "calls": 2556
+            },
+            {
+              "distance": 51.75676999997921,
+              "ms": 25.400000005960464,
+              "faces": 14138854,
+              "calls": 2562
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.04,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.42262268016857,
+              "frame": 265,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65199340159705,
+              89.03951240231578,
+              -795.3118892021582
+            ],
+            "distance": 42.3600362900309,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.96780768010686,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.97693768012718,
+              "ms": 25.599999994039536,
+              "faces": 14157417,
+              "calls": 2568
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-range-final-1",
+      "index": 0,
+      "variant": 1,
+      "id": "east-1-3570",
+      "chrome": 3,
+      "eye": [
+        644.1668472838393,
+        80.59382865316108,
+        229.94693650899967
+      ],
+      "setting": [
+        644.1668472838393,
+        229.94693650899967,
+        0.46364760900080815,
+        -0.008242389426848145,
+        11.2
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 51.43,
+          "longest": 33.400000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.1668472838393,
+              80.59382865316108,
+              229.94693650899967
+            ],
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999999,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 45.35,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.77060499991806,
+              "frame": 68,
+              "triangles": 3864,
+              "nearbyMs": 33.3
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              644.0852308742079,
+              80.59555014205037,
+              229.78370368973685
+            ],
+            "distance": 54.81750015998473,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.485239999959376,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3864
+          },
+          "near52": []
+        },
+        {
+          "key": "reverse",
+          "fps": 45.79,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.14616527989993,
+              "frame": 316,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              638.4339485486242,
+              80.86209107347246,
+              218.48113903856802
+            ],
+            "distance": 42.1808487199352,
+            "resident": true,
+            "kind": "flower/pots/2",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3864
+          },
+          "ends": {
+            "distance": 70.73896027998171,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        }
+      ]
+    },
+    {
+      "name": "jar-range-final-1",
+      "index": 1,
+      "variant": 1,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 52.85,
+          "longest": 33.400000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 39.26,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.52323999995876,
+              "frame": 66,
+              "triangles": 3855,
+              "nearbyMs": 33.3
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50810359707134,
+              88.82231292605783,
+              -807.9086774912153
+            ],
+            "distance": 54.95764636000729,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.717769999979446,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "near52": [
+            {
+              "distance": 52.87456999997928,
+              "ms": 25.30000001192093,
+              "faces": 14559113,
+              "calls": 2660
+            },
+            {
+              "distance": 51.34483999995887,
+              "ms": 25.099999994039536,
+              "faces": 14188305,
+              "calls": 2557
+            },
+            {
+              "distance": 51.25721000004116,
+              "ms": 25.19999998807907,
+              "faces": 14206249,
+              "calls": 2556
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.56,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.71607664237926,
+              "frame": 272,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65179535464577,
+              89.03919197020446,
+              -795.3292271610848
+            ],
+            "distance": 42.37737538003968,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "ends": {
+            "distance": 71.03114664235876,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.43997664237896,
+              "ms": 25.30000001192093,
+              "faces": 14230782,
+              "calls": 2570
+            },
+            {
+              "distance": 51.528641642337845,
+              "ms": 25.30000001192093,
+              "faces": 14218689,
+              "calls": 2569
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 0,
+      "variant": 0,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 55.58,
+          "longest": 49.89999999999418,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.18,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.3348700000821,
+              "frame": 65,
+              "triangles": 1626,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50958603882654,
+              88.82413459657079,
+              -807.7788975877477
+            ],
+            "distance": 54.82785799004444,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.4231400000619,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": [
+            {
+              "distance": 52.569935000041,
+              "ms": 25.900000005960464,
+              "faces": 14000335,
+              "calls": 2530
+            },
+            {
+              "distance": 52.479890000061516,
+              "ms": 25.599999994039536,
+              "faces": 13997391,
+              "calls": 2532
+            },
+            {
+              "distance": 52.39122499999985,
+              "ms": 25.299999982118607,
+              "faces": 13950774,
+              "calls": 2524
+            },
+            {
+              "distance": 52.303249999999814,
+              "ms": 25.5,
+              "faces": 13987847,
+              "calls": 2529
+            },
+            {
+              "distance": 52.213895000082076,
+              "ms": 25.80000001192093,
+              "faces": 14285284,
+              "calls": 2618
+            },
+            {
+              "distance": 51.95479999999984,
+              "ms": 25.099999994039536,
+              "faces": 13956854,
+              "calls": 2527
+            },
+            {
+              "distance": 51.61290500002055,
+              "ms": 25.5,
+              "faces": 14027377,
+              "calls": 2534
+            },
+            {
+              "distance": 51.265490000061746,
+              "ms": 25.400000005960464,
+              "faces": 14047737,
+              "calls": 2528
+            },
+            {
+              "distance": 51.17751500006171,
+              "ms": 26.100000023841858,
+              "faces": 14014924,
+              "calls": 2523
+            },
+            {
+              "distance": 51.08643500004117,
+              "ms": 26.5,
+              "faces": 14016200,
+              "calls": 2521
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 39.34,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.19687981999131,
+              "frame": 275,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.6552234979428,
+              89.0433283290958,
+              -795.029111419845
+            ],
+            "distance": 42.07724006004825,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.68824482005296,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 52.604034820011826,
+              "ms": 26.200000017881393,
+              "faces": 14012681,
+              "calls": 2536
+            },
+            {
+              "distance": 52.69511482003237,
+              "ms": 25.900000005960464,
+              "faces": 14034703,
+              "calls": 2540
+            },
+            {
+              "distance": 52.78481482003232,
+              "ms": 26.600000023841858,
+              "faces": 14058666,
+              "calls": 2540
+            },
+            {
+              "distance": 52.96352482007347,
+              "ms": 25.69999998807907,
+              "faces": 14383031,
+              "calls": 2632
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 1,
+      "variant": 1,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.95,
+          "longest": 49.900000000001455,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.09,
+          "longest": 33.400000000001455,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.65503000002038,
+              "frame": 66,
+              "triangles": 3855,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50807170195736,
+              88.82323867362786,
+              -807.9114697390704
+            ],
+            "distance": 54.96043879002126,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.66705500002067,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "near52": []
+        },
+        {
+          "key": "reverse",
+          "fps": 38.91,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.14458036905809,
+              "frame": 269,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.6524993684405,
+              89.03997101271095,
+              -795.2675944918522
+            ],
+            "distance": 42.31573869005589,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "ends": {
+            "distance": 70.99819536901714,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 52.39959036899624,
+              "ms": 25.5,
+              "faces": 14008555,
+              "calls": 2539
+            },
+            {
+              "distance": 52.48825536905791,
+              "ms": 25.69999998807907,
+              "faces": 14020670,
+              "calls": 2540
+            },
+            {
+              "distance": 52.57761036907843,
+              "ms": 25.299999982118607,
+              "faces": 14018055,
+              "calls": 2539
+            },
+            {
+              "distance": 52.66593036905789,
+              "ms": 25.19999998807907,
+              "faces": 13987232,
+              "calls": 2532
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 2,
+      "variant": 1,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.09,
+          "longest": 83.40000000000873,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.09,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.778885000041754,
+              "frame": 64,
+              "triangles": 3855,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5081235439818,
+              88.82326366801277,
+              -807.9069312451285
+            ],
+            "distance": 54.955900000000064,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.72639499998038,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "near52": [
+            {
+              "distance": 52.18284499997988,
+              "ms": 25.099999994039536,
+              "faces": 13967500,
+              "calls": 2530
+            },
+            {
+              "distance": 52.095560000041594,
+              "ms": 26.19999998807907,
+              "faces": 14268964,
+              "calls": 2616
+            },
+            {
+              "distance": 52.00448000002105,
+              "ms": 25.100000023841858,
+              "faces": 13973378,
+              "calls": 2528
+            },
+            {
+              "distance": 51.91719499997986,
+              "ms": 25.400000005960464,
+              "faces": 13960148,
+              "calls": 2527
+            },
+            {
+              "distance": 51.82715000000038,
+              "ms": 25.400000005960464,
+              "faces": 13972719,
+              "calls": 2533
+            },
+            {
+              "distance": 51.65326999997988,
+              "ms": 25.599999994039536,
+              "faces": 14035569,
+              "calls": 2538
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 39.14,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.61850441996809,
+              "frame": 275,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65164299977505,
+              89.03924933776231,
+              -795.3425650209397
+            ],
+            "distance": 42.390714110021065,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "ends": {
+            "distance": 71.07329942005002,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.06709442002993,
+              "ms": 25.400000005960464,
+              "faces": 14077429,
+              "calls": 2537
+            },
+            {
+              "distance": 51.495584419988894,
+              "ms": 25.30000001192093,
+              "faces": 14069972,
+              "calls": 2542
+            },
+            {
+              "distance": 51.67015441996836,
+              "ms": 25.400000005960464,
+              "faces": 14053846,
+              "calls": 2545
+            },
+            {
+              "distance": 51.75881942003003,
+              "ms": 25.30000001192093,
+              "faces": 14010986,
+              "calls": 2543
+            },
+            {
+              "distance": 52.17868441998886,
+              "ms": 25.599999994039536,
+              "faces": 14033141,
+              "calls": 2544
+            },
+            {
+              "distance": 52.439159419988805,
+              "ms": 25.5,
+              "faces": 14002786,
+              "calls": 2538
+            },
+            {
+              "distance": 52.953209419988696,
+              "ms": 25.200000017881393,
+              "faces": 14377698,
+              "calls": 2630
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 3,
+      "variant": 0,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 55.56,
+          "longest": 33.40000000000873,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.65,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.96725500002073,
+              "frame": 61,
+              "triangles": 1626,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50814830697504,
+              88.82327454627628,
+              -807.9047633765698
+            ],
+            "distance": 54.95373199001542,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.67706000004172,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": [
+            {
+              "distance": 52.93253000002049,
+              "ms": 25.5,
+              "faces": 14344730,
+              "calls": 2618
+            },
+            {
+              "distance": 51.00743000002057,
+              "ms": 25.69999998807907,
+              "faces": 14311880,
+              "calls": 2608
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.51,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.47055284223129,
+              "frame": 270,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.6523768604923,
+              89.03994675776859,
+              -795.2783194121696
+            ],
+            "distance": 42.32646431003856,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 71.02505284223122,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.13614784221114,
+              "ms": 25.30000001192093,
+              "faces": 14073816,
+              "calls": 2537
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 4,
+      "variant": 0,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 53.12,
+          "longest": 66.59999999999127,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 39.91,
+          "longest": 33.40000000000873,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.430089999958994,
+              "frame": 67,
+              "triangles": 1626,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50813512314085,
+              88.82326883328261,
+              -807.9059175512439
+            ],
+            "distance": 54.954886239984766,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.64118000002096,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "near52": [
+            {
+              "distance": 52.93046000004115,
+              "ms": 25.30000001192093,
+              "faces": 14031170,
+              "calls": 2528
+            },
+            {
+              "distance": 52.842485000041115,
+              "ms": 25.200000017881393,
+              "faces": 14028306,
+              "calls": 2528
+            },
+            {
+              "distance": 52.75485500002051,
+              "ms": 26.099999994039536,
+              "faces": 14020607,
+              "calls": 2529
+            },
+            {
+              "distance": 52.66411999997939,
+              "ms": 25.599999994039536,
+              "faces": 13996392,
+              "calls": 2528
+            },
+            {
+              "distance": 52.57511000004108,
+              "ms": 26.700000017881393,
+              "faces": 14014658,
+              "calls": 2532
+            },
+            {
+              "distance": 52.48230500002051,
+              "ms": 25.099999994039536,
+              "faces": 13982461,
+              "calls": 2529
+            },
+            {
+              "distance": 52.39571000004107,
+              "ms": 25.400000005960464,
+              "faces": 13965720,
+              "calls": 2527
+            },
+            {
+              "distance": 52.307389999958836,
+              "ms": 25.69999998807907,
+              "faces": 14286921,
+              "calls": 2617
+            },
+            {
+              "distance": 52.04863999995892,
+              "ms": 25.19999998807907,
+              "faces": 13977339,
+              "calls": 2528
+            },
+            {
+              "distance": 51.961010000041206,
+              "ms": 25.200000017881393,
+              "faces": 13960137,
+              "calls": 2526
+            },
+            {
+              "distance": 51.2799800000208,
+              "ms": 25.200000017881393,
+              "faces": 14047454,
+              "calls": 2528
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 38.75,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.29677550006244,
+              "frame": 270,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65265264232525,
+              89.03987260135645,
+              -795.2541761771924
+            ],
+            "distance": 42.30231950002106,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 1626
+          },
+          "ends": {
+            "distance": 70.91855050006245,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.081395500041644,
+              "ms": 26.099999994039536,
+              "faces": 14048833,
+              "calls": 2534
+            },
+            {
+              "distance": 51.17178550000056,
+              "ms": 25.5,
+              "faces": 14062476,
+              "calls": 2535
+            },
+            {
+              "distance": 51.43295050006224,
+              "ms": 25.19999998807907,
+              "faces": 14047419,
+              "calls": 2539
+            },
+            {
+              "distance": 52.51487050004166,
+              "ms": 25.30000001192093,
+              "faces": 13998708,
+              "calls": 2541
+            },
+            {
+              "distance": 52.94715550008288,
+              "ms": 25.19999998807907,
+              "faces": 14071660,
+              "calls": 2540
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jar-paired-0",
+      "index": 5,
+      "variant": 1,
+      "id": "north-gate-1-2089",
+      "chrome": 3,
+      "eye": [
+        226.5076198341238,
+        88.82226944825463,
+        -807.9510283683495
+      ],
+      "setting": [
+        226.5076198341238,
+        -807.9510283683495,
+        -3.130170412974315,
+        -0.02607904410364142,
+        15.4
+      ],
+      "legs": [
+        {
+          "key": "warm",
+          "fps": 54.2,
+          "longest": 33.40000000002328,
+          "events": [],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.5076198341238,
+              88.82226944825463,
+              -807.9510283683495
+            ],
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 54.99999999999997,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": []
+        },
+        {
+          "key": "forward",
+          "fps": 40.18,
+          "longest": 33.5,
+          "events": [
+            {
+              "present": true,
+              "metres": 49.896529999917604,
+              "frame": 62,
+              "triangles": 3855,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.50810783748614,
+              88.82325642946532,
+              -807.9083062654183
+            ],
+            "distance": 54.95727510999258,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "ends": {
+            "distance": 42.6749899999587,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "near52": [
+            {
+              "distance": 51.27445999993818,
+              "ms": 25.299999982118607,
+              "faces": 14047682,
+              "calls": 2528
+            },
+            {
+              "distance": 51.017434999938175,
+              "ms": 25.5,
+              "faces": 14326773,
+              "calls": 2611
+            }
+          ]
+        },
+        {
+          "key": "reverse",
+          "fps": 39.1,
+          "longest": 33.40000000002328,
+          "events": [
+            {
+              "present": false,
+              "metres": 65.23625887560904,
+              "frame": 272,
+              "triangles": 0,
+              "nearbyMs": 33.4
+            }
+          ],
+          "starts": {
+            "frame": 1,
+            "at": [
+              226.65240854772628,
+              89.03994985512561,
+              -795.2755453631019
+            ],
+            "distance": 42.323690079999245,
+            "resident": true,
+            "kind": "flower/pots/0",
+            "visible": true,
+            "material": "small-kit",
+            "triangles": 3855
+          },
+          "ends": {
+            "distance": 70.94497387567093,
+            "resident": false,
+            "kind": null,
+            "material": null,
+            "triangles": 0
+          },
+          "near52": [
+            {
+              "distance": 51.94789387565012,
+              "ms": 25.299999982118607,
+              "faces": 14007156,
+              "calls": 2540
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outliers": [
+    {
+      "name": "jar-range-final-0",
+      "index": 1,
+      "key": "reverse",
+      "frame": 122,
+      "timeMs": 133.4,
+      "host": {
+        "at": "2026-12-22T12:11:50.240Z",
+        "chrome": 3
+      },
+      "middle": 60817.399999999994,
+      "events": [
+        {
+          "present": false,
+          "metres": 65.43919081984438,
+          "frame": 269,
+          "triangles": 0,
+          "nearbyMs": 33.4
+        }
+      ],
+      "middleTimeDelta": 11.40000001192675,
+      "render": {
+        "key": "render",
+        "t": 60762.40000000596,
+        "ms": 132.80000001192093,
+        "p": [
+          226.54223582844628,
+          88.88460341304443,
+          -804.9205818865128
+        ],
+        "plants": 0.10000002384185791,
+        "stages": {
+          "resolve": 0,
+          "atmosphere": 0,
+          "post": 0.10000002384185791,
+          "city": 131.59999999403954,
+          "present": 0,
+          "adapt": 0,
+          "pyramid": 0.10000002384185791,
+          "cityTriangles": 14007745,
+          "cityCalls": 2540,
+          "update": 0.30000001192092896,
+          "prepare": 0.7999999821186066,
+          "water": 0,
+          "draw": 131.7000000178814,
+          "shadow": false,
+          "actorTrianglesSkipped": 0
+        }
+      },
+      "distance": 51.96935581990565
+    }
+  ]
+}

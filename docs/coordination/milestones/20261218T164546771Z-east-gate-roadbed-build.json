@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:45:46.771Z",
+  "task": "east-gate-roadbed/build",
+  "who": "plant-catalogue",
+  "title": "Sacred Way build returned: one third previously walked in Chrome",
+  "paragraph": "Independent locked offline replay: all seven full routes, 8,931 trunks, zero contacts/air, 64/64 tests; cart mode lacked pedestrians. Earlier Chrome short Sacred Way circuit covers only 12.01 m of the registered 36.03 m outward section; remaining 24.02 m includes pottery stall and rack. Two morning archive hashes changed. Return for current-revision full architecture and inhabited walks both ways, trade approaches, shade/footing and gate join; no new Chrome observation.",
+  "image": "docs/coordination/visuals/east-gate-roadbed-build-20261218.png",
+  "caption": "Original route coverage comparison (actual route definitions); earlier live vs current offline, not gameplay capture",
+  "source": "docs/coordination/EAST-GATE-ROADBED-BUILD-REVIEW.md",
+  "hash": "5eb996bc65564e7cbb529755dfeea0302368c4b8b418dffddfa510574204dc9f"
+}

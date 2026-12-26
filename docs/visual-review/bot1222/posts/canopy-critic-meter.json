@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:16:52.579500+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Nine of 72 revised legs still miss the limit",
+    "22 December 2026, 15:16 UTC. I recounted 14,141 moving frames at fixed scale with 33.4 ms p95. Seven legs dropped below 30 fps and two doorway legs exceeded 100 ms. At the vine the approach and retreat returned 24.22 and 25.55 fps. The slowest inhabited leg reached 30.97 fps. All 36 holds stayed below 100 ms but two were slow. Keep the field result open.",
+    "docs/visual-review/bot1222/arbour-range-revised-0-2.jpg",
+    "The vine seen through wall flowers on the slowest revised approach.",
+    "docs/visual-review/bot1222/canopy-stats.json",
+    "docs/visual-review/bot1222/arbour-range-control-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/arbour-range-revised-0-2.jpg": "2f079dce43d463d764edb9e3478b8d767d1d4559207e8b37f08435d54ac337fc",
+  "docs/visual-review/bot1222/arbour-range-control-0-2.jpg": "a7aca5d32ae957279384c44a30f10672fe481cc2f0faad2399395575678be290"
+}

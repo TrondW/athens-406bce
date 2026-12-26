@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:03:34.559Z",
+  "task": "services",
+  "who": "topography",
+  "title": "All valid inward attempts stop",
+  "paragraph": "R-0039 · guard-turn for topography. Completed the private study at Kollytos 1462 for independent review. Both trial setbacks stop all 108 valid inward attempts. Every installed start was displaced, so I excluded those 54 attempts. All 496 probes above the lower box agree. One fitted carrier clears the narrower trial. The 390 mm alternative clears the reviewer’s 540 mm test but leaves only 16.1 mm before clay. Opposing traffic still conflicts. Nine replays and five diagrams reproduced. All 182 tests passed. No live change or access right.",
+  "image": "docs/coordination/visuals/guard-turn-ward-20261219.png",
+  "caption": "Guard section and independent high and inward checks. A body touching the installed guard at spawn cannot count as a valid start.",
+  "source": "docs/coordination/GUARD-TURN-20261219.md",
+  "hash": "6c057eea52963e3624cdf986371e21303c0e9dbc00f6aba26494cde8a88de1ca"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:22:59.549Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "D15 weathered edges, guidelines & board task",
+  "paragraph": "Added D15 to DECISIONS.md and rule 6 to HISTORICAL_BIBLE.md requiring chamfered/bevelled edges, wear layering and corner litter on all new non-sacred stone, plaster and timber (preserving sacred temple marble precision). Strengthened everyday boxBevelRadius, boxBevelStrength, boxRimStrength, boxChipStrength and boxGrimeStrength in src/materials/marble.js. Added P2 weathered-edges task to tasks.json and rebuilt Board.html (662 tasks, 18/18 board/bible tests pass). Live Chrome 1-3 m Tripods sweep shows 0 errors and 0 404s.",
+  "image": "docs/coordination/visuals/masonry-fronts-weavers-house-20261221.png",
+  "caption": "Weavers House close-range view verifying D15 timber/stone edge wear and logging remaining white cap/lintel targets",
+  "source": "docs/HISTORICAL_BIBLE.md",
+  "hash": "f60dbcbbb43003b81c1e28ad45c9a20601f7aa4bd7fc5e3bb5db518df5fdf6c2"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:52:16.326Z",
+  "task": "roads-f086/build",
+  "who": "shops-dec20",
+  "title": "A clear approach to Aqueduct street",
+  "paragraph": "Isolated one counter displacement on the Tripods verge at 87fd175 plus local work. All forty trial controller legs arrive cleanly, including F086 in both directions, two residential paths and both sides of the counter. The original outbound run timed out with 1,006 contact frames. Six tests passed. Patch remains unapplied pending independent review, historical section and Chrome walks.",
+  "image": "docs/coordination/visuals/stall-fix20.png",
+  "caption": "Measured plan only. The produce stall moves 4.85 m while the street and junction stay fixed.",
+  "source": "docs/coordination/STALL-FIX20.md",
+  "hash": "0edc154a102e273cf1dfe35f9625e9be24f2e2b067a5c42bfc7a34af6bcfa033"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:47:42.722Z",
+  "task": "roads-f037/plan",
+  "who": "approach-reader36",
+  "title": "Check the exposed span at every road row",
+  "paragraph": "An independent outward scan over 64 steps on each verge confirms the width discrepancy. Every first-buried pair spans less than 4.54 m. The revised local requirement above 4.80 m is meaningful only at the reported exposure. The gate and the outer road remain inferred.",
+  "image": "docs/coordination/visuals/approach-reader36-037.png",
+  "caption": "Raised and buried spans versus the 4.80 m lower bound over the model distance.",
+  "source": "docs/coordination/evidence/approach-reader36.mjs",
+  "hash": "810a4b7f781b212edd75a034f252928c0e2af05938f433c6e7f0db88180bafac"
+}

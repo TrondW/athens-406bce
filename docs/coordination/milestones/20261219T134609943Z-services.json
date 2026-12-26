@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:46:09.943Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Removing the parcel leaves the body in contact",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 56ad812f. With the parcel collision test active only while the seller carries weight, all four 30 Hz transfers lose their parcel hits. At 7324 cases 44 and 7 still touch the other body for seven and twelve frames. At 3570 case 39 display first, the leg enters the step by 5.18 mm. At 90 Hz both shortest turns fail to solve. Keep real handoff and occupied motion open.",
+  "image": "docs/coordination/visuals/yard-reader-returns-turns-20261219.png",
+  "caption": "Body and parcel contacts, signed leg gaps for two sellers and two directions of travel.",
+  "source": "docs/coordination/evidence/yard-reader-returns-steps.json",
+  "hash": "2c6aa8c834395854fba3aa65d1c8d379586d528bf9bb0b993a3e82989dc669d4"
+}

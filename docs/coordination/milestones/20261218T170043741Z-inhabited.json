@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T17:00:43.741Z",
+  "task": "inhabited",
+  "who": "east-location-reader",
+  "title": "Jar inspection: reduced-motion orbit repair",
+  "paragraph": "The jar's automatic orbit clock now pauses whenever the production walker's reduced-motion preference is active, without a phase reset or change to explicit entrance composition. Three focused tests failed before and pass after; current settled eye displacement is zero in wide and portrait reduced mode while ordinary motion is retained. All 78 affected offline checks pass. Independent scoped recheck requested; actual populated player, both story branches and audio still require the shared browser/host reservation.",
+  "image": "docs/coordination/visuals/inhabited-jar-motion-fix-20261218.png",
+  "caption": "Actual THREE camera probe, not a game capture. Original wide ordinary/reduced both moved; corrected reduced modes hold, normal remains. No complete experience pass.",
+  "source": "docs/coordination/INHABITED-JAR-MOTION-FIX-20261218.md",
+  "hash": "3b63085ce21f705c02c0884f995759cc43c67d9c2f2bb20fa0e8f0213447f081"
+}

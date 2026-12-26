@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-22T15:23:28.566Z",
+  "tag": "after",
+  "file": "642b65834e311f877a30897261b691c9e765082c67bcdccec9b5ecbe155cf836",
+  "batches": [
+    {
+      "name": "Kerameikos:canes",
+      "count": 3408,
+      "castShadow": true,
+      "receiveShadow": true,
+      "tri": 44304,
+      "material": "vine-timber",
+      "alpha": 0,
+      "instance": "d4f10863a03e3bf5ba4028605aed325d684b8c4e1e9c15c71599709c2da4dd6b",
+      "colours": "2485e77b5a70a276849af100dffa328782541d2e15089b98712d823e0ae1787c",
+      "index": "d34b77e1e8238f7fbc89c5351bcd8aeac7e43f879370762b3a2e6d664899bc67",
+      "shape": {
+        "position": "6cbf15190f2cb810689362e1ec1702ca00a532973a22a3b55ac1044d0af72a05",
+        "normal": "207cfad03a51c3e90fe0c4180e6a5b44fc8caeade9da923d93a5a683a498dd5a",
+        "uv": "1b17a5111b8921df53ad729c5846645931f4c9aecfaf618fb406f0a1a1502596"
+      }
+    },
+    {
+      "name": "Kerameikos:vine-leaves",
+      "count": 12217,
+      "castShadow": true,
+      "receiveShadow": true,
+      "tri": 48868,
+      "material": "grape-leaf",
+      "alpha": 0.35,
+      "instance": "20718a201bb7e43365116fd069571d4037ea1623dfd5f93dbe3b343e5aeb1703",
+      "colours": "5bacd64c23e4f6ba4f9dc2b8bbf95a9152d0d042f34df33117bd4ddecec45538",
+      "index": "d2e1dd1b54f67904a6fde477332fd97fc332ca3d3c35418922acdd27c40ee700",
+      "shape": {
+        "position": "2e16e1b0a717842105dfc0449195468f03727dc1c5863ccfab4771700234eed9",
+        "normal": "207bfdf74880b9057d4d65e18bdb8dce985b1e90eb2629aea6ccc09df461ea12",
+        "uv": "849d0e34a3de0920b16d2bb1867131e02fc179577a4381d6451134d00c98663a"
+      }
+    },
+    {
+      "name": "Kerameikos:grapes",
+      "count": 721,
+      "castShadow": false,
+      "receiveShadow": true,
+      "tri": 14420,
+      "material": "",
+      "alpha": 0,
+      "instance": "7078ad95bb00ebc137f75acb4abf10761896ff3ee73a0fad111cc7086b8c8da9",
+      "colours": "a4a34b57ed78ebcf1cffde011f7268f17b2aa4837767e1d348502136a041d3bc",
+      "index": null,
+      "shape": {
+        "position": "819caa2d2bd16a77d936a0268c12076f348f6718ba088d3d6309ce942bf71db1",
+        "normal": "819caa2d2bd16a77d936a0268c12076f348f6718ba088d3d6309ce942bf71db1",
+        "uv": "b1a19ac800786ca550e43b9979f0651f03d0eee04d4cfc3a3dbf94c0ae69a873"
+      }
+    },
+    {
+      "name": "Kerameikos:vine-roots",
+      "count": 281,
+      "castShadow": false,
+      "receiveShadow": true,
+      "tri": 562,
+      "material": "",
+      "alpha": 0,
+      "instance": "4ee5b1a8fe5d8998dd6007fbe34c442c4513882042e13509fceb2864df4ca5bf",
+      "colours": "540c13f8490255850e49b9915897d1732c7bf093aa976e45f1873fb59a8093fd",
+      "index": "e6681333c21d3bedc5c5d4ea4503e8acc5b95e8d8e2aabffd97d12425a145443",
+      "shape": {
+        "position": "dde5366dc8cf6c76f5b19005027d67c41e0052c6ab0abd269cf7c5ee233e7998",
+        "normal": "132d57fa87f2e37b4ba78b662a7aeb99820ae8f3c440d1a3a8e3e085c775c282",
+        "uv": "f3a0a46301c6859e5b64beadee234c4eeec1dec8c4735dc7bf40ea09e762e189"
+      },
+      "texture": "bda6b37c7074bf5866e306bae049afc0e4cd8c3371862af439f1372df01f8a03"
+    }
+  ],
+  "ms": 19.825000000000045,
+  "mask": {
+    "width": 512,
+    "bytes": 1048576,
+    "hash": "a2cc24eb27ee7479c5bb0fdccc7e750c007ec17d2b3b9a1d5e93db8d7c946218",
+    "pixels": 85310,
+    "fraction": 0.32543182373046875,
+    "feather": 2622,
+    "components": [
+      {
+        "count": 85310,
+        "base": 6
+      }
+    ],
+    "mean": 0.4166781556372549
+  },
+  "triangles": 108154,
+  "externalPoint": [
+    0.5,
+    0
+  ],
+  "method": "Rebuild on actual terrain with the vineyard test fixture. Byte hashes cover all instance matrices and colours, attributes, indices and soil maps. The six-vertex leaf mesh has UV (.5,0) at the cane. Count four-connected visible components at the actual .35 cutoff and edge texels in the bottom row. CPU first request excludes module import.",
+  "sameInputs": true
+}

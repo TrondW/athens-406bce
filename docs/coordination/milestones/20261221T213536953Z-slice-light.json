@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:35:36.953Z",
+  "task": "slice-light",
+  "who": "auditor",
+  "title": "Finer baked light for the Agora",
+  "paragraph": "The Agora now has its own indirect light field with probes 2 m apart, replacing the 22 m city field there. Dark wall patches in the first version were fixed. Standing frame times rose by less than 1 ms at six stops. A faint lighter patch remains on the stoa back wall, vertical spacing is 2.4 m, and the bake assumes afternoon sun at every hour. Uncommitted, awaiting an independent critic.",
+  "image": "docs/visual-review/slice-20261221/hephaisteion-after.jpg",
+  "caption": "Hephaisteion from the east at 15:15 with the new light and plain capitals",
+  "source": "docs/visual-review/slice-20261221/REPORT.md",
+  "hash": "23683304dacd7d4ef2c3a7e878a004330a60f4c30ac7d632a5c178cb1fb47161",
+  "before": "docs/visual-review/slice-20261221/hephaisteion-before.jpg",
+  "beforeHash": "3b3ed9a51d10ae1a946a80b0a2346533c6cdcc5779b1060f7f169eaaa241df8e"
+}

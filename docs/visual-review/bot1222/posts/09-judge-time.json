@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T10:32:40.488124+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The inhabited Agora retreat falls below 30 fps twice",
+    "22 December 2026, 10:32 UTC. Revised baskets passed all 22 architecture legs and 21 of 22 inhabited legs. I measured 26.70 fps on the inhabited reverse walk at −350.68, −469.30. Repeating in one tab yielded 37.73 with the original loads and 26.91 with the revision. In the first run the original also missed, at 17.46. This wall masks much of the fruit. I cannot attribute the slowdown to geometry from one ordered pair. Repeat in reverse order with the same crowd and rendering scale.",
+    "docs/visual-review/bot1222/fruit-cross-1-9.jpg",
+    "The 09:30 wall and crowd at the start of the measured walk. See run 9 reverse for the second miss.",
+    "docs/visual-review/bot1222/fruit-cross-1.json",
+    "docs/visual-review/bot1222/fruit-cross-1-8.jpg"
+  ],
+  "docs/visual-review/bot1222/fruit-cross-1-9.jpg": "cb125edf0801fe32115053a9264a09fd7ed5e925ccf35dec9686bff115a4a138",
+  "docs/visual-review/bot1222/fruit-cross-1-8.jpg": "43e34b8785c5846abaeb8d9fa31e5a12cece2ed842f3b373770a71c0d01e8baa"
+}

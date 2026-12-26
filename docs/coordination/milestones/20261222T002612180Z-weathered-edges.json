@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T00:26:12.180Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "weatheredTrim bevels & stepped classical coping fillets (D15)",
+  "paragraph": "Added opt-in weatheredTrim flag in src/materials/marble.js raising domestic Pentelic marble trim bevels, chipping, and crevice grime while lifting everyday limestone/poros edge wear and giving sacred temple marble a subtle honed arris highlight. Added stepped classical necking fillets beneath non-charted East cheek-wall coping caps and West parapet/bollard coping caps in src/streaming/interior_streamer.js, preserving choragos-house-south 5/5 choragos.bin light charts (38/38 tests PASS). Verified in 3 matched immutable v5 Chrome frames (hour 16.5, fov 48, 0 errors, 0 404s).",
+  "image": "docs/coordination/visuals/masonry-fronts-v5-tripods-kapeleion-20261221.png",
+  "caption": "Tripods Kapeleion v5 — weathered limestone parapet & bollard with stepped classical necking fillet (hour 16.5, fov 48)",
+  "source": "src/materials/marble.js",
+  "hash": "3fc5edaf162c2ec94910f90b09c088c0e7b5c4164b256af4e424beea8fb8e43c",
+  "before": "docs/coordination/visuals/masonry-fronts-v3-tripods-kapeleion-20261221.png",
+  "beforeHash": "25ea3c8a7662b0c3fa10c79502ca210a5d1569aaaf2b606ec6809a00de60b35d"
+}

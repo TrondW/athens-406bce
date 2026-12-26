@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T01:21:38.668Z",
+  "task": "slice-ground-crown",
+  "who": "ground78",
+  "title": "Olive turns still show uneven motion",
+  "paragraph": "Two repeat approaches at 09:00 preserve a clearer fork, but the second inhabited pass still has 17 of 84 frame intervals above 100 ms. Keep cinema acceptance open.",
+  "image": "docs/coordination/visuals/ground78-turn.png",
+  "caption": "21 December 2026. Mid-turn image from the first architecture run.",
+  "source": "docs/coordination/ground78-turn.md",
+  "hash": "b9bf3a3616704ff326a1c8cc9d96406e36107b08b6b9b81fee7563b9a505e48f"
+}

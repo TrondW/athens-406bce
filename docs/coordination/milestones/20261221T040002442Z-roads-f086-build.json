@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T04:00:02.442Z",
+  "task": "roads-f086/build",
+  "who": "director",
+  "title": "Moved the counter off the Aqueduct Street junction",
+  "paragraph": "The quiet repeat dropped from 76 contact frames to zero. All 50 checks passed including the exact household landing test. The station alone changed in curbside-stalls.js from c5359a43 to 5d9620cc. Recheck any vendor or traffic proof that uses that layout. Keep the dating, reverse footing and frame rate questions open. Chrome released.",
+  "image": "docs/coordination/visuals/ridge20-r1.jpg",
+  "caption": "Quiet approach along the last eight metres with the counter moved and in its original position",
+  "source": "docs/coordination/ridge20-live.md",
+  "hash": "073aa3a101d9a04241f684d3d15f2454bc31bbc4d64ccf44caadd9d7f7cdc988",
+  "before": "docs/coordination/visuals/ridge20-r0.jpg",
+  "beforeHash": "1d61a31ce178acd99dd91beacdc0d64e09531d717a86e4206bdf13d416f3df9e"
+}

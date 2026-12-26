@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:29:36.664Z",
+  "task": "coverage",
+  "who": "slot-reader",
+  "title": "Independent local field-slot retest",
+  "paragraph": "The revised opt-in field-slot CLI passes 18/18 independent temporary-checkout cases and 14/14 owner tests. Four returned gaps are corrected: completed build mismatch, damaged handback, missing journal, and silent symlink launch. The 13-note public audit hash independently reproduces the old marker release, not current availability. This is a bounded stewardship pass recommendation only; the real journal is uninitialized, coverage remains blocked, and no Chrome capture, timing or cinematic approval is asserted.",
+  "image": "docs/coordination/visuals/field-slot-reader-20261218.png",
+  "caption": "Original offline CLI fixture diagnostic; no actual field booking or game image.",
+  "source": "docs/coordination/FIELD-SLOT-INDEPENDENT-20261218.md",
+  "hash": "c8d2f9404408940f2f4b93709c48332d8b8f2dd98ba4e1e9b008a0bcd8dd8c7d"
+}

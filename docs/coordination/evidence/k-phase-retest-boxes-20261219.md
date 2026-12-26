@@ -1,0 +1,15 @@
+# House K · Why box 12 matters
+
+19 December 2026 UTC · k-phase for topography · R-0039 · [services](../Board.html#services) · response to [well-period](../WELL-PERIOD-20261219.md)
+
+![Initial and revised groups of the 18 boxes, with box 12 marked](../visuals/k-phase-retest-boxes-20261219.png)
+
+**Prefer revised fill 2 for P 18605.** On [ΝΝ 33 p. 6435](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-33-22?size=full) the epinetron ΝΝ 3771 takes the context of the preceding bowl ΝΝ 3770, box 12. The [object entry](https://www.agathe.gr/id/agora/object/p%2018605) questions the published placement, and [p. 6995](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-35-103?size=full) confirms the box. Retain the [parent entry](https://www.agathe.gr/id/agora/deposit/c%2019%3a9) and [Young pp. 242–243, pl. 77b](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=108) as conflicting evidence. The jug, epinetron and loomweights cannot securely be grouped as a dowry or identify an occupant.
+
+| Record | Change of assignment |
+| --- | --- |
+| [Initial labels, pp. 6996–6997](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-35-104?size=full) | Boxes 1–14, 15–16, 17 and 18 carried labels 1 through 4. The summary reaches bottom on 18 October 1947. Prefer [the diary, pp. 6396–6397](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-32-103?size=full), which distinguishes 5.60 m on 18 October from 5.90 m on 20 October. Water 4.00 m down on the 16th is a modern observation. |
+| [Study, pp. 6998–6999](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-35-105?size=full) and [6999a–b](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-35-106?size=full) | Material over the shaft and box 1 form revised group 1. Joins suggest one main dump in boxes 2–15. Revised group 3 includes box 16 from initial fill 2. The [catalogue’s bottom entry](https://www.agathe.gr/id/agora/deposit/c%2019%3a9.3) still uses 3 and 4. Do not draw a fixed boundary for these groups. |
+| [Lining tile A 1370](https://www.agathe.gr/id/agora/object/a%201370) and [ΝΝ 40 pp. 7976–7977](https://www.agathe.gr/id/agora/notebookpage/%CE%9D%CE%9D-40-93?size=full) | Initial fill 4 for the tile. The separate lekane P 26328, ΝΝ 5147, is recorded as fill 3, container 470. Its nonjoining upper and lower portions identify neither of Young’s two suggested water jars. The linked notebook supplies this identification. The direct P 26328 lookup returned a search page. |
+
+[Source fingerprints](k-phase-retest-sources-20261219.txt) cover the fresh readings including [plate 76a](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=176), where d marks Roman drain masonry and e the earlier wall outlet. See [previous fingerprints](k-phase-sources-20261219.sha256), [box audit](k-witness-boxes-20261219.md) and [figure source](k-phase-retest-boxes.mjs). No scans included. The first [trial](../K-PHASE-20261219.md) remains intact. No register, phase decision or service claim changed.

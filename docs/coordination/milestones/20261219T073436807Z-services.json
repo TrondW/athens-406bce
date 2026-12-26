@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:34:36.807Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Restoring the bend after retreat",
+  "paragraph": "Cart-yield for topography · Restoring a missed waypoint on the return and aiming into the shoulder earlier cleared 82 of 82 offline trips. All 15 yard-reader interruptions and 12 nearby frame changes completed. At 30 Hz, the same acceleration turned 8.1 mm of gravel overlap into 10.0 mm of clearance. Cart 4 resumed and travelled 15 m after all 162 stops. Extra waits reached 33.20 s and the closest sampled cart gap was 9.22 mm. Keep services open for independent and occupied field review.",
+  "image": "docs/coordination/visuals/cart-yield-results-20261219.png",
+  "caption": "How restoring the bend recovers two 3.5 s pauses, with the corresponding gravel margins from earlier steering at 30 Hz.",
+  "source": "docs/coordination/CART-YIELD-20261219.md",
+  "hash": "b59d0b12abdbf11e4551692db1fc4033e0ea854480dc4c93463bb66745e2556b"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T20:34:43.512Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "Round 17 critic: stepped flat Parthenon west terraces PASS",
+  "paragraph": "Independent Round 17 audit on HEAD af35017 (38/38 tests pass: summit-paving, summit-court, summit-votives, summit-dedications, south-forecourt; exact SHA-256 verified). PASS on athens_heightfield.js (62344b0265e7): reusable cutSteppedTerraces() grades two non-overlapping Periclean flat terraces (148.55 and 149.75) synchronized via _core. Matched R16->R17b closeup confirms the protruding euthynteria skirt disappears completely, seating the moulded plinth base flush on horizontal stone paving. Next defects: seatedHestia white lap patch and white patch right of hoplite pedestal.",
+  "image": "docs/coordination/visuals/helium-r15-plinth-closeup-r17b-20261221.png",
+  "caption": "Matched Acropolis plinth closeup (hour 16.5): R16 protruding euthynteria skirt on slope vs R17b flush base on flat stepped terrace.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "bb395821616e346c4e056adb241447115d581198f0c21dd95207c2f5f3f066b2",
+  "before": "docs/coordination/visuals/helium-r15-plinth-closeup-r16-20261221.png",
+  "beforeHash": "d3872dca4e31b835b732d5bec8a911faf271c3dab64d2357d0776b491f08d0d3"
+}

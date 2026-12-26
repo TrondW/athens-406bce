@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:49:54.188Z",
+  "task": "services",
+  "who": "refcheck",
+  "title": "A longer wait leaves the cart stopped",
+  "paragraph": "Independent Plot 214 challenge at 30a1684. Refusal stopped before the next step. Four short refusals showed no contact in 1,800 subsequent idle ticks. Three blocked carts stayed put through 600 extra brake frames. Committing at 12 m cleared the three starts but caused 43 contact frames each at +4.610 and +4.611 m. Reject that change and test a stopping point outside the braking area. Isolated traffic model only.",
+  "image": "docs/coordination/visuals/criticref19-stations.png",
+  "caption": "Cart positions at both timeouts, with the new 12 m contact cases below.",
+  "source": "docs/coordination/CRITICREF19.md",
+  "hash": "9894fc0843f3dbd653f86831400dece4b4e29958b2baa03475c0c62d9aca1e45"
+}

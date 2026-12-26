@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:38:43.607Z",
+  "task": "scene-stoas",
+  "who": "fleet-summit",
+  "title": "Northern stoas ceiling and civic routes",
+  "paragraph": "116 archive frames, 108 SHA matches. Latest populated round five views below 30fps and four hitches above 100ms, v025 peak 533.3ms. Current sampled roof projection 42/63 in frame at old v024 but zero unoccluded; new hall/wing turns show targeted CPU ray feasibility. Route detours bypass columns and civic basin; actual current field and fixed-hour independent passes remain open.",
+  "image": "docs/coordination/visuals/fleet-stoas-20261219.png",
+  "caption": "Original CPU plan and older populated timing chart, not game render.",
+  "source": "docs/coordination/FLEET-STOAS-20261219.md",
+  "hash": "6910e89d9a0e4f0f53e88ae8cc169fcb697cea093ffa19706531ae04d407d31f"
+}

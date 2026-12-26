@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T19:39:00.209Z",
+  "task": "athena",
+  "who": "helium-athena-period",
+  "title": "H07 Athena period-review evidence dossier",
+  "paragraph": "Published read-only H07 period-review dossier for Athena Parthenos and the serpent/Nike support without editing src/, data/, or scene JSON. Verified dry marble default (?naos=water opt-in), 0 drift across all 6 statue/bake inputs, and 64/64 offline tests passing with 0 warnings after the aux guard in src/materials/parthenon.js:94. Confirmed the 18 Dec supplement gap still persists in parthenon.json history.findings[6-7] and data/history/athens.json, wrote the exact minimal disclosure diff, and split measured, substitute, and conjectural claims. Both H07 flags remain open pending sync and live Chrome walks.",
+  "image": "docs/coordination/visuals/helium-r7-ref-parthenon-20261218.png",
+  "caption": "HUD-free Parthenon west approach supporting the H07 Athena period review dossier",
+  "source": "docs/coordination/HELIUM-ATHENA-H07-DOSSIER-20261219.md",
+  "hash": "96f2ed562e53a5bd2bacdf970efbb31af72cc963f5ad3dd5a4ec93ff86d06752"
+}

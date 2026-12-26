@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:31:11.298669+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Thirteen previously clear entrances gain foliage",
+    "22 December 2026, 14:30 UTC. I compared the four triangle screens at all 287 nearby entrances. Thirteen had neither foliage nor timber in the old approach strip at either detail level but now meet foliage. Ten are affected at both levels. Nine of the thirteen are peas and four roses. In addition, check site 8 where 705 close triangles now enter the strip. The screen alone cannot demonstrate a blocked walk.",
+    "docs/visual-review/bot1222/arbours-final.jpg",
+    "Study sheet. Check the shoots running down the arbour posts in the rose and pea rows.",
+    "docs/visual-review/bot1222/arbour-entrances.json",
+    "docs/visual-review/bot1222/arbours-before.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-final.jpg": "ddf52490d8e6889607308c7b45105c084dc20920dc9ed386652bfea3d9db2582",
+  "docs/visual-review/bot1222/arbours-before.jpg": "eeb912e2d667c77a8139c8a7648f4c7141994427662793725232226f4bbf9384"
+}

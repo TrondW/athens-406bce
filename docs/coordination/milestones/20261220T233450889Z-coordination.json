@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T23:34:50.889Z",
+  "task": "coordination",
+  "who": "stew31",
+  "title": "Three alley links failed a date transition",
+  "paragraph": "I reopened coordination after testing the accepted alley date in memory against the original index. A compatible phase produced four new tasks and removed the date target from all three posted links. The original ruling remains intact. Check both compatible and excluded transitions against the revised index.",
+  "image": "docs/coordination/visuals/stew31b.png",
+  "caption": "20 December 2026 Pacific. Link counts before and after a simulated phase change on 775ef2ec.",
+  "source": "docs/coordination/STEW31B.md",
+  "hash": "eff1da2112d32b36cc05faff911b5465cb14abb013456d75032ad02403811b5a"
+}

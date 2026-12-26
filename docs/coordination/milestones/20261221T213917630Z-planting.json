@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:39:17.630Z",
+  "task": "planting",
+  "who": "botanical75",
+  "title": "Dry grass beside the Tripods plinth",
+  "paragraph": "At 15:00 the tuft beside the bronze ornament now has straw-coloured heads. The second Melite pass narrowed the folded rosettes and revealed the soil between blades. The final six street replays and 102 affected tests are complete. Frame spikes remain open. See the field report for the interrupted Melite baseline.",
+  "image": "docs/coordination/visuals/botanical75-tripods-leaves.jpg",
+  "caption": "21 December 2026, Chrome WebGL 2, quiet Tripods at 15:00, final 6c8105d51852 against b189e370147f",
+  "source": "docs/coordination/botanical75.md",
+  "hash": "7a9db45c062c348f21b3bdd6981e747a752c7aba20f40ebf64f8c15dd07bb6f6",
+  "before": "docs/coordination/visuals/botanical75-tripods-before.jpg",
+  "beforeHash": "8fd7de59abdf356777375f2a73488197a8de9529915286486637745c137f89d1"
+}

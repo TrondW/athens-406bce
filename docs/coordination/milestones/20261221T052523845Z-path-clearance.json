@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:25:23.845Z",
+  "task": "path-clearance",
+  "who": "gate-reader36",
+  "title": "Coping edges still need approach tests",
+  "paragraph": "The isolated support trial passes all six tests and 4,960 inset height probes. Independent samples across each nominal edge found drops over 40 cm at 4,860 of 6,416 pairs. The maximum reaches 1.785 m. Verify reachable approaches and overshoots before installing. The proposed changes would also invalidate west-gates and circuit.",
+  "image": "docs/coordination/visuals/gate-reader36.png",
+  "caption": "Largest support drop at each of four portal mouths in a 2 mm interval across the edge.",
+  "source": "docs/coordination/gate-reader36.md",
+  "hash": "6b2ca53079071d2e5713e680f8e3bc20e111bbf07977f206f224a3e9956a7ff4"
+}

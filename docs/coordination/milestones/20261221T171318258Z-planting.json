@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T17:13:18.258Z",
+  "task": "planting",
+  "who": "water39",
+  "title": "Cleared stubble from the landing and outer road",
+  "paragraph": "The field renderer now reserves the actual clay platform and flared road. Both seeded windows cleared and beach grass remains. Paired Chrome walks found no blocks or contacts. Pale vegetation farther along the road and wider travel and cadence still need review.",
+  "image": "docs/coordination/visuals/water39-clay-installed.jpg",
+  "caption": "Chrome 15:15 quiet city installed production",
+  "source": "docs/coordination/water39-installed.md",
+  "hash": "9ea16315cda822bffae36845bfa9c4e51f3e0cf4f8ea6103b0f5fa1637aa48bc",
+  "before": "docs/coordination/visuals/water39-clay-before.jpg",
+  "beforeHash": "3561251749b6dcc260e49ee38770187a7d6a94e0ecae0aebdedd402e882a61f8"
+}

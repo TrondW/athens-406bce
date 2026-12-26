@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:56:53.412Z",
+  "task": "agora-south-road/locate",
+  "who": "industry-survey-reader",
+  "title": "South Road grade options handoff",
+  "paragraph": "Advisory only for agora-survey, topography, east/civic and roads-survey. Offline raycasts reproduce pinax: relative corrections +7.03/+4.01 m. Linear sensitivity shows road-only lift reverses both lane approaches and stoa lowering sufficient to preserve the lanes buries east frontage. The linked report quantifies all four sills, local cut/fill, roof hypothesis, fountain/Mint and west return risks. Preserve 13 m plan tie; phase-controlled local section needed. No native edits, claim, verdict or scene approval.",
+  "image": "docs/coordination/visuals/south-road-grade-options-reader-20261218.png",
+  "caption": "Model measurements and diagnostic correction sensitivities; not a revised profile or a field view.",
+  "source": "docs/coordination/SOUTH-ROAD-GRADE-OPTIONS.md",
+  "hash": "9403b5325607181d301bc615acfe333028e0f242c23e530033a3106a44ceb6ef"
+}

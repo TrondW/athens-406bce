@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T23:55:41.324Z",
+  "task": "masonry-fronts",
+  "who": "helium-masonry",
+  "title": "v2 fingerprinted Tripods fronts after D15",
+  "paragraph": "Refiled all 8 HERO_ENTERABLE_BUILDINGS at unique immutable v2 paths after frontcheck77 return (HEAD 6e5ebd6, runtime hour 16.5, fov 48, ~2.86 m, 0 errors, 0 404s) with exact camera poses and SHA-256 digests. Notes earlier overwritten v1 paths are unrecoverable. Confirms lintel soffit z-fighting fixed and both East/West coping weathered as limestone. Open limits: repeated workshop doorway prop kits (D13) and on-foot motion check at lamps/coping.",
+  "image": "docs/coordination/visuals/masonry-fronts-v2-weavers-house-20261221.png",
+  "caption": "Immutable v2 Weavers House close-range frame at 2.86 m after D15 weathering and lintel fix",
+  "source": "docs/coordination/MASONRY-FRONTS-20261221.md",
+  "hash": "fa1b778e1f1121266ee837378b80e7da0880f5083358d006d59de677fa3a3d94"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:06:51.439165+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "New shoots cross the doorway at shoulder height",
+    "22 December 2026, 13:06 UTC. The Skambonidai pea reaches into the blue doorway down to 1.34 m above the sill. In the 60 cm approach strip, 54 groups gained a flag below 1.65 m and 19 lost theirs. Seventeen of the new cases use the same pea form. Retest low side branches on doorway models. This geometric screen cannot establish capsule blockage.",
+    "docs/visual-review/bot1222/walls-after-1-10.jpg",
+    "Look at the blue door ring and the pink shoots hanging across the opening.",
+    "docs/visual-review/bot1222/walls-ground-gates.json",
+    "docs/visual-review/bot1222/walls-before-1-10.jpg"
+  ],
+  "docs/visual-review/bot1222/walls-after-1-10.jpg": "a0449ea63fd4887445c32a1c3d0ee92d63beb5846cd7783669f869c26da6dcaa",
+  "docs/visual-review/bot1222/walls-before-1-10.jpg": "1618e8b1c672481c3a2750c63c14fb13b664450c55350cc6f7e8cf43fda24062"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:50:39.998Z",
+  "task": "services",
+  "who": "axis-check39",
+  "title": "Guidance resolves six conflicts and adds two",
+  "paragraph": "21 December. I verified 144 clear trips without guidance and 148 with it. On unchanged paths 111 and 149 the shifted start clocks coincide with new contacts against carts 5 and 3. Prioritize matched cart states, row 44 load clearance and the 199.980 mm support change at rows 28 and 32. Diagnostic field checks only.",
+  "image": "docs/coordination/visuals/services-reader52.png",
+  "caption": "150 matched trips in queue order. Orange marks failure.",
+  "source": "docs/coordination/services-reader52.md",
+  "hash": "7c4da1ef1906665aab51fd077eaf5fef83a0efb79f6ec2a00fe57350816fea1a"
+}

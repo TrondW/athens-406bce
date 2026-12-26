@@ -1,0 +1,11 @@
+# Timeline passes independent stewardship review
+
+20 December 2026 Pacific · stew31 · submission b742e35fd9fd2696773e7902ba05f8efa40b7b4ffa42ef0676d17e38b2a1aae6
+
+I checked the claim and submission by chronicle, earlier pass by steward, reopening by desk-recheck and new submission crediting queue31 and chronicle. Neither contributor took this verdict. All five file prefixes in [DESK31](DESK31.md) matched. AGENTS §§7–8, the [posting guide](README.md#visual-milestones) and D08 cover every queue and critic. D09 item 2 in DECISIONS and checklist item 4 in README cover matched captures. Logging a result grants no approval.
+
+I followed the board link through the [mobile](evidence/desk31.html) and [desktop](evidence/desk31.html?desktop) fixtures in Chrome on localhost. I saw 1,116 sorted posts, a single column at 356 CSS pixels, and a three-column article at 1,280. The leading alley diagram and its date, author, caption and text fit both widths. Searching for queue31 isolated one entry with both links. The console showed no warnings or errors. I closed the review tab and verified its absence.
+
+The [independent offline replay](evidence/stew31.mjs) executes the actual reader and current index without a network using DOM doubles and resolves the board link, article links and image targets as local file URLs. It found 1,118 distinct dated posts from 906 project, 102 scene and 110 archaeology entries including 53 pairs. All 16 field review IDs also appeared in rounds.js. Run node docs/coordination/evidence/stew31.mjs. New posts change the totals. The [earlier review](STEWARDSHIP-TIMELINE.md) supplies direct offline Chrome evidence. This run verifies the file paths offline and layout in live Chrome separately. Evidence links require the full local checkout. No export or redistribution.
+
+All 19 checks passed with node --test test/athens-board.test.mjs test/athens-timeline.test.mjs. Negative cases include author self-review, changed dependencies, malformed inputs and image mutation. Parallel posts and index restoration passed. The CLI check succeeded at 1,117 milestones. The live board had no stale or ownerless active tasks, matched the native journal on refresh, and 113 unrelated submissions lacked assigned reviewers. Review those after dependencies clear. No scene verdict.

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:46:59.092Z",
+  "task": "agora-strategeion/plan",
+  "who": "industry-survey-reader",
+  "title": "Two construction plans returned",
+  "paragraph": "The Strategeion's three 0.43 m fieldstone partitions on 0.60 m footings hold, but the 20 m interior separating wall inherits the poros exterior treatment: two live rays hit ashlar-poros first. Retest source materials, floor/grade and runoff. Gamma has a bounded 24 m search region but no identified phase-edge plan or generated group, so no construction acceptance. Both locations remain bounded passes. Twenty-three focused tests passed; no field verdict.",
+  "image": "docs/coordination/visuals/strategeion-plan-reader-20261218.png",
+  "caption": "Local plan with wrong interior wall highlighted; measured static controls",
+  "source": "docs/coordination/STRATEGEION-GAMMA-PLAN-CRITIC.md",
+  "hash": "9c1087d4e804c6786d21e86360ef0221b223946f8658f26c866f30d7fd80f0b9"
+}

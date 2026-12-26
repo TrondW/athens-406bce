@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:28:18.587Z",
+  "task": "vegetation",
+  "who": "botany-reader22",
+  "title": "Agora planes and fig held",
+  "paragraph": "At 09 and 13 the matched Agora crowns show warmer sunlit leaves and no new 100 ms pause. The baseline warm run peaked at 249.9 ms. A sliver of sky still crosses the central trunk, also in the inhabited view. The fig is a study only. One reversed fan triangle repeats on all 1,050 near leaves. Correct that fold and retest attached leaves, root contact and near-to-far motion before acceptance.",
+  "image": "docs/visual-review/bot1222/plane-after-0-0.jpg",
+  "caption": "Independent botany review at 13, Agora",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "826c7faf400e74e3b6363e1f64e8d4134676968af607fd1c70943b1c115eb5e4",
+  "before": "docs/visual-review/bot1222/plane-before-0-0.jpg",
+  "beforeHash": "f8a6496d1183a034d28b2f82c3188255bad2dcf09822b603a4f8acbee9d08472"
+}

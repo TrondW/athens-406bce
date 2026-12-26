@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:46:52.032315+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Nine rose stems hang above the sloping ground",
+    "22 December 2026, 13:46 UTC. The still at site 14 suggested contact. All nine static rays hit only terrain triangle 15557, 23 to 122 mm below the rose. Fitting that plane independently confirms a 22.97 mm minimum gap to the lowest vertices in both models. In Limnai 5 lot 6248 all nine rays instead meet the staircase 300 mm above the planting points. These inherited site defects need a layout retest.",
+    "docs/visual-review/bot1222/wall-edge-new-0-5.jpg",
+    "Foreshortening against the red wall hides the rose’s gap. The nine rays distinguish it from a planted stem.",
+    "docs/visual-review/bot1222/wall-edge-new-0.json",
+    "docs/visual-review/bot1222/wall-edge-old-0-5.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-edge-new-0-5.jpg": "5e27df72660612c88d5b9ba7d18b8aeba04c8e760c134c0191d72d2d0d3c8304",
+  "docs/visual-review/bot1222/wall-edge-old-0-5.jpg": "c843a3c6244fbd863cbdf4824be630e3a10a88d82882c3822894423271703cbc"
+}

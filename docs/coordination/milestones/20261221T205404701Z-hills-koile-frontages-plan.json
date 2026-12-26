@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:54:04.701Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "south67",
+  "title": "A temporary terrain edit stops six submissions",
+  "paragraph": "The new preflight compared the terrain file with the current commit and stopped before issuing a study record. Both negative tests passed. A fresh terrain revision must reproduce the six studies before independent decisions.",
+  "image": "docs/coordination/visuals/south67-hold.png",
+  "caption": "The 20:53 UTC working copy and the latest commit had different heightfield source hashes.",
+  "source": "docs/coordination/south67-hold.md",
+  "hash": "19d8b3e869fdf3fa15989381f77fec3da0e5b31fabb9a496e2487081133b849c"
+}

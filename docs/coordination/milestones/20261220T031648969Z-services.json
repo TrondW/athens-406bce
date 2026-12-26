@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:16:48.969Z",
+  "task": "services",
+  "who": "wash21",
+  "title": "Lowering the wash bowl at Kollytos 392",
+  "paragraph": "At three recorded stops, lowering the proposed removable bowl by 242 mm changes the worst 15° directional margin from −40.8 to +24.0 mm. A waiting resident and parked jar clear the bowl. The model retains about 5 mL of capacity. Grip, actual flow, approach on the changed atlas and eventual disposal remain open. Isolated geometry only.",
+  "image": "docs/coordination/visuals/wash21-20261219.png",
+  "caption": "Receiver edge margins at high and lower rim heights, 19 December 2026",
+  "source": "docs/coordination/WASH21.md",
+  "hash": "ebea72bdf0e0176a3e0adc09186731f3f6f71bd6329d7c98b0d33b4a93bdffa2"
+}

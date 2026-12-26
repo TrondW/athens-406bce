@@ -1,0 +1,99 @@
+{
+  "time": "2026-12-22T14:28:41.547Z",
+  "index": "arbours-all.json",
+  "method": "A camera is one session stop. Moving includes one approach and one retreat per stop. Idle is the initial stationary sample excluding gestures. Aggregate fps are frame counts divided by total sample durations from the logs. Percentile by nearest rank from logged frame intervals. Every group retains the minimum measured leg, worst frame and number of misses. Cold load separately gives seconds from navigation to scene readiness. No controller photo captures during measurements.",
+  "control": {
+    "files": [
+      "arbours-control-0",
+      "arbours-control-1",
+      "arbour-range-control-0"
+    ],
+    "cold": [
+      60.843,
+      39.29,
+      35.332
+    ],
+    "hosts": [
+      3,
+      3,
+      3
+    ],
+    "moving": {
+      "legs": 36,
+      "frames": 5333,
+      "seconds": 145.31119999999999,
+      "avg": 36.7,
+      "min": 13.58,
+      "max": 60,
+      "p95": 66.6,
+      "peak": 133.4,
+      "misses": 15,
+      "slow": 5,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 18,
+      "frames": 2480,
+      "seconds": 65.2306,
+      "avg": 38.02,
+      "min": 13,
+      "max": 59.73,
+      "p95": 66.6,
+      "peak": 449.9,
+      "misses": 7,
+      "slow": 11,
+      "scale": [
+        1
+      ]
+    }
+  },
+  "after": {
+    "files": [
+      "arbours-after-0",
+      "arbours-after-1",
+      "arbour-range-after-0"
+    ],
+    "cold": [
+      29.865,
+      33.435,
+      54.104
+    ],
+    "hosts": [
+      3,
+      3,
+      3
+    ],
+    "moving": {
+      "legs": 36,
+      "frames": 6028,
+      "seconds": 145.06150000000005,
+      "avg": 41.550000000000004,
+      "min": 18.44,
+      "max": 60,
+      "p95": 50,
+      "peak": 149.9,
+      "misses": 9,
+      "slow": 4,
+      "scale": [
+        1
+      ]
+    },
+    "idle": {
+      "legs": 18,
+      "frames": 3166,
+      "seconds": 65.14750000000005,
+      "avg": 48.6,
+      "min": 23.4,
+      "max": 60,
+      "p95": 33.4,
+      "peak": 100,
+      "misses": 2,
+      "slow": 0,
+      "scale": [
+        1
+      ]
+    }
+  }
+}

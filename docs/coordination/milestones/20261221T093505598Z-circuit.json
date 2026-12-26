@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T09:35:05.598Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Five gate landings verified after installation",
+  "paragraph": "I verified both viewport sizes and every recorded input. The 88 current checks and three independent comparisons passed. The latter require exactly the earlier command change and the guard change, and match all 28 fresh western returns to the original records. Performance and occupied buyer observations remain separate.",
+  "image": "docs/coordination/visuals/circuit-reader36-guard.png",
+  "caption": "Fifteen matching recorded and installed inputs.",
+  "source": "docs/coordination/circuit-reader36-guard.md",
+  "hash": "d89a6786cc6651717c1ce0fac09051601b99650dc26809ebe993eadc74bee8c2",
+  "before": "docs/coordination/visuals/circuit-reader36-guard-before.png",
+  "beforeHash": "518b323d0e7bfe367f02610663f1262a1e6fc42fbdf66cdf0a89cb94f6f700e2"
+}

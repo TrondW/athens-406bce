@@ -1,0 +1,335 @@
+{
+  "name": "fixed-final",
+  "time": "2026-12-22T13:24:46.796Z",
+  "method": "Whole central 368 by 226 crop at 1440 by 810 scale one, 32 m. Plant mask is a difference >13/255 in any channel against both hidden controls, excluding pixels that drift >9/255 when hidden. Count pink where R-G > 20, B-G > 8 and B > R/2. Stronger where R-G > 40 and B-G > 16 with the same blue floor. Weight combines all visible pixels with positive red and blue excess over green, adding min(R-G,2.5*(B-G)). Hue criteria fixed from the first independent review. No asset changes. The diagnostic camera stays on foot and each shader change is tested with the real sun and shadow map. Timings are separate.",
+  "source": {
+    "at": "2026-12-22T13:23:57.107Z",
+    "chrome": 2
+  },
+  "probes": [
+    {
+      "i": 0,
+      "row": {
+        "i": 2841,
+        "id": "pea",
+        "seed": 4,
+        "target": [
+          -276.99760350307093,
+          149.38024013725638
+        ],
+        "angle": 0.23185876811155898,
+        "score": 33.93511439511269,
+        "minGap": 8.731326491494995,
+        "foot": 8.731326491494995,
+        "penalty": 0.6601915708672892,
+        "pose": [
+          -269.64442114447417,
+          180.52395072545093,
+          0.23185876811155898,
+          0.06757710863290214,
+          14.7
+        ],
+        "prime": [
+          -264.3593213242328,
+          202.90849271071576,
+          0.23185876811155898,
+          0.06757710863290214
+        ]
+      },
+      "entry": {
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ],
+        "distance": 32,
+        "old": "flower/pea/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "cases": [
+        {
+          "mode": "near",
+          "triangles": 50400,
+          "covered": 4719,
+          "pink": 144,
+          "scarlet": 52,
+          "weight": 6536,
+          "area": 4719,
+          "overlap": 1,
+          "residual": 0,
+          "drift": 1873
+        },
+        {
+          "mode": "shadow",
+          "triangles": 50400,
+          "covered": 6229,
+          "pink": 180,
+          "scarlet": 43,
+          "weight": 7563.5,
+          "area": 4719,
+          "overlap": 0.441,
+          "residual": 43.84,
+          "drift": 1873
+        },
+        {
+          "mode": "far",
+          "triangles": 8836,
+          "covered": 3388,
+          "pink": 168,
+          "scarlet": 56,
+          "weight": 7198.5,
+          "area": 4719,
+          "overlap": 0.593,
+          "residual": 30.196,
+          "drift": 1873
+        }
+      ]
+    },
+    {
+      "i": 1,
+      "row": {
+        "i": 2906,
+        "id": "pea",
+        "seed": 0,
+        "target": [
+          -682.7908824901124,
+          -374.13779239566065
+        ],
+        "angle": -1.3063374798336251,
+        "score": 34.81787874490163,
+        "minGap": 9,
+        "foot": 9,
+        "penalty": 0.41212125509836717,
+        "pose": [
+          -713.6783734519912,
+          -365.7734094489122,
+          -1.3063374798336251,
+          -0.05055333251369701,
+          11.3
+        ],
+        "prime": [
+          -735.8787575808416,
+          -359.76150920593676,
+          -1.3063374798336251,
+          -0.05055333251369701
+        ]
+      },
+      "entry": {
+        "eye": [
+          -713.6783734519912,
+          74.38723237831802,
+          -365.7734094489122
+        ],
+        "distance": 32.000000000000036,
+        "old": "flower/pea/0/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "cases": [
+        {
+          "mode": "near",
+          "triangles": 50966,
+          "covered": 2863,
+          "pink": 147,
+          "scarlet": 67,
+          "weight": 6867,
+          "area": 2863,
+          "overlap": 1,
+          "residual": 0,
+          "drift": 1903
+        },
+        {
+          "mode": "shadow",
+          "triangles": 50966,
+          "covered": 5518,
+          "pink": 138,
+          "scarlet": 35,
+          "weight": 7921,
+          "area": 2863,
+          "overlap": 0.457,
+          "residual": 46.542,
+          "drift": 1903
+        },
+        {
+          "mode": "far",
+          "triangles": 8990,
+          "covered": 3278,
+          "pink": 139,
+          "scarlet": 36,
+          "weight": 6080,
+          "area": 2863,
+          "overlap": 0.552,
+          "residual": 38.078,
+          "drift": 1903
+        }
+      ]
+    },
+    {
+      "i": 2,
+      "row": {
+        "i": 2841,
+        "id": "pea",
+        "seed": 4,
+        "target": [
+          -276.99760350307093,
+          149.38024013725638
+        ],
+        "angle": 0.23185876811155898,
+        "score": 33.93511439511269,
+        "minGap": 8.731326491494995,
+        "foot": 8.731326491494995,
+        "penalty": 0.6601915708672892,
+        "pose": [
+          -269.64442114447417,
+          180.52395072545093,
+          0.23185876811155898,
+          0.06757710863290214,
+          10.2
+        ],
+        "prime": [
+          -264.3593213242328,
+          202.90849271071576,
+          0.23185876811155898,
+          0.06757710863290214
+        ]
+      },
+      "entry": {
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ],
+        "distance": 32,
+        "old": "flower/pea/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "cases": [
+        {
+          "mode": "near",
+          "triangles": 50400,
+          "covered": 3483,
+          "pink": 216,
+          "scarlet": 143,
+          "weight": 10928.5,
+          "area": 3483,
+          "overlap": 1,
+          "residual": 0,
+          "drift": 3739
+        },
+        {
+          "mode": "shadow",
+          "triangles": 50400,
+          "covered": 5518,
+          "pink": 215,
+          "scarlet": 108,
+          "weight": 10162,
+          "area": 3483,
+          "overlap": 0.596,
+          "residual": 42.082,
+          "drift": 3739
+        },
+        {
+          "mode": "far",
+          "triangles": 8836,
+          "covered": 3342,
+          "pink": 239,
+          "scarlet": 147,
+          "weight": 11932.5,
+          "area": 3483,
+          "overlap": 0.775,
+          "residual": 32.161,
+          "drift": 3739
+        }
+      ]
+    },
+    {
+      "i": 3,
+      "row": {
+        "i": 2841,
+        "id": "pea",
+        "seed": 4,
+        "target": [
+          -276.99760350307093,
+          149.38024013725638
+        ],
+        "angle": 0.23185876811155898,
+        "score": 33.93511439511269,
+        "minGap": 8.731326491494995,
+        "foot": 8.731326491494995,
+        "penalty": 0.6601915708672892,
+        "pose": [
+          -269.64442114447417,
+          180.52395072545093,
+          0.23185876811155898,
+          0.06757710863290214,
+          16.95
+        ],
+        "prime": [
+          -264.3593213242328,
+          202.90849271071576,
+          0.23185876811155898,
+          0.06757710863290214
+        ]
+      },
+      "entry": {
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ],
+        "distance": 32,
+        "old": "flower/pea/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "cases": [
+        {
+          "mode": "near",
+          "triangles": 50400,
+          "covered": 3148,
+          "pink": 158,
+          "scarlet": 36,
+          "weight": 6688.5,
+          "area": 3148,
+          "overlap": 1,
+          "residual": 0,
+          "drift": 3531
+        },
+        {
+          "mode": "shadow",
+          "triangles": 50400,
+          "covered": 4554,
+          "pink": 163,
+          "scarlet": 29,
+          "weight": 6815.5,
+          "area": 3148,
+          "overlap": 0.641,
+          "residual": 13.776,
+          "drift": 3531
+        },
+        {
+          "mode": "far",
+          "triangles": 8836,
+          "covered": 3048,
+          "pink": 124,
+          "scarlet": 16,
+          "weight": 5479.5,
+          "area": 3148,
+          "overlap": 0.718,
+          "residual": 24.91,
+          "drift": 3531
+        }
+      ]
+    }
+  ]
+}

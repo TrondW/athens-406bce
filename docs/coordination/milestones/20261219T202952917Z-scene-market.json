@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T20:29:52.917Z",
+  "task": "scene-market",
+  "who": "helium-broom-check",
+  "title": "Bread-oven peel clearance and Parthenon walk boolean diagnosis",
+  "paragraph": "Read-only diagnosis of two issues. First, the far-left object beside the Tripods bread oven in helium-market-dprog0-01-20261219.png is a 2.33 m wooden bread peel (src/city/oven-bench.js:45-53, src/city/street-supplies.js:14, src/streaming/hearth-masonry.js:149-182), not a broom; slope lift leaves a 1.3-2.7 mm gap at the hearth arris while 1.12 m of handle cantilevers 0.356-0.657 m clear of the terracotta dome. Second, Parthenon ascent/east entered and returned stay false because tools/market-walk.js:10 leaks walkToMarket UI-inspection defaults into all walk callers; both Parthenon walks genuinely passed.",
+  "image": "docs/coordination/visuals/helium-market-dprog0-01-20261219.png",
+  "caption": "Diagnosed bread-oven broom clearance and Parthenon ascent/east entered booleans",
+  "source": "docs/coordination/HELIUM-MARKET-BROOM-HARNESS-DIAG-20261219.md",
+  "hash": "ee6f8f7dfb8961e550aef1f91de021b393adf25351521d4456cb383e8206fcf0"
+}

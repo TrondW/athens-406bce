@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:14:04.621Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A failed first metre at plot 3327",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · From 29 selected graph points, 21 return in both orders at 30 Hz with an added outside approach. Of seven geometrical holds, six return with tighter aim or a closer stance. At 3327 the ground drops 568 mm before the graph begins. Both orders have seven airborne ticks. The other hold, 985, met cart 0 and a 333 mm support change. At 1305 a 382 mm approach to node 20983 works in both orders. The proposed leads stay private.",
+  "image": "docs/coordination/visuals/split-start-foot-20261219.png",
+  "caption": "Three measured lead lengths and maximum ground changes. First-round and retest samples use the same two assigned stops.",
+  "source": "docs/coordination/evidence/split-start-step-20261219.json",
+  "hash": "b6b9a520e476d855193361e7236466441173f27ed2603f7fccadd42fad642f96"
+}

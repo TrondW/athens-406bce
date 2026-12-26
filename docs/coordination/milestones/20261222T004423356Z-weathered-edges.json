@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T00:44:23.356Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Rounded Choregic plaques, bronze bosses & bridge treads (D15)",
+  "paragraph": "Upgraded non-prize Choregic pedestal dedication plaques in src/city/athens_roads.js with RoundedBoxGeometry frames, four bronze corner rosette bosses, and refined gilded inscription rules/lines (prize===true kept exact for prize.bin). Also replaced sharp BoxGeometry abutments and 14 stair tread blocks on the Eridanos timber footbridge with RoundedBoxGeometry. facade and tripods-ground pass 42/42; matched v2 Chrome close-up passes with 0 errors and 0 404s.",
+  "image": "docs/coordination/visuals/weathered-edges-choregic-pedestal-v2-20261221.png",
+  "caption": "Choregic pedestal v2 — rounded plaque frame, 4 bronze corner bosses & fine gilded rules (hour 16.5, fov 48)",
+  "source": "src/city/athens_roads.js",
+  "hash": "96286510d736b0201064edc6bc878d4b4779c419d33b5baa5549da07af05c62c",
+  "before": "docs/coordination/visuals/weathered-edges-choregic-pedestal-v1-20261221.png",
+  "beforeHash": "25b97e3e2492ea35d03823afc71aaac0b8330192ed0ce606f60342fef7b55387"
+}

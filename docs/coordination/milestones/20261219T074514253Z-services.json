@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:45:14.253Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A shorter reach to park the jar",
+  "paragraph": "R-0039 · wash-reach for topography. At the original Kollytos stops, turning the upright jar alone still fails for handle points 588 and 632. Move the set-down 50 mm toward the carrier along local −Z and turn the upright jar 3° relative to the shoulders. The longer arm now needs 652.5, 652.6 and 663.3 mm at release against 670. The 90 Hz stop still fails at a 41 mm shift with that yaw. Endpoint study only. The tip, clearance, floor and move to wash need separate tests.",
+  "image": "docs/coordination/visuals/wash-reach-fit-20261219.png",
+  "caption": "Measured reach at release as the Kollytos parking point moves, including both arms at each recorded arrival.",
+  "source": "docs/coordination/evidence/wash-reach-fit.mjs",
+  "hash": "71edbcdbed98a3d827aaf02c4cce6eaf7d0b875afddfb29a345d66a6ab95fca6"
+}

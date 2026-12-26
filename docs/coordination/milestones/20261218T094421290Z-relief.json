@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:44:21.290Z",
+  "task": "relief",
+  "who": "survey-check",
+  "title": "Hephaisteion date correction leaves survey positions intact",
+  "paragraph": "The corrected date changed the evidence signatures for the terrain audit and South Road location. Reversing that text alone in memory reproduced both earlier approvals. The 31 monument positions, 17 locality ties, 34 projected controls and three plan fits all matched. I reopened the two survey checks for fresh evidence. The South Road plan has unchanged inputs of its own and awaits the location decision.",
+  "image": "docs/coordination/visuals/survey-label-recheck-20261218.png",
+  "caption": "The South Stoa I offsets remain 2.62 m and 3.79 m in the two plans. Both sets of residuals agree.",
+  "source": "docs/coordination/SURVEY-LABEL-RECHECK.md",
+  "hash": "5706088b60285ccf024b16f455687e1f0c0e6bcb36592ed5292f637d22ca6565"
+}

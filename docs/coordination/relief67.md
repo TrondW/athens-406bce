@@ -1,0 +1,7 @@
+# Summit cut trial e46aa2e3 · 21 December 2026
+
+**Hold.** The concurrent 112 × 54 m cut-only trial at Y 150.80 fails the summit-court test. The [expanded probe](evidence/gutter67.mjs) samples the same two lips and invert as the unchanged test. [106 of 462 sections fail](evidence/gutter67.json). Ten inverts are below terrain. The worst is 75.47 mm below at (29.221, −21.259), with a second buried stretch near (37.569, −21.341). The high extreme rises 301.63 mm above ground at (16.666, −30.647). The test requires 67 to 103 mm. Do not relax it. [29 of 30 focused tests pass](evidence/relief67-tests.txt).
+
+The [production replay](evidence/relief67-audit.json) differs from [the prior audit](relief66.md) at two monument origins, with 29 unchanged. The Parthenon moves down 2.475 m and Zeus Polieus down 0.123 m. The [support replay](evidence/relief67.json) gives 52.44 mm maximum positive court displacement from the nominal plane. These numbers refer only to the named trial. They provide no historical elevation, passage or visual approval. No production edit by the audit team.
+
+Reproduce at the recorded hash with Node on tools/relief-audit.mjs --built, docs/coordination/evidence/relief66.mjs and docs/coordination/evidence/gutter67.mjs. The [comparison](evidence/relief67.py) checks that no other measurements changed. Run the summit-court, summit-contact, summit-votives, terrain-provenance, relief-audit and monument-geometry tests. Coordinate grading with the current owner before retesting drainage, entrances, monument seats and lighting in both walking modes.

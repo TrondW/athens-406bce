@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:05:16.401Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Independent lighting replay matches current receipt",
+  "paragraph": "Survey27 verified both receipt hashes and an identical restricted replay after the M 17:7 export changes. All 12 tests passed. Tripods remains 48 triangles short and Agora has 699 active contact differences. Field review stays open.",
+  "image": "docs/coordination/visuals/l27check.png",
+  "caption": "Installed and live region counts with unresolved contact differences on 19 December Pacific",
+  "source": "docs/coordination/L27CHECK.md",
+  "hash": "200a62625c179c046822eb37a82e2c08ee862f3559ea4826d6134d45037cfe71"
+}

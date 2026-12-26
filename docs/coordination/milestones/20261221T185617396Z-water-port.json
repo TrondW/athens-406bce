@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:56:17.396Z",
+  "task": "water-port",
+  "who": "water40",
+  "title": "Completed Asty in both city modes",
+  "paragraph": "Five full legs reached their endpoints with 53,426 moving frames. The inhabited Middle run lost forward input after a 317.396 second frame at a different station than the quiet return. Neither failure registered a collider. The survey and remaining Middle checks stay open.",
+  "image": "docs/coordination/visuals/water40-inhabited.jpg",
+  "caption": "Inhabited central wharf after the seawall revision",
+  "source": "docs/coordination/evidence/water40-controls.jsonl",
+  "hash": "cc3cba2f406868a618998e31c65d8b3ea618300aea4d7230ac198139dfd35b3b"
+}

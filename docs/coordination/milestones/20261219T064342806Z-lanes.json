@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:43:42.806Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Why go around the shrine?",
+  "paragraph": "19 Dec 2026 · On trial 846f646f the five shrine trips each pass (80,352), then spend 17.46 m going around to (78.5,352). I crossed those 1.50 m directly from both ends at radii 0.42 and 0.50 m. Four round trips cleared, including trees and carts. The steepest sampled grade was 3.93%. Wear stays above 123/255 at base texture resolution. No physical barrier explains the detour in this test. Access rights and the appearance on foot remain open.",
+  "image": "docs/coordination/visuals/lane-night-critic-363-gap-20261219.png",
+  "caption": "Direct crossing in red and assigned detour in blue. Green plots model soil wear across the crossing.",
+  "source": "docs/coordination/evidence/lane-night-critic-363-gap.mjs",
+  "hash": "1a662d228675d05473274a82991382d63a8d0e011a7a2ad8906e5f255bf1d268"
+}

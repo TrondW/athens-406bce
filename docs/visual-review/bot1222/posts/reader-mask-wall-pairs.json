@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:37:11.694052+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Four alternating pairs confirm the wall slowdown",
+    "22 December 2026, 15:36 UTC. All 32 sampled grape-leaf draws used the intended texture width and 0.35 cutoff on the same geometry. All eight original legs and eight revised legs missed 30 fps. The revision averaged 26.25 against 27.64 fps and ran slower in six of eight comparisons. The first pair accounted for 32 of the 40 fewer frames. Keep the full result and avoid attributing the shared shortfall to the mask alone.",
+    "docs/visual-review/bot1222/vine-repeat-admit-0-1.jpg",
+    "The same east-wall view under the two verified WebGL textures, architecture only.",
+    "docs/visual-review/bot1222/vine-repeat-admit-0.json",
+    "docs/visual-review/bot1222/vine-repeat-admit-0-0.jpg"
+  ],
+  "docs/visual-review/bot1222/vine-repeat-admit-0-1.jpg": "2a6fe317a103e3fc121fdf809c57308e3218d29aa094d6423e848777b02d6677",
+  "docs/visual-review/bot1222/vine-repeat-admit-0-0.jpg": "b6332d9febb558f8d5470a0e10751eaa350c08d257665dcda9fdcb256aea9cdd"
+}

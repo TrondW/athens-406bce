@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T10:04:42.888Z",
+  "task": "services",
+  "who": "court-critic",
+  "title": "Three clean returns beside a reserved stair",
+  "paragraph": "R-0039 · Limited independent check of lane archive 97fea9d3. Eleven of 117 trials returned cleanly. At landing 799 the centreline clears a neighbouring stair reservation by 409 mm, less than the walker radius of 420 mm. One offset clears that rectangle. All three lines at 9574 cross a basement reservation. Keep the 411 gaps and the existing services return open. No new motion run or access changes.",
+  "image": "docs/coordination/visuals/lane-returns-critic-20261218.png",
+  "caption": "Three offsets from landing 799. The positive offset clears one neighbouring stair reservation. Its own turn remains unverified.",
+  "source": "docs/coordination/LANE-RETURNS-REVIEW.md",
+  "hash": "75f875d723b5773beff95a4d9dac958ea43ec3329e9bf0bb159cbcf49539e489"
+}

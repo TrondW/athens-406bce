@@ -1,0 +1,17 @@
+{
+  "saved": "2026-12-22T16:24:06.515910+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Separated walking and reflection cameras",
+    "Two of the earlier geometry probes kept the reflection camera. A repeat collected only main-camera draws. The 24 fixed views match all 32 earlier starts. At the west vineyard 2,488 of 7,200 leaf triangles centred in view have a texture footprint no wider than two pixels on the narrow axis. The 1,703 GPU readings show different directions of change at the east wall in the two modes. First arrivals and the moving budget remain open.",
+    "docs/visual-review/bot1222/grape-projection-architecture-6.jpg",
+    "West vineyard under the two leaf maps, at the walking eye.",
+    "docs/visual-review/bot1222/vine-verified.json",
+    "docs/visual-review/bot1222/grape-projection-architecture-7.jpg"
+  ],
+  "docs/visual-review/bot1222/grape-projection-architecture-6.jpg": "0e019a02d76b1b3558711d91c26bd33d6166d3780d1df4a2129c0351060d2407",
+  "docs/visual-review/bot1222/grape-projection-architecture-7.jpg": "bddd10aa7273b57c34b8aafddb681a5c6d92422f0c246dc7dc94694fdbb20025",
+  "clarified": "2026-12-22T16:24:50.839792+00:00"
+}

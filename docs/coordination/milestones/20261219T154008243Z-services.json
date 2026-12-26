@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:40:08.243Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The neighbour needs a separate footing check",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. The 2215 moving-neighbour archive has 96 clear controller paths in 172 tests. Only 12 meet both people’s checks. At 1032 ten synthetic damaged routes or tickets are rejected across both directions. The gate correctly separates cart and dwell holds at 97 m. Two stored returns still meet cart 0 later. At 7324 seven of 40 fitted seller paths catch the stair.",
+  "image": "docs/coordination/visuals/yard-reader-morning-gates-20261219.png",
+  "caption": "Bar lengths show 172 total bread walks, 96 clear player paths, 72 with the wait and departure covered and 12 meeting the paired checks.",
+  "source": "docs/coordination/evidence/yard-reader-morning-gates.json",
+  "hash": "ed9636138833db086eaec2ecc932bc5c55b26c004590f526086c4c68ced65a7f"
+}

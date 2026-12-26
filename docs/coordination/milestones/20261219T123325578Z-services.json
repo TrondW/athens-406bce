@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:33:25.578Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The wall excludes a wide detour",
+  "paragraph": "Shoulder-cart found that the 420 and 520 mm bodies already intersect the retaining stone by shifts of 335 and 235 mm respectively. At +610 mm the wall leaves only 148 mm. Keep face 30261. All four cart starts at 84.5 m still hit the controller box. Even at the nearest post-response pose the moving ox has 59 to 86 mm of visible clearance. These remain contacts. The next trial keeps both limits and tests an upstream wait.",
+  "image": "docs/coordination/visuals/shoulder-cart-diagnose-20261219.png",
+  "caption": "Route 1032 on the longer earthwork. Wall distance against eastward shift and true mesh clearance after each cart response.",
+  "source": "docs/coordination/evidence/shoulder-cart-diagnose-20261219.json",
+  "hash": "aa7d5164662f9159aea8768571f27b5bf650333411bf91bdb6c74896d82b134b"
+}

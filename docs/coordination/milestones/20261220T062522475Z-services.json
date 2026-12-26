@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:25:22.475Z",
+  "task": "services",
+  "who": "dsoil28",
+  "title": "House D floor clears soil in isolated trial",
+  "paragraph": "19 December Pacific. Tested the full D5 floor on a 10 mm grid. All 199,719 samples now sit within the clay thickness. D1 and southeast passage behaviour match the installed baseline including offset contacts. Retain the 1.083 m cut, return, D trough and D09 holds. No installed change.",
+  "image": "docs/coordination/visuals/dsoil28.png",
+  "caption": "19 December 2026. Model section at Z −4 m, installed and trial terrain relative to D5 clay.",
+  "source": "docs/coordination/DSOIL28.md",
+  "hash": "2232f1ecf2becb5ab594e2c4a7ca5f755a858faea1994506db1536c245c63b38"
+}

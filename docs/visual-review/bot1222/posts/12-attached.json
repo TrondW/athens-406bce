@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:45:53.970314+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Wall flowers now grow from their stems",
+    "All 450 cane bases on the 50 wall meshes match the original model within rounding. Pea standards, rose cups, pink and white bindweed funnels, ivy and grape sprays share vertices with their own branches. The new wall test passes. The 17 files report 117 passes of 119 with the same caper clearance assertion and parent failure as on the control. Full walks and review follow.",
+    "docs/visual-review/bot1222/walls-after.jpg",
+    "From top to bottom, the vine, ivy, rose, everlasting pea and bindweed wall forms. Compare the three forms together.",
+    "docs/visual-review/bot1222/walls-geometry.json",
+    "docs/visual-review/bot1222/walls-before.jpg"
+  ],
+  "docs/visual-review/bot1222/walls-after.jpg": "e73cc5df90c67dba65f8b7f867c3e4c4ff01c9ec0ce18a616e8177e81f4060ec",
+  "docs/visual-review/bot1222/walls-before.jpg": "d89e9ba14334bbd75284e6a1a1b7e1230e8c2f5ebfc12bf32168dd2c047c92f8"
+}

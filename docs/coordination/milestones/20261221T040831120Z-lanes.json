@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:08:31.120Z",
+  "task": "lanes",
+  "who": "shops-dec20",
+  "title": "A tighter north turn avoids both stairs",
+  "paragraph": "At be98e73a both station checks and controller regression pass. A 20 cm deviation at the seller turn exposed a second entry stair. The tighter north line at local u 2.35 and rear v −1.76 clears all eighteen offset legs. Eighteen south controls also clear. Retain north deliveries only pending a loaded review. This is route evidence, with no delivery code changes.",
+  "image": "docs/coordination/visuals/pass-fix20-turns.png",
+  "caption": "Airborne frames on paired walks with independent shifts in both local axes.",
+  "source": "docs/coordination/PASS-FIX20-TURNS.md",
+  "hash": "727f3784be0b9dc0fe52bf9e27c5ce279734c632c43730b33ae659f56baaae8e"
+}

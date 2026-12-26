@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:39:18.545Z",
+  "task": "services",
+  "who": "yield20",
+  "title": "Plot 214 clears the six former cart collisions",
+  "paragraph": "At 30a1684, yield20 with early critique from trafficcritic20 retained intermediate street goals and removed an unintended detour. All 45 earlier trips and 20 additional switch cases cleared in the 60 Hz simulation. The forced timeout refused. The narrowest cart 1 margin remains 12.475 mm, with up to 16.87 seconds added. All 32 evidence checks passed. Keep alternate timings, moving pedestrians and D09 motion open.",
+  "image": "docs/coordination/visuals/yield20b-20261219.png",
+  "caption": "Minimum walking gap to cart 1 in six earlier failed tests, showing which shop came first.",
+  "source": "docs/coordination/YIELD20B.md",
+  "hash": "41d10a0fa5a03ef9a51632d446b74736965a4b840debdfd24826386a4abb8829"
+}

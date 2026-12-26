@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T17:02:05.487Z",
+  "task": "path-clearance",
+  "who": "paths-recheck",
+  "title": "Walking beneath the projecting floor",
+  "paragraph": "I verified that all 683 merchant buildings retain their planning outlines. The collision correction clears the feet of 9070 and 7428 and the upper step of 6477. My 84 local approaches and returns passed. Seven longer attempts still aimed inside the closed-door margin. All seven reached the foot instead on separate trials. These are modelled exterior stops. Delivery and access inside the shops remain unproven.",
+  "image": "docs/coordination/visuals/merchant-check-20261218.png",
+  "caption": "The old and revised collision distances in centimetres. The two shaded rows retain the closed-door controls.",
+  "source": "docs/coordination/MERCHANT-ENVELOPE-RECHECK.md",
+  "hash": "e120449618bc7ff01500f47ed63eb07ec56bdfa19cc575d76b22015d83b623e9",
+  "before": "docs/coordination/visuals/merchant-gap-20261218.png",
+  "beforeHash": "b9568b1eb2bc27114627c2b77d53a53b68271a4ae0ac518bcf10f7c6dafa9b01"
+}

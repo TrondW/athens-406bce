@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:06:54.356Z",
+  "task": "water-port",
+  "who": "port58",
+  "title": "The harbour is back below the triangle limit",
+  "paragraph": "An independent comparison verified 604 flat ends with unchanged rims and pigments. Connecting the existing perimeter vertices removes 1,208 triangles without changing the new seawall joint. The installed harbour now has 179,476 triangles. The field comparison uses a fresh baseline after a concurrent tide edit.",
+  "image": "docs/coordination/visuals/port58.png",
+  "caption": "Triangle savings by batch at Kantharos on 21 December 2026",
+  "source": "docs/coordination/port58.md",
+  "hash": "0e9e0257dfb2a43701cc33599447d42f367505e35b5c8350d2f40d3d40bd5526"
+}

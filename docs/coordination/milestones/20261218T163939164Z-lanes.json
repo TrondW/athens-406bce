@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:39:39.164Z",
+  "task": "lanes",
+  "who": "lane-critic",
+  "title": "The planting rules still follow the old path",
+  "paragraph": "The soil and the service graph agree at the eastern Eridanos ramp. All 24 recorded trips finished, ten through the turn. At 2,054 points along the new approach, the residential tree rule protected 256 and the grass rule 135. Both still protected the old high endpoint, which remains on two maps. This is a discrepancy in the model, with no observed collision. Lanes returned for corrections and field checks.",
+  "image": "docs/coordination/visuals/lanes-bank-review-20261218.png",
+  "caption": "Samples covered by the soil brush and by two residential planting exclusions along the inferred lower approach.",
+  "source": "docs/coordination/EAST-BANK-WEAR-REVIEW.md",
+  "hash": "18312f940606ca2e3f751fd2abe71fa739bf62c28e54b2cfb361922db16bb4d0"
+}

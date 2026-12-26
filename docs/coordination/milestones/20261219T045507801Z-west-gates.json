@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:55:07.801Z",
+  "task": "west-gates",
+  "who": "helium-hitch-prof",
+  "title": "Hitch profile: west-gates and Parthenon flock",
+  "paragraph": "Read-only D09 diagnosis of west-gates (?inhabited&last=2 maxMs 449.9 ms; r0 533.3/700.0 ms vs r1 Arch 83.3 ms) and Parthenon marble-02 flock (117.3 ms, submission 120.2 ms). Steady state holds 60 FPS (p95 16.8 ms). West-gates jumps 1,228.9 m from Tripods (Eridanos 624.2 m, unwarmed) to Z2 (17.7 m), hitting lazy gl-water.js target.setSize(480,270) and shader compiles; inhabited adds 0.08 s shadow cadence and citizen cloning. Parthenon flock shows shadow:false city stalls amplified by 97,536-tri doves forcing _movingShadow=true. Live Chrome trace still needed.",
+  "image": "docs/coordination/visuals/helium-r2-westgates-inhabited-20261218.png",
+  "caption": "Round 2 inhabited west-gates capture (maxMs 449.9 ms, p95 16.8 ms, avg 56.45 FPS) referenced by the read-only hitch profile",
+  "source": "docs/coordination/HELIUM-HITCH-PROFILE-20261218.md",
+  "hash": "01a1e1df81e12e61e85f4eb38bfc8db9040579563000bfebfbe2ed7d0ea56718"
+}

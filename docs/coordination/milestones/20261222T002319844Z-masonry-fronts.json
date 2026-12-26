@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T00:23:19.844Z",
+  "task": "masonry-fronts",
+  "who": "helium-masonry",
+  "title": "Choragos 5/5 light charts restored & v4 motion sweep clean",
+  "paragraph": "Restored east-side cheek-wall coping, stoop ledge caps, and porch vessel pads to trimGeos on charted choragos-house-south while keeping weathered Attic limestone on non-charted Tripods facades (0df55c4). All five suites (house-socle, rafter-stock, doorway-herm, facade, workshop-craft) pass 38/38 including test/doorway-herm.test.mjs:101. Three immutable v4 motion-sweep frames (left, center, right at hour 16.5, fov 48, 0 errors, 0 404s) show clean oil-lamp clearance and flush coping contact.",
+  "image": "docs/coordination/visuals/masonry-fronts-v4-choragos-center-20261221.png",
+  "caption": "Choragos House South v4 center motion sweep (hour 16.5, fov 48, 5/5 charts)",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "ba6d7c9439a446d3057fc46bef7aa060fabf1dc869ebd819db7f94fec652b15f",
+  "before": "docs/coordination/visuals/masonry-fronts-v2-choragos-house-south-20261221.png",
+  "beforeHash": "291626f119a4b4b575feae74c0ff6cd5370674d7ad68a807ccc58198ac06207a"
+}

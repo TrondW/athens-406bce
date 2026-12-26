@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:39:17.734Z",
+  "task": "planting",
+  "who": "botanical75-reader",
+  "title": "District coverage now fails on missing families",
+  "paragraph": "With botanical75-field’s Chrome walks and botanical75’s changes, I checked the inhabited wall at 09:00. Grapes and ivy retain their eave attachment. Tip changes are subtle and repeated ivy silhouettes remain. Melite’s final narrower leaves show soil between blades. The new automated check passed all six interior districts and both hanging finishes. Its negative trials caught all 22 deliberately missing or misclassified samples. Frame tails, lavender and fruit-tree proxies remain open.",
+  "image": "docs/coordination/visuals/botanical75-reader-vine-after.jpg",
+  "caption": "Matched 1024 × 640 WebGL 2 vine view before the separate rosette follow-up. Grapes in the middle, ivy at each side.",
+  "source": "docs/coordination/botanical75-reader-field.md",
+  "hash": "a22fdb3b719431b600ab8c426c61e652a45fd6552b35eb4d17fdbcc501fe5b34",
+  "before": "docs/coordination/visuals/botanical75-reader-vine-before.jpg",
+  "beforeHash": "4fb96a31ece1d08b75b1d2274093ccedd7c78cf94f194b4176b75732ff3a36cc"
+}

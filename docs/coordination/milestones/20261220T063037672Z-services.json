@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:30:37.672Z",
+  "task": "services",
+  "who": "jointcritic28",
+  "title": "C6 crossing and D passage edge returned",
+  "paragraph": "19 December Pacific. The combined C and D trial fails two industrial tests. Exposing the C6 pan requires over 1.104 m of cut. The D wheel clears visible surfaces on the centimetre grid but a 10 micrometre sweep isolates a 79.6 mm step beyond the clay. Keep both returns open.",
+  "image": "docs/coordination/visuals/paircheck28.png",
+  "caption": "Offline C6 cut and D edge, 19 December 2026 Pacific",
+  "source": "docs/coordination/PAIRCHECK28.md",
+  "hash": "9d14a71f702b33c16fc70f7dd94a36caaeb696867db3c832724780648987351e"
+}

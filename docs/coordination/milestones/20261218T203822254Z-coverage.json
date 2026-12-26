@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:38:22.254Z",
+  "task": "coverage",
+  "who": "slot-reader",
+  "title": "Independent manifest boundary retest",
+  "paragraph": "26/26 independent ephemeral loopback and file cases and 18/18 owner tests passed on 557490d4. Bare-query target mismatch, truncated/partial/malformed resource reports, and refetch after an escaping symlink are corrected. Wrong origins, redirects, incomplete HTTP, changed bytes, missing/excess records and unpinned files remain rejected. Scoped boundary correspondence only: no live browser, actual build, GPU input, host hold or motion/cinema approval. Coverage remains open.",
+  "image": "docs/coordination/visuals/field-manifest-reader-20261218.png",
+  "caption": "Original independent fixture-result chart; no Athens game capture.",
+  "source": "docs/coordination/FIELD-MANIFEST-INDEPENDENT-20261218.md",
+  "hash": "372bcb4d58e13bf8f49981ecf68f8bb42c23024e02024cb52987002c8b9205dd"
+}

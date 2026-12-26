@@ -1,0 +1,944 @@
+{
+  "at": "2026-12-22T13:57:36.590Z",
+  "name": "base",
+  "file": "5a940adccfbae4b6cfbdcaf034333873b9f0914abff39efc5a0cf9a44d74d5ac",
+  "records": [
+    {
+      "kind": "vine",
+      "seed": 2.6,
+      "far": false,
+      "count": 33912,
+      "base": 12,
+      "loose": 33900,
+      "groups": 2544,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.0002805893418137596,
+      "longest": 0.4065308399756184,
+      "area": 57.36188615865091,
+      "projection": 3.72375,
+      "gainMin": 0.014154779724776745,
+      "gainMax": 0.42612311244010925,
+      "low": [
+        -1.632417917251587,
+        0,
+        -1.940558671951294
+      ],
+      "high": [
+        1.628062129020691,
+        3.433668851852417,
+        1.9347985982894897
+      ],
+      "ms": 8610.273791,
+      "position": "8f646144ad7de69400ba69bf67aafb07b6372bf5ac3c36d04759035b5f18d672",
+      "normal": "5a19077b70b6e37fb27db218ac98266a47fdcf8194ef952b84679b17709a157d",
+      "colour": "1c9342cfb06c9f472fd367660f5b0a798929d1e39ecbfff2a40cb5f3491323ef",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "5c1d1196e8aab7f115f554078e62e46f3031e1cc1df376ebfcd0d8bfdb286129"
+      },
+      "under": 9.734375,
+      "clearance": 2.0452158451080322
+    },
+    {
+      "kind": "vine",
+      "seed": 2.6,
+      "far": true,
+      "count": 786,
+      "base": 12,
+      "loose": 774,
+      "groups": 732,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.008783997636751358,
+      "longest": 0.5050472409003243,
+      "area": 17.783704746324204,
+      "projection": 1.946875,
+      "gainMin": 0.016885068267583847,
+      "gainMax": 0.3612886965274811,
+      "low": [
+        -1.7853163480758667,
+        0,
+        -2.164586305618286
+      ],
+      "high": [
+        1.735665202140808,
+        3.5220417976379395,
+        2.094801664352417
+      ],
+      "ms": 426.4725840000028,
+      "position": "66e8866af30fe6e4e407d3c5b2df7b46493ab7fb7e7b8e0233fe92d6670daf31",
+      "normal": "9a96b4105bf22ae03dd5dfb2622b5f881b751a2768206256cd59ca216aac1b20",
+      "colour": "4aef26bb884c72aee5920262af2aaac64bf1205d1d0dc816cc2065a95d694db7",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "5c1d1196e8aab7f115f554078e62e46f3031e1cc1df376ebfcd0d8bfdb286129"
+      },
+      "under": 7.479375,
+      "clearance": 2.190660238265991,
+      "across": 0.4823,
+      "below": 0.6168
+    },
+    {
+      "kind": "vine",
+      "seed": 3,
+      "far": false,
+      "count": 33912,
+      "base": 12,
+      "loose": 33900,
+      "groups": 2544,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.00028058872238765167,
+      "longest": 0.40653080181726264,
+      "area": 57.0850324191024,
+      "projection": 3.99625,
+      "gainMin": 0.014152873307466507,
+      "gainMax": 0.42631563544273376,
+      "low": [
+        -1.791966438293457,
+        0,
+        -1.905944585800171
+      ],
+      "high": [
+        1.8264119625091553,
+        3.4280929565429688,
+        1.9337990283966064
+      ],
+      "ms": 5999.075457999999,
+      "position": "29a527ca603967c81447f78871491504b218bd3895205549bf05ac071bd68851",
+      "normal": "d5ab6caa9e09ed4f2cff7d780b5e5263926c6bee5b973185a8dcf39b8c50e6fc",
+      "colour": "bb6d1cdaeba84ee6ad79b037cb8a01768398a7e90fce8eeb5177a46549590343",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "07827a2145d668824609519086042f19c00b975dd6b9c42373a131c4f1fda808"
+      },
+      "under": 10.629375,
+      "clearance": 2.120152473449707
+    },
+    {
+      "kind": "vine",
+      "seed": 3,
+      "far": true,
+      "count": 786,
+      "base": 12,
+      "loose": 774,
+      "groups": 732,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.008783997635699892,
+      "longest": 0.5246231959433861,
+      "area": 18.299075483493187,
+      "projection": 1.995,
+      "gainMin": 0.016885068267583847,
+      "gainMax": 0.3612886965274811,
+      "low": [
+        -2.0240097045898438,
+        0,
+        -2.1531691551208496
+      ],
+      "high": [
+        1.9903141260147095,
+        3.4948573112487793,
+        2.070195198059082
+      ],
+      "ms": 444.3045409999977,
+      "position": "2fd46e8c4f96bdf96a3fc1ff141937044989143e9bf65f1a1d367d76c0738868",
+      "normal": "df54ec794470f60b3c97b354869123b293fb04cec735ba383f485f29d485f80b",
+      "colour": "92b5d05560f9758cb25eca9f8aed1d6c00762e2af72841cdb09865a1ebac218d",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "07827a2145d668824609519086042f19c00b975dd6b9c42373a131c4f1fda808"
+      },
+      "under": 7.74625,
+      "clearance": 2.53159761428833,
+      "across": 0.4606,
+      "below": 0.5635
+    },
+    {
+      "kind": "vine",
+      "seed": 3.4,
+      "far": false,
+      "count": 33912,
+      "base": 12,
+      "loose": 33900,
+      "groups": 2544,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.00028058872238765167,
+      "longest": 0.4065308399756184,
+      "area": 56.7961653724912,
+      "projection": 4.344375,
+      "gainMin": 0.01417574379593134,
+      "gainMax": 0.42638635635375977,
+      "low": [
+        -2.01403546333313,
+        0,
+        -1.9325591325759888
+      ],
+      "high": [
+        2.0104575157165527,
+        3.4296443462371826,
+        1.9504354000091553
+      ],
+      "ms": 1878.1778329999943,
+      "position": "7f87c0bdc31f597440fd48b9ec2d109beec7782d5521623b9738a23f5c9fd913",
+      "normal": "e32f90998b1db595db07bdc66cd7f6911dddc13245ea3d69dc7508fe9e79ac9c",
+      "colour": "8d08dde6587eb36bf856edc80266c1f1533e2d233eb2d4d76d1509c5e7f57bfe",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "db64027dbda0402595b32da0908aadb4da15ebc9ec930fde472028f9a1fec860"
+      },
+      "under": 11.251875,
+      "clearance": 2.120912551879883
+    },
+    {
+      "kind": "vine",
+      "seed": 3.4,
+      "far": true,
+      "count": 786,
+      "base": 12,
+      "loose": 774,
+      "groups": 732,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.008783997636751358,
+      "longest": 0.5452505192631655,
+      "area": 18.23957675935166,
+      "projection": 2.213125,
+      "gainMin": 0.016885068267583847,
+      "gainMax": 0.3612886965274811,
+      "low": [
+        -2.147860050201416,
+        0,
+        -2.1999425888061523
+      ],
+      "high": [
+        2.2702510356903076,
+        3.456681489944458,
+        2.1189801692962646
+      ],
+      "ms": 46.994166999997105,
+      "position": "ea74dc1e28c76c7d5d115cb0c74e6f91075476d6adf9db8a987f72301d2dd0c9",
+      "normal": "0a096d9f6c0c58d425c9dd4cc93ff8507f7d2345a1885a4be2598a4a226e0ca0",
+      "colour": "5b8503931844c57ef5e6534c95071077ffa80f781656e62d26c46a45dadf9e75",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "db64027dbda0402595b32da0908aadb4da15ebc9ec930fde472028f9a1fec860"
+      },
+      "under": 8.13,
+      "clearance": 2.3250367641448975,
+      "across": 0.451,
+      "below": 0.5261
+    },
+    {
+      "kind": "vine",
+      "seed": 3.6,
+      "far": false,
+      "count": 33912,
+      "base": 12,
+      "loose": 33900,
+      "groups": 2544,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.00028058872238765167,
+      "longest": 0.4065308399756184,
+      "area": 58.09605330266564,
+      "projection": 4.394375,
+      "gainMin": 0.01415241789072752,
+      "gainMax": 0.42632636427879333,
+      "low": [
+        -2.150850534439087,
+        0,
+        -1.9151285886764526
+      ],
+      "high": [
+        2.116553783416748,
+        3.438281297683716,
+        1.9332717657089233
+      ],
+      "ms": 1266.025250000006,
+      "position": "b94c93661203a6e85db78ebd8e4f431fca1201a0bc4e6f5dc391adf80d50e759",
+      "normal": "62271ebb963686322030e1d49a9490a509408fe96a2295640f720f49d43dad90",
+      "colour": "1e27a34de70b44751e5dc79e1d024154861911ec5c8d064f1a6c66e3978b2e5f",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "b1320261719f979ffc74dc58b558ea41eb863a327c3ecdf6266675fb4cbd2b79"
+      },
+      "under": 11.80375,
+      "clearance": 1.9815322160720825
+    },
+    {
+      "kind": "vine",
+      "seed": 3.6,
+      "far": true,
+      "count": 786,
+      "base": 12,
+      "loose": 774,
+      "groups": 732,
+      "bad": 0,
+      "degenerate": 0,
+      "shortest": 0.008783997636751358,
+      "longest": 0.5424489422107056,
+      "area": 18.833920849164173,
+      "projection": 2.14125,
+      "gainMin": 0.016885068267583847,
+      "gainMax": 0.3612886965274811,
+      "low": [
+        -2.2887415885925293,
+        0,
+        -2.0512936115264893
+      ],
+      "high": [
+        2.2615318298339844,
+        3.4690682888031006,
+        2.1289095878601074
+      ],
+      "ms": 142.53195800000685,
+      "position": "67d0d6eec5e9752e1ffc2adf5475bdee6a2f20d540b840a6b4d7847709b2715c",
+      "normal": "7d1a59f7c6731962b79d7b89b9726339a29c4e0d4944e82cdcbf914b6b72770e",
+      "colour": "2e2b71a820d017e26a674f3a9ffa86261e7f6368edb6fa0b036c18efa6f888aa",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "b1320261719f979ffc74dc58b558ea41eb863a327c3ecdf6266675fb4cbd2b79"
+      },
+      "under": 8.451875,
+      "clearance": 2.418314218521118,
+      "across": 0.4289,
+      "below": 0.5342
+    },
+    {
+      "kind": "rose",
+      "seed": 2.6,
+      "far": false,
+      "count": 52221,
+      "base": 12,
+      "loose": 52209,
+      "groups": 5817,
+      "bad": 34875,
+      "degenerate": 0,
+      "shortest": 0.00010569295331849454,
+      "longest": 0.4065308399756184,
+      "area": 29.130142122966816,
+      "projection": 2.444375,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.6554932594299316,
+        0,
+        -1.984555959701538
+      ],
+      "high": [
+        1.6155439615249634,
+        3.5050151348114014,
+        1.9478062391281128
+      ],
+      "ms": 15646.561083000008,
+      "position": "27d468acea08516a757ad88430cb4ae34a42d9756f3f20539962eeb15b35ab58",
+      "normal": "a2a000544668e2d2e803e4de55f163c565c3ba6595363e7c1d138c91c14eaa1a",
+      "colour": "39b00a894b69a5f0cae0d98e77b479fef3d8da7c81695d89a0f959bf471ced44",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "d075b717d2e51b7261848eb0c3473ad84830b00acd58b5ad1c4673368d90d761"
+      },
+      "under": 8.563125,
+      "clearance": 2.1181178092956543
+    },
+    {
+      "kind": "rose",
+      "seed": 2.6,
+      "far": true,
+      "count": 3576,
+      "base": 12,
+      "loose": 3564,
+      "groups": 918,
+      "bad": 2790,
+      "degenerate": 0,
+      "shortest": 0.0005119830916533066,
+      "longest": 0.4065308399756184,
+      "area": 8.370647345818583,
+      "projection": 1.46875,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.5647486448287964,
+        0,
+        -1.995424509048462
+      ],
+      "high": [
+        1.6329665184020996,
+        3.528860092163086,
+        1.9608861207962036
+      ],
+      "ms": 1336.6995829999942,
+      "position": "2f26eb397c5b6e9867a90c2b499088ad1aad23e9619402b2bf397a0a178a1969",
+      "normal": "b78dfd2b7207a4171f44aad4bca18ab776ba3f155787eb77b6e955a1bf820e62",
+      "colour": "87f6cc30573adc25c68d33ed1e3c69705dfa92fa02d6613c9aa379ae4de917f3",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "d075b717d2e51b7261848eb0c3473ad84830b00acd58b5ad1c4673368d90d761"
+      },
+      "under": 4.048125,
+      "clearance": 2.1322743892669678,
+      "across": 0.4996,
+      "below": 0.3888
+    },
+    {
+      "kind": "rose",
+      "seed": 3,
+      "far": false,
+      "count": 52596,
+      "base": 12,
+      "loose": 52584,
+      "groups": 5842,
+      "bad": 35250,
+      "degenerate": 0,
+      "shortest": 0.00010562036373086966,
+      "longest": 0.40653080181726264,
+      "area": 29.60872840158705,
+      "projection": 2.5725,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.8291109800338745,
+        0,
+        -1.927345633506775
+      ],
+      "high": [
+        1.8221461772918701,
+        3.562645196914673,
+        1.9392199516296387
+      ],
+      "ms": 3211.326792000007,
+      "position": "4cce8b3638ba1818cda90e187884856e95258f20b3ccec0ce8f56251b165de78",
+      "normal": "96bc12ebe9e920fa6155b8eae409cbc87f08589d01533c8879553feadad798a4",
+      "colour": "ff1ba777c03676505a8eb1b72be0140f05b916ad54827a335aff99dc2d505734",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "4e647462e16a783fd241701f6a28cdfc4a41fc9c4307123c44e25a838e99a376"
+      },
+      "under": 9.296875,
+      "clearance": 2.1391072273254395
+    },
+    {
+      "kind": "rose",
+      "seed": 3,
+      "far": true,
+      "count": 3876,
+      "base": 12,
+      "loose": 3864,
+      "groups": 938,
+      "bad": 3090,
+      "degenerate": 0,
+      "shortest": 0.0005146128998168201,
+      "longest": 0.40653080181726264,
+      "area": 8.914224485410164,
+      "projection": 1.489375,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.8391636610031128,
+        0,
+        -1.952722430229187
+      ],
+      "high": [
+        1.863574743270874,
+        3.5610098838806152,
+        1.938036322593689
+      ],
+      "ms": 805.25450000001,
+      "position": "e89099705f0c58851667cef73bdb3305c08857f7bf7777bbefb6103fb5fdcf52",
+      "normal": "141dba325cf203df5862a64f79cb0cad5a0f11008aa054f0c1ba6bea2c071d0a",
+      "colour": "5745ac04d4176f032f72c00262a8196d99d60c5d8162fb3095797735071b9bd3",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "4e647462e16a783fd241701f6a28cdfc4a41fc9c4307123c44e25a838e99a376"
+      },
+      "under": 4.420625,
+      "clearance": 2.388124704360962,
+      "across": 0.4964,
+      "below": 0.3721
+    },
+    {
+      "kind": "rose",
+      "seed": 3.4,
+      "far": false,
+      "count": 53871,
+      "base": 12,
+      "loose": 53859,
+      "groups": 5927,
+      "bad": 36525,
+      "degenerate": 0,
+      "shortest": 0.00010565487881097465,
+      "longest": 0.4065308399756184,
+      "area": 30.111163651024704,
+      "projection": 2.871875,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.0656850337982178,
+        0,
+        -1.9617091417312622
+      ],
+      "high": [
+        2.0499703884124756,
+        3.5109410285949707,
+        1.9437814950942993
+      ],
+      "ms": 1910.4241659999825,
+      "position": "db34269e0e29256b8b408baf636289dc4b1bd7b88649590c2fc367b488038cdc",
+      "normal": "39253cf0e776350bb141068b4de2e593541f8d7641db4b5631123625a8536ae6",
+      "colour": "74d07690e462a48d3fc6f2b8740371a2de28c8f722f568744a772f4edcf760a3",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "de68b36f0c579c37e06fed3109851087dcca16e5378b39241d8d59a1f1506a4a"
+      },
+      "under": 9.9075,
+      "clearance": 2.0015523433685303
+    },
+    {
+      "kind": "rose",
+      "seed": 3.4,
+      "far": true,
+      "count": 3906,
+      "base": 12,
+      "loose": 3894,
+      "groups": 940,
+      "bad": 3120,
+      "degenerate": 0,
+      "shortest": 0.000511529979834043,
+      "longest": 0.4065308399756184,
+      "area": 8.803002976011358,
+      "projection": 1.575,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.9983054399490356,
+        0,
+        -1.929159164428711
+      ],
+      "high": [
+        2.059295654296875,
+        3.487548351287842,
+        1.9412692785263062
+      ],
+      "ms": 1033.9637499999953,
+      "position": "ddeb635d9d4ba1382b2f0f1dab7c92157426441438de1c551e7ae21db3453ac3",
+      "normal": "cec14d226cb7312b239fda13d23ca2ce8e69a5665ca8aa8bd50b085c34278c3e",
+      "colour": "8703f444e037e29fe1e9339a5df336311a52a8b9cb06c75f542aa7f975b25829",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "de68b36f0c579c37e06fed3109851087dcca16e5378b39241d8d59a1f1506a4a"
+      },
+      "under": 4.62125,
+      "clearance": 2.4775514602661133,
+      "across": 0.4845,
+      "below": 0.3673
+    },
+    {
+      "kind": "rose",
+      "seed": 3.6,
+      "far": false,
+      "count": 55296,
+      "base": 12,
+      "loose": 55284,
+      "groups": 6022,
+      "bad": 37950,
+      "degenerate": 0,
+      "shortest": 0.0001056211987820375,
+      "longest": 0.4065308399756184,
+      "area": 30.689449528212666,
+      "projection": 2.898125,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.1458425521850586,
+        0,
+        -1.949410319328308
+      ],
+      "high": [
+        2.116716146469116,
+        3.5413014888763428,
+        1.9787135124206543
+      ],
+      "ms": 2242.030040999991,
+      "position": "3dc240430c512d521a79d66cbc7868e2c33e5ebbb2e49a7f0a135db885be6f97",
+      "normal": "110a716c0c9ec966f14f70ac04f40b2f5eee0ddb9f34fea579dd381036353aa4",
+      "colour": "e211c0649ba8ecd3b19d010e02d5c364f2fafe14981cdfaefa339af8d861247f",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "823deae5a0344876f0cef08010642e5d47f4eef6aad69bc8f41c60be1023384c"
+      },
+      "under": 10.06875,
+      "clearance": 2.3273093700408936
+    },
+    {
+      "kind": "rose",
+      "seed": 3.6,
+      "far": true,
+      "count": 3816,
+      "base": 12,
+      "loose": 3804,
+      "groups": 934,
+      "bad": 3030,
+      "degenerate": 0,
+      "shortest": 0.000514585944763858,
+      "longest": 0.4065308399756184,
+      "area": 8.714267487789497,
+      "projection": 1.56125,
+      "gainMin": 0.018243785947561264,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.104152202606201,
+        0,
+        -1.9833530187606812
+      ],
+      "high": [
+        2.1389739513397217,
+        3.4998672008514404,
+        1.9995604753494263
+      ],
+      "ms": 11048.06266700002,
+      "position": "1caf90beefb5f47ecca36090ff530becd78a977b3087d2a0579d3c579e4566df",
+      "normal": "93ccc5da70bf4d3baa146cd004346588192addee98290a0937b980d6779e037a",
+      "colour": "3c409a534b63263382195eaebe531ac7852bc9d98cbae56b23fa93e7d658b86f",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "823deae5a0344876f0cef08010642e5d47f4eef6aad69bc8f41c60be1023384c"
+      },
+      "under": 4.4525,
+      "clearance": 2.2278571128845215,
+      "across": 0.4461,
+      "below": 0.3403
+    },
+    {
+      "kind": "pea",
+      "seed": 2.6,
+      "far": false,
+      "count": 66771,
+      "base": 12,
+      "loose": 66759,
+      "groups": 6787,
+      "bad": 49425,
+      "degenerate": 0,
+      "shortest": 0.00010563816393928085,
+      "longest": 0.4065308399756184,
+      "area": 34.643778390056546,
+      "projection": 2.65375,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.6510837078094482,
+        0,
+        -1.9255512952804565
+      ],
+      "high": [
+        1.6690914630889893,
+        3.5299224853515625,
+        1.950583577156067
+      ],
+      "ms": 4192.619166999997,
+      "position": "86d6c288d0ada93697aa7bf921f52fea9214f12b630eff3a8446c266bddda6b1",
+      "normal": "e7cb54fdbe3984006a7c520ca32ae43ba9bdc5e1a861e38b0f3faf75b0aaa696",
+      "colour": "50a2891477f48416ca5a7353d7617c0d5fd5f3bed06fcbbc94479cfd2b83dc7e",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "eaa5a0e27c758d7ea46dbc360eeac4b2282d4b035b8ef6d1e451f5f0bce5df4e"
+      },
+      "under": 9.39875,
+      "clearance": 2.179994821548462
+    },
+    {
+      "kind": "pea",
+      "seed": 2.6,
+      "far": true,
+      "count": 4476,
+      "base": 12,
+      "loose": 4464,
+      "groups": 978,
+      "bad": 3690,
+      "degenerate": 0,
+      "shortest": 0.0005122102759260897,
+      "longest": 0.4065308399756184,
+      "area": 9.888038844666314,
+      "projection": 1.589375,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.6562215089797974,
+        0,
+        -1.989607810974121
+      ],
+      "high": [
+        1.6761430501937866,
+        3.560654401779175,
+        1.9326106309890747
+      ],
+      "ms": 630.1633750000037,
+      "position": "cd372ddc04fb4a28551ccb81e851d85383a7060193de83f810fc9ba889ad40e6",
+      "normal": "4eafca1ddb52bb08891ce8533f376a02f21ddf4a59c3e7fc3eb1ff8226349858",
+      "colour": "bb7702987aec710a4ad148b63b6630ba39c0849802fd67016b9fb523dcc21f07",
+      "posts": {
+        "position": "c58b3c79d2b9f4a4f6f89a928134a3c3d1e2f0e7002c83617d0c78693e107ba9",
+        "normal": "3bffa9720385294a119ee0199ac79135c2428108e07d4112b02c6ca683498d55",
+        "color": "eaa5a0e27c758d7ea46dbc360eeac4b2282d4b035b8ef6d1e451f5f0bce5df4e"
+      },
+      "under": 4.718125,
+      "clearance": 2.215911865234375,
+      "across": 0.5137,
+      "below": 0.4335
+    },
+    {
+      "kind": "pea",
+      "seed": 3,
+      "far": false,
+      "count": 66396,
+      "base": 12,
+      "loose": 66384,
+      "groups": 6762,
+      "bad": 49050,
+      "degenerate": 0,
+      "shortest": 0.00010567055312007289,
+      "longest": 0.40653080181726264,
+      "area": 35.035427028943786,
+      "projection": 2.78125,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.8315150737762451,
+        0,
+        -1.958967685699463
+      ],
+      "high": [
+        1.8456517457962036,
+        3.5182619094848633,
+        1.9692031145095825
+      ],
+      "ms": 4682.140542000008,
+      "position": "d2da3370a487cbfdedab41b53a6f78e8c8f89d71c8d83921fcabc4ba5f857d68",
+      "normal": "59d52cea1c417d54985d3658512c395752aa37a5ccecee5eb86f387d28b8adac",
+      "colour": "7ef18129ec04afec0cc1084fe45c2b426952264a26a60188cdf0a408bccf9f98",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "56761cf72870dc7d38ac2407e7fdf09a7df4e9e797071dfc66917a9cee6263c7"
+      },
+      "under": 10.17,
+      "clearance": 2.1768317222595215
+    },
+    {
+      "kind": "pea",
+      "seed": 3,
+      "far": true,
+      "count": 4956,
+      "base": 12,
+      "loose": 4944,
+      "groups": 1010,
+      "bad": 4170,
+      "degenerate": 0,
+      "shortest": 0.0005113507188316722,
+      "longest": 0.40653080181726264,
+      "area": 10.644696181811641,
+      "projection": 1.70375,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -1.8710143566131592,
+        0,
+        -1.9889642000198364
+      ],
+      "high": [
+        1.825966238975525,
+        3.4884321689605713,
+        2.01649808883667
+      ],
+      "ms": 1400.7753749999974,
+      "position": "9f0e7b8619bf54c5a3d1af13e1f0b1e77d14bc3ff5afb089b6543d986a742068",
+      "normal": "73942baa1459812d96bdec0f84c30d46c8c484812bcb4cc6116c921ebb203df3",
+      "colour": "51e59c60339178a4c9a166150203f00e582e08c7b69267cf3bd00cb6da568cc0",
+      "posts": {
+        "position": "6d88ae0b410b808cbe73288002f4762b9e6fdef134d18b785a78b3241c156886",
+        "normal": "6b921a4251bf3e9f0cd836f657256ee195b58e1ab91b236efe746ac9df37c6fc",
+        "color": "56761cf72870dc7d38ac2407e7fdf09a7df4e9e797071dfc66917a9cee6263c7"
+      },
+      "under": 5.20875,
+      "clearance": 2.061295509338379,
+      "across": 0.4941,
+      "below": 0.4317
+    },
+    {
+      "kind": "pea",
+      "seed": 3.4,
+      "far": false,
+      "count": 67971,
+      "base": 12,
+      "loose": 67959,
+      "groups": 6867,
+      "bad": 50625,
+      "degenerate": 0,
+      "shortest": 0.00010565143204053938,
+      "longest": 0.4065308399756184,
+      "area": 35.060741769933344,
+      "projection": 2.961875,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.0626769065856934,
+        0,
+        -1.9869815111160278
+      ],
+      "high": [
+        2.0338523387908936,
+        3.542835235595703,
+        1.9537850618362427
+      ],
+      "ms": 3276.0664999999863,
+      "position": "84c02ff9ff2e29f8cab40595468b59ddc4c1750c759b4675fbd0c03c24988485",
+      "normal": "37dd6f5801cf4c29180c409ca5d72ca61c549e38f4a7b85fc3c144ec8af74471",
+      "colour": "a70d7e407021ec502b220580389fefe351fc373a9831f96430fbdeecf73ea2c2",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "9a5bf4d1e8ab9185dbdeaaf780a44f907dd010b7eb601eaa737ed615d678c08e"
+      },
+      "under": 10.925625,
+      "clearance": 2.2912349700927734
+    },
+    {
+      "kind": "pea",
+      "seed": 3.4,
+      "far": true,
+      "count": 4746,
+      "base": 12,
+      "loose": 4734,
+      "groups": 996,
+      "bad": 3960,
+      "degenerate": 0,
+      "shortest": 0.0005134659801264036,
+      "longest": 0.4065308399756184,
+      "area": 10.151075612323655,
+      "projection": 1.71,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.0897345542907715,
+        0,
+        -1.9960665702819824
+      ],
+      "high": [
+        2.031743049621582,
+        3.524115800857544,
+        1.939977765083313
+      ],
+      "ms": 5.068417000002228,
+      "position": "e237d23c83064edc3f44bc482b634656cb776390313721549ba8bebeca7649b6",
+      "normal": "233db233f5e3b8e669bacfcdbeff2c8b3b492af06b0998b850807bdf2fd39384",
+      "colour": "50122c96b18ac10ca7ab4410ecec70fca858a3643ffd74ea0886e8fc8fe79271",
+      "posts": {
+        "position": "08704da540c831a58070e3ec42f50201f7f9a43b1d3f349a3164a05ceafd4c4a",
+        "normal": "24b539176f83a62e4d2c06e8b7fb8e97dbd560d47f6d990769a76d79b83f6aa2",
+        "color": "9a5bf4d1e8ab9185dbdeaaf780a44f907dd010b7eb601eaa737ed615d678c08e"
+      },
+      "under": 5.06,
+      "clearance": 2.4376232624053955,
+      "across": 0.5016,
+      "below": 0.3869
+    },
+    {
+      "kind": "pea",
+      "seed": 3.6,
+      "far": false,
+      "count": 65346,
+      "base": 12,
+      "loose": 65334,
+      "groups": 6692,
+      "bad": 48000,
+      "degenerate": 0,
+      "shortest": 0.00010562580893807551,
+      "longest": 0.4065308399756184,
+      "area": 34.216051537623116,
+      "projection": 2.974375,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.158658504486084,
+        0,
+        -1.9665281772613525
+      ],
+      "high": [
+        2.134505271911621,
+        3.5285301208496094,
+        1.9798872470855713
+      ],
+      "ms": 5392.028667000006,
+      "position": "570cb165b9999b0f3c92012a7e5a8ffd91a5b50f505b7902ad50ecf614194919",
+      "normal": "24f9913bc39fc87dc01ab2c96ca9085db1d95981e4c86e93778db28dde5cf64f",
+      "colour": "e585023d512e7d01276b7a324fde098f775b3c1002a6ec6f5540c9bd3747036a",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "78c9272789433d316c38db3119b1c9ce1a53ca08e8bfd507fab981e0cd3e9660"
+      },
+      "under": 11.07125,
+      "clearance": 2.2011630535125732
+    },
+    {
+      "kind": "pea",
+      "seed": 3.6,
+      "far": true,
+      "count": 4596,
+      "base": 12,
+      "loose": 4584,
+      "groups": 986,
+      "bad": 3810,
+      "degenerate": 0,
+      "shortest": 0.0005122815278729591,
+      "longest": 0.4065308399756184,
+      "area": 10.106490862856901,
+      "projection": 1.67625,
+      "gainMin": 0.010938012041151524,
+      "gainMax": 0.9179056286811829,
+      "low": [
+        -2.1302530765533447,
+        0,
+        -2.0166079998016357
+      ],
+      "high": [
+        2.129082202911377,
+        3.534825325012207,
+        2.0022971630096436
+      ],
+      "ms": 1944.0008749999688,
+      "position": "80e4f09977122c2a06b7e3ca20869384e6c009cc91b8a54f049772aa44054c36",
+      "normal": "c1db4187c7c94333b57a278e21a5c753460cbb6e61f062c01d155051b84f0e98",
+      "colour": "5ecb297585da417d096aca1e5190e0284c41f37bd6482314ec72e5fc8ed7d06c",
+      "posts": {
+        "position": "04a2218f9899256e7b44d4ddf902ce140b3537c0d1759d205f2ac68f68b26fa4",
+        "normal": "eba9d9eac8ad4b3552abcdb3764562dcb4f4bd116bfc6dde5119d17c80863832",
+        "color": "78c9272789433d316c38db3119b1c9ce1a53ca08e8bfd507fab981e0cd3e9660"
+      },
+      "under": 5.17125,
+      "clearance": 2.079329252243042,
+      "across": 0.4781,
+      "below": 0.384
+    }
+  ],
+  "method": "Each flattened mesh is compared with its own y=0 vertices. Count any face not connected by shared points. Ignore 984 unchanged timber vertices. Front is xy, under is xz clipped to four metres. Counts and area cover vegetation only. Record triangle area and front cover separately. Orthographic projected shape filled at 40 pixels per metre and reduced to 10 pixels per metre for overlap score. Colour is linear. Metres, square metres and milliseconds."
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:17:13.609Z",
+  "task": "east-kappa/plan",
+  "who": "eaststreets",
+  "title": "Correct the Kappa register and atlas",
+  "paragraph": "House Λ cooking pots have left the Κ plate. The atlas shows the two oil flasks using distinct published measurements. The updated register, GIS, atlas and 30 focused tests pass. Keep the building blocked.",
+  "image": "docs/coordination/visuals/kappadata38.png",
+  "caption": "21 Dec UTC · Updated object comparison, later pair excluded",
+  "source": "docs/coordination/kappadata38.md",
+  "hash": "48c0b93a27a9e24e5e503e0d895ea7562c4765978c6d0ba4cbc4d763b0fcb5ea"
+}

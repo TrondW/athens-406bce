@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:32:21.543Z",
+  "task": "timeline",
+  "who": "desk20",
+  "title": "Recovered three concurrent timeline posts in an isolated copy",
+  "paragraph": "Desk20 checked the reader script at 30a1684 across all 986 dated entries, including 46 comparisons and 16 field links. Three concurrent writers preserved the previous records. After simulated index corruption, all 989 entries were restored byte-for-byte in the temporary copy. All 25 tests passed. CSS breakpoints were checked offline. Chronicle still needs current live layout evidence and independent stewardship review.",
+  "image": "docs/coordination/visuals/desk20-20261219.png",
+  "caption": "Entries by queue in the audited snapshot and the separate three-writer trial.",
+  "source": "docs/coordination/DESK20.md",
+  "hash": "908f06d992eaf60baec9dc84958af99300f139fa477bceb423a4d1d4d798193a"
+}

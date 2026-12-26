@@ -1,0 +1,7 @@
+# South Road construction verdict · 21 December 2026
+
+**Accept the horizontal plan alone.** Five [independent checks](evidence/checker63-road.test.mjs) confirm nine controls to within 5.374 mm over 169.745 m, the six-metre model width, both side lane junctions and four perpendicular doorway projections at 1.50 m on those lane edges. Run `node --test docs/coordination/evidence/checker63-road.test.mjs`. I also reproduced [south63](south63.md) byte for byte and checked the [changed grade and step counts](checker63.md) separately. The 18 matching controller legs cannot certify the four new flights.
+
+Keep the [phase distinctions](SOUTH-ROAD-PLAN.md) and 14 m uncertainty. A six-metre working width allows the local constriction at the Mint. Neither the later bridge nor later aqueduct, edge channels or formal stairs provide evidence for those features here in 406 BCE. The west end must remain disconnected from Piraeus Street across the drain. Retain the [earlier section and grade qualifications](ROADPLAN31.md), including the Mint contact with a 420 mm radius.
+
+Keep build and period review returned. Repeat matched field walks in both directions on both lanes and across the Mint shoulder with and without traffic. Check the lowered thresholds and southwest flanking walls against the terrain, side clearances, runoff and baked light. Reassess the historical status of the reconstructed walls separately. The four earlier closed doors remain closed.

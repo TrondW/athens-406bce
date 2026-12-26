@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T09:21:29.625Z",
+  "task": "olive-model",
+  "who": "olea-groves",
+  "title": "More space between olive shoots",
+  "paragraph": "At arm’s length the grove sprays looked like rows of feathers. Curving each twig separately and letting opposite leaf pairs turn with it now leaves the inner fork exposed. The narrow bearing form covers 17.5% of its texture against 23.0% earlier. The broader form covers 25.4% against 30.1%. The matched images show the generated textures. A separate walking check confirmed that the individual shoots read more clearly in shade. Tree positions and geometry are unchanged.",
+  "image": "docs/coordination/visuals/olive-shoot-spacing-20261218.png",
+  "caption": "Six olive growth studies and projected bearing crowns after the spacing revision.",
+  "source": "src/world/olive-stand-pixels.js",
+  "hash": "1a6ee774296b537555d3b55b95c37795885e385a121152382dba316839f9160f",
+  "before": "docs/coordination/visuals/olive-stand-sprays-20261218.png",
+  "beforeHash": "958921ee0e1210116ada380e1aad30c5244fceecbcde5c680c118e4a9272acb8"
+}

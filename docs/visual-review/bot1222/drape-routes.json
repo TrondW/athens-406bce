@@ -1,0 +1,218 @@
+{
+  "method": "WebGL 2. No screenshot during timed keys. Each leg is a real forward or reverse key press. Distances are horizontal displacements, not commanded speed. Measured on shared hardware, with other active jobs possible. No causal interpretation of start times. Process counts include ordinary Chrome windows. The 95th percentile uses the nearest rank of the stored intervals in milliseconds. Thresholds use unrounded worst intervals. FPS as logged to two decimals.",
+  "date": "2026-12-22T08:57:02.565Z",
+  "walks": [
+    {
+      "f": "drape-before-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.708,
+      "dynamic": true,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 5,
+        "seconds": 18.08,
+        "frames": 1079,
+        "average": 59.67,
+        "floor": 59.17,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 16.8,
+        "worst_ms": 33.5,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 10,
+        "seconds": 36.17,
+        "frames": 2060,
+        "average": 56.96,
+        "floor": 48.67,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 33.2,
+        "worst_ms": 33.40000000000873,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 1.711
+      }
+    },
+    {
+      "f": "drape-before-1",
+      "subset": "all",
+      "mode": "inhabited",
+      "initialLoadSeconds": 32.534,
+      "dynamic": true,
+      "chrome": [
+        2,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 5,
+        "seconds": 18.12,
+        "frames": 693,
+        "average": 38.25,
+        "floor": 24.22,
+        "ceiling": 54.75,
+        "median_ms": 16.7,
+        "p95_ms": 50,
+        "worst_ms": 233.29999999999563,
+        "over100": 2,
+        "missed": 2,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 10,
+        "seconds": 36.26,
+        "frames": 1066,
+        "average": 29.39,
+        "floor": 17.97,
+        "ceiling": 43.97,
+        "median_ms": 33.3,
+        "p95_ms": 66.6,
+        "worst_ms": 550,
+        "over100": 3,
+        "missed": 6,
+        "scale": [
+          0.6666666666666666,
+          1
+        ],
+        "minDistance": 1.676
+      }
+    },
+    {
+      "f": "drape-after-0",
+      "subset": "all",
+      "mode": "architecture",
+      "initialLoadSeconds": 28.543,
+      "dynamic": true,
+      "chrome": [
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 5,
+        "seconds": 18.08,
+        "frames": 890,
+        "average": 49.22,
+        "floor": 36.22,
+        "ceiling": 59.72,
+        "median_ms": 16.7,
+        "p95_ms": 33.4,
+        "worst_ms": 50.10000000000582,
+        "over100": 0,
+        "missed": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 10,
+        "seconds": 36.2,
+        "frames": 1577,
+        "average": 43.57,
+        "floor": 26.27,
+        "ceiling": 60,
+        "median_ms": 16.7,
+        "p95_ms": 50,
+        "worst_ms": 66.60000000000582,
+        "over100": 0,
+        "missed": 4,
+        "scale": [
+          0.6666666666666666,
+          1
+        ],
+        "minDistance": 1.708
+      }
+    },
+    {
+      "f": "drape-after-1",
+      "subset": "all",
+      "mode": "inhabited",
+      "initialLoadSeconds": 40.833,
+      "dynamic": true,
+      "chrome": [
+        3,
+        4,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "drift": [],
+      "stationary": {
+        "n": 5,
+        "seconds": 18.13,
+        "frames": 675,
+        "average": 37.23,
+        "floor": 25.99,
+        "ceiling": 58.07,
+        "median_ms": 16.7,
+        "p95_ms": 50,
+        "worst_ms": 83.30000000000291,
+        "over100": 0,
+        "missed": 2,
+        "scale": [
+          1,
+          1
+        ],
+        "minDistance": 0
+      },
+      "moving": {
+        "n": 10,
+        "seconds": 36.28,
+        "frames": 1161,
+        "average": 32,
+        "floor": 13.97,
+        "ceiling": 60,
+        "median_ms": 33.3,
+        "p95_ms": 50.1,
+        "worst_ms": 1116.6000000000058,
+        "over100": 2,
+        "missed": 6,
+        "scale": [
+          0.6666666666666666,
+          1
+        ],
+        "minDistance": 1.676
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:00:32.548Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The 30 Hz Koile return clears both edges",
+  "paragraph": "R-0039 · Koile-edges with topography repeated nine approaches from each end with 420 and 520 mm radii and six carts. At D the single-bevel control drops 215.72 mm at tick 173. The two-sided model trial drops 119.64 mm at the same point. All 108 local returns and 216 more shifted 50 mm east or west clear at 30, 60 and 90 Hz. Largest shifted change 166.33 mm rounded up. No controller, route, gutter or shared mesh edit. Separate occupied and full-route checks remain.",
+  "image": "docs/coordination/visuals/koile-edges-trial-20261219.png",
+  "caption": "Peak support changes and clear returns at A–G in the installed and two isolated model versions.",
+  "source": "docs/coordination/evidence/koile-edges-trial-local.json",
+  "hash": "bb522c83d2240a9e4ddfbad89bc3fb05e1be238810af2c15433f41539c099836"
+}

@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-24T17:03:04.827Z",
+  "task": "weathered-edges",
+  "who": "auditor",
+  "title": "Picture replaced after posting · Tripods parapet caps weathered & lintel z-fighting fixed",
+  "paragraph": "The picture file of this report was written again after it was posted and the first version is lost; no copy was found in the project, the working copies or the agents' folders. The three masonry reports of 21 December show files written again at 22:41 UTC that day, when eight views were shot anew under the same names. The heads and sandals and Simon's shop were shot again by me, the auditor, who also altered those two saved records; their posted text is back. Read the reports for what was found then, and the pictures as slightly later states of the same views.",
+  "image": "docs/coordination/visuals/masonry-fronts-weavers-house-20261221.png",
+  "caption": "The picture on file now. The posted version is lost",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "21368b7109d917cc3c2ede5805cad05fb1a85ff1dba31f5b46fe6f73e37c1279",
+  "replaces": {
+    "entry": "20261221T224007740Z-weathered-edges",
+    "image": [
+      "5eb2fa959097efccf54f2cc115227e2b1cad0c307fe98278f123e0ac60ec146d",
+      "21368b7109d917cc3c2ede5805cad05fb1a85ff1dba31f5b46fe6f73e37c1279"
+    ]
+  }
+}

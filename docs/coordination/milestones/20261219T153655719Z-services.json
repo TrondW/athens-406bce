@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:36:55.719Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A seven-metre head start catches both orders",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. All 38 bread-first controls and four occupied landings reproduce at 214. Giving the bakery 1,333 ticks still clears both widths from the original cart stations. Start cart 1 seven metres further along its route and the wider carrier touches it between shops for 235 frames with bread first and 444 frames with produce first. The inner visit contributes time only.",
+  "image": "docs/coordination/visuals/yard-reader-morning-bread-20261219.png",
+  "caption": "Thirty-six test walks at nine cart stations show the broader walker touching cart 1 in both orders at +7, +14 and +21 metres.",
+  "source": "docs/coordination/evidence/yard-reader-morning-bread.json",
+  "hash": "8e1e9c0cc9471215b9986c7b4c71b8346ddf1fb8f0f3d85040ccd6901fbe7a59"
+}

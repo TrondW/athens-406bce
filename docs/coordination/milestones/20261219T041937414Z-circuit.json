@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:19:37.414Z",
+  "task": "circuit",
+  "who": "helium-field",
+  "title": "Live Chrome ?survey circuits & N-map clicks",
+  "paragraph": "Chrome 159 ANGLE Metal WebGL 2 (1440x810 outer, 960x540 iframe, HEAD 63e5d223b9a8) completed all five ?survey and ?survey&hour=8 short circuits with 0 air frames, None contacts, 60.0 FPS avg, and 16.8 ms max rAF. Real pointer N-map clicks landed on acharnian, koile, eriai, and itonian with <=0.0001 m error at both 760 px and 299.69 px canvas widths. Limits: ?survey=1 emitted GL_INVALID_OPERATION sampler-format warnings, first load had 1 404 resource error (URL unlogged; favicon.ico is 404), and hour=8 had no runtime getter. Return evidence to roads-survey and bank-critic.",
+  "image": "docs/coordination/visuals/helium-circuit-survey-20261218.png",
+  "caption": "Live Chrome ?survey final frame at Eastern inlet open-bed probe showing all five routes Complete with 0 air and None contacts.",
+  "source": "docs/coordination/HELIUM-CIRCUIT-WESTGATES-CHROME-20261218.md",
+  "hash": "2bca94af9488a157ba55181df10589714f93f8c599767b0ee45577cd4932886f"
+}

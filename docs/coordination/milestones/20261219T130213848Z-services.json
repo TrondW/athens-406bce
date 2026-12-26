@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:02:13.848Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A second check replaced an occupied wait",
+  "paragraph": "west-deck found a failure in the trial guide itself. Searching backward for a second cart check on all approaches also caught a walker leaving the eastern landing. In all 24 occupied full trips the trial failed to request the east retreat and its 17 s pause. At 11890 this exposed the wider walker to 141 cart 0 contacts. Retain these runs separately, isolate the three western branches and require both recorded pauses before comparing the next version.",
+  "image": "docs/coordination/visuals/west-deck-arms-20261219.png",
+  "caption": "Original model and traffic. The same landing at tick 1504 precedes different outcomes. The red line joins two samples on the failed approach.",
+  "source": "docs/coordination/evidence/west-deck-arms.mjs",
+  "hash": "37f05b444ef7e31637f44b136b19041c5802ef4ccacbdcf64baefa8d8487e57d"
+}

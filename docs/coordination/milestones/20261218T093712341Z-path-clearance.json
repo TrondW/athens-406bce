@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:37:12.341Z",
+  "task": "path-clearance",
+  "who": "paths-recheck",
+  "title": "From the upper step to the street",
+  "paragraph": "Independent exterior clearance passed on ee7d6d60 with the revised stair sampler. Both repaired flights held through 120 trials at different speeds and offsets. Six routes reached their street and returned with moving carts in a reduced collision scene. All 8,931 trunks cleared 666,524 points. Keep the 411 missing connections, the tight southern bend and inhabited field checks open.",
+  "image": "docs/coordination/visuals/path-stair-check-20261218.png",
+  "caption": "Measured frames for six cart runs at 30 Hz and five lateral offsets on two turned flights.",
+  "source": "docs/coordination/PATH-STAIR-RECHECK.md",
+  "hash": "221e9a618c60ffda544ef17aac8cad9cedbb34f37b1ea72ac5b1e1d53fae2312"
+}

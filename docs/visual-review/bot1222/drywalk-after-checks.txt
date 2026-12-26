@@ -1,0 +1,239 @@
+Botany drywalk-after · 2026-12-22T11:17:21.785Z UTC
+SHA-256
+171829c528ae0e7755fec155ba10533d6053447fc6a571a2a5bff8a9d7717e51  src/world/civic-plants.js
+12129f365e142ad582ab2839f2f2d1b6fcc2ff81b6aa9daf43721d1d5051aafa  src/world/civic-growth.js
+dad9e30b3e871e58bc6a87334d1c3c974b12684e5bb375b8a8e3df9e7cdfccc5  src/plants/species.js
+ddb7322c1138bef82e5541e6ea8c4bc52f2158ddbce3872df4f695652e65e329  data/history/plant-library.psv
+c4f6c2afe80ae607c680e7074f12d2c1a32f92f4c9ea2668d8eaccf4a52a1ae7  docs/PlantLibrary.html
+b6a721cf22118e257db29bf0c8d85791127c16357a46c1f58e92cc0986c6e5c7  test/plant-overnight.test.mjs
+9da52a2fe3b8d9e903f38738706443c11dfaa5b951af5efb08914f6abbb26323  docs/visual-review/bot1222/drywalk-before.jpg
+357351633153603b4d07f03e8714569d4c90eb295f9a54b562242675ad99098d  docs/visual-review/bot1222/drywalk-before-detail.jpg
+49ebdee55d8325e0ef07ebb84a615dbb5debf9c15d74ff8aa3c5ac939cd75718  docs/visual-review/bot1222/drywalk-after.jpg
+c89a44267f745749d5668a5120677fd5e83f9a297b1ff60574139e75b0352ea9  docs/visual-review/bot1222/drywalk-after-detail.jpg
+90d5324147c386aa4b33569fb1c76cf60e1d422a3e6993013316e54a22565849  docs/visual-review/bot1222/drywalk-geometry.json
+a7aefaea1f3fb7eb506150831514c1f193d6c0ac968220833950148b0afad85d  docs/visual-review/bot1222/drywalk-anchor.json
+5c83605749b26b028e3e1179ba7543b3dc904e72a15876d34ce628c62a0e8164  docs/visual-review/bot1222/drywalk-switch.json
+ef1fefb6147c8b20788d4365e9c97f0e4cba94caaee372f1d13294fa752e7d97  docs/visual-review/bot1222/drywalk-slope.json
+d78973f1ee9279318e1ff6415b7b272c4596a294f4866aa19fee14399e6b62f6  docs/visual-review/bot1222/drywalk-all.json
+5682837213a120858f44f7577c5a0beaa0a9eccf67c05742c673e6530cd193dc  docs/visual-review/bot1222/drywalk-switch.html
+4d3eab2b9651b5c3d933cc9504c7632da9f0d613e64c7c1eab6e7dc798c163b0  docs/visual-review/bot1222/turf-field-0.json
+e84d257dfb33827942a6b677e6869b2a4822e3df6519391ef45f811e8a29e6d3  docs/visual-review/bot1222/dryedge-before-0.json
+5824dc9dc5bc7bc0a6c2dc4b17874ea62f92ba24411b15ed3565811792e1ec85  docs/visual-review/bot1222/dryedge-after-0.json
+0d8685066633738cdc8c1b400a63a5eacc1faa5ebe27f16d244053bf49ae9f18  docs/visual-review/bot1222/drywalk-before-0.json
+da6692b11563f31d45169b1a9e7885f4ff3e91b851b0659541b510dd918bccb8  docs/visual-review/bot1222/drywalk-before-1.json
+a956e56a036b4ddd0273908f1128101622e3fcf280f1e836a7b3f2ac98395baf  docs/visual-review/bot1222/dryedge-before-0-0.jpg
+4e2f7147dd6f9be9d7e50ce00f04b9d2dbadcf84d1d1f3db4520dd129ae37928  docs/visual-review/bot1222/dryedge-before-0-1.jpg
+73e1046170dc7f39d98c2cc80bdf0d954f30dc4928c8765d9aa5ed1bff48aedb  docs/visual-review/bot1222/dryedge-before-0-2-motion-0.jpg
+f492caef284650c91253d726122616f9bf397a9cc8134c72d026844dd0e61fea  docs/visual-review/bot1222/dryedge-before-0-2-motion-1.jpg
+c17e24f227b6a7874609e9e547ba438946954c01a65e2553a7c738b60aef3398  docs/visual-review/bot1222/dryedge-before-0-2-motion-2.jpg
+b707214e0cb1d33fbcd424801316137b82a70af274b97849679a9cabf9cbf61b  docs/visual-review/bot1222/dryedge-before-0-2-motion-3.jpg
+94873c3c1cad2eae36886533fc021b3cc8c2033067a7abfcaa2d82ae1b07c2de  docs/visual-review/bot1222/dryedge-before-0-2-motion-4.jpg
+10cb42736db54b34e5639c31991d123c4ad06da4efc3b689f416eb4130cc5129  docs/visual-review/bot1222/dryedge-before-0-2-motion-5.jpg
+fac2c87ca5df81cfdb11e824b462449693305601556d10451ca5872b73220dfe  docs/visual-review/bot1222/dryedge-before-0-2.jpg
+770c8476824d146aa889448d3a5a1d59632c96220465032a8e65f4006f415383  docs/visual-review/bot1222/dryedge-before-0-3.jpg
+3c6a51b6bb48e88bdb22261ce4f728d75045a7c8b6cb8b90b0a51ae0d7cf6e27  docs/visual-review/bot1222/dryedge-before-0-4.jpg
+6f9219e7158feaefd2af67060ee037628b296f1faaad70c708fb954fa730a499  docs/visual-review/bot1222/dryedge-before-0-5.jpg
+835af8e0990834485ec6a507173a89d56be3c463da134d2dce34943efe95fa24  docs/visual-review/bot1222/dryedge-after-0-0.jpg
+b5ba944e1f3ed71802f22ec2a55242b8251303f329b2ebfc9343202c884976f8  docs/visual-review/bot1222/dryedge-after-0-1.jpg
+cb54ca0560e73804aa58e1f905dbe1349e2aef67add2445c163f1bb018895733  docs/visual-review/bot1222/dryedge-after-0-2-motion-0.jpg
+1473d4328c3e47b50a95b2e76d4dd5862b276cadca2219ad5f0cd5a76f71f27c  docs/visual-review/bot1222/dryedge-after-0-2-motion-1.jpg
+28c4ba83b6a0a890d033bfa3f8fc33d644052d386fe7c98629b070d57aab2df5  docs/visual-review/bot1222/dryedge-after-0-2-motion-2.jpg
+af1eb1e6300df1efab7889f09f0dbbaa4f06bfcbbea9166a51abf29c183a595f  docs/visual-review/bot1222/dryedge-after-0-2-motion-3.jpg
+77a00c51c8efa6f61496d94751878320e9f2397e369df22968fcfa9fd2f34aef  docs/visual-review/bot1222/dryedge-after-0-2-motion-4.jpg
+04d44211aa854bc553e538923196e0cd12d53308a086d3d08d9ca5323ba7ae96  docs/visual-review/bot1222/dryedge-after-0-2-motion-5.jpg
+5c0eb87e777dd1b8c4b93bf5ba4d80a6d10abb59885d8cbe7043a9bb3e78b261  docs/visual-review/bot1222/dryedge-after-0-2.jpg
+0fdfb1cfd3d70309ad927b74ada04a6030e5b02acd694f88223c91707fedbadc  docs/visual-review/bot1222/dryedge-after-0-3.jpg
+b2db675af58e234e2e3b22c5f5b25d410ba33da69160a139babe05c9e7aab7bd  docs/visual-review/bot1222/dryedge-after-0-4.jpg
+fd185b7c470eb4c2a714a7ecb92740cf540bac4463bb5dd931cb00097bcdd476  docs/visual-review/bot1222/dryedge-after-0-5.jpg
+ef7abf25700e0a59dba91e04188146e2efeba6b1e351ba8cd3ce207494f84119  docs/visual-review/bot1222/drywalk-before-0-0-motion-0.jpg
+5d6af69c9d49c8e083c1e15d8cac871beabca7c34b84d24f7912f5b6441c0473  docs/visual-review/bot1222/drywalk-before-0-0-motion-1.jpg
+b543e73d5026543a5407f702b5185a625d352ecc028b23b577f1ba27f138775b  docs/visual-review/bot1222/drywalk-before-0-0-motion-2.jpg
+c064c23465d5c11517ce51a61813aa5c41a3a12e1007de1bd7b2338776df5c95  docs/visual-review/bot1222/drywalk-before-0-0-motion-3.jpg
+baae568bc7d625fabe11d256c2e84e5088c83e0d6245591f4d0b766d3e505acb  docs/visual-review/bot1222/drywalk-before-0-0-motion-4.jpg
+94b5270790e065c3ed76e2103cb067b62852d74e434b994b3ae20b84902ca0a6  docs/visual-review/bot1222/drywalk-before-0-0-motion-5.jpg
+536c862b654264e2bcdba8d300a4a851f1a1449d5c3f19d624587a587d2ecbfb  docs/visual-review/bot1222/drywalk-before-0-0.jpg
+981775f3a4ae5e7281917d3749d162242fbc82c69edd701cf7db0c917b171446  docs/visual-review/bot1222/drywalk-before-0-1-motion-0.jpg
+965bb5c5a87a7cada053e2e2dbfa9f18fc66daf01d42537df6361075e9aef321  docs/visual-review/bot1222/drywalk-before-0-1-motion-1.jpg
+b186a41deed5ededdaf9d8b94ce8d04d0be6fd5175d25a220d5a36ecb68367d6  docs/visual-review/bot1222/drywalk-before-0-1-motion-2.jpg
+d17bc1e8a7ebbc08a2222ee5b22e9914083cf4d6bd8b29694db7ea5ff2c6f189  docs/visual-review/bot1222/drywalk-before-0-1-motion-3.jpg
+7016cb983ab15653f74de0d001a63f432a28b1595dfff08214976d15470dfc05  docs/visual-review/bot1222/drywalk-before-0-1-motion-4.jpg
+1a9cc8f2e8089a1779f1a7b9e7b98bb2759b4777b510f0e5ab478728452bbb97  docs/visual-review/bot1222/drywalk-before-0-1-motion-5.jpg
+8f40f9ab1aaf4a6d2e13474800947771b05ae7a87874d39a5480e7d3f239bf35  docs/visual-review/bot1222/drywalk-before-0-1.jpg
+f471553b5b71a7bbf79bf14de52955ad128f880e414c469645f1e512172f60b1  docs/visual-review/bot1222/drywalk-before-0-2-turn-0.jpg
+c2339bd8de90dacc48c6b7ceffac098c0d93b3d7884ebdd3e2972b773c16c9eb  docs/visual-review/bot1222/drywalk-before-0-2-turn-1.jpg
+e5e77fcdd7af1d0be15ff64defbee3d1d796571e3d3c141bffde65d06dd0db32  docs/visual-review/bot1222/drywalk-before-0-2-turn-2.jpg
+515b20f720a3d2f68ddfbd73e956feee66b78e1a6682d50be3348b5a4c3c2165  docs/visual-review/bot1222/drywalk-before-0-2-turn-3.jpg
+6dd448cb07d5cacafb7ca85db0ec5eaacdd4f211ef0887b369b8a1a96744b53e  docs/visual-review/bot1222/drywalk-before-0-2-turn-4.jpg
+446d88fb6a33776e1e9f4778f642fc441cc6220cc19ae9f12909dc60de9893c3  docs/visual-review/bot1222/drywalk-before-0-2-turn-5.jpg
+48a012fd6c53de1fe884dc7e8fba0384a5b82fd888ceae4b62a96f96e2a7168f  docs/visual-review/bot1222/drywalk-before-0-2.jpg
+d9719c40ec320c217f7bc1d59cb6ec9752de07f321c70fff0f8330e0923275b2  docs/visual-review/bot1222/drywalk-before-0-3-turn-0.jpg
+cf21b49ef00458ea4adaf1219b0f27ca7e4a18351e3d25e30aceb1f85754e572  docs/visual-review/bot1222/drywalk-before-0-3-turn-1.jpg
+a75e5956a62bdf130f3b7702f6969fba88d5e83c4333068a6f0b26a4f62515a5  docs/visual-review/bot1222/drywalk-before-0-3-turn-2.jpg
+7771690c45a4ed3353cb3ab912de68bb23438931dea9d20b28e688f1d590e31d  docs/visual-review/bot1222/drywalk-before-0-3-turn-3.jpg
+3e83adba0d4c3b4f97db6507ab55417ee7aef5245510f4a56c68bae859e4a10a  docs/visual-review/bot1222/drywalk-before-0-3-turn-4.jpg
+77c4ffefe7ee507b5fda054e9e99ca7d94a0382baa77da8507d9a53619e6c67a  docs/visual-review/bot1222/drywalk-before-0-3-turn-5.jpg
+a4efa60df668eee0769cc218803cd403f6d94dc475d12d260295f9b53eb64ffd  docs/visual-review/bot1222/drywalk-before-0-3.jpg
+9823fa87b235e60e738035c04154447f9518669e6a345810cdccad33c36d63d7  docs/visual-review/bot1222/drywalk-before-0-4.jpg
+c337d57d1625c5a4a30cb6b6bfff5f3e0cd45426bb52e3bb0409672536084919  docs/visual-review/bot1222/drywalk-before-0-5-motion-0.jpg
+2a51c45b9e6a5b2ee14f2b8bd949a8d73dfe042b20ad27a0fd7bf57a7e38edfa  docs/visual-review/bot1222/drywalk-before-0-5-motion-1.jpg
+12f877982f1a1f2ed5df3035d24bf11c52984d0688f0e4486e350b7fd30dd416  docs/visual-review/bot1222/drywalk-before-0-5-motion-2.jpg
+3d5181a4e908170c434feed461bfd295bbf0f8e668b7c2e954db96675751fa79  docs/visual-review/bot1222/drywalk-before-0-5-motion-3.jpg
+25881bf3be6f64e8efbe9dbdac15fdc8ea2e214ba56dc868befc857f0eadb997  docs/visual-review/bot1222/drywalk-before-0-5-motion-4.jpg
+1e1085f10950338c51bc8e542efbbcf315dc6e404819ce6e1ab1eebd029fabd1  docs/visual-review/bot1222/drywalk-before-0-5-motion-5.jpg
+6b9c0afdf78ce0e0749cfad00d2c69f01b08547df3669a6e0542cc209a91fa88  docs/visual-review/bot1222/drywalk-before-0-5.jpg
+9d6e763fd59ffef5c803100628fe2dfcc85244b93d8e80182f53483b2aa0d3cf  docs/visual-review/bot1222/drywalk-before-0-6.jpg
+dfc5b1f55151edd6f81ee9efd807a64af0a23c142ae35dfbd4a846012c1d66be  docs/visual-review/bot1222/drywalk-before-1-0.jpg
+573add57ebfcebcd4bd28e6ee0ff844930cc5c7aae215ef558e761bcd5bc5ea0  docs/visual-review/bot1222/drywalk-before-1-1.jpg
+44273fcef41962021570c634c597ab19ef3db54b7b7d28200beccfe709b3d09a  docs/visual-review/bot1222/drywalk-before-1-2.jpg
+3e8fda782ae4c031a35864021679ae1e9f7f17d3553fc27cfbcc4222bb7863c9  docs/visual-review/bot1222/drywalk-before-1-3.jpg
+f3f85a0b0163725db4f427fa63ddbc0ad04ea1e7ec56b9fc919dbb27a3462b92  docs/visual-review/bot1222/drywalk-before-1-4.jpg
+344774707c528d991f80782858de1405079610bb71f3edd6ada1be6618cf6d4f  docs/visual-review/bot1222/drywalk-before-1-5.jpg
+3e272a1f847ebe420ead1b323baaf3c753e37658c0f0a0a75b5a2d15360768a2  docs/visual-review/bot1222/drywalk-before-1-6.jpg
+357351633153603b4d07f03e8714569d4c90eb295f9a54b562242675ad99098d  docs/visual-review/bot1222/drywalk-before-detail.jpg
+2802284cf83eed841c42c33565ffc17c2ea81dfb58f09af840876b32889f5ad7  docs/visual-review/bot1222/drywalk-after-0-0.png
+0289d5fc89f16d59f8b6cc1ea5bc34f20e321031629b5c577e42faa4cf404ea9  docs/visual-review/bot1222/drywalk-after-0-1.png
+d276b04529ea1934ca5f0a77a21bec81fa502bf1a98e4ad2dc8ac3d8851d3b02  docs/visual-review/bot1222/drywalk-after-0-2.png
+0f69d7e2acf1cf9021de3b5f5665f4e79379be3781e7436f99cb888d6fbe2cea  docs/visual-review/bot1222/drywalk-after-0-3.png
+6d7a942a3337e1086b38c0fd829203ae60e58f46f5e6f77651b2f94cd761727a  docs/visual-review/bot1222/drywalk-after-0-5.png
+ce61cc9bee34fd777e67cc0b0dfdc54b4c1990e40cfe2bd0832540554f28d20f  docs/visual-review/bot1222/gallery-smilo.json
+24c73d862f26474e8a992418cb5cea6e2e34a57863f5aa7e140a7b7fe65ed995  docs/visual-review/bot1222/drywalk-after-0-0-motion-0.jpg
+0efaf9f2d2b0f75b654914a76c2725ce21d91e7d1eccd0842f38bf60d3ebaa14  docs/visual-review/bot1222/drywalk-after-0-0-motion-1.jpg
+61f96f2232ca8cc7f649be74f75cad5e9e6d3d96611aaee900255915050b379d  docs/visual-review/bot1222/drywalk-after-0-0-motion-2.jpg
+78d802730f5ff3eb428ee2c9231b20414c6c2fad6752d8ac08945ff3d118a8b0  docs/visual-review/bot1222/drywalk-after-0-0-motion-3.jpg
+789241ee4f2d34f9f9322558583517a6b816ccfe024d9451df1aad762243d1bf  docs/visual-review/bot1222/drywalk-after-0-0-motion-4.jpg
+541c9b34eaf188cd4683d32ceb626296cb3a45c6a8dca3fb1a7c3d44fc3f1996  docs/visual-review/bot1222/drywalk-after-0-0-motion-5.jpg
+0c86bdaa4371f34f2bc6e132b5cc63ff086f24025702d7b419280a1af41e2372  docs/visual-review/bot1222/drywalk-after-0-0.jpg
+cabb9c4a8a72e737102d31ab5c6c2dbf0b4ca8e9751e73d5e41747c873cbfc89  docs/visual-review/bot1222/drywalk-after-0-1-motion-0.jpg
+4a6b0b91d8543ae898bc33504a5e67801234d52b3c83b6f89c37a4c300b8ea34  docs/visual-review/bot1222/drywalk-after-0-1-motion-1.jpg
+a87622a18fcfd7f340b0328ed5e507ee57c685c55108edf4f1aaeb62031d1b61  docs/visual-review/bot1222/drywalk-after-0-1-motion-2.jpg
+a7701dfcaf59079f2880f32fe6cbece362bb17aa8d2c76825018dcbe4904a686  docs/visual-review/bot1222/drywalk-after-0-1-motion-3.jpg
+d0759da4d85cb07c4c665186bcfe8f2eeb6db867c8bf83aeb5c0ef28f0f6b9ea  docs/visual-review/bot1222/drywalk-after-0-1-motion-4.jpg
+5c94a7c4806db1b9cca8594224afff05380ade8e1719de8b9efc5e89364170ad  docs/visual-review/bot1222/drywalk-after-0-1-motion-5.jpg
+f81cea61e40f759352e50bdb6a1561f534e6b5ef7cc7717e8083e623e09ecb73  docs/visual-review/bot1222/drywalk-after-0-1.jpg
+4a6590b7cc0d779eba81de6d06e9c242c4a593adcf276711d9c0c44310e1b53a  docs/visual-review/bot1222/drywalk-after-0-2-turn-0.jpg
+cb3c1e4860a0eb292fec064ee0a7a9cf2885333916769d502912177bdb5e9fc9  docs/visual-review/bot1222/drywalk-after-0-2-turn-1.jpg
+8de82f197de477d527cef7da557c1cccf0442f7a777edad638de1ec9dae97d30  docs/visual-review/bot1222/drywalk-after-0-2-turn-2.jpg
+b9651ac5b42b05d4ffd351c33ca967f463a82b84ddd9cab3ded62cc202b0e8f0  docs/visual-review/bot1222/drywalk-after-0-2-turn-3.jpg
+78561257706a8a68994c9692d4f528f98367fa75a3ecbd73d2e52ddaa58c5742  docs/visual-review/bot1222/drywalk-after-0-2-turn-4.jpg
+95aebbbdf7d28ca01a5a46eb71024b0ea7aebd9792246c348dbd73b67b3b5076  docs/visual-review/bot1222/drywalk-after-0-2-turn-5.jpg
+ddedb6a594e6f6712c5b6f84dac8fa289c221fc8fe6f6c3f4cf510f4204d1fe5  docs/visual-review/bot1222/drywalk-after-0-2.jpg
+d69444902392965dde8888f28b40bad4c19015e8026ccf25c97c3817020a220c  docs/visual-review/bot1222/drywalk-after-0-3-turn-0.jpg
+0654e62d7eeeb65fb8f89f8084955aa6dcf7bfaa5bc1521e3a502fa8224adbc0  docs/visual-review/bot1222/drywalk-after-0-3-turn-1.jpg
+c5baff6451c77a3e92a4ef8ef9bcf3d86052e45e437b0b0269f5f74cef639cd4  docs/visual-review/bot1222/drywalk-after-0-3-turn-2.jpg
+5f31d4b563bb2db463eb38bd01d83bfe759f8723cd3e31682a8057a19617155a  docs/visual-review/bot1222/drywalk-after-0-3-turn-3.jpg
+317badd15e7b6a49e03206630b55543d1cf5a1bf8d9873c8e34994bc9517d98b  docs/visual-review/bot1222/drywalk-after-0-3-turn-4.jpg
+7dec9410196825dcb659cebffc9a711e722121f66bc2bb664b172ae546ca64dc  docs/visual-review/bot1222/drywalk-after-0-3-turn-5.jpg
+6e987ad5e34a748f41c12edcd8a8c4f3f624dd6cd2ac10566256ed88bbd57b8f  docs/visual-review/bot1222/drywalk-after-0-3.jpg
+acd2fba4811f4d3358379289af13684a423d54c285d0ed615c51c7761e817dc1  docs/visual-review/bot1222/drywalk-after-0-4.jpg
+1bfc81066c30daad528844c7b423d92ce4a66b0cdf509287c55d3d05a8f037e4  docs/visual-review/bot1222/drywalk-after-0-5-motion-0.jpg
+3eb15c8d99dc00d9c763a440ad2e1bf2567735130728e0360ddeb7039b001e2f  docs/visual-review/bot1222/drywalk-after-0-5-motion-1.jpg
+d8b519f3eec7fd48aa210abfc53f446e8b0fa45bf3c664561539876585f52d66  docs/visual-review/bot1222/drywalk-after-0-5-motion-2.jpg
+dd5451d079ef468fb3b3f1e1665536ce9fcc78ba0e8974ac70dac28109b99c63  docs/visual-review/bot1222/drywalk-after-0-5-motion-3.jpg
+ded6926d6e0f34e1a2834218bd40a784ae1d112d49a201bf9c54760a09cbe1df  docs/visual-review/bot1222/drywalk-after-0-5-motion-4.jpg
+0fc9d57ed0746be80390949f0502768a92a41587913cedd03c322c7011ecea7f  docs/visual-review/bot1222/drywalk-after-0-5-motion-5.jpg
+4424e6b143e8a80bfeb55e6ab4ee28bdada971fd103ace75b70a472591de3d8b  docs/visual-review/bot1222/drywalk-after-0-5.jpg
+34cdbe4caa779a6824a42ff27a2601a4faac0c584671dc74d8ad48be3abb4681  docs/visual-review/bot1222/drywalk-after-0-6.jpg
+377acc05dc28f294190e3ee9bb5a34859b301c3ab917b2a268ef7f7290b31016  docs/visual-review/bot1222/drywalk-after-0.json
+870f353b69afaa0aece27b817fff755c7c7a0d4911a1173d6ad479ecc4b99bdc  docs/visual-review/bot1222/drywalk-after-1-0.jpg
+9c857783ee5c9bf8423abaccb20c98e6309804109fe2046c2e03a526f7ff40ac  docs/visual-review/bot1222/drywalk-after-1-1.jpg
+5a11fede29459a2895bd43890dc397e352bb3d1739cc7170e78d4b550cc5ebad  docs/visual-review/bot1222/drywalk-after-1-2.jpg
+d3cc61c754db521e9db39cbf2237b1b53f01e69c35de3cb8b529ad08e751c5eb  docs/visual-review/bot1222/drywalk-after-1-3.jpg
+291de8cd3fe6ecd8ee0caa9911ec3f56f4e55765b0ccdc107d3ea75809bbaa9e  docs/visual-review/bot1222/drywalk-after-1-4.jpg
+36321d6884d622832eba3e88440c6c738cde479bc62f528b72d2c120cc3dba55  docs/visual-review/bot1222/drywalk-after-1-5.jpg
+1f73c5a4835f8e050d1be578ea1c06acf7621313afa66f883027553936902b57  docs/visual-review/bot1222/drywalk-after-1-6.jpg
+5487feb06a0446e11474abf91a787d720be93e10b221d901ed4936cfb63cb972  docs/visual-review/bot1222/drywalk-after-1.json
+c89a44267f745749d5668a5120677fd5e83f9a297b1ff60574139e75b0352ea9  docs/visual-review/bot1222/drywalk-after-detail.jpg
+
+✔ board references open the historical bible offline and on the shared local server (2.317ms)
+✔ each excavation stage links to its own parent record and each linked monument exists (0.457292ms)
+✔ atlas startup resolves the board hash and renders each evidence section (36.421875ms)
+✔ walked lines stay bare while unwalked ground carries growth (29.427166ms)
+✔ plants are repeatable, stay out of walls and use known species (648.224083ms)
+✔ nothing grows up through the trodden way (338.778334ms)
+✔ every pitch is sound geometry and finds level, open ground (165.088833ms)
+✔ Agora planting follows half-metre steps across tile boundaries in both directions (3195.389666ms)
+✔ summit planting follows half-metre steps across tile boundaries in both directions (1351.968416ms)
+✔ both bible editions and the atlas generator link the current offline register (11.477833ms)
+✔ filters combine, clear, and uncover a hidden plant on direct navigation (2.076667ms)
+✔ every plant the city draws is in the library, and every entry is in use (18.980333ms)
+✔ one change to a species reaches every model of it (1857.558125ms)
+✔ leaf ranges and outlines are complete (0.203083ms)
+✔ embedded forms identify live builders without adding to the plant allowlist (5.906833ms)
+✔ the two texture makers cover every ground card requested in the city (0.740666ms)
+✔ festival and market studies reuse the live meshes at their original offsets (1489.899792ms)
+✔ study specimens include both generated olive habits, the sanctuary tree and split herb draws (382.7665ms)
+✔ the street olive, its litter and the water cuttings use the right forms (625.566042ms)
+✔ fig keeps its root and crown at distance across seeded variants (45.664792ms)
+✔ every lobe of a fig leaf faces the supplied normal even at the lowest hang (5.818167ms)
+✔ kitchen beds retain crop order and the original per-plant random streams (1.4465ms)
+✔ crop blades, stems and fruit have consistent winding and a buried base (39.175458ms)
+✔ both cane roots penetrate the mound, the nodes stay on the stem and the fruit rests on earth (21.773084ms)
+✔ two-sided oat and herb templates expose the lit side of their folded blades (60.579959ms)
+✔ oat seed arms share both base corners with the bent culm even under foot pressure (0.285833ms)
+✔ square shrubs keep their measured envelopes, joined leaves and a lighter distant crown (433.257875ms)
+✔ summer scrub and thyme retain their scale and carry every blade through the wind (1359.807959ms)
+✔ summer scrub has two continuous sprays and a plain white texel for stubble (8.251584ms)
+✔ summer scrub never paints the other meadow plants or disposes their material (1.060792ms)
+✔ distant sprays stay opaque at the fork down to the final mip (2.414208ms)
+✔ pasture leaf and seed colours stay within range at maximum stand brightness (0.305709ms)
+✔ the summit thyme keeps its mound on a single light mesh with small terminal pairs (0.532083ms)
+✔ the denser river clumps stay attached through the leaf shader’s wind cycle (22.465333ms)
+✔ every visible lythrum petal and leaf pixel joins its stem or node (20.634708ms)
+✔ low Vitex pairs stay above soil and within all four original crowns (11.002541ms)
+✔ the river flowers keep a continuous axis and leaf socket when the atlas shrinks (21.927833ms)
+✔ hanging vine keeps five seeded canes and connects each leaf and fruit stalk (3.66075ms)
+✔ market fruit stays seated, coloured and at the original height in both versions (36.648625ms)
+✔ five dry sepal tips enclose a cup in both market pomegranate meshes (3.594917ms)
+✔ the hidden fruit support reaches the weave of both tall baskets (22.587708ms)
+✔ civic grass keeps the seeded heights, material inputs and per-instance budgets (2.07875ms)
+✔ grass blades, spent ears and panicle branches share a rooted path through the wind (3.522958ms)
+✔ the 20-face smilo proxy retains leaf cover from every side at the 17 m handoff (2.79125ms)
+✔ river stands avoid an occupied lot, a worn path and steep terrain (281.405917ms)
+✔ two river species leave dry roots, open water, clear streets and a gap across the ford (3165.587917ms)
+✔ only roots along the shaded face take the sheltered August palette (3799.293209ms)
+✔ ivy and grape foliage flex below a fixed rail while upright grass stays rooted (2.018666ms)
+✔ the north side of a wall shelters more grass, including on rotated houses (88.92775ms)
+✔ opposite walls reserve a continuous walked strip for both grass layers (1.894209ms)
+✔ the low Dipylon drain and both coping stones exclude roots and overhanging blades (0.165917ms)
+✔ street grass groups follow the terrain and stay outside curbs, stairs and civic sites (128.533084ms)
+✔ late-summer crowns retain canopy normals when the drift is compacted around an obstacle (4.724041ms)
+✔ a swept landing, raised step or permanent obstacle keeps the whole plant off the stone (2.671208ms)
+✔ street tufts and late-summer crowns stream with the wind shader and release on travel (24.687ms)
+  ✔ solid trunks clear the entire width of residential paths and direct entrances (5.151625ms)
+  ℹ SHA-256 · trunk array fad548566a3e03ef, path export 1dc42c9e1be69f0e
+  ℹ 9027 trunks across 114 traces and 1 direct entrances. Blocked walks 0, worn strips 0, direct points 0. Minimum centreline to bark 0.896 m at trace 5.
+  ✔ summer capers and river Vitex occupy distinct terrain and keep the ford open (2.458708ms)
+  ✔ garden olives leave the near sightlines clear, including the Mouseion overlook (5.298209ms)
+  ✔ grove grass, caper, maquis and lavender root centres clear the worn strips and landings (16.517166ms)
+  ℹ meadow-grove- 159587 centres clear
+  ℹ meadow-caper 332 centres clear
+  ℹ attica-maquis-cards: 11825 centres clear
+  ℹ attica-lavender-cards: 1477 centres clear
+  ✔ living understory reaches all six inner districts and leaves the trunk flares bare (31.108667ms)
+  ℹ kollytos · 1578 trunks, 17451 green grass clumps and 3365 shrubs
+  ℹ melite_koile · 570 trunks, 5900 green grass clumps and 976 shrubs
+  ℹ skambonidai · 542 trunks, 4922 green grass clumps and 758 shrubs
+  ℹ inner_kerameikos · 334 trunks, 3148 green grass clumps and 647 shrubs
+  ℹ industrial_district · 265 trunks, 3005 green grass clumps and 593 shrubs
+  ℹ kydathenaion · 685 trunks, 7025 green grass clumps and 1246 shrubs
+  ✔ distant canopy proxies coincide with the final planted tree positions (1.298583ms)
+  ✔ both crowns of the Mouseion plane leave the white courtyard house clear (0.18625ms)
+  ✖ groves and undergrowth clear the eaves, thresholds and terraces (363.776916ms)
+  ✔ each stone in the verge scans touches soil even on the theatre slopes (50.332125ms)
+  ✔ the flowering stems start in soil and carry a separately tinted corolla (5.489042ms)
+  ✔ the two shrub scans are seated and replace their distant sprays at the same root (50.694916ms)
+  ✔ the exposed trunk keeps its bend and girth at the detail change (7.352042ms)
+  ✔ outer groves meet the visible basin at both detail levels (26.353ms)
+  ✔ caper bloom preserves the non-GL camera filter (0.18475ms)
+✖ secondary trees and shrubs have both levels of detail, including the far side of the walls (6340.011833ms)
+ℹ the courtyard house gave way to a planned plot
+ℹ tests 70
+ℹ suites 0
+ℹ pass 68
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14072.170167
+✖ failing tests:
+✖ groves and undergrowth clear the eaves, thresholds and terraces (363.776916ms)

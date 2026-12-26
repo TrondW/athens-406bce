@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:36:48.648Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The neck can retain a litre past 93°",
+  "paragraph": "At Kollytos the lip-only volumes match across all four profiles. A draining path must also cross the neck. At 93° in the deeper middle profile its low edge is 22.56 mm above the low lip. The first whole degree below one litre becomes 105°, with 0.668 L still retainable at 112°. The installed cap limits an upright load to 0.659 L. Small court’s 250 mL threshold survives this check. Static geometry, no liquid or field simulation.",
+  "image": "docs/coordination/visuals/yard-reader-wash-neck-20261219.png",
+  "caption": "One-litre line against two geometric bounds at 90 to 112 degrees of tilt.",
+  "source": "docs/coordination/evidence/yard-reader-wash-neck.json",
+  "hash": "b2c62a033cdc2d789da7efe83db42b34b1700972e64049f28ce33994b1be11df"
+}

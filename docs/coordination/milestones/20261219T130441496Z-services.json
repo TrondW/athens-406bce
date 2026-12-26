@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:04:41.496Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Three approaches, both cart directions",
+  "paragraph": "west-deck replayed all 136 starts with separate waits for the fork and the crossing. The street clears on all 44 adverse starts, 44 controls and 48 additional errands. All 24 occupied circuits preserve a pause of at least 17 s on each side. Four adverse cart 1 contacts remain outside the landing, three near the same bend. One cart lacks 15 m of recorded displacement after restart. Only 16 adverse starts pass whole motion and traffic checks and none passes the whole surface. Do not extend this selected comparison to other timings.",
+  "image": "docs/coordination/visuals/west-deck-branches-20261219.png",
+  "caption": "Three actual waiting positions and four remaining cart 1 contacts. Compare observing cart 0 alone, one direction of cart 1, then both directions.",
+  "source": "docs/coordination/evidence/west-deck-branches.mjs",
+  "hash": "f5f5c4d7afa14ace0cfc348f1347cc3eff3d67cbc0a34d906907e288cc2babd3"
+}

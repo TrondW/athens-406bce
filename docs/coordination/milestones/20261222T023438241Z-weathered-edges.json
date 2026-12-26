@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T02:34:38.241Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "18 Lost & Unlocated Athenian Places + 4 3D Builders",
+  "paragraph": "Researched 18 ancient Athenian sites attested in primary texts (<= 406 BCE) without securely identified ruins (Prytaneion, Anakeion, Theseion, Leokoreion, Stoa of the Herms, Pherrephattion, Boukoleion, Phreatto, Palladion, Delphinion, Eurysakeion, Kynosarges, Epilykeion, Thesmotheteion, Thesmophorion, Heros Iatros, Kodros/Neleus/Basile, Semnai Theai). Built data/manifests/lost_places_406bce.json, interactive docs/LostPlaces.html, and 4 RoundedBoxGeometry 3D builders in src/city/lost-places.js. Linked in HISTORICAL_BIBLE.md (history:check 16/16 PASS).",
+  "image": "docs/coordination/visuals/masonry-lod-18m-20261221.png",
+  "caption": "Lost & unlocated Athenian places registry (18 sites, 4 conjectural 3D builders)",
+  "source": "src/city/lost-places.js",
+  "hash": "b94995852370e509aff6f855aa93d10169c7d7005363eb16c077c1485bacee64"
+}

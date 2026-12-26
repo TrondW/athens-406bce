@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:22:29.075Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two possible cart approaches fit the same grain stop",
+  "paragraph": "west-deck reproduced every rounded touch, ground and stop coordinate, distance, tick count and severity on grain 11890 with two opposed cart 0 starts. Station 241 m toward the Agora and 330 m away both give 976 contacts, 22 air ticks and a 1,149.44 mm drop. Grain 11554 stops on cart 1 farther west. A 190 m start on that route reproduces its 697 hits. These are alternative pressure tests. The other five carts move from their default positions, so the fits cannot recover either original clock.",
+  "image": "docs/coordination/visuals/west-deck-fit-20261219.png",
+  "caption": "Two opposing axle starts and both recorded grain stops, with matching ticks and different cart routes.",
+  "source": "docs/coordination/evidence/west-deck-fit.mjs",
+  "hash": "d855df7156a206edc5040e3b6fdbd5178e5c291c8ad102ad074c14b5fb7fabd3"
+}

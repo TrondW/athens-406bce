@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:11:31.605Z",
+  "task": "water-port",
+  "who": "helium",
+  "title": "Round 6: Piraeus bollard fix, burlap cargo & 5.86x hitch drop",
+  "paragraph": "Fixed mooringBollard() double-push in src/world/port-model.js (7364d49a1980, 300 to 0 floating bay vertices), replaced sharp white tofu boxes with rope-lashed bulging burlap tradeBundles and upgraded sacks/fenders/baskets to smooth 10-/8-sided shapes (34/36 meshes, 177,980/180,000 tris, 20/20 tests). Pre-warmed water shaders in gl-water.js (16da676754be) + gl-engine.js (fd21c3b2319a, 79/79 tests), cutting ?inhabited&last=2 maxMs from 683.3 ms to 116.6 ms (5.86x faster; 0 errors/warnings/404s; only 1 frame > 100 ms from 7 remaining compiles). Independent critic PASSED port-model.js.",
+  "image": "docs/coordination/visuals/helium-r6-piraeus-bustle-20261218.png",
+  "caption": "Matched REF-12-R6 crowded Piraeus Kantharos Emporion with bollard fix and burlap cargo",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "e610141b40c97af063a2dc31aedeaf290cf34a582b184b74b9081f7e2574e780",
+  "before": "docs/coordination/visuals/helium-r5-piraeus-bustle-20261218.png",
+  "beforeHash": "7f912838dcfd4b63f61e0094b84717b6e2440a8c65c1b2941230b291e2494193"
+}

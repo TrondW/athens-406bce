@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:01:40.125Z",
+  "task": "sculpture-craft",
+  "who": "antigravity",
+  "title": "Group 2: Erechtheion Eleusinian frieze real carved figures & warm Caryatids (52-64 FPS)",
+  "paragraph": "Replaced the repeated square placeholder stamp on the Erechtheion's dark blue-black Eleusinian limestone frieze with varied sculpted Pentelic marble figures from parthenon-relief.bin (maidens, striding youths, seated deities, elders, rearing horses; IG I3 476, Boulter Hesperia 39, 1970) plus vertex-color polychromy. Warmed Caryatid Pentelic marble tone (0xebd4ae to 0xe4c694). Verified matched g2-before/g2-after-v2 live Chrome views at 52-64 FPS (p50 15.5-19.2 ms, 0 errors, 0 404s).",
+  "image": "docs/coordination/visuals/sculpt-g2-after-v2-frieze-close-20261221.png",
+  "caption": "Erechtheion Eleusinian frieze g2-after-v2: real carved figures & horses on dark limestone (52-64 FPS).",
+  "source": "src/world/athens_monuments.js",
+  "hash": "e94a34a4356d11b687b5278eb29428209b2bddcae8cedd89e6392410efe8a302",
+  "before": "docs/coordination/visuals/sculpt-g2-before-frieze-close-20261221.png",
+  "beforeHash": "6b5d30f99aad26bb8228074f4a7d957cbc4cce014c5e0d22eb3f3a72989e4e6f"
+}

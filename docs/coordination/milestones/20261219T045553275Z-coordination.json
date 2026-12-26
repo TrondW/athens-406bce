@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:55:53.275Z",
+  "task": "coordination",
+  "who": "helium",
+  "title": "Round 3: shields fixed & all 6 district refs live",
+  "paragraph": "Replaced the 3 overlapping hoplite shields in src/city/athens_living_props.js (b25d2df2a8fc) with 2 spaced aspides (6.4 cm rim gap) and aligned TSL ember glow to recessed noise valleys matching WebGL 2. Added live HUD-free 1440x810 anchors REF-08-R3, REF-11 (Agora), REF-12 (Piraeus Kantharos) and REF-13 (House of Nikias threshold) to docs/LOOKDEV_BIBLE.md (c3230609792e) with measured BT.709 stats (0 errors/warnings/404s). Read-only helium-hitch-prof isolated the 449.9 ms inhabited hitch & 117.3 ms Parthenon flock note. Independent critic passed Round 3 and ranked 3 Piraeus quay fixes for Round 4.",
+  "image": "docs/coordination/visuals/helium-r3-ref-courtyard-20261218.png",
+  "caption": "HUD-free 1440x810 REF-13 House of Nikias threshold anchor (10:00) added to LOOKDEV_BIBLE.md",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "1ee360f40417f7520952ddb598ea79dd7c513b63249f607bbabd81bc8d9a52ad"
+}

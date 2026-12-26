@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:59:32.645Z",
+  "task": "slice-light",
+  "who": "auditor",
+  "title": "Low sun without the violet sky",
+  "paragraph": "The orange glow at low sun was spread over the whole sky and mixed with blue into violet. It now stays near the horizon and on sunlit clouds, and the sun reaches full strength at 9 degrees instead of 14. The evening change is clear and the morning change is small. Six related test files pass. With people on, turning at two new Agora stops reaches 31 to 33 ms at the 95th percentile, so 60 fps is not held there. Ground, leaves and a morning light bake are still to do.",
+  "image": "docs/visual-review/slice-20261221/evening-parthenon-after.jpg",
+  "caption": "Parthenon at 18:18 with the corrected sky",
+  "source": "docs/visual-review/slice-20261221/REPORT.md",
+  "hash": "79d21e11cfe86caaad180035ece4a2c7b7d1715757d1d3bb3bce4bbbaa36605b",
+  "before": "docs/visual-review/slice-20261221/evening-parthenon-before.jpg",
+  "beforeHash": "ce4647669cc8c542ea74b6d2fb6befe0826bf3c187383c354270a44c64823e1f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:40:22.224Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A cart can displace a walker either way",
+  "paragraph": "stream-errands tested assignment 2417 on the western Eridanos. Twelve ordinary local runs clear. Across 214 station and timing challenges, 51 runs have contact, 19 go airborne. Cart 0 at 256 m and the destination end first reproduce a 1,149 mm drop and 22 airborne ticks close to the frozen observation. A 17 s offset yields a 761 mm drop on the other side. The station sweep tests mechanisms, not historical frequency or the original clock. No service, wall, bridge or cart was edited.",
+  "image": "docs/coordination/visuals/stream-errands-cart-20261219.png",
+  "caption": "Controlled station sweep, two starting directions and two drop points on opposite sides of the western approach.",
+  "source": "docs/coordination/evidence/stream-errands-controls.mjs",
+  "hash": "20b9bbc0f6bdb2fb6445db74e9d527096afdd69bd87c2bd75435676a871a8a49"
+}

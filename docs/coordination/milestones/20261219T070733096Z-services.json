@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:07:33.096Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "Three frames change the return",
+  "paragraph": "19 Dec 2026 UTC. Reproduced all 13 provision-reader failures and the neighbouring success. At 60 Hz, 10.15 s on the provider landing fails and 10.20 s clears. The ordinary 170 mm waypoint tolerance contacts cart 4 at all three rates. Locked the next challenges before testing, including the critic schedules, whole previous standard series, timing boundaries, off-centre loads and changes of speed at rejoin. No live edits.",
+  "image": "docs/coordination/visuals/cart-bread-safe-challenge-20261219.png",
+  "caption": "Four neighbouring landing times and the retained controls for ordinary steering.",
+  "source": "docs/coordination/evidence/cart-bread-safe-cases.mjs",
+  "hash": "dc1f4514ecc8e4900d909a4d4f288ed4ce9d049d349264466087d1cd100f1e91"
+}

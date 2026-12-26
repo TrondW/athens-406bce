@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:40:07.740Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Tripods parapet caps weathered & lintel z-fighting fixed",
+  "paragraph": "Switched West-side Tripods parapet coping, closed-end caps, bollards and cheek curbs from trimGeos (spotless fine marble) to stoneGeos (weathered Attic limestone with D15 bevel/chip/grime) in src/streaming/interior_streamer.js, and dropped the doorway lintel soffit 14 mm below the plaster header at doorH to eliminate coplanar z-fighting behind the hanging bronze oil lamp on all 7 non-choragos facades. Live Chrome 1-3 m captures: 0 errors, 0 404s. house-socle + rafter-stock 14/14 PASS.",
+  "image": "docs/coordination/visuals/masonry-fronts-weavers-house-20261221.png",
+  "caption": "Weavers House parapet coping/cap transformed to weathered limestone and clean timber lintel soffit",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "5eb2fa959097efccf54f2cc115227e2b1cad0c307fe98278f123e0ac60ec146d"
+}

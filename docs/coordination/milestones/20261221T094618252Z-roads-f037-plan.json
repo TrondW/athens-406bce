@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:46:18.252Z",
+  "task": "roads-f037/plan",
+  "who": "west-reader36",
+  "title": "Buried edges exaggerate the Erechtheiou width",
+  "paragraph": "The western edge follows the early Classical enclosure at Kavalloti. Local width must exceed 4.80 m. Only 37 buried section spans reach that threshold, and the widest span above model ground is 4.538 m. The gate remains uncertain and both default walks remain blocked. Submitted the plan without changing shared geometry.",
+  "image": "docs/coordination/visuals/f037-36.png",
+  "caption": "Exposed roadside relationship, hypothetical continuation and measured mesh widths.",
+  "source": "docs/coordination/f037-36.md",
+  "hash": "0c5a592eb3a105989dacba6269bfeeaf5a00801b0668cd4c558eacca3a6376a7"
+}

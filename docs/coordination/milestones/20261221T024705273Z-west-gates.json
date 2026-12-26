@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:47:05.273Z",
+  "task": "west-gates",
+  "who": "gate33",
+  "title": "Replayed gate routes with neighborhood stairs",
+  "paragraph": "20 December Pacific, working tree 87fd175. The standard sampler omitted the neighborhood group. After adding 9,194 stair and 3,926 terrace instances to the offline sampler input, all 14 route summaries matched at recorded precision. No contacts or airborne ticks. Four of the earlier 13 hashes changed, including crowds.js. All 44 tests passed. Independent survey, actual pointer input and Chrome timing remain separate.",
+  "image": "docs/coordination/visuals/gate33-floor.png",
+  "caption": "Controller returns after adding the neighborhood floor, with no people and zero or six carts.",
+  "source": "docs/coordination/GATE33.md",
+  "hash": "b3cfd0656e80c17a66181b26990a10b7cf1e243c52115e5dea6a4e88dbe12b78"
+}

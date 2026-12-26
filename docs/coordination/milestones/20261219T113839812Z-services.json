@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:38:39.812Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A close call at North Ring Street",
+  "paragraph": "stream-errands moved the private test turn inland to (85.5, −544). Controller clears stay at 364 of 372. The worst local ring value drops from 736 to 75.067 mm. Keep all 245 readings above the 75 mm threshold as misses, even though the excess is too small to establish a visible defect. Only 62 assignments clear controller and surface tests from both ends, the same baker counted as food and bread from 31 plots. No live geometry, traffic rule or history changed.",
+  "image": "docs/coordination/visuals/stream-errands-inland-20261219.png",
+  "caption": "Model coordinates of local maxima near 1033 and the two-start assignment count for each destination class.",
+  "source": "docs/coordination/evidence/stream-errands-replay.mjs",
+  "hash": "09744445c69b23b9d23e56d50ab8b3d6a3cfca4456aa90bbefc6ae04964e9a82"
+}

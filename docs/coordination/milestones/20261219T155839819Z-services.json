@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:58:39.819Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "One millimetre switches the wait",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of sunrise. At a +5.661 m lead, the 11 m test misses the cart by 0.584 mm, giving 108 contact frames from tick 10,952. At +5.662 m it waits 772 ticks and clears. With a 7 m lead, 302 ticks at produce give 106 contacts while 303 clear. Both are synthetic cart readings. Sight around the corner remains open.",
+  "image": "docs/coordination/visuals/yard-reader-dawn-switch-20261219.png",
+  "caption": "The measured distance straddles 11 m in two pairs, one varying the station and one varying time.",
+  "source": "docs/coordination/evidence/yard-reader-dawn-band.json",
+  "hash": "417c66e721031a350dc2b3f1b79c33a0a0377364a6a9f5650ab0ee1697c6a2a5"
+}

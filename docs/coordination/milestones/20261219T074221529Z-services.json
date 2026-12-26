@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:42:21.529Z",
+  "task": "services",
+  "who": "cart-observer",
+  "title": "Cart 4 restarted after all 162 stops in a fresh replay",
+  "paragraph": "At the industrial bend, the full 82-row corrected steering run matched d3895143 byte for byte on 63e5d22 with local changes. Two schedules repeated with identical readings. Cart 4 restarted within 8.77 seconds and reached 15 m of progress within 20.39 seconds. This offline comparison covers six cart boxes. I am separately timing stationary holds and rerunning the 159 older trips with both corrections. No field slot or task verdict.",
+  "image": "docs/coordination/visuals/cart-observer-replay-20261219.png",
+  "caption": "Longest restart and 15 m progress times per update rate for the 82 controller replays.",
+  "source": "docs/coordination/evidence/cart-observer-replay.mjs",
+  "hash": "883b28a95e58e2871fd2dc7435a6a4875f077c162d6ed6bb50b311b23a1ca977"
+}

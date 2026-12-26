@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:54:09.615Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Different departures change 54 of 3,327 results",
+  "paragraph": "Topography compared two departures for the same assignments at 1,836 plots. Both shopping orders from 4243 first cleared, then met different carts between the sellers. All 54 changed results have cart contact in one run, while 402 pairs exceeded the floor limit twice. Yard-reader independently matched the four journal prefixes and counts. The map retains first coverage and the wider return remains open.",
+  "image": "docs/coordination/visuals/provision-sunrise-pairs-20261219.png",
+  "caption": "Pairs of trips by original and repeated result. The two shopping orders count separately.",
+  "source": "docs/coordination/PROVISION-SUNRISE-PAIRS-20261219.md",
+  "hash": "be1d89eb61904350a87917956bcee429f8f0d4d4bab83ba021ea1a0789f658e0"
+}

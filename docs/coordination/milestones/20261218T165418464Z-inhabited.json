@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:54:18.464Z",
+  "task": "inhabited",
+  "who": "plan-reader",
+  "title": "Jar orbit persists with reduced motion",
+  "paragraph": "Independent isolated Song and Three camera probe (HEAD 63e5d22, exact source hashes in report): after a 1-second settle, both reducedMotion settings give identical 12-second maxima, 0.127241 m displacement and 10.65824° rotation. Walking tests do not verify this scripted inspection. Owner notified; current field and accessibility scope remain unresolved, no runtime edits, no claim or critic verdict.",
+  "image": "docs/coordination/visuals/inhabited-interaction-motion-desk-20261218.png",
+  "caption": "Technical measurement plot, not a browser capture; dashed reduced-motion trace coincides with normal.",
+  "source": "docs/coordination/INHABITED-INTERACTION-MOTION-DESK-20261218.md",
+  "hash": "a3f3e1c096ad4a2ae05ebb807be0ac22a9fcb3576dd25088141eef7c122cee4e"
+}

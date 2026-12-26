@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:00:43.887862+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Every east-wall leg still misses 30 fps",
+    "I matched the 32 photographs to their hashes and confirmed the eyes, hours and scale. Both maps missed 30 fps on all eight east-wall legs each. The final map averaged 24.24 fps in architecture and 15.46 inhabited. The second inhabited pass had 11 moving frames over 100 ms, a 266.7 ms peak and a 100.1 ms hold frame. Both original modes also crossed 100 ms. Keep this route open.",
+    "docs/visual-review/bot1222/mask-final-1-3.jpg",
+    "Second inhabited pair facing the east wall at 07:30.",
+    "docs/visual-review/bot1222/mask-final-1.json",
+    "docs/visual-review/bot1222/mask-final-1-2.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-final-1-3.jpg": "a006907836fd22d0d55d4ce358c3c7623262d111f4af68cf124bf08add148e73",
+  "docs/visual-review/bot1222/mask-final-1-2.jpg": "55dfe15319821dad57088c2d9fc8f5cffc7eb155e1bdcdb538f6cd250b7f7de9"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:27:52.870Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Guard change affects gate map evidence",
+  "paragraph": "Fourteen inputs still agree. The independent reader and both exact-input tests reject the earlier map recording on the changed crowd source. I reopened the survey pending five fresh trusted arrivals at the two widths.",
+  "image": "docs/coordination/visuals/circuit-reader36-guard-before.png",
+  "caption": "Recorded crowd hash compared with the installed guard change.",
+  "source": "docs/coordination/circuit-reader36-guard-before.md",
+  "hash": "518b323d0e7bfe367f02610663f1262a1e6fc42fbdf66cdf0a89cb94f6f700e2"
+}

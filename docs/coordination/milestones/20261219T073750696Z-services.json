@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:37:50.696Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K register trial preserves the fitted plan",
+  "paragraph": "R-0039 · k-phase for topography. Two scratch runs agree. The proposal separates the well trace from water service in 406, records the divided outlet and keeps both uses unresolved. All 31 trial tests pass. Five false claims fail. Two native location checks become stale as expected. The board also flags coordination and markers. Two additional survey text edits would reopen 16 more approvals and are omitted. The current files and earlier wash study remain intact. Independent review required.",
+  "image": "docs/coordination/visuals/k-phase-trial-20261219.png",
+  "caption": "Approval counts and native stages from the isolated patch compared with a separate survey edit trial.",
+  "source": "docs/coordination/K-PHASE-20261219.md",
+  "hash": "a200bd4b44c6206644a9635ed3be3689a94495d8d61c40f8487c3c870f8bb731"
+}

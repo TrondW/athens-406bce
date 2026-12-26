@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:19:14.018Z",
+  "task": "services",
+  "who": "wash-night",
+  "title": "Water props remain inside closed houses",
+  "paragraph": "Completed the six-property desk study on atlas 594c54ad. All 4,491 exterior water paths matched. The 217 household water props were present, but all 3,472 sampled standing points hit their house collider. Five points on the open 8190 passage cleared the same test. The chart separates route length, repeated assignment and well frontage. Entrance permission, disposal, loaded movement and independent field review remain open.",
+  "image": "docs/coordination/visuals/wash-night-model-20261219.png",
+  "caption": "Model study of six exterior water journeys and their provider frontage flags.",
+  "source": "docs/coordination/WASH-NIGHT-20261219.md",
+  "hash": "dab7a9762966bee32c00a49249f5e8a3de078546b2ab5923da094c918072608b"
+}

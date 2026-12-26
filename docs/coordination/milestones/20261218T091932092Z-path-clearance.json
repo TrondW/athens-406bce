@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:19:32.092Z",
+  "task": "path-clearance",
+  "who": "city-life",
+  "title": "Two household stairs lose ground support",
+  "paragraph": "Returned to east after extending the walk uphill toward the doors. All ten landing-to-street round trips stayed grounded with 8,931 trunks and six moving carts. Two 3.77 m entrance flights lost support on repeat tests. Trace 4643 had 27 airborne frames outward and 2 back. Trace 2864 had 36 and 3. All turns were reached. Keep the repaired routes and check the stairs on export ee7d6d60. The controller replay excluded residents and animals.",
+  "image": "docs/coordination/visuals/path-retest-steps-20261218.png",
+  "caption": "Six exterior approaches at 60 Hz. The bars show frames without ground support. The earlier walks began at the foot of each stair.",
+  "source": "docs/coordination/PATH-RETEST.md",
+  "hash": "a2bfa0309751f9c57feaa13b2fbcd96e15c1779cf32b32ab9500ba815badfe03"
+}

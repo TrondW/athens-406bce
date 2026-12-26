@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:33:05.521Z",
+  "task": "markers",
+  "who": "marker63",
+  "title": "Grading guidance leaves the research map unchanged",
+  "paragraph": "The atlas stayed byte identical after the guide update. All 1759 source references resolve. The 37 unplaced records remain without pins. Five earlier pointer selections match the installed controls. New grading guidance does not establish measured features.",
+  "image": "docs/coordination/visuals/marker63.png",
+  "caption": "Counts of points, lines, areas and unplaced records in the accepted atlas.",
+  "source": "docs/coordination/marker63.md",
+  "hash": "76805f19df8d98c473659651d25288304acfb79af8b000ad16ae666c9f50ab35"
+}

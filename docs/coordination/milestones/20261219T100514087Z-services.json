@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T10:05:14.087Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two waiting places keep the axle outside braking distance",
+  "paragraph": "Cart-window tested 132 and 3145 at both radii, three rates and three cart positions. All 36 completed both legs without stopping cart 4. During the waits the nearest axle stayed over 12.33 m away. On 3145, near (−732.97, −130.31), a 420 mm ring around the resting walker differs from the centre by up to 60.75 mm. On 132 this reaches 79.64 mm. Check planted feet, visibility and occupation before relying on either location. This is a private six-cart experiment without residents.",
+  "image": "docs/coordination/visuals/cart-window-refuge-20261219.png",
+  "caption": "Axle separation and local height changes on two existing approaches to landing 1192",
+  "source": "docs/coordination/evidence/cart-window-approach-refuge-20261219.jsonl",
+  "hash": "23cb07a243484712e97e4416a1f11db08fef3cebd20bf1ea52b5a9acc53b32f5"
+}

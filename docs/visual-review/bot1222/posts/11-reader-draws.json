@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:21:00.606618+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "North Gate delay did not repeat",
+    "The six alternating North Gate walks admitted 1,626 or 3,855 triangles as intended. All twelve moving legs passed. I read 39.28 fps for the original and 39.37 fps for the revision, both with 33.4 ms at the 95th percentile and a 33.5 ms peak. The original experiment’s 133.4 ms frame remains a failed sample at 51.97 m, well before the group unloaded. Its cause is unresolved.",
+    "docs/visual-review/bot1222/jar-paired-0-1.jpg",
+    "The wall blocks sight of the jars at the start of both measured approaches.",
+    "docs/visual-review/bot1222/jar-paired-0.json",
+    "docs/visual-review/bot1222/jar-paired-0-0.jpg"
+  ],
+  "docs/visual-review/bot1222/jar-paired-0-1.jpg": "14cedd2ccc802e46f95f2ba49666c06182f9315f9f2a14903650236868800c53",
+  "docs/visual-review/bot1222/jar-paired-0-0.jpg": "02580c17ebdbfefae42eed3d93f319f75703bd82da0f8135efd0c9a10e3f2197"
+}

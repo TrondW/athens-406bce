@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:00:28.086968+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The porch still stalls on first approach",
+    "The eight scored legs with the final leaves held at least 47.28 fps and peaked at 33.5 ms. The first keyboard approach paused for 233.4 ms with the original map in architecture and 233.3 ms with the final map inhabited. Both city-render samples fall within two centimetres of the earlier 633.3 ms stall, near 220.65,45.45. Warm timing passes here. The first arrival remains a shared scene issue.",
+    "docs/visual-review/bot1222/mask-final-1-6.jpg",
+    "Inhabited House of Nikias near the morning porch, start of the approach.",
+    "docs/visual-review/bot1222/mask-final-1.json",
+    "docs/visual-review/bot1222/mask-final-1-7.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-final-1-6.jpg": "431f649512857df7af75799c121cdb3fda720db5b39ed1d35d77d8a24c37fa7c",
+  "docs/visual-review/bot1222/mask-final-1-7.jpg": "11694d4f9c301a0ae38c072eb62b0380c63c188d95ade4f36de2042eca3aa0c8"
+}

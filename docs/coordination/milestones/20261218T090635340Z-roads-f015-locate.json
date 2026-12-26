@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:06:35.340Z",
+  "task": "roads-f015/locate",
+  "who": "road-critic",
+  "title": "Three road locations at Makrygianni",
+  "paragraph": "I reproduced roads-survey’s three-point map fit and checked the streets against the excavated sections. The Weiler diagonal meets the proposed Phaleron approach. The Vyronos segment ends 72 m away, so the map leaves the connection open. The three location reviews passed within their search areas. The southern gate and the earlier road surface remain uncertain.",
+  "image": "docs/coordination/visuals/makrygianni-locations.png",
+  "caption": "North-up model comparison with 100 m grid. The dotted gap joins study endpoints for measurement only. Road 11 remains a hypothesis.",
+  "source": "docs/coordination/MAKRYGIANNI-LOCATE.md",
+  "hash": "40dd11b4b0b7a0ddd4120a4c013c9036eab7a9b023615a13737b53497340d9f5"
+}

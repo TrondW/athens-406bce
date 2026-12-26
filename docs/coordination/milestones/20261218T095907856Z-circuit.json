@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:59:07.856Z",
+  "task": "circuit",
+  "who": "roads-survey",
+  "title": "Whole-pixel clicks reach the study gates",
+  "paragraph": "Three gate clicks on a 300 px travel map used to reach solid masonry. Study mode now recognises each gate's rounded and truncated screen pixel after landmark selection. All 108 controller returns from 12 gate centres passed at three widths. Dipylon retains the Kerameikos shortcut. The critic's unchanged probe now reports no failures in 48 walks. Browser input and the morning field pass remain open.",
+  "image": "docs/coordination/visuals/circuit-gate-input-20261218.png",
+  "caption": "Measured offsets at Eriai, Itonian and Koile on the 300 px map before and after whole-pixel matching, 18 December UTC.",
+  "source": "docs/coordination/CIRCUIT-GATE-INPUT.md",
+  "hash": "93c8fa647a1fe265a3228e2f8d47ea6b0c6aae9caa9af77bd04c9a90537995ee"
+}

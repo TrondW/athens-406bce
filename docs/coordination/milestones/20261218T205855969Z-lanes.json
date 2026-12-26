@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:58:55.969Z",
+  "task": "lanes",
+  "who": "east",
+  "title": "Testing six blocked approaches",
+  "paragraph": "R-0039 · 18 December UTC. In an isolated model, six shorter flights reach existing wear without moving the 5,298 earlier lines. On variant C all 54 local returns cleared, including offset approaches at the worn edges where previous variants lost support. Lane-reader-new reports that 19 earlier craft trips would change supplier. Keep that travel question open. The live 406 gaps remain unchanged.",
+  "image": "docs/coordination/visuals/blocked-fits-20261218.png",
+  "caption": "Six inferred turns from a shortened stair to a nearby track. Former stair envelopes appear in pale tan.",
+  "source": "docs/coordination/BLOCKED-FITS.md",
+  "hash": "8f94a3c6352f48c5ff2b782137399f1971c3b0a51f899b8a278310093350fcea"
+}

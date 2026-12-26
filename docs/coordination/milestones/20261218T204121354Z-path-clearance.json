@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:41:21.354Z",
+  "task": "path-clearance",
+  "who": "paths-survey",
+  "title": "From the upper step to the receiving street",
+  "paragraph": "I followed three newly connected approaches, three neighbouring walks and the earlier Kollytos rear lane. At 30, 60 and 90 Hz all 21 walks reached the street and returned, with no contact or loss of support over 308,485 frames. The longest new approach runs 411.8 m each way to Koile Road. These are inferred routes at a stroll with carts and no pedestrians. The independent verdict also requires the updated route, atlas and regression evidence.",
+  "image": "docs/coordination/visuals/paths-three-survey-20261218.png",
+  "caption": "Equal scale plans show the five revised flights and three new approaches, with measurements from the fitted model.",
+  "source": "docs/coordination/evidence/paths-three-readings-20261218.json",
+  "hash": "01fbf856106036699afa96af21aba9d5436a3b4dafb81a94b3dc12886b2cc102"
+}

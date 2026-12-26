@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:49:04.569Z",
+  "task": "civic",
+  "who": "east",
+  "title": "Separating the temple date from the bronze pair",
+  "paragraph": "18 December 2026 UTC. The Hephaisteion label in revision 65006a8f dates the temple broadly to the fifth century and names the event around 416/415 BCE as the installation of the cult images. Both flanks now give the registered period in the open and colonnaded interpretations. The diagram shows one disputed chronology. Four controlled walker lookups and 78 civic tests passed. No geometry changed.",
+  "image": "docs/coordination/visuals/hephaisteion-label-65006a8f.png",
+  "caption": "The 2024 proposal for the construction sequence, the date of the bronze pair and the current visitor label.",
+  "source": "docs/coordination/CIVIC-DATE.md",
+  "hash": "cd87f08bc8afdabff85b62e92379dd373beb7c4d66c107ad7693c8e7b5212841"
+}

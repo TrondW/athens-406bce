@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summer on the Ilissos · Athens</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#181b17;color:#f8f5e8;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1440px,94vw,calc(156vh - 220px));min-width:min(94vw,740px);margin:clamp(16px,3vh,44px) auto}
+header,nav,footer{display:flex;gap:12px 22px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:#ddc49a}
+h1{font:400 clamp(32px,4vw,60px)/1.1 Baskerville,"Iowan Old Style",Georgia,serif;letter-spacing:-.025em;margin:6px 0}
+nav{justify-content:flex-start;border-bottom:1px solid #475040;margin:12px 0 16px;row-gap:0}
+a,button{font:inherit;color:#c5c9ba;text-decoration:none}
+a{color:#efd5a6;border-bottom:1px solid #89734d}
+button{cursor:pointer;border:0;border-bottom:2px solid transparent;background:none;padding:10px 0}
+button[aria-pressed=true],button:hover,a:hover{color:#fff;border-color:#e6c896}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;--split:42%;background:#242a24}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#earlier{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{opacity:0;cursor:ew-resize;z-index:3}
+figure:focus-within{outline:3px solid #efd5a6;outline-offset:4px}
+i{position:absolute;inset:0 auto 0 var(--split);border-left:2px solid #fff9df;filter:drop-shadow(0 0 3px #202012)}
+i:after{content:'‹   ›';position:absolute;top:50%;left:-1px;translate:-50% -50%;border-radius:100%;background:#fff9df;color:#20231d;font:22px/38px Georgia;text-align:center;width:38px;white-space:pre}
+b{position:absolute;top:14px;background:#121710cc;padding:4px 10px;font-size:12px;font-weight:500;letter-spacing:.05em}
+#left{left:14px}#right{right:14px}
+footer{margin-top:15px;align-items:baseline;color:#c8ccbd;font-size:14px}
+p{margin:0;max-width:76ch} em{color:#fff6db}
+@media(max-width:680px){nav{font-size:13px;gap:0 14px}b{top:6px;font-size:10px}#left{left:6px}#right{right:6px}}
+</style>
+<main>
+  <header>
+    <div><small>Athens &nbsp; · &nbsp; Summer 406 BCE</small><h1 id="title">Summer on the Ilissos</h1></div>
+    <a id="walk">Walk to this plant ↗</a>
+  </header>
+  <nav aria-label="Field comparisons">
+    <button>Riverbank</button><button>Leaf detail</button><button>Caper shoots</button><button>Daily bloom</button>
+  </nav>
+  <figure>
+    <img id="current" alt="">
+    <img id="earlier" alt="">
+    <i aria-hidden="true"></i><b id="left"></b><b id="right"></b>
+    <input type="range" min="0" max="100" aria-label="Compare the two views" aria-describedby="caption">
+  </figure>
+  <footer>
+    <p id="caption" aria-live="polite"></p>
+    <a href="../coordination/Board.html#summer-shrubs">Review status</a>
+  </footer>
+</main>
+<script>
+const cases=[
+  ['Summer on the Ilissos','early-bank','d-bank','548.43,467.62,2.378,-.295',15,
+    'The chaste tree sends up lilac spikes beside the river. Follow each stem down to the new side shoots.'],
+  ['Five leaflets to a stem','a-spikes','d-spikes','546.69,469.37,-.81,-.19',9,
+    'Look across the lower edge of the morning view for the taper of each leaflet and its pale midrib.'],
+  ['Capers on the dry slope','a-slope','d-slope','-168.04,35.58,-2.42,-.907',18.75,
+    'In the evening light, look for cupped leaves, arching shoots and violet stamens inside the white flowers.'],
+  ['A caper through the day','d-closed','d-opening','-168.04,35.58,-2.42,-.907',6.6,
+    'Both views use the revised model. The early flowers have dropped their petals by afternoon. Green buds remain.']
+];
+const get=id=>document.getElementById(id),buttons=[...document.querySelectorAll('button')];
+const figure=document.querySelector('figure'),slider=document.querySelector('input');
+function split(){
+  figure.style.setProperty('--split',slider.value+'%');
+  get('left').hidden=slider.value<20;
+  get('right').hidden=slider.value>80;
+  slider.setAttribute('aria-valuetext',slider.value+'% '+get('left').textContent);
+}
+function visit(i){
+  const [title,a,b,pose,hour,text]=cases[i];
+  const labels=i===3?['15:00','06:36']:['Before','After'];
+  get('title').textContent=title;
+  get('walk').href='../../?spot='+pose+'&hour='+hour+'&people=0';
+  get('caption').textContent=text+' Drag the divider or use the arrow keys.';
+  buttons.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+  for(const [j,id] of ['earlier','current'].entries()){
+    get(id).src='../coordination/visuals/olea-herb-20261219-'+[a,b][j]+'.jpg';
+    get(id).alt=title+' · '+labels[j];
+    get(j?'right':'left').textContent=labels[j];
+  }
+  slider.value=i===2?33:42;
+  split();
+}
+slider.oninput=split;
+buttons.forEach((btn,i)=>btn.onclick=()=>visit(i));
+visit(0);
+</script>
+</html>

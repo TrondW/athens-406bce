@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:29:44.068Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Carrying a parcel to the board",
+  "paragraph": "Buyer-turn tested all 97 boards, both starts, one moving person at a time. At 60 Hz both the loaded shopper and seller met the route and stop tests at 35 original and 39 trial displays. The 25 moved boards rose from six to 13. Eight earlier successes failed, including six unchanged bakery pitches with new loaf positions. At 2653 and 3570 the seller’s test parcel clips the board. Keep these first results alongside adjusted turns. No occupied field evidence.",
+  "image": "docs/coordination/visuals/buyer-turn-walk-20261219.png",
+  "caption": "First return trials at all 25 moved boards and role counts for all 97, original 70c5bc9a and isolated d686b931.",
+  "source": "docs/coordination/evidence/buyer-turn-walk.mjs",
+  "hash": "be83cc5d1d89a7ab0d5eae29ac1c06a2b52595a284fddd8f6e728c339ba9cd2f"
+}

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-22T10:01:34.341Z",
+  "label": "Raw source and native-size local browser diagnostic. No modifications to the scan or scene source.",
+  "asset": "external_assets/pbr/models/props/grass_medium_02.glb",
+  "sha256": "bdf3ce4b44a19afc257700010ad1ece4964fc8403dda84ab5b7207367364d027",
+  "texture": {
+    "width": 512,
+    "height": 512,
+    "pixels": 262144,
+    "opaque": 262144,
+    "pureBlack": 222226,
+    "triangles": 1399,
+    "blackCentres": 105,
+    "mean25": 255
+  },
+  "method": "Sample the nearest source texel to each triangle UV centroid with GLTFLoader flipY false. Centroids do not weight triangle area. RGB is the mean in 8-bit display space. Screen statistics use the fixed rectangle [80,360] through [1379,779]. Compare both baseline frames at each pixel to the isolated hidden draw. Count persistent dark samples at <=45 in both controls. Count how many brighten to >70 when the material alone uses a uniform straw colour. The grass moves in wind, so all fixed-screen comparisons are approximate and include subpixel edge drift.",
+  "maxEyeDisplacement": 0,
+  "draw": {
+    "mesh": "ilissos:pasture-polyhaven-grass:0",
+    "count": 385,
+    "initial": {
+      "type": "MeshStandardMaterial",
+      "name": "ilissos-pasture-grass-0",
+      "finish": "leaf",
+      "version": 1,
+      "node": false,
+      "colorNode": false,
+      "customLight": false,
+      "alphaTest": 0.2,
+      "map": [
+        512,
+        512,
+        "srgb",
+        4,
+        1008
+      ],
+      "colors": false
+    }
+  },
+  "material": {
+    "type": "MeshStandardMaterial",
+    "name": "ilissos-pasture-grass-0",
+    "finish": "leaf",
+    "version": 1,
+    "node": false,
+    "colorNode": false,
+    "customLight": false,
+    "alphaTest": 0.2,
+    "map": [
+      512,
+      512,
+      "srgb",
+      4,
+      1008
+    ],
+    "colors": false
+  },
+  "counts": {
+    "on": 13819,
+    "absent": 16,
+    "solid": 193,
+    "shape": 11738,
+    "back": 14089,
+    "both": 9284,
+    "removed": 8585,
+    "bright": 8206
+  }
+}

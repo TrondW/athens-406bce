@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:25:07.592Z",
+  "task": "water-port",
+  "who": "water40",
+  "title": "Reached the central quay from Asty",
+  "paragraph": "Nine controls reached in 12,878 moving frames without a restart. Grain and stone intrude on the avenue despite uninterrupted passage. The largest foot-height change was 6.75 cm on the descent. The return and Middle gate are still underway.",
+  "image": "docs/coordination/visuals/water40-asty-quay.jpg",
+  "caption": "Kantharos quay turn, quiet city, 15:15",
+  "source": "docs/coordination/evidence/water40-asty-out.jsonl",
+  "hash": "8bce5144206c087df723e130d0078fd25605b33299f930e3dd0bffedfa67f429"
+}

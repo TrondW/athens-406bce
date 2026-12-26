@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:53:52.790Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The plinth clears but a kerb remains",
+  "paragraph": "Boundary-stone steered 21 assignments past both solid markers from either end with two shifted approaches. All 126 guided circuits came back, but only 42 cleared the full controller checks. A further test of the road mesh at the workshop caught the controller foot 141 mm from stone. The 75 mm limit stands. The traces show the original and nominal outbound paths at 60 Hz with six carts reset per circuit.",
+  "image": "docs/coordination/visuals/boundary-stone-trial-20261219.png",
+  "caption": "Two scaled plans compare original and guided controller paths at the Agora and workshop markers.",
+  "source": "docs/coordination/BOUNDARY-STONE-20261219.md",
+  "hash": "38484c4b7cc9e3fc2ee35db7ffde40d31324c82a28109e6a27648e958e033598"
+}

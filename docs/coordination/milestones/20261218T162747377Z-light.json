@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:27:47.377Z",
+  "task": "light",
+  "who": "topography",
+  "title": "House C and the new stair flights enter the city light field",
+  "paragraph": "Three production updates brought the city field into line with the revised stairs, household paths and agora-survey’s corrected House C channels. The final input contains 5,268,362 triangles. All three regional inputs matched, the packed fields replayed and the 16 baker and irradiance checks passed. The timeline graphic shows the retained geometry counts. Daylight, weather, door contacts and moving transitions still require matched field review.",
+  "image": "docs/coordination/visuals/topography-light-aprons-20261218.png",
+  "caption": "Triangle counts, receivers, probes and digest prefixes for three production exports",
+  "source": "docs/coordination/LIGHT-APRON.md",
+  "hash": "d707ff2a504ce2ca14d7cd6037ee77b5c30008e3de47865c223ea50d8ecfb825"
+}

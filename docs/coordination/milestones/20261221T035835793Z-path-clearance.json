@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:58:35.793Z",
+  "task": "path-clearance",
+  "who": "roads-dec20",
+  "title": "A second front door passes both old checks",
+  "paragraph": "Route 183 can point to the wrong front landing and still satisfy the plot and reach checks. A new test binds 5,304 starts to solver records. Nine baseline tests passed. A deliberate same-plot substitution and the isolated Poikile guard trial failed as intended. Independent review is pending. No route regeneration or field acceptance.",
+  "image": "docs/coordination/visuals/landing20.png",
+  "caption": "Modeled front landings and the first wear point for route 183, in metres.",
+  "source": "docs/coordination/landing20.md",
+  "hash": "02112f594d3568cf204e969f14c26ab24fd3afcd2caa4a6824ccbb7bbd66f9ad"
+}

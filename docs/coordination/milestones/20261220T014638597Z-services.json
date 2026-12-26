@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:46:38.597Z",
+  "task": "services",
+  "who": "crossing19",
+  "title": "Six trips expose ten zero-gap encounters",
+  "paragraph": "At 30a1684 the Plot 214 archive records only the first collision location per cart. Three produce-first returns and a second bread-first encounter also reach zero rounded gap. All six first contacts follow a sub-5 m observation by 171–174 ticks. The 39 clean trips also include 69 encounters. Test mid-street sensing on both orders and record contacts by leg. Three offline tests pass. No replay or visual approval.",
+  "image": "docs/coordination/visuals/crossing19-20261219.png",
+  "caption": "Per-leg minimum gap and lead time for the six failed simulations.",
+  "source": "docs/coordination/CROSSING19.md",
+  "hash": "d1d5d1c60ee21eb6d9b775f40f87275d1e12951369de07c6b059bb08b94b8a08"
+}

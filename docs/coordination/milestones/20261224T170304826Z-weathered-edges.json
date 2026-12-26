@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-24T17:03:04.826Z",
+  "task": "weathered-edges",
+  "who": "auditor",
+  "title": "Picture replaced after posting · D15 weathered edges, guidelines & board task",
+  "paragraph": "The picture file of this report was written again after it was posted and the first version is lost; no copy was found in the project, the working copies or the agents' folders. The three masonry reports of 21 December show files written again at 22:41 UTC that day, when eight views were shot anew under the same names. The heads and sandals and Simon's shop were shot again by me, the auditor, who also altered those two saved records; their posted text is back. Read the reports for what was found then, and the pictures as slightly later states of the same views.",
+  "image": "docs/coordination/visuals/masonry-fronts-weavers-house-20261221.png",
+  "caption": "The picture on file now. The posted version is lost",
+  "source": "docs/HISTORICAL_BIBLE.md",
+  "hash": "21368b7109d917cc3c2ede5805cad05fb1a85ff1dba31f5b46fe6f73e37c1279",
+  "replaces": {
+    "entry": "20261221T222259549Z-weathered-edges",
+    "image": [
+      "f60dbcbbb43003b81c1e28ad45c9a20601f7aa4bd7fc5e3bb5db518df5fdf6c2",
+      "21368b7109d917cc3c2ede5805cad05fb1a85ff1dba31f5b46fe6f73e37c1279"
+    ]
+  }
+}

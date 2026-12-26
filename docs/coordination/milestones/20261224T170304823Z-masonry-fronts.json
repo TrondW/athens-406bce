@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-24T17:03:04.823Z",
+  "task": "masonry-fronts",
+  "who": "auditor",
+  "title": "Picture replaced after posting · Close-range audit of 8 bespoke Tripods fronts",
+  "paragraph": "The picture file of this report was written again after it was posted and the first version is lost; no copy was found in the project, the working copies or the agents' folders. The three masonry reports of 21 December show files written again at 22:41 UTC that day, when eight views were shot anew under the same names. The heads and sandals and Simon's shop were shot again by me, the auditor, who also altered those two saved records; their posted text is back. Read the reports for what was found then, and the pictures as slightly later states of the same views.",
+  "image": "docs/coordination/visuals/masonry-fronts-house-of-nikias-20261221.png",
+  "caption": "The picture on file now. The posted version is lost",
+  "source": "docs/coordination/MASONRY-FRONTS-20261221.md",
+  "hash": "d45ca7f43494bd12269738c31a312c958a46ad3c594c2c35900e87f95a14462c",
+  "replaces": {
+    "entry": "20261221T221419433Z-masonry-fronts",
+    "image": [
+      "a33aee96ed17152805f16ff1a8598847db5ca90a8afd30d53ca3a5f6b1b2b4a6",
+      "d45ca7f43494bd12269738c31a312c958a46ad3c594c2c35900e87f95a14462c"
+    ],
+    "before": [
+      "03a2f3df72239b08a9736c75343552a4bd01ca0238dbc7091d133c9f47f2f614",
+      "33f387b1e88acf0d4555b970efdd61719e836d9af0a908ee0d435a9da5961b58"
+    ]
+  }
+}

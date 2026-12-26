@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:02:21.375Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Walking past the produce board",
+  "paragraph": "19 Dec 2026 UTC · Market-turn for topography. On paths 1dc42c9e the Areopagus foot pass took a walker into a produce trestle for 139 frames. A western bend adding 0.65 m each way cleared the trip between wear points at 30, 60 and 90 Hz. It leaves the nominal pass by 0.34 m. The eastern line failed the support screen. Local loaded supply and shopping turns clear separately. Hold household service on stairs 6077 and 4929, cart 0 and occupied verge review. Isolated study for provision-reader. No shared scene edits.",
+  "image": "docs/coordination/visuals/market-turn-plan-20261219.png",
+  "caption": "Modeled foot pass with measured tracks on both sides of the produce board and peak local support changes.",
+  "source": "docs/coordination/MARKET-TURN-20261219.md",
+  "hash": "40c252c0939ae13e30954dba809ad51bc6b13b0f218df32f9e803c1371fca6a2"
+}

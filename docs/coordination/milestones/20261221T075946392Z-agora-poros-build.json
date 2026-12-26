@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T07:59:46.392Z",
+  "task": "agora-poros/build",
+  "who": "camera36",
+  "title": "The Poros camera holds steady at rest",
+  "paragraph": "The revised shoulder and lifted path cleared the two stationary returns. All 1,440 sampled views held still without avatar switches. A recovery check exposed a separate ledge jump. Limiting terrain lift cut the largest 60 Hz release step from 1.002 m to 0.098 m. Independent retest and live movement checks remain open.",
+  "image": "docs/coordination/visuals/camera36-rise.png",
+  "caption": "Last 24 camera reach samples at the north gate and synthetic ledge, comparing the prior trial and the revision at 60 Hz.",
+  "source": "docs/coordination/camera36-rise.md",
+  "hash": "b0a950125f145b51dc2d5fcc628b8037ba2fd8ad943abc58031000725dcef40d"
+}

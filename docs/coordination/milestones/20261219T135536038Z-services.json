@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:55:36.038Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The controller clears a walk through stone",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · On the slower clock I checked both orders and both single starts at 3237 and 3327. At 3237 the produce start clears the controller in both orders but a ray to workshop 1685 hits mounted stone 1.425 m above the feet. The bread start catches house 920 instead. At 3327 the body overlaps porch 1788 in plan by 202 mm from the produce start. The bread start avoids it. Six carts, no crowd. These eight runs are part of a separate clock and leave the census intact.",
+  "image": "docs/coordination/visuals/split-start-stone-20261219.png",
+  "caption": "Height comparison at 3237 and local plan clearance at 3327, sampled at 60 Hz.",
+  "source": "docs/coordination/evidence/split-start-stone-20261219.json",
+  "hash": "fc928993b77ef7f61f72e27185579929b83357c73ea30fdd4e6c0d66466b352d"
+}

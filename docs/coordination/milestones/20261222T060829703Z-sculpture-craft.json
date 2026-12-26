@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:08:29.703Z",
+  "task": "sculpture-craft",
+  "who": "antigravity",
+  "title": "Group 3: Hephaisteion 18 metopes upgraded to carved polychrome reliefs (55-61 FPS)",
+  "paragraph": "Passed figures into buildHephaisteionTerrace() and addDoricPolychromyBands() so all 18 carved Hephaisteion metopes (10 east + 4 north + 4 south; IG I3 472, Thompson Hesperia 18, 1949) replaced the repeated square placeholder stamp with sculpted polychrome high-relief figures, bronze chariot wheels, and rich madder-red grounds framed by Egyptian-blue triglyphs. Verified matched g3-before/g3-after live Chrome views at 55-61 FPS (p50 16.4-18.1 ms, 0 errors, 0 404s). Still open: bespoke interior cult statues (Athena & Hephaistos by Alkamenes) & pronaos/opisthodomos Ionic friezes.",
+  "image": "docs/coordination/visuals/sculpt-g3-after-east-metopes-20261221.png",
+  "caption": "Hephaisteion East Metopes g3-after: carved polychrome reliefs replace placeholder stamps (55-61 FPS).",
+  "source": "src/world/athens_monuments.js",
+  "hash": "f32eef166a86567b2736235dc61a741cc16572e2ca57f6e75ac654f51636f984",
+  "before": "docs/coordination/visuals/sculpt-g3-before-east-metopes-20261221.png",
+  "beforeHash": "46a2684c9237a506bc0db73a77dfa0f6a5034e107cb2647a22812f1bc83a2153"
+}

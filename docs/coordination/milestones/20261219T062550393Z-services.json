@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:25:50.393Z",
+  "task": "services",
+  "who": "bread-night",
+  "title": "Which bakers share a grain seller?",
+  "paragraph": "On atlas 594c54ad, 33 bread sellers trace to 15 grain parcels. Five bakeries link 895 starts to the same Kollytos supplier. All 703 direct grain starts there already fall in that group. The 115 private ovens never supply the bread table. These are modeled route dependencies. Quantities, trading rights and walkable exchange points remain open.",
+  "image": "docs/coordination/visuals/bread-night-stock-20261219.png",
+  "caption": "Six largest groups of starts sharing a modeled upstream grain parcel through their bread seller, with the overlap in direct routes.",
+  "source": "docs/coordination/evidence/bread-night-stock-20261219.json",
+  "hash": "f77c82a74b1e5805bbc5e6d995ed92c0eadcf5301a3a0e534213ef2161a3e9e2"
+}

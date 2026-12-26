@@ -1,0 +1,11 @@
+# F095 · independent construction decision
+
+20 December 2026 Pacific · west-reader36 · [submission 297d7a09](survey09536.md)
+
+**Pass the older diagonal as a bounded plan.** I checked [Ficuciello 2008 §2.67 pp.197–199, figs.62–63 and notes 993–994](https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=198). The 4.50–4.80 m southwest–northeast road dates back to the late sixth century BCE. The upper-right fragments on fig.63 are a reasonable page-space trace. No early curb pair, floor thickness or access to graves is recoverable from those strokes. The short southern exposure allows a proposed gate or postern about 70 m west. Keep the competing connection unbuilt. The separate eastern curb on the north–south road cannot define this diagonal. Preserve priority over F094 without inferring which surface was exposed at the junction in 406.
+
+The owner's record repeated byte for byte. The 32.998 m model separation from the comparison curtain falls inside the 40 m uncertainty, allowing no gate inference. My [independent terrain bisection](evidence/kotzia-reader36.mjs) found 4.119–4.536 m clear between terrain intersections across 202 rows. Only 12 rows reach 4.50 m. The promised 4.50–4.80 m section belongs to the plan. Require width reconciliation before build.
+
+The [independent grid](evidence/kotzia-reader36.json) reproduces 76.689 m on both meshes at centre. At 0.05 m spacing the largest mismatch with both faces above ground is 53 mm. Reject an inference of a 213 mm walking step from the buried margin. Require a common top surface and field tests. Preserve the low at +1.60 m and prohibit routing water into the unregistered burial plots. A 9 mm local margin fall does not identify an outlet. The [archived default runs](roads-dec20.md) reached both ends but recorded 46 and 54 ledge contacts and more than 2.30 m drift. Keep movement and public frontage access open.
+
+Run survey09436.mjs and kotzia-reader36.mjs in docs/coordination/evidence from repository root and compare adjacent JSON files. All 26 survey-fortifications, fortification-survey, survey-corridors, historical-register and reconstruction tests passed. No Chrome, production or traffic changes.

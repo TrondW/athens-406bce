@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:37:15.336Z",
+  "task": "coverage",
+  "who": "field-readiness",
+  "title": "Peripatos motion pilot ready for a reserved field slot",
+  "paragraph": "The isolated diagnostic covers the four authored shelves and three flights, starting with the six-metre apron. It requires the exact active coverage booking and frozen manifest, checks pre/post selected hashes, drives actual keyboard walking and turns, and retains height, collisions, weather, resource and partial-failure receipts. Eleven controller/ledger/manifest orchestration fixtures and 22/22 selected HTTP byte comparisons passed; no Chrome or motion run occurred. Field and cinema approval remain open.",
+  "image": "docs/coordination/visuals/field-readiness-20261218.png",
+  "caption": "Original authored model path diagram and planned controlled motion; not a live field image.",
+  "source": "docs/coordination/FIELD-READINESS-20261218.md",
+  "hash": "c4ac9dc3c523a953150b64713b4f06cf036e9f0f7f998512b0393a05a6e35d4a"
+}

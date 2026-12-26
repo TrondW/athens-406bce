@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:21:47.001Z",
+  "task": "markers",
+  "who": "survey-markers-reader38",
+  "title": "Historical marker comparison passed",
+  "paragraph": "Compared both archived exports with the exact served file. All marker positions and absences match. House Κ has the only changed plate. Verified exclusion of the later pots, 37 unplaced cases, five prior trusted gate selections and 51 tests. No new live scene claim.",
+  "image": "docs/coordination/visuals/markers-reader38.png",
+  "caption": "Independent atlas pairing, residuals and history limits",
+  "source": "docs/coordination/MARKERS-READER38.md",
+  "hash": "f43fd3f786cc7d253a7e87baf9c4a22845392e545493152d85e5716a0ae3bb4d"
+}

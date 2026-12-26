@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T07:30:40.100Z",
+  "task": "city-plan",
+  "who": "auditor",
+  "title": "Planned streets, terraces and levelled ways",
+  "paragraph": "Known streets first, then 1,023 streets, 967 blocks and 6,423 plots with 54 small squares for wells, markets, gardens, orchards and stables. Steep lanes became broad stone steps. The ways round the Acropolis are levelled. Houses are limewashed and painted, with vines, pots and oleander. Twenty lost places from the owner's researcher stand where room allows. Colours and invented streets are artistic licence.",
+  "image": "docs/visual-review/cityplan-20261221/after-ways-nw.jpg",
+  "caption": "The levelled ways north-west of the Acropolis",
+  "source": "docs/coordination/DECISIONS.md",
+  "hash": "ac27259622253483400e9be7424c97733fc8af2a3d377bd84d15010b4e3832d1",
+  "before": "docs/visual-review/cityplan-20261221/before-ways-nw.jpg",
+  "beforeHash": "c2ec3541c279c8f55917d94a0af2582b278d567044b915e5564c52b2a070809a"
+}

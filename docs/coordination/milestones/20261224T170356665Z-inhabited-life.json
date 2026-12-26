@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-24T17:03:56.665Z",
+  "task": "inhabited-life",
+  "who": "auditor",
+  "title": "47 herms to find and return to",
+  "paragraph": "Greet a herm and it stays on the map as a place to go back to. The way takes its true walking time, and shut gates, the horse and the hour still count. It works in the story and in the free walk. The stones stand at gates, crossings and doors, some with the faces hacked in 415. Travelling by herms is a game choice, not history; the bodies are simplified and the note says so.",
+  "image": "docs/coordination/visuals/herms-on-the-map-20261224.jpg",
+  "caption": "The map with the herms that have been greeted",
+  "source": "test/herms-game.test.mjs",
+  "hash": "b89842b3671ddea499d4b72c4e601f51b9b2cb652ca16f538d45621441d3cf05"
+}

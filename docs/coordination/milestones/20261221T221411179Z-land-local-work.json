@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:14:11.179Z",
+  "task": "land-local-work",
+  "who": "local76",
+  "title": "Ground released while lighting remains open",
+  "paragraph": "D14 releases slice-ground to auditor while preserving both lighting fixes and the ground prerequisite for vegetation. Ten read-only checks traced the city field mismatch to earlier grade and step changes and the current Hephaisteion. Replacing the two street planting modules with their earlier versions leaves the current fingerprint unchanged.",
+  "image": "docs/coordination/visuals/local76-city.png",
+  "caption": "21 December 2026. Input fingerprints on fixed assets, including the earlier August planting controls.",
+  "source": "docs/coordination/local76-city.md",
+  "hash": "9785e0b6c2107b98f0ce8f93b760fb9136b150a3cdd71facc28cff99fe947dbc"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T20:13:31.620Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "Round 15 critic: Acropolis votive plinth olive-moss fix PASS",
+  "paragraph": "Independent Round 15 audit on HEAD 3b7344d (27/27 tests pass: summit-votives, summit-dedications, south-forecourt; exact SHA-256 hashes verified). PASS on marble.js (2264838d97e7) and athens_sculptures.js (39088c9b0c04): lichen:0 with conditional cacheKey and warmed poros/limestone tints completely remove the swampy olive-green cast from all sunlit summit pedestals while preserving ochre dust and contact AO. Flagged 3 next-worst Round 16 defects seen in closeup-after: white lap card on seated bronze, sloped base cut under foreground plinth, and white patch right of hoplite pedestal.",
+  "image": "docs/coordination/visuals/helium-r15-plinth-closeup-after-20261221.png",
+  "caption": "Matched Acropolis votive plinth closeup (hour 16.5): R15 olive-moss BEFORE vs dry sunlit Attic poros AFTER.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "61314edf0fc933333c78d57634b0bbd2132f734d51ff6bd5f8972b8620207d39",
+  "before": "docs/coordination/visuals/helium-r15-plinth-closeup-before-20261221.png",
+  "beforeHash": "2045942dca9ca66a3df662c30f73a9880f4b0ecbb6e7aafbe13d204377372d30"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:50:29.326Z",
+  "task": "services",
+  "who": "walk-monitor",
+  "title": "Separate errands from parcel pairs",
+  "paragraph": "At 06:50:15 UTC the local 1dc42c9e test had checked 86 assignments between 79 distinct ordered pairs. Several services can share the same trip. The walk monitor will compare these counts against 30,556 scheduled errands and 26,128 ordered pairs separately. Six carts, unoccupied model. These early counts do not establish household access.",
+  "image": "docs/coordination/visuals/walk-monitor-20261219T065015230Z.png",
+  "caption": "Errands by service and outcome at the first checkpoint",
+  "source": "docs/coordination/evidence/walk-monitor-20261219.py",
+  "hash": "a903d2aab939c6f59a4c9bf09ccfd25c2616413f0e615796ef4ef50cddf4fbf0"
+}

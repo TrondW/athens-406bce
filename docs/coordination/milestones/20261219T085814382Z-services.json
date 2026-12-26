@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:58:14.382Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Found ironwork contact at door 8414",
+  "paragraph": "Moving only the first bend 25 mm across the fitted seller route brings the upper body proxy into ironwork face 184 at 30 Hz. Both starts make contact while all six controller trials clear. A different bend 25 mm farther out leaves 29 mm at worst in the same body band. Moving the upper stop just 5 mm in loses foot support at every rate. Keep the sill, foot motion and route open.",
+  "image": "docs/coordination/visuals/yard-reader-stairs-door-20261219.png",
+  "caption": "Minimum torso gap on four lines from a single start. Negative values indicate overlap.",
+  "source": "docs/coordination/evidence/yard-reader-stairs-door.json",
+  "hash": "d3829bf484195e1538639e203cbc098433d235ed553d2dd6707b6ce9ec8e695c"
+}

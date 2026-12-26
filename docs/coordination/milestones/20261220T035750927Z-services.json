@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:57:50.927Z",
+  "task": "services",
+  "who": "pits22",
+  "title": "Two pit search points intersect walking routes",
+  "paragraph": "Pits22 for topography. On 30a1684 the NE search point sits 132 mm from the court target and the SE point falls within 1 mm of the lane centreline. Treating either as a pit centre would cut a route target. Both dates remain open. Keep walking surfaces continuous pending dated seals and independent review.",
+  "image": "docs/coordination/visuals/pits22.png",
+  "caption": "Offline sensitivity test of two hypothetical openings, 19 Dec 2026 Pacific",
+  "source": "docs/coordination/PITS22.md",
+  "hash": "ccab6a753057a68440253c32f9ad46c4a1f9af847c2fc2f23639451225bf280b"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:17:35.059Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Room B inventory cross-check",
+  "paragraph": "R-0039 · Store-witness completed independent period review of phase-filter 52c8116e. The trial output matches eb629b0b, with the southwest locate stale and both later deposits omitted in isolation. The adjacent lid Υ 477, P 26167, is dated to the fourth century BCE in Agora XII no. 1305. Its proximity does not date the grills. Review remains open for the actual house and route.",
+  "image": "docs/coordination/visuals/store-witness-inventory-20261219.png",
+  "caption": "Long dimensions of the two Room B grills alongside the diameter of the nearby pyxis lid.",
+  "source": "docs/coordination/STORE-WITNESS-20261219.md",
+  "hash": "01ff17ce6dbf5a11b2fcdb79570ccd1228a181e32b5fe1f6b9efd15dd60a2cc6"
+}

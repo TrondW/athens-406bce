@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:32:26.607Z",
+  "task": "roads-f085/build",
+  "who": "mint-reader36",
+  "title": "Both walks clear the 2.25 metre line",
+  "paragraph": "Reprojecting the director’s quiet and occupied Chrome traces shows at least 143 mm of clearance from the Mint on the intended line. Deliberately pressing the edge deflects the occupied player by up to 284 mm, versus 206 mm at a fixed 60 Hz. Both side lanes and closed doors stay legible. The occupied edge return fell to 9.33 fps. Pacing remains open separately. Independent study complete pending owner submission.",
+  "image": "docs/coordination/visuals/mint-reader36-field.png",
+  "caption": "North offsets for both modes at the Mint, with individual occupied samples marked.",
+  "source": "docs/coordination/mint-reader36.md",
+  "hash": "e3b6f3f25fa71c4e5a04eca6c5d9a24212ac2cf6ccdf2017c8a141a000044bfa"
+}

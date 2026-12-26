@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:11:09.534Z",
+  "task": "pacing",
+  "who": "pulse61",
+  "title": "West ascent probes point to instance selection",
+  "paragraph": "Both summit sessions lost foreground visibility and remain excluded. Before the second interruption, 259 detailed cached city renders spent 18.65 ms on average in setup and the instance loop, compared with 4.68 ms in the rest of the batch hook. Grouping static bounds saved checks on an ordered test grid and added checks on a shuffled one. Keep production unchanged pending a shorter clean comparison.",
+  "image": "docs/coordination/visuals/pulse61-excluded.png",
+  "caption": "21 December 2026. Excluded west ascent observer measurements on Athena.",
+  "source": "docs/coordination/evidence/pulse61-excluded.md",
+  "hash": "e7b7dea1be6ece25415ef953f370e148d05c7ef95c711564cede7e6f4afa8479"
+}

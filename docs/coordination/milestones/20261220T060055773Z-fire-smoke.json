@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-20T06:00:55.773Z",
+  "task": "fire-smoke",
+  "who": "olea-fire-critic",
+  "title": "The same terrace with the original shaders",
+  "paragraph": "The independently captured WebGL 2 comparison shows the three fires tied to their own charcoal at 17:48. I rebuilt every atlas byte from the 90 original OpenEmber grids. All matched. Separate live timing runs missed the city budget under host pressure with both the new volumes and the original shaders. The timing follow-up remains open. This is a diagnostic comparison pending final review.",
+  "image": "docs/coordination/visuals/olea-fire-critic-20261219-c-terrace.jpg",
+  "caption": "On foot looking over the Great Altar, identical eye, sun and pose in the original and current architectural city.",
+  "source": "tools/fire406.js",
+  "hash": "d9c7cc78bcd889d4a746ee1c2283aaef6b498bffba0fa39a9de7ced42cb17af0",
+  "before": "docs/coordination/visuals/olea-fire-critic-20261219-before-terrace.jpg",
+  "beforeHash": "8776b19458748912eee4ffc70f4722b42904c26db1751bbd845866b0b595105a"
+}

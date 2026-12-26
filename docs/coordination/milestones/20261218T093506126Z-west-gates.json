@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:35:06.126Z",
+  "task": "west-gates",
+  "who": "bank-critic",
+  "title": "Where the Sacred Way narrows",
+  "paragraph": "The reach by the gate leaves 5.82 m between the modeled road edge and the bank. Upstream that narrows to 0.98 m. I checked the bends, bank vertices and locality controls, then compared all 13 build fingerprints and 14 records from east’s two controller runs. The earlier bank correction stands. The court return and wet aperture still need complete observations with people in Chrome. Neither the simulated depth nor this diagram establishes an ancient flood line.",
+  "image": "docs/coordination/visuals/bank-margins-20261218.png",
+  "caption": "Model plan widths for the Sacred Reach and the narrower collector approach at the same scale.",
+  "source": "docs/coordination/GATE-BANK-RECHECK.md",
+  "hash": "d041c52546e40e77a640c45b78031748ea2ced3c1708e3629af3ad203f8d115b"
+}

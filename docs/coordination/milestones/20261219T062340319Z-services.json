@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:23:40.319Z",
+  "task": "services",
+  "who": "night-audit",
+  "title": "Replaying the same six carts clears the reported strike",
+  "paragraph": "Independent replay of the fixed wait rule cleared 144 local trials and 92 whole errands. A 72 Hz comparison at the same cart positions reduced 609 contact frames to zero. In a separate 48 Hz sweep all 48 complete approaches cleared but two shortened starts failed. The longest hold was 41.70 seconds on the network and 46.98 seconds in the extra test. Keep player experience and mid-route starts open.",
+  "image": "docs/coordination/visuals/night-audit-wait-20261219.png",
+  "caption": "Maximum modeled wait by test group for the first successful complete-route controller.",
+  "source": "docs/coordination/NIGHT-AUDIT-WAIT-20261219.md",
+  "hash": "2e9e0eb7df8823c64ad3ab747b954759d474c9e8c79613c6d347b9918b4d5642"
+}

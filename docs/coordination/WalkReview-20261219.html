@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nine street checks · Athens on foot</title>
+<style>
+:root{--green:#146258;--ink:#153e37;--rule:#d8d3c5;--rust:#a14429;--plum:#62415b;--paper:#faf8f1;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:16px}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1500px;padding:0 clamp(16px,3.3vw,58px) 4em}a{color:var(--green);text-underline-offset:.25em}a:hover,button:hover{color:var(--rust)}a,button,input,select{touch-action:manipulation}button,select,input{font:inherit;color:inherit;border:1px solid #bbc5bb;border-radius:4px;background:#fffdf7;padding:.55em .6em;cursor:pointer}
+:focus-visible{outline:3px solid #c77936;outline-offset:3px}nav,.flex,header,footer{display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.1em}header,footer{justify-content:space-between;font-size:.87em;padding:20px 0;border-bottom:1px solid var(--green)}
+.eyebrow{font-size:.74rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em;color:var(--green)}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(2.4rem,4vw,4.5rem);margin:.48em 0 .15em}h2{font-size:clamp(1.85rem,2.7vw,3.1rem);margin:.25em 0}
+p{line-height:1.55;margin:.7em 0}main{display:grid;grid-template-columns:minmax(310px,.89fr) minmax(390px,1fr);gap:clamp(24px,3vw,58px);margin:24px 0 30px;border-top:1px solid var(--rule);padding-top:20px}
+#map{width:100%;display:block;background:#f1ecdf}#map a:hover circle,#map a:focus-visible circle{stroke:#132e2a;stroke-width:4px}
+#groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}#groups a{display:flex;align-items:baseline;gap:6px;text-decoration:none;padding:.65em .45em;border-bottom:1px solid var(--rule);font-size:.85rem}#groups a[aria-current=true]{background:var(--tint);color:white;border-radius:3px}#groups a:hover{outline:1px solid var(--tint)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);margin:1.15em 0;padding:14px 0;gap:8px}
+.summary b{display:block;font-size:1.55rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.summary span,small,.small{font-size:.84rem;color:#50655f;line-height:1.45}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.filters label{display:grid;gap:5px;flex:1 0 124px;font-size:.82rem;font-weight:650}input,select{width:100%;min-width:0;font-weight:400}
+table{width:100%;font-size:.87rem;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.47em .2em;border-bottom:1px solid var(--rule);text-align:left}th{font-size:.82rem;font-weight:600}td:last-child,th:last-child{text-align:right}.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:.85rem}button:disabled{opacity:.45;cursor:default}footer{border-top:1px solid var(--green);border-bottom:0}
+@media(max-width:845px){main{grid-template-columns:1fr}#map{max-height:48vh}body{font-size:15px}#groups a{font-size:.78rem}.filters label{flex-basis:92px}.summary span{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header><span class="eyebrow">Athens on foot &nbsp; / &nbsp; summer 406 BCE</span><nav><a href="AthensWalks-20261219.html">Walking map</a><a href="../Reconstruction.html#bible">Historical bible</a><a href="Board.html#services">Board</a><a href="timeline.html">Timeline</a></nav></header>
+<h1>Nine street checks</h1>
+<p>Follow 1,493 flagged errands from 689 starting plots. Choose a numbered place to see which households and workshops use it.</p>
+<p id="load" role="status">Checking the route archive…</p>
+<main id="review" hidden style="display:none">
+<section aria-label="Street map">
+<svg id="map" viewBox="0 0 670 532" role="group" aria-label="Nine problem locations on the city streets"></svg>
+<div id="groups" aria-label="Select a place"></div>
+<p class="small">Dark dots show origins for this place. The numbers point to observed problems in the model. Streets and walls follow the project register. Distances are model metres.</p>
+<small><a href="PROVISION-PRIORITIES-20261219.md">Ranking and exclusions</a> &nbsp; · &nbsp; <a href="AthensWalks-20261219.html#plot-214-fruit">Compare a two-stop trip</a></small>
+</section>
+<section id="detail">
+<div class="eyebrow" id="category"></div>
+<h2 id="place"></h2>
+<p id="reason"></p>
+<div class="summary" id="numbers"></div>
+<nav class="small"><a id="example" href="AthensWalks-20261219.html">Trace example</a><a id="marker" href="AthensWalks-20261219.html">Nearby record</a></nav>
+<p id="context" class="small"></p>
+<div class="filters">
+<label>Starting plot<input id="query" type="search" inputmode="numeric" placeholder="All plots"></label>
+<label>Daily need<select id="need"></select></label>
+<label>Plot use<select id="role"></select></label>
+</div>
+<table aria-label="Errands at this place">
+<thead><tr><th>Walk</th><th>From</th><th>Need</th><th>To</th><th>One way</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="pager"><button id="prev">Previous</button><span id="count" aria-live="polite"></span><button id="next">Next</button></div>
+</section></main>
+<footer><span>19 December 2026 UTC · Model observations · No field approval</span><nav><a href="PROVISION-FINAL-20261219.md">Full results</a><a href="WorkshopCounters-20261219.html">Shop counters</a><a href="HouseC-20261219.html">House C</a><a href="Gounari-20261219.html">Piraeus</a></nav></footer>
+<script type="module" src="evidence/provision-priorities-view.mjs"></script>
+</body></html>

@@ -1,0 +1,7 @@
+# Additional west terrace check · 21 December 2026
+
+After commit 8291681 the [terrain source](../../src/world/athens_heightfield.js) changed from ebba32e3 to 62344b02. This is the only further difference among the 227 inputs to the [exterior walking replay](checker63-access.md). I repeated the 204 comparisons with that one exact additional hash replacement in memory. Local, walk, round, apron-current and apron-prior all matched. The archive remains untouched. The access audit still reports 380.24558 mm minimum and 0.39580722 maximum grade. The [north block distances](evidence/checker63-north.json), [South Road section](evidence/south63.json) and [marker comparison](evidence/checker63-markers.json) also repeated byte for byte.
+
+The [plan view](visuals/checker63-west.png) covers a cropped area around the two terrace polygons. The X/Z rectangle from (−69.5, −28.5) to (−33.5, 2.5) includes both 3.5 m transition zones. The minimum distance from this rectangle to all residential segment boxes and direct points exceeds 114.24 m. This is a plan separation from the declared grading extent. It does not characterize terrain interpolation, public routes or the condition of the new terraces. The prior exclusions remain.
+
+Run `node docs/coordination/evidence/checker63-west.mjs` from the repository root for the [replay](evidence/checker63-west.mjs) and `python3 docs/coordination/evidence/checker63-west-plot.py` for the [bound and plot](evidence/checker63-west-plot.py). No new field assessment.

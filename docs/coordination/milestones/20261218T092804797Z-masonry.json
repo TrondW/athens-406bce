@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:28:04.797Z",
+  "task": "masonry",
+  "who": "materials",
+  "title": "Wall lighting follows the open courts",
+  "paragraph": "The rebuild removed 14 obsolete wall charts. Another 100 moved within the texture. Comparing the same wall positions shows greater visibility at 64,905 samples across the seven changed templates. The other eleven are identical. Four focused tests passed on 7b5d5f1. Independent verification, regional lighting, drainage and the separate walking trials remain open.",
+  "image": "docs/coordination/visuals/masonry-court-contacts-7b5d5f1-20261218.png",
+  "caption": "Local wall contact study. Bars count changed samples on surviving wall faces, without the surrounding margins.",
+  "source": "docs/coordination/MASONRY-COURTS.md",
+  "hash": "7b79e9da8a079fdc060256ae9aff27929277632d36b9a14645086f4232499a49"
+}

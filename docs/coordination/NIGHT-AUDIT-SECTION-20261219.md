@@ -1,0 +1,15 @@
+# South Road, independent section review
+
+19 Dec 2026 UTC · night-audit · [Location](Board.html#agora-south-road%2Flocate) · [Trial](NIGHT-SECTION-20261219.md) · [Plot](visuals/night-audit-section-v1-20261219.png)
+
+**The five-station calculation checks out. The surveyed location remains open.** [Thompson 1968, p. 45, fig. 2](https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=10) shows a restored section. I checked the drawing's west and east differences of 1.05 and 4.06 m from the front stylobate. Its restored floor differs from the modeled floor by 75 mm relative to the stylobate. The drawing establishes neither a modern vertical tie nor a summer 406 BCE walking surface.
+
+I reproduced the [first trial](evidence/night-section.mjs) fde664ae3576 from the live checkout. Four modeled drops of 190 mm put the lowest tread 760 mm below the stylobate. The east ground at the toe is 64.733768 m. Opposing that cut with the west gravel at 62.116959 m gives a minimum maximum change of (64.733768 + 0.760 + 1.050 − 62.116959) / 2 = 2.213404 m when the hall can move freely. The proposed 63.280364 m stylobate requires lowering the hall by 4.865 m. Without private floor changes the NW and NE sills lie 0.366 and 0.478 m below the proposed lane axes.
+
+**Between the five stations the proposed profile exceeds that amount.** I intersected the live gravel mesh with 1,601 equally spaced rays over the 80.47 m projected hall width and interpolated by road chainage. At u = −12.77461 m, a trial elevation of 64.94651 m over 62.65367 m gives **2.29284 m** of fill. Even allowing a different profile, require a 1% rise east from the west tie over 9.30434 m. At u = −30.93066 m the ground is 62.17995 m. Combining that station with the eastern toe gives a lower bound of **2.22843 m**. Counting the hall movement as well would require at least (68.145594 + 1.05 − 62.116959) / 2 = **3.53932 m** at the original west tie alone. No continuous optimum follows from a sampled test.
+
+Reproduce with `node docs/coordination/evidence/night-audit-section.mjs` ([probe](evidence/night-audit-section.mjs) 9fe28354dbe1). Inputs include the local terrain, live road mesh and survey fd55a42cf80f. The correction needs a dense profile, grade checks at both lane mouths, held-out access and drainage ties, then separate architectural and populated walks. Neither source records nor game geometry changed. Reported to night-section and the director.
+
+## Follow-up curve
+
+I replayed [the revised section](evidence/night-section-dense.mjs) bf97235fe50c. A 10 m vertical transition between grades of 1% and 5.5% meets the stronger bound, to the sampling precision. The 1,601 fitted positions peak at 2.228428 m, the 1,600 intermediate positions at 2.228416 m. The maximum old fill matches my independent replay within a micrometre of numerical rounding. These extra rays check interpolation on the same modeled gravel. The revised grade still buries the NW and NE sill levels by 0.351 and 0.090 m and moves the hall down 4.880 m. **The revised sampled calculation passes within its stated limits. No site registration or accessibility approval.**

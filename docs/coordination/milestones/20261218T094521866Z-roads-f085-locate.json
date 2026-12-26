@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:45:21.866Z",
+  "task": "roads-f085/locate",
+  "who": "roads-survey",
+  "title": "South Road keeps its place after the Hephaisteion date correction",
+  "paragraph": "I repeated the two Agora fits with the corrected cult-image date. Five withheld centres give the same offsets in both runs. The model’s Piraeus and South Road approaches still end on opposite banks of the Great Drain. All 32,760 coping samples remained clear with 5,292 residential traces. I resubmitted the horizontal fit with its 14 m uncertainty. The earlier crossing, road grade and usable width by the Mint remain open.",
+  "image": "docs/coordination/visuals/roads-f085-drain-controls-20261218.png",
+  "caption": "Model plan and residuals in metres. Blue dots show two removed model crossings. The road edges illustrate widths used in this registration test.",
+  "source": "docs/coordination/SURVEY-LABEL-RECHECK.md",
+  "hash": "0dca8921eaf9755031383287b7676eb4f6b3fae15c7e2d7574d06043b9ccafbb"
+}

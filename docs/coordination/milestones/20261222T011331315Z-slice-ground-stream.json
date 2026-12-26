@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:13:31.315Z",
+  "task": "slice-ground-stream",
+  "who": "ground78",
+  "title": "Plants stay visible after the long approach",
+  "paragraph": "Walking used to refresh the camera position so often that the next planting tiles never loaded. The queue now follows tile crossings. The summit view draws 6,932 civic plant instances after 160 metres of travel, up from zero.",
+  "image": "docs/coordination/visuals/stream78-fixed.png",
+  "caption": "21 December 2026. Live Chrome at 17:45, architecture only, same summit pose and terrain.",
+  "source": "docs/coordination/stream78.md",
+  "hash": "07197a3e7013eedaed3adc58cd254b958b3426a495990d69d1b7bee6381e1cbe",
+  "before": "docs/coordination/visuals/stream78-original.png",
+  "beforeHash": "fff02465895da361d8edfebd6e267c04945bbd61cfd5915b51891d798a305be4"
+}

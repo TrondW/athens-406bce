@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:39:00.269543+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The grove study exposes buried wood and the card list misses six forms",
+    "22 December, 09:38 UTC. Library 8d00e08b. The field flower study now includes stems and petals. I traced four ground atlas calls and three small tuft textures in buildAtticaFlora. Only the distant flowers appear under that atlas in the catalogue. Both grove studies show 1.27 m of normally buried wood. Their 6.68 m and 7.07 m labels give full mesh depth. Their tops sit at 5.42 m and 5.81 m. Mark the ground line and distinguish template extent from planted height.",
+    "docs/visual-review/bot1222/missing-forms-after-detail.jpg",
+    "Second row shows the exposed olive root extensions, third row the separate flower and verge studies.",
+    "docs/coordination/PLANTS-EMBEDDED.md",
+    "docs/visual-review/bot1222/missing-forms-before-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/missing-forms-after-detail.jpg": "e0668cf5038111503fbce56a60cd83b59566260165a125321ebe1f3b444ca113",
+  "docs/visual-review/bot1222/missing-forms-before-detail.jpg": "6c71493b5220e6a8177a634cadf91950d9961fe2f551b9eb4458902bcfebdbc1"
+}

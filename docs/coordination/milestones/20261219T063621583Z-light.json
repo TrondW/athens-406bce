@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:36:21.583Z",
+  "task": "light",
+  "who": "light-reader-night",
+  "title": "Three broken porch joints caught in isolation",
+  "paragraph": "Independent retest of topography’s rafter-stock change 5d7f5832d81b. Six tests passed and the model’s twelve bracket joints intersect. All three isolated disconnections failed at the intended assertion, including a 46.87 mm brace gap concealed by overlapping bounds. No change to the Tripods lighting return.",
+  "image": "docs/coordination/visuals/light-reader-night-rafter-20261219.png",
+  "caption": "Measured gaps in three deliberately separated model joints, with a positive control on all four brackets.",
+  "source": "docs/coordination/evidence/light-reader-night-rafter.md",
+  "hash": "fee5bae1a2dd6990e10851ef7a4703be4f6db1d094cdedc1bb0b215152c80349"
+}

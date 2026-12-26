@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T05:29:38.560Z",
+  "task": "plant-varieties",
+  "who": "botany-reader22",
+  "title": "Fig leaf correction verified",
+  "paragraph": "Across four seeded trees all 102,000 near and distant leaf faces now agree with their normals. The revised study keeps lobes at distance, with 29,660 triangles near and 3,640 far. This clears the returned leaf defect for the library study only. The Agora plane still shows daylight through its trunk. Keep field acceptance open for a planted fig, root contact and a moving distance transition.",
+  "image": "docs/visual-review/bot1222/fig-final-detail.jpg",
+  "caption": "Unplanted fig study, basket at left, near and distant forms",
+  "source": "test/plant-overnight.test.mjs",
+  "hash": "ff2509dacf91dc046aa721e5f86c8e759756734dba9bcb3a2e87a2b8b87fe525"
+}

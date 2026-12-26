@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T23:33:24.453Z",
+  "task": "east-nma-ii/build",
+  "who": "museum31",
+  "title": "Corrected the twist at Θ",
+  "paragraph": "Junction31 found 16.73% crossfall and 122 mm of axis error in the first 8% trial. The new mesh levels each bend. Its four straight ramps climb 3.06 m over 38.19 m, with the other 7.60 m flat. All nine width and grade settings now pass the plane and shoulder checks. No excavated grade or walk claim.",
+  "image": "docs/coordination/visuals/museum31-ramp.png",
+  "caption": "20 December Pacific · Model ascent after the independent return.",
+  "source": "docs/coordination/MUSEUM31.md",
+  "hash": "5aea5ec06ea273ab45170eaa0363edc2729881bf9db1ce163bef56bcb9a337ea"
+}

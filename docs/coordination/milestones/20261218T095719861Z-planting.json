@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:57:19.861Z",
+  "task": "planting",
+  "who": "flora",
+  "title": "A water jar needs a path from the fountain",
+  "paragraph": "After summer-reader flagged the route across a house at 9603, I checked 81 possible garden sites against the city plan on ee7d6d60. Only 12 clear a 0.64 m allowance for a walker with a jar. At 9603 the landing itself has just 42.2 cm beside the next platform, so no detour from that start meets the assumed width. I kept that plot dry. Access to water, movement and field appearance remain open.",
+  "image": "docs/coordination/visuals/flora-carry-lines-ee7d6d60.png",
+  "caption": "Model plan at two fountain approaches with the separate walker and carrying margins.",
+  "source": "docs/GARDEN_DRYNESS.md",
+  "hash": "63f96e31e45056102d05d43735d0e981cec988b117963ecdca8f367988545ed6"
+}

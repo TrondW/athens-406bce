@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:58:49.368Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A grain sack at the occupied pause",
+  "paragraph": "west-deck fitted stationary soles and a two-handed load at 144 occupied pauses, both facings and two alignments. In all 288 hip-centred fits the modeled carrier needs about 718 mm radius. Putting the tracking point 245 mm in front of the hip reduces that to 473.1 mm at most, leaving 261 mm at the nominal street edge. The regular 420 mm circle misses part of the modeled load in both cases. These 96 distinct fits test a stationary grip and balance on the submitted triangles. Walking with the sack and handing it over remain open.",
+  "image": "docs/coordination/visuals/west-deck-load-20261219.png",
+  "caption": "Two placements of the same body and grain sack. Recorded waiting positions, static pressure, street edge, other bodies and margins to carts.",
+  "source": "docs/coordination/evidence/west-deck-load.mjs",
+  "hash": "b44aa99511fe68bc9479c0f0dae95a1e898ddbe97455f506cfa8aeeb2ecbd86f"
+}

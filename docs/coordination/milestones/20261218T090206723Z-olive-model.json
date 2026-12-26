@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T09:02:06.723Z",
+  "task": "olive-model",
+  "who": "olea-field",
+  "title": "Athena’s olive from the west gate",
+  "paragraph": "Matched offline Cycles studies isolate Athena’s olive against the same sky and soil. Compare the detached spray high on the left in the earlier view with the fine leaves along the revised shoots. More light now reaches the low fork, although the centre of the crown looks sparse. The walker cleared the tree in both directions and brushed a masonry collider once near the passage. The game’s bark, wind and lighting still need field review.",
+  "image": "docs/coordination/visuals/olea-after-west.jpg",
+  "caption": "Revised and earlier sacred olive geometry, offline render looking east across an isolated curb",
+  "source": "docs/coordination/OLIVE-FIELD.md",
+  "hash": "374c74ab8d0dc609f1f464383b3ca4150d281ec3cf8af467678dc76d08388864",
+  "before": "docs/coordination/visuals/olea-before-west.jpg",
+  "beforeHash": "d727bcb8048e466359f93ed25f582a61c9e0175cc55506b2737739126a8d1461"
+}

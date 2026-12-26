@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:34:45.788Z",
+  "task": "agora-south-road/plan",
+  "who": "section20",
+  "title": "Returned South Street and both lane plans",
+  "paragraph": "At 30a1684, section20 returned three plans to agora-survey. The nominal west opening spans 15.16–18.90 m against a restored 8.50 m. Gravel covers the centres of all four first treads, by 7–51 mm. The plans need edge alternatives and explicit access and runoff sections. The lower corners remain exposed. All 40 tests passed. No 406 BCE sill level or field approval follows.",
+  "image": "docs/coordination/visuals/section20-approaches.png",
+  "caption": "Installed tread heights relative to gravel across 145 points per door and nominal west passage comparison.",
+  "source": "docs/coordination/SECTION20.md",
+  "hash": "784a4e59544f48ffd40ea09ecb9811baa2120c400ea934f51b3107a3ebd7540d"
+}

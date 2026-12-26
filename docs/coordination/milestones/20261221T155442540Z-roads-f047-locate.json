@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T15:54:42.540Z",
+  "task": "roads-f047/locate",
+  "who": "roads-survey",
+  "title": "Separate the workshop branches",
+  "paragraph": "21 Dec 2026 · Roads for roads-survey. Re-read Young fig. 1 to separate the western turn from access ending at House A. F045, F047 and F049 are local searches only. Preserve a 220 m gap to the western ties and leave the 406 crossing unbuilt pending review.",
+  "image": "docs/coordination/visuals/fork39.png",
+  "caption": "Trial street and five separate search stations. No new game geometry.",
+  "source": "docs/coordination/fork39.md",
+  "hash": "2c765ec0392c16cc4cb8020dca733f55441f9a4d5fe9bd2692a2226995e9c8f4"
+}

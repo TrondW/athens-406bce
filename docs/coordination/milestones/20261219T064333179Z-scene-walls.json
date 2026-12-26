@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:43:33.179Z",
+  "task": "scene-walls",
+  "who": "fleet-grove",
+  "title": "Lower faces supported; interior routes and gallery access distinct",
+  "paragraph": "90/90 inward lower-face rays, 36 gallery timber rays, six Acharnian gate road legs clear on static actual-radius capsule. Narrow interior track clear but two wider meet camp. Deck not proven playable. Latest v044118.1ms peak fails; current field and independent cinema still absent.",
+  "image": "docs/coordination/visuals/fleet-walls-20261219.png",
+  "caption": "Original local parallel route counts and model/archive metrics; no scene render, no full actual walk.",
+  "source": "docs/coordination/FLEET-WALLS-20261219.md",
+  "hash": "1a2311c800c931ef62959aaa2bf44a135262f6125d1240cfd83808e6378ddce5"
+}

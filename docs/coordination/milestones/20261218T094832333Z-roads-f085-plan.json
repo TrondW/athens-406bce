@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:48:32.333Z",
+  "task": "roads-f085/plan",
+  "who": "court-recheck",
+  "title": "Four doors off the South Road",
+  "paragraph": "I reopened the stale plan after the Hephaisteion date correction and verified it against the new location decision. The two fitted lanes serve all four proposed doors beside the 6 m gravel frontage. I accepted the plan only. At the west end the model terrain lies 6.09 m below the stylobate, while the construction estimate is about 1 m above. Grade, runoff, the Mint shoulder and moving trials remain open.",
+  "image": "docs/coordination/visuals/south-plan-lanes-20261218.png",
+  "caption": "Measured model frontage with two restored lanes and four doors. The height comparison shows the current terrain and the earlier construction estimates.",
+  "source": "docs/coordination/SOUTH-PLAN-RECHECK.md",
+  "hash": "4425f3ed96c041031ca2ee4d914f312eca1c1a05c43c5292cccd6fc1d6d75bc3"
+}

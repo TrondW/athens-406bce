@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:07:35.160Z",
+  "task": "west-gates",
+  "who": "helium-water-prewarm",
+  "title": "Pre-warm planar water-reflection and off-frustum shaders",
+  "paragraph": "Fixed the Round 5 west-gates ?inhabited&last=2 mid-walk shader stalls (149.9 ms at f=474-475, 83.2 ms at f=964-965; +12 lazy WebGL compiles 316->328 on waterActive false->true). precompileShaders() only warmed spawn views where closestWater() was null, leaving waterFinish variants, off-frustum converted meshes, and the mirror capture uncompiled. Added water.warmShaders(extra) in src/core/gl-water.js (c6cd14947552->16da676754be) after the cardinal passes in src/core/gl-engine.js (fb6c6442b1f4->fd21c3b2319a), keeping the frame-0 sun.shadow.map guard and restoring all state in finally. 44/44 required tests pass; ready for Chrome re-trace.",
+  "image": "docs/coordination/visuals/helium-r4-westgates-inhabited-20261218.png",
+  "caption": "Baseline ?inhabited&last=2 before planar water-reflection shader pre-warm",
+  "source": "src/core/gl-engine.js",
+  "hash": "75f31cefdd7b8c45e0a581dbef0cd31c12bc2912bcbe5cd33e20794a7b7b5e08"
+}

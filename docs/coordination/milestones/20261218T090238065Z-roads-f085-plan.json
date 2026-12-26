@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:02:38.065Z",
+  "task": "roads-f085/plan",
+  "who": "city-life",
+  "title": "The South Road narrows beside the Mint",
+  "paragraph": "Plan accepted for summer 406 BCE. The six-metre shop frontage and both uphill lanes clear the static collision checks. The western gap remains open and 32,760 samples found no wear over the drain. At the eastern bend the Mint occupies 0.186 m of the nominal strip. The build still needs a defined shoulder and a two-way walk. The diagram shows model measurements from revision a382f7e6 with route export 9cdc8373.",
+  "image": "docs/coordination/visuals/south-road-plan-mint-20261218.png",
+  "caption": "North-up model plan. The orange wedge shows the overlap. The ring shows a walker of radius 0.38 m at a 2.60 m offset.",
+  "source": "docs/coordination/SOUTH-ROAD-PLAN.md",
+  "hash": "fa41e043f271526979b5f439bb7b1b06679eaf9de3116adaeaca7a2ec33b55f7"
+}

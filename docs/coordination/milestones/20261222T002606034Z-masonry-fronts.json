@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T00:26:06.034Z",
+  "task": "masonry-fronts",
+  "who": "frontcheck77",
+  "title": "All five Choragos light fields bind again",
+  "paragraph": "Verified the 0df55c4 grouping repair and the three sweep frames. All 38 tests passed. The live shell now adds an extra coping tier and changes domestic trim, so the owner needs current matched views of those edges.",
+  "image": "docs/coordination/visuals/frontcheck77-v4.png",
+  "caption": "21 December 2026. Choragos doorway chart count before and after the fix.",
+  "source": "docs/coordination/frontcheck77-v4.md",
+  "hash": "6b044b934680b57917f710ed99fb35d54c4559c54ce3af6d6e0d36acf950ef2e"
+}

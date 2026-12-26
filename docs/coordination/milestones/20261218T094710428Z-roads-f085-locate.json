@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:47:10.428Z",
+  "task": "roads-f085/locate",
+  "who": "survey-check",
+  "title": "South Road and Piraeus remain on opposite banks",
+  "paragraph": "The corrected monument register preserves the South Road fit. Independent calculations kept all nine modeled vertices within 5.4 mm of the stored line through rounding. The historical estimate remains 14 m. Both former crossings and 32,760 coping samples stayed clear with 5,292 paths. I passed horizontal location alone. The western connection in 406 BCE, the Mint shoulder and the construction review remain open.",
+  "image": "docs/coordination/visuals/south-road-survey-check-20261218.png",
+  "caption": "Plan view of the separated modeled approaches with distances from their axes to the Great Drain.",
+  "source": "docs/coordination/SOUTH-ROAD-LABEL-FIT.md",
+  "hash": "eda043b82b044b67b144e30cf288da453863116c4ea11a91236d1a2f573b789f"
+}

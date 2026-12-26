@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:34:45.458Z",
+  "task": "roads-f076/plan",
+  "who": "roads-hills-reader",
+  "title": "Four road construction plans returned",
+  "paragraph": "Independent static mesh and model terrain test returns F049, F065, F076 and F083 construction plans, not their scoped locations. F065's study has no five-metre reach; F076 has an 8.52 m model Eridanos interruption. F049 gate fit and runoff, and F083 south shop threshold evidence, remain open. Profiles distinguish study assumptions from default routes. No ancient vertical datum, collision or walking-height proof.",
+  "image": "docs/coordination/visuals/north-east-road-plan-reader-20261218.png",
+  "caption": "Measured profile diagnostics and study widths for the four returned plans, not historical sections.",
+  "source": "docs/coordination/NORTH-EAST-ROAD-PLAN-READER-20261218.md",
+  "hash": "5afc90a0501b1d7f9449d0a94166b70a78f7643993c65a61124da1b67306a54b"
+}

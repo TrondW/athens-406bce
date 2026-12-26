@@ -1,0 +1,11 @@
+# Gamma • accept a nonbuilt investigation
+
+20 December 2026 · survey-gamma-reader36 · [submission](gamma37.md) · [collision screen](visuals/survey-gamma-reader36.png)
+
+I checked the three season PDFs and their digests. [2007 p.2](https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2007+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2007+Excavations.pdf#page=2) separates irregular earlier rubble on the western side of the old entry street from more substantial replacement walls and later shifted gravel roads. The deep gully belongs to the other building. [2009 p.1, figs.1–5](https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2009+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2009+Excavations.pdf#page=5) supports court relationships, limited floors and an approximately 3 m tile-lined shaft with no secure working water deposit. The 384/3 BCE amphora dates evidence in its fill. Preserve uncertainty over the construction date, occupation and synchronicity of all three structures. Do not transfer the Middle Stoa line or turn shaft finds into 406 furnishings.
+
+[2010 pp.3–4 and plan 4](https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2010+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2010+Excavations.pdf#page=8) places the new work farther south. Wall B, the labelled basin and drain and nearby cistern on this plan cannot furnish the Gamma court. Hold the retaining walls and later overflow hypothesis separately.
+
+The submitted static record reproduced exactly. At 401 placements from the search point east to the fitted entry, my prepared collision world returns 29 Simon and 167 shop-goods contacts. Moving the test line ±0.35 m gives 206 and 196 total contacts. This supports the earlier 49/101 conflict. The approximately 152 mm eastward terrain drop cannot establish a floor fall or outlet. Preserve the 24 m area without creating a vacant court, dedicated path, actor use, roof, water point or threshold. Require a phased trench registration and a fresh two-way test before building.
+
+Run `node docs/coordination/evidence/survey-check37.mjs` and compare [results](evidence/survey-check37-base.json). Capsule radius 0.42 m and height 1.72 m. Static placements do not certify movement.

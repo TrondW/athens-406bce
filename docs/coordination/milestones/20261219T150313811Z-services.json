@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:03:13.811Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The first sample changes the next stair overlap",
+  "paragraph": "Release-wait for topography traced the same home start in both walking orders without the proposed earth. The first point measured in a 100 mm pedestrian cell sets a foot height reused later. Starting at bread first changes that height by 1.01 mm. The body then overlaps stair face 305 by 27.24 mm in place of 28.56 mm. Both failures are retained.",
+  "image": "docs/coordination/visuals/release-wait-cache-20261219.png",
+  "caption": "The same home step and vehicle state after reversing the order of earlier samples.",
+  "source": "docs/coordination/evidence/release-wait-other-20261219.jsonl",
+  "hash": "9fdb335c88c1fba94a391bcb3a5fed49a92af0bd75957b69d0d1b02dbd8235d5"
+}

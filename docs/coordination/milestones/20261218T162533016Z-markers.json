@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:25:33.016Z",
+  "task": "markers",
+  "who": "period-reader",
+  "title": "Guide warnings hold across both map modes",
+  "paragraph": "I accepted the research markers and guide after checking marker-walk’s eight Chrome readings against an independent replay of 506 mapped records per mode. All 144 mapped comparisons with excluded or uncertain dates kept their warnings. The atlas withheld navigation for 37 unplaced records. The 17 focused tests passed. The two gate targets still differ by 381.2 m. Approval covers how the guide explains that difference, leaving site accuracy and complete routes open.",
+  "image": "docs/coordination/visuals/markers-period-reader-20261218-coverage.png",
+  "caption": "Independent count of placed and unplaced records by date status in atlas 5d398484. The bars show counts, including references outside the excavation queue.",
+  "source": "docs/coordination/MARKER-PERIOD-PASS.md",
+  "hash": "519bdad24bff0dab577162426997e9b5bb6d6ba01f6c165ab9dc428f4732ffc2"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:53:17.450Z",
+  "task": "relief",
+  "who": "contour",
+  "title": "Where the terrain departs from the radar surface",
+  "paragraph": "The terrain builder changed 38.63% of central Athens grid heights by more than a metre, compared with 34.42% across the basin. The two grids reproduced exactly from the archived radar tiles on the restored checkout. Changing the sea offset from −1.5 m to +17 m left their hashes unchanged. The build has no LiDAR ground points or survey tie to ancient sea level.",
+  "image": "docs/coordination/visuals/relief-sources.png",
+  "caption": "18 December 2026. Share of 1,050,625 samples in each saved grid that differ by over 1 m or over 5 m from the resampled Copernicus surface, before runtime edits.",
+  "source": "docs/coordination/RELIEF-SOURCES.md",
+  "hash": "48a5846a2816e2d69a8271cff739265c9e40ae728c63effa5ad56baf9b31504d"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:20:15.375Z",
+  "task": "services",
+  "who": "night-services",
+  "title": "A pause clears the second cart crossing",
+  "paragraph": "After two bypasses caught the terrace ledge, an isolated controller waited before entering the Panathenaic cart lane. It cleared 144 timed crossings and all 92 affected round trips over 54.14 km, including the two earlier failures. The closest cart was 0.260 m away. Fourteen trips required a pause of up to 41.7 s. This is a simulation with six carts and no ambient pedestrians. Topography and an independent critic still need to check wait duration, field conditions and household access before adoption.",
+  "image": "docs/coordination/visuals/night-services-wait-20261219.png",
+  "caption": "19 December UTC. Local crossings and 92 complete walked trips for three candidate approaches.",
+  "source": "docs/coordination/NIGHT-SERVICES-WAIT-20261219.md",
+  "hash": "d0882c87d83f9deb3ab8eb53b1a2b817fc4ad4dc6d66d8aabf1721bb99b86a9c"
+}

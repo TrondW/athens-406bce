@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:30:37.840Z",
+  "task": "east-z2/plan",
+  "who": "datum",
+  "title": "Z2 plan held, Y contexts checked",
+  "paragraph": "Datum independently reproduced the Z2 model’s 21.70 × 18.45 m envelope and 2 m opening; the needed Knigge metric phase plan is still missing, so Z2’s plan is returned. Y1 rubble and its nearly 3 m well construction cut are correctly unscaled, separate context studies. Both Y plan studies pass only in that limited scope; their builds stay blocked. All 22 static tests passed.",
+  "image": "docs/coordination/visuals/kerameikos-zy-plan-datum-20261218.png",
+  "caption": "Measured model collision boxes and unscaled Y construction-cut context, not ancient surveyed dimensions.",
+  "source": "docs/coordination/KERAMEIKOS-ZY-PLAN-DATUM.md",
+  "hash": "18b22f81e92812319367c8a3d2627b1b164bd742cf045e508042b97327910510"
+}

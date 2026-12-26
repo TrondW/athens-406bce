@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:42:11.766Z",
+  "task": "scene-bakery-of-kriton",
+  "who": "fleet-critic",
+  "title": "Independent supplemental player-footprint correction across three blocked scenes",
+  "paragraph": "Actual walker radius .42 vs API fallback .38; independent exact replays of owner supplements show 95% Choragos door still contacts, old bakery hopper turn now contacts 9/421 and revised alternatives clear, Odeion midline now 48/981 while named side route remains clear. Static only; existing live blockers unchanged.",
+  "image": "docs/coordination/visuals/fleet-critic-player-radius-20261219.png",
+  "caption": "Original independent comparative contact chart for corrected radius scope; no live acceptance.",
+  "source": "docs/coordination/FLEET-CRITIC-PLAYER-RADIUS-20261219.md",
+  "hash": "25fedf30f3329e6113f3a65c97903727f9772daf511d8507d71878e244a75749"
+}

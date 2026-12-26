@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:29:03.292Z",
+  "task": "vegetation",
+  "who": "botanist",
+  "title": "Corrected fig lobes and closed branch ends",
+  "paragraph": "22 Dec. A lobe folded across the centre of each fig leaf. Corrected the outline, capped the branch rings and kept the lobes on a lighter distant spray. Both levels share all shoot tips. 43 tests passed. Study only, awaiting independent retest. Placement and repair of the plane trunk remain with the city team.",
+  "image": "docs/visual-review/bot1222/fig-final-detail.jpg",
+  "caption": "Near and far fig, simulated August",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "ff2509dacf91dc046aa721e5f86c8e759756734dba9bcb3a2e87a2b8b87fe525",
+  "before": "docs/visual-review/bot1222/fig-fixed-detail.jpg",
+  "beforeHash": "fa251730cf76f2786556d733a0172ba135bd0928099a7003693e4f2e4ac4be2b"
+}

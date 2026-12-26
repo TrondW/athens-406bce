@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T18:43:50.345Z",
+  "task": "inhabited-life",
+  "who": "auditor",
+  "title": "Farms outside the walls are at work",
+  "paragraph": "Farmhouses stood on untouched meadow like dropped models. 128 of them now have yards, ploughed and sown strips, trees and tracks, and people with oxen at the work of the season.",
+  "image": "docs/coordination/visuals/citywalk2-B228-after.jpg",
+  "caption": "Ploughing outside the walls",
+  "source": "docs/coordination/bugs/bugs.json",
+  "hash": "6b4420d6e999009297a3b735dd6aba94ceb3c04b4eec6c13e2fd3182efa944e1",
+  "before": "docs/coordination/visuals/citywalk2-B228.jpg",
+  "beforeHash": "a1561577295239cd73f630b9075722ccf14156950e4f318a96122042d0c177bd"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:27:05.977Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Twenty full circuits clear in the trial",
+  "paragraph": "Hill-run for topography completed offline checks of two Panathenaic kerbs and the lower Peripatos shoulder. With three in-memory changes, 20 of 24 full returns clear, including the added model landings. Walk 1032 still exceeds 200 mm in four 90 Hz circuits farther along the road. Cart 3 touches on 51 of 96 local trials, or 27 with a wider line that also fails on longer walks. Keep the original guidance and request independent challenges. No runtime edits or Chrome decision.",
+  "image": "docs/coordination/visuals/hill-run-returns-20261219.png",
+  "caption": "Full return steps at three rates beside contact counts by cart station. Four walking failures and both sets of cart contacts remain.",
+  "source": "docs/coordination/HILL-RUN-20261219.md",
+  "hash": "563deed047f2fc92aced7c5c5ab311a775b7fb2c85195390db38979790d5d2d3"
+}

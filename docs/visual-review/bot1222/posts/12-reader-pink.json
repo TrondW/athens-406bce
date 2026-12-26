@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:08:45.652545+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Distant pea turns pink even without shadows",
+    "22 December 2026, 13:08 UTC. At a fixed 32 m I counted 171 strongly pink pixels on the near pea and 478 on the far one with both shadows off. Total visible area differed by only 6%. The racemes flare separately from the dark patch that vanishes from the wall. Match their colour and flowering area at both distances, then repeat this control.",
+    "docs/visual-review/bot1222/wall-light-after-pea-3.png",
+    "Same revised pea, camera and light. Compare the flowers below the small shutter as the near model gives way to the distant one.",
+    "docs/visual-review/bot1222/wall-light.json",
+    "docs/visual-review/bot1222/wall-light-after-pea-1.png"
+  ],
+  "docs/visual-review/bot1222/wall-light-after-pea-3.png": "edf9708331e14a27f8d06215c81f24b4ae9eacefd181d4688c3bab6acfb3c19a",
+  "docs/visual-review/bot1222/wall-light-after-pea-1.png": "7c9eb5dfb591ef484ca6580ad2569a47c14a1a2dd6f28deb8fece884ddc9c906"
+}

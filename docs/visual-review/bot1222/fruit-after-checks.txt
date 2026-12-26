@@ -1,0 +1,199 @@
+Botany fruit-after · 2026-12-22T10:27:21.691Z UTC
+SHA-256
+bf31b1b121a172b72ffad6231770f6b9bdb3787ebfee758a68a47eb9c0bebd96  src/city/market-wares.js
+eab1825262b37e32088393bca9ad7e291b61dcf2ef7e62098778cea796828019  src/plants/species.js
+8b65eb2e31df0cde915dffc1b6c8b5bbd6d5f53c7dbff133ad83641234d3d909  test/plant-overnight.test.mjs
+5ff43b3c23efbc19187e0b2c0823abf2cbbb77806da8e6763fb96c8b8cef543e  docs/visual-review/bot1222/fruit-after.jpg
+2e6a5244f559bc11a9d1fceda195c9b3be0bf6f05a7b737d0f447691593fec0f  docs/visual-review/bot1222/fruit-after-baskets.png
+11d5f0d8c7645154168c8f04fc33b2eb1bc290390fbcb03336a432e675c19421  docs/visual-review/bot1222/fruit-before.jpg
+c6e9df31145a9b7acb358d79bdf8a03651a86a6acf3d25c8970ac298752d72e8  docs/visual-review/bot1222/fruit-before-detail.jpg
+8da590d4da3ea82f85f69721ad194777b516c79baf3ebfb31d139d18a1e00091  docs/visual-review/bot1222/fruit-before-baskets.png
+9ee642e86d2ad565709ba7690033668412e3a48949e2c277f64d2b2e122664fd  docs/visual-review/bot1222/fruit-before-0.json
+390c7c51e01cd021a1934cbeecb8b8ac5fdcafd1d6a3051527c2b21c5c56aad1  docs/visual-review/bot1222/fruit-before-1.json
+33ce238ae4703db74ab97f4eb02d39069d9ac1bbc0d59d3af5367327e32366f9  docs/visual-review/bot1222/fruit-stalls-before-0.json
+28a77a420a5337f4d840fa0c334317a12440e7d9dc9e137981d43e7c66fc8c5b  docs/visual-review/bot1222/fruit-stalls-before-1.json
+b862441be6db2ad6134a3b461a277e21eeea274e6b98375cffc50580aa886d3d  docs/visual-review/bot1222/fruit-stalls-after-0.json
+6934fe7ba15c53192b19bdb08605fee7ccdd315b35864906aa85f46148ac7b31  docs/visual-review/bot1222/fruit-stalls-after-1.json
+e2dbe0e1214d7ab877a1ded9539f54ca8cfe6aceebff5e2f31cde7fbd26f0e98  docs/visual-review/bot1222/fruit-final.json
+fa7da1205916352ef2bf41a0a05f13bf56113516a0b36d080cd53933708af513  docs/visual-review/bot1222/fruit-final-shape.json
+242a25763dcd6c16c3f07604da2184019c67c0ec6dfef334f50d4787cbc1eeae  docs/visual-review/bot1222/fruit-original.json
+cad215a7c1b19a6e98d05cae82cfeeb5793d1ea095cd40156c5214476c757e95  docs/visual-review/bot1222/fruit-original-shape.json
+a608bb5179e8afb68a8abd07855dbe242d02ef7fc3fd9aa484af3f070429c814  docs/visual-review/bot1222/fruit-all-routes.json
+744bd00517d1e302b375a4dc29167344b8115f45aab0c991993730b195f68893  docs/visual-review/bot1222/fruit-final-times.json
+03e2f1f3d5431bb069facee1a96da7d839517542a5d24308cb10a5d3d85dcd72  docs/visual-review/bot1222/gallery-fruit.json
+75834946dd94f709c70231acabb784cc8b63068636e4954619732f79c33959b0  docs/visual-review/bot1222/fruit-after-0-0-turn-0.jpg
+bdb503267f9979cee907d39c211060713d2f5aeab41f6da7e42e7236280b0bf2  docs/visual-review/bot1222/fruit-after-0-0-turn-1.jpg
+3a7b42ef89d74cbc83ef51aeb2742cc16a93adfefb626e596de2f36bd7e5ec0a  docs/visual-review/bot1222/fruit-after-0-0-turn-2.jpg
+13a1eefbf6ec61736454b5b4afabd01fa28f8f13550a77b8b3c12fa46eef0c99  docs/visual-review/bot1222/fruit-after-0-0-turn-3.jpg
+3caef5737d4f600d5675d27abf1967fabdb5ea30d9d00ec884525e58f7c85ef6  docs/visual-review/bot1222/fruit-after-0-0-turn-4.jpg
+6754adc4e2192b77b8989bc289652585951d0043a51f6f1d3f57f6a0e89bdf46  docs/visual-review/bot1222/fruit-after-0-0-turn-5.jpg
+0b2cc92c908e2c8120c0324f42dbb04fb17f72c2e8b9df271726d980305aef7e  docs/visual-review/bot1222/fruit-after-0-0.jpg
+bf6ff934604dde7ea112be0597ef5691aa439964a847da5126ed2fb8e3e6f714  docs/visual-review/bot1222/fruit-after-0-1-motion-0.jpg
+0838ce5073bf6f1c5d06c7a1307f8f30e13545e244c45e90bdd4ca9f63af6772  docs/visual-review/bot1222/fruit-after-0-1-motion-1.jpg
+798fa7c50a270366721e3b3cb76657e8d3f3391a1679d18429955a23c4e3b384  docs/visual-review/bot1222/fruit-after-0-1-motion-2.jpg
+a20fa744ddd8c615e62730f85d36916f822fcb728188e877e6f071e56fd5b3c7  docs/visual-review/bot1222/fruit-after-0-1-motion-3.jpg
+64836ba68a6d9e1b6f83a0834d8d7fcf1008805009604322f4739dda680adcba  docs/visual-review/bot1222/fruit-after-0-1-motion-4.jpg
+3366e2c4447dcb8b6014c1aae6eccda31a9688980484f7497a3af1909709772a  docs/visual-review/bot1222/fruit-after-0-1-motion-5.jpg
+ff425ed5cceceafab6e155636dddedb12a4ddf55d3f037fb9e4b59fc4ffad340  docs/visual-review/bot1222/fruit-after-0-1.jpg
+d54c6ae75cbf7e7c40d5f58194404d0c4c76c0f6caff7750c6c4bb82735b8e92  docs/visual-review/bot1222/fruit-after-0-2-turn-0.jpg
+e10d5aa4702f1a7d4025a1b87bac818277b74e73fabf00f9ab90d1a553a795a0  docs/visual-review/bot1222/fruit-after-0-2-turn-1.jpg
+297364533679a8fa867fee1fd69e2956c7a3ca18ca698197ad43cb759f22657a  docs/visual-review/bot1222/fruit-after-0-2-turn-2.jpg
+64e804a891bfada001e6760ffaff173ab286b62b796c902ed3b65bf0a84b0f3d  docs/visual-review/bot1222/fruit-after-0-2-turn-3.jpg
+29daf9665d43cd5b82b30f925438569d8fb7a3e254c3eeb75c99dfb171418aac  docs/visual-review/bot1222/fruit-after-0-2-turn-4.jpg
+eb0bff59f6bd128ad2640918814d91b57cabc169924a0712c92ce139a2f823d1  docs/visual-review/bot1222/fruit-after-0-2-turn-5.jpg
+85c34f403bd835283d636d1d720c2d38dbbbde0f8161db3552fcff36d30a9001  docs/visual-review/bot1222/fruit-after-0-2.jpg
+a9ab437cea2357035ca858348465d17453467e2b3f22004c424508942290e945  docs/visual-review/bot1222/fruit-after-0-3-turn-0.jpg
+62be31d8e8cfec565fbf799f18f8d376ecf4533b957b90c98ca687a1f0df2b4a  docs/visual-review/bot1222/fruit-after-0-3-turn-1.jpg
+cad00abf476324ac0bc8f6bcf9016a84427ad5ae1ade1b0fb135604e820c1b9f  docs/visual-review/bot1222/fruit-after-0-3-turn-2.jpg
+8824540632a1d623c2b7966d0160aa927f99221aefeef28f0442d3819c4a058c  docs/visual-review/bot1222/fruit-after-0-3-turn-3.jpg
+b872f96c3321916380386209e735ed6c268fa8df7cfb7d6c6959fc06ae56f923  docs/visual-review/bot1222/fruit-after-0-3-turn-4.jpg
+104981b774298f08eecddf7c02a7d211ab54c70030542ca11a46db334986d7cc  docs/visual-review/bot1222/fruit-after-0-3-turn-5.jpg
+b462963366531ed1c0776746f06a9d7fb8db5d1754ff31fb29327cc59a45a4a5  docs/visual-review/bot1222/fruit-after-0-3.jpg
+962e242bc9e379c5166d0e558aeeb99d27d25693f26a35b9c962f65a9681a518  docs/visual-review/bot1222/fruit-after-0-4.jpg
+8f95d47b77d14ff29e9624a24f1991edea3ff730e66b633f90dbf7a0391a5615  docs/visual-review/bot1222/fruit-after-0-5-motion-0.jpg
+9b54b26a21fa5a4a7d402b872b4bd64546b3be2df85077c5d13e214b3d019416  docs/visual-review/bot1222/fruit-after-0-5-motion-1.jpg
+57d1a25089876b8a22d2210a177b253233de6d6f9c14b5a38aff92772db99ed3  docs/visual-review/bot1222/fruit-after-0-5-motion-2.jpg
+2ccd2fbb7fcd11690a1f8bb551d3efb15c8743c99cd9d6d4cd28a1c490aa309c  docs/visual-review/bot1222/fruit-after-0-5-motion-3.jpg
+db58981eb3d4431f2a768aea53684cd7f9647da340503b31b6581c0a46ee6c24  docs/visual-review/bot1222/fruit-after-0-5-motion-4.jpg
+6c739ebc0b90c288c3e0505a1db064658b9abaa485f6014d01e2049db33b1259  docs/visual-review/bot1222/fruit-after-0-5-motion-5.jpg
+2fd97e40ebae7de421a0d217c581313f54ed849606d6dcfd65fb7196a9fcd89a  docs/visual-review/bot1222/fruit-after-0-5.jpg
+75068c5c4a4ca8321e749141e0633d0f006a280bac610a71962d801757a05a8d  docs/visual-review/bot1222/fruit-after-0-6.jpg
+704735cf742add7b844f986667a5b59aca86c93508f6735f00318a7dc91ae613  docs/visual-review/bot1222/fruit-after-0.json
+4a4858ad4045b5594b4563b10f663085b3fcf00ebf6e4ce1f8fdbc64dc4470d0  docs/visual-review/bot1222/fruit-after-1-0.jpg
+8a5c82fd04850cc5bf16353b66fe1f1ddad9e46eced34cd83814535cc23a5381  docs/visual-review/bot1222/fruit-after-1-1.jpg
+e477e30d2bbdf5ad2b2e7d7e5e45fbca09df9902a1fd2c1edde3e31af598dd88  docs/visual-review/bot1222/fruit-after-1-2.jpg
+43dca9061536da5286cf3bddbc32f25d4f0a33a10651c5f7975035d11b1e9d12  docs/visual-review/bot1222/fruit-after-1-3.jpg
+532b4203646820a707e71e36b4fd577104ab9405a52aa1a711a903b3c25b726e  docs/visual-review/bot1222/fruit-after-1-4.jpg
+21fa9d3e6ade1175e8d2ffcc2c0453e5a3a0251826826c76dbec589988159ab5  docs/visual-review/bot1222/fruit-after-1-5.jpg
+e4b4812cb5833ede7c7c1599e03fd65a88702114b4cc6237375ae131e8b62ea6  docs/visual-review/bot1222/fruit-after-1-6.jpg
+0febd9e37d4bcbb1e846296e79f38858c48650f0edbb941f52c378ca298032bb  docs/visual-review/bot1222/fruit-after-1.json
+bed12aec3be88d8a6c2b9cf30b31b9b37f54aa13fa49dc597b032d42fd2a966c  docs/visual-review/bot1222/fruit-after-detail.jpg
+
+✔ board references open the historical bible offline and on the shared local server (167.981958ms)
+✔ each excavation stage links to its own parent record and each linked monument exists (2.199083ms)
+✔ atlas startup resolves the board hash and renders each evidence section (938.844792ms)
+✔ woven festival awnings rest on all four rails and hang between them (61.295791ms)
+✔ the festival counters, supply boxes and eight posts are solid but the shoppers can enter (19.333542ms)
+✔ every post and counter leg reaches the slope under its own corner (16.463208ms)
+✔ both supply stands have open leg space, seated crates and a clear gap to the awning (27.707208ms)
+✔ the florist has a clear mouth and a substrate below the rim of each vessel on all three shelves (1307.157792ms)
+✔ a draped florist shade rides just over each rail and folds down at the open edge (199.862041ms)
+✔ both fruit baskets enclose their packed crop and the slumped sack bears on a broad foot (838.724583ms)
+✔ market and cart sacks carry shaded pleats and darker twine through both layouts (86.267417ms)
+✔ a fallen basket rests on foot and rim with its spill in front of the actual opening (1443.164042ms)
+✔ the trader’s loose reeds and curved sherds follow sloping ground without new random draws (98.805541ms)
+✔ the civic urns have a soil surface and each flower stem enters it inside the rim (83.909375ms)
+✔ each secondary flower bunch enters its vessel and the wreaths leave the eave lamp clear (482.936834ms)
+✔ the plank tops meet both rails and all four feet extend through the road (750.262125ms)
+✔ the garland stand blocks both sides of the table without closing the inspection route (3.4305ms)
+✔ the garland display shares one reproducible indexed batch with no degenerate faces (1026.343417ms)
+✔ the hydria keeps the untinted photo as its burnish mask with or without baked transfer (85.406ms)
+✔ blade details, animated stems and opaque fruit use the production interleaved visibility fields (180.065417ms)
+✔ votive cuttings sway without requiring the flower stall attributes (43.606291ms)
+✔ tabletop contact uses its separate chart once, after city and local indirect light (53.605291ms)
+✔ the festival, olive and flower shadow passes bend the same vertices as the eye (2840.999375ms)
+✔ garland stall grain follows the wood only, without adding a second wind shader (288.522917ms)
+✔ WebGL records live program and geometry changes even when replacing a program at equal count (5.73025ms)
+✔ WebGPU stage counts and the inherited creation hook survive the walk and errors (34.829ms)
+✔ Damon is in frame and within speaking range, with the jar visible to his left (2.945209ms)
+✔ the journal returns to the same clear view used to inspect the jar (0.2655ms)
+✔ the entire painted jar clears the viewport and the portrait caption throughout inspection (129.401667ms)
+✔ neighbouring pitches avoid matching roofs and alternating bands while every trade retains its stock (7.164042ms)
+✔ striped roofs bear on their pitched beams and solid bounds follow the boards and posts (54.306625ms)
+✔ wool bolts are flattened at both bearings and end in several wound layers (1.606792ms)
+✔ the grocer seats every basket, the balance and three loaves clear of adjacent displays (14.545708ms)
+✔ the five dyer panels turn over their rails and the cloth stacks rest on the worktop (10.031958ms)
+✔ the roof cloth rests on the actual beams and has loose hems below them (12.502292ms)
+✔ all six fitted awnings cover the projecting beam ends and rest against the rails (24.154167ms)
+✔ market guys meet both the fitted posts and their own pegs on sloping ground (5.900041ms)
+✔ the pottery shelves and inspection table support every vessel with vertical clearance (510.781542ms)
+✔ keep the eastern pottery shop solid with an open aisle and keep markers and livestock off the Way (0.927583ms)
+✔ scaled district stands carry small wares above the board and leave the Way clear (0.617083ms)
+✔ district awnings drape over all four projecting post ends and rest on the sloping rails (14.685666ms)
+✔ market produce stays inside the wicker lip, with separate deterministic silhouettes (19.893791ms)
+✔ merchant amphorae retain their original bearings and use fired clay across both handles (18.521958ms)
+✔ conversation partners move together and a traveller clears the full circuit beside a stair (4882.672584ms)
+✔ walking bounds follow the bench ends, handgrips, panniers and 72 market loads (3.467084ms)
+✔ the loading aisle, residents, tripods route and all eight shop approaches stay open (1.677666ms)
+✔ both pedestrian lanes pass between the goat, monuments and the two northern carts (5.246292ms)
+✔ the Aiakeion stairs and northwest monument stay clear of ropes, shoppers and passing groups (3.316375ms)
+✔ a player can turn from the market lane around the north corner of Nikias into the road (7.164584ms)
+✔ both bible editions and the atlas generator link the current offline register (96.136375ms)
+✔ filters combine, clear, and uncover a hidden plant on direct navigation (6.798833ms)
+✔ every plant the city draws is in the library, and every entry is in use (25.535291ms)
+✔ one change to a species reaches every model of it (3500.179833ms)
+✔ leaf ranges and outlines are complete (0.65425ms)
+✔ embedded forms identify live builders without adding to the plant allowlist (14.434625ms)
+✔ the two texture makers cover every ground card requested in the city (1.43925ms)
+✔ festival and market studies reuse the live meshes at their original offsets (2480.110042ms)
+✔ study specimens include both generated olive habits, the sanctuary tree and split herb draws (425.718416ms)
+✔ the street olive, its litter and the water cuttings use the right forms (791.991083ms)
+✔ fig keeps its root and crown at distance across seeded variants (52.085209ms)
+✔ every lobe of a fig leaf faces the supplied normal even at the lowest hang (7.084708ms)
+✔ kitchen beds retain crop order and the original per-plant random streams (1.615958ms)
+✔ crop blades, stems and fruit have consistent winding and a buried base (48.6695ms)
+✔ both cane roots penetrate the mound, the nodes stay on the stem and the fruit rests on earth (28.019667ms)
+✔ two-sided oat and herb templates expose the lit side of their folded blades (69.312625ms)
+✔ oat seed arms share both base corners with the bent culm even under foot pressure (0.453584ms)
+✔ square shrubs keep their measured envelopes, joined leaves and a lighter distant crown (507.654ms)
+✔ summer scrub and thyme retain their scale and carry every blade through the wind (1600.142417ms)
+✔ summer scrub has two continuous sprays and a plain white texel for stubble (9.924833ms)
+✔ summer scrub never paints the other meadow plants or disposes their material (1.283833ms)
+✔ distant sprays stay opaque at the fork down to the final mip (2.995458ms)
+✔ pasture leaf and seed colours stay within range at maximum stand brightness (0.433083ms)
+✔ the summit thyme keeps its mound on a single light mesh with small terminal pairs (0.645042ms)
+✔ the denser river clumps stay attached through the leaf shader’s wind cycle (25.281ms)
+✔ every visible lythrum petal and leaf pixel joins its stem or node (25.689083ms)
+✔ low Vitex pairs stay above soil and within all four original crowns (32.762917ms)
+✔ the river flowers keep a continuous axis and leaf socket when the atlas shrinks (27.320916ms)
+✔ hanging vine keeps five seeded canes and connects each leaf and fruit stalk (4.620416ms)
+✔ market fruit stays seated, coloured and at the original height in both versions (43.737125ms)
+✔ river stands avoid an occupied lot, a worn path and steep terrain (368.370792ms)
+✔ two river species leave dry roots, open water, clear streets and a gap across the ford (5428.476625ms)
+✔ only roots along the shaded face take the sheltered August palette (6681.099334ms)
+✔ ivy and grape foliage flex below a fixed rail while upright grass stays rooted (2.665833ms)
+✔ the north side of a wall shelters more grass, including on rotated houses (135.154541ms)
+✔ opposite walls reserve a continuous walked strip for both grass layers (2.660208ms)
+✔ the low Dipylon drain and both coping stones exclude roots and overhanging blades (0.21775ms)
+✔ street grass groups follow the terrain and stay outside curbs, stairs and civic sites (175.325875ms)
+✔ late-summer crowns retain canopy normals when the drift is compacted around an obstacle (6.087292ms)
+✔ a swept landing, raised step or permanent obstacle keeps the whole plant off the stone (3.8085ms)
+✔ street tufts and late-summer crowns stream with the wind shader and release on travel (35.276875ms)
+  ✔ solid trunks clear the entire width of residential paths and direct entrances (8.019875ms)
+  ℹ SHA-256 · trunk array fad548566a3e03ef, path export 1dc42c9e1be69f0e
+  ℹ 9027 trunks across 114 traces and 1 direct entrances. Blocked walks 0, worn strips 0, direct points 0. Minimum centreline to bark 0.896 m at trace 5.
+  ✔ summer capers and river Vitex occupy distinct terrain and keep the ford open (2.704083ms)
+  ✔ garden olives leave the near sightlines clear, including the Mouseion overlook (5.8695ms)
+  ✔ grove grass, caper, maquis and lavender root centres clear the worn strips and landings (18.582667ms)
+  ℹ meadow-grove- 159587 centres clear
+  ℹ meadow-caper 332 centres clear
+  ℹ attica-maquis-cards: 11825 centres clear
+  ℹ attica-lavender-cards: 1477 centres clear
+  ✔ living understory reaches all six inner districts and leaves the trunk flares bare (34.196792ms)
+  ℹ kollytos · 1578 trunks, 17451 green grass clumps and 3365 shrubs
+  ℹ melite_koile · 570 trunks, 5900 green grass clumps and 976 shrubs
+  ℹ skambonidai · 542 trunks, 4922 green grass clumps and 758 shrubs
+  ℹ inner_kerameikos · 334 trunks, 3148 green grass clumps and 647 shrubs
+  ℹ industrial_district · 265 trunks, 3005 green grass clumps and 593 shrubs
+  ℹ kydathenaion · 685 trunks, 7025 green grass clumps and 1246 shrubs
+  ✔ distant canopy proxies coincide with the final planted tree positions (1.406125ms)
+  ✔ both crowns of the Mouseion plane leave the white courtyard house clear (0.211959ms)
+  ✖ groves and undergrowth clear the eaves, thresholds and terraces (407.8375ms)
+  ✔ each stone in the verge scans touches soil even on the theatre slopes (58.464166ms)
+  ✔ the flowering stems start in soil and carry a separately tinted corolla (6.46225ms)
+  ✔ the two shrub scans are seated and replace their distant sprays at the same root (53.839083ms)
+  ✔ the exposed trunk keeps its bend and girth at the detail change (8.607125ms)
+  ✔ outer groves meet the visible basin at both detail levels (29.887459ms)
+  ✔ caper bloom preserves the non-GL camera filter (0.224167ms)
+✖ secondary trees and shrubs have both levels of detail, including the far side of the walls (6757.288333ms)
+ℹ the courtyard house gave way to a planned plot
+ℹ tests 105
+ℹ suites 0
+ℹ pass 103
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65447.347833
+✖ failing tests:
+✖ groves and undergrowth clear the eaves, thresholds and terraces (407.8375ms)

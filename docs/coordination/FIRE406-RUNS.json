@@ -1,0 +1,3692 @@
+[
+  {
+    "r": "a",
+    "file": "out/chrome-review/fire406-a/athens-fire-a-walk.json",
+    "sha": "304c57518f1079fe62aee3824c9fedebf66c3dba380c6b4048cb51d81d74eb1c",
+    "boot": 50340.89999999851,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 9,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "walk",
+        "fps": 22,
+        "p95": 82.6,
+        "peak": 100,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 48.571,
+        "p95": 34.2,
+        "peak": 66.9,
+        "ms": 3500,
+        "air": 0,
+        "dist": 0.99,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "incense",
+        "hour": 15,
+        "eye": [
+          12.7,
+          154.44444002551302,
+          -50.5
+        ],
+        "leg": "walk",
+        "fps": 59.714,
+        "p95": 17.6,
+        "peak": 33.3,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "walk",
+        "fps": 60.006,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3516.3,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 17.5,
+        "peak": 17.7,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "lamp",
+        "hour": 19,
+        "eye": [
+          212.85,
+          102.74352925929877,
+          4.44
+        ],
+        "leg": "walk",
+        "fps": 60.016,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3515.7,
+        "air": 0,
+        "dist": 0.97,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "stew",
+        "hour": 15,
+        "eye": [
+          215.31,
+          102.74352925929877,
+          5.04
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "kiln",
+        "hour": 16,
+        "eye": [
+          285,
+          88.57322427721529,
+          -127
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.6,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "camp",
+        "hour": 18.5,
+        "eye": [
+          -1033.41,
+          66.60213499072265,
+          -190.4
+        ],
+        "leg": "walk",
+        "fps": 59.999,
+        "p95": 17.5,
+        "peak": 17.6,
+        "ms": 3516.7,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "b",
+    "file": "out/chrome-review/fire406-b/athens-fire-b-walk.json",
+    "sha": "5243f496a0bb7f02fa3850934462e786c23940a0ff9b434ebedefd2775d74258",
+    "boot": 19692.699999999255,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 9,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "incense",
+        "hour": 15,
+        "eye": [
+          14.135672899255464,
+          155.56326501846314,
+          -53.11515846480175
+        ],
+        "leg": "walk",
+        "fps": 57.5,
+        "p95": 17.3,
+        "peak": 50,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.6,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.4,
+        "peak": 17.6,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "heph",
+        "hour": 15,
+        "eye": [
+          -435.1,
+          60.4020360305013,
+          -458.6
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 16.8,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "roof",
+        "hour": 15,
+        "eye": [
+          274.459132761394,
+          86.85997406050564,
+          -149.53956822722998
+        ],
+        "leg": "walk",
+        "fps": 59.95,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 1201,
+        "air": 0,
+        "dist": 0.94,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 59.995,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 1200.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "kilns",
+        "hour": 16,
+        "eye": [
+          292.2,
+          84.38948053865018,
+          -184.4
+        ],
+        "leg": "walk",
+        "fps": 60.003,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 1216.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "c",
+    "file": "out/chrome-review/fire406-c/athens-fire-c-walk.json",
+    "sha": "c544c534d165c1305af0cd707d5b08a97c454f3a599c4c393377343a9c1615e2",
+    "boot": 21341.39999999851,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 4,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "walk",
+        "fps": 59.95,
+        "p95": 16.8,
+        "peak": 17.7,
+        "ms": 1201,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 59.995,
+        "p95": 17.1,
+        "peak": 17.5,
+        "ms": 1200.1,
+        "air": 0,
+        "dist": 1,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "scent",
+        "hour": 16,
+        "eye": [
+          83.5,
+          94.18270193869161,
+          145.3
+        ],
+        "leg": "walk",
+        "fps": 60.003,
+        "p95": 16.8,
+        "peak": 17.7,
+        "ms": 1216.6,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "ashes",
+        "hour": 15,
+        "eye": [
+          11.007606967460996,
+          155.56326501846314,
+          -58.984865562773365
+        ],
+        "leg": "walk",
+        "fps": 59.167,
+        "p95": 16.8,
+        "peak": 33.4,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.03,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "d",
+    "file": "out/chrome-review/fire406-d/athens-fire-d-walk.json",
+    "sha": "1606f5db44ddc97a07bd5b357ab12c4012bcac65b438349f31260662b81af78e",
+    "boot": 19284,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 14,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.4,
+        "peak": 18.4,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "walk",
+        "fps": 60.003,
+        "p95": 16.8,
+        "peak": 18.6,
+        "ms": 1216.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.3,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 57.537,
+        "p95": 18.6,
+        "peak": 33.3,
+        "ms": 1216.6,
+        "air": 0,
+        "dist": 1.03,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.5,
+        "peak": 18.6,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 59.995,
+        "p95": 16.8,
+        "peak": 18.6,
+        "ms": 1200.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "walk",
+        "fps": 60.003,
+        "p95": 16.8,
+        "peak": 18.7,
+        "ms": 1216.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "walk",
+        "fps": 60.092,
+        "p95": 17.3,
+        "peak": 18.1,
+        "ms": 1214.8,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "lamp",
+        "hour": 19,
+        "eye": [
+          212.85,
+          102.74352925929877,
+          4.44
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 0.97,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "stew",
+        "hour": 15,
+        "eye": [
+          215.31,
+          102.74352925929877,
+          5.04
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 1200,
+        "air": 0,
+        "dist": 1,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "scent",
+        "hour": 16,
+        "eye": [
+          83.5,
+          94.18270193869161,
+          145.3
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 1216.7,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "e",
+    "file": "out/chrome-review/fire406-e/athens-fire-e-walk.json",
+    "sha": "ae7a7f31a979a976922b47080be6d3634c625cd939a0326670672920a528da5b",
+    "boot": 22696.60000000149,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 16,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 17.1,
+        "peak": 18.2,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.3,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "walk",
+        "fps": 59.967,
+        "p95": 17.4,
+        "peak": 18.7,
+        "ms": 3501.9,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 58.286,
+        "p95": 17.9,
+        "peak": 33.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "heph",
+        "hour": 15,
+        "eye": [
+          -435.1,
+          60.4020360305013,
+          -458.6
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.1,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 55.167,
+        "p95": 33.3,
+        "peak": 35.1,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 59.966,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 3502,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 18.7,
+        "peak": 18.8,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "lamp",
+        "hour": 19,
+        "eye": [
+          212.85,
+          102.74352925929877,
+          4.44
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 18.6,
+        "peak": 18.8,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 0.97,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "stew",
+        "hour": 15,
+        "eye": [
+          215.31,
+          102.74352925929877,
+          5.04
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "walk",
+        "fps": 59.997,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 3500.2,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 59.395,
+        "p95": 18.6,
+        "peak": 48.7,
+        "ms": 3502,
+        "air": 0,
+        "dist": 1,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "scent",
+        "hour": 16,
+        "eye": [
+          83.5,
+          94.18270193869161,
+          145.3
+        ],
+        "leg": "walk",
+        "fps": 60.032,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3514.8,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "camp",
+        "hour": 18.5,
+        "eye": [
+          -1033.41,
+          66.60213499072265,
+          -190.4
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "f",
+    "file": "out/chrome-review/fire406-f/athens-fire-f-walk.json",
+    "sha": "b305ed26148474976f080a1b7db8d8a9008ef0bd3849a88b3984bd1d08f59c25",
+    "boot": 21884.699999999255,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 9,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.6,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.3,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "summit",
+        "hour": 15,
+        "eye": [
+          13.6,
+          154.72663083888975,
+          -47.18
+        ],
+        "leg": "return",
+        "fps": 59.997,
+        "p95": 16.7,
+        "peak": 18.6,
+        "ms": 2350.1,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 16.7,
+        "peak": 18.4,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.8,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 59.714,
+        "p95": 16.9,
+        "peak": 33.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "still",
+        "fps": 59.556,
+        "p95": 18.6,
+        "peak": 33.3,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "return",
+        "fps": 60.05,
+        "p95": 18.7,
+        "peak": 18.8,
+        "ms": 2364.7,
+        "air": 29,
+        "dist": 3.05,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "heph",
+        "hour": 15,
+        "eye": [
+          -435.1,
+          60.4020360305013,
+          -458.6
+        ],
+        "leg": "walk",
+        "fps": 60.034,
+        "p95": 17.6,
+        "peak": 18.7,
+        "ms": 3514.7,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "heph",
+        "hour": 15,
+        "eye": [
+          -435.1,
+          60.4020360305013,
+          -458.6
+        ],
+        "leg": "still",
+        "fps": 60.026,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2265.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "heph",
+        "hour": 15,
+        "eye": [
+          -435.1,
+          60.4020360305013,
+          -458.6
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 57.429,
+        "p95": 17.7,
+        "peak": 34.1,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "still",
+        "fps": 60.028,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 2265.6,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "return",
+        "fps": 58.309,
+        "p95": 17.7,
+        "peak": 34.3,
+        "ms": 2366.7,
+        "air": 0,
+        "dist": 2.98,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 60.002,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2266.6,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 59.983,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3501,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.8,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "return",
+        "fps": 59.977,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 2350.9,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "still",
+        "fps": 60.026,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 2265.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "theatre",
+        "hour": 18.6,
+        "eye": [
+          69.15,
+          95.46285628871138,
+          148.56
+        ],
+        "leg": "return",
+        "fps": 59.977,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 2350.9,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "camp",
+        "hour": 18.5,
+        "eye": [
+          -1033.41,
+          66.60213499072265,
+          -190.4
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "camp",
+        "hour": 18.5,
+        "eye": [
+          -1033.41,
+          66.60213499072265,
+          -190.4
+        ],
+        "leg": "still",
+        "fps": 59.999,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 2266.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "camp",
+        "hour": 18.5,
+        "eye": [
+          -1033.41,
+          66.60213499072265,
+          -190.4
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "g",
+    "file": "out/chrome-review/fire406-g/athens-fire-g-walk.json",
+    "sha": "40c58b17568d4d318bad0521c248a7e3201ed8f2419fdada7fc755ea997ee1d9",
+    "boot": 29213.300000000745,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 2493,
+      "people": true,
+      "animals": true
+    },
+    "views": 8,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 16.8,
+        "peak": 17.5,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.7,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 59.997,
+        "p95": 16.8,
+        "peak": 17.7,
+        "ms": 2350.1,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 17.2,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 16.7,
+        "peak": 17.6,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 49.143,
+        "p95": 33.4,
+        "peak": 33.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.03,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "still",
+        "fps": 50.222,
+        "p95": 33.4,
+        "peak": 34.3,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "return",
+        "fps": 47.66,
+        "p95": 33.4,
+        "peak": 33.4,
+        "ms": 2350,
+        "air": 0,
+        "dist": 0.99,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 45.713,
+        "p95": 33.4,
+        "peak": 34,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 44.999,
+        "p95": 33.4,
+        "peak": 33.8,
+        "ms": 2266.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 42.8,
+        "p95": 34.1,
+        "peak": 99.3,
+        "ms": 2383.2,
+        "air": 21,
+        "dist": 3.09,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.1,
+        "peak": 17.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.989,
+        "p95": 17.2,
+        "peak": 17.6,
+        "ms": 2250.4,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 16.9,
+        "peak": 17.6,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.9,
+        "peak": 17.6,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 17.7,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "return",
+        "fps": 60.002,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2366.6,
+        "air": 0,
+        "dist": 2.98,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "walk",
+        "fps": 60.018,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 3515.6,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "still",
+        "fps": 59.999,
+        "p95": 17.7,
+        "peak": 17.8,
+        "ms": 2266.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "bronze",
+        "hour": 18.700000000000003,
+        "eye": [
+          225.82,
+          96.93477609419678,
+          47.87
+        ],
+        "leg": "return",
+        "fps": 59.974,
+        "p95": 17.7,
+        "peak": 17.7,
+        "ms": 2351,
+        "air": 0,
+        "dist": 2.99,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 46.079,
+        "p95": 34.3,
+        "peak": 51,
+        "ms": 3515.7,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "still",
+        "fps": 51.109,
+        "p95": 33.3,
+        "peak": 34.3,
+        "ms": 2250.1,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "reduced": null
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "return",
+        "fps": 36.924,
+        "p95": 49.4,
+        "peak": 51,
+        "ms": 2383.3,
+        "air": 0,
+        "dist": 2.94,
+        "visible": "visible",
+        "reduced": null
+      }
+    ]
+  },
+  {
+    "r": "h",
+    "file": "out/chrome-review/fire406-h/athens-fire-h-walk.json",
+    "sha": "104d1a69a89de4caeb9649cdd310fe8bf7c2092ca4930c6fd11ecfde89bbc3e8",
+    "boot": 21851.900000002235,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 8,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 59.973,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 3501.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "off",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.7,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "on",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.8,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "temple",
+        "hour": 14,
+        "eye": [
+          -1.1795,
+          157.4591420849399,
+          3.0087
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 58,
+        "p95": 16.8,
+        "peak": 33.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.3,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "off",
+        "fps": 60,
+        "p95": 16.8,
+        "peak": 18.3,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "on",
+        "fps": 60.002,
+        "p95": 17.1,
+        "peak": 18.3,
+        "ms": 2616.6,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 59.427,
+        "p95": 17.1,
+        "peak": 33.3,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "oven",
+        "hour": 14,
+        "eye": [
+          217.4,
+          98.17915158595312,
+          45.8
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 17.7,
+        "peak": 18.6,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 59.713,
+        "p95": 16.8,
+        "peak": 33.3,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "r": "i",
+    "file": "out/chrome-review/fire406-i/athens-fire-i-walk.json",
+    "sha": "e4555b9118627b92cf4e554056babbf768578eefeba41557f8f444ada2d2d4ad",
+    "boot": 24338.199999999255,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 2493,
+      "people": true,
+      "animals": true
+    },
+    "views": 5,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 18.7,
+        "peak": 18.8,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 59.997,
+        "p95": 18.6,
+        "peak": 18.8,
+        "ms": 2350.1,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "walk",
+        "fps": 51.47,
+        "p95": 33.4,
+        "peak": 35.2,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "still",
+        "fps": 51.111,
+        "p95": 33.3,
+        "peak": 35.3,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "altar",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.74813804417602,
+          157.60524194717408,
+          -57.03183165846586
+        ],
+        "leg": "return",
+        "fps": 48.936,
+        "p95": 33.4,
+        "peak": 35.3,
+        "ms": 2350,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 47.143,
+        "p95": 33.7,
+        "peak": 35.4,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 50.249,
+        "p95": 33.4,
+        "peak": 35.2,
+        "ms": 2268.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 43.521,
+        "p95": 33.4,
+        "peak": 68.6,
+        "ms": 2366.7,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.999,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2266.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 45.497,
+        "p95": 49.9,
+        "peak": 52,
+        "ms": 3516.7,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "still",
+        "fps": 51.111,
+        "p95": 33.4,
+        "peak": 35.4,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "return",
+        "fps": 35.904,
+        "p95": 50,
+        "peak": 50,
+        "ms": 2367.4,
+        "air": 0,
+        "dist": 2.93,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "r": "j",
+    "file": "out/chrome-review/fire406-j/athens-fire-j-walk.json",
+    "sha": "ae2ec3a5030a77ae43881bdec280d4cef239be81ac83b17c8d72cfcdcb5eb879",
+    "boot": 21630.89999999851,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 5,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 57.998,
+        "p95": 18.6,
+        "peak": 35.2,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 58.664,
+        "p95": 18.6,
+        "peak": 33.4,
+        "ms": 2250.1,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 57.447,
+        "p95": 18.6,
+        "peak": 35.2,
+        "ms": 2350,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 59.713,
+        "p95": 18.2,
+        "peak": 33.3,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "still",
+        "fps": 58.664,
+        "p95": 17.8,
+        "peak": 33.4,
+        "ms": 2250.1,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "return",
+        "fps": 56.596,
+        "p95": 33.3,
+        "peak": 33.4,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.947,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2252,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.7,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.7,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "return",
+        "fps": 59.999,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2366.7,
+        "air": 0,
+        "dist": 2.98,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "r": "k",
+    "file": "out/chrome-review/fire406-k/athens-fire-k-walk.json",
+    "sha": "8c50535e7d55c85bd84c1cd71118cb485af18300299692be237663f272ef5f6e",
+    "boot": 24355.599999997765,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 2493,
+      "people": true,
+      "animals": true
+    },
+    "views": 4,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 59.947,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2252,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 45.427,
+        "p95": 33.4,
+        "peak": 65.1,
+        "ms": 3500.1,
+        "air": 0,
+        "dist": 1.03,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 43.111,
+        "p95": 33.4,
+        "peak": 65.7,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 45.106,
+        "p95": 33.5,
+        "peak": 35.3,
+        "ms": 2350,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 59.999,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 3516.7,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.997,
+        "p95": 18.5,
+        "peak": 18.7,
+        "ms": 2250.1,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 18.3,
+        "peak": 18.6,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 46.571,
+        "p95": 33.4,
+        "peak": 50.1,
+        "ms": 3500,
+        "air": 0,
+        "dist": 0.99,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "still",
+        "fps": 50.296,
+        "p95": 33.4,
+        "peak": 35.2,
+        "ms": 2266.6,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "return",
+        "fps": 35.913,
+        "p95": 49.9,
+        "peak": 50,
+        "ms": 2366.8,
+        "air": 0,
+        "dist": 2.93,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "r": "l",
+    "file": "out/chrome-review/fire406-l/athens-fire-l-walk.json",
+    "sha": "986bcad67f18e0c6b25f811fda1757c156601b78e7cabc60481b0d41481e2687",
+    "boot": 21920.599999997765,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 0,
+      "people": false,
+      "animals": false
+    },
+    "views": 5,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 59.967,
+        "p95": 18.5,
+        "peak": 18.7,
+        "ms": 3501.9,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 59.997,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2350.1,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "off",
+        "fps": 60,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "on",
+        "fps": 59.958,
+        "p95": 18.5,
+        "peak": 18.6,
+        "ms": 2601.8,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 56.589,
+        "p95": 33,
+        "peak": 64.9,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 58.626,
+        "p95": 17.2,
+        "peak": 34.7,
+        "ms": 2268.6,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 52.338,
+        "p95": 33.4,
+        "peak": 50,
+        "ms": 2350.1,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "walk",
+        "fps": 58.864,
+        "p95": 17.1,
+        "peak": 33.3,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.04,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "still",
+        "fps": 56.889,
+        "p95": 31.4,
+        "peak": 33.8,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "torch",
+        "hour": 19,
+        "eye": [
+          -160.85,
+          74.34303732617188,
+          -878.13
+        ],
+        "leg": "return",
+        "fps": 58.723,
+        "p95": 17.1,
+        "peak": 33.3,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 59.991,
+        "p95": 17.1,
+        "peak": 18.3,
+        "ms": 3500.5,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.997,
+        "p95": 17.1,
+        "peak": 18.2,
+        "ms": 2250.1,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 17.1,
+        "peak": 18.7,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.96,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "off",
+        "fps": 60,
+        "p95": 17.1,
+        "peak": 18.5,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "on",
+        "fps": 60,
+        "p95": 17.1,
+        "peak": 18.2,
+        "ms": 2600,
+        "air": 0,
+        "dist": 1.54,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "walk",
+        "fps": 60,
+        "p95": 17.2,
+        "peak": 18.2,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1.01,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "still",
+        "fps": 59.999,
+        "p95": 17.1,
+        "peak": 18.1,
+        "ms": 2266.7,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "shrine",
+        "hour": 18.299999999999997,
+        "eye": [
+          108.64,
+          91.22886042955253,
+          153.81
+        ],
+        "leg": "return",
+        "fps": 60,
+        "p95": 17.1,
+        "peak": 18,
+        "ms": 2350,
+        "air": 0,
+        "dist": 2.97,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "r": "m",
+    "file": "out/chrome-review/fire406-m/athens-fire-m-walk.json",
+    "sha": "a0ef4822fe209eb8c5393b611c884931433a86fd4bb88d106e17cf167cc802e7",
+    "boot": 25491.699999999255,
+    "city": {
+      "houseCount": 5045,
+      "citizenCount": 2493,
+      "people": true,
+      "animals": true
+    },
+    "views": 4,
+    "gpu": [],
+    "failed": [],
+    "lines": [
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "walk",
+        "fps": 59.998,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 3516.8,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "still",
+        "fps": 59.984,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2250.6,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "blue",
+        "hour": 19.25,
+        "eye": [
+          10.82,
+          154.5066492025495,
+          -48.5
+        ],
+        "leg": "return",
+        "fps": 60.002,
+        "p95": 18.6,
+        "peak": 18.7,
+        "ms": 2366.6,
+        "air": 0,
+        "dist": 2.98,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "walk",
+        "fps": 45.117,
+        "p95": 33.4,
+        "peak": 35.3,
+        "ms": 3502,
+        "air": 0,
+        "dist": 1.03,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "still",
+        "fps": 42.667,
+        "p95": 34,
+        "peak": 67.4,
+        "ms": 2250,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "terrace",
+        "hour": 17.799999999999997,
+        "eye": [
+          16.85076364472324,
+          157.60524194717408,
+          -55.85881567660884
+        ],
+        "leg": "return",
+        "fps": 45.211,
+        "p95": 33.4,
+        "peak": 35.3,
+        "ms": 2366.7,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "walk",
+        "fps": 60.001,
+        "p95": 18.7,
+        "peak": 18.7,
+        "ms": 3516.6,
+        "air": 0,
+        "dist": 1.02,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "still",
+        "fps": 59.949,
+        "p95": 18.1,
+        "peak": 18.6,
+        "ms": 2251.9,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "pot",
+        "hour": 18.9,
+        "eye": [
+          -1034.7,
+          66.4915803497027,
+          -189.28
+        ],
+        "leg": "return",
+        "fps": 60.019,
+        "p95": 18.7,
+        "peak": 18.8,
+        "ms": 2365.9,
+        "air": 0,
+        "dist": 2.98,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "walk",
+        "fps": 44.571,
+        "p95": 50,
+        "peak": 51.8,
+        "ms": 3500,
+        "air": 0,
+        "dist": 1,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "still",
+        "fps": 47.736,
+        "p95": 50,
+        "peak": 66,
+        "ms": 2283.4,
+        "air": 0,
+        "dist": 0,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      },
+      {
+        "id": "cense",
+        "hour": 15,
+        "eye": [
+          -367.8026640436625,
+          57.040227550027296,
+          -468.96043324045553
+        ],
+        "leg": "return",
+        "fps": 36.336,
+        "p95": 50,
+        "peak": 52.1,
+        "ms": 2366.8,
+        "air": 0,
+        "dist": 2.93,
+        "visible": "visible",
+        "scale": 1,
+        "reduced": 0
+      }
+    ]
+  }
+]

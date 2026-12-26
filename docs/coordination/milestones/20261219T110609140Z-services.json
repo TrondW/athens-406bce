@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:06:09.140Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The other bank blocks 56 recorded errands",
+  "paragraph": "stream-errands traced all 30,556 planned paths on atlas 594c54ad. On trace 1511 the south approach meets the raised eastern Eridanos span from the side. All 56 observed trips stop here before reaching the destination, including ten bread or food errands that stay on this bank. The other 130 remain untested in frozen e2041e0e. Keep the earlier 606 bend and both alignments fixed. Test a low approach to both branches on the existing geometry. Six carts, other walkers off. No field verdict.",
+  "image": "docs/coordination/visuals/stream-errands-join-20261219.png",
+  "caption": "Street and oblique crossing plan with recorded stops on the south side and the two assignment groups.",
+  "source": "docs/coordination/evidence/stream-errands-input.mjs",
+  "hash": "806edf621cc56a74276e555ac5e48d21daa6083d6256d8ca72122e26abb6c41e"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:49:39.342Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Returned after a two-millimetre cart test",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 56ad812f. At 2215 a bread start of −25.923 m triggers an 18.95 s home pause. At −25.925 m the walker returns and cart 4 stops. The opposite approach repeats the switch at +31.923 and +31.925. Six stopped carts clear with a tenth of a second added at departure. Returned to topography for later arrivals, gate identity and buyer contact. All 250 selected tests pass. Prior holds and live field checks remain open.",
+  "image": "docs/coordination/visuals/yard-reader-returns-verdict-20261219.png",
+  "caption": "The duration of each home pause and the full trip result for five arrivals with and without a short delay.",
+  "source": "docs/coordination/YARD-READER-RETURNS-20261219.md",
+  "hash": "1974a6571565de78791b9247bcb637e70cb6a68789c4597c1c4bc456b16ae3ed"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:34:05.954Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A late cart reaches the original bread departure",
+  "paragraph": "Release-wait restored six recorded cart states on 2215 and 3910 for topography. Both orders finish with no added wait at home. On 2215 the active player clears the bread landing after 12 seconds and stands on the upper approach for another 148.50 seconds to observe the actual cart passing 8.76 m away. The separate 41.70 second grain control, shorter forecast and all six shifts reproduce. Grain still fails the route geometry checks.",
+  "image": "docs/coordination/visuals/release-wait-clocks-20261219.png",
+  "caption": "Recorded bread departures and the shifted grain waits in both orders.",
+  "source": "docs/coordination/evidence/release-wait-clocks-plot.mjs",
+  "hash": "8826310783768093d5c1f057bff0e626d705daf8bdd1610d56798a3f59a4ebe6"
+}

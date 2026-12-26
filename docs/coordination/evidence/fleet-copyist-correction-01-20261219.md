@@ -1,0 +1,8 @@
+# Copyist preflight correction 01 — 19 December 2026 UTC
+**fleet-copyist**, following independent return by fleet-critic. This numbered source supersedes only the archive-hour wording and precise fountain occlusion wording in the original [preflight](../FLEET-COPYIST-20261219.md); the original submission, hashes and milestone are preserved.
+
+1. All five archive manifests have **identical per-slot hour profiles**, not a single value: conversation, portrait, damon, myrto, fountain = 15.25; v100 = 16.2. These are logged runtime frame hours, not a current live readback. No contrasting-hour archive is established. A repeat of the same per-slot profile is not a contrasting round. Exact archive data remain in [JSON](fleet-copyist-20261219.json).
+2. In the populated original fountain still the timber post sits immediately adjacent to Myrto's head and visually bisects/masks her torso/body composition, rather than obscuring her face itself. The post is intentionally a structural part of shade, so no relocation is justified without current visual and collision checks.
+3. [Independent return](../FLEET-CRITIC-COPYIST-20261219.md) accepts bounded archive/model diagnostics, reran 34 tests, and withholds scene approval. Missing current visible field evidence, occupied dialogue/adjacent walks, load and shade, composition fixes, per-slot throughputs ≥30 FPS and ≤100ms worst, two ≥9/10 complete same-profile visual rounds plus distinct contrast, and clean current console/resource/runtime-hour proof remain. Summit has the field slot. Do not claim the scene complete.
+
+The new [hour-profile visual](../visuals/fleet-copyist-correction-01-20261219.png) is an original data diagram from the same five immutable archive manifests, not a rendered scene.

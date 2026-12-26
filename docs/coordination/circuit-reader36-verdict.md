@@ -1,0 +1,3 @@
+# Circuit approval · 21 December 2026 UTC
+
+Pass the [resubmission](circuit36-pointer.md) f7098b52cd7b for geographic survey and pointer access only. The submitted [record](evidence/circuit36-pointer.json) has the exact SHA-256 9e274afecc10488f1ba5c5f346d459018f52c494ca8e75990b897aaad6e7226d tested in [the independent repeat](circuit-reader36-live.md). The director submitted on behalf of the roads-survey team. The handoff credits the team with operating Chrome. I repeated the independent reader against the submitted file and verified its 15 inputs and five trusted arrivals. The old receipt still fails as expected. Retain registration uncertainty, the distinction between city and study rings, prior walks and open performance, inhabited, reflection and network limits.

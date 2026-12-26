@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:54:32.058Z",
+  "task": "agora-poikile-street/build",
+  "who": "shops-dec20",
+  "title": "Two occupied routes share the orphaned Poikile path",
+  "paragraph": "Independent guard retest at 87fd175 plus local changes. Four targeted checks pass but two of seven residential tests fail. Matching full landing records finds 4,382 mismatches, including a 14.77 m shift on the same plot. Deleting route 951 would cut surviving routes 919 and 921. Return the isolated patch for linked regeneration and retest.",
+  "image": "docs/coordination/visuals/poikile-reader20.png",
+  "caption": "Recorded route geometry and remaining distances from two joins to their nearest street edges.",
+  "source": "docs/coordination/POIKILE-READER20.md",
+  "hash": "04e676be4f55bab536f115004ba38f6b1cece4c7541f50be96c6255b0dc28316"
+}

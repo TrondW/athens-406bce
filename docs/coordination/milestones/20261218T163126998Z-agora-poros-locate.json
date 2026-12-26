@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:31:26.998Z",
+  "task": "agora-poros/locate",
+  "who": "industry-survey-reader",
+  "title": "Six valley alignment returns",
+  "paragraph": "The Poros locality agrees within 1.95 m of the nominal footprint but its north edge misses Piraeus by 53.11 m. The northwest corner wall lacks its street tie, square lies 97.83 m from the proxy crossing, lane wall gap is 5.26–6.50 m and the early cut misses its northern tie. Six independent returns retain the useful locality and closure controls while requiring joint phase registration. Thirty focused tests passed.",
+  "image": "docs/coordination/visuals/industry-valley-ties-reader-20261218.png",
+  "caption": "Measured model-study plan; the source bounds and remaining ties are in the report",
+  "source": "docs/coordination/INDUSTRIAL-VALLEY-TIES-CRITIC.md",
+  "hash": "378c54604cce1ab9b7eee34caa53233d26ba2e8f9def3d7bed4c51a4d5680638"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T15:46:10.052Z",
+  "task": "east-mesogaia/locate",
+  "who": "axis-reader39",
+  "title": "Syntagma location review keeps both alignments open",
+  "paragraph": "I verified the excavation account and tested every interval between road and river bends across the station search. Even the closest equal-X sections put the road 574 m south in the default and 323 m south in study. Both location decisions cover the incompatible proxies only. Retain both plan holds and reserve the northern road and southern bed together.",
+  "image": "docs/coordination/visuals/eastpair39.png",
+  "caption": "Eastpair39 study diagram, independently checked against the live inputs.",
+  "source": "docs/coordination/axis-east39.md",
+  "hash": "c5796ef667d0abb3bf9a60e081388cbed15b9b5412a5af41a0a285fa60362032"
+}

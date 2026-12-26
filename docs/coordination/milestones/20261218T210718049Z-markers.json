@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:07:18.049Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "Six more entrances in the atlas",
+  "paragraph": "Three inferred homes and three workshops now reach the network. Each opens a local study. Of 31,395 previous trips, 19 now reach different workshops. The atlas distinguishes a nearby workplace from a public shop. Water and grain remain a long walk in parts of Kollytos, and four of the first 57 return tests made contact.",
+  "image": "docs/coordination/visuals/six-entrances-20261218.png",
+  "caption": "Distances in metres along the installed network. Rust highlights contact in the first 57 simulated trips. No ancient coordinates have changed.",
+  "source": "docs/coordination/SIX-ENTRANCES.md",
+  "hash": "90f1eb4ad8f4143f205d5ce5b084b252a1159e2872bd388f177052d142522b44"
+}

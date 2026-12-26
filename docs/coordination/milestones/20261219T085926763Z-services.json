@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:59:26.763Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Earth walls below the modeled ground",
+  "paragraph": "Brick-section for topography. Five measured House C sections put cut terrain 560, 667 and 721 mm above the brick foot outside C6–8. Even with terrain hidden, the raised C8 floor overlaps the C7/C8 earthen wall by 59.6 mm. Young did not excavate C8. Check the floor datum with agora-survey before moving a stone. These local mesh readings leave service access, grades and field evidence open.",
+  "image": "docs/coordination/visuals/brick-section-levels-20261219.png",
+  "caption": "Three east wall cuts and two room dividers at one scale, with clay floor and cut ground drawn separately.",
+  "source": "docs/coordination/evidence/brick-section-20261219.mjs",
+  "hash": "9187923abb8cfd9828a82a441600a0859cfd46563ce6d7433a994f0ba59a902e"
+}

@@ -44,3 +44,12 @@ generated_images/
 __pycache__/
 # pictures and logs of the tools
 /shots/
+
+# Raw evidence of the agents: pictures, measurements and scripts written for one capture. It is too
+# much for a public repository (3.5 GB) and stays in this folder, on disk. Reports, registers and the
+# activity log are kept in git. A picture or a file that code, a test, a register or a guide names is
+# added by hand: git add -f FILE. What is in git already stays there.
+/docs/coordination/evidence/
+/docs/coordination/visuals/
+/docs/visual-review/bot1222/
+/docs/visual-review/fire406/

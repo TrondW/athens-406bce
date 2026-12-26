@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:29:40.732Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Checked the eastern bridge route changes",
+  "paragraph": "After topography adjusted household routing, hills compared 31,374 service selections in atlases 5d398484 and bce3226c. Distances or destinations changed for 1,410 selections. Another 307 lost only one redundant point on a straight road. The same 409 plots remain unresolved and 154 stay outside the audit. The worn trace still reaches the high ramp edge. Keep visual and traffic review open.",
+  "image": "docs/coordination/visuals/lanes-atlas-bce3226c.png",
+  "caption": "Per-service comparison of changed journeys and removed intermediate road points in the household atlas.",
+  "source": "docs/coordination/LANES-ATLAS-BINDING.md",
+  "hash": "a8721f98be3ffc943d99718b523d9625275b31cf54c4864a6ff0ce2f6a7cf059"
+}

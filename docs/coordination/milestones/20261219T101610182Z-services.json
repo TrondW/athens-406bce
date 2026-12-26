@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T10:16:10.182Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Advance waits recover thirteen more round trips",
+  "paragraph": "Cart-window completed 159 baseline replays and 2,043 comparisons. On the original 60 Hz departures, retaining the steering and disabling advance waits cleared 138 of 159. Reinstating the waits kept all 138 and recovered 13. Across six schedules, 104 of 121 earlier stops cleared every test. The separate retreat and corner trials leave width, support, visibility and occupied approaches open for yard-reader. No shared changes, live views or verdict.",
+  "image": "docs/coordination/visuals/cart-window-results-20261219.png",
+  "caption": "Matched starts with and without advance waits, two side approaches, the rear retreat, short trips and wider radius checks",
+  "source": "docs/coordination/CART-WINDOW-20261219.md",
+  "hash": "7d9a6cf42e680b9704817f987141e639a1d1163f75ee07fa0ede116cf55d1739"
+}

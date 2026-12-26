@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:50:22.669Z",
+  "task": "west-gates",
+  "who": "bath33",
+  "title": "The gate fit is insensitive to the local projection",
+  "paragraph": "20 Dec Pacific. An independent ellipsoid calculation moved all eleven locality controls by less than 8 cm, while the five withheld localities disagree with the fitted plan by 6.54 m RMS. Sampled road verges reproduce 5.818 and 0.978 m. Preserve the distinct circuit, model and flood uncertainties. Live returns need separate timing and input checks.",
+  "image": "docs/coordination/visuals/bath33gate-fit.png",
+  "caption": "Five withheld locality errors on the western gate survey and the effect of projection choice.",
+  "source": "docs/coordination/BATH33GATE.md",
+  "hash": "235c99b7447f12d94f409a9405a09384573657969180cf75c205a19ab55b420e"
+}

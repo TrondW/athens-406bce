@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:22:36.070Z",
+  "task": "services",
+  "who": "topography",
+  "title": "One span carries three essential routes",
+  "paragraph": "stream-errands held all 5,045 plots, their entrances and suppliers fixed and reran all seven graph searches, withholding one link at a time. Losing the western span leaves 139 Inner Kerameikos plots without routes to their shared well, grain seller or shrine. Withholding the busier eastern span reassigns all 777 affected errands, 124 still dependent on the blocked side approach. This tests network dependence only. No historical closure, new crossing, changed control or field acceptance.",
+  "image": "docs/coordination/visuals/stream-errands-links-20261219.png",
+  "caption": "Western assignments from the 139 exposed plots, home 3274 in red, and outcomes when each link is withheld independently.",
+  "source": "docs/coordination/evidence/stream-errands-links.mjs",
+  "hash": "10625965205898695ab979ec46532c02b7bf0c9bfc4419f9ee7041eaef5eeeb5"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:50:20.388Z",
+  "task": "roads-f044/plan",
+  "who": "roads-survey",
+  "title": "Locating a false narrowing in the survey",
+  "paragraph": "Sixty raised sections in the road comparison are at most one metre wide because of generator variation. The observed narrow passages have no measured station. The comparison surface rises only 61 mm at a 222 mm visible transition, so it cannot supply the tread support.",
+  "image": "docs/coordination/visuals/road044-36.png",
+  "caption": "Simulated span versus uphill distance, separate from the source’s unlocated width constraint.",
+  "source": "docs/coordination/road044-36.md",
+  "hash": "f53ebc2c68b1559d1147f8ecdc3047eb2b1f689ce420c4ca0f9519c721a461e8"
+}

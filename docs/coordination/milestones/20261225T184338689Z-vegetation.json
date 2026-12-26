@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-25T18:43:38.689Z",
+  "task": "vegetation",
+  "who": "auditor",
+  "title": "Gardens, vines and orchards inside the south-west wall",
+  "paragraph": "The open ground between the last houses and the city wall was one empty lawn. It is now worked land: vegetable plots, vines in rows, small orchards, fallow strips, footpaths and huts, laid out along the lie of the ground. Thucydides tells how country people settled on such empty ground in the war. The place of each plot is our own.",
+  "image": "docs/coordination/visuals/citywalk2-B212-after.jpg",
+  "caption": "Seen from above the south-west quarter, looking to the Long Walls",
+  "source": "docs/coordination/bugs/bugs.json",
+  "hash": "2c187fd6a49dd49f94581159b2b42bc81fa537b906a2dda0911467099f382222",
+  "before": "docs/coordination/visuals/citywalk2-B212.jpg",
+  "beforeHash": "42a9db6659ad1cef0a6f60d5b644d4a20cc2809c95a049552b280f48c3a9b584"
+}

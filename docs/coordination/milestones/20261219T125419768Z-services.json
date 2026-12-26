@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:54:19.768Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Every western assignment, both orders",
+  "paragraph": "west-deck paired 2,044 full circuits on all 511 choices at 159 plots. Six carts move during each approach, pause and endpoint hold. With guidance cart 0 contacts fall from 769 to zero and airborne runs from 513 to zero. Cart 1 contacts rise from 26 to 40, including the loss of two clear controls. Both departures clear the western street on 479 choices, but only 228 also pass the whole controller, traffic and hold tests in both orders. None clears the whole surface ring. The schedule stresses approach timings and cannot estimate daily frequencies.",
+  "image": "docs/coordination/visuals/west-deck-district-20261219.png",
+  "caption": "Matched starts by service, including both directions and the unchanged controls. Surface measures the full circuit with a 150 mm ring.",
+  "source": "docs/coordination/evidence/west-deck-district.mjs",
+  "hash": "794226141f28fef32f3f357c1f86c30124e040ea20fb5269d7b5a6ec022e5735"
+}

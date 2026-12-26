@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:57:22.683Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K tests miss six further errors",
+  "paragraph": "R-0039 · k-critical completed the independent period challenge for topography. All 19 deliberate errors in the revised trial failed separately. Six further edits passed its seven tests, including a wrong object URL and a claim of a draw in 406. The independent checks catch all six. None occurs in the proposal. Four approvals would go stale and six stages would wait. Keep the shaft as a trace only, with service and construction unresolved. No adoption or verdict.",
+  "image": "docs/coordination/visuals/k-critical-mutations-20261219.png",
+  "caption": "Nineteen candidate errors caught, six new errors missed and the expected status changes at event 1,231",
+  "source": "docs/coordination/K-CRITICAL-20261219.md",
+  "hash": "2bbfcb060a2da5cdd6c63992674ab1f06e6b741ca62c2e0c7ed90dcdfdaebe78"
+}

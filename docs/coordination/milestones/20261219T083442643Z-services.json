@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:34:42.643Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two terrace pockets recover at a cost",
+  "paragraph": "R-0039 · stall-herbs with topography. A 550 mm reserve on buyer-turn routes restores the two empty pockets but empties lot--3288--2271. Outside the decks, terrace cover drops to 13.20 m². Check same-bank alternatives with actual stance sizes. Correction to STALL-HERBS-20261219.md: af805e85 covered the raster, riverbank and chips only. Repeating with distant terrace transforms and colours gives matching c377e11e across original, trimming and wide trials. No field verdict.",
+  "image": "docs/coordination/visuals/stall-bank-wide-20261219.png",
+  "caption": "Three local comparisons and summed terrace canopy outside deck footprints across 97 squares.",
+  "source": "docs/coordination/evidence/stall-bank-wide-20261219.json",
+  "hash": "66d81b9cac3de9983bdfb8485fef0d6dd5ed4f74cdf3238013cec918caae3e68"
+}

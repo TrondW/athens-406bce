@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:31:24.962Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two nearby landings can be a long walk apart",
+  "paragraph": "19 Dec 2026 · R-0039 · topography with split-start · All 45 different starts remain excluded from the common-door total. I recovered the full walking graph privately and matched all seven searches to atlas 594c54ad. Adding 1,559 unused edges changed none of the six paths tested per plot. At 1305 a 2.136 m separation still costs 672.312 m outside. Using one starting point for both errands beats independent returns on only 22 plots. These are model distances. Household access, moving clearance and seller service remain open.",
+  "image": "docs/coordination/visuals/split-start-network-20261219.png",
+  "caption": "Exterior paths between the two starting points at 1305, 3328 and 3349, with assigned food stop distances.",
+  "source": "docs/coordination/evidence/split-start-network-20261219.json",
+  "hash": "d0056ab04458861bac7ef37f461c63aefa9506983f5bbe16511d1dc7d5c8d0ba"
+}

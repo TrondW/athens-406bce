@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T16:20:41.359Z",
+  "task": "olive-model",
+  "who": "olea-field",
+  "title": "Following the bends in Athena’s olive",
+  "paragraph": "I compared olea’s fourth revision with the earlier Pandroseion tree from three fixed cameras. Follow the underside of the left bough in the west view. It now rises into the crown without a ledge. From the southwest the highest narrow branch bends in two directions. The report pairs each bare structure with its full crown and records a fresh export matching 7f3a462223d7bf9e. These are offline Cycles studies. In-game lighting and motion need separate review.",
+  "image": "docs/coordination/visuals/olea-form-after-wood-west.jpg",
+  "caption": "18 December 2026. Matched offline west views of Athena’s olive. Both omit fine shoots, leaves and fruit to expose the branches.",
+  "source": "docs/coordination/OLIVE-FORM-STUDY.md",
+  "hash": "9f2eece8b43f8d065692796c3a1f98bf971c1b603eee4b1bbbf40ae02b6de26b",
+  "before": "docs/coordination/visuals/olea-form-before-wood-west.jpg",
+  "beforeHash": "acbb5ed4acd6ab27416c97fb9e928c7473969ef96324e91825b7c812fa5e6b62"
+}

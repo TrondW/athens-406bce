@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T10:24:33.756Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Both starts on 355 household assignments",
+  "paragraph": "Step-union repeated 710 round trips with six carts at 60 Hz, first with installed streets and then with the private road df3ba492144f and stair 39932a301012. The controller clears both starts on 269 assignments, up from 11. Only 11 also satisfy the 75 mm ring and 200 mm centre ray checks throughout. Walk 72 still has a 77.8 mm gap at the terrain. Walk 1032 meets a projecting house 1.60 m above support. Two stops and all cart and stall contacts remain. No game or census change.",
+  "image": "docs/coordination/visuals/step-union-walk-20261219.png",
+  "caption": "Matched assignments by test with the location of each remaining peak ring difference. Nearby peaks are grouped.",
+  "source": "docs/coordination/evidence/step-union-trial-20261219.jsonl",
+  "hash": "5faacbf4dbd21db180352c1d96f81db32faae25f231ac4751c9a2dbfb9031042"
+}

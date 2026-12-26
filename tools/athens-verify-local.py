@@ -20,6 +20,7 @@ DESK = 'docs/coordination/'
 TREE = ('docs', 'tools', 'test', 'src', 'data', 'pipeline', 'package.json',
         'package-lock.json', 'AGENTS.md', 'README.md', 'ATTRIBUTIONS.md',
         'LICENSE', '.github', '.gitignore', 'CLAUDE.md', 'GEMINI.md', 'index.html')
+RAW = ('docs/coordination/evidence', 'docs/coordination/visuals', 'docs/visual-review')
 FORMATS = set('.js .mjs .json .jsonl .html .md .py .txt .jpg .jpeg .png .mp4 .webp .svg .sha256 .patch .csv .sh .zsh'.split())
 
 
@@ -164,6 +165,8 @@ def run(root, *args, required=True):
 def supplement(ref):
     changes = git('diff', '--name-only', '--no-renames', '-z', ref, '--', *TREE)
     additions = git('ls-files', '-z', '--others', '--exclude-standard', '--', *TREE)
+    # Raw evidence is kept out of git by .gitignore, but it belongs to a check of this folder.
+    additions += git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', *RAW)
     names = set(filter(None, changes.decode().split('\0')))
     for name in filter(None, additions.decode().split('\0')):
         if name == DESK + 'Board.html':

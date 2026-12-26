@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:21:27.004Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two routes from Kantharos reach different city gates",
+  "paragraph": "R-0039 · Harbour-supply with topography. Follow the mapped 7.699 km Middle and Koile approach to grain counter 6477, or 7.813 km via Asty and Peiraic to the west of the drain. A direct 16.82 m extension would cut the drain. The 9 m model road midway between walls also needs a check against narrower, off-centre excavation evidence at Moschato. These are city-model traverses. The survey gates differ by 122 and 366 m.",
+  "image": "docs/coordination/visuals/harbour-supply-routes-20261219.png",
+  "caption": "North-up measured model roads, four river crossings, port and city insets and the two separate survey approaches.",
+  "source": "docs/coordination/evidence/harbour-supply-lines-20261219.md",
+  "hash": "0ecb4a8c338fb8a5281de04445f91c0dcb66f7194a7eaee019d89b9cc83fe38b"
+}

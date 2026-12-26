@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T19:10:02.188Z",
+  "task": "water-port",
+  "who": "water57",
+  "title": "Checked reduced caps along both quays",
+  "paragraph": "The inhabited central turn settled 0.30 mm from its reference. At native size the tied cargo, stone and mooring post retain closed ends. All sixteen matched legs finished without a collision or GPU error. Timing and longer gate walks remain open.",
+  "image": "docs/coordination/visuals/water57-caps-v1-exchange.jpg",
+  "caption": "Inhabited central exchange, 15:15 after cap reduction",
+  "source": "docs/coordination/water57.md",
+  "hash": "feaf88b7fb8d2912122fab4e5484bf1a8e7319823e0d6bb295cd9574764c655a",
+  "before": "docs/coordination/visuals/water57-tide-v1-exchange.jpg",
+  "beforeHash": "6ef8469317bd999c7a955195ef80a13fec49dc8b79e30f8927c547eca4628ec1"
+}

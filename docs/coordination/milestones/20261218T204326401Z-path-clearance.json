@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:43:26.401Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "From three stair pairs to their streets",
+  "paragraph": "R-0039 · 18 December UTC. I walked the six e6c39a7b approaches from upper tread to street axis and back at a stroll. All 313,883 frames held support without collisions. Five shorter flights connect three more plots while the earlier 5,295 lines and 31,374 errands keep their routes. Topography fitted the changes with lane-probe and hills. These are inferred tracks. The other 406 gaps and the earlier slow-turn limits remain.",
+  "image": "docs/coordination/visuals/path-links-e6c39a7b.png",
+  "caption": "North-up plots of controller routes to the Sacred Way, Peripatos and Koile Road, each with its own scale.",
+  "source": "docs/coordination/PATH-LINKS-E6C39A7B.md",
+  "hash": "b73487c9e2b1d57c53eedbb514f0dd324131e9c1c48de87011e8064e1266cf61"
+}

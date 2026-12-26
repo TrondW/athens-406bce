@@ -1,0 +1,15 @@
+# Southwest store • which vessel must go in first?
+
+19 December 2026 Pacific • independent neighbourhood review by critic27 for services • [trial patch](evidence/rooms25.patch) bcb11741, isolated trial source 8ed7ab0e
+
+**Place 3 before at least one of 2 and 4 in this trial.** Independently constructed axis-aligned legs reproduce all 80 successful orders in both grids of the [carry study](evidence/carry27.mjs). The other 40 require jar 3 to pass between 2 and 4 after both are seated. Their centres are 1,308.63 mm apart. Subtracting two 445 mm radii leaves 418.63 mm for an 890 mm upright circular load. The two exclusion zones overlap and meet the east and south walls. Even the actual faceted profiles at their broadest ring cannot rotate past one another at common height. This does not test overflight or a tilted vessel.
+
+![Fitted settings and closed corner](visuals/critic27.png)
+
+**Alternative check.** Starting at local (7.1,16.5) m, the path for 3 with 2 already installed turns at (9.4,16.5), (9.4,17.05) and (10.3,17.05), then ends at (10.3,18). If 2 remains empty, approach through (9.4,18). Each candidate route checks the entire horizontal segment against projected triangle boxes and occupied centres. Minimum static reserve is 22.50 mm. Adjacent seats allow as little as 10 mm. This is a two-dimensional exclusion envelope using the same 1–1200 mm height band as the study.
+
+**Door.** 240 transverse rays at five depths, eight heights, three offsets and both directions measure 958 mm between jambs. Nine upward rays give 1,990 mm underneath the lintel. The 840 mm walker has 9 mm side reserve at ±50 mm error. The 20-sided jar loses 16 mm on the near side at the same error, still losing about 10.5 mm after the best 9° rotation. Its fitted base sits 90 mm below the floor and lip 1,100 mm above. Lifting the entire profile puts the bottom at most 800 mm above the floor at lintel contact. Neither a carrier nor a grip is in these tests. The street doors stay closed. No public supplier route, occupied movement, handling or approval follows.
+
+**Phase.** H. A. Thompson, “Activities in the Athenian Agora: 1958,” *Hesperia* 28 (1959), [pp. 100–101, n. 21](https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=10), [pls. 16–17](https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=22), [22e](https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=28). Five beddings support a store. Neither the mixed remains nor fourth-century restoration fixes these positions, vessel profiles, simultaneous use or openings in summer 406 BCE. Keep later grills excluded. Before adoption check smaller loads, bearing and working space, then D09 matched 1:1 Chrome walking, timing and separate inhabited returns. No production edit or browser use.
+
+Run `node --test docs/coordination/evidence/{critic27,jar25,walk26}.test.mjs` from the checkout. The [test](evidence/critic27.test.mjs) reuses the prior isolated loader and rebuilds the candidate order list independently.

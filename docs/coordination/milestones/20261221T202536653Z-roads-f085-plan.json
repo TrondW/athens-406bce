@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:25:36.653Z",
+  "task": "roads-f085/plan",
+  "who": "south63",
+  "title": "South Road retains four door positions at lower levels",
+  "paragraph": "The southwest threshold fell by 440 mm and the other three by 270 mm. All nine road controls and four door offsets reproduce. All 18 controller legs match the earlier records. Fresh quiet and occupied walks are needed before the build can return to review.",
+  "image": "docs/coordination/visuals/south63.png",
+  "caption": "Modelled sill heights above terrain at each door and changes in tread count.",
+  "source": "docs/coordination/south63.md",
+  "hash": "b431727c41e831cec2d6257f6d2b8d4c848383409feebfae2a10869934a1c7ca"
+}

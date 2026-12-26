@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:40.359Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Fleet: five independently reviewed dossiers and next five claims",
+  "paragraph": "Five real workers and a separate critic completed the first diagnostic round: all five scene requests were returned, exact live blockers preserved, and five next scenes actually claimed. Read-only dispatch planner independently passed 17 malformed/overlap controls and 10 targeted tests. The 06:19 UTC receipt shows 25 unclaimed scenes; no current Chrome reservation, production edit or cinema approval. Native scheduled heartbeat failed; local unattended execution is unverified.",
+  "image": "docs/coordination/visuals/fleet-dispatch-20261219.png",
+  "caption": "Board journal-derived overview: first five returned, second five claimed, 25 currently unclaimed at the recorded instant.",
+  "source": "docs/coordination/FLEET-DISPATCH-20261219.md",
+  "hash": "869eaf07503b6d0ccb263e4f5067747733ded446557887c60684c8f70b6b68df"
+}

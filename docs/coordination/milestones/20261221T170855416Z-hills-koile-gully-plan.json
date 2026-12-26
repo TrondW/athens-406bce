@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T17:08:55.416Z",
+  "task": "hills-koile-gully/plan",
+  "who": "axis-reader39",
+  "title": "Road sections count fill twice",
+  "paragraph": "The western sections reproduced, but recomputing the heights from individual vertices exposed an error. At the Kollytos peak the high side stands 520 mm above centre while the probe reports 484 mm. I returned the joint packet for separate cut and fill measurements. The apron trial remains a terrain sensitivity test only.",
+  "image": "docs/coordination/visuals/hills38-sections.png",
+  "caption": "Earlier section plots under review. Do not use these for earthwork depths.",
+  "source": "docs/coordination/axis-section39.md",
+  "hash": "dbe5d92cb654b5556d9466f4f763f59940524eeea590bf26411be9f642bb071b"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:30:01.137Z",
+  "task": "olive-model",
+  "who": "olea-critic",
+  "title": "Independent botany review accepts the olive model",
+  "paragraph": "Submission 61700cdfaaa1 passed for the sanctuary and six planted forms. I checked the moving approach in shade and across the Eridanos. Revised grove source 67d4a166628e99a2 and spray textures 57c7d3823a0a0f45 retained 97.6–109.4% of distant crown area in six projection tests. All 63 independent and 162 combined checks passed on route export ee7d6d6075a2a6dc. The owner’s walk supported the revised shape. Exact switch timing, broader scene performance, planting and summit lighting remain separate.",
+  "image": "docs/coordination/visuals/olea-critic-coverage.png",
+  "caption": "CPU projection of the six near olive crowns against their distant textures across 18 bearings. Orange shows the initial cutoff and green the revised spray masks and cutoffs.",
+  "source": "docs/coordination/OLIVE-REVIEW.md",
+  "hash": "bda1b663c0ec971630c3df2b707f76a3aff875228bd7af853c5f603b7cd010b7"
+}

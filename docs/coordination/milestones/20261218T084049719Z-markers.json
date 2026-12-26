@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:40:49.719Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "A map that leaves uncertainty visible",
+  "paragraph": "The research atlas locates 506 of 543 records. The other 37 remain searchable without a pin. Chrome checks covered points, lines, polygons and unplaced records. A marker can identify a search area without claiming the exact corner of an ancient building.",
+  "image": "docs/coordination/visuals/markers.png",
+  "caption": "Atlas inventory · Records by geometry at the time of the report.",
+  "source": "docs/coordination/MARKER-REPORT.md",
+  "hash": "eb9d9e958307e14ac1e39ea95f4914eb0c0de0c49400e03b700f83dac11a4b67"
+}

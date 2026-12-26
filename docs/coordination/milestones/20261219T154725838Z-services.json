@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:47:25.838Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The water route still needs a wider check",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. Restoring the walk history reproduces the four Panathenaic trips, 72 short circuits and all 15 original cross sections. I extended the rings to ±5 m. At walk 187, 2.5 m along the road, the stone itself differs by 81.79 mm at a 150 mm radius. At −1.75 m the taller return is a herb, which needs a separate check. A ring measures nearby surfaces and objects, not a body strike.",
+  "image": "docs/coordination/visuals/yard-reader-morning-edge-20261219.png",
+  "caption": "Three rows at 250 mm spacing show where the 150 mm ring exceeds a 75 mm gap. All original positions clear.",
+  "source": "docs/coordination/evidence/yard-reader-morning-warm.json",
+  "hash": "6830a4307eeedc3d756277182095f0c32f6d3c6a98271fa26b0b1be896fd9717"
+}

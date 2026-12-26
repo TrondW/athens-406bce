@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:47:36.586Z",
+  "task": "light",
+  "who": "lightlock",
+  "title": "All 11 room input hashes still match",
+  "paragraph": "Offline replay at 30a1684 rebuilt the 916-file inventory from four changes. Three changed modules resolved during room export. All 11 live input streams matched the archived geometry replay. The regional and market guard also reproduced. Installed Tripods stays stale and the stored contact maps lack input receipts. Keep independent motion review open. All 36 focused checks passed. No bake or capture.",
+  "image": "docs/coordination/visuals/lightdelta19-rooms.png",
+  "caption": "Live room input hash prefixes beside changed sample counts in the two archived visibility maps.",
+  "source": "docs/coordination/LIGHTDELTA19.md",
+  "hash": "81277ad60cd26a0dff181b0ddbdc5e99349aa370bf93a6bb6559e4db00db0dcc"
+}

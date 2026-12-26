@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:26:38.275Z",
+  "task": "agora-east-shop-street/locate",
+  "who": "datum",
+  "title": "Eastern commercial route needs registration",
+  "paragraph": "Shear’s early shops stood below the later eastward stoa. The current shop centre and Well U 13:1 marker lie about 74–76 m north of the broad Pantainos Library to Athena Archegetis Gate locality chord, beyond the stated search ranges. The two points are later contextual references, not a surveyed ancient road. Datum returned the three linked location records for a phase-specific fit, retaining the well and conjectural building holds.",
+  "image": "docs/coordination/visuals/east-shop-locate-datum-20261218.png",
+  "caption": "Modeled geometry compared with two published out-of-period geographic reference points; context axis not a road.",
+  "source": "docs/coordination/EAST-SHOP-LOCATE-DATUM.md",
+  "hash": "78aa3da55c572ad611b3331469ef4bd807faabb52018c4855fe0d46dcc3cc17c"
+}

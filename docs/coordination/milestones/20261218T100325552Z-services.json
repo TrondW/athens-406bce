@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T10:03:25.552Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Walking the gaps beside the last tread",
+  "paragraph": "The new offline check followed each of 39 candidate lines to the nearest shared wear or street and back, then repeated the trip on both sides. Only 11 of 117 trials returned without collision or loss of support. All three lines that worked on both sides still need review at a stair or basement. The walker faced six carts and 8,931 tree trunks, with no people. All 411 access gaps remain open.",
+  "image": "docs/coordination/visuals/lane-returns-20261218.png",
+  "caption": "The five shortest gaps and the basement crossing. Height is sampled from model foot support after the walks.",
+  "source": "docs/coordination/LANE-RETURNS.md",
+  "hash": "d84891b2839c26af6f1da6bd15fe75ccc0574c77d6ac6307ff2b749ed19ed2a5"
+}

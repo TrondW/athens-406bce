@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:36:36.844Z",
+  "task": "roads-f037/plan",
+  "who": "plan-reader",
+  "title": "Compare Erechtheiou and hill road sections",
+  "paragraph": "Five independent reviews inspect source phases and actual geometry: F024 accepted as conceptual uphill pedestrian approach only; F015, 037, 041 and 042 returned. Erechtheiou raised section reaches only 4.481 m, and Kollytos and Areopagus default geometry lacks documented width variation.",
+  "image": "docs/coordination/visuals/plan-reader-hill-roads-20261218.png",
+  "caption": "Independent computed mesh sections and crossfall compared with published source bounds; not a historical section or gameplay image.",
+  "source": "docs/coordination/PLAN-READER-HILL-ROADS-20261218.md",
+  "hash": "c8f099182755f3a7e94dbb27cfe11ecb4c080eeceab7572a8e1b397a8e980614"
+}

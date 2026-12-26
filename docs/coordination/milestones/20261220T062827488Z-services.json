@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:28:27.488Z",
+  "task": "services",
+  "who": "feedcritic28",
+  "title": "C6 inlet needs a wider approach check",
+  "paragraph": "19 December Pacific. The central path misses a 1.377 mm rise off axis. Splitting the central facets clears 31 approach paths in isolation. The joint still rises about four microns. Outlet and field review remain open.",
+  "image": "docs/coordination/visuals/feedcritic28.png",
+  "caption": "19 December 2026 Pacific. Simulated paths at millimetre offsets from the upper drain axis.",
+  "source": "docs/coordination/FEEDCRITIC28.md",
+  "hash": "ff99f34e7575c294a6b971b5e34b97c65b77f55483f3126020402c05cdda870e"
+}

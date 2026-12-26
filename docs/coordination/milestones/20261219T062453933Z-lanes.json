@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:24:53.933Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Revised join preserves all earlier assignments",
+  "paragraph": "19 Dec UTC. On aa0c8162 the 21 proposed service lines now join as intended. All 31,437 earlier lines match exactly. The 20 stair and 36 street returns cleared. Ox-cart-4 still stalled both 4890 shrine trips and a 4892 bread return on this schedule. Each had 302 contact frames. Keep 397 trial gaps, 154 exclusions, the private stone workshop and all three public street conflicts open. This is an isolated controller study.",
+  "image": "docs/coordination/visuals/lane-night-critic-b-20261219.png",
+  "caption": "Trial B in green at the installed shared approach in blue. The shorter 4787 stair is marked by its revised foot.",
+  "source": "docs/coordination/evidence/lane-night-critic-aa0c8162.json",
+  "hash": "635022820dff4a092049777d61fcd26e9c2845a2c56365a86ad7f4228863fb2c",
+  "before": "docs/coordination/visuals/lane-night-critic-base-20261219.png",
+  "beforeHash": "aa4cf2fbf86e68739f86af54802cdc67be577ce5604186815fe69face0531cd2"
+}

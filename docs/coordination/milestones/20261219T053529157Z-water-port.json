@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T05:35:29.157Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 4 critic: Piraeus & Nikias PASS",
+  "paragraph": "Independent Round 4 audit (helium-visual-critic). PASS: matched 1440x810 REF-12 Piraeus (port-model.js 901cb49b2dfa) replaces flat grey slabs with framed timber shelters, seats all 6 pointed amphorae in a mortised rack, and eliminates repeating quay grid tiling; REF-13 removes oversized lamp bloom and adds gallows wall cleat (lower corbel nit); REF-14 interior oikia court is exceptional; LOOKDEV_BIBLE (34/34 links). OPEN: ?inhabited&last=2 maxMs worsened 449.9 to 683.3 ms (>100 ms D03 gate); Round 5: profile stall, smooth amphorae, weather bollards, check seawall waterline band & crew.",
+  "image": "docs/coordination/visuals/helium-r4-ref-piraeus-after-20261218.png",
+  "caption": "Matched 1440x810 Round 4 Piraeus Kantharos quay: framed timber shelter, mortised amphora rack, non-tiling zoned quay paving, and coiled hawser.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "29faf14bc7b83305fcf861676ea8d1a8b5d2b52cf88e92f85452172ec3c20774",
+  "before": "docs/coordination/visuals/helium-r3-ref-piraeus-20261218.png",
+  "beforeHash": "b35015d20c2de8fcc0d76cef7ca52eecb1eedb015c49915ff198d7f857fe3d8a"
+}

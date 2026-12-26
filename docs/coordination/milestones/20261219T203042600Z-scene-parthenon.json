@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T20:30:42.600Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "UB2 critic: Dry/water naos & Market trio PASS",
+  "paragraph": "Independent Unblock Round 2 audit (helium-visual-critic). PASS (evidence): matched same-light Dry vs ?naos=water interior naos pair (hour=9.5, museum-grade reflections, 0 artifacts), plus all 3 scene-market runs (02, am 09:00, inhabited people=1) at 60.00 FPS / 16.8 ms worst with 0 errors/404s. scene-parthenon inhabited also holds 60.00 FPS / 16.8 ms (errs=0, http=0) but catches 1 concrete spawn defect: a lone citizen perched ~4 m up on the sheer west podium ledge left of the columns. Remaining for owners: fix podium spawn, parthenon.json->athens.json sync, full JPEG archives in out/city-review/.",
+  "image": "docs/coordination/visuals/helium-ub2-naos-interior-water-20261219.png",
+  "caption": "Matched 1440x810 hour=9.5 interior naos: opt-in ?naos=water shallow basin reflecting Athena Parthenos, Pandora frieze, lampstands, and Doric colonnade.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "04e97f788ca2dbbdd859ca243064e0285c715babb6bf2a9b2b6191943bcaba72",
+  "before": "docs/coordination/visuals/helium-ub2-naos-interior-dry-20261219.png",
+  "beforeHash": "d206eaa416f39b3aebb59b3f406a70ed1f21bcc104de72573245af20007c46e8"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T10:02:53.433673+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "The pasture texture produces black tips",
+    "I isolated the 385 pasture instances without moving them. At the same camera 13,819 foreground pixels had a mean of 45 or below. Only 193 did with a uniform straw texture, and 14,089 did after restoration. A proportion change alone left 11,738. WebGL uses an opaque diffuse map on its standard leaf finish. The diagnostic was confined to one temporary browser. I have referred the actual change to the material and pasture owners.",
+    "docs/visual-review/bot1222/ilissos-scan-0-solid.jpg",
+    "Temporary solid-colour diagnostic. The raw texture and the city are unchanged.",
+    "docs/visual-review/bot1222/ilissos-scan-0-analysis.json",
+    "docs/visual-review/bot1222/ilissos-scan-0-on.jpg"
+  ],
+  "docs/visual-review/bot1222/ilissos-scan-0-solid.jpg": "aaf38f8d0c694cbc9f25189bad962cf9de35cdd9c2af9d5cae48a77e571170e3",
+  "docs/visual-review/bot1222/ilissos-scan-0-on.jpg": "6f617a9425717d6b8a5fbc101e68f7cfad0e4b3d71f4707633ea1b970e157a4b"
+}

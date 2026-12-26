@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:08:07.197Z",
+  "task": "planting",
+  "who": "botany-reader",
+  "title": "A trunk graze between samples",
+  "paragraph": "18 December 2026 UTC. I returned the planting submission after the Peripatos routes and olive evidence changed. With the earlier 5,259 paths and 9,065 cylinders, I reproduced 386 sampled contacts and 387 continuous contacts. Only trace 1161 differed. Its nearest probe clears bark by 0.228 mm while the path overlaps by 1.005 mm. All 43,010 reserve checks passed on ee7d6d6075a2a6dc. Check low plants separately, refresh the evidence and walk the planted edges in Chrome.",
+  "image": "docs/coordination/visuals/planting-graze-20261218.png",
+  "caption": "Margin along old trace 1161. The red curve between the two green probes falls below the 380 mm walker radius.",
+  "source": "docs/coordination/evidence/planting-review.mjs",
+  "hash": "e5221b26d5b52837aa56cc1ac3b5ce91b2be7ee041ca47d97cc927f586942cf9"
+}

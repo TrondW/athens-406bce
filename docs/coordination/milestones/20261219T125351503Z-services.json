@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:53:51.503Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A raised leg reaches the parcel",
+  "paragraph": "For topography, load-turn added both centre paths and the other three shifted cases that had deep sole readings at 3570. Of 30 schedules, 29 completed. All completed trips retain loaded pressure inside the support area. Three case 37 trips still bring the leg into the assumed filled cylinder. Door first at 90 Hz the upper bound on depth is 30.46 mm, with a refined depth of 18.10 mm. Case 60, display first at 90 Hz, has no stable posture solution.",
+  "image": "docs/coordination/visuals/load-turn-spread-20261219.png",
+  "caption": "Five control paths with separate shoe, leg, step and parcel margins.",
+  "source": "docs/coordination/evidence/load-turn-edges-20261219.json",
+  "hash": "b17f35ac6d04906549d114e6ca4f3744d63d8555ce856969b87307dbebdfa817"
+}

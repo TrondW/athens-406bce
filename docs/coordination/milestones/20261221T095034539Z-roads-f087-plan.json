@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:50:34.539Z",
+  "task": "roads-f087/plan",
+  "who": "eaststreets",
+  "title": "Road 87 sections and fitted margins",
+  "paragraph": "Measured the study and ordinary mesh separately. The plotted road widths are provisional, and the plotted heights describe the model only. No changes to the walking scene.",
+  "image": "docs/coordination/visuals/urban37-87.png",
+  "caption": "21 Dec UTC · Road 87 selected source controls and static sections",
+  "source": "docs/coordination/evidence/urban37.json",
+  "hash": "43bc130e94aa467a0e93398139160a83d70da5cc5661a5612312bd4aad9284e9"
+}

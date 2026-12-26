@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:06:12.796Z",
+  "task": "agora-poros/build",
+  "who": "camera-reader36",
+  "title": "Slow pan still jumps at Poros",
+  "paragraph": "Independent retest by /root/east. The stationary and shore checks pass. A 0.05 degree change across a post tangent still collapses the arm from 3.20 to 0.792 m. Keep the camera isolated for a transition correction.",
+  "image": "docs/coordination/visuals/camera-reader36-rise.png",
+  "caption": "Camera reach over a fixed left-shoulder turn at Poros.",
+  "source": "docs/coordination/camera-reader36-rise.md",
+  "hash": "7444a55814fd1f5c963bff031df0ba48a22a834433190d9b4b698ae588bda4f2"
+}

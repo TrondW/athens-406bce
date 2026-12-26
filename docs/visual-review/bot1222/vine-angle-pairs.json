@@ -1,0 +1,421 @@
+{
+  "when": "2026-12-22T15:39:22.240Z",
+  "method": "Two modules with the same city loaded. Switch only map on the shared grape materials before each measured hold. During the approach and retreat, capture the actual elapsed frame intervals without screenshots. Compare matching settings and eye coordinates in consecutive pairs, irrespective of order. In the additional architecture repeat verify the widths of submitted vineyard textures in the extra draw audit. Chrome counts include desktop. Admission samples are separate from movement and from the full hold.",
+  "files": [
+    {
+      "name": "vine-angle-0",
+      "timestamp": "2026-12-22T15:36:16.469Z",
+      "coldMs": 29475,
+      "order": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "pairs": [
+        {
+          "pose": [
+            -798.1,
+            -797.9,
+            -0.051,
+            -0.065,
+            16.3
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-angle-0-0.jpg",
+              "hash": "e24ffa3b12b966440deecc7f3eec393fd0a782ee777ba2df1de17cfc2df2a466",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.232799999999996,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.37556276002996
+            },
+            {
+              "flag": 1,
+              "shot": "vine-angle-0-1.jpg",
+              "hash": "905dd4a4f61ee4002b9d25c49d2e727d0075d28eee7b7e7305de6cab89df6b8d",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.204605000022504
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            -788.06,
+            -831.42,
+            1.27,
+            -0.155,
+            9.25
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-angle-0-3.jpg",
+              "hash": "da1d96cf604945111bd063d41326564c154f5580f02121595ebac8625bd00778",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 433,
+                "secs": 7.216599999999992,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 7.898993891377354
+            },
+            {
+              "flag": 1,
+              "shot": "vine-angle-0-2.jpg",
+              "hash": "33e92f46b61ed9c065cdd71e13d99be3db9586397df3662471f588b1a5246596",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 7.901332155988598
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            223.06,
+            44.19,
+            -1.42,
+            0.611,
+            16.55
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-angle-0-4.jpg",
+              "hash": "39c194c4c55dd7453402afe2bea7b0bacf73087fed8ead889764c8a674ff0912",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 3.419427804045114
+            },
+            {
+              "flag": 1,
+              "shot": "vine-angle-0-5.jpg",
+              "hash": "8d5e21db3aa854ff850fa00975c9b5d174fc26788ade31f5bc91439cfdcd9bc3",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233100000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 3.4194278040451245
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            218.14,
+            47.92,
+            -1.039,
+            0.264,
+            8.54
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-angle-0-7.jpg",
+              "hash": "6c59e3afbaff0c982c9cdaf5a777e3dc48209288a1a17e293f2e81982857bd57",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 356,
+                "secs": 7.249699999999983,
+                "mean": 49.11,
+                "min": 39.63,
+                "p95": 33.4,
+                "peak": 49.9,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 205,
+                "secs": 3.6165,
+                "mean": 56.68,
+                "min": 56.68,
+                "p95": 33.3,
+                "peak": 33.4,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                39.63,
+                58.62
+              ],
+              "approach": 9.493320180981641
+            },
+            {
+              "flag": 1,
+              "shot": "vine-angle-0-6.jpg",
+              "hash": "fb8909b0f91ae05f6ac84227e1fa02cccc70c5060c04980bad60f24ca5a6556d",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 331,
+                "secs": 7.2165,
+                "mean": 45.87,
+                "min": 42.03,
+                "p95": 33.4,
+                "peak": 633.3,
+                "miss": 1,
+                "slowFrames": 1
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.616600000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                42.03,
+                49.72
+              ],
+              "approach": 9.323211085478095
+            }
+          ],
+          "movingDelta": -3.24
+        }
+      ],
+      "overall": [
+        {
+          "flag": 0,
+          "motion": {
+            "n": 8,
+            "frames": 1657,
+            "secs": 28.93209999999997,
+            "mean": 57.27,
+            "min": 39.63,
+            "p95": 16.8,
+            "peak": 49.9,
+            "miss": 0,
+            "slowFrames": 0
+          },
+          "hold": {
+            "n": 4,
+            "frames": 856,
+            "secs": 14.466,
+            "mean": 59.17,
+            "min": 56.68,
+            "p95": 16.8,
+            "peak": 33.4,
+            "miss": 0,
+            "slowFrames": 0
+          },
+          "admit": {
+            "n": 4,
+            "frames": 393,
+            "secs": 6.633200000000004,
+            "mean": 59.25,
+            "min": 57,
+            "p95": 16.7,
+            "peak": 33.4,
+            "miss": 0,
+            "slowFrames": 0
+          }
+        },
+        {
+          "flag": 1,
+          "motion": {
+            "n": 8,
+            "frames": 1633,
+            "secs": 28.915600000000005,
+            "mean": 56.47,
+            "min": 42.03,
+            "p95": 16.8,
+            "peak": 633.3,
+            "miss": 1,
+            "slowFrames": 1
+          },
+          "hold": {
+            "n": 4,
+            "frames": 868,
+            "secs": 14.466100000000006,
+            "mean": 60,
+            "min": 60,
+            "p95": 16.7,
+            "peak": 16.8,
+            "miss": 0,
+            "slowFrames": 0
+          },
+          "admit": {
+            "n": 4,
+            "frames": 399,
+            "secs": 6.649800000000011,
+            "mean": 60,
+            "min": 60,
+            "p95": 16.7,
+            "peak": 16.8,
+            "miss": 0,
+            "slowFrames": 0
+          }
+        }
+      ]
+    }
+  ]
+}

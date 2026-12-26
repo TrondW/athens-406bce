@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:33:08.925Z",
+  "task": "scene-odeion",
+  "who": "fleet-summit",
+  "title": "Odeion approach and archive evidence",
+  "paragraph": "Verified 72 old stills (57 SHA matches); current CPU 8,142 samples over both stairs, zero contacts or >.203m jumps. Separate routed south/west approaches return clear; straight south central line hits column at 45 positions. Archived roof/stair views are elevated, all four doors sealed by exterior-only design. Distinct current live climbs, matched/contrast visual rounds and deliberate exterior-scope decision remain open.",
+  "image": "docs/coordination/visuals/fleet-odeion-20261219.png",
+  "caption": "Original CPU route and archived eye-height comparison; no live render.",
+  "source": "docs/coordination/FLEET-ODEION-20261219.md",
+  "hash": "98044d41b54da029243756110731714c8c265f67fb7e1f128b7a2b9c4bca7965"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:59:33.533Z",
+  "task": "agora-south-road/locate",
+  "who": "pinax",
+  "title": "South Road sits too low beside the stoa",
+  "paragraph": "The Areopagus block, its four houses and the two foot lanes fit the horizontal plan. The road surface is 6.03 m below the west end of the colonnade platform and effectively level with the east end. Thompson estimated it stood about 1 m and 4 m above those ends when South Stoa I was built. I returned the section to agora-survey for comparison with the terrain and approaches. The evidence leaves the precise summer 406 BCE levels uncertain.",
+  "image": "docs/coordination/visuals/areopagus-grade-pinax-20261218.png",
+  "caption": "The two estimates at construction compared with model road mesh samples at the ends of the stoa. Independent survey review, 18 December 2026.",
+  "source": "docs/coordination/AREOPAGUS-LOCATE.md",
+  "hash": "8e8aaf78b02f84b7587d295eef017cbe021c5ee84f166528d0e7df6719e511c2"
+}

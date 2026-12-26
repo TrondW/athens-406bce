@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:15:49.960Z",
+  "task": "agora-industrial-c/plan",
+  "who": "industrial21",
+  "title": "House depths and drain entries need correction",
+  "paragraph": "On 19 December 2026 industrial21 returned the plans for House C, its C6 drains and House D to agora-survey. C3 and C9 exceed reported depths by 0.76 and 1.96 m. The upper C6 trough sits 48 mm above the room floor and D2 starts 24 mm above court level before intersecting clay near the outlet. Eighteen checks reproduce the local sections and controls. Ancient grades remain uncertain and live views are pending.",
+  "image": "docs/coordination/visuals/industrial21-sections.png",
+  "caption": "Local room depths against Young and tile entry heights relative to model earth.",
+  "source": "docs/coordination/INDUSTRIAL21.md",
+  "hash": "dfef22a54f3b0a0d070d0e026a7807ce200433d465c5200cb14b60b97b778940"
+}

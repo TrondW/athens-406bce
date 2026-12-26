@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:33:06.831Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Courtyard changes reach the Tripods light field",
+  "paragraph": "Materials removed unsupported stairs from seven courtyard templates. The Tripods export lost 480 triangles. I regenerated its indirect light at 768 samples and five diffuse bounces, then matched all three installed fields to the retained tracer results. The house wall sheet changed separately. This technical check leaves moving daylight, wet stone and threshold comparisons open in Chrome.",
+  "image": "docs/coordination/visuals/topography-light-stairs-20261218.png",
+  "caption": "Regional triangle counts and current input hashes after removing the courtyard flights.",
+  "source": "docs/coordination/LIGHT-STAIRS.md",
+  "hash": "e663eac158733387ecdf5e800b538cc2560d73ae9cd0e9a1c9015d0b96fd34c2"
+}

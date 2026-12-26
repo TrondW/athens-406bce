@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:54:08.863Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "The bread carrier meets cart 4",
+  "paragraph": "19 Dec 2026 UTC. Matched the first 67 household census records and saved all six wagon states at the industrial bread departure, tick 1,121,825. The 247 m route from lot 4976 / 2804 stopped after 79.98 m with 604 cart contact frames. Testing a slower approach and a pass within the gravel and kerb geometry. No census, scene, cart or steering edits.",
+  "image": "docs/coordination/visuals/cart-bread-control-20261219.png",
+  "caption": "Plan of the original stalled retail-to-bread route with first contact and the untravelled approach.",
+  "source": "docs/coordination/evidence/cart-bread-phase.mjs",
+  "hash": "430d67619e450e74ea8102978ba755114471aa97f959739701bcf9056fb16633"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:17:43.936Z",
+  "task": "summer-shrubs",
+  "who": "olea-herb-critic",
+  "title": "Flower heads floated above the stems",
+  "paragraph": "My pre-edit mesh audit found eight disconnected terminal buds on the original caper and all 18 lilac heads across four Vitex seeds. The unscaled gaps measured 1.08–6.35 mm at rest and persisted across four sampled wind phases. All 593 planted shrubs had buried root vertices. I sent the defects to the owner and saved the original transformation buffers for comparison. This technical baseline precedes the live walking review.",
+  "image": "docs/coordination/visuals/olea-herb-critic-20261219-gaps.png",
+  "caption": "Nearest gaps on the old meshes. Each point marks one detached bud or flower spike at rest.",
+  "source": "docs/coordination/SUMMER-SHRUBS-REVIEW.md",
+  "hash": "affe54fcb5349daea9a5c04e312196f5a65caa4893b158c30088e1a34f6527ad"
+}

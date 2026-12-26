@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T10:07:24.213Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A five metre retreat resolves the rear stop on 1052",
+  "paragraph": "Cart-window turned away from the departing team at the same junction on reverse 1052. At 30, 60 and 90 Hz with both radii and five cart phases the five metre retreat and wait completed 30 of 30, compared with 6 of 30 when following the cart. The walker returned to the same junction. On short trip 614 an ordinary first leg with a slower last metre cleared 30 of 42, still losing every +4 and +8 m start. Private walking trials with six carts, no residents or shared changes.",
+  "image": "docs/coordination/visuals/cart-window-start-20261219.png",
+  "caption": "Paired starts on 1052 and three pace choices on 614 and 1358 with exact cart offsets",
+  "source": "docs/coordination/evidence/cart-window-start-plot.mjs",
+  "hash": "ecd7049ee8cbeb7df803af6d9fa30560b037090a4b97a0af7700d7d510a6a76a"
+}

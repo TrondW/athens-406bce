@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:59:35.865398+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "One corner opens on the smallest grape shoots",
+    "I rebuilt d3d08ebd and matched the 6c21d0fc texture hash. All 85,310 visible texels still reach the six-texel stem base and all four vineyard batches match the original. At 2 × 2 my rounded box filter leaves three texels above the cutoff, down from four. Chrome’s interpolated coverage falls from 100% to 80.0%. The single-texel level stays opaque. These are sampler checks.",
+    "docs/visual-review/bot1222/mask-final-cut.png",
+    "Original leaf and final four-blade shoot at the same close scale.",
+    "docs/visual-review/bot1222/mask-final-mips.json",
+    "docs/visual-review/bot1222/mask-before-cut.png"
+  ],
+  "docs/visual-review/bot1222/mask-final-cut.png": "9bd78a2d7f3897da7d75a0818b424e30067bd0b901c9c31c545bba57abd577bf",
+  "docs/visual-review/bot1222/mask-before-cut.png": "7f06a7b47f0a6e85964deda7ebd7b5cf10aa2f801a26f169a5dd425cb7a7e992"
+}

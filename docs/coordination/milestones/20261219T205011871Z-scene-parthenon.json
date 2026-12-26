@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T20:50:11.871Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "UB3 critic: podium citizen & peel PASS",
+  "paragraph": "Independent Unblock Round 3 audit (helium-visual-critic): PASS on all 3 fixes with all 4 full SHA-256 hashes exact. crowds.js (a56698acd3ae) removes the stranded citizen ~4 m up on the Parthenon west podium ledge while keeping forecourt worshippers grounded; idle-host helium-inhab-03 locks 11/11 cams + 5 route legs at 60.0 FPS / 16.8 ms (errs=0, http=0; load-hit helium-inhab-02 116.7 ms disclosed). street-supplies.js + oven-bench.js seat the bread peel at ~1 mm tangent contact (blade 0.22 m clear of slab). market-walk.js scopes entered/returned to walkToMarket() only.",
+  "image": "docs/coordination/visuals/helium-parthenon-inhab-fixed-r2-20261219.png",
+  "caption": "Matched 1440x810 inhabited Parthenon (helium-inhab-03): stranded west podium citizen removed, forecourt worshippers grounded, 60.0 FPS / 16.8 ms, 0 errors.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "2f67bb3360b3709b1e3b269281cc0b6fb0e78d8584ee5867e6d95aa98b76b07a",
+  "before": "docs/coordination/visuals/helium-ub2-parthenon-inhab-20261219.png",
+  "beforeHash": "13c2971820afe7e60b3d64b2a63c89823f143704c6933085b7812b1fefb0c7d2"
+}

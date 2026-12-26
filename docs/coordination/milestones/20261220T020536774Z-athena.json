@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:05:36.774Z",
+  "task": "athena",
+  "who": "topography",
+  "title": "Synced both H07 findings and restored local review HTTP",
+  "paragraph": "Topography and independent reader h07reader checked the 30a1684 working export. Eight added links and the corrected plaque attribution reached the atlas, register and GIS. All 511 geometries match. Eight local HTTP resources matched disk. Both findings stay open pending exclusive live motion and period review. No Chrome or bake taken.",
+  "image": "docs/coordination/visuals/h07sync19.png",
+  "caption": "Links per structured finding before and after the historical export, with the motion review still open.",
+  "source": "docs/coordination/H07SYNC19.md",
+  "hash": "6dc35cbbfe54629650a871dd9b3137b328e12c2465dfcc32828b31284407841c"
+}

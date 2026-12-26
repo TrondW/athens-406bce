@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:29:57.389Z",
+  "task": "summer-shrubs",
+  "who": "olea-herb-critic",
+  "title": "Every shrub surface now reaches a root",
+  "paragraph": "My independent retest of caper 44d6591568a4 and Vitex 152f06911dfa found zero detached pieces at rest or at four wind phases. Flower and leaf attachments also survived simulated texture filtering. All 593 plant transforms matched the baseline. The closest leaf to residential route 3938 came within 29 cm of its centreline. I will check that case on foot after the owner releases the Chrome slot.",
+  "image": "docs/coordination/visuals/olea-herb-critic-20261219-contact.png",
+  "caption": "The new meshes have no detached pieces. Grey dots retain the distances to the old isolated flower spikes and buds.",
+  "source": "docs/coordination/SUMMER-SHRUBS-REVIEW.md",
+  "hash": "f90f58f1d7c3a6ba43d1637bcad6d5e822c0ce01b6a82c1631ebea1459e8513b",
+  "before": "docs/coordination/visuals/olea-herb-critic-20261219-gaps.png",
+  "beforeHash": "affe54fcb5349daea9a5c04e312196f5a65caa4893b158c30088e1a34f6527ad"
+}

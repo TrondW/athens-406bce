@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:45:51.188Z",
+  "task": "roads-f013/plan",
+  "who": "rim-reader36",
+  "title": "Vyronos widening remains unbuilt",
+  "paragraph": "Verified both widths and the separate west shoulder reservation against figure 11 and 208 model sections. Even the buried edges fall 301 mm short of the northern width. Accept the revised plan only, with failed default walks and the Phaleron gap retained.",
+  "image": "docs/coordination/visuals/rim-se-reader36-13.png",
+  "caption": "Cross-section widths across the study model. Raised margins and buried edges are plotted separately.",
+  "source": "docs/coordination/rim-se-reader36.md",
+  "hash": "b075759fa9428eefc67c37e9dba62c1534632ef485eb786befa6db213df2f796"
+}

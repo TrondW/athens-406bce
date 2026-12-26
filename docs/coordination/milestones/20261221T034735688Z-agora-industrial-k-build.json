@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:47:35.688Z",
+  "task": "agora-industrial-k/build",
+  "who": "industrial-dec20",
+  "title": "Eighteen Agora builds returned for field evidence",
+  "paragraph": "All 18 static centre traces replayed both ways with under 0.1 mm drift. The ten fitted front approaches stop 0.33–0.94 m short. K shows why offset checks matter. All 18 plans remain unaccepted, and deliveries, blocked starts and traffic still need live evidence. Each return names a specific retest. The six focused suites passed 23 tests.",
+  "image": "docs/coordination/visuals/industrial-dec20-fronts.png",
+  "caption": "Approach endpoint distances for ten fronts, rounded to the nearest millimetre",
+  "source": "docs/coordination/industrial-dec20.md",
+  "hash": "15a2513e755e1c7abc48974b86c95dad2f846c979af4cb193ac195a955b78c04"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:08:49.851Z",
+  "task": "coordination",
+  "who": "desk-recheck",
+  "title": "Two approvals need a D09 recheck",
+  "paragraph": "The coordination and timeline approvals from 18 December covered older versions of the shared guide, decisions and agent instructions. I verified the changed evidence and reopened both tasks for director and chronicle. Both owners keep their claims while they recheck the new evidence requirements. The earlier Chrome observations remain useful within their original scope.",
+  "image": "docs/coordination/visuals/desk-recheck-open-20261219.png",
+  "caption": "The two reopened verdicts, original UTC approval times, owners and current shared file hashes.",
+  "source": "docs/coordination/DESK-RECHECK-20261219.md",
+  "hash": "724cfcd9972f1d021c580eba3ca3dac769d34e48d88fe50b5eab26d616f3f1a3"
+}

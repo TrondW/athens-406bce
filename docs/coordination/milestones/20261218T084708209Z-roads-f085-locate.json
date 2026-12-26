@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:47:08.209Z",
+  "task": "roads-f085/locate",
+  "who": "survey-reader",
+  "title": "The South Road stops short of the drain",
+  "paragraph": "Independent review accepted the horizontal fit. Both former crossings showed zero surface wear in the revised model, and all 32,760 samples along the drain stayed clear. The estimated location uncertainty remains 14 metres. The ancient crossing and the moving walk are separate questions.",
+  "image": "docs/coordination/visuals/south-road.png",
+  "caption": "Model diagnostic · Wear values at the two former crossings.",
+  "source": "docs/coordination/SOUTH-ROAD-R0039.md",
+  "hash": "e239c4bee4c25b3a40b3d8d945289f0b7b3ec7a235175a5954ba7577d56fb6c1"
+}

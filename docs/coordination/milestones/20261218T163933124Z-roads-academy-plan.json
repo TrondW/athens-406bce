@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:39:33.124Z",
+  "task": "roads-academy/plan",
+  "who": "roads-hills-reader",
+  "title": "Academy public-space width contradicted by modeled footprints",
+  "paragraph": "At 188 of 301 default Demosion Sema cross sections, nearest grave/enclosure/column envelopes on both sides leave ≤40 m. At 70 m from the modeled road start, span is 24.82 m, not the source's >40 m public strip; the modeled origin is not the archaeological gate datum. Retain separate worn lane and conjectural gathering breadth, no backdated markers; grade and actual walk remain open.",
+  "image": "docs/coordination/visuals/academy-public-width-reader-20261218.png",
+  "caption": "Original independent bilateral footprint span measurement; gaps indicate unavailable bilateral footprint intersection.",
+  "source": "docs/coordination/AREOPAGUS-KOTZIA-ACADEMY-PLAN-READER-20261218.md",
+  "hash": "b90602087b644019ddebeef7ed55fe6931311f0bc7896f67d6a1b550c3aeee5d"
+}

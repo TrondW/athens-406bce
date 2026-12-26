@@ -1,0 +1,26 @@
+# Three western hill searches with narrower claims
+
+21 December 2026 · hills-survey contribution by hills38 at 872c9b7 with local changes · [comparison](visuals/hills38.png) · [measured rows and replacement readings](evidence/hills38.json)
+
+The three **locationLimits** records supersede the older [survey](../../data/survey/hills.json) for this submission only. They change the admissible interpretation and search extents. The old source, atlas and game remain unchanged. The original seven-point Koile line and full six-point Kollytos claim must stay out of any new placement pending a coordinated survey migration and review. No independent new excavation tie or visual acceptance.
+
+## Koile ravine and western widening
+
+The [regional controls](../WESTERN_HILLS.md) and [earlier review](WESTERN-HILLS-LOCATION-READER-20261218.md) use Hooton's schematic map in [Lalonde fig. 1](https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2). Replayed the existing readings, with Dipylon, Hephaisteion, Olympieion and Parthenon as controls, Pnyx, Zeus, later Gate XIV and Sacred Gate withheld. The scale is 3.11831 m/px against 3.10078 on the bar, 3.093° clockwise, RMS 13.42 m fitted and 37.28 m withheld. WGS84 origin 37.9715 N 23.7267 E, X east and Z south in metres. North is up on the comparison. Heights are terrain samples only. No ancient elevations inferred.
+
+**hills-koile-gully/locate** starts at the [road locality](https://topostext.org/place/380237XKoi) and extends west to five map readings. This is a 65 m broad search radius only. Delete the later gate from the search. Its independent map residual is 53.55 m. Omission leaves the later gate 7.72 m from the F038 chord, which cannot date a crossing. In the original order the gate and six remaining offsets to the walk are 40.03 (removed), 25.33, 91.54, 112.25, 132.26, 158.82 and 201.38 m. The discrepant traces are alternatives. The point at (−864.2, 197.4) approaches the walking wall within 0.44 m yet lies 357.30 m from the study wall. Neither fixes a gate. Retain the high branch naming uncertainty of Thompson and Scranton pp. 313–316. This supplement keeps the separate [F038 return](KOILE-LOCATE.md) open.
+
+**hills-koile-convergence/locate** stays unresolved. The search centre (−987.5, 225.1) is map reading (379,872) rounded to decimetres, repeated from the ravine. Its 100 m radius misses the walk by at least 58.82 m and the walking wall by 26.76 m. The study wall is 269.39 m away. Require a branch cut independent of this map and a dated control before locating a junction. The roughly 20 m spread in [the register](../../data/archaeology/hills.json) describes multiple approaches. Do not widen the model road or portal.
+
+## Kollytos
+
+**hills-kollytos-main/locate** retains only (−494,−11), (−466,16), (−427,60) as the 22 m search around the sacred plots. The [Kreuz fig. 3 comparison](KOLLYTOS-LOCATION-READER-20261218.md) uses a later 19 m hall as a scale check, 0.14504 m/px, road bearing 43.96° south of east. Amyneion check error 12.32 m. The historic locality pins lie 5.63 and 10.90 m off this shorter trace. No later hall or continuous tiled drain in 406. Neither approach, the bend at (−395,82), nor the southern junction is located here. F041 ends at (−390,135), 47.75 m from the walk and 52.33 m from its endpoint (−353,98). No second road inferred. All compared locality and branch samples in the location tables are more than 550 m from either modeled river axis.
+
+## Section checks for the plans
+
+The [script](evidence/hills38.mjs) takes five terrain heights per section, from minus to plus half-width along (dz,−dx) normalized, at each leg midpoint and at the most tilted sample along the leg with intervals ≤0.10 m. Raw terrain only. No rendered top, engineering grade, traction, contact or usable-width certification.
+
+- Koile's reported 3.5–8.5 m rock cut and roughly 1.4 m rut spacing allow a width test. Try 1.90 m per cart including 0.25 m overhang on each side, plus 0.40 m between and 0.30 m at each outer edge. This hypothetical 4.80 m pair fits only the wider sections, leaving 3.70 m at 8.50 m. Single file at 3.50 m and throughout the present 4.60 m trial. No exact bypass located. The third modeled leg peaks at 23.22% crossfall, the next at 22.13%. Hold use of both shoulders. Keep the north gutter discontinuous at gullies and the outfall unresolved.
+- Kollytos. Keep the 3.80 m earth and gravel trial single file. Local leg peaks of 18.10% and 9.28% need edge support and runoff checks before any footway grading. Three triangle approaches of 1.55, 1.75 and 1.35 m peak at absolute 5.85%, 2.27% and 7.15%. The opposite 1.20 m approach peaks at 6.40%. Test walking returns clear of shrine entrances before placing new surfaces. No assumption that a transverse fall reaches a buried drain.
+
+Use the cached terrain and run `node docs/coordination/evidence/hills38.mjs | cmp - docs/coordination/evidence/hills38.json`. The [plot](evidence/hills38.py) uses these results. All 15 tests passed with `node --test --test-concurrency=1 test/hill-sites.test.mjs test/koile-load.test.mjs test/survey-corridors.test.mjs test/reconstruction.test.mjs`. Both Athens and native checks passed. Hold construction and occupied routes for independent evidence under [the earlier returns](slopes-dec20.md).

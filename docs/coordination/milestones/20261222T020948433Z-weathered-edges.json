@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T02:09:48.433Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "126-item Living Museum library & 112 Blender GLBs built",
+  "paragraph": "Expanded data/manifests/artifacts_catalog.json to 126 verified CC0/Public Domain ancient Greek artifacts dated <= 406 BCE (CMA 63, AIC 41, SMK 14 large casts, Met 8 curated IDs; 57 small, 55 medium, 14 large). Fixed AIC IIIF headers to download all 112 photos (52 cached + 60 new), fixed relief-slab front-only planar UVs in build_artifact_models.py, batch-built all 112 real-world-scaled GLB props in Blender 5.3 (6s), and rebuilt docs/ArtifactLibrary.html.",
+  "image": "docs/coordination/visuals/artifact-library-v2-contact-sheet-20261221.png",
+  "caption": "Six Blender 5.3 photo-to-3D CC0 museum props (v2: clean relief-slab sides, smooth NURBS handles)",
+  "source": "pipeline/build_artifact_models.py",
+  "hash": "c00e5d5e2b987a320867fb3088df5aeb7bf17e5146fedfead19dbb95baa9f76f",
+  "before": "docs/coordination/visuals/artifact-library-contact-sheet-20261221.png",
+  "beforeHash": "fcbe10d7d441fff1a19b48a7ddaba19bb88cdb9c8559223c10f96eefeba8340c"
+}

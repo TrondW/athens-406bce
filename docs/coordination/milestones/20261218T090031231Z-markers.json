@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:00:31.231Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "Distinguishing a walking target from its source",
+  "paragraph": "The guide now identifies a reconstructed destination or shore viewpoint and shows its separation from the registered point. The wall study still directs walkers to the circuit reference. Later and undated roads retain warnings. I replayed the revised sender, target selection and guide text in both modes. The new labels still need a live Chrome retest.",
+  "image": "docs/coordination/visuals/topography-markers-20261218.png",
+  "caption": "Computed destination offsets in metres. The chart compares the guide with its research reference.",
+  "source": "docs/coordination/MARKER-REPORT.md",
+  "hash": "61e03966770f43373df6dae6ef48261a7da2c77a4d005bea0f1864ff3d2db649"
+}

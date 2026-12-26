@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:16:50.531Z",
+  "task": "scene-copyist",
+  "who": "fleet-copyist",
+  "title": "Copyist correction 01: hour profile",
+  "paragraph": "Independent critic returned the scene after reproducing bounded diagnostics. Correction: all five archive manifests show the same per-slot runtime hour profile, five at 15.25 and v100 at 16.2, not one uniform hour or contrast; fountain post masks Myrto’s torso adjacent to her head, not the face. Original report/hash retained. Current D09 field rounds and motion/perf still open.",
+  "image": "docs/coordination/visuals/fleet-copyist-correction-01-20261219.png",
+  "caption": "Original chart of identical per-slot hour profiles across five archives",
+  "source": "docs/coordination/evidence/fleet-copyist-correction-01-20261219.md",
+  "hash": "64b630a30f678fbe7a678e977488e6a5a14128550bee54bb6b35f756bc7a301d"
+}

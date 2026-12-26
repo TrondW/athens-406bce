@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T09:11:57.586Z",
+  "task": "masonry",
+  "who": "materials",
+  "title": "Wall contacts after the threshold repair",
+  "paragraph": "The new visibility field changed 4,008 wall samples across 16 domestic templates. Both civic templates stayed unchanged. The paired plots compare the street and raised rear doors before and after the bake. Eight focused checks passed, covering the bearings, wall lighting, stairs and 5,292 static routes. Grazing light, the separate Choragos front and inhabited walks still need field review.",
+  "image": "docs/coordination/visuals/masonry-contact-27a8488-20261218.png",
+  "caption": "Model data · The street and raised rear doorways sampled from the local wall visibility field. Darker values indicate less nearby light.",
+  "source": "docs/coordination/MASONRY-CONTACT.md",
+  "hash": "e46c33702bde60388954bd9788cdfbbd71581cfb78c0dd256a105afabb064ffd",
+  "before": "docs/coordination/visuals/masonry-contact-52dc4cc-20261218.png",
+  "beforeHash": "633298629f2601b462bb1df23b1ff80bb6475bbb500e2657a723b42bd734f86a"
+}

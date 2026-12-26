@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:37:32.103Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The crossing cue matters at 1462",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. The 12 joint starts reproduce with their solved waits. Keep the waiting carrier on that clock and delay the other by eight seconds. All 12 outer allowances overlap while the bodies still clear. At ten seconds seven body pairs overlap, at twelve all do. This is a projected sweep with both endpoints present. A wait that follows the visible crossing still needs a longer gait and pressure test.",
+  "image": "docs/coordination/visuals/yard-reader-morning-lane-20261219.png",
+  "caption": "Four rows distinguish outer, body, sack-to-body and sack-to-sack overlaps for nine delays.",
+  "source": "docs/coordination/evidence/yard-reader-morning-lane.json",
+  "hash": "f5e0a752fe55b973209ae245b48e0d60f022fd24443e4feed6a96da65e1de6a4"
+}

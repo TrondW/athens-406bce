@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:15:54.234Z",
+  "task": "houses",
+  "who": "helium-houses",
+  "title": "House C C6 drain longitudinal profile",
+  "paragraph": "Reproduced fabric-reader-retest.mjs (upper crossing X 13.328, lower invert buried) and sampled both C6 roof-tile drains every 0.1 m to the eastern valley lane. Upper (1.505%, 3.92 m) crosses cut terrain at X 13.328 m (rim 13.559 m), ending 0.936 m buried and 1.630 m below the east lane; lower (1.425%, 4.14 m) ends 1.320 m buried and 2.059 m below the lane. Mapped four bounded options (northward lane daylight 17.0–24.6 m N, +2.1 m datum lift driving C1/C12 to 27/34 risers, horizontal refit within 22–23 m, or unresolved default) with no 4th-c. inlet. Read-only diagnostic; houses task stays open under R-0039.",
+  "image": "docs/coordination/visuals/helium-housec-drain-20261218.png",
+  "caption": "Longitudinal elevation profile plots of upper (Z=5.47 m) and lower (Z=7.18 m) House C roof-tile drains against cut terrain, uncut DEM, and eastern valley lane northward daylight grade",
+  "source": "docs/coordination/HELIUM-HOUSEC-DRAIN-20261218.md",
+  "hash": "4cf5dea6a22d903a693c6019d5d1b3df8cb34f3a7cf0d3eb8b3f7e13a26fb438"
+}

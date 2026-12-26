@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:33:51.441Z",
+  "task": "roads-f047/locate",
+  "who": "road-critic",
+  "title": "Where did the workshops meet the street?",
+  "paragraph": "I returned road 47 to roads-survey for a joint check with agora-survey. The street misses the nearest workshop corners by 22 m and 26 m. Both plots lie east of the Poros parcel despite the recorded order across the early channel. The lane in purple already ends at House A. Preserve that closure when reviewing the passage toward the Pnyx.",
+  "image": "docs/coordination/visuals/marble-locate.png",
+  "caption": "North-up model comparison. Orange parcels E and F need to face the street. The dotted walking line follows the road survey closely. The grid is 20 m.",
+  "source": "docs/coordination/MARBLE-LOCATE.md",
+  "hash": "459bc7e5d2522858fdeb35cf796ab304fff2064c021a3d8ce948a5ddf0f26c2b"
+}

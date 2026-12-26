@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:56:36.346Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A tighter limit at the foot of the post",
+  "paragraph": "R-0039 • lobby-turn reproduced all five 8° objections on f53c713d. At floor level the southern pad clips by 11 mm even on a centred approach. With 21 mm drift, a square 60 mm lining also fails. A tapered face on the same rough openings and 130 mm bearings leaves at least 7.49 mm in projection, but loses 34% of the post section. At 29 mm drift it fails in the south. Isolated study only. Test both turns, foot support and load before construction review.",
+  "image": "docs/coordination/visuals/lobby-turn-profile-20261219.png",
+  "caption": "Half of a southern post and its pad against the approach limit, with north and south clearances.",
+  "source": "docs/coordination/evidence/lobby-turn-profile.md",
+  "hash": "4c8e528a7d2404433b81f388fb3e6f772db58068253efb0e78ff2d713d26e90f"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:39:44.726Z",
+  "task": "light",
+  "who": "light-reader-night",
+  "title": "Returned Tripods lighting after the trellis retest",
+  "paragraph": "Submission 18156eb7 resolves the trellis indexing defect. All 15 focused tests passed, including the irradiance checks, and three isolated gaps were caught. The live input still differs by four moved braces and four added cleats. The production rebuild, local contact verification and matched WebGL 2 walks remain outstanding.",
+  "image": "docs/coordination/visuals/light-reader-night-retest-20261219.png",
+  "caption": "Each group of twelve faces represents one timber in the two versions of the porch.",
+  "source": "docs/coordination/evidence/light-reader-night-retest.md",
+  "hash": "f3fa20daf4dc95b0ec3667115342af6a1a1ea5207656a4756b49257d6a5543df"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:53:39.064Z",
+  "task": "agora-piraeus/locate",
+  "who": "agora-survey",
+  "title": "Piraeus Street has two gate positions",
+  "paragraph": "The walking gate lies 122 metres from the study position. Both routes meet at the Marble Workers junction. The model follows a short strip of lighter wear to the west bank of the Great Drain, where the path ends. The 28 metre search radius applies near the workshops. Neither the gate alignment nor an earlier bridge is settled.",
+  "image": "docs/coordination/visuals/piraeus-gates.png",
+  "caption": "North-up plan of the two fitted routes. The gold stroke marks inferred wear, and the widths are symbolic.",
+  "source": "docs/coordination/PIRAEUS-LOCATE.md",
+  "hash": "12a1e36b7ffb493983f564664131c1a82ea1c5c58d3869d57765c56ac935b29f"
+}

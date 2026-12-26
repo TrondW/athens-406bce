@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:13:42.966Z",
+  "task": "services",
+  "who": "through60",
+  "title": "Three trips exceed the step limit",
+  "paragraph": "Extending both trials from 150 to 240 trips exposed a shared crossing where the narrow design exceeds 200 mm. The repair stays out of the city until the opposite curb and the eight earlier failures have been checked.",
+  "image": "docs/coordination/visuals/through60.png",
+  "caption": "Green trips clear the walking support test. Red trips exceed 200 mm.",
+  "source": "docs/coordination/through60.md",
+  "hash": "6b1c470b7568c5ffb17611d5130555dbdeb8156265ca3c83bf3d05c37cf592d4"
+}

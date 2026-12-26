@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:43:05.333Z",
+  "task": "scene-kollytos",
+  "who": "fleet-tripods",
+  "title": "Koile groove and distinct Kollytos lane diagnosis",
+  "paragraph": "Ten native views, one old static timing pass, prior v063 133.4ms. Current source 200 rut sections, 3,600 terrain checks, rack/basket contact and clearance. 38,742 static two-way samples and four controlled local stair controller returns; exact 0.20483m stair-rise locus isolated. 12 scoped tests. Original data visual only, independent review requested. No full scene or live approval.",
+  "image": "docs/coordination/visuals/fleet-kollytos-audit-20261219.png",
+  "caption": "19 Dec 2026 UTC — two distinct routes, exact source stair and groove checks, old native timing.",
+  "source": "docs/coordination/FLEET-KOLLYTOS-20261219.md",
+  "hash": "e5c9f37333c9a707313d9f2a9291143800bdb9376a8ce2463c8e08e2aa558756"
+}

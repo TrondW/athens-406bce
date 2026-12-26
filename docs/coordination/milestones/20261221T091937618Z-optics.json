@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:19:37.618Z",
+  "task": "optics",
+  "who": "dusk-reader36",
+  "title": "Four checks of the dusk sampler",
+  "paragraph": "Independent review found error 1282 after the two atmosphere draws and at both walk marks on the original. All 36 traced trial calls and six walk marks passed across two population settings and a cold quiet start. Both negative controls failed on the original, then 38 focused tests passed after integration. Recheck circuit. Wider optics and timing remain open.",
+  "image": "docs/coordination/visuals/dusk-reader36.png",
+  "caption": "Twelve traced calls and two walk checks per report at Tripods, 19:00.",
+  "source": "docs/coordination/dusk-reader36.md",
+  "hash": "a2dfc0bc685ef38261a1a127ce2a6cb960500b0b4be14694fdeb9a6f0ad17af0"
+}

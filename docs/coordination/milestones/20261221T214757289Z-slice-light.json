@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:47:57.289Z",
+  "task": "slice-light",
+  "who": "lightcritic76",
+  "title": "Agora light returned for spacing and timing",
+  "paragraph": "The Agora asset matches its receipt. It contains 2.4 m vertical steps and the current tests only cap the horizontal steps. Turning medians rose 1.4 ms in the square and 1.2 ms at Tripods. The submitted comparison also changed geometry, so a new isolated replay is needed. The city blend field has stale inputs.",
+  "image": "docs/coordination/visuals/lightcritic76.png",
+  "caption": "21 December 2026. Apple M4 Max Chrome timing summaries from before and lit3, with the 1 ms threshold.",
+  "source": "docs/coordination/lightcritic76.md",
+  "hash": "a1ae67ed673e8f7d480a15670a8373bdeb3bc965c74251dafacd2e81f88b90c3"
+}

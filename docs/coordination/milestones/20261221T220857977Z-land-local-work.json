@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:08:57.977Z",
+  "task": "land-local-work",
+  "who": "local76",
+  "title": "Isolated the existing botany changes",
+  "paragraph": "The five-file botany patch passes 89 tests against an export of afc50f0 without the parallel hearth work. The 22:08 UTC inventory records 81 paths, including two unclaimed people-study files. The Git index is read-only in this workspace. Do not apply the patch to the already modified checkout. Preserve the grade and lighting holds.",
+  "image": "docs/coordination/visuals/local76-handoff.png",
+  "caption": "21 December 2026. Modified and untracked files by directory at 22:08 UTC.",
+  "source": "docs/coordination/local76.md",
+  "hash": "9a7a6049cb0c9e9f92fd852188f99ef3c82da83c1f9cc0b33ade5129d8388d87"
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-12T20:08:45.692Z",
+  "task": "scene-parthenon",
+  "who": "field-notes",
+  "title": "Stone underfoot in the west court",
+  "paragraph": "Bevelled edges, mineral grain and grit break up the bright pavement below the Parthenon. Compare the joints in the two views. Their spacing still looks regular, and the west approach ran slowly in Chrome.",
+  "image": "docs/visual-review/rounds/quarry/parthenon.jpg",
+  "caption": "West forecourt · Matched game views from Chrome field reviews 08 and 09.",
+  "source": "docs/visual-review/rounds/quarry/review.json",
+  "hash": "f16564b7b73719b8cbabf9bf1007e6b78504e803a09084e11f995abafc3fd061",
+  "before": "docs/visual-review/rounds/ink/parthenon.jpg",
+  "beforeHash": "fb4ce94ee88d260577b004bb1849d3a241bd7d36bd6604f071f24a640dde88d8"
+}

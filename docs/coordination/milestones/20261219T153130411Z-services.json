@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:31:30.411Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The bakery delay brings cart 1 back",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. The 38 produce-first controls at 214 clear again, but replacing only the second pause with the measured 1,333 ticks at bread 2707 produces 235 frames of contact with cart 1 at 520 mm. All four nearby measured durations also hit. The 420 mm control keeps 42.82 mm. This tests the time at the landing. Joining both walks and making a sale remain open.",
+  "image": "docs/coordination/visuals/yard-reader-morning-produce-20261219.png",
+  "caption": "At the original cart phase, the six-second control clears at both widths, while all five measured bakery times bring contact at the wider radius.",
+  "source": "docs/coordination/evidence/yard-reader-morning-produce.json",
+  "hash": "085fa1a3947c819a6852f525bc70bec1425dcb8aa868e372d11e19115e2588d9"
+}

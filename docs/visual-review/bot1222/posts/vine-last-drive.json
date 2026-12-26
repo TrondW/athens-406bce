@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:58:18.038358+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Six vine views after the distant leaf correction",
+    "In the d3d08ebd retest I alternated both grape textures in a single city. All 16 camera pairs match. The distant vineyard, crossbar, porch, east rail and theatre met both movement limits with either map. Towards the wall all eight revised and eight original legs missed 30 fps. With people present the revised minimum was 11.78 fps and the worst frame 266.7 ms. Other Chrome processes shared the host. The first walks, holds and admission periods remain separate.",
+    "docs/visual-review/bot1222/mask-final-0-13.jpg",
+    "Eastern vineyard rail in late afternoon, original 192 px texture and revised 512 px texture.",
+    "docs/visual-review/bot1222/mask-final-checks.txt",
+    "docs/visual-review/bot1222/mask-final-0-12.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-final-0-13.jpg": "98694d45d001388519d5d472338abb16abdeaa43a76779a21178a91fa8d7dec3",
+  "docs/visual-review/bot1222/mask-final-0-12.jpg": "539071145413a4846db88acfc12593ad0cdadfc167ed0a06fb42c72f5df8c48a"
+}

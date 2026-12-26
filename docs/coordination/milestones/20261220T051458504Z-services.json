@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:14:58.504Z",
+  "task": "services",
+  "who": "jar25",
+  "title": "Thirty-hertz turns need braking",
+  "paragraph": "Independent replay of the isolated controller matched the worker output byte for byte. All 36 braked trips cleared the conservative mask. Twelve unbraked trips failed at 30 Hz, including both southwest store routes. This is a steering result only. Installed house collision and support remain unresolved.",
+  "image": "docs/coordination/visuals/jar26-trips.png",
+  "caption": "18 local round trips per rate and steering mode. 19 December Pacific.",
+  "source": "docs/coordination/JAR26.md",
+  "hash": "62b3fed85243833b5cb68414a5aab488b2b44542b3486fc8ad671537ee0fe7f6"
+}

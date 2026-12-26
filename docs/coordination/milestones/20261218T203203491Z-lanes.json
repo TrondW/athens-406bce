@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:32:03.491Z",
+  "task": "lanes",
+  "who": "lane-probe",
+  "title": "Three turns beyond the stair foot",
+  "paragraph": "In a model-only trial on 700d3fad all 27 direct walks from isolated doors 1458, 8122 and 6978 lost footing. Shorter flights and turns beyond their cheeks gave 45 clean returns, including both facing neighbours. An earlier fit broke support at 1460. The plans show the original lines in red and proposed walks in green. Width is tightest at 8122. These are inferred passages awaiting generation and independent review. No exported path or access count changed in this probe.",
+  "image": "docs/coordination/visuals/lane-probe-20261218.png",
+  "caption": "Three equal-scale model plans show direct failures and revised stair approaches, with the receiving tracks in blue and the minimum centreline clearances.",
+  "source": "docs/coordination/LANE-PROBE.md",
+  "hash": "832138c0aedfbf5fc9f9e899f0e9bfdbe5546748494e08bdbb65e4df10bfcc30"
+}

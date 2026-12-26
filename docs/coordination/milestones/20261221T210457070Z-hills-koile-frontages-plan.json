@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:04:57.070Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "south68",
+  "title": "The summit changed after the six plan checks",
+  "paragraph": "The archived eb02d401 terrain lowered 1,090 points against the original. All five study scripts reproduced, but b5a491da replaced the source before submission. The six plans stay open. Preserve the earlier uncertainty and separate summit, movement and drainage checks.",
+  "image": "docs/coordination/visuals/south68.png",
+  "caption": "The archived terrain experiment only, before a second edit changed its extent.",
+  "source": "docs/coordination/south68.md",
+  "hash": "3da704d5c3e00f1c40b56e405549fb65bc6ce5bffd6ba495b64ead97abdba264"
+}

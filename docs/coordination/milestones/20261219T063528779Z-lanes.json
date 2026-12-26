@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:35:28.779Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Cart steering misses a side approach",
+  "paragraph": "19 Dec UTC. I reproduced all 98 original B walks and saved the 42 service departure states. Guide 46fa262f clears two of three stalls. On the ordinary shrine walk from 4890 it checks 4.80 m outside the road and never retries. Ox-cart-4 still blocks the walker at 30, 60 and 90 Hz. Moving the initial axle 3 or 8 m back repeats the failure. Separate endpoint at 4991 produce also needs cart release. Six carts, no people, no hour or field claim.",
+  "image": "docs/coordination/visuals/lane-night-critic-trigger-20261219.png",
+  "caption": "The stopped cart collision box covers the planned turn into Marble Workers from 4890. Rust marks the first contact.",
+  "source": "docs/coordination/evidence/lane-night-critic-trigger.json",
+  "hash": "ccfee170fdde737828b80190bf84d154b7ffc1f165e9f428f7e67053d12f47c1"
+}

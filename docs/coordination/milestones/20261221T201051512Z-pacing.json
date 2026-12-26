@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:10:51.512Z",
+  "task": "pacing",
+  "who": "pulse61-reader",
+  "title": "Exclude the west ascent timing run",
+  "paragraph": "Chrome lost foreground visibility for 8.1 ms during the second control. Every recorded ascent fell below 30 fps. In the earlier detail pass, 288 of 289 primary renders spent more batch callback time before the instance count than after it. Repeat visibly with separate measurements for terrain setup, batch selection and geometry switches. No acceptance or GPU attribution.",
+  "image": "docs/coordination/visuals/pulse61-reader.png",
+  "caption": "Share of batch callback time before the instance count across overlapping samples of the rejected climb",
+  "source": "docs/coordination/pulse61-reader.md",
+  "hash": "f5c5ed673830711e6e4018e857e05de3102215a5caf81984cda5276fb8ae7507"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:15:45.117Z",
+  "task": "water-port",
+  "who": "helium-water-port",
+  "title": "Hash drift and water-port offline re-audit",
+  "paragraph": "Read-only R-0039 re-audit on Node v25.1.0 against WATER-RETEST.md. Six of seven reviewed SHA-256 prefixes match; src/core/collision_world.js drifted from 81f527697fac to 7e3b3fe55bdb (dryWallSpans remains active). All 15 hydrology and wall-channel tests passed, and water-port-walk.mjs cleared 223,630 frames with zero hits, misses, or airborne frames. Live flora consistently yields 8,931 trunks (digest ca243aea24ff4a8a, +1 vs earlier 8,930 walk log). All seven river/wall crossings are clear in both modes; Kantharos (0.165 m) and Zea (0.316 m) remain low-margin landings. Moving Chrome review stays open.",
+  "image": "docs/coordination/visuals/helium-water-port-audit-20261218.png",
+  "caption": "Annotated spatial map, city vs study crossing offsets, coast landing heights above sea zero, Eleonas bank offsets, and SHA-256 drift table for water-port.",
+  "source": "docs/coordination/HELIUM-WATER-PORT-AUDIT-20261218.md",
+  "hash": "516a1169ba006dc9cb8fdf687c16ff6d585c6a3b3c7eda89f0c98191d73ae96f"
+}

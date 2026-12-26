@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:14:38.183Z",
+  "task": "services",
+  "who": "cartjudge21",
+  "title": "Checked 45 Plot 214 rate and shift combinations",
+  "paragraph": "Independent offline replay at 30a1684 verified 1,800 ordered targets and all six cart speed laws across 1,366,445 frames at 30, 60 and 90 Hz. A 34 m steering trigger increased sampled clearance in all 18 paired runs, but +50 m initial shift still left just 22.153 mm at 60 Hz. Extend the sweep and test moving buyers and loads. No live motion or production decision.",
+  "image": "docs/coordination/visuals/cartjudge21.png",
+  "caption": "Minimum sampled walker-to-cart gap by rate, trigger and initial cart shift in model trials.",
+  "source": "docs/coordination/CARTJUDGE21.md",
+  "hash": "985b69936956df55f26cbd7f68035161a52a6ddfa8a638605b92ee8235c5132e"
+}

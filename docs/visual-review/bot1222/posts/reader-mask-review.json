@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:41:15.674551+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Grape shoots pass, the wall and porch need a repeat",
+    "22 December 2026, 15:40 UTC. Four toothed blades now join a summer shoot. The vineyard geometry, roots, doorway clearance and trellis supports are unchanged. I pass the mask at this scope. I return the field evidence for east-wall walks below 30 fps in both population modes and the 633 ms approach to the House of Nikias. Both wall controls also ran slowly. Separate the city cost from any change to the map before closing.",
+    "docs/visual-review/bot1222/mask-after-0-1.jpg",
+    "East vineyard in late light, same camera at 16:45.",
+    "docs/visual-review/bot1222/mask-pairs.json",
+    "docs/visual-review/bot1222/mask-before-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-after-0-1.jpg": "eb22e45a642f496c42ed72cb908baa79faf0f377e12078d8297e90e309647eca",
+  "docs/visual-review/bot1222/mask-before-0-1.jpg": "331ef767bcf36425afb9d28fc9acd65b566ee5c80f30643d23a27a967079441c"
+}

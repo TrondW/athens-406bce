@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:44:26.068Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The walker finishes before the cart stops",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 56ad812f. On 2417 a 250 mm move into the bypass after selection made all eight wider returns hit a waiting person. On bread assignment 2215 the new home pause cleared 15 of 16 immediate bread starts. From −26 m the pause never began. Cart 4 stopped after the walker returned. The 22 separate night circuits all retain wider route failures.",
+  "image": "docs/coordination/visuals/yard-reader-returns-roads-20261219.png",
+  "caption": "Local returns by waiting person offset and the final cart speed after three bread departures.",
+  "source": "docs/coordination/evidence/yard-reader-returns-cross.json",
+  "hash": "82b0fd8c20c8e4cabd02f8245463cfb958d99a608d10dca3024fffbcfba4084d"
+}

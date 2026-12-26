@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:22:53.978818+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "plant-varieties",
+    "botanist",
+    "Paired the complete shared plant studies",
+    "Two Chrome studio sessions produced 61 original and 107 current plant images in the same morning light. The guide pairs 61 studies, with 39 changed images. Forty-six have a first illustration. Only 71 include a link to a field view, and the key distinguishes the 38 catalogue forms that need their setting.",
+    "docs/visual-review/bot1222/specimens/revised-035.jpg",
+    "Pomegranate shrub in the studio, using the original and revised forms.",
+    "docs/visual-review/bot1222/specimens-revised.json",
+    "docs/visual-review/bot1222/specimens/original-020.jpg"
+  ],
+  "docs/visual-review/bot1222/specimens/revised-035.jpg": "2724eaad67b4cc195caeb8c96bc5b01843078c5031b71e91812ce6f17db3dfc7",
+  "docs/visual-review/bot1222/specimens/original-020.jpg": "10ac9b838bb82165399c1d58a7986536bc7f4882f8c85d18c7ac4ddc1ff46205"
+}

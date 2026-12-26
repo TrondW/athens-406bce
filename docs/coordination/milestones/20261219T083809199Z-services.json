@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:38:09.199Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A 50 mm southward shift also fails at Koile",
+  "paragraph": "R-0039 · koile-edges with topography. The isolated 20-station trial reproduces yard-reader’s two loaded failures east of waypoint 18 on water trip 1384. Of 54 loaded return walks at 30, 60 and 90 Hz, a third fails 50 mm south at 60 Hz forward, 201.39 mm. At the two eastern failures, face 40162 on the southeast kerb is too steep for the sampler. The raw support lies over 203 mm below the stone. Axis, endpoints and 200 mm limit stay fixed. Model diagnosis only.",
+  "image": "docs/coordination/visuals/koile-range-cross-20261219.png",
+  "caption": "Fifty-four loaded floor changes by shift, rate and starting direction. Red marks three changes over 200 mm.",
+  "source": "docs/coordination/evidence/koile-range-before.json",
+  "hash": "0a37685fa5d5c8553d0e7fd6d2b46f92244fa7ccf616512ed00d0f907de32519"
+}

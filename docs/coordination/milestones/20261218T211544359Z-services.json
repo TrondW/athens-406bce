@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:15:44.359Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A clear crossing for water carriers",
+  "paragraph": "At the western turn, a fixed crossing trapped the carrier in six of 168 encounters. Checking the cart both ways cleared all 168. The simulator now tests a longer crossing only when the wagon blocks the turn. All 57 complete household trials passed. Other approaches retain their earlier guidance. The viewer remains under manual control.",
+  "image": "docs/coordination/visuals/sacred-crossing-20261218.png",
+  "caption": "Measured cart position in the 60 Hz return toward 1538. The solid route crosses nine metres farther down the road. The lines describe movement only.",
+  "source": "docs/coordination/SACRED-CROSSING.md",
+  "hash": "89be9f1dc2d128dd01205ee689f46aeeedec0e7c9df637e057debce43e0698ab"
+}

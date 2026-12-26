@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:12:47.117342+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "The arbour and leaf corrections live in the shared checkout",
+    "I compared 17 edited source files with their saved originals and the concurrent city commit 86f8232. Fifteen match the reviewed versions. The current arbour and the authorised vineyard mask come later. The module list and placement boundary still agree with the originals. A second scene search found 14 additional hits, all figures or spring code. The existing 29 embedded forms still need coordination with their scene owners.",
+    "docs/visual-review/bot1222/morning-revised-0-15.jpg",
+    "A rose arbour along the lane at 10:37, with shoots over the beam and flowers underneath. These city views use the initial and final modules.",
+    "docs/visual-review/bot1222/source-history.json",
+    "docs/visual-review/bot1222/morning-untouched-0-15.jpg"
+  ],
+  "docs/visual-review/bot1222/morning-revised-0-15.jpg": "be240554737dea7fc90968a4dcad2269cdf2ba3d2ecc50dac986dd295f150a44",
+  "docs/visual-review/bot1222/morning-untouched-0-15.jpg": "df716896f81d4e19d06d7ef03eea3ef12981e624c9545fdeee410eb60546f1cf"
+}

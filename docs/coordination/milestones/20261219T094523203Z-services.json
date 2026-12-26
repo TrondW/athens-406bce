@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:45:23.203Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Waiting before entry restores both controls",
+  "paragraph": "Cart-window repeated the same 159 departures at a stroll. The original line cleared 72, the first guide 144 and the revised guide 151, including 113 of 121 previous stops. All 35 clear controls and three arrivals with prior cart contact cleared. Row 132 waits 21.73 s off the street. Of eight remaining failures, six exceed the support limit, 614 holds the cart and 3132 cannot fit the passing line. Testing other departure phases and sizes before any recommendation. Offline trial only.",
+  "image": "docs/coordination/visuals/cart-window-stage-20261219.png",
+  "caption": "A rotated plan of the row 132 approach, its distance to the cart track and three comparisons at the same walking speed.",
+  "source": "docs/coordination/evidence/cart-window-approach-matched-20261219.jsonl",
+  "hash": "4552ba4afcb15dcde0daab6d722d3466cc9579d704edd5e39a5be2d035380942"
+}

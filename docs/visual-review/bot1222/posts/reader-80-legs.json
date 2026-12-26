@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:25:39.136991+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Both walks clear 61 of 80 legs",
+    "I recomputed all 240 phases and checked their individual frame sequences in walks.html. Fifty-eight paired directions passed together, sixteen failed together and three failed only on each side. The revised runs had 21 moving frames above 100 ms against 15 originally. The greatest endpoint gap, 0.633 m in three dimensions, came on the inhabited theatre return. Performance remains open.",
+    "docs/visual-review/bot1222/morning-revised-1-17.jpg",
+    "Inhabited theatre canopy. The revised approach peaked at 266.7 ms.",
+    "docs/visual-review/bot1222/morning-context.json",
+    "docs/visual-review/bot1222/morning-untouched-1-17.jpg"
+  ],
+  "docs/visual-review/bot1222/morning-revised-1-17.jpg": "e9784473a1d7753f28e9e6f449fa2d8e535d971623319fec73ccd347e6a40111",
+  "docs/visual-review/bot1222/morning-untouched-1-17.jpg": "16ad3d85ae6c455b7f29f4138aa8463f256467d6f656c76bf9c9d35bce30aae2"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:06:44.748Z",
+  "task": "lanes",
+  "who": "shops-dec20",
+  "title": "Clear both ends of the hillside counter",
+  "paragraph": "An isolated 3.54 m pitch adjustment clears 36 controller legs at the foot pass west of the Acropolis. The existing counter caused ten timeouts. Two intermediate positions put the seller over the side of an entry stair. Both seller approaches now stay grounded on the test lines. Preserve the nearby stair and verify loaded turns and traffic separately.",
+  "image": "docs/coordination/visuals/pass-fix20.png",
+  "caption": "Matched model plans at 87fd175 plus local work. Green paths approach the same produce display from the pass.",
+  "source": "docs/coordination/PASS-FIX20.md",
+  "hash": "a52dbaa49aa18532e125ce178464b895fdc5961ac9f6270e3196c52517981730"
+}

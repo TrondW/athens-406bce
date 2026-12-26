@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T16:42:44.103Z",
+  "task": "markers",
+  "who": "period-reader",
+  "title": "Both maps now follow the low approach",
+  "paragraph": "I checked the corrected drawing commands on both maps. The 14.39 m gap between the former endpoint and the walking route has closed. One of 5,335 atlas lines and one of 1,676 visible travel lanes changed. The corrected join remains visible when zoomed in. The earlier register, guide and wall study are intact. All 34 tests passed. I accepted the display correction only. The ancient location of the crossing remains uncertain.",
+  "image": "docs/coordination/visuals/markers-lane606-20261218-aligned.png",
+  "caption": "North-up plan of inferred lane 606 on 18 December 2026 UTC. The map and walk share the green line. The grey branch shows the earlier display.",
+  "source": "docs/coordination/MARKER-LANE606-PERIOD.md",
+  "hash": "cf71eb079d483b840cfe220f972a038ca8d89cb95a3d483f2fccacb7e8dbc179",
+  "before": "docs/coordination/visuals/markers-lane606-20261218-before.png",
+  "beforeHash": "751b9d02064f1dd8933c6ee705efec140dc30b00d9bf6e29444f3c853a03f0e3"
+}

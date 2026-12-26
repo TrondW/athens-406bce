@@ -1,0 +1,784 @@
+{
+  "deduplicatedBy": "Within species, round matrix values and distance multiplier separately to four decimal places. Different distances or scale can repeat a physical root.",
+  "time": "2026-12-22T11:10:58.923Z",
+  "method": "Earlier world matrices from near examples in drywalk-before and dryedge-before. Soil interpolates the core triangles through terrainSurface. Instance shrink is applied to the unbent template. Wind has no displacement below the ground. Each component follows actual connectivity of mesh indices. A possible clearance at a negative local vertex is reported even if another root of its component reaches soil. Only near ground within 20 m is studied. Surface of the basket uses the 16-section buildWickerBasketGeo profile and live transform. Baskets tested against the original growth matrix, calm before and after. Millimetre accuracy limited by stored transforms.",
+  "units": "m",
+  "sets": {
+    "original": {
+      "straw": {
+        "fixtures": 35,
+        "roots": 7875,
+        "disconnectedEach": 45,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.0011948489404005613,
+        "baseError": 0.000005405566440686016,
+        "examples": []
+      },
+      "contact": {
+        "pot": {
+          "name": "athens-wicker-baskets-wide @ 288",
+          "f": "dryedge-before-0",
+          "i": 5,
+          "M": {
+            "elements": [
+              -0.399501,
+              0,
+              -0.872926,
+              0,
+              0,
+              0.96,
+              0,
+              0,
+              0.872926,
+              0,
+              -0.399501,
+              0,
+              -341.5,
+              55.797859,
+              -435.600006,
+              1
+            ]
+          }
+        },
+        "plant": {
+          "name": "civic-straw @ 333",
+          "f": "dryedge-before-0",
+          "i": 4,
+          "M": {
+            "elements": [
+              1.016506,
+              0,
+              0.159353,
+              0,
+              0,
+              1.02892,
+              0,
+              0,
+              -0.159353,
+              0,
+              1.016506,
+              0,
+              -341.508698,
+              55.789997,
+              -435.5961,
+              1
+            ]
+          }
+        },
+        "basketCentre": [
+          -341.5,
+          55.797859,
+          -435.600006
+        ],
+        "root": [
+          -341.508698,
+          55.789997,
+          -435.5961
+        ],
+        "xzDistance": 0.009534780542828464,
+        "basketFaces": 288,
+        "grassFaces": 333,
+        "contacting": 212,
+        "outsideFloor": 168,
+        "insideFloor": 71,
+        "topOfRim": 56.09891500357056,
+        "topOfPlant": 56.43100836029482
+      },
+      "strawFar": {
+        "fixtures": 26,
+        "roots": 1144,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.008133019873511671,
+        "baseError": 0.00000764339193892738,
+        "examples": []
+      },
+      "mat": {
+        "fixtures": 20,
+        "roots": 280,
+        "disconnectedEach": 205,
+        "outside": 0,
+        "exposedComponents": 7,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": 0.00479877206168311,
+        "baseError": 0.0000022338940368626936,
+        "examples": [
+          {
+            "f": "drywalk-before-1",
+            "i": 4,
+            "d": 2.4427198449265712,
+            "pt": [
+              -284.718048,
+              57.233162,
+              -379.85553
+            ],
+            "hi": 0.00479877206168311,
+            "low": -0.025936262354754547
+          },
+          {
+            "f": "dryedge-before-0",
+            "i": 5,
+            "d": 2.3868859793001764,
+            "pt": [
+              -343.006287,
+              55.807762,
+              -435.227844
+            ],
+            "hi": 0.0033101311803065414,
+            "low": -0.02232901747422744
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 4,
+            "d": 2.522478283798638,
+            "pt": [
+              -283.804199,
+              57.242882,
+              -380.262909
+            ],
+            "hi": 0.0024164366298862205,
+            "low": -0.02430065403189019
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 4,
+            "d": 2.412099432312585,
+            "pt": [
+              -284.954865,
+              57.2346,
+              -379.606171
+            ],
+            "hi": 0.001592122801845619,
+            "low": -0.023141902599071784
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 4,
+            "d": 2.73520783780965,
+            "pt": [
+              -285.702179,
+              57.228367,
+              -379.263885
+            ],
+            "hi": 0.0010112503244101845,
+            "low": -0.018925104562498518
+          },
+          {
+            "f": "dryedge-before-0",
+            "i": 5,
+            "d": 2.2919898185051855,
+            "pt": [
+              -343.183899,
+              55.811268,
+              -435.128632
+            ],
+            "hi": 0.0009047317328096938,
+            "low": -0.02337973737964205
+          }
+        ]
+      },
+      "sward": {
+        "fixtures": 43,
+        "roots": 7224,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 295,
+        "loose": 0,
+        "above1cm": 278,
+        "above2cm": 251,
+        "max": 0.14601060084029882,
+        "baseError": 0.0000046434765295089164,
+        "examples": [
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.5583218624583055,
+            "pt": [
+              -50.834122,
+              149.317505,
+              19.429733
+            ],
+            "hi": 0.14601060084029882,
+            "low": -0.17883002226494682
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.086430527310757,
+            "pt": [
+              -117.442162,
+              118.755348,
+              49.951694
+            ],
+            "hi": 0.14189431592158996,
+            "low": -0.18606648108234936
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.311652831928975,
+            "pt": [
+              -50.408302,
+              149.510651,
+              19.703028
+            ],
+            "hi": 0.14185012251707008,
+            "low": -0.2485200676431134
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 1.6348513022651898,
+            "pt": [
+              -118.177307,
+              118.839172,
+              49.454628
+            ],
+            "hi": 0.1308518239178369,
+            "low": -0.24210432211135924
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.071141658874588,
+            "pt": [
+              -117.410698,
+              118.857079,
+              49.665909
+            ],
+            "hi": 0.12586074173790962,
+            "low": -0.17363219124978002
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.5883354369699925,
+            "pt": [
+              -50.059326,
+              149.56044,
+              19.362366
+            ],
+            "hi": 0.1206124994383515,
+            "low": -0.18727398601291156
+          }
+        ]
+      },
+      "barley": {
+        "fixtures": 42,
+        "roots": 5712,
+        "disconnectedEach": 68,
+        "outside": 0,
+        "exposedComponents": 120,
+        "loose": 0,
+        "above1cm": 68,
+        "above2cm": 27,
+        "max": 0.033342279360965676,
+        "baseError": 0.000005488782619522681,
+        "examples": [
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.8789240021289304,
+            "pt": [
+              -49.692574,
+              149.627655,
+              19.0818
+            ],
+            "hi": 0.033342279360965676,
+            "low": -0.09103458077990467
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 3.4681106251275065,
+            "pt": [
+              -51.390362,
+              149.000839,
+              18.460602
+            ],
+            "hi": 0.030672422828729395,
+            "low": -0.08356298372905258
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.361388850956311,
+            "pt": [
+              -117.276184,
+              119.21022,
+              48.682579
+            ],
+            "hi": 0.030570851567887303,
+            "low": -0.10304587206341864
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 1.674801046356111,
+            "pt": [
+              -118.263206,
+              118.961403,
+              49.068729
+            ],
+            "hi": 0.030118533557811134,
+            "low": -0.08902404266024178
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.2648100999160543,
+            "pt": [
+              -50.921562,
+              149.372223,
+              19.864771
+            ],
+            "hi": 0.02810260842394996,
+            "low": -0.0813993493929388
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.111183628727059,
+            "pt": [
+              -118.08606,
+              119.237015,
+              48.326073
+            ],
+            "hi": 0.027263470270582957,
+            "low": -0.08451887938673508
+          }
+        ]
+      }
+    },
+    "p3": {
+      "straw": {
+        "fixtures": 35,
+        "roots": 6510,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.03820055428396785,
+        "baseError": 0.000005405566440686016,
+        "examples": []
+      },
+      "contact": {
+        "pot": {
+          "name": "athens-wicker-baskets-wide @ 288",
+          "f": "dryedge-before-0",
+          "i": 5,
+          "M": {
+            "elements": [
+              -0.399501,
+              0,
+              -0.872926,
+              0,
+              0,
+              0.96,
+              0,
+              0,
+              0.872926,
+              0,
+              -0.399501,
+              0,
+              -341.5,
+              55.797859,
+              -435.600006,
+              1
+            ]
+          }
+        },
+        "plant": {
+          "name": "civic-straw @ 333",
+          "f": "dryedge-before-0",
+          "i": 4,
+          "M": {
+            "elements": [
+              1.016506,
+              0,
+              0.159353,
+              0,
+              0,
+              1.02892,
+              0,
+              0,
+              -0.159353,
+              0,
+              1.016506,
+              0,
+              -341.508698,
+              55.789997,
+              -435.5961,
+              1
+            ]
+          }
+        },
+        "basketCentre": [
+          -341.5,
+          55.797859,
+          -435.600006
+        ],
+        "root": [
+          -341.508698,
+          55.789997,
+          -435.5961
+        ],
+        "xzDistance": 0.009534780542828464,
+        "basketFaces": 288,
+        "grassFaces": 331,
+        "contacting": 191,
+        "outsideFloor": 158,
+        "insideFloor": 119,
+        "topOfRim": 56.09891500357056,
+        "topOfPlant": 56.43100799232435
+      },
+      "strawFar": {
+        "fixtures": 26,
+        "roots": 1040,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.00817432508477367,
+        "baseError": 0.00000764339193892738,
+        "examples": []
+      },
+      "mat": {
+        "fixtures": 20,
+        "roots": 520,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.009592106058811112,
+        "baseError": 0.0000022338940368626936,
+        "examples": []
+      },
+      "sward": {
+        "fixtures": 43,
+        "roots": 3139,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 54,
+        "loose": 0,
+        "above1cm": 49,
+        "above2cm": 37,
+        "max": 0.09920357273506397,
+        "baseError": 0.0000046434765295089164,
+        "examples": [
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.086430527310757,
+            "pt": [
+              -117.442162,
+              118.755348,
+              49.951694
+            ],
+            "hi": 0.09920357273506397,
+            "low": -0.18846127034960602
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.5583218624583055,
+            "pt": [
+              -50.834122,
+              149.317505,
+              19.429733
+            ],
+            "hi": 0.09314166995145001,
+            "low": -0.18312741486116124
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.071141658874588,
+            "pt": [
+              -117.410698,
+              118.857079,
+              49.665909
+            ],
+            "hi": 0.07998180618884021,
+            "low": -0.22123300364617648
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.498652621898204,
+            "pt": [
+              -50.484238,
+              149.437469,
+              19.452726
+            ],
+            "hi": 0.07632256268817628,
+            "low": -0.2300981925866381
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.318606181489664,
+            "pt": [
+              -50.751564,
+              149.403381,
+              19.734772
+            ],
+            "hi": 0.0680749925619466,
+            "low": -0.22821953850294108
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 1.8495724963048241,
+            "pt": [
+              -117.963394,
+              118.619843,
+              50.167606
+            ],
+            "hi": 0.06471722803016178,
+            "low": -0.22244355223617163
+          }
+        ]
+      },
+      "barley": {
+        "fixtures": 42,
+        "roots": 2856,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 46,
+        "loose": 0,
+        "above1cm": 21,
+        "above2cm": 4,
+        "max": 0.02375397364843934,
+        "baseError": 0.000005488782619522681,
+        "examples": [
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.8789240021289304,
+            "pt": [
+              -49.692574,
+              149.627655,
+              19.0818
+            ],
+            "hi": 0.02375397364843934,
+            "low": -0.08200200939597835
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 3.4681106251275065,
+            "pt": [
+              -51.390362,
+              149.000839,
+              18.460602
+            ],
+            "hi": 0.02239624125459727,
+            "low": -0.07654319350109517
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.361388850956311,
+            "pt": [
+              -117.276184,
+              119.21022,
+              48.682579
+            ],
+            "hi": 0.021166910829350627,
+            "low": -0.09314602728147747
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 1.674801046356111,
+            "pt": [
+              -118.263206,
+              118.961403,
+              49.068729
+            ],
+            "hi": 0.02098048818963605,
+            "low": -0.07994026698676748
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 5,
+            "d": 2.2648100999160543,
+            "pt": [
+              -50.921562,
+              149.372223,
+              19.864771
+            ],
+            "hi": 0.019702994192130063,
+            "low": -0.07304816823781835
+          },
+          {
+            "f": "drywalk-before-1",
+            "i": 6,
+            "d": 2.111183628727059,
+            "pt": [
+              -118.08606,
+              119.237015,
+              48.326073
+            ],
+            "hi": 0.01863094258671083,
+            "low": -0.07587733173217259
+          }
+        ]
+      }
+    },
+    "live": {
+      "straw": {
+        "fixtures": 35,
+        "roots": 6510,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.03820055428396785,
+        "baseError": 0.000005405566440686016,
+        "examples": []
+      },
+      "contact": {
+        "pot": {
+          "name": "athens-wicker-baskets-wide @ 288",
+          "f": "dryedge-before-0",
+          "i": 5,
+          "M": {
+            "elements": [
+              -0.399501,
+              0,
+              -0.872926,
+              0,
+              0,
+              0.96,
+              0,
+              0,
+              0.872926,
+              0,
+              -0.399501,
+              0,
+              -341.5,
+              55.797859,
+              -435.600006,
+              1
+            ]
+          }
+        },
+        "plant": {
+          "name": "civic-straw @ 333",
+          "f": "dryedge-before-0",
+          "i": 4,
+          "M": {
+            "elements": [
+              1.016506,
+              0,
+              0.159353,
+              0,
+              0,
+              1.02892,
+              0,
+              0,
+              -0.159353,
+              0,
+              1.016506,
+              0,
+              -341.508698,
+              55.789997,
+              -435.5961,
+              1
+            ]
+          }
+        },
+        "basketCentre": [
+          -341.5,
+          55.797859,
+          -435.600006
+        ],
+        "root": [
+          -341.508698,
+          55.789997,
+          -435.5961
+        ],
+        "xzDistance": 0.009534780542828464,
+        "basketFaces": 288,
+        "grassFaces": 331,
+        "contacting": 191,
+        "outsideFloor": 158,
+        "insideFloor": 119,
+        "topOfRim": 56.09891500357056,
+        "topOfPlant": 56.43100799232435
+      },
+      "strawFar": {
+        "fixtures": 26,
+        "roots": 572,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.008174107136497355,
+        "baseError": 0.00000764339193892738,
+        "examples": []
+      },
+      "mat": {
+        "fixtures": 20,
+        "roots": 520,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.012339207320898993,
+        "baseError": 0.0000022338940368626936,
+        "examples": []
+      },
+      "sward": {
+        "fixtures": 43,
+        "roots": 3311,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.04361546777215608,
+        "baseError": 0.0000046434765295089164,
+        "examples": []
+      },
+      "barley": {
+        "fixtures": 42,
+        "roots": 2856,
+        "disconnectedEach": 0,
+        "outside": 0,
+        "exposedComponents": 0,
+        "loose": 0,
+        "above1cm": 0,
+        "above2cm": 0,
+        "max": -0.011898384888809233,
+        "baseError": 0.000005488782619522681,
+        "examples": []
+      }
+    }
+  }
+}

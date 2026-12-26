@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-22T16:12:15.232Z",
+  "note": "SHA-256 over actual file bytes. Baseline is the saved working copy before the botany changes, including existing work by other owners. The concurrent commit and later HEAD are read-only provenance checks. Code in a concurrent commit may differ from the reviewed revision. No patches applied to Git.",
+  "snap": "86f82326362988d82abc5832f12ec40ab4b27029",
+  "head": "c0e99953426ab5157b56b27630d4ebee40b98f28",
+  "scope": {
+    "plantFiles": [
+      "arch/grape-trellis.js",
+      "arch/stone-herm.js",
+      "arch/tavern-grapes.js",
+      "city/house-ivy.js",
+      "city/house-vines.js",
+      "city/market-wares.js",
+      "city/vineyard.js",
+      "city/yard-herbs.js",
+      "flora/olive.js",
+      "living/garland-stall.js",
+      "living/market-garden.js",
+      "living/prize-ivy.js",
+      "plants/curtains.js",
+      "plants/library.js",
+      "plants/scans.js",
+      "plants/species.js",
+      "streaming/court-olive.js",
+      "streaming/doorway-garlands.js",
+      "streaming/grapevine.js",
+      "streaming/rafter-stock.js",
+      "streaming/wall-rack.js",
+      "world/athens_micro_scatter.js",
+      "world/bank-herbs.js",
+      "world/basin-fields.js",
+      "world/basin-scrub.js",
+      "world/blossom.js",
+      "world/civic-plants.js",
+      "world/cypress-sprays.js",
+      "world/field-flowers.js",
+      "world/field-stubble.js",
+      "world/garden-season.js",
+      "world/grove-olive.js",
+      "world/ilissos-margins.js",
+      "world/olive-bark.js",
+      "world/olive-form.js",
+      "world/olive-sprays.js",
+      "world/olive-stand-pixels.js",
+      "world/olive-stand.js",
+      "world/pasture-scrub.js",
+      "world/pine-canopy.js",
+      "world/sacred_olive.js",
+      "world/street-flora.js",
+      "world/street-herbs.js",
+      "world/vitex.js"
+    ],
+    "placement": [
+      "world/athens_flora.js",
+      "world/athens_neighborhoods.js",
+      "world/riparian-growth.js",
+      "world/civic-growth.js",
+      "world/city-gardens.js",
+      "world/summer-meadow.js",
+      "world/grove-understory.js",
+      "world/gymnasium-groves.js",
+      "world/olive-stand-access.js",
+      "world/olive-stand-worker.js",
+      "world/retained-ivy.js",
+      "world/tree-roots.js",
+      "world/tree-batches.js",
+      "world/field-cover.js",
+      "world/house-clearance.js",
+      "world/ground-dressing-plan.js",
+      "city/wall-margin.js",
+      "city/choregic-sprays.js",
+      "city/flower-dressing.js",
+      "city/public-places.js",
+      "city/athens_neighborhoods.js",
+      "city/athens_living_props.js",
+      "streaming/interior_streamer.js",
+      "world/athens_sculptures.js",
+      "city/procession-dressing.js",
+      "city/peripatos-north.js",
+      "living/market.js",
+      "living/olive-gravel.js",
+      "living/passing.js",
+      "materials/gl-finish-shader.js",
+      "props/owl.js",
+      "streaming/workshop-craft.js"
+    ],
+    "modelIds": 57,
+    "modelFunctions": 56
+  },
+  "changes": [
+    {
+      "path": "src/city/market-wares.js",
+      "before": "e6ae50bc26c20e7ab24b305cd2bc4445701a54e426f7a48f172cabeeec6522d4",
+      "snapshot": "4c1615515cae4042e2a7d9e8e6c04ea71cb689f559461b6289181697769d03ba",
+      "head": "4c1615515cae4042e2a7d9e8e6c04ea71cb689f559461b6289181697769d03ba",
+      "after": "4c1615515cae4042e2a7d9e8e6c04ea71cb689f559461b6289181697769d03ba",
+      "declared": 7
+    },
+    {
+      "path": "src/city/yard-herbs.js",
+      "before": "e3bef8046fbb6fbb012fa0fe3e0bbe420dd99b739a98af1d2b6f3671c05eb65c",
+      "snapshot": "ab3882dda19cab059ffddb0333d3ae3666f81f3b0dcd9b556f5ceced56221e7b",
+      "head": "ab3882dda19cab059ffddb0333d3ae3666f81f3b0dcd9b556f5ceced56221e7b",
+      "after": "ab3882dda19cab059ffddb0333d3ae3666f81f3b0dcd9b556f5ceced56221e7b",
+      "declared": 1
+    },
+    {
+      "path": "src/plants/curtains.js",
+      "before": "c33c9e0dc0473d8b1205ef7caa1caaf5297d8a10ffe2544456306f2c1101a116",
+      "snapshot": "3ec5d6053baaef4298ebce7a4684c58e7396ac06754a17ce73629c130adef4ac",
+      "head": "3ec5d6053baaef4298ebce7a4684c58e7396ac06754a17ce73629c130adef4ac",
+      "after": "3ec5d6053baaef4298ebce7a4684c58e7396ac06754a17ce73629c130adef4ac",
+      "declared": 5
+    },
+    {
+      "path": "src/plants/scans.js",
+      "before": "f1ebf328b4dc703ea46efdf67aa4fef253b3675fba35f9d30ec2202b85e9b30b",
+      "snapshot": "7295889c6d56d0e9b57cf6fd2cd1a3071b3a9be6c3390fb2e09c5619ae1a50f3",
+      "head": "7295889c6d56d0e9b57cf6fd2cd1a3071b3a9be6c3390fb2e09c5619ae1a50f3",
+      "after": "7295889c6d56d0e9b57cf6fd2cd1a3071b3a9be6c3390fb2e09c5619ae1a50f3",
+      "declared": 0
+    },
+    {
+      "path": "src/plants/species.js",
+      "before": "d7f5ba890be228b8c9378248f778a8d883a450a0a99ea49bbcb59d65b8cfe6c1",
+      "snapshot": "2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0",
+      "head": "2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0",
+      "after": "2b54eafb1e95255aa62d1e9e2c1fb5702997675f0a4cc7bfb8af9ea493ce49e0",
+      "declared": 0
+    },
+    {
+      "path": "src/world/athens_micro_scatter.js",
+      "before": "a981d489b815c44661be878ff59fb99837e602dcb7b049d626c5959d07264e0f",
+      "snapshot": "168177d203e28cc922d5bc7c32f7951322d84ff92fa463a730fad695e37ef0ae",
+      "head": "168177d203e28cc922d5bc7c32f7951322d84ff92fa463a730fad695e37ef0ae",
+      "after": "168177d203e28cc922d5bc7c32f7951322d84ff92fa463a730fad695e37ef0ae",
+      "declared": 1
+    },
+    {
+      "path": "src/world/bank-herbs.js",
+      "before": "890e0db2ff65042dd1ce4c61a8d7ebf9d3e0b35ad91c61d8a4eef69346621565",
+      "snapshot": "ec4decd2de3816be9b3de9f8308316f2eb254e316d0d67daa1693b209f78ad25",
+      "head": "ec4decd2de3816be9b3de9f8308316f2eb254e316d0d67daa1693b209f78ad25",
+      "after": "ec4decd2de3816be9b3de9f8308316f2eb254e316d0d67daa1693b209f78ad25",
+      "declared": 3
+    },
+    {
+      "path": "src/world/basin-scrub.js",
+      "before": "db3bd650673ce4a14e9339a0ca055f803d48d6b79ec13dce22139c3e2bb41b14",
+      "snapshot": "e62157fda0f9a5b4849950c9e4af19f191b44d70a0129937db85c41a36cda4e1",
+      "head": "e62157fda0f9a5b4849950c9e4af19f191b44d70a0129937db85c41a36cda4e1",
+      "after": "e62157fda0f9a5b4849950c9e4af19f191b44d70a0129937db85c41a36cda4e1",
+      "declared": 2
+    },
+    {
+      "path": "src/world/blossom.js",
+      "before": "28cfdce21a108788d4cfa3bc6aaa9c6fb808c41b9a0b04ff04c5627650c2651c",
+      "snapshot": "b6d7471e7eee53490fd2967696cfc0f10c409fc6c635d7083e26a9368f9d4bbe",
+      "head": "b6d7471e7eee53490fd2967696cfc0f10c409fc6c635d7083e26a9368f9d4bbe",
+      "after": "59d5e5df8cb359502a1852cb5eb7054de4d4f47230e6c402859af6fdbdca75c4",
+      "declared": 5
+    },
+    {
+      "path": "src/world/civic-plants.js",
+      "before": "11d33846b01d26547cf4f155f44eda07d356bfa6acd8f64981fe5e455dcc53ee",
+      "snapshot": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+      "head": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+      "after": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+      "declared": 13
+    },
+    {
+      "path": "src/world/field-stubble.js",
+      "before": "6d145a2588c58f51cbd9899aca3abef84554501268b95668fe429a825dd6566c",
+      "snapshot": "48193da58755ab98e800cae6db47024fbdbc14c3f29301549067653df0c14476",
+      "head": "48193da58755ab98e800cae6db47024fbdbc14c3f29301549067653df0c14476",
+      "after": "48193da58755ab98e800cae6db47024fbdbc14c3f29301549067653df0c14476",
+      "declared": 1
+    },
+    {
+      "path": "src/world/ilissos-margins.js",
+      "before": "e7fa073464b67126786b326f68abf5245127323b1520e71dea46f4a94e180e54",
+      "snapshot": "47ce439a72b14e01e5c556aa2cef5c50130d81984509228bed243eee0356357c",
+      "head": "47ce439a72b14e01e5c556aa2cef5c50130d81984509228bed243eee0356357c",
+      "after": "47ce439a72b14e01e5c556aa2cef5c50130d81984509228bed243eee0356357c",
+      "declared": 6
+    },
+    {
+      "path": "src/world/pasture-scrub.js",
+      "before": "473f53fc94860809fd7d0cfeac6eb51e9e5296b0dafc03dbdbbc17a18e6f121b",
+      "snapshot": "0f20a638f559f59d619916c19d15ece9cd9be0754913f217165c34c606a0406a",
+      "head": "0f20a638f559f59d619916c19d15ece9cd9be0754913f217165c34c606a0406a",
+      "after": "0f20a638f559f59d619916c19d15ece9cd9be0754913f217165c34c606a0406a",
+      "declared": 1
+    },
+    {
+      "path": "src/world/street-flora.js",
+      "before": "89614fdfb378105003a8478db2e4b209eacf7ff76f9e5159f2a99188182907b8",
+      "snapshot": "ffb8ffc3bc618afede292207269b9af7f1a95419b8318d15660032ac867f892d",
+      "head": "ffb8ffc3bc618afede292207269b9af7f1a95419b8318d15660032ac867f892d",
+      "after": "ffb8ffc3bc618afede292207269b9af7f1a95419b8318d15660032ac867f892d",
+      "declared": 7
+    },
+    {
+      "path": "src/world/vitex.js",
+      "before": "152f06911dfa3a1a87a5d9fa8f81bb5971546e1e22e0617e08920c7ae2384e02",
+      "snapshot": "03cb1dda2743896b2063bf20d908b48779b546674dba4497e5434462446bc908",
+      "head": "03cb1dda2743896b2063bf20d908b48779b546674dba4497e5434462446bc908",
+      "after": "03cb1dda2743896b2063bf20d908b48779b546674dba4497e5434462446bc908",
+      "declared": 2
+    },
+    {
+      "path": "src/city/vineyard.js",
+      "before": "3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7",
+      "snapshot": "3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7",
+      "head": "3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7",
+      "after": "d3d08ebdc7c074c56ccd191124cd88bbfd01bf870d12b2da5ea6b6ab246ae9e7",
+      "declared": 2
+    },
+    {
+      "path": "src/plants/library.js",
+      "before": "6dc44cb5e468a89d890bc967a00751b1db4f2691f1b81b87e98ff22c45188013",
+      "snapshot": "3c018d209dd9583ab79798198543d98e5d96d7b9d821d36b280542d49457ff41",
+      "head": "3c018d209dd9583ab79798198543d98e5d96d7b9d821d36b280542d49457ff41",
+      "after": "3c018d209dd9583ab79798198543d98e5d96d7b9d821d36b280542d49457ff41",
+      "declared": 0
+    }
+  ],
+  "rescan": {
+    "before": 494,
+    "after": 508,
+    "newNames": [
+      [
+        "arch/hephaisteion-frieze.js",
+        "makeFigure",
+        27
+      ],
+      [
+        "arch/hephaisteion-frieze.js",
+        "figMat",
+        124
+      ],
+      [
+        "arch/klepsydra-plan.js",
+        "spring",
+        22
+      ],
+      [
+        "arch/klepsydra-plan.js",
+        "inSpring",
+        23
+      ],
+      [
+        "arch/klepsydra-plan.js",
+        "klepsydraGround",
+        53
+      ],
+      [
+        "arch/klepsydra.js",
+        "springWater",
+        237
+      ],
+      [
+        "arch/nike-frieze.js",
+        "makeFigure",
+        30
+      ],
+      [
+        "arch/nike-frieze.js",
+        "figMat",
+        139
+      ],
+      [
+        "arch/nike-pediments.js",
+        "makePedFigure",
+        28
+      ],
+      [
+        "arch/nike-pediments.js",
+        "figMat",
+        89
+      ],
+      [
+        "arch/nike-pediments.js",
+        "figGeos",
+        105
+      ],
+      [
+        "arch/nike-pediments.js",
+        "mFigs",
+        154
+      ],
+      [
+        "arch/parthenon-frieze.js",
+        "figMat",
+        198
+      ],
+      [
+        "world/athens_acropolis_detail.js",
+        "buildKlepsydraSpring",
+        508
+      ]
+    ],
+    "method": "Repeated broad name and geometry scan over the live sources outside the plant allowlist. Manual review of the additional hits found figure meshes and spring-water code. A name search can miss an anonymous builder."
+  }
+}

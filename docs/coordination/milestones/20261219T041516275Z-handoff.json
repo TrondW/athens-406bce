@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:15:16.275Z",
+  "task": "handoff",
+  "who": "helium-handoff",
+  "title": "Board health audit: 305 milestones clean, 93 DAG root refits",
+  "paragraph": "Read-only stewardship audit against Board.html (638 tasks, 923 events) and HEAD/origin/main 63e5d22. All six checks passed, including 22/22 tests, git diff --check, and 305/305 milestones with zero broken images, sources, task links, or SHA-256 mismatches. Key finding: 0/129 review and 0/75 ready archaeology stages have all declared prerequisites accepted; the root bottleneck is 93 returned stages (45 locate, 46 plan, 2 build) that are all prerequisite-clear. Clean-checkout risk remains: 0/8 coordination paths are on origin/main versus 2,256 expanded working-tree files. Read-only snapshot; no verdict claimed.",
+  "image": "docs/coordination/visuals/helium-board-health-20261218.png",
+  "caption": "Dashboard summarizing 638 tasks, 10 critic charters, 93 root-prerequisite refits, git gap vs 63e5d22, and top 5 unblocking actions.",
+  "source": "docs/coordination/HELIUM-BOARD-HEALTH-20261218.md",
+  "hash": "2df279ffe8c2d2971c1046d8d7ec719070461927a1ccee20f3f5fffa3aa67e3c"
+}

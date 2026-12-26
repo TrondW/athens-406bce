@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:25:32.884Z",
+  "task": "services",
+  "who": "night-services",
+  "title": "Shorter waits across two traffic schedules",
+  "paragraph": "The bounded forecast cleared 92 complete service trips in each of two controller runs. In the original sequence, total waits fell from 315.47 to 96.53 seconds. The longest fell from 41.70 to 36.87 seconds and still needs review. A separate critic saw 46.98 seconds with the old rule. Two faster proposals failed at the worship return. The 8 m approach and mid-crossing starts remain open. No change to live controls.",
+  "image": "docs/coordination/visuals/night-services-forecast-20261219.png",
+  "caption": "19 Dec UTC. Measured pauses and completion across seven controller runs with six carts.",
+  "source": "docs/coordination/NIGHT-SERVICES-FORECAST-20261219.md",
+  "hash": "e880aaa2200c75a960315310731b42b1066f31e0a8c08020c139f391e327ae3f"
+}

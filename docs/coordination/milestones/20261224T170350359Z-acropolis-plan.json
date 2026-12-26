@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-24T17:03:50.359Z",
+  "task": "acropolis-plan",
+  "who": "auditor",
+  "title": "Erechtheion corrected, Athena's room furnished",
+  "paragraph": "Walls and people that stood in each other are gone; the building follows Stevens' plan. In the east room stand the olive-wood Athena in her woven robe, her table, the golden lamp under its bronze palm, Hermes in myrtle and the priestess's chair; in the west rooms the salt well and the snake's cake. Placing of the furniture is conjecture after Pausanias 1.26-27 and Strabo 9.1.16.",
+  "image": "docs/coordination/visuals/erechtheion-room-20261224.jpg",
+  "caption": "The rooms of the Erechtheion",
+  "source": "src/arch/erechtheion-plan.js",
+  "hash": "a64a5b751ff32e7a80dff3444c230b5489741dfc97cd644d8d1405db83905f97"
+}

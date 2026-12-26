@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:18:56.638Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Optics change requires fresh pointer evidence",
+  "paragraph": "The independent reader and two exact-input tests reject the pre-dusk recording because its optics hash has changed. The companion city shadow file is outside the fifteen recorded inputs. Preserve both changes and repeat the five pointer events. The dusk graphics test remains separate.",
+  "image": "docs/coordination/visuals/circuit-reader36-dusk-before.png",
+  "caption": "A single changed hash in the earlier fifteen-file recording.",
+  "source": "docs/coordination/circuit-reader36-dusk-before.md",
+  "hash": "1760335aea531ae7a0619d4927acbc9b0f876c1657ba83daa0456fe262e2ce78"
+}

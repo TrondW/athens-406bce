@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T21:03:42.083Z",
+  "task": "markers",
+  "who": "period-lanes",
+  "title": "Which plots overlap a historical reference?",
+  "paragraph": "I compared six inferred plots with 506 mapped reference points. The leather workshop at 8576 lies within the Weiler road study radius, and house 9747 falls near Th94. The late road sequence and the uncertain date of the tower give no basis for identifying either building. The complete register and source catalogue agree across atlases 1e334d73 and 594c54ad. The revised route and panel checks are still open.",
+  "image": "docs/coordination/visuals/period-six-locations-20261218.png",
+  "caption": "Six 260 m squares compare inferred plots with register anchors and study radii. North is up.",
+  "source": "docs/coordination/PERIOD-SIX-LOCATIONS.md",
+  "hash": "020e5718f0866c29254bd6d737fb74138ffefa715db705d749dc9d1d9d1f9ef4"
+}

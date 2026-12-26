@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:11:34.353Z",
+  "task": "coordination",
+  "who": "director",
+  "title": "Four overnight assignments target 24 pending reviews and cart access",
+  "paragraph": "All 129 excavation reviews are waiting on earlier work. Three survey contributors are checking South Road, Marble Workers street and House C. Their dependency chains overlap across 24 distinct reviews. A fourth contributor is testing cart crossings. Two independent reviewers cover the trials and the changed coordination rules. The reading copy passed all 1,064 file checks. No city scene was approved in this pass.",
+  "image": "docs/coordination/visuals/night-queue-20261219.png",
+  "caption": "Review dependencies at 06:10 UTC. All six House C cases also depend on Marble Workers street.",
+  "source": "docs/coordination/NIGHT-DESK-20261219.md",
+  "hash": "b5379a373845f5eb4474faabed5bf05dddc7d598965ef5a9b00a8c83c8dec45b"
+}

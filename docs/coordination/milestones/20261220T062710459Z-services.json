@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:27:10.459Z",
+  "task": "services",
+  "who": "regd28",
+  "title": "House D fails two bounded placements",
+  "paragraph": "19 December 2026 Pacific. Replaying the full D footprint against two plan readings requires at least 62.73 m of corner movement. The square overlaps Poros in one and clears by only 12 mm in the other. Both exceed the search allowance. Preserve the open registration return and check early wall faces before moving the approach.",
+  "image": "docs/coordination/visuals/regd28.png",
+  "caption": "Two rigid placements at the same junction. Fitted square, Poros envelope and D1 door axis.",
+  "source": "docs/coordination/REGD28.md",
+  "hash": "f1d6b25bbfbcc5f8a145d5e677d15e0bdfee10ee53bb9dd22d49fdfe43d88445"
+}

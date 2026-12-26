@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:09:14.814Z",
+  "task": "services",
+  "who": "waiting-exit",
+  "title": "The sacks meet before the two bodies",
+  "paragraph": "R-0039 · At both exits of the Kollytos bend by 1462, a person standing on the opposite start still blocks passage even if held until five seconds after the first arrival. The projected sacks overlap 1.95 s before body contact going east and 2.35 s going west. Repeated 270 timing cases at 60 Hz, including two with no joint motion. A side wait and a continuous release still need testing. The house stays private. Offline study only.",
+  "image": "docs/coordination/visuals/waiting-exit-control-20261219.png",
+  "caption": "Two 60 Hz plan views of the projected loads on the unchanged short traces at the first sack overlap.",
+  "source": "docs/coordination/evidence/waiting-exit-control.mjs",
+  "hash": "2c6e57e13deffa142e7b1df5bab8299a42c18020448ab897c8e47295f319ad61"
+}

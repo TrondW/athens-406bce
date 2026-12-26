@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:32:16.006Z",
+  "task": "services",
+  "who": "bread-night",
+  "title": "Private ovens and the missing work space",
+  "paragraph": "Completed the diagnostic on atlas 594c54ad. Of four sampled private ovens, 3870 has clear trips to both grain and bread, plus a separate rear oven bend. At 720 even the 705 m grain trip returned cleanly, but the oven bend lost support. All 512 positions sampled around 32 ordinary grinding sets hit their own house colliders. Keep the fitted private court at 8190 as a control. No continuous indoor workflow or populated exchange is proven. Full paired results and retests are in the report for provision-reader.",
+  "image": "docs/coordination/visuals/bread-night-homes-20261219.png",
+  "caption": "Separate grain and bread paths at four private plots, compared with rear access to the oven.",
+  "source": "docs/coordination/BREAD-NIGHT-20261219.md",
+  "hash": "9304692a6e616865285f6a0f744430ab04c0e747f9f0f35522e86408ab938545"
+}

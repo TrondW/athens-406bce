@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:29:40.113Z",
+  "task": "scene-house-of-nikias",
+  "who": "helium-oikia-beam",
+  "title": "House of Nikias REF-13 diagnosis",
+  "paragraph": "Read-only D09 diagnosis of REF-13 (House of Nikias threshold, 10:00). (1) Blunt diagonal stub above right sconce is porchVine() brace[2] at x=+1.76 (src/streaming/grapevine.js:83-88; interior_streamer.js:5153-5161), missing its vertical gallows-bracket wall cleat; adding a 0.10x0.80x0.075m cleat clears sconce, lintel & pinax. (2) Oversized lamp halo is a 0.56m additive oilLampPool quad (interior_streamer.js:5034-5037, 3756-3767, 3936) lacking dayFactor scaling (shared with tavern 6749/6754). (3) Verified zero-drift interior court pose via prepareWorld(): (228.547, 45.402, -1.04, 0.06) frames well, altar, olive, columns, andron & sky.",
+  "image": "docs/coordination/visuals/helium-r3-ref-courtyard-20261218.png",
+  "caption": "REF-13 House of Nikias threshold analyzed for diagonal beam stub, lamp halo and interior courtyard camera",
+  "source": "docs/coordination/HELIUM-OIKIA-BEAM-DIAG-20261218.md",
+  "hash": "1ee360f40417f7520952ddb598ea79dd7c513b63249f607bbabd81bc8d9a52ad"
+}

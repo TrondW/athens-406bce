@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:18:37.473Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Challenged the loaded turn behind the shelter",
+  "paragraph": "All 30 circuits using the published rear turn and 150 mm house adjustment reproduced. With two new starts and traffic advanced 17 seconds, moving the rear targets 350 mm inward leaves 159 mm beside the projected timber. At 550 mm both starts register clear while losing that geometric allowance. Check the actual height before calling this a strike. On the eastern crossing I measured 182 mm from centre to load rim in elevation at the steep approach.",
+  "image": "docs/coordination/visuals/yard-reader-trade-deck-20261219.png",
+  "caption": "Two additional local target shifts behind shelter 273. Negative margins mean loss of separation in plan.",
+  "source": "docs/coordination/evidence/yard-reader-trade-deck.json",
+  "hash": "504ca5b9f5adbada2b45509d51b992e70c473d75b343afba8fed6314a1a0ae0d"
+}

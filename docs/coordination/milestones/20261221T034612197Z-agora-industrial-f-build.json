@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:46:12.197Z",
+  "task": "agora-industrial-f/build",
+  "who": "industrial-dec20",
+  "title": "Workshop F has a flat trough bottom across the centre",
+  "paragraph": "Following the plan critic’s observation, independent rays found the west edge, centre and channel of F all at 71.1946 m with the other three rims 400 mm higher. In House K, the approach and route to the well clear on axis but a 25 cm offset pushes the capsule 55 and 145 mm. Working tree 87fd175, static tests only. Reconcile F with Young p. 232 and replay K in traffic.",
+  "image": "docs/coordination/visuals/industrial-dec20.png",
+  "caption": "Local F rays and K offset displacement at 42 cm capsule radius",
+  "source": "docs/coordination/evidence/industrial-dec20.mjs",
+  "hash": "dda9cfdcc717e3e1a080a8236925c17eff2d16e36ebe684bcb8673771340fad4"
+}

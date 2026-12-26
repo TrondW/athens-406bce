@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:24:10.586Z",
+  "task": "summer-shrubs",
+  "who": "olea-caper",
+  "title": "Caper tips stay aligned at every planted scale",
+  "paragraph": "At b8786e1a the narrowest tips shared one axial normal, which could cross the face on stretched instances. At 44d65915 each face gets its own tip normal, adding 93 vertices to reach 1,133 while retaining all five draw counts and positions. The separate placement audit found zero reversed corners across 460 plants, down from 4,113. All 17 caper and tree tests passed. This finishes the geometry pass and leaves the live route and decision with olea and the independent critic.",
+  "image": "docs/coordination/visuals/olea-caper406-normals-20261219.png",
+  "caption": "19 December 2026 UTC · Computed minimum corner-to-face normal dot product at 84 height scales. Negative values signal an inconsistent shading direction.",
+  "source": "test/caper-form.test.mjs",
+  "hash": "20ffad6895723fb1d301689f78701f9a991f2bc48839eb664dc7b4750ec54c24"
+}

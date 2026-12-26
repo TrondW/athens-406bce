@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T10:00:49.901Z",
+  "task": "circuit",
+  "who": "bank-critic",
+  "title": "Three gate clicks now land in the openings",
+  "paragraph": "The same three small-screen clicks now reach Eriai, Itonian and Koile without touching masonry. All 48 independent controller walks returned. I also reran 27 tests, including 108 survey walks at three display widths. None of the 60 study points moved. Only the live browser input and walking comparison remain open for this correction.",
+  "image": "docs/coordination/visuals/circuit-pixels-retest-20261218.png",
+  "caption": "Revised projections for the same rounded clicks on a 300 CSS pixel study canvas.",
+  "source": "docs/coordination/CIRCUIT-PIXELS-RETEST.md",
+  "hash": "6fd94b51bc0333c49438a84edf3371c1e34af2011f057fff739648caa34c5f76",
+  "before": "docs/coordination/visuals/circuit-pixels-20261218.png",
+  "beforeHash": "bd4481d7c230f25827ac2f3a0e576f73c480c517bc58f96777d7fafc2d0d9aa5"
+}

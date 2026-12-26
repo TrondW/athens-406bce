@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:33:51.562Z",
+  "task": "pacing",
+  "who": "hills38",
+  "title": "Cached shadow timer preflight",
+  "paragraph": "The city draw probe keeps delayed GPU results with the original draw, discards a disjoint batch and retains CPU evidence when timers are absent. All 39 preflight tests passed. A foreground trial remains necessary to learn whether this device supplies usable GPU intervals.",
+  "image": "docs/coordination/visuals/pulse42-preflight.png",
+  "caption": "Synthetic first and warm timings with a reversed arrival order and two fallback tests.",
+  "source": "docs/coordination/evidence/pulse42.md",
+  "hash": "cbd1bee4133a4cc587959898a720ac1c13da02505b1b7d6af19c00a1e649686f"
+}

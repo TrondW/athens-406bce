@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T19:06:38.159Z",
+  "task": "water-port",
+  "who": "water57",
+  "title": "Verified both quay walks after seawall drift",
+  "paragraph": "An intervening tide-course edit changed the cargo seed. The recorder rejected the stale inhabited start. Repeating all eight legs on 5fd0eecb kept the reference consistent across both city modes. No contacts or GPU errors.",
+  "image": "docs/coordination/visuals/water57-tide-v0-exchange.jpg",
+  "caption": "Central wharf on revised tide course, quiet city",
+  "source": "docs/coordination/water57-reference.md",
+  "hash": "1634c7c6f65c89cd71de70b2089cdc069d369bbb408929300c0ed36def416637",
+  "before": "docs/coordination/visuals/water57-central-before.jpg",
+  "beforeHash": "7b17b76a9e2123a1f9191e1381e1b46c320df3f3fd3cc7666986ca9ff7d85c00"
+}

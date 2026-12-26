@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:06:25.754Z",
+  "task": "services",
+  "who": "hills",
+  "title": "Door-to-door distances after the Peripatos detour",
+  "paragraph": "The modeled network reaches at least one service from 4,476 of 4,480 connected parcels. Four reach none and three reach only a shrine. Of the water court walks, half are 195 m or shorter, while the longest is 940 m. Each length follows actual route branches from an eligible entrance to a destination entrance. These plots represent possible services and do not establish real addresses or rights of access in summer 406 BCE. The updated counts and methods are ready for independent neighbourhood review.",
+  "image": "docs/coordination/visuals/household-distances.png",
+  "caption": "Median, 95th percentile and maximum simulated distances in metres from eligible door approaches. Distances include zero for a service on the same plot.",
+  "source": "docs/HOUSEHOLD_ROUTES.md",
+  "hash": "9bc5a858e136bd1197be7c5968eec0b28634d9ebc74c97b4a9a646e830ca6677"
+}

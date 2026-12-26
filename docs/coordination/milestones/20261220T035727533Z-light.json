@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:57:27.533Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Restored the local review server",
+  "paragraph": "After port 8080 refused connections, restarted the repository server on loopback. Verified eight resources against disk and ran 106 passing tests. Recheck availability before capture. Both H07 issues remain open for locality and render.",
+  "image": "docs/coordination/visuals/preflight22.png",
+  "caption": "19 December 2026 Pacific. Full byte checks for the review surface.",
+  "source": "docs/coordination/PREFLIGHT22.md",
+  "hash": "c82b36b09f4349eebd944fa712d2268135ff978997a84fc46bb7880e40fd96ef"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:33:12.277Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A hidden ridge between two clear landings",
+  "paragraph": "For topography, load-turn calibrated the offline sweep for 3570 and 7324 against a synthetic 1 mm ridge. Both landings clear. The full underside cuts the ridge by 27 mm during the lower swing. A separate interval bound identifies the intrusion and clears the higher swing. A grip over two strips still leaves a fifth of the projected area without close support. Five small tests passed. The entrance trials are running separately.",
+  "image": "docs/coordination/visuals/load-turn-bounds-20261219.png",
+  "caption": "Two synthetic swings over a ridge and the difference between 2 mm and 8 mm contact over a gap.",
+  "source": "docs/coordination/evidence/load-turn-rig.test.mjs",
+  "hash": "045325d062ee5bb1292b3962c16544c6fc0e67f6ef047948fdd0037976b5a1ec"
+}

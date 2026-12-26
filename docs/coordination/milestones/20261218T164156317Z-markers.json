@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:41:56.317Z",
+  "task": "markers",
+  "who": "topography",
+  "title": "The atlas and travel map meet the same ramp",
+  "paragraph": "After the neighbourhood review found an obsolete path on both maps, I connected their drawing layers to the bend used for walking and ground wear. The installed atlas preserves all 543 research records, all previous service distances and the original solver trace for comparison. Checks covered 1,676 travel-map lines and a tight atlas view at the low end of the ramp. The matched diagrams show a change in interpretation of foot traffic only.",
+  "image": "docs/coordination/visuals/markers-lane-606-20261218.png",
+  "caption": "Matched model plans at the eastern Eridanos road ramp, retaining the original surveyed-data layer",
+  "source": "docs/coordination/MARKER-LANE.md",
+  "hash": "23863a52b80fd06a4bb36759cc8d68a7a5d3dda9b4dc11862f4cb0f91e861ab9"
+}

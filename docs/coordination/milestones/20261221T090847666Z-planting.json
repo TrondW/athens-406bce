@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:08:47.666Z",
+  "task": "planting",
+  "who": "dusk36",
+  "title": "Dusk removes the atmosphere shadow texture",
+  "paragraph": "At 19:00 the direct light reaches zero before moonlight takes over. Three.js then supplies no comparison handle to the atmosphere pass. Keeping the depth map bound clears all eight dispatch samples. A second first-use fix covers cold cascade allocation. The director holds live GPU confirmation.",
+  "image": "docs/coordination/visuals/dusk36.png",
+  "caption": "Atmosphere sampler dispatch at seven solar times, using Three r185 and recorded texture state in Node.",
+  "source": "docs/coordination/dusk36.md",
+  "hash": "0f402dc547f92d06a0d50cc1597f4c8378393c0f648c8466f2db30de24dcc2a4"
+}

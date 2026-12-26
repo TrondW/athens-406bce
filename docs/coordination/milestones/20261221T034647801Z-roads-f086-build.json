@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:46:47.801Z",
+  "task": "roads-f086/build",
+  "who": "roads-dec20",
+  "title": "Aqueduct Street stalls at the last approach",
+  "paragraph": "Independent neighbourhood review of 27 road builds. All returned for specific retests. Of 60 legs, 34 missed a waypoint, including 33 projections from study lines. Only Aqueduct Street missed among the modeled routes. Over its last 12 m, three offsets cleared both ways and six outbound lines caught a market stall. The 52 focused tests passed. No field acceptance or historical changes.",
+  "image": "docs/coordination/visuals/roads-dec20.png",
+  "caption": "Controller arrivals and peak drift at 60 Hz with moving carts. Bold routes use the default paths.",
+  "source": "docs/coordination/roads-dec20.md",
+  "hash": "02a2389d7c2e06848dfcc2c7c684498a364b911f07c1ba5ca186fc00408be97a"
+}

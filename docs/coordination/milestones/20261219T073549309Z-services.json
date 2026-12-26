@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:35:49.309Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Four trips cross the flank of cart 5",
+  "paragraph": "R-0039 · cart-north for topography. All four cart 5 stops in census prefix 32728bc8 share the east-side crossing on the modeled Acharnian Road. The carrier enters from outside once and leaves the road three times. Replaying 33 nearby calls reproduced all four contact positions, counts and stall targets exactly. Eight filtered replays differed in smoothed foot rise by up to 0.035 mm. Only cart 5 phase reconstructed. Next test an active retreat on the original approaches, with both starts and traffic restart. No live changes or historical inference.",
+  "image": "docs/coordination/visuals/cart-north-plan-20261219.png",
+  "caption": "Four local plans show cart 5 stopped across each walker’s target on the modeled Acharnian Road.",
+  "source": "docs/coordination/evidence/cart-north-phase.json",
+  "hash": "25672e0cba28a8002e92747769b921c6b3ce9c09dc6265fe7d70757bed965195"
+}

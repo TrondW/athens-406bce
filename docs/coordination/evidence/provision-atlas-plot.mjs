@@ -1,0 +1,67 @@
+import {serviceAtlasMatches} from './service-atlas-binding.mjs';
+// Regional and local views in the same ENU frame. Draw the supplied survey and route data only.
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {route,boxSize} from './provision-atlas-view.mjs';
+const src=readFileSync('docs/Reconstruction.html','utf8');
+const rec=JSON.parse(readFileSync(new URL('provision-barriers-2000-20261219.json',import.meta.url)));
+assert.ok(serviceAtlasMatches(rec.digest,createHash('sha256').update(src).digest('hex')));
+const {scene:s,finds}=JSON.parse(src.split('id="data">')[1].split('</script>')[0]);
+const ink='#153d39',teal='#006b5b',water='#bbdbe0',river='#4c8f9d',paper='#faf8ee',sand='#f1ecde',rust='#b33a1d',gray='#4c6158',blue='#284f86';
+const out=['<svg width="1720" height="1090" xmlns="http://www.w3.org/2000/svg">'];
+const add=s=>out.push(s);
+const text=(x,y,t,n=23,c=ink,w=400,f='Helvetica',label=false)=>add('<text x="'+x+'" y="'+y+'" fill="'+c+'" font-family="'+f+'" font-size="'+n+'" font-weight="'+w+'" '+(label?'stroke="'+sand+'" stroke-width="6" paint-order="stroke"':'')+'>'+t+'</text>');
+const box=(x,y,w,h,c)=>add('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>');
+const line=(p,c,w=2,f='none')=>add('<polyline points="'+p.map(x=>x.join(',')).join(' ')+'" stroke-width="'+w+'" stroke-linejoin="round" stroke="'+c+'" fill="'+f+'"/>');
+const dot=([u,v],r,c)=>add('<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="'+c+'" stroke="'+paper+'" stroke-width="1.5"/>');
+const scope=(id,x,w)=>{box(x,214,w,650,sand);add('<defs><clipPath id="'+id+'"><rect x="'+x+'" y="214" width="'+w+'" height="650"/></clipPath></defs><g clip-path="url(#'+id+')">')};
+box(0,0,1720,1090,paper);
+text(48,48,'ATTICA    /    REGISTER AND HOUSEHOLD WALKS    /    SUMMER 406 BCE MODEL     •     19 DEC 2026 UTC',20,teal,700);
+text(45,123,'A bread errand at the corrected house scale',62,ink,400,'Georgia');
+text(48,169,'506 mapped records and 37 unplaced finds. Plot 2190 at the start measures 9.40 × 10.64 m in the model.',25,gray);
+scope('coast',45,945);
+const map=([x,z])=>[870+x*.089,368+z*.089];
+const [main,...rest]=rec.coast.shores;
+line([...main,[main[0][0],main.at(-1)[1]]].map(map),river,2,water);
+for(const sh of rest)line(sh.map(map),river,1,sand);
+for(const p of s.streams)line(p.pts.map(map),river,2.3);
+for(const p of s.walls)line(p.map(map),'#89715b',3);
+for(const p of s.roads)line(p.pts.map(map),'#b1a184',1.7);
+for(const f of finds)if(f.marker){
+ const m=f.marker;if(f.id.startsWith('long-')||f.id.startsWith('port-'))line(m.geometry.map(map),'#896f51',2);
+ if(m.precision!=='model')dot(map(m.point),m.precision==='area'?2.5:4,teal);
+}
+text(704,245,'Athens',29,ink,700,'Helvetica',true);
+line([[809,248],[854,280]],ink,1.5);dot(map(rec.events.find(e=>e.seq===944).marks[0].xz),7,rust);
+text(355,456,'Long Walls',24,ink,700,'Helvetica',true);
+text(178,580,'Piraeus',27,ink,700,'Helvetica',true);
+text(245,771,'Zea',21,ink,700);text(53,639,'Kantharos',19,ink,700,'Helvetica',true);text(377,748,'Mounichia',21,ink,700);
+text(486,811,'Phaleron',21,ink,700);
+line([[76,829],[254,829]],ink,4);text(267,835,'2 km',20);text(75,255,'N ↑',23,ink,700);add('</g>');
+scope('walk',1012,660);
+const local=([x,z])=>[1330+(x+174)*6.5,543+(z+817)*6.5];
+for(const box of s.houses){
+ const [x,z,,,r]=box,[dx,dz,w,h]=boxSize(box,6.5);
+ const [u,v]=local([x,z]);if(u<930||u>1790||v<120||v>930)continue;
+ add('<rect x="'+(u+dx)+'" y="'+(v+dz)+'" width="'+w+'" height="'+h+'" fill="#dcd1ba" transform="rotate('+(-r*180/Math.PI)+' '+u+' '+v+')"/>');
+}
+for(const p of s.paths)if(p.pts.some(q=>Math.abs(q[0]+174)<65&&Math.abs(q[1]+817)<70))line(p.pts.map(local),'#cfbfa2',6.5*p.width);
+for(const p of s.roads)line(p.pts.map(local),'#b19b7b',6.5*p.width);
+for(const p of s.walls)line(p.map(local),'#826953',17);
+const e=rec.events.find(e=>e.seq===944),path=route(s.life.network,e.i,e.k).map(local);
+line(path,blue,5.5);dot(path[0],9,blue);dot(path.at(-1),9,blue);
+const [u,v]=local(e.marks[0].xz);dot([u,v],11,rust);
+text(1042,260,'N ↑',23,ink,700);text(1039,355,'Cart 5 stop',25,rust,700,'Helvetica',true);
+line([[1180,350],[u-28,v],[u,v]],rust,2);
+text(1528,343,'Origin',22,ink,700,'Helvetica',true);
+text(1255,739,'Bread',22,ink,700,'Helvetica',true);
+line([[1470,828],[1600,828]],ink,4);text(1468,814,'20 m',20,ink,700,'Helvetica',true);add('</g>');
+text(48,920,'The city and its ports',33,ink,400,'Georgia');
+text(48,964,'The shore follows the fitted model. Green marks locate register entries',23,gray);
+text(48,997,'at varied precision. A broad locality can represent several finds.',23,gray);
+text(1013,920,'Walk 944 · Acharnian Road',33,ink,400,'Georgia');
+text(1013,964,'The assigned path is 101 m. The cart stopped the walker',23,gray);
+text(1013,997,'at the first crossing. The seller lies farther south.',23,gray);
+text(48,1058,'First 2,000 scheduled errands    /    Six carts    /    No other people    /    Model measurements only    /    See the interactive atlas for dates and source links.',20,gray);
+console.log(out.join('')+'</svg>');

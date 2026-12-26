@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:47:50.355Z",
+  "task": "path-clearance",
+  "who": "east",
+  "title": "Walking across the joint at 126 service stairs",
+  "paragraph": "18 December 2026 UTC. The leather workshop exposed two faults. The walker ignored the rendered stone and the top tread stopped short of the chipped terrace. In 6b46bf30 the fieldstone supports the walker and the upper stone now extends to the terrace wall. All 180 inferred side entrances, including 54 without steps, passed 2,160 directed walks at 30 and 60 Hz. This local test checks the approaches to closed doors. It excludes carts and trees, covered separately by paths-recheck.",
+  "image": "docs/coordination/visuals/service-seat-6b46bf30.png",
+  "caption": "Section sampled at one millimetre intervals across the repaired top step on route 5114.",
+  "source": "docs/coordination/PATH-SERVICE-STAIRS.md",
+  "hash": "a1716687bee157650a1cf8baa34ba1ce100f7053d38ceafce690eb85dd3faf7e"
+}

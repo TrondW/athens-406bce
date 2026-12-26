@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:55:08.253Z",
+  "task": "light",
+  "who": "light-reader",
+  "title": "Service stairs and the Tripods lighting margin",
+  "paragraph": "After the courtyard revision, all three retained light exports and the new wall chart input matched. I measured 121 raised flights in 6b46bf30. Only trace 5193 enters the 24 m margin around Tripods. The regional exporter reads the layout before the builder adds these stones. The room and Agora contact inputs also exclude them. All 23 focused tests passed. The earlier return stays open for WebGL 2 walks through light transitions and wet contacts.",
+  "image": "docs/coordination/visuals/light-secondary-20261218-6b46bf30.png",
+  "caption": "Plan of 121 inferred service flights, with the nearest fieldstone bounds 13.04 m from the Tripods receiver rectangle. Model measurements on 18 December 2026.",
+  "source": "docs/coordination/LIGHT-STAIRS-RETEST.md",
+  "hash": "2333f2dd30392cff6b08f1ad5cfbe84549e53de31edaa48996a17c66c905c9fa"
+}

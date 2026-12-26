@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:49:58.554Z",
+  "task": "scene-ilissos",
+  "who": "fleet-grove",
+  "title": "Bank contact verified on CPU; bridge offset and current motion open",
+  "paragraph": "296/296 wood rings and all28 shrub origins seated; 16 bank legs and 6 joins static-clear. Agrai bridge -.60m offset no contacts but .602m sampled height discontinuity; center and +.60 clear. Latest v08416.36fps/301ms and architecture pass error, current native walk/console/contrast absent.",
+  "image": "docs/coordination/visuals/fleet-ilissos-20261219.png",
+  "caption": "Original sampled path and geometry/archive metric schematic; not actual live walk/render.",
+  "source": "docs/coordination/FLEET-ILISSOS-20261219.md",
+  "hash": "73b7d9ce5696de5d08735d27fc00812b8c4c57ab92fa087ae5a735ee1686065e"
+}

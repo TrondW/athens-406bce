@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:23:32.706Z",
+  "task": "masonry",
+  "who": "materials",
+  "title": "Seven court flights removed",
+  "paragraph": "Construction-reader found four tall blocks in each of seven private courts. None led onto a supported landing. The section shows the earlier 0.94 m gap below the raised wing in template 12. The existing uphill street door stays in place. Both detail levels now pass the floor and clearance probes at all 882 points. Upper access remains unresolved. The wall lighting rebuild and separate motion checks are pending.",
+  "image": "docs/coordination/visuals/masonry-courts-7b5d5f1-20261218.png",
+  "caption": "Unscaled model section. The dashed line follows the former stone stair. Green ticks follow the exposed court floor.",
+  "source": "test/house-socle.test.mjs",
+  "hash": "d0949db1b2a505e1a758b8224377df3e40e12bd9feee542112717ed63cb9002a"
+}

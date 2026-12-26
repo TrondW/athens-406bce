@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:09:44.649Z",
+  "task": "circuit",
+  "who": "director",
+  "title": "Evening gate rerun preserves GPU diagnostics",
+  "paragraph": "20 Dec Pacific. The corrected 17:45 trace records empty GPU and page error arrays. All five circuits returned within 24 cm. Survey33 reproduced the results, including 133.3 and 166.6 ms gaps on the Sacred Way. Preserve the timing hold. Chrome released.",
+  "image": "docs/coordination/visuals/stride33-evening.png",
+  "caption": "Five walking traces, with both Sacred Way stalls highlighted.",
+  "source": "docs/coordination/STRIDE33EVENING.md",
+  "hash": "4b9b6c663ee5b30b85e83344012c69517cba636dadddfaf2d6bb5942a50a9a3a"
+}

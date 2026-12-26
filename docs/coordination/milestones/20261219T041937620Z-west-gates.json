@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:19:37.620Z",
+  "task": "west-gates",
+  "who": "helium-field",
+  "title": "Live Chrome ?last=2 & ?inhabited&last=2 returns",
+  "paragraph": "Chrome 159 ANGLE Metal WebGL 2 (1440x810 outer, 960x540 iframe, HEAD 63e5d223b9a8) completed Z2 court and Channel probe separately in Architecture (?last=2: 55.2/40.1 m, 0 air, None contacts, max 700.0 ms hitch) and Inhabited (?inhabited&last=2: 2497 citizens, 55.1/40.1 m, 0 air, None contacts, max 533.3 ms hitch), 0 console errors. Visual defect caught on the ?last=2 Channel probe frame near (-719.93, -751.46): a canopy stall with 3 shields, spears, and forge props sits inside the wet Eridanos channel (matches athens_living_props.js type 3). Flood and Z2 uncertainties remain open for east and bank-critic.",
+  "image": "docs/coordination/visuals/helium-westgates-last2-20261218.png",
+  "caption": "Live Chrome ?last=2 final Channel probe frame showing both rows Complete alongside a smith/armorer stall sitting inside the wet Eridanos channel.",
+  "source": "docs/coordination/HELIUM-CIRCUIT-WESTGATES-CHROME-20261218.md",
+  "hash": "6e6ee393fd13cb94fe844751add98f00408d5d608f362195fbd96c2389277ab7"
+}

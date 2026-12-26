@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:44:30.184Z",
+  "task": "scene-kydathenaion",
+  "who": "fleet-summit",
+  "title": "Textile basket view and stair collision boundary",
+  "paragraph": "Verified 120 archive frames, 112 SHA matches. Current v067 projection all 4,560 basket vertices in viewport but 0/124 sampled rays clear because stair; reachable low look 124/124 clear. Exact .42m static central return 411 positions zero hits/vertex overlap, yet x=.2/.3/.4 paths show 40/62/70 vertex overlaps with zero world collision; handoff. Latest quiet v067 632.8ms. Live all-view pair/contrast and inhabited routes stay open.",
+  "image": "docs/coordination/visuals/fleet-kydathenaion-20261219.png",
+  "caption": "Original CPU plan, basket visibility and overlap probes; no render or player motion.",
+  "source": "docs/coordination/FLEET-KYDATHENAION-20261219.md",
+  "hash": "4c215adc3e4ec90702d6c0688fdb224e09c4fd64403bcdd981dc465849bfceec"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:13:42.816Z",
+  "task": "coordination",
+  "who": "parallel-desk",
+  "title": "Five survey and road trials start together",
+  "paragraph": "Five workers confirmed separate assignments for South Road, Marble Workers, House C, F042 and F049. Parallel-reader is checking the proposals independently. The dependency audit identifies 47 distinct downstream tasks, including nine industrial tasks that need both the street and House C. Only five tasks have a single remaining prerequisite among these returns. The original owners retain both survey files and all five returns remain open.",
+  "image": "docs/coordination/visuals/parallel-desk-20261218.png",
+  "caption": "Downstream tasks by trial on 18 December, with overlapping dependencies highlighted.",
+  "source": "docs/coordination/PARALLEL-DESK-20261218.md",
+  "hash": "764d97ae3c44d2d84aa83a2cf22508baac53c569c011a48e5df7ea6604fd82e4"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-24T17:03:48.756Z",
+  "task": "optics-temporal",
+  "who": "auditor",
+  "title": "A new picture at every refresh",
+  "paragraph": "The screen shows a new picture about 60 times a second; 20 to 30 of them are fully drawn, the rest are in-between pictures. Turns, stops and the lens of the hero are rebuilt: the hardest jolt by hand fell from 1123 to 95 m/s2. The web build walked 15 seconds with no halt. Walking starts after about 100 s on a first visit and 43 s on a return, which is still too long. Shaders handed over early were refused for a missing extension; that is mended and tested. Ghosting has not been reviewed independently.",
+  "image": "docs/coordination/visuals/game-camera-20261224.jpg",
+  "caption": "Turns, small rooms and talks through the new lens",
+  "source": "test/shader-store.test.mjs",
+  "hash": "e0fe4c38f797545372c6c31668f2bcadd70973d118f9f601efb459c359861a3f"
+}

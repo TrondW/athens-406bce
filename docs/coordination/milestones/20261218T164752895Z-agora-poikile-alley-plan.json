@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:47:52.895Z",
+  "task": "agora-poikile-alley/plan",
+  "who": "plan-reader",
+  "title": "Check rear alley reserve and supply level relationship",
+  "paragraph": "Three independent plan returns preserve the current clear passage and buried supply. All 5,406 static capsule checks cleared, but local parcel reservation returned false at 46 of 46 points; the two early rubble scraps do not establish a connected wall. Twenty pipe sections and half-metre fall reproduce; relative foundation levels and service apertures still need source distinctions.",
+  "image": "docs/coordination/visuals/plan-reader-poikile-20261218.png",
+  "caption": "Original model section and computed clearances; no historical section, game capture or walking approval.",
+  "source": "docs/coordination/PLAN-READER-POIKILE-20261218.md",
+  "hash": "2937c360a95738da9ffa479c0a9a1d2d5f271b65d642b6735b0a8218f24def74"
+}

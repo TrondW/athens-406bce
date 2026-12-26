@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:00:54.494Z",
+  "task": "east-metro-pipe/plan",
+  "who": "pipe-reader38",
+  "title": "Return the missing second accession",
+  "paragraph": "The current M 2565 pair measures 1250 × 140 mm. Two hypothetical 570 mm elements fall short by 110 mm before overlap. M 2564 differs in the opposite direction. Even rounding each published value to its printed precision would leave both gaps open. Require both records in the submitted comparison.",
+  "image": "docs/coordination/visuals/pipe-reader38.png",
+  "caption": "Length and diameter differences with a nearest-place rounding sensitivity test.",
+  "source": "docs/coordination/evidence/pipe-reader38.py",
+  "hash": "4135aec57b870bc58a9bf41502f1ced2d2950345a487c8eace8c2e1d12319ae8"
+}

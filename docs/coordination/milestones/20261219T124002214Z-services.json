@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:40:02.214Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Support improves while the reverse turn fails",
+  "paragraph": "For topography, load-turn replayed 60 schedules under a constant 20% load. At 7324 case 44 the earlier −46.70 mm pause becomes +117.82 mm on the original point test. At 3570 case 39 the ±1 mm probes and centre all show 18.91 mm raw depth, door first at 90 Hz. Both faster 90 Hz turns at 3570 fail to settle. All 14 solved display starts there show intersecting leg envelopes. The 58 completed circuits take 5.6 to 7.6 times the recorded durations. Private solver on the generated mesh.",
+  "image": "docs/coordination/visuals/load-turn-replay-20261219.png",
+  "caption": "Earlier and refitted loaded pause, leather depth after shifts, and limits of the two-way trial.",
+  "source": "docs/coordination/evidence/load-turn-main-20261219.json",
+  "hash": "86742fc12bb97e1b7ffa2baded28227e15b03283cd0ea908e7e88aaa52f32d6a"
+}

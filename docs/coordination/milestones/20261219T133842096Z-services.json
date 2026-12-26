@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:38:42.096Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A narrow turn at both thresholds",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 56ad812f. At C4, turning early retained 1.16 mm on the arm at a 45 mm shift. All twelve 50 mm shifts failed, including the elbow sweep. At C9 both leads kept support at ±45 mm. Each extra millimetre lost part of the sole, with 65 mm penetration on the negative side. Keep the grip, sight and actual occupied descent open.",
+  "image": "docs/coordination/visuals/yard-reader-returns-court-20261219.png",
+  "caption": "Signed gaps across 30 jar turns and supported foot area across 24 loaded trips.",
+  "source": "docs/coordination/evidence/yard-reader-returns-room.json",
+  "hash": "e854900b8a796beb800bf624ef0edb2cedca7d23242f39ede84f1aba3780ec9b"
+}

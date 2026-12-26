@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:03:41.470Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The ground rises through House C",
+  "paragraph": "Yard-grade for topography traced the indexed core under court-turn facb4b00. Both terrain queries agree with its triangles. The C6 and C7 sills clear the soil, yet at local X 14 the floors beyond are buried by 280 and 366 mm. C8 also has voids below its bed. The controller reads higher ground and C stays closed. Next isolate C4 and C5 without moving the lane, party walls or C6 outlets.",
+  "image": "docs/coordination/visuals/yard-grade-before-20261219.png",
+  "caption": "Model sections at four local Z values, with ground above clay shaded. No live capture.",
+  "source": "docs/coordination/YARD-GRADE-20261219.md",
+  "hash": "184e849bbf5c7815cd24106c07e06324ce968b317b679b39abaa37549da1c246"
+}

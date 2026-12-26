@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:24:24.782952+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Four leaves unfold from a shared shoot",
+    "The owner authorised only grapeLeafMap() in the vineyard builder. I checked the rest of the file byte for byte. All four vineyard batches retained the same shapes, positions, colour buffers and 108,154 triangles. The new 512-pixel cutout separates four lobed blades along one curving stem, with a warmer lower leaf. See the trellis, festival roof and porch below the first heading on the study sheet. The exact leaf ages are conjectural.",
+    "docs/visual-review/bot1222/mask-after.jpg",
+    "Study from the same 13 forms. Look at the left edge of the upper row.",
+    "docs/visual-review/bot1222/mask-after-facts.json",
+    "docs/visual-review/bot1222/mask-before.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-after.jpg": "1c8f2cafcfd5b2cb923737de6789c652f2acd71c1c2a741d5fc88dd11d1f5504",
+  "docs/visual-review/bot1222/mask-before.jpg": "2e1c7ad9d47633dbf0843ee7703868075058d4c36434bed54c5b914681621d45"
+}

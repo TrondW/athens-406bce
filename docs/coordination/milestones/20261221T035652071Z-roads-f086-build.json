@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T03:56:52.071Z",
+  "task": "roads-f086/build",
+  "who": "director",
+  "title": "The inhabited junction opens after moving one counter",
+  "paragraph": "In Chrome the original counter stopped the approach 1.19 m short. The trial reached the junction and returned within ten centimetres without a hit. Inspect the striped canopy and newly visible street. Both occupied legs still miss 30 fps. Independent neighbourhood review and historical holds remain.",
+  "image": "docs/coordination/visuals/ridge20-r3.jpg",
+  "caption": "Aqueduct Street, populated at 16.2 h, trial and original",
+  "source": "docs/coordination/ridge20-live.md",
+  "hash": "bb9daa4eb0c6722e8e2c1ee19a9d4d1459346d6205db68482a9a33cd97b34278",
+  "before": "docs/coordination/visuals/ridge20-r2.jpg",
+  "beforeHash": "bb845bd7402d1b232a36bb1a3fb62a5d1f6f42790be90be2398fd8e8c98311dc"
+}

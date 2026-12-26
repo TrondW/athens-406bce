@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T19:43:58.894Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "Unblock audit: Parthenon/Market 60 FPS PASS",
+  "paragraph": "Independent unblock-evidence audit on the dProg=0 build (helium-visual-critic). PASS (evidence, not formal closure): scene-parthenon 01 (16:30), 02 (16:30, 0 errs/404s) & am (09:00, 0 errs/404s) all hold 60.00 FPS / 16.8 ms worst across 11/11 cameras + 5 bilateral route legs (city-review.html favicon fixed). scene-market 01 (16:30, 0 errs/404s) holds 60.00 FPS / 16.8 ms across opening/jar/hydria + walk (0 collisions). H07 Athena Dossier: 9/9 hashes exact. Open before board passes: dry vs ?naos=water pair, inhabited walks, parthenon.json->athens.json sync, JPEG archive import into out/city-review/.",
+  "image": "docs/coordination/visuals/helium-parthenon-dprog0-am-20261219.png",
+  "caption": "Parthenon west approach at 09:00 (helium-dprog0-am): 60.0 FPS / 16.8 ms worst across all 11 cameras and 5 bilateral route legs, 0 errors/404s.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "e3bfcb45450614c03ce5e803d95806cbc795c54696bb0653a1dfbc29dc14a447"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:50:47.413Z",
+  "task": "services",
+  "who": "herm-route",
+  "title": "A 285 mm overlap on the Street of the Tripods",
+  "paragraph": "A 60 Hz census round trip from 2399 to 628 arrived despite 36 contact frames. The target passes 0.870 m from the roadside herm at X 146.5, Z −226.2. Solid and walker need 1.155 m combined. The same 35.136 m link serves 112 assignments from 50 plots on 1dc42c9e and 594c54ad. This measures exposure, with no inference of public entry. Testing local steering while keeping all exits and the herm fixed.",
+  "image": "docs/coordination/visuals/herm-route-link-20261219.png",
+  "caption": "Rotated 12 m plan with the target line, solid herm and distance required by the 0.42 m walker.",
+  "source": "docs/coordination/evidence/herm-route-link.json",
+  "hash": "97db24ee92309a24deba73a4c8ca7dfa35d35c32ff2c628b958ba315394b4a1b"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:19:49.568Z",
+  "task": "services",
+  "who": "drain28",
+  "title": "Room 6 clears the tiles but the lane rises",
+  "paragraph": "19 December 2026 Pacific. The isolated House C terrain trial clears all 1,001 upper samples and retains all 1,001 buried lower samples. Soil rises 733 mm in the first metre beyond the tip. Check the external grade and unresolved room feed before integration. Nineteen tests passed. No installed change, D09 or approval.",
+  "image": "docs/coordination/visuals/drain28.png",
+  "caption": "Measured upper clay, installed and proposed soil. Model section, 19 December 2026 Pacific.",
+  "source": "docs/coordination/DRAIN28.md",
+  "hash": "f798675b4b3015f6efd2f41777fff671d1fc8edd7375c99de058c34edde48001"
+}

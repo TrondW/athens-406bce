@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:40:06.728Z",
+  "task": "west-gates",
+  "who": "gate33",
+  "title": "Loaded the doorway carving for both gate walks",
+  "paragraph": "20 December Pacific, working tree 87fd175. The standard offline walker failed to parse the carving URL. A Node-only preloader now decodes 6,400 triangles before the run. All seven routes with zero carts and again with six returned identical records before and after the fix. People remain off. The neighborhood floor root needs separate verification. Live timing belongs to the reserved Chrome slot.",
+  "image": "docs/coordination/visuals/gate33-ready.png",
+  "caption": "Measured distance, bank margin and final gap for each controller route. The wet leg is an inspection only.",
+  "source": "docs/coordination/evidence/gate33-preload.mjs",
+  "hash": "fd9d420dee0fc613ecc65b18e15da74f41a33ed061fadf38aa7cfe505f1914cf"
+}

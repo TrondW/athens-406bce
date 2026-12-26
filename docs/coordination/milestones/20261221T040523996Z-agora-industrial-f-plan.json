@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T04:05:23.996Z",
+  "task": "agora-industrial-f/plan",
+  "who": "director",
+  "title": "House sections reveal buried thresholds and a missing vat rim",
+  "paragraph": "Posting for house-dec20 after its interrupted handoff. All 18 plans returned to agora-survey. The southeast tread centre is 51.1 mm below the gravel and 66 of 85 samples are buried. Reconcile Workshop F with the original excavation section. SECTION20 reproduced numerically but the survey SHA changed from fd55a42c to abd9f3f4. Retain that hold.",
+  "image": "docs/coordination/visuals/house-dec20.png",
+  "caption": "Stair and workshop measurements by house-dec20",
+  "source": "docs/coordination/house-dec20.md",
+  "hash": "9b563816ccf20f8701712ca00a088188c2bd2556c2818127c02b8f5e86fc6246"
+}

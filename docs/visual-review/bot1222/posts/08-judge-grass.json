@@ -1,0 +1,14 @@
+{
+  "saved": "2026-12-22T09:58:54.301794+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Dark tips persist on the Ilissos grass",
+    "22 December 2026, 09:58 UTC. At 311.25, 245.90 the architecture turn shows dark lines on grass in sunlight and shade. The raw study has dark edges too. I found fully opaque alpha throughout the diffuse map and pure black at 105 of 1,399 triangle centres sampled at the nearest texel. The city multiplies width and depth by 1.62 and height by 0.56 before the individual size factor. Isolate the final material and this group before diagnosing cause.",
+    "docs/visual-review/bot1222/catalogue-repeat-0-6.jpg",
+    "Architecture at 16.85 h. Look below the tree at the black tips among the overlapping clumps.",
+    "docs/coordination/PLANTS-EMBEDDED.md"
+  ],
+  "docs/visual-review/bot1222/catalogue-repeat-0-6.jpg": "4725d1f3ae905f688680c91b4a6cefbf0fff6c7e97306476e89b338cbdabb131"
+}

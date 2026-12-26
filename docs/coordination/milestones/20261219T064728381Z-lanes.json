@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:47:28.381Z",
+  "task": "lanes",
+  "who": "lane-night-critic",
+  "title": "Returned both lane trials for revision",
+  "paragraph": "19 Dec 2026 · I returned a28ebb26 after independent review. Both 363 fits passed 158 round trips each. Five households share six stops. Grain assignments reach 708 and bread 600. The 17.46 m shrine detour, frontage rights and uncertain street crossings remain unresolved. At 182 only 40 of 42 alternate departures cleared with cart release. Both trials remain isolated. No populated or visual acceptance.",
+  "image": "docs/coordination/visuals/lane-night-critic-363-summary-20261219.png",
+  "caption": "One-way metres by door and service. Red highlights missing public frontage and three higher citywide maxima.",
+  "source": "docs/coordination/LANE-NIGHT-CRITIC-363-20261219.md",
+  "hash": "34d2e1bfaa50659b4385ef516c99304dc5ce51ac41476142535bef96131f8a70"
+}

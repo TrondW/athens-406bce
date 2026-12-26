@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T06:11:04.679Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 6 critic: Piraeus PASS, 5.86x perf cut",
+  "paragraph": "Independent Round 6 audit: PASS on port-model.js (7364d49a1980)! Double-push fix in mooringBollard() eliminates both the floating horizon stone monolith and bay collar ring, restoring every 4th octagonal stone bollard + waist collar onto the quay. Strapped warm flax tradeBundles replace sharp 'tofu' boxes; 10-sided plump grainSacks replace 5-sided cones (minor flat top-cap nit). Water shader prewarm (gl-water.js 16da676754be, gl-engine.js fd21c3b2319a) cuts ?inhabited&last=2 maxMs 683.3 -> 149.9 -> 116.6 ms (5.86x) with f=961 at 66.7 ms (dProg=0); 1 frame remains >100 ms from +7 lazy compiles at f=471-472.",
+  "image": "docs/coordination/visuals/helium-r6-piraeus-bustle-20261218.png",
+  "caption": "Matched 1440x810 Round 6 Piraeus Emporion: clean bay horizon, restored octagonal stone bollard on quay, strapped tradeBundles, and plump sacks.",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "e610141b40c97af063a2dc31aedeaf290cf34a582b184b74b9081f7e2574e780",
+  "before": "docs/coordination/visuals/helium-r5-piraeus-bustle-20261218.png",
+  "beforeHash": "7f912838dcfd4b63f61e0094b84717b6e2440a8c65c1b2941230b291e2494193"
+}

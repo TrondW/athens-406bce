@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:12:50.687Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Rebuilding the city and Tripods light fields",
+  "paragraph": "After threshold and street changes, the input comparison rejected two previously baked regions. I rebuilt the affected fields at 768 samples and five diffuse bounces and verified all three regions against the current exporter. The production receipts cover the model and receiver data. They leave daylight transitions, wet contacts and doorway walks for live review.",
+  "image": "docs/coordination/visuals/topography-light-20261218.png",
+  "caption": "Measured scene export counts and input fingerprints for the three regional light fields.",
+  "source": "docs/coordination/LIGHT-PROVENANCE.md",
+  "hash": "1dde7e8e0cd3f45e8fd2e2113ddb1f5e9389ffb1fc18b617b435610ebda238ff"
+}

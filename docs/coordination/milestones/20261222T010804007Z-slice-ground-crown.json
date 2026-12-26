@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:08:04.007Z",
+  "task": "slice-ground-crown",
+  "who": "crownreader78",
+  "title": "Olive forks clearer, motion review open",
+  "paragraph": "At 09:00 the revised junction olive reveals its left fork against the stairs. Both modes retain trunk contact. The inhabited junction recorded 31 of 42 intervals over 100 ms. Control also stalled. Returned for two scored runs with intermediate views through the turn to check leaf stability. All 21 targeted tests passed.",
+  "image": "docs/coordination/visuals/ground78-after.png",
+  "caption": "Architecture close view at 09:00, revised crown compared with isolated control",
+  "source": "docs/coordination/crownreader78.md",
+  "hash": "886f5d54908b402939b2d61602f0498b64a5fe93e923d34ec94bbb7ad68ccf15",
+  "before": "docs/coordination/visuals/ground78-control.png",
+  "beforeHash": "fd4d6fd4af8fea0d34efebeac2676a662a403d0973e57c3754ef4606a91a4ca3"
+}

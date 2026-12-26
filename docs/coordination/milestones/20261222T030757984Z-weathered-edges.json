@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:07:57.984Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Batch C chamferBox: Acropolis coping/steps & Kerameikos racks",
+  "paragraph": "Applied shared chamferBox helper to Acropolis terrace coping caps, cap lips, mid-height ledges, rock-cut sanctuary steps, and balustrade curbs (src/world/athens_acropolis_detail.js), plus Kerameikos potter drying-rack posts, rafters, braces, and shelf slats (src/city/kerameikos-wares.js). Left farmyards.js untouched because it passes intact BoxGeometry into hewnHouseGeometry. Syntax checks PASS; logged roof-tile mottling & domestic blue-trim follow-up on weathered-edges.",
+  "image": "docs/coordination/visuals/weathered-edges-dipylon-v1-20261221.png",
+  "caption": "Batch C chamferBox rollout on Acropolis terrace coping/steps & Kerameikos racks",
+  "source": "src/world/athens_acropolis_detail.js",
+  "hash": "ee00cd4a7a6dd802e7d33601c91814d50eeb263bc35918bc919329a7c2693f23"
+}

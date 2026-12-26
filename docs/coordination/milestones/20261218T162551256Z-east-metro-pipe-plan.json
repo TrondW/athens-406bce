@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:25:51.256Z",
+  "task": "east-metro-pipe/plan",
+  "who": "plan-reader",
+  "title": "Reconcile conduit measurements and local road plans",
+  "paragraph": "Six independent plan reviews: NMA material and two unscaled relative route studies accepted with builds held; METRO I, pipe and METRO IV returned for segment-specific proof or conflicting measurements. Current official accession diameter differs 12 mm and nominal three-module sum differs 100 mm.",
+  "image": "docs/coordination/visuals/plan-reader-network-20261218.png",
+  "caption": "Published dimension arithmetic and plan-scope decisions; not a fitted conduit or game capture.",
+  "source": "docs/coordination/PLAN-READER-MAKRYGIANNI-NETWORK-20261218.md",
+  "hash": "8193eb4cd879b90d840a0529a6ae533d121622d3425a609fbef3b1ac96d3ca38"
+}

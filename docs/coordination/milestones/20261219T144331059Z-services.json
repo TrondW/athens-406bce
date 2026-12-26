@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:43:31.059Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The far entrance can hold the return",
+  "paragraph": "Gate-value replayed 456 occupied circuits across both starts at 30, 60 and 90 Hz. All met local checks. At station 97 m the first wait moves to the far side. A 60 Hz arrival at W on tick 573 must stay through tick 2317. The revised receipt stamps departure on tick 2318. There were 174 second-entrance waits and 156 overlaps of a deliberate delay with a traffic hold.",
+  "image": "docs/coordination/visuals/gate-value-clock-20261219.png",
+  "caption": "Six continuous journeys show how 1 mm at the start changes which entrance is occupied and when the walker leaves.",
+  "source": "docs/coordination/evidence/gate-value-clock-20261219.jsonl",
+  "hash": "b0ec178b2fc78bfea136d4b7c12d3094986e30a051a06429b2f8ff1b0cc15297"
+}

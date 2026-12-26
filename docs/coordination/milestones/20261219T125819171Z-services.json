@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:58:19.171Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A change of load costs stopping accuracy",
+  "paragraph": "For topography, load-turn compared a 20% constant burden to a gradual change of load over the middle second of the pause, using both starts at three rates. In the separate changing-load series, 21 of 24 schedules completed. Fourteen missed the 40 mm stopping target and nine touched a buyer or board with the body or retained parcel envelope. All completed pressure estimates remained inside support. Contacts with the envelope alone cannot establish that goods were present.",
+  "image": "docs/coordination/visuals/load-turn-transfer-20261219.png",
+  "caption": "Stop errors before and after a double stance correction and pressure margins when the seller takes up or puts down the load.",
+  "source": "docs/coordination/evidence/load-turn-exchange-20261219.json",
+  "hash": "98058adf03d9c73df932a5dd888de2af53b33c5beeca4807657e1cd9c8386fec"
+}

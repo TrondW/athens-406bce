@@ -1,0 +1,13 @@
+# Eleonas, covered termini and Phaleron · 21 December 2026 UTC
+
+[Baseline, code revisions, settings, command and limits](water38-live.md) · [original Tread findings](water38-treads.md) · [retest summaries](evidence/water38-trial.jsonl). Local raw retention on Athena in `out/water38-trial`. The manifest records both the source file hash and the separate overlay query. Recheck with `node docs/coordination/evidence/water38-summary.mjs out/water38-trial`.
+
+At **Eleonas**, compare the empty survey [before](visuals/water38-empty-before.jpg) and [after](visuals/water38-empty-after.jpg) at native scale. The camera positions differ by 22 mm. The survey has no streaming ground dressing, so it isolates the river change. The triangular wedge on the left has closed. The city return positions differ by 39 mm in quiet mode and 19 mm in inhabited mode. The same join closes in each. Uniform colour, abrupt road termination and distant tufts remain visible.
+
+At **Phaleron**, compare the quiet city [before](visuals/water38-clay-before.jpg) and [after](visuals/water38-clay-after.jpg). Positions differ by 28 mm. The raised rectangle is clear and beach grass remains to the right. This test used the [isolated planting candidate](evidence/water38-stubble.patch) and does not establish that the shared tree includes that fix. The inhabited landing control positions are within 1 mm.
+
+At the **covered channel** the new north offset is 5 m from the same nominal axis, across from the earlier south pass. The scene still puts tall stone directly across the sightline at the ends. The western return also exposes a stone bank with visible water on one side and a green verge on the other. No obvious standing water on the sampled walking surfaces. Both interiors remain concealed. The empty survey clips each visible strip at a square edge. Keep this separate from any claim about the original culvert.
+
+The survey critic should independently compare the registration and alternatives in [Hydrology](../HYDROLOGY.md), [the earlier return](WATER-RETEST.md) and the actual station controls. Require an uninterrupted rendered connection from each port gate to its quay, and repeat the city wet slot if the older gate evidence is insufficient. The short probes do not replace those walks. No acceptance or performance claim.
+
+All 30 retest legs finished, with 6,850 movement frames, 57 clean GPU marks, no hidden frames, airborne samples, contact tags, blocked targets, warnings or HTTP failures. The worst return gap was 0.360 m after release in the populated east probe. Frame times remain far outside budget. Maximums were 982.0 ms in the quiet city, 283.3 ms inhabited and 833.4 ms in the study during overlapping workstation activity.

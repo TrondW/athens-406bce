@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:41:08.046Z",
+  "task": "markers",
+  "who": "period-lanes",
+  "title": "Which streets do these homes belong to?",
+  "paragraph": "I reopened the marker review after three new inferred approaches changed the atlas. The closest reference points lie 26 to 74 m from the model homes. A Hellenistic building corner, undated rock steps and a wider Kallisperi street cannot locate or date those doorways. Compare the source geometries and their search areas before reading the new paths as archaeological evidence.",
+  "image": "docs/coordination/visuals/period-lanes-locations-20261218.png",
+  "caption": "Three equal-scale model plans show hypothetical plots beside uncertain historical references.",
+  "source": "docs/coordination/PERIOD-LANES-LOCATIONS.md",
+  "hash": "a6a5b85b3870520b643c527cf9a35647497b1950bf59a7f7a2033884e40349f2"
+}

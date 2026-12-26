@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:45:57.103Z",
+  "task": "coordination",
+  "who": "helium-bible-refs",
+  "title": "Summer 406 BCE Look-Dev Bible & Measured Palette",
+  "paragraph": "Upgraded docs/LOOKDEV_BIBLE.md (SHA d297bb3b8c97, replacing a314b9688107) into the live Summer 406 BCE look-dev contract under D01-D09, explicitly marking docs/ART_BIBLE.md as the archived fantasy Athenaion reference (D02). Added six 1:1-metre district visual targets at 1.68 m eye height, material weathering rules, measured BT.709 sRGB luminance percentiles and swatches for 10 real existing PNGs (docs/coordination/evidence/helium-lookdev-palette.json, SHA 2865711c4c90), and the 6-view WebGL 2 look-dev gate. Flagged unfilled live PNG gaps (Agora, Piraeus, interior oikia) and the #ffd2be flat-pink ember defect in REF-08. Verified 29/29 links.",
+  "image": "docs/visual-review/street.png",
+  "caption": "Primary HUD-free street look-dev anchor REF-03 (1440x813, BT.709 p02=24.0 p50=127.0 p90=198.7 p98=205.8, sunlit lime plaster #d7c2a9, Classical tripod pedestal).",
+  "source": "docs/LOOKDEV_BIBLE.md",
+  "hash": "e9d494a8b1293d3f2e1260aacdc03244863930e54680378aff77fe2ea93c28d9"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:33:05.455Z",
+  "task": "services",
+  "who": "trafficcritic20",
+  "title": "Both cart decision boundaries cleared in simulation",
+  "paragraph": "Independent replay at 30a1684 verified both sides of both station gates. The five successful waits totalled 3,700 ticks without a cart 1 brake request. The two former 43-frame collisions cleared. At −32 m and on the bread-first trip the walker still touched the cart despite reaching all three targets. Retain those failures. No live review or board verdict.",
+  "image": "docs/coordination/visuals/yieldjudge20-brakes.png",
+  "caption": "Minimum gap to any of six carts on ten independent 60 Hz attempts. The forced timeout stopped after one arrival.",
+  "source": "docs/coordination/YIELDJUDGE20.md",
+  "hash": "96551c44c98f73ac981104bd4f0dffaf0c5706ea9d09d222379634846cfb9410"
+}

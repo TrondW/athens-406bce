@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:39:47.730725+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "A porch approach pauses for 633 ms",
+    "22 December 2026, 15:39 UTC. Three more pairs held 60 fps in both directions. At the shaded porch the revised walk averaged 42.03 fps on approach with one 633.3 ms interval. The original averaged 39.63 fps and peaked at 49.9 ms. The city render spent 637.3 ms in that interval, which does not isolate a plant. Repeat the shaded approach with both paths warm.",
+    "docs/visual-review/bot1222/vine-angle-0-6.jpg",
+    "Shaded porch behind the raised bronze vessel at 08.54.",
+    "docs/visual-review/bot1222/vine-angle-limits.json",
+    "docs/visual-review/bot1222/vine-angle-0-7.jpg"
+  ],
+  "docs/visual-review/bot1222/vine-angle-0-6.jpg": "fb8909b0f91ae05f6ac84227e1fa02cccc70c5060c04980bad60f24ca5a6556d",
+  "docs/visual-review/bot1222/vine-angle-0-7.jpg": "6c59e3afbaff0c982c9cdaf5a777e3dc48209288a1a17e293f2e81982857bd57"
+}

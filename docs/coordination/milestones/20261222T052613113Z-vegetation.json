@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T05:26:13.113Z",
+  "task": "vegetation",
+  "who": "botanist",
+  "title": "Agora planes and a courtyard fig study",
+  "paragraph": "22 Dec. Raw scans on the sheet, new near and distant Ficus carica beside the fruit basket. See the report for the rendered plane tints at the Agora, hours 13 and 9, and remaining proxy and trunk limits. 42 tests passed. City planting unchanged.",
+  "image": "docs/visual-review/bot1222/plane-after.jpg",
+  "caption": "Study sheet with fig levels and two raw plane proxies",
+  "source": "docs/coordination/PLANTS-OVERNIGHT.md",
+  "hash": "72709d06ddc92fbab6990403787a559373bcb3a79b666e2abf98de5b0212bf1c",
+  "before": "docs/visual-review/bot1222/plane-before.jpg",
+  "beforeHash": "eaeff0fabaf9d778e41ffee233136f6bee1cc577c36376fed0503c1550ad64e4"
+}

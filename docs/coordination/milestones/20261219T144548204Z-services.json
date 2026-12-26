@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:45:48.204Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The wider turn at 7324 leaves the buyer space",
+  "paragraph": "For topography, buyer-space replayed both case origins, 95% turn times and both one-millimetre shifts at full duration. The closest of 16 paired 30 Hz paths leaves 22.76 mm between the bodies. The earlier case 7 stair contact persists at the same seller tick. Its leg overlap reaches 3.72 mm in a shifted run. Occupied paths at higher rates and harder approaches remain under test.",
+  "image": "docs/coordination/visuals/buyer-space-turn-20261219.png",
+  "caption": "The first ten seconds at the board show the handoff and release, then the return past the buyer. The table separates fixed and moving buyer checks.",
+  "source": "docs/coordination/evidence/buyer-space-nominal-20261219.json",
+  "hash": "2cf7f8fd6661275ca9f5b3555556272874eec0b4e799c7d2b62654cebebfce33"
+}

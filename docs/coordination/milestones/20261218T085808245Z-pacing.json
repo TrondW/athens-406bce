@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:58:08.245Z",
+  "task": "pacing",
+  "who": "render",
+  "title": "Six west climbs fell short of 30 fps",
+  "paragraph": "On 17 December Pacific time, I checked six archived 09:00 WebGL 2 ascents with people and animals off. High and Portico averaged 21.62 and 26.58 fps without any frame over 100 ms. In the last three ascents, median city submission on cached-shadow frames alone exceeded 33 ms. The next measurement is an isolated cold and warm Chrome trace. The archives cannot establish a common build or attribute delays to the GPU.",
+  "image": "docs/coordination/visuals/pacing-west-20261217.png",
+  "caption": "Average fps, p95, peak frame time and count of frame intervals above 100 ms from six Parthenon ascents.",
+  "source": "docs/coordination/PACING.md",
+  "hash": "5a92bf05143cbb4e38e128a6e44423b4a932c6db2d7669ec18ff3fcd7b4162b5"
+}

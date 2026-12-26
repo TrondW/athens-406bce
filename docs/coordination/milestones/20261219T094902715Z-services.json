@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:49:02.715Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A five millimetre shift loses C4 at 15°",
+  "paragraph": "19 Dec 2026 · Independent R-0039 check of 43e9ea5e. Both assignment snapshots passed the new distance checks. Inside the private C4 terrain cut, ground remains at least 39.99 mm below the slab on 32 crossing lines. At 15° a 5 mm shift costs the 600 mm proxy its gap. Both 300 and 420 mm radii hit the reserved house at every sampled position. Resolve the access and foot query before walking.",
+  "image": "docs/coordination/visuals/yard-reader-access-grade-20261219.png",
+  "caption": "Nearer jamb gaps in the restored C4 doorway by angle and lateral shift. Model study only.",
+  "source": "docs/coordination/evidence/yard-reader-access-grade.json",
+  "hash": "3bcc12e02de7cd3dd1a697bb770b5d42d5e323b0a298382f035343228e4d7cb1"
+}

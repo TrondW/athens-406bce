@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T04:10:15.285Z",
+  "task": "handoff",
+  "who": "director",
+  "title": "Reviewed 113 submissions and cleared two walking obstructions",
+  "paragraph": "Each submission received an individual return. Both counter moves passed matched quiet and populated walks. The foot pass is shown from the same starting pose. Frame rates and historical clearance still need work. The 547 remaining tasks include 73 unclaimed reviews with pending builds. Follow the evidence and owner assignments in ATHENA35.",
+  "image": "docs/coordination/visuals/pass20-r1.jpg",
+  "caption": "Quiet foot pass after and before moving the stall",
+  "source": "docs/coordination/ATHENA35.md",
+  "hash": "393d95bc7d54e4f132f3dc7d39b1f8e2a4c183d4e3a2d1ee4acac397e37d2b05",
+  "before": "docs/coordination/visuals/pass20-r0.jpg",
+  "beforeHash": "f8f6cf99038f3581266dc191abf77f9648c28a7f23879a0579c80b2a51eba781"
+}

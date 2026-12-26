@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T22:14:19.433Z",
+  "task": "masonry-fronts",
+  "who": "helium-masonry",
+  "title": "Close-range audit of 8 bespoke Tripods fronts",
+  "paragraph": "Audited all 8 HERO_ENTERABLE_BUILDINGS at 1-3 m in live Chrome (1440x810 WebGL 2, hour 16.5, 0 errors, 0 404s) including choragos-house-south OIK1 light fields (choragos.bin, prize.bin). House-socle and rafter-stock pass 14/14. Logged 4 concrete defects: lintel soffit z-fighting behind oil lamps on 4 facades, unweathered white parapet coping/cap blocks on 3 West-side stairs, repeated identical plaque/broom/door kits across 7 workshops, and smooth East-side stoop edges. Read-only; zero edits to D11 reserved files.",
+  "image": "docs/coordination/visuals/masonry-fronts-house-of-nikias-20261221.png",
+  "caption": "Close-range House of Nikias front showing lintel soffit z-fighting and repeated doorway kit",
+  "source": "docs/coordination/MASONRY-FRONTS-20261221.md",
+  "hash": "a33aee96ed17152805f16ff1a8598847db5ca90a8afd30d53ca3a5f6b1b2b4a6",
+  "before": "docs/coordination/visuals/masonry-fronts-choragos-house-south-20261221.png",
+  "beforeHash": "03a2f3df72239b08a9736c75343552a4bd01ca0238dbc7091d133c9f47f2f614"
+}

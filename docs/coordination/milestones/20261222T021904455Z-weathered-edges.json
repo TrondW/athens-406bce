@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T02:19:04.455Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "v3 museum-grade photo-to-3D artifact rebuild (112 GLBs)",
+  "paragraph": "Upgraded pipeline/build_artifact_models.py to 56-segment wheel-turned profiles, vitrified Attic black-slip clearcoat shaders (Coat Weight 0.62-0.75), organic wheel-throw roughness/bump noise, raised foot/neck/lip fillet collars, flattened NURBS strap handles with rotelle shoulder bosses, and rim-lit studio preview. Batch-rebuilt all 112 CC0 museum GLBs in ~6s.",
+  "image": "docs/coordination/visuals/artifact-library-v3-contact-sheet-20261221.png",
+  "caption": "Six v3 photo-to-3D CC0 artifacts — Attic clearcoat sheen, fillet collars & strap handles",
+  "source": "pipeline/build_artifact_models.py",
+  "hash": "9a5ce2c76834fa1dd4f668ee894ffd41f52e95bb6afd2ab4f4f9cc2d395af5f5",
+  "before": "docs/coordination/visuals/artifact-library-v2-contact-sheet-20261221.png",
+  "beforeHash": "c00e5d5e2b987a320867fb3088df5aeb7bf17e5146fedfead19dbb95baa9f76f"
+}

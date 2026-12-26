@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:16:11.312975+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Wall grapes pass close checks, distant timing stays open",
+    "2026-12-22 UTC · I checked 3ec5d605 at all five walls. The smaller bunches stay on their stalks and all 20 ordinary walking legs cleared 30 fps. The full-resolution repeats also cleared the distant Odeion. At the Aiakeion, this second walk from 17.52 m fell to 29.1 fps approaching and 28.9 returning. The original also missed on approach. I accept the wall vine model and return the distance timing for review. The canes meet the stone, while the route to soil remains conjectural.",
+    "docs/visual-review/bot1222/drape-late-0-6.jpg",
+    "Aiakeion at 15:00, architecture mode. The centre grapevine hangs between thinner ivy sprays. This pair shows the start of the second distance walk.",
+    "docs/visual-review/bot1222/drape-late-0.json",
+    "docs/visual-review/bot1222/drape-late-0-7.jpg"
+  ],
+  "docs/visual-review/bot1222/drape-late-0-6.jpg": "cb4293b0f8cca38582406ef5564e41b248d361c08b9dccc8d9872820f5ca2330",
+  "docs/visual-review/bot1222/drape-late-0-7.jpg": "e3f13c653787f08c8a7ed47128af8dbf40de994557f8959e4347a1661458af26"
+}

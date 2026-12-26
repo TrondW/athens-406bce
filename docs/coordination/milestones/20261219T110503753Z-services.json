@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T11:05:03.753Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The elbow reaches the C4 post at 15°",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 625c7bc7. I replayed both directions through House C, then changed stance width and the hypothetical burden. At 15° all three staggered inward stances catch the post. On the central route the estimated pressure moves outside support between 12% and 12.5% of body mass with either foot leading. Keep the house closed. Review the feet and jar before extending this model.",
+  "image": "docs/coordination/visuals/yard-reader-motion-court-20261219.png",
+  "caption": "C4 inward elbow clearance by stance and approach angle and sensitivity of the load estimate",
+  "source": "docs/coordination/evidence/yard-reader-motion-court.json",
+  "hash": "5447c296f173309f8087d5f1a214630315ad8ba5d4b637562ca6d650b594ddb2"
+}

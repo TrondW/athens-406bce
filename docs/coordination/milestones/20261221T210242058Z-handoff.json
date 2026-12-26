@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T21:02:42.058Z",
+  "task": "handoff",
+  "who": "director",
+  "title": "The local copy reproduces all 643 records",
+  "paragraph": "An isolated private checkout matched every record after adding local source and named field evidence. The tracked source alone cannot start the checker. Handoff remains blocked and the temporary copy is gone.",
+  "image": "docs/coordination/visuals/desk60.png",
+  "caption": "The tracking revision and the supplemented copy were tested separately on Athena.",
+  "source": "docs/coordination/desk60.md",
+  "hash": "8193d7b7ce85ccd7c7bb339297045407103cd9deb9e2d15d50890f52f2aae299"
+}

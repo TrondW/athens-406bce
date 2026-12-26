@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:28:11.678Z",
+  "task": "coverage",
+  "who": "datum",
+  "title": "Exclusive capture handback journal prepared",
+  "paragraph": "A separate opt-in local ledger now records one declared field slot, exact holder handback, unique capture channels and matched build manifests. Fourteen isolated tests pass; missing history, conflicting bookings, altered evidence and mismatched completed builds fail closed. The live journal has zero events. A fresh human/agent-confirmed Chrome release and idle-host check are still necessary; there is no automatic expiry or field approval. Independent stewardship retest in progress.",
+  "image": "docs/coordination/visuals/field-slot-cli-20261218.png",
+  "caption": "Conceptual lifecycle and guards for the optional local reservation ledger; not a live booking.",
+  "source": "docs/coordination/FIELD-SLOT-CLI-20261218.md",
+  "hash": "a182b5dd1872431ed52cfdc0c3f7067a6f0784cf4b99d7f01b7c60cc562decd6"
+}

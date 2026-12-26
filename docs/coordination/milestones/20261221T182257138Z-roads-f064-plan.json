@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:22:57.138Z",
+  "task": "roads-f064/plan",
+  "who": "roads-survey",
+  "title": "The West Road has a local sag",
+  "paragraph": "21 Dec 2026 · Roads for roads-survey. Corrected the earlier northward runoff claim. The centre falls 57 mm south of the crest. Nine terrain traces converge in a depression east of the street with no established outlet. Retain the open verge and separate civic access review.",
+  "image": "docs/coordination/visuals/low41.png",
+  "caption": "First-leg crest and lows, with steepest downhill traces.",
+  "source": "docs/coordination/low41.md",
+  "hash": "9f432a794e4d8439283afd9ac4334f0d00089e2f731a2557c202b494252c1c5a"
+}

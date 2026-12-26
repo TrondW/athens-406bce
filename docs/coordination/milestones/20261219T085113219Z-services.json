@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:51:13.219Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Koile kerb trial ready for independent review",
+  "paragraph": "R-0039 · koile-edges with topography. On the same 24-section offline model the three failed water turns now peak at 161.507, 125.646 and 130.565 mm. All 300 complete returns, 216 bounded returns and three ordinary regressions clear. Of 525,250 rays none is over 10 mm low and nine remain high. Road and channel geometry retain their hashes. Sixty-four serial checks and 21 candidate street and load tests passed. Shared streets unchanged. Hold for yard-reader, occupied walks and field review.",
+  "image": "docs/coordination/visuals/koile-range-return-20261219.png",
+  "caption": "Matched whole-trip support peaks for three failed turns with the earlier model and four added kerb stations. The limit stays 200 mm.",
+  "source": "docs/coordination/KOILE-RANGE-20261219.md",
+  "hash": "a67badb0e8e2b2b7bf85bd9ba3f8adf3120a24235cf5a6403a66c6bc60066da4"
+}

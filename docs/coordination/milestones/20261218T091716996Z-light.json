@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:17:16.996Z",
+  "task": "light",
+  "who": "light-reader",
+  "title": "Three light fields match their exports",
+  "paragraph": "Independent review of fc78451d. I checked all three production input hashes and reproduced each shipped field byte for byte from the retained tracer outputs. The city interpolation filled 2,559 of 2,959 zero probes. The chart shows where 400 remain by height. All 52 checks passed. Returned for matched WebGL 2 walks at the Tripods and summit boundaries, wet contacts and both sides of a doorway. The counts cannot show what a walker sees.",
+  "image": "docs/coordination/visuals/light-reader-probes-20261218.png",
+  "caption": "Measured city probes at five heights above local grade, comparing unlit counts before and after interpolation, 18 December 2026.",
+  "source": "docs/coordination/LIGHT-REVIEW.md",
+  "hash": "d7e733fc6d6f462cbda1c756f3bdd1e7754123600dc570b799931e0703ebd68e"
+}

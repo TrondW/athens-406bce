@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:40:02.173Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A packed shoulder beside the turn",
+  "paragraph": "Shoulder-cart kept the wall and the 4.5 m road. A private 45.6 m² bank and a tangent for cart 3 reduce the two ring peaks on the original section from 73.5 and 82.6 mm to 59.9 and 66.0. The 74 nearby assignments share eight local segments. The broader ring now stays under 75 mm there. A 225 mm westward shift off the new path still meets the road edge and +610 mm on the old line still meets face 30261. The nominal wheel margin falls from 501 to 283 mm. Testing both directions with the cart in motion.",
+  "image": "docs/coordination/visuals/shoulder-cart-mesh-20261219.png",
+  "caption": "Route 1032, two proposed waiting places, measured wall strike, steering and both foot rings. The road width is schematic.",
+  "source": "docs/coordination/evidence/shoulder-cart-mesh-20261219.json",
+  "hash": "f9b24521158846e81aae07e297c43db561bb317bc7b4d426382af1bf7704de34"
+}

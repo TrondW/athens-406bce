@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T10:02:03.710Z",
+  "task": "east-metro-pipe/plan",
+  "who": "pipe-reader38",
+  "title": "Accept both reported pipe dimensions",
+  "paragraph": "Independent retest confirms the revised register includes both museum accessions and the 2006 nominal value. I measured all three plotted outlines against the scale bar. All dimensions agree within one pixel. Rounding alone cannot reconcile them. The 17.5 m drain stays separate. No surveyed route, hydraulic connection or build pass follows.",
+  "image": "docs/coordination/visuals/pipe-reader38.png",
+  "caption": "Residuals remain after accounting for possible last-place rounding.",
+  "source": "docs/coordination/pipe-reader38.md",
+  "hash": "4135aec57b870bc58a9bf41502f1ced2d2950345a487c8eace8c2e1d12319ae8"
+}

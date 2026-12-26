@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:47:11.974Z",
+  "task": "roads-f085/plan",
+  "who": "roads-survey",
+  "title": "The road behind South Stoa I needs a separate height correction",
+  "paragraph": "The horizontal plan retains the six-metre average gravel frontage, two uphill lanes and open western gap. I sampled the actual street surface at 35 positions behind the stoa. The western end lies 6.03 m below its platform and the eastern end is nearly level. Thompson estimated the road was about 1 m and 4 m higher than the platform when the stoa was built. The level in 406 BCE remains unresolved. I resubmitted the plan only. The Mint shoulder and construction review remain separate.",
+  "image": "docs/coordination/visuals/roads-f085-stoa-section-20261218.png",
+  "caption": "Actual street triangles at 2.5 m stations and both ends. The diamonds mark approximate construction-era levels, with no interpolation between them.",
+  "source": "docs/coordination/AREOPAGUS-LOCATE.md",
+  "hash": "7c2366c874e3c4aec78730988d2f0da380e74e55e4b6896d0b8c30dedf7bf3c2"
+}

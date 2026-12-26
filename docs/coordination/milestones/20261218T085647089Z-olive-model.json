@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:56:47.089Z",
+  "task": "olive-model",
+  "who": "olea-groves",
+  "title": "Olive shoots and distant crowns",
+  "paragraph": "The grove renderer now grows drooping and spreading olive crowns on the existing wood. Young, bearing and veteran forms vary in bark relief and leaf density. Each close crown has 1,064 folded sprays, with four distant views projected from the same foliage. The current placement test covered 5,982 olives and found no trunk conflicts on 5,292 routes or 71 entrances. These are model studies. Ancient cultivars, ages and positions remain conjectural. Field and independent botany reviews are separate.",
+  "image": "docs/coordination/visuals/olive-stand-sprays-20261218.png",
+  "caption": "Generated grove foliage masks by habit and growth stage, with the four distant views of each bearing crown.",
+  "source": "test/olive-stand.test.mjs",
+  "hash": "958921ee0e1210116ada380e1aad30c5244fceecbcde5c680c118e4a9272acb8"
+}

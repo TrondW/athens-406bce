@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Athens | The counter and the street</title>
+<style>
+:root{font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fbf9f1;color:#183834;--teal:#006658;--rust:#994323;--line:1px solid #b8c5b8;--muted:#53675c}
+*{box-sizing:border-box}body{margin:auto;max-width:1700px;padding:0 3.4vw 40px}header,nav,.row,.nav,.groups{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row,.nav{justify-content:space-between}
+header{border-bottom:1px solid;padding:17px 0}nav{gap:19px;font-size:14px}
+a{color:var(--teal);text-underline-offset:.22em}h1,h2{font:400 clamp(39px,3.8vw,68px)/1.07 Georgia,serif;margin:18px 0 9px;letter-spacing:-.03em}
+header strong,h3,.tag,.label{font-size:12px;letter-spacing:.13em;color:var(--teal);font-weight:670;text-transform:uppercase}
+h2{font-size:29px;margin:7px 0}h3{margin:0 0 5px}p{margin:7px 0 14px}.muted,small,footer{color:var(--muted)}button,select,input{font:inherit;font-size:14px;border:1px solid #a7b7a8;background:#fffef9;color:inherit;padding:8px 12px;border-radius:5px;min-height:38px;max-width:100%}
+button,select{cursor:pointer}button:hover{background:#e1ebdf}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}:focus-visible{outline:3px solid #f19722;outline-offset:2px}
+#shell{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,394px);border-block:var(--line)}
+#main{padding:0 18px 12px 0;border-right:var(--line);min-width:0}aside{padding:15px 0 15px 20px;min-width:0}
+.groups{gap:5px}.nav{padding:12px 0}.nav>strong{font-size:15px}
+#stage{position:relative;background:#eee8d9}canvas{display:block;width:100%;height:clamp(300px,45vh,640px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#stage .label{position:absolute;top:20px;left:2%;pointer-events:none;font-size:13px;color:var(--rust)}#stage .trial{left:52%;color:var(--teal)}#stage small{position:absolute;left:2%;bottom:15px;font-size:13px;pointer-events:none}#stage #newInfo{left:52%}
+.controls{padding-top:8px;font-size:13px;color:var(--muted)}.controls button{min-height:31px;padding:4px 8px}
+#detail{border-top:var(--line);margin-top:10px;padding:12px 0 0;font-size:15px}
+#detail>p{max-width:85ch}#links{font-size:14px;display:flex;flex-wrap:wrap;gap:6px 20px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:5px}#filters>*{min-width:0}input{width:100%;margin:6px 0}
+#results{max-height:clamp(250px,43vh,600px);overflow:auto;overscroll-behavior:contain;border-block:var(--line);margin-top:8px}
+.item{width:100%;text-align:left;border-radius:0;padding:9px 10px;border:none;border-bottom:1px solid #d2d9cc;background:transparent;display:block}.item[aria-current=true]{box-shadow:inset 3px 0 var(--teal);background:#dfeadd}.item small{font-size:13px;display:block}.item b{font-size:15px;font-weight:600}.item i{font-style:normal;color:var(--rust);float:right}
+#note{font-size:14px;margin-top:12px;color:var(--muted)}#note strong{color:var(--rust)}#intro{margin-bottom:18px}
+footer{font-size:14px;margin-top:18px}footer p{max-width:92ch}summary{cursor:pointer;color:var(--teal)}
+@media(max-width:920px){#shell{grid-template-columns:1fr}#main{border-right:none;padding-right:0}aside{padding:16px 0 0;border-top:var(--line)}#results{max-height:218px}canvas{height:40vh}}
+@media(max-width:610px){h1{font-size:36px}header,nav{gap:12px}body{font-size:15px}button{padding:6px 9px}.nav{padding:8px 0}#stage .label{top:14px;font-size:10px;letter-spacing:.07em}#stage small{font-size:11px}canvas{height:265px;min-height:0}.controls{gap:5px}#detail>p{font-size:14px}#links{gap:7px 13px}#note{margin-bottom:8px}}
+</style>
+<header><strong>Athens &nbsp; / &nbsp; Summer 406 BCE</strong><nav><a href="WalkAtlas-20261219.html">Walking atlas</a><a href="../Reconstruction.html#bible">Historical bible</a><a href="Board.html#services">Board</a><a href="timeline.html">Timeline</a></nav></header>
+<main>
+<h1>The counter and the street</h1>
+<p id="intro" class="muted">Inspect 97 model shopfronts. Each pair shows the same trade and plot. The proposed repairs are separate from the live city.</p>
+<div id="shell">
+<section id="main">
+<div class="nav">
+<strong id="place"></strong>
+<div class="groups" aria-label="Views"><button id="goods">Goods</button><button id="board">Whole board</button><button id="section">Section</button></div>
+</div>
+<div id="stage">
+<canvas tabindex="0" id="drawing" aria-label="Compare installed and proposed geometry. Use arrow keys to rotate and plus or minus to zoom."></canvas>
+<span class="label">Installed &nbsp; / &nbsp; 70c5bc9a</span><span class="label trial">Trial &nbsp; / &nbsp; d686b931</span>
+<small id="oldInfo"></small><small id="newInfo"></small></div>
+<div class="row controls"><span id="help">Drag to turn both models. Arrow keys also work.</span>
+<div id="viewTools" class="groups">
+<button id="plan">Top</button><button id="front">Front</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div>
+</div>
+<div id="detail" aria-live="polite"><div id="district" class="tag"></div><h2 id="heading"></h2><p id="summary"></p><div id="links"><a id="walk">Household routes ↗</a><a id="register">Plot record ↗</a><a href="PROVISION-PORCH-20261219.md">Measurements</a><a href="YARD-READER-TRADE-20261219.md">Critic’s findings</a></div></div>
+</section>
+<aside>
+<div class="row"><h3 id="count">Model pitches</h3><div class="groups"><button id="back" aria-label="Previous result">←</button><button id="next" aria-label="Next result">→</button></div></div>
+<input id="search" type="search" placeholder="Plot number, trade, district, street" aria-label="Search the counters">
+<div id="filters"><select id="role" aria-label="Trade"><option value="">All trades</option></select><select id="kind" aria-label="Installed finding"><option value="">All 97 pitches</option><option value="fixture">Fixture conflict</option><option value="goods">Goods overlap</option><option value="gap">Support gap</option><option value="moved">Moved forward</option><option value="plants">Plants or chips</option><option value="same">Position kept</option><option value="other">Unflagged</option></select></div>
+<div id="results"></div>
+<p id="note"><strong>How to read the models</strong><br>Goods and Whole board isolate the display. Switch to Section to see where porch stone meets the nominal buyer position. Positions and trades are design hypotheses.</p>
+</aside></div>
+<footer>
+<details><summary>Scale, scope and sources</summary>
+<p>The paired views use the actual indexed triangles and palette, rounded to 0.1 mm in a local frame. Lighting here is illustrative. It does not certify the game renderer. Goods hides the legs. In Section the pavement line joins two terrain samples. The shaded area is the arcade plinth envelope, with the table legs exposed. Other façades, fixtures and stairs are omitted. A standing point 0.87 m out checks the original hypothesis for a buyer. It cannot establish safe footing or service access.</p>
+<p>The counter size, stock, merchant role and buying positions are speculative. The findings refer to intersections and support within the model. <a href="TABLE-MESH-20261219.md">Original display audit</a> · <a href="../AGORA_QUARTERS.md">Evidence boundaries</a> · <a href="PORCH-PATHS-20261219.md">Streets and porches</a></p></details>
+</footer>
+</main>
+<script src="evidence/provision-counters-data-20261219.js"></script>
+<script src="evidence/provision-counters-view.js"></script>
+</html>

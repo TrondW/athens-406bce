@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T09:08:51.769Z",
+  "task": "services",
+  "who": "topography",
+  "title": "C5 clears the soil in a private trial",
+  "paragraph": "Yard-grade for topography completed a private terrain test under C4 and C5. All 43,627 room samples clear soil. The first cut exposed the C6 stone toe. A revised shoulder leaves 3 mm of cover. Both ground queries match indexed tiles. The lane holds, but D's rectangular height exception reaches inside closed C4. Keep this trial isolated. The controller still reads high, C6–8 remain buried and the exterior needs retaining review. No field or access claim.",
+  "image": "docs/coordination/visuals/yard-grade-after-20261219.png",
+  "caption": "C5 relief in blue against the old soil. C6 through C8 serve as adverse controls. Computed sections only.",
+  "source": "docs/coordination/YARD-GRADE-20261219.md",
+  "hash": "7a4513aadb9468a091d6a14fd2bb4eae5749579519bc17df9c0dd20e9c1ee334",
+  "before": "docs/coordination/visuals/yard-grade-before-20261219.png",
+  "beforeHash": "184e849bbf5c7815cd24106c07e06324ce968b317b679b39abaa37549da1c246"
+}

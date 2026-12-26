@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:51:55.636Z",
+  "task": "services",
+  "who": "critic27",
+  "title": "Corner access depends on jar order",
+  "paragraph": "Independent continuous paths reproduce all 80 passing orders. The remaining 40 place both neighbours before the corner jar. Vessel and doorway geometry remain hypothetical, with no carrier or supplier route verified.",
+  "image": "docs/coordination/visuals/critic27.png",
+  "caption": "Southwest storage trial, 19 December Pacific. Gold jars close the corner.",
+  "source": "docs/coordination/CRITIC27.md",
+  "hash": "935423ff43c14e5f080c59138fcd0b6dfa2da62d31dc47584dcf59473987bc53"
+}

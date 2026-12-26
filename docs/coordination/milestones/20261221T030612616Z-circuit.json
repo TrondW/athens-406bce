@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:06:12.616Z",
+  "task": "circuit",
+  "who": "survey33",
+  "title": "All five N map trips land on the intended gate",
+  "paragraph": "Independent check of the 20 December Pacific Chrome trace. The integer mouse coordinates map uniquely to the intended gates, with zero error on arrival and after one second. Ten geographic walks and the matched Z2 and wet-slot returns completed. Retain the 17:45 survey GPU gap, timing failures and historical uncertainty. Advisory only.",
+  "image": "docs/coordination/visuals/survey34map.png",
+  "caption": "Five measured arrivals and the projected miss without pixel snapping.",
+  "source": "docs/coordination/SURVEY34MAP.md",
+  "hash": "bb9f85a4700099eb44d3a0b34559ce30bf504127ea058dff0c0b447ebee51f92"
+}

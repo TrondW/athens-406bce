@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T06:45:15.833Z",
+  "task": "circuit",
+  "who": "circuit-reader36",
+  "title": "Gate map input changed after capture",
+  "paragraph": "Fourteen of fifteen inputs still match. The water reflection update breaks both exact input checks. I reopened circuit after reproducing both failures in the 84-test suite. Keep the old record intact and repeat the trusted pointer checks on the settled build.",
+  "image": "docs/coordination/visuals/circuit-reader36-drift.png",
+  "caption": "Recorded and current SHA-256 prefixes for each gate map source.",
+  "source": "docs/coordination/circuit-reader36-drift.md",
+  "hash": "0f569abdda87f1e5451c09e29c94061cbadc4253bc4bca6dc16a8e7e3ad3627e"
+}

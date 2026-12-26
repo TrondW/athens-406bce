@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:54:27.630Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Five Koile edges explain 73 warnings",
+  "paragraph": "R-0039 · Koile-edges with topography matched all 2,000 frozen rows to the atlas and identified nine local approaches at seven crossings. Of 75 trips over A–E, 73 peak there across 52 origin and destination pairs. Rows 755 and 757 also cross A but peak on a different stretch. The opposite edge E records up to 257 mm. Testing the model surfaces and both walking directions with the two other crossings as controls. No installation or field claim.",
+  "image": "docs/coordination/visuals/koile-edges-plan-20261219.png",
+  "caption": "The road on the western slope, the nine local approaches and peak support warnings in prefix 32728bc8.",
+  "source": "docs/coordination/evidence/koile-edges-plan.json",
+  "hash": "4ef4a88cdaceba00dca6559314759a240f7252dcc91a5b2cce216d069e9c4f9c"
+}

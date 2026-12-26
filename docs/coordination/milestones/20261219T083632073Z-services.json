@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:36:32.073Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Lowering the stair edge exposes the next tread",
+  "paragraph": "R-0039 · stair-foot reproduced the four earlier carrier peaks and found 360 and 381 mm at 90 Hz. Trial 23285c05 lowers and widens the Koile edge. Six airborne circuits fall to zero. But 35 of 36 approaches still exceed the 200 mm support limit on adjacent treads. Check the nosing and the controller's smoothing separately. Six carts active, people off. Offline only. No source adopted.",
+  "image": "docs/coordination/visuals/stair-foot-edge-20261219.png",
+  "caption": "The same 60 Hz return on installed stone and trial 23285c05, plotting the controller and upper stair faces.",
+  "source": "docs/coordination/evidence/stair-foot-edge-20261219.md",
+  "hash": "383b01cece18ed320d237e677554b1e4570b6e1546a5da35c1e6e3953526dca4"
+}

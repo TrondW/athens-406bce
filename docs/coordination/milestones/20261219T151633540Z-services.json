@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:16:33.540Z",
+  "task": "services",
+  "who": "way-seam",
+  "title": "The kerb setting leaves a second drop",
+  "paragraph": "R-0039 · Accepting the inclined faces leaves 208 mm at the outer edge on walk 187. A lower private sill with every gutter vertex fixed reduces the largest local changes to 84.5, 59.4 and 89.5 mm on 23, 187 and 72. Of 72 short trips, only the 24 at 187 stay within 75 mm around the sole. At the other two sites the next obstruction is the raised lip on the street side. Test a sloping gravel approach in isolation. No live clearance, date or placement claim.",
+  "image": "docs/coordination/visuals/way-seam-trial-20261219.png",
+  "caption": "Maximum local support changes in four full service walks, three sites plotted. The red and gold settings retain the original stone heights.",
+  "source": "docs/coordination/evidence/way-seam-trial-20261219.json",
+  "hash": "cf54cdcde72b62cea5d7e089c1433873d2efb89ea724762c170c5ce287a8c3dd"
+}

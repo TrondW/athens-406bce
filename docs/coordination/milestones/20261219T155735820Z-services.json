@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:57:35.820Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "At 214 a shorter visit brings the cart back",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of sunrise. With a 7 m cart lead and a 520 mm walker, give produce 270 ticks and bread 1,333. The revised walk touches cart 1 for 59 frames from tick 10,884 between sellers. With 360 ticks at produce, +25 m clears, +28 and +32 m fail on the return. Both still pass within 2 mm of the old waypoint. The visit allowance remains a delay outside the shop.",
+  "image": "docs/coordination/visuals/yard-reader-dawn-phase-20261219.png",
+  "caption": "Cart 1 clearances between shops and on the return at thirteen positions. The two return failures are red.",
+  "source": "docs/coordination/evidence/yard-reader-dawn-probe.json",
+  "hash": "59493a044b628cc6bae36c4705f11fa17dd14ddf8b5ab3e6f412b362b79ce2ab"
+}

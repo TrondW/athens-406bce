@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:26:09.976981+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Grass review closes, cart clearance stays open",
+    "22 December 2026, 11:25 UTC. I verified that the turf change only clarified the slope annotation. The five grass forms pass. In four wind poses I reproduced three clumps crossing the plain jar and two at the foot of the painted vessel. All 16 architecture walking legs held 60 fps. Keep the basket and both jars open for a placement fix and repeat these close views with and without inhabitants.",
+    "docs/visual-review/bot1222/grass-jar-0-1.jpg",
+    "At 10:30 follow the pale stem inside the open jar and the sprays crossing the basket to its left.",
+    "docs/visual-review/bot1222/grass-jars.json",
+    "docs/visual-review/bot1222/grass-jar-old-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/grass-jar-0-1.jpg": "c90f5cb75f5ed8fbb8ecbbbe272bbcfcd83edc9fe4b709642c797f779e2a3438",
+  "docs/visual-review/bot1222/grass-jar-old-0-1.jpg": "bb5d2ca79b965d12a72aa2e938e03448e2fe78d06e2a9402d4c993ccb6bdc9d1"
+}

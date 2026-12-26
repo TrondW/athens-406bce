@@ -1,0 +1,1675 @@
+{
+  "time": "2026-12-22T13:03:39.015Z",
+  "data": [
+    {
+      "id": "pea",
+      "pose": [
+        -269.64442114447417,
+        180.52395072545093,
+        0.23185876811155898,
+        0.06757710863290214,
+        14.7
+      ],
+      "target": [
+        -276.99760350307093,
+        149.38024013725638
+      ],
+      "seed": 4,
+      "entry": {
+        "eye": [
+          -269.64442114447417,
+          95.83125676437378,
+          180.52395072545093
+        ],
+        "distance": 32,
+        "old": "flower/pea/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "before": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 2.5608000000119215,
+            "triangles": 53890,
+            "updated": 3.8947000000178815,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 3.8947000000178815,
+            "triangles": 53890,
+            "updated": 4.295100000023841,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 4.295100000023841,
+            "triangles": 53890,
+            "updated": 4.678200000017879,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 4.678200000017879,
+            "triangles": 3144,
+            "updated": 5.028600000023839,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 5.028600000023839,
+            "triangles": 53890,
+            "updated": 5.378999999999997,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-pea-0.png",
+            "sha256": "a3d4b553143d82809dcf76c196c362d0dd61285fb704abd22a1b9cf607e9994c"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-before-pea-1.png",
+            "sha256": "faa87106324a22f811879e64f9b9407fccdf534c3c031cfeb0987fe9f4e09b14"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-before-pea-2.png",
+            "sha256": "2f1435e48cd3268b7cef3296bc3b6b2d2c96c609feb547c4d73b1d05c108de72"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-before-pea-3.png",
+            "sha256": "2834131274198d3ad8748f2e3a4b39408c78308b4e0630ae1817b3fd44ba43d4"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-pea-4.png",
+            "sha256": "516517219ce415e1612eb8af443b6dfb89199e482d724bd48c1658fa017d7d7a"
+          }
+        ],
+        "geometry": {
+          "near": 3454,
+          "far": 1807,
+          "intersection": 1527,
+          "union": 3734,
+          "drift": 3718,
+          "shift": 3195,
+          "weight": 178087,
+          "lumaNear": 116.029,
+          "lumaFar": 143.601,
+          "fraction": 0.523,
+          "overlap": 0.409,
+          "residual": 47.693,
+          "change": 0.856
+        },
+        "shadow": {
+          "near": 6620,
+          "far": 3454,
+          "intersection": 3312,
+          "union": 6762,
+          "drift": 3718,
+          "shift": 5857,
+          "weight": 348580,
+          "lumaNear": 80.042,
+          "lumaFar": 126.629,
+          "fraction": 0.522,
+          "overlap": 0.49,
+          "residual": 51.55,
+          "change": 0.866
+        },
+        "combined": {
+          "near": 6620,
+          "far": 1807,
+          "intersection": 1651,
+          "union": 6776,
+          "drift": 3718,
+          "shift": 6509,
+          "weight": 486776,
+          "lumaNear": 80.355,
+          "lumaFar": 142.349,
+          "fraction": 0.273,
+          "overlap": 0.244,
+          "residual": 71.838,
+          "change": 0.961
+        }
+      },
+      "after": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 2.461299999982118,
+            "triangles": 50400,
+            "updated": 3.817999999999996,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 3.817999999999996,
+            "triangles": 50400,
+            "updated": 4.195899999976155,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 4.195899999976155,
+            "triangles": 50400,
+            "updated": 4.529399999976152,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 4.529399999976152,
+            "triangles": 2876,
+            "updated": 4.862599999994034,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 4.862599999994034,
+            "triangles": 50400,
+            "updated": 5.211399999976152,
+            "scale": 1,
+            "eye": [
+              -269.64442114447417,
+              95.83125676437378,
+              180.52395072545093
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-pea-0.png",
+            "sha256": "da24be339365b5fad96b8e1ece366bf3c3f57dbc1f2e924f007f2cb9ad2a6940"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-after-pea-1.png",
+            "sha256": "7c9eb5dfb591ef484ca6580ad2569a47c14a1a2dd6f28deb8fece884ddc9c906"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-after-pea-2.png",
+            "sha256": "25b53cd950154164aa02521e60b3c6018ce34d8ee0e85da1798299e204921d0e"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-after-pea-3.png",
+            "sha256": "edf9708331e14a27f8d06215c81f24b4ae9eacefd181d4688c3bab6acfb3c19a"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-pea-4.png",
+            "sha256": "831c88b7a74cfe46864a54f84335fbbd26ba4cb43f31e9d6836580d675de96c8"
+          }
+        ],
+        "geometry": {
+          "near": 3550,
+          "far": 3343,
+          "intersection": 2971,
+          "union": 3922,
+          "drift": 1857,
+          "shift": 2882,
+          "weight": 157695,
+          "lumaNear": 115.546,
+          "lumaFar": 124.199,
+          "fraction": 0.942,
+          "overlap": 0.758,
+          "residual": 40.208,
+          "change": 0.735
+        },
+        "shadow": {
+          "near": 6234,
+          "far": 3550,
+          "intersection": 3421,
+          "union": 6363,
+          "drift": 1857,
+          "shift": 5011,
+          "weight": 297165,
+          "lumaNear": 79.721,
+          "lumaFar": 122.892,
+          "fraction": 0.569,
+          "overlap": 0.538,
+          "residual": 46.702,
+          "change": 0.788
+        },
+        "combined": {
+          "near": 6234,
+          "far": 3343,
+          "intersection": 3091,
+          "union": 6486,
+          "drift": 1857,
+          "shift": 5944,
+          "weight": 395730,
+          "lumaNear": 81.261,
+          "lumaFar": 128.908,
+          "fraction": 0.536,
+          "overlap": 0.477,
+          "residual": 61.013,
+          "change": 0.916
+        }
+      }
+    },
+    {
+      "id": "rose",
+      "pose": [
+        -91.42002760775314,
+        446.9428261004311,
+        -0.9748611892279506,
+        -0.023287793953693868,
+        16.45
+      ],
+      "target": [
+        -64.93606011903356,
+        428.98177195384926
+      ],
+      "seed": 2,
+      "entry": {
+        "eye": [
+          -91.42002760775314,
+          84.55702088677226,
+          446.9428261004311
+        ],
+        "distance": 32.00000000000001,
+        "old": "flower/rose/2/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "before": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 7.518800000011913,
+            "triangles": 44252,
+            "updated": 8.636000000029794,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 8.636000000029794,
+            "triangles": 44252,
+            "updated": 9.077700000017876,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 9.077700000017876,
+            "triangles": 44252,
+            "updated": 9.537600000023836,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 9.537600000023836,
+            "triangles": 2814,
+            "updated": 9.923500000029797,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 9.923500000029797,
+            "triangles": 44252,
+            "updated": 10.307800000011921,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-rose-0.png",
+            "sha256": "a921151fabbf304b7cb4b7181ebb75aabccf43994ada83bdde5be8490196fa1b"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-before-rose-1.png",
+            "sha256": "95552d3b773afb983661d4a528956fb0919fe28d70e2a5462f6238892621b9a8"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-before-rose-2.png",
+            "sha256": "5ab908bcc3d76911d156a60ff3e89f39ff6124fc0b12a53d86fd1fe27e935df3"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-before-rose-3.png",
+            "sha256": "61d8ba208e1afaa4e2df3bf50a8029a432a7c6a7a9409890363c372ca19e2c81"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-rose-4.png",
+            "sha256": "eec5384d1efee338d11cec4cdfa07b4e626f055992f9f1aca9091329b058ad28"
+          }
+        ],
+        "geometry": {
+          "near": 4113,
+          "far": 1224,
+          "intersection": 1097,
+          "union": 4240,
+          "drift": 1672,
+          "shift": 3554,
+          "weight": 180103,
+          "lumaNear": 94.613,
+          "lumaFar": 116.229,
+          "fraction": 0.298,
+          "overlap": 0.259,
+          "residual": 42.477,
+          "change": 0.838
+        },
+        "shadow": {
+          "near": 3824,
+          "far": 4113,
+          "intersection": 3282,
+          "union": 4655,
+          "drift": 1672,
+          "shift": 1871,
+          "weight": 75003,
+          "lumaNear": 93.443,
+          "lumaFar": 101.944,
+          "fraction": 1.076,
+          "overlap": 0.705,
+          "residual": 16.112,
+          "change": 0.402
+        },
+        "combined": {
+          "near": 3824,
+          "far": 1224,
+          "intersection": 1143,
+          "union": 3905,
+          "drift": 1672,
+          "shift": 3293,
+          "weight": 194909,
+          "lumaNear": 88.711,
+          "lumaFar": 122.586,
+          "fraction": 0.32,
+          "overlap": 0.293,
+          "residual": 49.913,
+          "change": 0.843
+        }
+      },
+      "after": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 7.3591999999880695,
+            "triangles": 45301,
+            "updated": 8.451899999976144,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 8.451899999976144,
+            "triangles": 45301,
+            "updated": 8.827099999964222,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 8.827099999964222,
+            "triangles": 45301,
+            "updated": 9.192899999976143,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 9.192899999976143,
+            "triangles": 4043,
+            "updated": 9.595099999964221,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 9.595099999964221,
+            "triangles": 45301,
+            "updated": 9.992399999976142,
+            "scale": 1,
+            "eye": [
+              -91.42002760775314,
+              84.55702088677226,
+              446.9428261004311
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-rose-0.png",
+            "sha256": "6d1aa97c8e6efacd1ec882654501f38bfb0ed66928d9e591074a61f09cdb7362"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-after-rose-1.png",
+            "sha256": "cb348a3776fca8f25b97a6d2650704b35d4e76ac543ad854f070c21e11393c39"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-after-rose-2.png",
+            "sha256": "2029fa6061e798c0d62f05faa14c477045664372d18c0692ac8a58164cb97abd"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-after-rose-3.png",
+            "sha256": "02f7e74fb7c6521df2d9bf38eb094320c03273352e9903b47a1702688797e9fa"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-rose-4.png",
+            "sha256": "82a85611da2d063f343f6101e5a2bfb2ca15fdf7ed4c39aec9d50f4ed2b45d2a"
+          }
+        ],
+        "geometry": {
+          "near": 3025,
+          "far": 3114,
+          "intersection": 2690,
+          "union": 3449,
+          "drift": 647,
+          "shift": 1779,
+          "weight": 93311,
+          "lumaNear": 90.329,
+          "lumaFar": 87.061,
+          "fraction": 1.029,
+          "overlap": 0.78,
+          "residual": 27.055,
+          "change": 0.516
+        },
+        "shadow": {
+          "near": 3399,
+          "far": 3025,
+          "intersection": 3015,
+          "union": 3409,
+          "drift": 647,
+          "shift": 583,
+          "weight": 24501,
+          "lumaNear": 87.803,
+          "lumaFar": 93.789,
+          "fraction": 0.89,
+          "overlap": 0.884,
+          "residual": 7.187,
+          "change": 0.171
+        },
+        "combined": {
+          "near": 3399,
+          "far": 3114,
+          "intersection": 2777,
+          "union": 3736,
+          "drift": 647,
+          "shift": 2078,
+          "weight": 102927,
+          "lumaNear": 91.667,
+          "lumaFar": 94.145,
+          "fraction": 0.916,
+          "overlap": 0.743,
+          "residual": 27.55,
+          "change": 0.556
+        }
+      }
+    },
+    {
+      "id": "bindweed",
+      "pose": [
+        -206.3787296376568,
+        -258.04082259078154,
+        2.461194490192345,
+        0.03647704095981027,
+        10.25
+      ],
+      "target": [
+        -226.51001204287869,
+        -233.16650915862422
+      ],
+      "seed": 0,
+      "entry": {
+        "eye": [
+          -206.3787296376568,
+          74.83926557569804,
+          -258.04082259078154
+        ],
+        "distance": 31.999999999999982,
+        "old": "flower/bindweed/0/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "before": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 13.545300000011952,
+            "triangles": 40302,
+            "updated": 13.560400000005991,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 13.826800000011957,
+            "triangles": 40302,
+            "updated": 14.17650000002984,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 14.17650000002984,
+            "triangles": 40302,
+            "updated": 14.560000000029849,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 14.560000000029849,
+            "triangles": 2394,
+            "updated": 14.92650000002985,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 14.92650000002985,
+            "triangles": 40302,
+            "updated": 15.309700000017937,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-bindweed-0.png",
+            "sha256": "f1dba99b85c71d30bc0c6f24303a803df1eed055578ec983cd8375802db9ef1c"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-before-bindweed-1.png",
+            "sha256": "2f77c64cea0aee189d4f0ecfdce9a1be478a02fc3aad04a809d42691c991f75c"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-before-bindweed-2.png",
+            "sha256": "bf0ddd624974d6aab2e1740c7056320ed180959161141492c887644b4bb5f5dd"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-before-bindweed-3.png",
+            "sha256": "3005c9202315fd2580522c070c44b3c138d74433989220a404b3528f397cdae9"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-bindweed-4.png",
+            "sha256": "832e3e88c2b86e2694b71deab307b6326096f8cea51c056001bf1da6253cb157"
+          }
+        ],
+        "geometry": {
+          "near": 3079,
+          "far": 1500,
+          "intersection": 1272,
+          "union": 3307,
+          "drift": 995,
+          "shift": 2617,
+          "weight": 105591,
+          "lumaNear": 110.606,
+          "lumaFar": 108.561,
+          "fraction": 0.487,
+          "overlap": 0.385,
+          "residual": 31.93,
+          "change": 0.791
+        },
+        "shadow": {
+          "near": 4809,
+          "far": 3079,
+          "intersection": 2997,
+          "union": 4891,
+          "drift": 995,
+          "shift": 3350,
+          "weight": 126015,
+          "lumaNear": 82.817,
+          "lumaFar": 106.455,
+          "fraction": 0.64,
+          "overlap": 0.613,
+          "residual": 25.765,
+          "change": 0.685
+        },
+        "combined": {
+          "near": 4809,
+          "far": 1500,
+          "intersection": 1357,
+          "union": 4952,
+          "drift": 995,
+          "shift": 4499,
+          "weight": 171838,
+          "lumaNear": 83.152,
+          "lumaFar": 105.424,
+          "fraction": 0.312,
+          "overlap": 0.274,
+          "residual": 34.701,
+          "change": 0.909
+        }
+      },
+      "after": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 13.16390000000592,
+            "triangles": 28807,
+            "updated": 13.230999999999959,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 13.497199999988036,
+            "triangles": 28807,
+            "updated": 13.847099999993992,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 13.847099999993992,
+            "triangles": 28807,
+            "updated": 14.230499999999951,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 14.230499999999951,
+            "triangles": 3917,
+            "updated": 14.59719999998803,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 14.59719999998803,
+            "triangles": 28807,
+            "updated": 14.980400000005915,
+            "scale": 1,
+            "eye": [
+              -206.3787296376568,
+              74.83926557569804,
+              -258.04082259078154
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-bindweed-0.png",
+            "sha256": "eef630893971797f5238eace60fe8e7ffce3b437915cb6b059a86e348861ee2a"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-after-bindweed-1.png",
+            "sha256": "d29fb663ce3ca6ac771faa0cb33afd77405283777221f0d6a4f287174a605e1a"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-after-bindweed-2.png",
+            "sha256": "491bcae4f534548931bc646d46fd0b5a131ba87641d285751f83f562d6d599ae"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-after-bindweed-3.png",
+            "sha256": "4fa46862d81a2326f90d71c9f141b1768a7ddd940459c0a0c123af7c38556728"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-bindweed-4.png",
+            "sha256": "fec0bb69cc16be5380a7ac45d131639f4b60a21d929193db7d866a044393f17a"
+          }
+        ],
+        "geometry": {
+          "near": 3382,
+          "far": 3353,
+          "intersection": 2897,
+          "union": 3838,
+          "drift": 1001,
+          "shift": 2123,
+          "weight": 89943,
+          "lumaNear": 92.338,
+          "lumaFar": 95.895,
+          "fraction": 0.991,
+          "overlap": 0.755,
+          "residual": 23.435,
+          "change": 0.553
+        },
+        "shadow": {
+          "near": 4834,
+          "far": 3382,
+          "intersection": 3247,
+          "union": 4969,
+          "drift": 1001,
+          "shift": 2418,
+          "weight": 75585,
+          "lumaNear": 80.953,
+          "lumaFar": 92.846,
+          "fraction": 0.7,
+          "overlap": 0.653,
+          "residual": 15.211,
+          "change": 0.487
+        },
+        "combined": {
+          "near": 4834,
+          "far": 3353,
+          "intersection": 3073,
+          "union": 5114,
+          "drift": 1001,
+          "shift": 3569,
+          "weight": 124585,
+          "lumaNear": 80.473,
+          "lumaFar": 94.7,
+          "fraction": 0.694,
+          "overlap": 0.601,
+          "residual": 24.362,
+          "change": 0.698
+        }
+      }
+    },
+    {
+      "id": "vine",
+      "pose": [
+        450.93213663918914,
+        79.16903883547856,
+        -1.862253121272765,
+        -0.047897476804817755,
+        13.45
+      ],
+      "target": [
+        481.58257776626596,
+        88.36417117360166
+      ],
+      "seed": 4,
+      "entry": {
+        "eye": [
+          450.93213663918914,
+          89.3099327074812,
+          79.16903883547856
+        ],
+        "distance": 31.999999999999986,
+        "old": "flower/vine/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "before": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 16.959099999994102,
+            "triangles": 18308,
+            "updated": 18.275599999994117,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 18.275599999994117,
+            "triangles": 18308,
+            "updated": 18.608900000006035,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 18.608900000006035,
+            "triangles": 18308,
+            "updated": 18.942200000017955,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 18.942200000017955,
+            "triangles": 684,
+            "updated": 19.275599999994117,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 19.275599999994117,
+            "triangles": 18308,
+            "updated": 19.608900000006038,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-vine-0.png",
+            "sha256": "b257a69e196c8f9c95b86a9158e4bfe480670cfea3b85fd716f409685efdf00a"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-before-vine-1.png",
+            "sha256": "c70c682a63d8046a02d26fd12119a8b23706a7d07b6a821d764dcf5eade7962a"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-before-vine-2.png",
+            "sha256": "09760823e260f89c353b24e8b005a179b117916c56755152559c091b0d7deab4"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-before-vine-3.png",
+            "sha256": "05c928fedf78d0865ef67e2b59c7f3799681be69218057832ec351a12559518c"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-vine-4.png",
+            "sha256": "21d587da100576031cfb89b9ea793147959b17595c0ce0f8c712f031ecb7faf3"
+          }
+        ],
+        "geometry": {
+          "near": 4020,
+          "far": 2977,
+          "intersection": 2805,
+          "union": 4192,
+          "drift": 1740,
+          "shift": 3354,
+          "weight": 143768,
+          "lumaNear": 111.5,
+          "lumaFar": 119.294,
+          "fraction": 0.741,
+          "overlap": 0.669,
+          "residual": 34.296,
+          "change": 0.8
+        },
+        "shadow": {
+          "near": 5232,
+          "far": 4020,
+          "intersection": 3960,
+          "union": 5292,
+          "drift": 1740,
+          "shift": 4356,
+          "weight": 204976,
+          "lumaNear": 77.447,
+          "lumaFar": 113.546,
+          "fraction": 0.768,
+          "overlap": 0.748,
+          "residual": 38.733,
+          "change": 0.823
+        },
+        "combined": {
+          "near": 5232,
+          "far": 2977,
+          "intersection": 2870,
+          "union": 5339,
+          "drift": 1740,
+          "shift": 5045,
+          "weight": 296168,
+          "lumaNear": 78.122,
+          "lumaFar": 120.454,
+          "fraction": 0.569,
+          "overlap": 0.538,
+          "residual": 55.473,
+          "change": 0.945
+        }
+      },
+      "after": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 16.64640000000592,
+            "triangles": 23192,
+            "updated": 17.979800000011917,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 17.979800000011917,
+            "triangles": 23192,
+            "updated": 18.313,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 18.313,
+            "triangles": 23192,
+            "updated": 18.64630000001192,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 18.64630000001192,
+            "triangles": 2224,
+            "updated": 18.979600000023844,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 18.979600000023844,
+            "triangles": 23192,
+            "updated": 19.313,
+            "scale": 1,
+            "eye": [
+              450.93213663918914,
+              89.3099327074812,
+              79.16903883547856
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-vine-0.png",
+            "sha256": "f9b739cac3fd2d195a589bd7efbbe44cd120549ce1659d898d5df26e535da4c0"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-after-vine-1.png",
+            "sha256": "f7ca3f51f68b3da62681a25dede455aeb9dd36a84fe678a11f23fa7c596eeb0c"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-after-vine-2.png",
+            "sha256": "57969a8aa2b291b6e0fd1b9f2bdfb5df6d637862f678d3e2854ff874586f54f8"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-after-vine-3.png",
+            "sha256": "0042a6169235e990117e6972ae291c1db2fa5c88226bb0809465bea2e20e3649"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-vine-4.png",
+            "sha256": "efa6a771a1baba52e8020d68136adb8ad937f1baa0414611006a7c54c3edb4e3"
+          }
+        ],
+        "geometry": {
+          "near": 3535,
+          "far": 3704,
+          "intersection": 3301,
+          "union": 3938,
+          "drift": 1620,
+          "shift": 2375,
+          "weight": 114182,
+          "lumaNear": 97.418,
+          "lumaFar": 101.981,
+          "fraction": 1.048,
+          "overlap": 0.838,
+          "residual": 28.995,
+          "change": 0.603
+        },
+        "shadow": {
+          "near": 4902,
+          "far": 3535,
+          "intersection": 3473,
+          "union": 4964,
+          "drift": 1620,
+          "shift": 3583,
+          "weight": 150681,
+          "lumaNear": 73.508,
+          "lumaFar": 101.624,
+          "fraction": 0.721,
+          "overlap": 0.7,
+          "residual": 30.355,
+          "change": 0.722
+        },
+        "combined": {
+          "near": 4902,
+          "far": 3704,
+          "intersection": 3485,
+          "union": 5121,
+          "drift": 1620,
+          "shift": 4397,
+          "weight": 213442,
+          "lumaNear": 75.56,
+          "lumaFar": 106.233,
+          "fraction": 0.756,
+          "overlap": 0.681,
+          "residual": 41.68,
+          "change": 0.859
+        }
+      }
+    },
+    {
+      "id": "ivy",
+      "pose": [
+        -309.1364317742855,
+        -101.40585294485332,
+        -2.5308666892005838,
+        -0.03395622541860887,
+        15.25
+      ],
+      "target": [
+        -290.785636754659,
+        -75.19043148824404
+      ],
+      "seed": 4,
+      "entry": {
+        "eye": [
+          -309.1364317742855,
+          109.77049120196483,
+          -101.40585294485332
+        ],
+        "distance": 31.999999999999986,
+        "old": "flower/ivy/4/far",
+        "far": true,
+        "cast": false,
+        "scale": 1,
+        "fov": 56
+      },
+      "before": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 22.742200000017956,
+            "triangles": 17604,
+            "updated": 23.02580000001199,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 23.02580000001199,
+            "triangles": 17604,
+            "updated": 23.109300000011988,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 23.375700000017947,
+            "triangles": 17604,
+            "updated": 23.70890000000603,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 23.70890000000603,
+            "triangles": 684,
+            "updated": 24.0755999999941,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 24.0755999999941,
+            "triangles": 17604,
+            "updated": 24.44220000001794,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-ivy-0.png",
+            "sha256": "ee6a458a76f235218100edd30e6c69b70ea64bf163aca3d608abe3c9637d436a"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-before-ivy-1.png",
+            "sha256": "0939d912944910a30aa7ecde14eb5012266f6c7a3b50ca5ed1feba415f5c6597"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-before-ivy-2.png",
+            "sha256": "fc6428451d30ac16916108e07ca8c1e0411a4297c8be232c1dddaf6e7cb6e6f0"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-before-ivy-3.png",
+            "sha256": "6d6ee427680673b444fd2617e932110cca4cd26318b2c25c7569f159d06baea8"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-before-ivy-4.png",
+            "sha256": "ee0da88185b56bf948e2e2f51ce3a701b3efcc5a6cfea582987c345d2377cce2"
+          }
+        ],
+        "geometry": {
+          "near": 2763,
+          "far": 1802,
+          "intersection": 1565,
+          "union": 3000,
+          "drift": 574,
+          "shift": 2485,
+          "weight": 146097,
+          "lumaNear": 120.652,
+          "lumaFar": 134.314,
+          "fraction": 0.652,
+          "overlap": 0.522,
+          "residual": 48.699,
+          "change": 0.828
+        },
+        "shadow": {
+          "near": 6477,
+          "far": 2763,
+          "intersection": 2668,
+          "union": 6572,
+          "drift": 574,
+          "shift": 5808,
+          "weight": 269304,
+          "lumaNear": 98.463,
+          "lumaFar": 130.002,
+          "fraction": 0.427,
+          "overlap": 0.406,
+          "residual": 40.977,
+          "change": 0.884
+        },
+        "combined": {
+          "near": 6477,
+          "far": 1802,
+          "intersection": 1640,
+          "union": 6639,
+          "drift": 574,
+          "shift": 6447,
+          "weight": 373946,
+          "lumaNear": 99.022,
+          "lumaFar": 136.687,
+          "fraction": 0.278,
+          "overlap": 0.247,
+          "residual": 56.326,
+          "change": 0.971
+        }
+      },
+      "after": {
+        "flags": [
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 22.413100000023846,
+            "triangles": 23376,
+            "updated": 22.479800000011924,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "last": 22.746400000005966,
+            "triangles": 23376,
+            "updated": 22.829800000011925,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "last": 23.096500000000006,
+            "triangles": 23376,
+            "updated": 23.180700000017886,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "last": 23.446500000000007,
+            "triangles": 2664,
+            "updated": 23.779800000011935,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "last": 23.779800000011935,
+            "triangles": 23376,
+            "updated": 23.879800000011933,
+            "scale": 1,
+            "eye": [
+              -309.1364317742855,
+              109.77049120196483,
+              -101.40585294485332
+            ]
+          }
+        ],
+        "photos": [
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-ivy-0.png",
+            "sha256": "3785c4e0bd0a6aa2dcbdf93a3eac5f496c5ec196670b17727f61056bbf0fe55d"
+          },
+          {
+            "mode": "near",
+            "cast": false,
+            "file": "wall-light-after-ivy-1.png",
+            "sha256": "2b691e0c9d83c211d09a289cd50b4f8c6a07012b86849532b1d411af1e70acc2"
+          },
+          {
+            "mode": "shadow",
+            "cast": true,
+            "file": "wall-light-after-ivy-2.png",
+            "sha256": "d4762f22408f4a8581329ce496111a690e6cb329defb77467fb7a75c42a278e5"
+          },
+          {
+            "mode": "far",
+            "cast": false,
+            "file": "wall-light-after-ivy-3.png",
+            "sha256": "039ef32ce1aa642a2082880d53f84576feedd142d8d75346a7dd45e9a83443b4"
+          },
+          {
+            "mode": "off",
+            "cast": false,
+            "file": "wall-light-after-ivy-4.png",
+            "sha256": "d04129b1fb86759434e4c46e65bb7ac1e0b5f453777de072726aa13e3d7e1201"
+          }
+        ],
+        "geometry": {
+          "near": 3461,
+          "far": 3649,
+          "intersection": 3323,
+          "union": 3787,
+          "drift": 562,
+          "shift": 2373,
+          "weight": 135264,
+          "lumaNear": 107.586,
+          "lumaFar": 108.554,
+          "fraction": 1.054,
+          "overlap": 0.877,
+          "residual": 35.718,
+          "change": 0.627
+        },
+        "shadow": {
+          "near": 4887,
+          "far": 3461,
+          "intersection": 3449,
+          "union": 4899,
+          "drift": 562,
+          "shift": 3526,
+          "weight": 162027,
+          "lumaNear": 88.457,
+          "lumaFar": 118.433,
+          "fraction": 0.708,
+          "overlap": 0.704,
+          "residual": 33.073,
+          "change": 0.72
+        },
+        "combined": {
+          "near": 4887,
+          "far": 3649,
+          "intersection": 3471,
+          "union": 5065,
+          "drift": 562,
+          "shift": 4356,
+          "weight": 234577,
+          "lumaNear": 89.848,
+          "lumaFar": 119.538,
+          "fraction": 0.747,
+          "overlap": 0.685,
+          "residual": 46.313,
+          "change": 0.86
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "test-wall-old",
+      "mode": "0",
+      "start": {
+        "at": "2026-12-22T13:01:49.678Z",
+        "chrome": 2
+      },
+      "hashes": {
+        "world/blossom.js": "1a1d1dc27ff2a5cf54d4ab2a099ca568a484b9e9f716d079093c543988b63a28",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "browser": "Chrome/159.0.8154.113",
+      "errors": [],
+      "runs": [],
+      "old": [
+        "world/blossom.js",
+        "plants/species.js"
+      ],
+      "served": {
+        "world/blossom.js": "9839960a60ff63ae97f2eba2c6a64e6eb5cc8c34f87dce28cb9ea394f362b002",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "16603b667d08b286ba2255f396bcc793aeed837594c3de4023c0e99ead089989",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "build": "[athens] boot timings (ms): {\"engineAndTerrainInit\":3000.5,\"buildTerrain\":3877.1,\"buildMonuments\":8305.1,\"buildAcropolis\":10344.6,\"buildWallsAndRoads\":11929.8,\"buildNeighborhoods\":18859.9,\"buildLivingProps\":19841.7,\"buildCrowds\":20061.1,\"waitAllAssets\":22626.2,\"prewarmInteriors\":22626.3,\"precompileShaders\":27842.1,\"firstFrameDone\":27871.3}",
+      "navigationMs": 31015,
+      "method": "Diagnostic only. Stand in architecture mode at 32 m. Render hidden, close without cast, close with cast, distant without cast and hidden. Force fresh shadow on each frame set. Restore the selected mesh. The central 368 by 226 pixels of the 1440 by 810 view are captured at scale one. Compare near without cast to far using stable hidden frames.",
+      "hits": {
+        "world/blossom.js": 1,
+        "plants/species.js": 4
+      }
+    },
+    {
+      "name": "test-wall-now",
+      "mode": "0",
+      "start": {
+        "at": "2026-12-22T13:02:46.004Z",
+        "chrome": 2
+      },
+      "hashes": {
+        "world/blossom.js": "1a1d1dc27ff2a5cf54d4ab2a099ca568a484b9e9f716d079093c543988b63a28",
+        "world/civic-plants.js": "ff7e1c1d3ca0a016955ac385c685a6d3cb38e6d5cf28d2eedcec149c7150ef3e",
+        "world/small-kit.js": "24b5c73bcf3a81a93241adc791951ce8c5f46d8969cfd84616924fab46fab52f",
+        "plants/species.js": "59a0c65e32496893da698235801debba9d445d7c0e9a8f3af77ddd4d1b93a4b6",
+        "city/public-places.js": "cc83508104204e9f28fa854650e52bc95eb91588f6ffd275d356c2385b8e6e6f",
+        "city/city-plan.js": "20cddc68390992a170f0fe3605505583f926b45834da2c7e02dbbc685835eb4d",
+        "city/athens_roads.js": "4bb479265f638442133ca2e903fad9f085b846cd4c6d6f2ee3b7f8d28005f60d",
+        "materials/gl-finish-shader.js": "24efa519b4a7a8f188c2017fbf8336403549bb63a74d5b4d0865cb8d9113b8df"
+      },
+      "browser": "Chrome/159.0.8154.113",
+      "errors": [],
+      "runs": [],
+      "build": "[athens] boot timings (ms): {\"engineAndTerrainInit\":2522.1,\"buildTerrain\":3404.2,\"buildMonuments\":7803.1,\"buildAcropolis\":9863.7,\"buildWallsAndRoads\":11440.8,\"buildNeighborhoods\":18354.3,\"buildLivingProps\":19392.9,\"buildCrowds\":19600.1,\"waitAllAssets\":21533.4,\"prewarmInteriors\":21533.4,\"precompileShaders\":26674,\"firstFrameDone\":26703.8}",
+      "navigationMs": 28143,
+      "method": "Diagnostic only. Stand in architecture mode at 32 m. Render hidden, close without cast, close with cast, distant without cast and hidden. Force fresh shadow on each frame set. Restore the selected mesh. The central 368 by 226 pixels of the 1440 by 810 view are captured at scale one. Compare near without cast to far using stable hidden frames.",
+      "hits": {}
+    }
+  ],
+  "method": "One ordinary on-foot camera per site. Same hour, 32 m distance, field of view, scale and placement. Temporarily change one mesh. Hidden, near without shadow casting, near with casting, far without casting, hidden. Refresh the light map at each state. These are untimed controls. Use central 368 by 226 crops from 1440 by 810 each at 1:1. Reject pixels whose hidden views drift by more than 9/255 in any RGB channel. Count a pixel as changed where both hidden views differ from a shown state by more than 13/255 in at least one channel. Union, intersection, far/near count and overlap (intersection/union) refer to the retained pixels. Residual is mean max-channel change across the union, on an 8-bit scale. Luma is Rec.709 weights applied to displayed channel values, including background in the union. Movement and minor texture variation can affect the result. geometry compares two models with casting off, shadow compares near with casting on against near with casting off, combined compares the two runtime configurations. In the shadow comparison far denotes the near model with casting off."
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:59:18.803Z",
+  "task": "services",
+  "who": "topography",
+  "title": "An intact gate still needs the longer release",
+  "paragraph": "Gate-value replayed all 308 original arrival and fixed-point controls byte for byte. Shortening only the shifted release to 450 mm makes all 60 reader cases touch cart 3 despite waiting. At 16.5 m all 252 steering trials meet the local checks. Removing preparatory floor queries changes support fields on 148 earlier approaches, with the same clocks, contacts and ring tests.",
+  "image": "docs/coordination/visuals/gate-value-contrast-20261219.png",
+  "caption": "Paired loaded cart margins for early and late release alongside seven lateral changes at the bend.",
+  "source": "docs/coordination/evidence/gate-value-controls-20261219.jsonl",
+  "hash": "f3bd0ef37201fe6dc32ffccf4ac52a9762eb819282b1892fe6ddf25c2ddff39e"
+}

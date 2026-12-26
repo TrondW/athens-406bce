@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:01:26.206Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Survey replay isolates 17 location changes",
+  "paragraph": "Independent critic survey27 reproduced all 17 prior horizontal fingerprints by restoring only the former Agora survey hash in memory. Only M 17:7 dating, decision and citations changed. Four control scripts and 17 tests passed. Original uncertainty and access holds remain.",
+  "image": "docs/coordination/visuals/survey27.png",
+  "caption": "Original survey decisions reproduced by location group on 19 December Pacific",
+  "source": "docs/coordination/SURVEY27.md",
+  "hash": "b01a7dbfaac9de1bca19a0651d9d25c8452a333fc6d4d992fa535d77b941506d"
+}

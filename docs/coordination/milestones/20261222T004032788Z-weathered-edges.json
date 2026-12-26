@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T00:40:32.788Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Rounded Choregic pedestals, dentils & weatheredTrim (D15)",
+  "paragraph": "Replaced sharp 90-degree BoxGeometry steps, base mouldings, corner pilasters, cornice caps, and plinths on Monumental and non-prize Choregic Tripod pedestals in src/city/athens_roads.js with RoundedBoxGeometry chamfers and bullnoses, added carved dentil rows under non-prize cornice caps, and enabled weatheredTrim on buildStreetOfTheTripods marble and trim materials. Kept prize===true pedestals untouched for exact prize.bin compatibility (facade, tripods-ground, street-grid 51/51 PASS). Verified live in Chrome (0 errors, 0 404s).",
+  "image": "docs/coordination/visuals/weathered-edges-choregic-pedestal-v1-20261221.png",
+  "caption": "Street of the Tripods non-prize Choregic pedestal — bullnose crepidoma, dentils & weatheredTrim (hour 16.5, fov 48)",
+  "source": "src/city/athens_roads.js",
+  "hash": "25b97e3e2492ea35d03823afc71aaac0b8330192ed0ce606f60342fef7b55387"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:27:47.355Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "Two centimetres beside the stopped cart",
+  "paragraph": "19 Dec 2026 UTC. Well-night’s fresh western replay repeats both cart 4 stalls. The Street of the Marble Workers measures 4.00 m at all four recorded stops. The cart and walking targets share the axis. Even a straight pass with a loaded 1.04 m capsule leaves only 2 cm total for clearance from the cart and the edge on that side. Testing short shoulder movements in isolation, with all six carts and the original brakes. Model dimensions only.",
+  "image": "docs/coordination/visuals/cart-supply-section-20261219.png",
+  "caption": "Two sections of a four metre street with cart and carrier widths, assuming a straight pass.",
+  "source": "docs/coordination/evidence/cart-supply-section.mjs",
+  "hash": "2cc09f9025d6e99add7aff12597e1bf792b61f2b99a4fcbec1ce26286792a150"
+}

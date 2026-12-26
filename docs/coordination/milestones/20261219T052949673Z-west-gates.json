@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T05:29:49.673Z",
+  "task": "west-gates",
+  "who": "helium-perf-fix",
+  "title": "Pre-allocate water RT, bound doves, gate 0.08 s shadow cadence",
+  "paragraph": "Fixed three verified frame-hitch amplifiers from HELIUM-HITCH-PROFILE-20261218.md: (1) gl-water.js (c6cd14947552) pre-allocates the planar reflection RT and DepthTexture at drawing-buffer scale via initRenderTarget while preserving dynamic resize and the frame-0 sun.shadow.map guard; (2) gl-doves.js (8eee1c575a0b) adds conservative flock boundingBox/boundingSphere (527.8 m), per-bird hasShadowCaster, and upload deduplication; (3) gl-engine.js (fb6c6442b1f4) gates 0.08 s shadow cadence on live actors in the sun frustum. 75/75 unit tests pass; live Chrome trace pending.",
+  "image": "docs/coordination/visuals/helium-r2-westgates-inhabited-20261218.png",
+  "caption": "Baseline ?inhabited&last=2 before RT pre-alloc and dove/shadow cadence fixes (maxMs 449.9 ms)",
+  "source": "docs/coordination/HELIUM-HITCH-PROFILE-20261218.md",
+  "hash": "01a1e1df81e12e61e85f4eb38bfc8db9040579563000bfebfbe2ed7d0ea56718"
+}

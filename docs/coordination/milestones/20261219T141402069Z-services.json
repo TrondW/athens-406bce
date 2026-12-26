@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:14:02.069Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Correct the occupied controls and extend the approach",
+  "paragraph": "east-bank-turn corrects the count in East Bank 07. All four no-yield starts hit the waiting person. Only two stall. The reverse starts return after 157 and 154 ticks of contact. All 144 yielding centre trials still clear both exchanges. Extending the approach at X 77 and measuring full separation after the pass restores 32 of 32 re-entries. At X 85 a larger northward sidestep enters the rush allowance. The unmodified upstream inlet remains restrictive.",
+  "image": "docs/coordination/visuals/east-bank-turn-space-20261219.png",
+  "caption": "Correction to the earlier occupancy panel and separate challenge with two holder widths and both shoulders.",
+  "source": "docs/coordination/evidence/east-bank-turn-space.mjs",
+  "hash": "a385c0b0a25accb9771d8ed7ffad620d74feab332bd83930c7ff501815a8ff2a"
+}

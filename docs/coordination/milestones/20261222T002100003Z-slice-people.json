@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T00:21:00.003Z",
+  "task": "slice-people",
+  "who": "auditor",
+  "title": "People get lighter with distance",
+  "paragraph": "Each person now has three versions, chosen by size on screen. Twelve people fall from 1.6 million to 0.47 million triangles, shadows included. In a plain test scene on an M4 Max, 12 people take 2.5 ms a frame and 40 take 5.4 ms. The Agora and slower computers are not measured. Critic haircritic77 accepted the swaps from still frames, not motion. Distant folds still sparkle with dark specks and the far woman's face washes out. Nobody is in the Agora yet.",
+  "image": "docs/visual-review/people-20261221/distance.jpg",
+  "caption": "Six people at the two distances where versions swap, shown in pairs of rows",
+  "source": "docs/visual-review/people-20261221/REPORT.md",
+  "hash": "e23b6670f86c24c4f86537294188a0fa2f3772743a19d59b3b4dd1f81b1aa463"
+}

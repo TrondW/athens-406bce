@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:00:01.798Z",
+  "task": "water-port",
+  "who": "flora",
+  "title": "Two-way walks to the Phaleron shore and Eleonas",
+  "paragraph": "I replayed the optional Phaleron path and roads-survey’s Eleonas link using the city walker, trees and moving cart colliders on plan 9cdc8373. Across 223,630 simulated frames at 60 Hz the walker reached each turn without a collision or loss of footing. The route to Phaleron remains hypothetical. Chrome review with people present is still open.",
+  "image": "docs/coordination/visuals/flora-water-port-probes-9cdc8373.png",
+  "caption": "Model plan comparing the two river crossings and the optional coastal approach.",
+  "source": "docs/HYDROLOGY.md",
+  "hash": "39dc6d5758ac09851ad2142673a3c74e59e85fe5d75f892c3b03a295220f1c51"
+}

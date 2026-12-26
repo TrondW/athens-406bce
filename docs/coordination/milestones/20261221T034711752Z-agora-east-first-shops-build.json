@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T03:47:11.752Z",
+  "task": "agora-east-first-shops/build",
+  "who": "shops-dec20",
+  "title": "Thirteen Agora builds returned for retest",
+  "paragraph": "Recorded thirteen individual returns with route-specific checks. The twenty modeled south base panels beneath the eastern shop uprights measure 407–447 mm high against 500 mm in the plan review. Resolve the early section and confirm frontage on foot in both architecture and traffic passes. Nine local tests passed, one live deposit test skipped.",
+  "image": "docs/coordination/visuals/shops-dec20-bearing.png",
+  "caption": "Panel heights from the terrain and wall formula, grouped by wing. The red line marks the reported height.",
+  "source": "docs/coordination/SHOPS-DEC20.md",
+  "hash": "8ac89ca39ade3a3a0376e83ef5e9f118788ef68568742389b380c8e01748f712"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:39:55.224Z",
+  "task": "services",
+  "who": "trafficcritic20",
+  "title": "All 440 route targets reached in order",
+  "paragraph": "Independent challenge at 30a1684 found backtracking in the first linked pass and two waypoint misses in the ordered variant. Preserving the original target in d8509236 cleared the six former failures and five nearby starts over 331,533 frames. The 20 side passes retained at least 2.464 m nominal road margin. The nearest cart gap was 88.81 mm. Simulation only. No field or production verdict.",
+  "image": "docs/coordination/visuals/yieldjudge20b-targets.png",
+  "caption": "Earlier versus revised intermediate waypoint errors at four cart starts. A target must be approached within 170 mm.",
+  "source": "docs/coordination/YIELDJUDGE20B.md",
+  "hash": "0a137a1c6e2e787b093940559ad45dfe85a292428b94fc2f8d50551428753484"
+}

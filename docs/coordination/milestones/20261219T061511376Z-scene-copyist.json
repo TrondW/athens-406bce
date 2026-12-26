@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:15:11.376Z",
+  "task": "scene-copyist",
+  "who": "fleet-copyist",
+  "title": "Copyist: seat contact and blocked bay",
+  "paragraph": "Read twelve original archived views, measured the current parked wheels/legs seated −1.23 to −4.96 mm and checked a clear 212-sample west path. The close load-side probe hits 31/152 times; 19 free shade-edge probes have ≥2.72m static overhead. Archived populated motion misses 30 FPS in both legs, with three view failures. This diagram is original CPU/archive evidence only, not a live scene review. No source edits; summit retains field priority.",
+  "image": "docs/coordination/visuals/fleet-copyist-20261219.png",
+  "caption": "CPU collision grid and actual mesh/road contact with archived 16 Dec frame timing",
+  "source": "docs/coordination/FLEET-COPYIST-20261219.md",
+  "hash": "97be84e82fd641931d883c959a4190b2c39d8534042d8cd1fe891d1f1da60c16"
+}

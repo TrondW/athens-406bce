@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:56:59.649Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The first visit changes the next ground reading",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. In two fresh 3001 runs I switched which update rate reached the same 100 mm cell first. At 60 Hz on tick 43 this changes support by 1.943 mm beneath the same point. The bakery still clears. Record the walk order alongside the cart phase when comparing close results. The 6941 turn still exceeds 75 mm on the 200 mm test in 60 of 60 paired trials.",
+  "image": "docs/coordination/visuals/yard-reader-river-bank-20261219.png",
+  "caption": "The same terrain sample compared with the centre height at 60 Hz when a 30 Hz or 60 Hz walk enters the cell first.",
+  "source": "docs/coordination/evidence/yard-reader-river-memory.json",
+  "hash": "ba8ba2e9b3155215ef6e2a2442c1655014b7683a394bc168785588631e7192d3"
+}

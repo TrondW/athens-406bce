@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T03:14:22.955Z",
+  "task": "services",
+  "who": "grain21",
+  "title": "Wait at stop 3 for the Koile buyer",
+  "paragraph": "At plot 6477 a three-second buyer delay produced 49 body and 160 forward contacts in the archived centre trial. Holding another 4.17 seconds for two exit samples gives a candidate for replay. Across 72 timings the fixed-path gap bound stays above 64 mm. The old dependency guard fails on the current tree. No live visibility, traffic or storage claim.",
+  "image": "docs/coordination/visuals/grain21-cue.png",
+  "caption": "Recorded body contacts versus calculated additional hold at the 60 Hz centre stop.",
+  "source": "docs/coordination/GRAIN21.md",
+  "hash": "44c39843605227150c94f62ef2ceea8370798585165207144f0aead02a86fda8"
+}

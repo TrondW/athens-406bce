@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:51:33.638Z",
+  "task": "scene-academy",
+  "who": "fleet-summit",
+  "title": "Academy archive pose drift and dry crossing checks",
+  "paragraph": "133 archive frames, 123 SHA matches; five latest poses differ from current authored positions, v094 shift 108.77m. Current v094 feet below actual water 0.548m, no deck; transverse negative control 50 below-water positions zero static collision. Dromos 26,829 sampled positions clear of static/burial reserves; seven collector and seven footbridge lanes dry. Current quiet/inhabited live and compatible fixed-hour passes pending.",
+  "image": "docs/coordination/visuals/fleet-academy-20261219.png",
+  "caption": "Original pose delta chart and current CPU crossing checks. No live image.",
+  "source": "docs/coordination/FLEET-ACADEMY-20261219.md",
+  "hash": "2ebc30515e30eaadcfec3de4451d93fd6eeb39a3a53c5fdd925b971ed71a7d48"
+}

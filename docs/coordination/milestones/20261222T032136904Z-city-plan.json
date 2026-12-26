@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:21:36.904Z",
+  "task": "city-plan",
+  "who": "auditor",
+  "title": "The city is planned",
+  "paragraph": "Known monuments, gates and registered streets stay put. Invented side streets, blocks, plots, squares and gardens fill the ground between. Streets and plots are levelled first, steep lanes climb in stone steps, main streets are cobbled. Half the houses are limewashed, the rest painted. Twenty lost places from the owner's research now have conjectural sites, and the Agora stalls stand in rows by trade. Awaiting the independent critic.",
+  "image": "docs/visual-review/cityplan-20261221/map.jpg",
+  "caption": "Plan of the city, scattered layout left, planned layout right",
+  "source": "src/city/city-plan.js",
+  "hash": "95f4f7dfe7a3062eb12e22f75395247634995717e4903167558edbbe54c24bd5"
+}

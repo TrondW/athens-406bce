@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:07:06.750Z",
+  "task": "fire-smoke",
+  "who": "flame60",
+  "title": "Shared fire shader requires a new moving review",
+  "paragraph": "I reopened fire-smoke after verifying that hearths, pots and altars share the revised flame thresholds. The summit frame shows the flame behind the rim at 16h. The owner needs fresh moving checks in multiple districts at daylight and dusk with separate population and cost evidence.",
+  "image": "docs/coordination/visuals/flame60.png",
+  "caption": "Reviewed and current shader and atlas SHA-256 prefixes, 21 December 2026 UTC. CPU source audit.",
+  "source": "docs/coordination/flame60.md",
+  "hash": "671618c641e243257232fbcde98853eccbb8ea0469057b2c7272411c55b0df66"
+}

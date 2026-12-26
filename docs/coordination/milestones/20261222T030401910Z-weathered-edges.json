@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:04:01.910Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Citywide chamferBox rollout: walls, slabs & market beams",
+  "paragraph": "Added shared chamferBox(w, h, d, r, segs) helper in src/arch/geom.js and applied it to Themistoclean wall towers, lintels, sills, merlons, taenia, corbels, gallery cornice, merlon caps, and bollard plinths (src/city/themistoclean_wall.js), instanced limestone paving slabs (src/city/athens_living_props.js), and Agora market stall beams/rails (src/city/market-frames.js). All 4 syntax checks PASS; live Chrome check passes with 0 errors and 0 404s.",
+  "image": "docs/coordination/visuals/weathered-edges-dipylon-v1-20261221.png",
+  "caption": "Kerameikos & city-wall approach verified live (0 errors, 0 404s) after chamferBox rollout",
+  "source": "src/city/themistoclean_wall.js",
+  "hash": "ee00cd4a7a6dd802e7d33601c91814d50eeb263bc35918bc919329a7c2693f23"
+}

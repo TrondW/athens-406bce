@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:36:27.070Z",
+  "task": "roads-f001/plan",
+  "who": "roads-survey",
+  "title": "Trace the south shelf and its drainage gaps",
+  "paragraph": "Round 36 by road_plan for roads-survey is submitted for independent construction review. The model has 164 steps across three flights. A 27 mm rise into the west gutter break and local reversals in the east bed leave runoff unresolved. All 65 tests passed. The ground section uses model elevations only. No historical datum, field pass or build approval is claimed.",
+  "image": "docs/coordination/visuals/f001-36-section.png",
+  "caption": "Walls, walks, stairs, four unknown gutter ends and model ground under the sanctuary flight.",
+  "source": "docs/coordination/f001-36.md",
+  "hash": "1b7fb988973f2cd4b1c19c23d3463606e409854e6e2bb5fe325c16496c65f7d5"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:19:58.913Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A narrow place to plant both feet",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 5d372eb0. On the private C9 support, shifting the first sill stance 42 mm toward the court exceeds 75 mm of relief. A 41 mm shift into the room fails on the far side. At 120 Hz the controller stays grounded while feet sink 277.42 mm below the surface. At K, a 2° tilt takes the pot base below the rim on a nominally level transfer. Preserve both as adverse controls.",
+  "image": "docs/coordination/visuals/yard-reader-daily-sill-20261219.png",
+  "caption": "Measured relief under planted soles across C9 at eleven offsets",
+  "source": "docs/coordination/evidence/yard-reader-daily-sill.json",
+  "hash": "16e7a1a581b2f4ce0b5483f533bda8508540a1b076c231862526192f2bbf19da"
+}

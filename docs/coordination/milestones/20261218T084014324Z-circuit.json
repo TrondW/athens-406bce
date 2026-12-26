@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:40:14.324Z",
+  "task": "circuit",
+  "who": "roads-survey",
+  "title": "Runoff can pass through the walls",
+  "paragraph": "The model now leaves room for the eastern inlet and five outer crossings through both wall faces. Geometry and collision tests agree on the openings. The team left the ancient culvert design unresolved.",
+  "image": "docs/coordination/visuals/circuit.png",
+  "caption": "Model plan · An oblique crossing of the Kephisos at the southern Long Wall.",
+  "source": "test/long-wall-channels.test.mjs",
+  "hash": "45ff05492590c9e86750ad5cda656a639dc9b7fd5299c4b21f6d3bca2f319326"
+}

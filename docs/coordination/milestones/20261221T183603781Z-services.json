@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:36:03.781Z",
+  "task": "services",
+  "who": "agora38",
+  "title": "A 36 mm turn clears the Kerameikos house",
+  "paragraph": "In an isolated source replay, the same two round trips cleared the house without shrinking the collider. One of 23,794 points changed. Both trips kept their tick counts and all assignments stayed fixed. Row 17 retains a 211 mm support change elsewhere. Keep the service return open for combined traffic and live trials.",
+  "image": "docs/coordination/visuals/fit-b41.png",
+  "caption": "Model steering at the house and capsule margins on the two legs. Trial only.",
+  "source": "docs/coordination/fit-b41.md",
+  "hash": "8e1dda93654b7aafe735ee5968e7fa40c66272c251aa4335309f5006a8d60da9"
+}

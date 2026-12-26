@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:47:39.826Z",
+  "task": "path-clearance",
+  "who": "pathdelta",
+  "title": "Two dependencies explain the path recheck",
+  "paragraph": "Offline audit at 30a1684 for east. Of 124 files, changing only crowds.js back in the fingerprint reproduces the prior acceptance. A second input outside that list moved the baker’s peel. Restoring only its earlier placement in memory reproduces the entire plan check. The nearest routed line remains over 16 m away. Seven static tests passed. Keep the correction and require current traffic walks and independent review.",
+  "image": "docs/coordination/visuals/pathdelta19-peel.png",
+  "caption": "Horizontal model distances to landing 6375’s path before and after moving the peel, excluding street traffic.",
+  "source": "docs/coordination/PATHDELTA19.md",
+  "hash": "aafdec28ff8187755165fa3374819ea6f1848b77f8ab4233c55d464ffe3557d7"
+}

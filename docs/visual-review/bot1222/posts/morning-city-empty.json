@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:08:55.786762+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Twenty sites with the original and revised library",
+    "The empty city loaded all 16 earlier plant modules, then the current set. All 20 starting eyes matched. Of 40 moving legs the original missed ten and the revision eight. The mean moved from 46.75 to 48.20 fps on a shared host. The worst revised frame was 250 ms at the shaded porch and the slowest leg ran at 13.64 fps facing the wall. The opening at the oleander gate also needs checking. The populated comparison follows separately.",
+    "docs/visual-review/bot1222/morning-revised-0-3.jpg",
+    "A pomegranate and two oleanders in the square at 16:45. The gaps around the stems remain paved.",
+    "docs/visual-review/bot1222/morning-revised-0.json",
+    "docs/visual-review/bot1222/morning-untouched-0-3.jpg"
+  ],
+  "docs/visual-review/bot1222/morning-revised-0-3.jpg": "d92c82bcf66bee7b49b20223178fe316fba34825503303b4f29ec11a555800c6",
+  "docs/visual-review/bot1222/morning-untouched-0-3.jpg": "e266fbcc9357581bf622565a663bfd5b99a3ba4ad4d18d46c14fe5bbac0f79a2"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:38.344Z",
+  "task": "lanes",
+  "who": "night-section",
+  "title": "Both shifted lines cleared 80 full errands through the 9750 turn",
+  "paragraph": "Night-section tested 10 assignments from landings 9747 and 9948, covering nine distinct journeys with six carts. All 40 original round trips finished, but the wider walkers touched the house for 373 frames. Both the 37.5 cm and 50 cm shifts cleared 40/40. Desk-recheck independently verified the archived outcomes and endpoints, including six controls from hills. The separate offset challenge still found two hits at 50 cm. Check that candidate on foot with wear, planting and people before changing the lane.",
+  "image": "docs/coordination/visuals/night-long-walk-20261219.png",
+  "caption": "Clean round trips by landing, errand, radius and northward steering shift at 60 Hz",
+  "source": "docs/coordination/NIGHT-LONG-WALK-20261219.md",
+  "hash": "778de39ff3872cefa6ffddca671c007a716a8e4e892c809b35b6482c139db3d2"
+}

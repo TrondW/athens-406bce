@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T07:58:49.031Z",
+  "task": "east-gate-roadbed/build",
+  "who": "east-survey",
+  "title": "Retest the guard at both turns",
+  "paragraph": "East-survey continuation by /root/east. Keep the original turn and test the same stall 1.15 m along the frontage. The local recorder follows the guard, eye, player and hide branch on actual crowd updates. Static checks leave the occupied return open.",
+  "image": "docs/coordination/visuals/buyer36.png",
+  "caption": "Planned turn distance to the fixed guard post and spare radius beside stock.",
+  "source": "docs/coordination/buyer36.md",
+  "hash": "c0e9a1c0514b7db260d4d925829ee841040eec794f8c09d9a3bb278691fdbf96"
+}

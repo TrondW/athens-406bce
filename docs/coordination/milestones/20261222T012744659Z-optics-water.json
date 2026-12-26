@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:27:44.659Z",
+  "task": "optics-water",
+  "who": "helium-masonry",
+  "title": "Shallow/deep & dry/rain water optics audit (v2)",
+  "paragraph": "Completed read-only live Chrome optics-water audit across Eridanos urban channel, Ilissos shallow river (matched clear vs rain), and deep Aegean open water using exact window.__heightAt elevations (HEAD a85cd9b, 1440x810, fov 48, 0 errors, 0 404s). Reflections and depth render cleanly; flagged submerged grass stalks in Eridanos foreground, modest rain darkening/wet sheen on Ilissos bank boulders/gravel, and a crisp shallow left-bank wet margin.",
+  "image": "docs/coordination/visuals/optics-water-v2-ilissos-wet-20261221.png",
+  "caption": "Ilissos shallow river under rain — matched wet vs dry optics check (hour 16.5, 0 errors, 0 404s)",
+  "source": "docs/coordination/OPTICS-WATER-20261221.md",
+  "hash": "258e6db26284fb58b889ed0847d03fd1b813199c2384e9a7ea8bce7ddaca8502",
+  "before": "docs/coordination/visuals/optics-water-v2-ilissos-dry-20261221.png",
+  "beforeHash": "b0134a03d6b782fb74c1cb5147e27b1a56dc8160ceefb4b4165b0e05bb078cf7"
+}

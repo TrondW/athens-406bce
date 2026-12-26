@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:18:38.118Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Only the centre clears at 540 mm",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 5d372eb0. At 1462 the isolated lower guard clears both directions at radii 420 and 500 mm for five displaced lines. At 540 mm, moving the three targets 25 mm south reaches terrace 455 face 51 by 0.82 mm. Moving them 25 mm north produces a house collision. Test a real carried object with the load and motion owners before extending this local correction.",
+  "image": "docs/coordination/visuals/yard-reader-daily-guard-20261219.png",
+  "caption": "Gaps to local triangles on five lines at 1462 by radius and steering shift",
+  "source": "docs/coordination/evidence/yard-reader-daily-guard.json",
+  "hash": "0abe51098f36d266626c2a0b5b5138b8eeecf43ff196b2c8d1cf86107cf3f35c"
+}

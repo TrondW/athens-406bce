@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T02:40:05.502Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "34 Lost/Hypothesized Sites & 4-Wave City Planner Plan",
+  "paragraph": "Expanded data/manifests/lost_places_406bce.json to 34 sites (18 attested-unlocated + 16 hypothesized-conjectural) across 4 city-planner construction waves (W1 Agora heart: 7, W2 Old civic quarter: 8, W3 Courts & demes: 13, W4 Suburbs & Piraeus: 6). Added docs/CITY_PLANNER_LOST_SITES_PLAN.md, Tier/Wave filters in docs/LostPlaces.html, and updated docs/HISTORICAL_BIBLE.md. Verified npm run history:check 16/16 PASS.",
+  "image": "docs/coordination/visuals/masonry-lod-18m-20261221.png",
+  "caption": "4-wave City Planner Construction Plan covering 34 lost & hypothesized Athenian sites",
+  "source": "docs/CITY_PLANNER_LOST_SITES_PLAN.md",
+  "hash": "b94995852370e509aff6f855aa93d10169c7d7005363eb16c077c1485bacee64"
+}

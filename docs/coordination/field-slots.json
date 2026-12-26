@@ -1,0 +1,965 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "5173128e-b0a8-4822-a941-dcc13b585e2f",
+      "at": "2026-12-21T15:42:15.434Z",
+      "action": "book",
+      "task": "water-port",
+      "holder": "flora",
+      "profile": "chrome",
+      "channel": "water38",
+      "purpose": "motion",
+      "expectedBuild": "db24f5b397267713ea5b6e7cae1291883fda8478b0d91ff3a10b47c5b35fbc43",
+      "receipt": {
+        "path": "docs/coordination/water36.md",
+        "sha256": "e66de52d84d2a7c21156f607e68faaf77afe053d4eb231a1a7b46e4ffc6bf47c"
+      },
+      "note": "Coordinator granted exclusive Chrome slot to water38 under Flora. Port model fingerprint, foreground motion only."
+    },
+    {
+      "id": "57c3832d-8ac5-469f-b416-0e6ded4f8059",
+      "at": "2026-12-21T16:06:20.909Z",
+      "action": "release",
+      "booking": "5173128e-b0a8-4822-a941-dcc13b585e2f",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "db24f5b397267713ea5b6e7cae1291883fda8478b0d91ff3a10b47c5b35fbc43",
+      "task": "water-port",
+      "channel": "water38",
+      "receipt": {
+        "path": "docs/coordination/water38-retest.md",
+        "sha256": "fed49640f865b35156fc921f0daab203fd65de95404e7f78d5516e3dbea4ac3f"
+      },
+      "note": "Water38 Chrome tab closed, both servers stopped, transient files removed. Local motion archives out/water38-live and out/water38-trial. Stable port model, gravel-only production change and separate planting trial."
+    },
+    {
+      "id": "9d04b235-d394-4fbc-ba94-c7db212b4df3",
+      "at": "2026-12-21T17:07:58.479Z",
+      "action": "book",
+      "task": "planting",
+      "holder": "flora",
+      "profile": "chrome",
+      "channel": "water39",
+      "purpose": "motion",
+      "expectedBuild": "bbd251d004be373e9f6f81a319b2f43440bf561be69a4b383b3a6e7e0139fe10",
+      "receipt": {
+        "path": "docs/coordination/water38-retest.md",
+        "sha256": "fed49640f865b35156fc921f0daab203fd65de95404e7f78d5516e3dbea4ac3f"
+      },
+      "note": "Director renewed exclusive slot for fresh matched baseline before field filter. Gravel held at 10516077958c."
+    },
+    {
+      "id": "860bee1a-e6e5-4739-910e-e91c9de35098",
+      "at": "2026-12-21T17:10:14.220Z",
+      "action": "release",
+      "booking": "9d04b235-d394-4fbc-ba94-c7db212b4df3",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "bbd251d004be373e9f6f81a319b2f43440bf561be69a4b383b3a6e7e0139fe10",
+      "task": "planting",
+      "channel": "water39",
+      "receipt": {
+        "path": "docs/coordination/water39-before.md",
+        "sha256": "12c19c75be8cc9b2829bdf8c296ceedb6d88c76707562d5a9dff5befb4292587"
+      },
+      "note": "Closed baseline tab and stopped server after recording 8/8 legs."
+    },
+    {
+      "id": "f1cc775e-c5ec-4eb8-9810-18915a13609b",
+      "at": "2026-12-21T17:10:14.700Z",
+      "action": "book",
+      "task": "planting",
+      "holder": "flora",
+      "profile": "chrome",
+      "channel": "water39-installed",
+      "purpose": "motion",
+      "expectedBuild": "1e52db1802c35d1aa7ea1d071e3ccf3d0c7274cfb7ab3e23f7ad847802e53eea",
+      "receipt": {
+        "path": "docs/coordination/water39-before.md",
+        "sha256": "12c19c75be8cc9b2829bdf8c296ceedb6d88c76707562d5a9dff5befb4292587"
+      },
+      "note": "Director authorized matched installed pass under the same exclusive allocation, independent hills check."
+    },
+    {
+      "id": "ecbe31cc-7a66-4597-9680-be54776088a2",
+      "at": "2026-12-21T17:12:59.871Z",
+      "action": "release",
+      "booking": "f1cc775e-c5ec-4eb8-9810-18915a13609b",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "1e52db1802c35d1aa7ea1d071e3ccf3d0c7274cfb7ab3e23f7ad847802e53eea",
+      "task": "planting",
+      "channel": "water39-installed",
+      "receipt": {
+        "path": "docs/coordination/water39-installed.md",
+        "sha256": "58f2bf452cb598e2aa9477da6a49c8a2b37315ccc270e1f7ceb9d235e899af07"
+      },
+      "note": "Both installed city runs archived. Closed tab, stopped server and verified removal of temporary runner."
+    },
+    {
+      "id": "dc0ab589-b4d0-4e98-895a-3309edaafb0a",
+      "at": "2026-12-21T18:20:28.126Z",
+      "action": "book",
+      "task": "water-port",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "water40",
+      "purpose": "motion",
+      "expectedBuild": "db24f5b397267713ea5b6e7cae1291883fda8478b0d91ff3a10b47c5b35fbc43",
+      "receipt": {
+        "path": "docs/coordination/evidence/water40.sha256",
+        "sha256": "ebe0f6c08c0f0388aaa150a12601fe49f71a4ffeca4a4bcc08776df3c7ce1b27"
+      },
+      "note": "Coordinator granted exclusive foreground Athena Chrome. Both whole port gate routes and reverses, no timing certification."
+    },
+    {
+      "id": "1b6f6361-ac55-4d52-830e-d9d2b4bcb0bf",
+      "at": "2026-12-21T18:55:55.164Z",
+      "action": "release",
+      "booking": "dc0ab589-b4d0-4e98-895a-3309edaafb0a",
+      "holder": "flora",
+      "outcome": "aborted",
+      "actualBuild": "1de62a687c75cec3ab7b8ffaa5707de1721835cd959860c4a18a4371c75abe7c",
+      "task": "water-port",
+      "channel": "water40",
+      "receipt": {
+        "path": "docs/coordination/evidence/water40-controls.jsonl",
+        "sha256": "9ceb736914cf49112d6a29877f4028319ada955efaaea96b8e5efa3c54bf7c4a"
+      },
+      "note": "Asty complete in quiet and inhabited. Two Middle interruptions over 316 seconds with W lost. Seawall changed between city epochs. Stopped, closed tab and server and verified runner removal."
+    },
+    {
+      "id": "575325d0-ab95-462c-8f15-a68191bbff33",
+      "at": "2026-12-21T18:56:19.837Z",
+      "action": "book",
+      "task": "pacing",
+      "holder": "topography",
+      "profile": "athena",
+      "channel": "pulse42",
+      "purpose": "diagnostic",
+      "expectedBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse42.sha256",
+        "sha256": "c8995d7e96cb6e3923af117defe020274a6401453b3da21a76c3507e3d5c69fd"
+      },
+      "note": "Owner delegated hills38. Water40 confirms cleanup and release at 18:55:55 UTC. One 240s bounded summit diagnostic with current gl-optics input. No timing certification."
+    },
+    {
+      "id": "5878f949-c3ba-49d4-a87a-f7ca14f199fc",
+      "at": "2026-12-21T18:59:31.691Z",
+      "action": "release",
+      "booking": "575325d0-ab95-462c-8f15-a68191bbff33",
+      "holder": "topography",
+      "outcome": "completed",
+      "actualBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "task": "pacing",
+      "channel": "pulse42",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse42-live.json",
+        "sha256": "f11991dea43598dae4544f0eed7dd3db466b8cc7aa9d921020f497882752f349"
+      },
+      "note": "Single diagnostic summit capture saved. Tab closed and verified missing. One-shot server exited cleanly. All source hashes stable. Both west climbs still fail the screen."
+    },
+    {
+      "id": "ca25b98d-b101-4561-93d3-a81bd46f285b",
+      "at": "2026-12-21T19:01:43.743Z",
+      "action": "book",
+      "task": "water-port",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "water57-before",
+      "purpose": "motion",
+      "expectedBuild": "1de62a687c75cec3ab7b8ffaa5707de1721835cd959860c4a18a4371c75abe7c",
+      "receipt": {
+        "path": "docs/coordination/evidence/water57-before.sha256",
+        "sha256": "0086ce54028225e2abbce5d4fb2c23ddf0718e5e41dbf25531ed8bee1f109668"
+      },
+      "note": "Coordinator explicitly cleared Athena. Matched 28 m quay approaches before port57. Diagnostic timing only."
+    },
+    {
+      "id": "3c8d7406-5d43-4c1d-88a8-7d655f3442c3",
+      "at": "2026-12-21T19:03:45.375Z",
+      "action": "release",
+      "booking": "ca25b98d-b101-4561-93d3-a81bd46f285b",
+      "holder": "flora",
+      "outcome": "aborted",
+      "actualBuild": "1de62a687c75cec3ab7b8ffaa5707de1721835cd959860c4a18a4371c75abe7c",
+      "task": "water-port",
+      "channel": "water57-before",
+      "receipt": {
+        "path": "docs/coordination/visuals/water57-central-before.jpg",
+        "sha256": "7b17b76a9e2123a1f9191e1381e1b46c320df3f3fd3cc7666986ca9ff7d85c00"
+      },
+      "note": "Quiet 4 legs and both client checks 1de62a68. New 5fd0eecb at inhabited startup. Guard rejected it and no legs ran. Tab and server closed, temporary runner removed."
+    },
+    {
+      "id": "bf1b4ed3-f5ac-438d-858f-629b4b8a442f",
+      "at": "2026-12-21T19:03:56.742Z",
+      "action": "book",
+      "task": "water-port",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "water57-tide",
+      "purpose": "motion",
+      "expectedBuild": "5fd0eecbf3b80fe7cbfa4c72e0e4f4ff4709c9c5be268139b394be0275a0da55",
+      "receipt": {
+        "path": "docs/coordination/evidence/water57-tide.sha256",
+        "sha256": "77e9b9305549988e5aff8dc4c81827ce736ec4c7abd37202522e3aed67fd64fd"
+      },
+      "note": "Coordinator granted fresh exclusive slot. Port57 native two-mode short quay proof with server hash checks."
+    },
+    {
+      "id": "2aa48b15-0881-4274-b5b8-f59b0eef67f5",
+      "at": "2026-12-21T19:06:25.687Z",
+      "action": "release",
+      "booking": "bf1b4ed3-f5ac-438d-858f-629b4b8a442f",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "5fd0eecbf3b80fe7cbfa4c72e0e4f4ff4709c9c5be268139b394be0275a0da55",
+      "task": "water-port",
+      "channel": "water57-tide",
+      "receipt": {
+        "path": "docs/coordination/evidence/water57-tide.jsonl",
+        "sha256": "1aaab53ef0fead45b3253c0420fc901270a37f9dc3ecdcb76459175a7d7b3591"
+      },
+      "note": "All eight legs archived. Closed reference tab, stopped server, verified runner removal and rechecked source."
+    },
+    {
+      "id": "86511632-4f2a-445a-88cb-489f0c00d4c3",
+      "at": "2026-12-21T19:06:45.410Z",
+      "action": "book",
+      "task": "water-port",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "water57-caps",
+      "purpose": "motion",
+      "expectedBuild": "52f5d64360671568444eb938d9fb6b9fde902621eb143d9654bf07fe475afc0c",
+      "receipt": {
+        "path": "docs/coordination/evidence/water57-caps.sha256",
+        "sha256": "2780359240f382673607c398c9d279bc00b6598a7c179558ba9896afbcc34fae"
+      },
+      "note": "Coordinator granted fresh exclusive slot. Port57 native two-mode short quay proof with server hash checks."
+    },
+    {
+      "id": "3fc18942-9097-4d50-ac4b-b7af710615af",
+      "at": "2026-12-21T19:09:23.550Z",
+      "action": "release",
+      "booking": "86511632-4f2a-445a-88cb-489f0c00d4c3",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "52f5d64360671568444eb938d9fb6b9fde902621eb143d9654bf07fe475afc0c",
+      "task": "water-port",
+      "channel": "water57-caps",
+      "receipt": {
+        "path": "docs/coordination/evidence/water57-caps.jsonl",
+        "sha256": "12a0e740b98bdee4d478cfb4ba63053a1712f1e28bc59c100de49dd1817adff2"
+      },
+      "note": "Installed model complete. Eight legs archived, both tabs from matched runs closed and servers stopped, runner removal verified."
+    },
+    {
+      "id": "c601f1f1-da83-44c9-99ef-864faa7b8209",
+      "at": "2026-12-21T19:59:43.012Z",
+      "action": "book",
+      "task": "pacing",
+      "holder": "topography",
+      "profile": "athena",
+      "channel": "pulse60",
+      "purpose": "diagnostic",
+      "expectedBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse60.sha256",
+        "sha256": "c511819eac8bd5368b1f504f5e59f719fe8f0ac86b409e88db0f1ae8aab6efd6"
+      },
+      "note": "Coordinator granted single foreground Athena slot to pulse60. Root, lanes and curb confirm idle. Four west visits, one bounded quiet diagnostic, no production change or certification."
+    },
+    {
+      "id": "ba086f55-5bc0-4a6b-9406-cf6fce7c1959",
+      "at": "2026-12-21T20:02:32.845Z",
+      "action": "release",
+      "booking": "c601f1f1-da83-44c9-99ef-864faa7b8209",
+      "holder": "topography",
+      "outcome": "aborted",
+      "actualBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "task": "pacing",
+      "channel": "pulse60",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse60-aborted.json",
+        "sha256": "21959d5db052987fa0e2ffa65ac8703dcc5a7612bfd33b987b085755ad4b6498"
+      },
+      "note": "Single diagnostic recorded a hidden interval lasting 25.2 ms. Excluded. Closed tab and verified absence. Server stopped, no temporary files."
+    },
+    {
+      "id": "c4e8759f-d3e1-41cc-a732-adc547288928",
+      "at": "2026-12-21T20:06:10.799Z",
+      "action": "book",
+      "task": "pacing",
+      "holder": "topography",
+      "profile": "athena",
+      "channel": "pulse61",
+      "purpose": "diagnostic",
+      "expectedBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse61.sha256",
+        "sha256": "d9009e70c0c440069793df7b9aaa1b058c4b81db75f4b06aedfbedda2189b3b8"
+      },
+      "note": "Coordinator granted second isolated diagnostic after pulse60 visibility loss. Split batch hooks, new gl-brazier epoch."
+    },
+    {
+      "id": "f12f7674-531f-47cc-89bf-24973972cefb",
+      "at": "2026-12-21T20:08:28.951Z",
+      "action": "release",
+      "booking": "c4e8759f-d3e1-41cc-a732-adc547288928",
+      "holder": "topography",
+      "outcome": "aborted",
+      "actualBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "task": "pacing",
+      "channel": "pulse61",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse61-aborted.json",
+        "sha256": "e3baea8d67ad70ea3f86c6e0445eed6d238c7cbbef63f28f6f33ab88f5c30816"
+      },
+      "note": "Repeat failed visibility, 8.1 ms hidden at 91.41 s. Excluded. Tab closed, server exited, no temporary files."
+    },
+    {
+      "id": "91a7c9c4-d4c1-464b-835a-38bf5bb85628",
+      "at": "2026-12-21T20:08:38.409Z",
+      "action": "book",
+      "task": "fire-smoke",
+      "holder": "olea",
+      "profile": "athena",
+      "channel": "flame61",
+      "purpose": "motion",
+      "expectedBuild": "ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame61-20261221.sha256",
+        "sha256": "2d2c8fede00e0c9d4736111a319832ab85e44a04f330172f9b73b6d6e4405891"
+      },
+      "note": "Fresh coordinator and pulse61 clearance. Nine matched old and current routes, quiet and living. Motion diagnostics only."
+    },
+    {
+      "id": "470e2bb0-1dd5-4a3b-a36f-d594d03ba469",
+      "at": "2026-12-21T20:19:02.101Z",
+      "action": "release",
+      "booking": "91a7c9c4-d4c1-464b-835a-38bf5bb85628",
+      "holder": "olea",
+      "outcome": "completed",
+      "actualBuild": "ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0",
+      "task": "fire-smoke",
+      "channel": "flame61",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame61-20261221.json",
+        "sha256": "8c82600585d2938156af60a762c5c0ba4d90786fb565f881d28f6b046c2644c3"
+      },
+      "note": "All 27 WebGL2 replays saved. Quiet had 1 hidden event. No performance acceptance. Tab closed and verified, servers exited and temporary directories removed."
+    },
+    {
+      "id": "15bb057a-43e8-4428-b42e-46d0d0f348fb",
+      "at": "2026-12-21T20:19:11.216Z",
+      "action": "book",
+      "task": "pacing",
+      "holder": "topography",
+      "profile": "athena",
+      "channel": "pulse62",
+      "purpose": "diagnostic",
+      "expectedBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse62.sha256",
+        "sha256": "618eed5cd21dac180fb2a71f30e78bde7ee3df19b30e85c378a048dba5058fab"
+      },
+      "note": "One short paired west-only diagnostic authorized by coordinator. Two hashed runtime overlays for isolated clocks and ascent endpoint."
+    },
+    {
+      "id": "7602f8b2-6bc2-458b-b664-b11a2af14e9d",
+      "at": "2026-12-21T20:20:20.713Z",
+      "action": "release",
+      "booking": "15bb057a-43e8-4428-b42e-46d0d0f348fb",
+      "holder": "topography",
+      "outcome": "completed",
+      "actualBuild": "aa9c92740ccb782248e5002d3c3dcdc1d496eafbfed75fde6834fed83fe960b3",
+      "task": "pacing",
+      "channel": "pulse62",
+      "receipt": {
+        "path": "docs/coordination/evidence/pulse62-live.json",
+        "sha256": "2204b874bd0d33a63948fa58b5a79924f36e4e30e7b6388e98887e1c1d9959fc"
+      },
+      "note": "Complete foreground paired west-only diagnostic with strict reduction. Closed Chrome tab, verified removal and server shutdown."
+    },
+    {
+      "id": "f08b3e80-6303-433a-9154-568b6a831505",
+      "at": "2026-12-21T20:20:49.645Z",
+      "action": "book",
+      "task": "fire-smoke",
+      "holder": "olea",
+      "profile": "athena",
+      "channel": "flame61b",
+      "purpose": "motion",
+      "expectedBuild": "ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame61b-20261221.sha256",
+        "sha256": "6214c37eaef14d9c85264a55e82f648ddba177410800e9464a526981c34c31e1"
+      },
+      "note": "Fresh root and pulse62 clearance for shorter motion repeat with pinned plinths and direct temperature verification."
+    },
+    {
+      "id": "9b1e2ea2-3f70-4e65-abdf-fab653f86c35",
+      "at": "2026-12-21T20:24:09.591Z",
+      "action": "release",
+      "booking": "f08b3e80-6303-433a-9154-568b6a831505",
+      "holder": "olea",
+      "outcome": "aborted",
+      "actualBuild": "unknown",
+      "task": "fire-smoke",
+      "channel": "flame61b",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame61b-abort-20261221.json",
+        "sha256": "902384413e3a8a4c7cb07e73553663f6eeeefc2040ce643a192ef9562efa14b2"
+      },
+      "note": "Interrupted before first receipt. Confirmed loopback refusal and closed the exact tab. Verified cleanup of temporary adapter and empty output folders."
+    },
+    {
+      "id": "f690c595-bc26-4bd0-80cb-b58c5d5c337a",
+      "at": "2026-12-21T20:47:22.176Z",
+      "action": "book",
+      "task": "fire-smoke",
+      "holder": "olea",
+      "profile": "athena",
+      "channel": "flame63",
+      "purpose": "motion",
+      "expectedBuild": "ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame63-20261221.sha256",
+        "sha256": "1022cbea31126374a8010411ee06662a828e419c34fa1359d5ff4d3ba80f4884"
+      },
+      "note": "Previous holder olea released. Coordinator cleared one four-site motion repeat from frozen source and data. No frame budget claim."
+    },
+    {
+      "id": "0a3cc325-4899-42a9-a42f-cbd005803b62",
+      "at": "2026-12-21T20:52:57.066Z",
+      "action": "release",
+      "booking": "f690c595-bc26-4bd0-80cb-b58c5d5c337a",
+      "holder": "olea",
+      "outcome": "completed",
+      "actualBuild": "ab16206e7529317865d4a43e0cb514f6e868b8e89244b6505fe73d907a9bdba0",
+      "task": "fire-smoke",
+      "channel": "flame63",
+      "receipt": {
+        "path": "docs/coordination/evidence/flame63-20261221.json",
+        "sha256": "65ab5224e9928bfaf40a2dfdb762f8d64ad812bef27cf954100bc56d20576e09"
+      },
+      "note": "All 12 frozen-source fire routes archived. No hidden events. 42 of 42 bound textures matched. Terrace contacts and timing holds. Tab closed, servers and temporary tree removed."
+    },
+    {
+      "id": "b646d360-8609-41ae-a488-622777d3da89",
+      "at": "2026-12-21T21:27:19.005Z",
+      "action": "book",
+      "task": "planting",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "botanical75-field",
+      "purpose": "motion",
+      "expectedBuild": "8ca1de50d9a930f418188881b3c86a6caebe0181ed725ca1ca7cf12d64870991",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-before-20261221.json",
+        "sha256": "6df6ba6075527718d6506bfb6180174f1d2ca67070ff0f09170c9ceaf5684b86"
+      },
+      "note": "Fresh parent clearance after olea release, dedicated Chrome motion only. Frozen pre-change source, quiet and inhabited verge routes. No timing claim."
+    },
+    {
+      "id": "6b495510-bbe0-41bd-bef8-c2e228eab88a",
+      "at": "2026-12-21T21:33:35.804Z",
+      "action": "release",
+      "booking": "b646d360-8609-41ae-a488-622777d3da89",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "8ca1de50d9a930f418188881b3c86a6caebe0181ed725ca1ca7cf12d64870991",
+      "task": "planting",
+      "channel": "botanical75-field",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-before-result-20261221.json",
+        "sha256": "708c22520048914022d20ebfc60f755df478fc2268ae21bfc1e97a01b1e55e01"
+      },
+      "note": "Baseline complete. Tab closed and server stopped. Melite quiet motion excluded due to visibility interruption. Frozen directory reused for the authorized four-file overlay."
+    },
+    {
+      "id": "54a8b269-2b16-451a-9014-11962d1a3a28",
+      "at": "2026-12-21T21:33:40.908Z",
+      "action": "book",
+      "task": "planting",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "botanical75-field-pair",
+      "purpose": "motion",
+      "expectedBuild": "ac355ce1fbd0ff534083777fdd5b4238cce094043845c3d1facf940923e31546",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-after-20261221.json",
+        "sha256": "fb74a7bf58839277869f5878ab048402237967a6b3157e9f204482a55ac8bbae"
+      },
+      "note": "Baseline handback confirmed. Parent cleared dedicated Chrome slot for revised verge and hanging foliage. No timing claim."
+    },
+    {
+      "id": "d0328c59-2be4-4579-bab6-282f682ed410",
+      "at": "2026-12-21T21:36:45.508Z",
+      "action": "release",
+      "booking": "54a8b269-2b16-451a-9014-11962d1a3a28",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "ac355ce1fbd0ff534083777fdd5b4238cce094043845c3d1facf940923e31546",
+      "task": "planting",
+      "channel": "botanical75-field-pair",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-after-result-20261221.json",
+        "sha256": "1a5e5f7218956acb45f68a1d06ddf5822c4904fbd5cbd264e502f291301a73b8"
+      },
+      "note": "First revision complete. Both modes, 827 frames. No hidden transitions or GL errors. Frame budget remains open. Tab closed, server stopped, same frozen tree used for authorized leaf refinements."
+    },
+    {
+      "id": "c4829159-67d2-4dab-84ed-e6eb7a8a3784",
+      "at": "2026-12-21T21:36:57.749Z",
+      "action": "book",
+      "task": "planting",
+      "holder": "flora",
+      "profile": "athena",
+      "channel": "botanical75-field-leaves",
+      "purpose": "motion",
+      "expectedBuild": "96e6c0cad717b2eaad4a2fe364f7de311a04d06ac5eca6ef81955f9102d8eb14",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-leaves-20261221.json",
+        "sha256": "b6c080da7c41faf49aefb668cc91f5bee9f470fb98f5f9423c8dce2c12ec4c05"
+      },
+      "note": "Confirmed sole channel handback and fresh owner clearance for Melite, Tripods and west follow-up. Only leaf geometry file changed. Motion, no performance clearance."
+    },
+    {
+      "id": "9be20b89-9140-4288-9f03-b67419d3d7e2",
+      "at": "2026-12-21T21:44:52.002Z",
+      "action": "release",
+      "booking": "c4829159-67d2-4dab-84ed-e6eb7a8a3784",
+      "holder": "flora",
+      "outcome": "completed",
+      "actualBuild": "96e6c0cad717b2eaad4a2fe364f7de311a04d06ac5eca6ef81955f9102d8eb14",
+      "task": "planting",
+      "channel": "botanical75-field-leaves",
+      "receipt": {
+        "path": "docs/coordination/evidence/botanical75-field-leaves-result-20261221.json",
+        "sha256": "238d5658018661b5cb77bb6ae28a5a2afc41173290002706369ce3a3abff8cf9"
+      },
+      "note": "Completed prior botanical75 pass. 227 frames. Verified tabs closed, server finished, temporary snapshot removed. Handback to walk76."
+    },
+    {
+      "id": "473c0cce-63af-4d91-a44e-ceb54768924b",
+      "at": "2026-12-21T21:46:40.119Z",
+      "action": "book",
+      "task": "slice-walk",
+      "holder": "walk76",
+      "profile": "athena",
+      "channel": "walk76-a",
+      "purpose": "motion",
+      "expectedBuild": "2cb5ed3d72db28810a681ce36ab5398e4b8bd20d50fa38c8deb8dccf6d27be8c",
+      "receipt": {
+        "path": "docs/coordination/evidence/walk76-a-inputs.json",
+        "sha256": "3ce1df57d8c20fae806e3eb9ff542a3f7dfb3743ee88f796354cda42132c54c3"
+      },
+      "note": "Coordinator confirmed botanical handback and granted exclusive Athena Chrome. Diagnostic motion and hitch log only on shared host."
+    },
+    {
+      "id": "1c734415-2937-49a4-81fb-92998fe3c686",
+      "at": "2026-12-21T21:53:24.417Z",
+      "action": "release",
+      "booking": "473c0cce-63af-4d91-a44e-ceb54768924b",
+      "holder": "walk76",
+      "outcome": "completed",
+      "actualBuild": "2cb5ed3d72db28810a681ce36ab5398e4b8bd20d50fa38c8deb8dccf6d27be8c",
+      "task": "slice-walk",
+      "channel": "walk76-a",
+      "receipt": {
+        "path": "docs/coordination/evidence/walk76-result.json",
+        "sha256": "9e009db16443cdc0bf427654e11319fb6e47df3bfe76c8a0c028688645f7cdac"
+      },
+      "note": "Both modes and times complete, route blockers recorded. Diagnostic shared host, no performance clearance. Tab, server, temporary copy removed. Repeat after accepted lighting."
+    },
+    {
+      "id": "93ee0b44-4990-4ce2-8091-aeece97631e5",
+      "at": "2026-12-22T00:47:44.711Z",
+      "action": "book",
+      "task": "slice-ground-crown",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "ground78",
+      "purpose": "motion",
+      "expectedBuild": "d258fccbdd38440d57c5c5f7311403d968a9097a4ada543466b5ed604faafeb2",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-before.json",
+        "sha256": "620652d8d8382a5bf2d186bd46e8378cd769f6a2f9f6ab9b08ec66f9a774c56f"
+      },
+      "note": "Owner approved separate olive work. Released channel verified. Isolated before walking views, no dedicated performance claim."
+    },
+    {
+      "id": "ffc71eb4-5400-45f6-a6fb-6a6cf145a858",
+      "at": "2026-12-22T00:49:47.875Z",
+      "action": "release",
+      "booking": "93ee0b44-4990-4ce2-8091-aeece97631e5",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "d258fccbdd38440d57c5c5f7311403d968a9097a4ada543466b5ed604faafeb2",
+      "task": "slice-ground-crown",
+      "channel": "ground78",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-before-p1-report.json",
+        "sha256": "b0bdae6e5e8b48c6f72e475352b43427a3a8603fe0adf272166be9a3361db740"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "d3a0eb03-8a93-4469-821c-4ef26100bde4",
+      "at": "2026-12-22T00:50:04.413Z",
+      "action": "book",
+      "task": "slice-ground-crown",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "ground78-after",
+      "purpose": "motion",
+      "expectedBuild": "f640976d50c2aa10dcb81cf9be88055a2fabd274b8698b9fcda3b8ebf0e969ad",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-after.json",
+        "sha256": "d3448a304b06ae43bcc422f47821a2595b03e4b6d93b45337dbc3210d2956ac0"
+      },
+      "note": "Owner approved separate olive work. Released channel verified. Isolated after walking views, no dedicated performance claim."
+    },
+    {
+      "id": "f116cddd-4000-4a5e-aed1-2c969ddfbee9",
+      "at": "2026-12-22T00:51:48.487Z",
+      "action": "release",
+      "booking": "d3a0eb03-8a93-4469-821c-4ef26100bde4",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "f640976d50c2aa10dcb81cf9be88055a2fabd274b8698b9fcda3b8ebf0e969ad",
+      "task": "slice-ground-crown",
+      "channel": "ground78-after",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-after-p1-report.json",
+        "sha256": "e5a0abc0e9ff2e93e124a7cf226cf8885312e960679e695fbeb4da7c69e691bc"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "b045d73a-ec63-43cf-94cb-1b5e7ed49ee4",
+      "at": "2026-12-22T00:51:50.114Z",
+      "action": "book",
+      "task": "slice-ground-crown",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "ground78-control",
+      "purpose": "motion",
+      "expectedBuild": "bb3efbd4f2791dcd41381b584c1adec45c96b34da82ae157f8153163024697ac",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-control.json",
+        "sha256": "f522134e42379d52998475c2b83dcb15c1782ad74337a6e0e9d0322a77b9cb55"
+      },
+      "note": "Owner approved separate olive work. Released channel verified. Isolated control walking views, no dedicated performance claim."
+    },
+    {
+      "id": "d5f9fccf-cf00-49c8-9e94-43d72354f053",
+      "at": "2026-12-22T01:05:31.109Z",
+      "action": "release",
+      "booking": "b045d73a-ec63-43cf-94cb-1b5e7ed49ee4",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "bb3efbd4f2791dcd41381b584c1adec45c96b34da82ae157f8153163024697ac",
+      "task": "slice-ground-crown",
+      "channel": "ground78-control",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-control-p1-report.json",
+        "sha256": "818e66f72853e90add8eff2f51ff38353caeeee8a44e7e82717b14ec28a2abd0"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "35963a59-09f1-4889-a766-3e29d786b834",
+      "at": "2026-12-22T01:08:26.886Z",
+      "action": "book",
+      "task": "slice-ground-stream",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "stream78-original",
+      "purpose": "motion",
+      "expectedBuild": "9aa687fa72f93e6884d4e2f02789192b1f74e1f942367c703324ce659e0b86c8",
+      "receipt": {
+        "path": "docs/coordination/evidence/stream78-original.json",
+        "sha256": "af04214166f460c9f626ac8ba4a07fec2107a0a82190e5f22806d93d9654b6ee"
+      },
+      "note": "Owner approved separate planting stream work. Released channel verified. Isolated original walking views, no dedicated performance claim."
+    },
+    {
+      "id": "1a7e9369-a078-41d1-9ed7-be5560cd8d5c",
+      "at": "2026-12-22T01:11:12.809Z",
+      "action": "release",
+      "booking": "35963a59-09f1-4889-a766-3e29d786b834",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "9aa687fa72f93e6884d4e2f02789192b1f74e1f942367c703324ce659e0b86c8",
+      "task": "slice-ground-stream",
+      "channel": "stream78-original",
+      "receipt": {
+        "path": "docs/coordination/evidence/stream78-original-p1-report.json",
+        "sha256": "9d54c6322cf33ac2a2a2642a22b529666e60b61eae762fe30a3390c48bd88fb5"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "faf91bbb-f8da-4807-afd1-7f63a2e3f5e9",
+      "at": "2026-12-22T01:11:20.008Z",
+      "action": "book",
+      "task": "slice-ground-stream",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "stream78-fixed",
+      "purpose": "motion",
+      "expectedBuild": "e3481061376096a04c6dae5cda847bd72875d7916907fe2abf6a199d738ae3ac",
+      "receipt": {
+        "path": "docs/coordination/evidence/stream78-fixed.json",
+        "sha256": "2a17ab0e63ee00259e504ae151e4de5ecac56d6fa3a58bfa71d44ca27c87651d"
+      },
+      "note": "Owner approved separate planting stream work. Released channel verified. Isolated fixed walking views, no dedicated performance claim."
+    },
+    {
+      "id": "1307d72d-3ef9-4b57-a496-2b62524e0423",
+      "at": "2026-12-22T01:14:20.307Z",
+      "action": "release",
+      "booking": "faf91bbb-f8da-4807-afd1-7f63a2e3f5e9",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "e3481061376096a04c6dae5cda847bd72875d7916907fe2abf6a199d738ae3ac",
+      "task": "slice-ground-stream",
+      "channel": "stream78-fixed",
+      "receipt": {
+        "path": "docs/coordination/evidence/stream78-fixed-p1-report.json",
+        "sha256": "0a940073c491ba9d9653a0d9c7591d7a40c05b79e223754eda720b0c846bdb4c"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "dba0a279-3dde-4ad7-89ca-c69d4ac8ba66",
+      "at": "2026-12-22T01:14:21.993Z",
+      "action": "book",
+      "task": "slice-ground-crown",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "ground78-repeat",
+      "purpose": "motion",
+      "expectedBuild": "e3481061376096a04c6dae5cda847bd72875d7916907fe2abf6a199d738ae3ac",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-repeat.json",
+        "sha256": "e0d057e498a99c8ceb94256d4f3571bc2ca69357ffc850621ed1fc0bf5a60b16"
+      },
+      "note": "Owner approved separate olive work. Released channel verified. Isolated repeat walking views, no dedicated performance claim."
+    },
+    {
+      "id": "eb36c6a3-d71c-46f9-855e-3385434c1be1",
+      "at": "2026-12-22T01:17:59.712Z",
+      "action": "release",
+      "booking": "dba0a279-3dde-4ad7-89ca-c69d4ac8ba66",
+      "holder": "ground78",
+      "outcome": "aborted",
+      "actualBuild": "unknown",
+      "task": "slice-ground-crown",
+      "channel": "ground78-repeat",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-abort.txt",
+        "sha256": "ef6ba6c46c55725f1b85b669efb677a5fbc7677839dbfe0becf12ef06e6c1fd7"
+      },
+      "note": "Tab closed. Captures could not write to removed staging directory. No verdict."
+    },
+    {
+      "id": "ca16b5e7-1811-4362-aa3f-90a76e1bc347",
+      "at": "2026-12-22T01:18:12.984Z",
+      "action": "book",
+      "task": "slice-ground-crown",
+      "holder": "ground78",
+      "profile": "chrome-live",
+      "channel": "ground78-retry",
+      "purpose": "motion",
+      "expectedBuild": "2c2490f43cbca8fb25f7a0a79456a87ec533774debf0f2e1a9cc6143c4804a83",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-retry.json",
+        "sha256": "edd4080905b3986fdd2ae5b749288bf50efe82bbe0c87374d18d8a68b4bbfadd"
+      },
+      "note": "Owner approved separate olive work. Released channel verified. Isolated retry walking views, no dedicated performance claim."
+    },
+    {
+      "id": "38d2618b-97b6-4202-9d43-b904228c7701",
+      "at": "2026-12-22T01:21:36.897Z",
+      "action": "release",
+      "booking": "ca16b5e7-1811-4362-aa3f-90a76e1bc347",
+      "holder": "ground78",
+      "outcome": "completed",
+      "actualBuild": "2c2490f43cbca8fb25f7a0a79456a87ec533774debf0f2e1a9cc6143c4804a83",
+      "task": "slice-ground-crown",
+      "channel": "ground78-retry",
+      "receipt": {
+        "path": "docs/coordination/evidence/ground78-retry-p1-report.json",
+        "sha256": "3cb988b3280e61a134c5044a4a04ca91262b451ab703d03f6ce8a8aa267364a3"
+      },
+      "note": "Closed Chrome tab and capture server after architecture and inhabited walks, channel released."
+    },
+    {
+      "id": "0bc02033-8f12-4e8a-9ca9-0b2b7bf7211d",
+      "at": "2026-12-22T02:44:21.281Z",
+      "action": "book",
+      "task": "river-herb-form",
+      "holder": "bank79",
+      "profile": "chrome-live",
+      "channel": "bank79-before",
+      "purpose": "motion",
+      "expectedBuild": "94a6b1e1f07f7c0c9a81cbe691e9305f98090a333fc0431b74c2ebfca084a750",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-before.json",
+        "sha256": "7caa4b510f21df8bc02ab5c723c2794cb5e25eaf8d0c2b381b322534a41ceced"
+      },
+      "note": "Owner asked for separate plant forms. Slot verified free. Live matched before motion only, no host timing claim."
+    },
+    {
+      "id": "42a173d9-3258-485e-a85f-d0a9db54181d",
+      "at": "2026-12-22T02:47:57.857Z",
+      "action": "release",
+      "booking": "0bc02033-8f12-4e8a-9ca9-0b2b7bf7211d",
+      "holder": "bank79",
+      "outcome": "completed",
+      "actualBuild": "94a6b1e1f07f7c0c9a81cbe691e9305f98090a333fc0431b74c2ebfca084a750",
+      "task": "river-herb-form",
+      "channel": "bank79-before",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-before-p1-report.json",
+        "sha256": "7d73d2202dfbfc78a45dac8d079d43577b24d08847fa1f1d2b425528cb865b84"
+      },
+      "note": "Both modes complete. Tab closed, server stopped and capture root removed."
+    },
+    {
+      "id": "cc75b057-1cf1-43bc-b22e-bdcf860407fd",
+      "at": "2026-12-22T02:48:16.813Z",
+      "action": "book",
+      "task": "river-herb-form",
+      "holder": "bank79",
+      "profile": "chrome-live",
+      "channel": "bank79-after",
+      "purpose": "motion",
+      "expectedBuild": "5f50a0b6c680c17f05f8d95d0da04f8dc5bcfe1b8ea8c244f3f0a8b3c0222324",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-after.json",
+        "sha256": "e7027460a43ff35b03244e6fc327cfe5889c4eebac316c5e0e719ea925967da4"
+      },
+      "note": "Owner asked for separate plant forms. Slot verified free. Live matched after motion only, no host timing claim."
+    },
+    {
+      "id": "05916dc2-6e9f-416f-846c-14762a7779db",
+      "at": "2026-12-22T03:37:42.148Z",
+      "action": "release",
+      "booking": "cc75b057-1cf1-43bc-b22e-bdcf860407fd",
+      "holder": "bank79",
+      "outcome": "completed",
+      "actualBuild": "5f50a0b6c680c17f05f8d95d0da04f8dc5bcfe1b8ea8c244f3f0a8b3c0222324",
+      "task": "river-herb-form",
+      "channel": "bank79-after",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-after-p1-report.json",
+        "sha256": "0b9a319a669e46737c6d46d2de5eaee7cffc3318a39d95d44a96bfcbb0dcaf1b"
+      },
+      "note": "Both modes complete. Tab closed, server stopped and capture root removed."
+    },
+    {
+      "id": "c98d11c7-f156-4326-8c6c-431112a681fc",
+      "at": "2026-12-22T03:42:54.057Z",
+      "action": "book",
+      "task": "river-herb-form",
+      "holder": "bank79",
+      "profile": "chrome-live",
+      "channel": "bank79-repeat",
+      "purpose": "motion",
+      "expectedBuild": "0ff02f3857bb3b428eadc2f5001a9aee27429c4a2e86bdbe0784c1f304f819f9",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-repeat.json",
+        "sha256": "18130cb213a4007193f89cc6a88dc5ac4867fd98fdc7085f1f9274fdb0bcaf77"
+      },
+      "note": "Owner asked for separate plant forms. Slot verified free. Live matched repeat motion only, no host timing claim."
+    },
+    {
+      "id": "a2c3ae64-4afd-4583-9d2b-8df3820b77f6",
+      "at": "2026-12-22T03:48:06.331Z",
+      "action": "release",
+      "booking": "c98d11c7-f156-4326-8c6c-431112a681fc",
+      "holder": "bank79",
+      "outcome": "completed",
+      "actualBuild": "0ff02f3857bb3b428eadc2f5001a9aee27429c4a2e86bdbe0784c1f304f819f9",
+      "task": "river-herb-form",
+      "channel": "bank79-repeat",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-repeat-p1-report.json",
+        "sha256": "7a83fe252317ebe4b55e552be70c0cb6969fed140773da7c2e5fb5008132c931"
+      },
+      "note": "Both modes complete. Tab closed, server stopped and capture root removed."
+    },
+    {
+      "id": "b16a778e-dc04-498c-9e84-7933c418d931",
+      "at": "2026-12-22T03:52:29.506Z",
+      "action": "book",
+      "task": "river-herb-form",
+      "holder": "bank79",
+      "profile": "chrome-live",
+      "channel": "bank79-steps",
+      "purpose": "motion",
+      "expectedBuild": "4974f8f8adcc0230a79b723b2f31957d510eb779c06893f86aca28e3c7eea460",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-steps.json",
+        "sha256": "9ee1d15e53819ef77e806a117adb5d0979ab063b48823ae41f8c1f731c4c1d41"
+      },
+      "note": "Owner asked for separate plant forms. Slot verified free. Live matched steps motion only, no host timing claim."
+    },
+    {
+      "id": "514bfbb5-d3fa-418f-9cf6-508cb9ad1902",
+      "at": "2026-12-22T04:05:08.191Z",
+      "action": "release",
+      "booking": "b16a778e-dc04-498c-9e84-7933c418d931",
+      "holder": "bank79",
+      "outcome": "completed",
+      "actualBuild": "4974f8f8adcc0230a79b723b2f31957d510eb779c06893f86aca28e3c7eea460",
+      "task": "river-herb-form",
+      "channel": "bank79-steps",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-steps-p1-report.json",
+        "sha256": "b80cd22ab635b45aeebb878ff9bbf8fad7d4c87f50f1c2c752aa47ab1e035613"
+      },
+      "note": "Both modes complete, server and tab closed and temporary snapshot removed."
+    },
+    {
+      "id": "08f2c323-7870-4f3b-a2af-1b6322057acb",
+      "at": "2026-12-22T04:08:17.822Z",
+      "action": "book",
+      "task": "river-herb-form",
+      "holder": "bank79",
+      "profile": "chrome-live",
+      "channel": "bank79-motion",
+      "purpose": "motion",
+      "expectedBuild": "e89422d97bdd0f5d6dda7f8b00701c899141f46ff50ac6800b682e1fd832b7c4",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-motion.json",
+        "sha256": "db5583f14a3f835b50803f91fb85ff2530845dc4cc9228fd91ad90fe15a04820"
+      },
+      "note": "Owner requested clearing review holds. Slot free. Motion diagnostic only, no host certification."
+    },
+    {
+      "id": "3c83aa07-912a-48a5-8f4b-d3b92579c992",
+      "at": "2026-12-22T04:12:31.159Z",
+      "action": "release",
+      "booking": "08f2c323-7870-4f3b-a2af-1b6322057acb",
+      "holder": "bank79",
+      "outcome": "completed",
+      "actualBuild": "e89422d97bdd0f5d6dda7f8b00701c899141f46ff50ac6800b682e1fd832b7c4",
+      "task": "river-herb-form",
+      "channel": "bank79-motion",
+      "receipt": {
+        "path": "docs/coordination/evidence/bank79-motion-p1-report.json",
+        "sha256": "d10e3e80e4c959718dfe7698ac9b4da48d2747cedc10b921b94442a392d9bdf8"
+      },
+      "note": "Motion logs recorded. Tab and server closed, capture root removed."
+    }
+  ]
+}

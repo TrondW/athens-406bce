@@ -1,0 +1,527 @@
+{
+  "at": "2026-12-22T15:12:44.052Z",
+  "method": "Alternating original and revised geometry on the same live city page. Only active arbour geometries are exchanged. Detail uses the current city state. The three dimensions, clip planes, ambient hour, plant transforms and populations are retained. Each pair records actual input flags, eye positions after the hold, moving speed in each direction, initial HTML load excluded. Times include all visible city rendering.",
+  "sessions": [
+    {
+      "file": "arbour-admitted-0",
+      "geometry": [
+        {
+          "flower/arbour-pea/2.6": 67099,
+          "flower/arbour-pea/2.6/far": 4804,
+          "flower/arbour-pea/3.4": 68299,
+          "flower/arbour-pea/3.4/far": 5074,
+          "flower/arbour-pea/3.6": 65674,
+          "flower/arbour-pea/3.6/far": 4924,
+          "flower/arbour-rose/2.6": 52549,
+          "flower/arbour-rose/2.6/far": 3904,
+          "flower/arbour-rose/3.4": 54199,
+          "flower/arbour-rose/3.4/far": 4234,
+          "flower/arbour-rose/3.6": 55624,
+          "flower/arbour-rose/3.6/far": 4144,
+          "flower/arbour-vine/2.6": 34240,
+          "flower/arbour-vine/2.6/far": 1114,
+          "flower/arbour-vine/3.4": 34240,
+          "flower/arbour-vine/3.4/far": 1114,
+          "flower/arbour-vine/3.6": 34240,
+          "flower/arbour-vine/3.6/far": 1114
+        },
+        {
+          "flower/arbour-pea/2.6": 36174,
+          "flower/arbour-pea/2.6/far": 6770,
+          "flower/arbour-pea/3.4": 43790,
+          "flower/arbour-pea/3.4/far": 8174,
+          "flower/arbour-pea/3.6": 45984,
+          "flower/arbour-pea/3.6/far": 8414,
+          "flower/arbour-rose/2.6": 32797,
+          "flower/arbour-rose/2.6/far": 4675,
+          "flower/arbour-rose/3.4": 40968,
+          "flower/arbour-rose/3.4/far": 5792,
+          "flower/arbour-rose/3.6": 40626,
+          "flower/arbour-rose/3.6/far": 5764,
+          "flower/arbour-vine/2.6": 20504,
+          "flower/arbour-vine/2.6/far": 3958,
+          "flower/arbour-vine/3.4": 22412,
+          "flower/arbour-vine/3.4/far": 4614,
+          "flower/arbour-vine/3.6": 26716,
+          "flower/arbour-vine/3.6/far": 4990
+        }
+      ],
+      "order": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "pairs": [
+        {
+          "index": 0,
+          "pose": [
+            266.9977607365735,
+            -718.219281872612,
+            3.099361045322041,
+            0.24935871766524667,
+            10.62
+          ],
+          "type": "flower/arbour-rose/3.4",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 4,
+            "fps": [
+              19.36,
+              19.09
+            ],
+            "peaks": [
+              83.30000000000291,
+              83.40000000000146
+            ],
+            "still": 26.7,
+            "worstStill": 66.70000000000437,
+            "nearest": [
+              "flower/arbour-rose/3.4",
+              54199,
+              true,
+              5,
+              [
+                266.786665456673,
+                88.33538586905013,
+                -713.2237399818054
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 4,
+            "fps": [
+              20.37,
+              18.44
+            ],
+            "peaks": [
+              83.40000000000146,
+              100
+            ],
+            "still": 26.18,
+            "worstStill": 133.20000000000437,
+            "nearest": [
+              "flower/arbour-rose/3.4",
+              40968,
+              true,
+              5,
+              [
+                266.786665456673,
+                88.33538586905013,
+                -713.2237399818054
+              ]
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "pose": [
+            384.1213676171116,
+            385.5970459975257,
+            1.0003603229829336,
+            0.31529648909004887,
+            15.1
+          ],
+          "type": "flower/arbour-vine/3.6",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 3,
+            "fps": [
+              13.55,
+              17.26
+            ],
+            "peaks": [
+              116.60000000000582,
+              83.30000000000291
+            ],
+            "still": 19.46,
+            "worstStill": 100,
+            "nearest": [
+              "flower/arbour-vine/3.6",
+              34240,
+              true,
+              5,
+              [
+                379.91303954952656,
+                78.5325911374125,
+                382.89705065020087
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 4,
+            "fps": [
+              16.17,
+              17.73
+            ],
+            "peaks": [
+              100,
+              100.09999999999127
+            ],
+            "still": 21.29,
+            "worstStill": 116.70000000001164,
+            "nearest": [
+              "flower/arbour-vine/3.6",
+              26716,
+              true,
+              5,
+              [
+                379.91303954952656,
+                78.5325911374125,
+                382.89705065020087
+              ]
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "pose": [
+            565.7938232879812,
+            86.43048312613041,
+            1.2119001760338806,
+            0.2709746657749459,
+            14.1
+          ],
+          "type": "flower/arbour-rose/2.6",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 3,
+            "fps": [
+              17.3,
+              21.92
+            ],
+            "peaks": [
+              183.3000000000029,
+              66.69999999999709
+            ],
+            "still": 24.89,
+            "worstStill": 50.10000000000582,
+            "nearest": [
+              "flower/arbour-rose/2.6",
+              52549,
+              true,
+              5,
+              [
+                561.1123977327009,
+                83.63124437244733,
+                84.67427847678931
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 3,
+            "fps": [
+              19.54,
+              20.55
+            ],
+            "peaks": [
+              66.69999999999709,
+              66.69999999999709
+            ],
+            "still": 25.16,
+            "worstStill": 66.70000000001164,
+            "nearest": [
+              "flower/arbour-rose/2.6",
+              32797,
+              true,
+              5,
+              [
+                561.1123977327009,
+                83.63124437244733,
+                84.67427847678931
+              ]
+            ]
+          }
+        },
+        {
+          "index": 6,
+          "pose": [
+            324.0626746387676,
+            -189.22616748013118,
+            2.436652271209981,
+            0.20942919204653682,
+            8.55
+          ],
+          "type": "flower/arbour-vine/3.4",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 3,
+            "fps": [
+              26.15,
+              29.31
+            ],
+            "peaks": [
+              50.10000000000582,
+              50
+            ],
+            "still": 32.07,
+            "worstStill": 50,
+            "nearest": [
+              "flower/arbour-vine/3.4",
+              34240,
+              true,
+              5,
+              [
+                320.8227325241887,
+                83.77360588978728,
+                -185.4179165569148
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 3,
+            "fps": [
+              25.99,
+              29.59
+            ],
+            "peaks": [
+              66.60000000000582,
+              66.60000000000582
+            ],
+            "still": 30,
+            "worstStill": 83.39999999999418,
+            "nearest": [
+              "flower/arbour-vine/3.4",
+              22412,
+              true,
+              5,
+              [
+                320.8227325241887,
+                83.77360588978728,
+                -185.4179165569148
+              ]
+            ]
+          }
+        },
+        {
+          "index": 8,
+          "pose": [
+            406.84633918207106,
+            400.17702087307964,
+            1.0003603229829336,
+            0.11856175219637786,
+            15.1
+          ],
+          "type": "flower/arbour-vine/3.6/far",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 4,
+            "fps": [
+              17.34,
+              15.21
+            ],
+            "peaks": [
+              83.40000000002328,
+              100
+            ],
+            "still": 23.29,
+            "worstStill": 116.69999999998254,
+            "nearest": [
+              "flower/arbour-vine/3.6/far",
+              1114,
+              true,
+              32,
+              [
+                379.91303954952656,
+                78.5325911374125,
+                382.89705065020087
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 4,
+            "fps": [
+              17.97,
+              18.99
+            ],
+            "peaks": [
+              66.70000000001164,
+              66.80000000001746
+            ],
+            "still": 20,
+            "worstStill": 66.69999999998254,
+            "nearest": [
+              "flower/arbour-vine/3.6/far",
+              4990,
+              true,
+              32,
+              [
+                379.91303954952656,
+                78.5325911374125,
+                382.89705065020087
+              ]
+            ]
+          }
+        },
+        {
+          "index": 10,
+          "pose": [
+            -268.78049345781284,
+            535.9071983864343,
+            -1.2621669189305218,
+            0.04,
+            9.8
+          ],
+          "type": "flower/arbour-pea/2.6",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 4,
+            "fps": [
+              37.61,
+              45.96
+            ],
+            "peaks": [
+              33.5,
+              50
+            ],
+            "still": 42.82,
+            "worstStill": 66.60000000000582,
+            "nearest": [
+              "flower/arbour-pea/2.6",
+              67099,
+              true,
+              4.1,
+              [
+                -264.7087243744069,
+                86.90846760885037,
+                536.3875039700393
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 4,
+            "fps": [
+              37.05,
+              50.6
+            ],
+            "peaks": [
+              49.89999999999418,
+              33.40000000002328
+            ],
+            "still": 45.62,
+            "worstStill": 33.40000000002328,
+            "nearest": [
+              "flower/arbour-pea/2.6",
+              36174,
+              true,
+              4.1,
+              [
+                -264.7087243744069,
+                86.90846760885037,
+                536.3875039700393
+              ]
+            ]
+          }
+        },
+        {
+          "index": 12,
+          "pose": [
+            -194.77165209933193,
+            -485.7614207060731,
+            1.954149681398462,
+            -0.29,
+            10.4
+          ],
+          "type": "flower/arbour-rose/3.4",
+          "eyeDifference": 0,
+          "original": {
+            "chrome": 3,
+            "fps": [
+              20.82,
+              25.87
+            ],
+            "peaks": [
+              433.29999999998836,
+              83.30000000001746
+            ],
+            "still": 48.99,
+            "worstStill": 50,
+            "nearest": [
+              "flower/arbour-rose/3.4",
+              54199,
+              true,
+              0.68,
+              [
+                -195.4315419155247,
+                63.3474755159197,
+                -485.92557125451975
+              ]
+            ]
+          },
+          "revised": {
+            "chrome": 3,
+            "fps": [
+              38.16,
+              34.29
+            ],
+            "peaks": [
+              33.40000000002328,
+              50
+            ],
+            "still": 56.41,
+            "worstStill": 33.39999999999418,
+            "nearest": [
+              "flower/arbour-rose/3.4",
+              40968,
+              true,
+              0.68,
+              [
+                -195.4315419155247,
+                63.3474755159197,
+                -485.92557125451975
+              ]
+            ]
+          }
+        }
+      ],
+      "stats": {
+        "control": {
+          "moving": {
+            "legs": 14,
+            "average": 22.61,
+            "p95": 66.7,
+            "min": 13.55,
+            "peak": 433.29999999998836,
+            "miss": 12
+          },
+          "hold": {
+            "legs": 7,
+            "average": 31.16,
+            "p95": 50.1,
+            "min": 19.46,
+            "peak": 116.69999999998254,
+            "miss": 4
+          }
+        },
+        "revised": {
+          "moving": {
+            "legs": 14,
+            "average": 25.45,
+            "p95": 66.7,
+            "min": 16.17,
+            "peak": 100.09999999999127,
+            "miss": 10
+          },
+          "hold": {
+            "legs": 7,
+            "average": 32.07,
+            "p95": 50.1,
+            "min": 20,
+            "peak": 133.20000000000437,
+            "miss": 4
+          }
+        }
+      }
+    }
+  ]
+}

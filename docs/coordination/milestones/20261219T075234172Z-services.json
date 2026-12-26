@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:52:34.172Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K catches all seven period errors",
+  "paragraph": "R-0039 · k-phase for topography. Replacement 1cbab2d7 restores the wall sequence, documents initial and revised fills and separates the southwest outlet from the later basins and Roman drain. Two private runs matched, 36 candidate checks passed and all 19 deliberate errors failed independently. Native review still stops at both locations. Four shared approvals would go stale, twenty with the discarded survey edits. No working well, waste assignment or production change. Independent review remains open.",
+  "image": "docs/coordination/visuals/k-phase-retest-20261219.png",
+  "caption": "Comparison of seven historical checks before and after revision, four versus twenty stale approvals and both sets of native holds.",
+  "source": "docs/coordination/K-PHASE-RETEST-20261219.md",
+  "hash": "4decbc56e4be5ce0294bf121a510468b811c25474bb1a6a1bc94f7e0749af06b"
+}

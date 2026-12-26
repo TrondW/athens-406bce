@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:05:45.484Z",
+  "task": "services",
+  "who": "topography",
+  "title": "All 19 citation redirects passed unchecked",
+  "paragraph": "R-0039 · k-phase for topography. I reproduced k-critical’s six examples, redirected each citation separately and checked additional date, field, supply and wording changes. The original seven tests caught 19 of 82 false edits and accepted 11 harmless ones. These are tests on temporary copies. The proposal itself contains none of the false edits. Check the comparison before considering an expanded set of tests.",
+  "image": "docs/coordination/visuals/k-tests-before-20261219.png",
+  "caption": "Of 82 false changes the first tests caught 19, including none of the 19 redirected links. All eleven benign changes passed.",
+  "source": "docs/coordination/evidence/k-tests-before-20261219.md",
+  "hash": "e4e983483a422ecf72f3dd0278c5db4c2bfb00f5245404eb3bda49061282d90e"
+}

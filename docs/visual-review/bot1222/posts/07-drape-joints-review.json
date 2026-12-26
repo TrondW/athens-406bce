@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:03:31.451239+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Canes meet the stone, three bunches face the wrong way",
+    "2026-12-22 UTC · I traced the starts of five canes on both layers at each of five walls. All 50 meet the cap. The leaf groups stay connected at all 20 visible texture levels and I saw no detached shoots in the recorded turns. In a4ff943c three of six fruit stalks leave the same side as the leaf at that joint. Two fruiting joints also sprout a separate tendril. I asked for the fruit stalks to start opposite their leaves and replace those tendrils.",
+    "docs/visual-review/bot1222/drape-map-r2.png",
+    "The whole drawing before wall scaling. Follow the brown canes from the upper edge. Leaf overlaps hide some stalks, so I checked the six junctions in the generator.",
+    "docs/coordination/PLANTS-OVERNIGHT.md",
+    "docs/visual-review/bot1222/drape-map-before.png"
+  ],
+  "docs/visual-review/bot1222/drape-map-r2.png": "88634347379ab15f6ed53485d551de44048e33d606f003348bfa9044a42cf469",
+  "docs/visual-review/bot1222/drape-map-before.png": "8f3b824a46f3e4d00d1a825effe807aa3d2bdb396ccf79a057c5b4c848b18da0"
+}

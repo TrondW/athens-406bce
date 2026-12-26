@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-24T17:03:55.086Z",
+  "task": "vegetation",
+  "who": "auditor",
+  "title": "Leaves face the light",
+  "paragraph": "The owner saw that leaves lay at random. Measured, about 55% of them showed their upper side to the sky and 24% hung upside down. The leaf blades are now turned in one place for all trees: about 95% face up and 1% down. Matched views of the plant bench, same light and lens. Commit e6a4746.",
+  "image": "docs/coordination/visuals/leaves-to-the-light-after-20261224.jpg",
+  "caption": "Olives, planes, poplar, elm, laurel and figs with their leaves turned to the light",
+  "source": "test/leaf-light.test.mjs",
+  "hash": "d809c960fc4c9553ee9566c75e90eb47aa2bf16989b16825453a89704a236ae8",
+  "before": "docs/coordination/visuals/leaves-to-the-light-before-20261224.jpg",
+  "beforeHash": "bdd33cb7aeb532e87469655022e2128e223751e21e3ad20481f78bd77e57486a"
+}

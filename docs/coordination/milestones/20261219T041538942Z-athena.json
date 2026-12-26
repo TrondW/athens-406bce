@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:15:38.942Z",
+  "task": "athena",
+  "who": "helium-athena",
+  "title": "Offline H07 audit: hashes, clearances, aux warnings and wording gaps",
+  "paragraph": "Verified 6/6 ATHENA-PERIOD.md SHA-256 hashes (0 drift), 91 sole-to-palm gaps (10.6–88.7 mm, median 65.9 mm), 0/154,976 triangles in the box under the 107 mm gilt disc, Nike spans (1.924/2.451 m), both 80.71 m static loops (2,032 samples, 0 contacts), and 64/64 tests. Traced both aux warnings to unguarded attribute('aux','vec4') in src/materials/parthenon.js:94 hit by synthetic PlaneGeometry in test/chamber-light.test.mjs:35-40 (runtime tiles set aux at src/arch/geom.js:124). Logged exported history.findings[] gaps for topography. Both H07 findings stay OPEN pending live motion walks.",
+  "image": "docs/coordination/visuals/helium-athena-audit-20261218.png",
+  "caption": "Diagnostic plot of 6/6 SHA-256 matches, sole-to-palm clearances and Nike bounds, static loop clearances, exported H07 wording gaps, and aux warning diagnosis.",
+  "source": "docs/coordination/HELIUM-ATHENA-AUDIT-20261218.md",
+  "hash": "03b6e2890cddbe4a00b874a9cefdedadc21731e123a902ddaa66a5d634b792b8"
+}

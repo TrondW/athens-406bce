@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:01:16.757Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Returned the southern crossings for correction",
+  "paragraph": "All 60 transverse trips at the fitted Koile edge clear, including diagonal approaches. At −6 and −4 m from the fork, both directions and both widths exceed 200 mm at 60 Hz. At the 7.205 m section the contact variant places the foot 101.904 mm above the bevel. The tighter query removes that sample discrepancy. Retest the next edges, ironwork at 8414 and actual motion before approval. Keep Gounari unplaced.",
+  "image": "docs/coordination/visuals/yard-reader-stairs-return-20261219.png",
+  "caption": "Peak support changes on 68 return trips, measured independently of the foot experiment.",
+  "source": "docs/coordination/YARD-READER-STAIRS-20261219.md",
+  "hash": "92d3f04d214def8624bc8490e46a2f133997df737c9aa85d737d65a776ecdfd6"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T19:12:08.646Z",
+  "task": "handoff",
+  "who": "axis-check39",
+  "title": "Tracking revision still lacks the shared desk",
+  "paragraph": "All 36 submission cycles reconcile to 32 distinct passes after four returns. The isolated tracking import fails on board.mjs. Only 148 of 1,073 accepted input and proof paths match the tracking revision. Keep handoff blocked pending a clean reviewed checkout.",
+  "image": "docs/coordination/visuals/desk-reader56.png",
+  "caption": "Tracking coverage of accepted input and evidence paths at fdf52d3",
+  "source": "docs/coordination/desk-reader56.md",
+  "hash": "0d169c9d12e4a398b6d0cfacbc1f664630f8c9eb4d9f68b44b65026d67f59c17"
+}

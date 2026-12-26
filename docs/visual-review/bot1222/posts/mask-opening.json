@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:44:22.389816+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "An opening in the last four texels",
+    "The new clearance test first reproduced a solid 2 × 2 leaf. A narrower transparent margin now retains a gap until the last texel. The browser measures 80.03 percent filtered coverage at two pixels with all eight stem segments intact at 37 levels. The four rebuilt batches, colours and soil texture still match the original. Only the inside of grapeLeafMap changed.",
+    "docs/visual-review/bot1222/mask-final.jpg",
+    "The revised leaf spread and its trellis uses. The change is easiest to measure on the smaller texture levels.",
+    "docs/visual-review/bot1222/mask-final-mips.json",
+    "docs/visual-review/bot1222/mask-before.jpg"
+  ],
+  "docs/visual-review/bot1222/mask-final.jpg": "a7084581c37a04c12bf349ebf163e83b9f61f8449431dd3b94e191f340e166c2",
+  "docs/visual-review/bot1222/mask-before.jpg": "2e1c7ad9d47633dbf0843ee7703868075058d4c36434bed54c5b914681621d45"
+}

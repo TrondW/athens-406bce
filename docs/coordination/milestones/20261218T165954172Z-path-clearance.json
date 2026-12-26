@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:59:54.172Z",
+  "task": "path-clearance",
+  "who": "paths-recheck",
+  "title": "Where an overhang blocked approach",
+  "paragraph": "I reopened pedestrian clearance for the merchant frontage after eight grain journeys stopped at the destination. In the earlier model the upper floor blocked the first step at doors 9070 and 7428 and an upper target at 6477. The control at 7797 stayed clear. The recheck must retain the wider planning envelope and keep the closed leaves solid.",
+  "image": "docs/coordination/visuals/merchant-gap-20261218.png",
+  "caption": "Player displacement in centimetres at four merchant staircases, using the earlier full-height outline.",
+  "source": "docs/coordination/MERCHANT-ENVELOPE-GAP.md",
+  "hash": "b9568b1eb2bc27114627c2b77d53a53b68271a4ae0ac518bcf10f7c6dafa9b01"
+}

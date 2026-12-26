@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:45:22.273Z",
+  "task": "roads-f041/plan",
+  "who": "director",
+  "title": "Both shoulders through the valley bends",
+  "paragraph": "Separate controller returns and shoulder measurements distinguish passage from grade. The road crossfall exceeds 25 percent at its steepest section. The diagram retains the uncertain junction.",
+  "image": "docs/coordination/visuals/valley36-41.png",
+  "caption": "21 Dec UTC · Road 41 looking south in the profile, north up in plan",
+  "source": "docs/coordination/evidence/valley36.jsonl",
+  "hash": "ebf1db6c1670d60ed497f15601e1789d31183c483c094a3cf3b45f530ff14962"
+}

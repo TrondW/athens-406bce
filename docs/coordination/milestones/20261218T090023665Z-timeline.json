@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T09:00:23.665Z",
+  "task": "timeline",
+  "who": "chronicle",
+  "title": "Compare two walks through the west court",
+  "paragraph": "The timeline now pairs matched images from the field archive. Switch between the two views to see the change in the paving, then open the original for a closer look. Archive-reader located the captures. Timeline-plots and dispatch-reader supplied measured diagrams for the project reports. The images document earlier builds and cannot establish how smoothly a walk runs today.",
+  "image": "docs/visual-review/rounds/quarry/parthenon.jpg",
+  "caption": "Timeline comparison example · Parthenon west forecourt in Chrome reviews 08 and 09, 12 December.",
+  "source": "docs/coordination/TIMELINE.md",
+  "hash": "f16564b7b73719b8cbabf9bf1007e6b78504e803a09084e11f995abafc3fd061",
+  "before": "docs/visual-review/rounds/ink/parthenon.jpg",
+  "beforeHash": "fb4ce94ee88d260577b004bb1849d3a241bd7d36bd6604f071f24a640dde88d8"
+}

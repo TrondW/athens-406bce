@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:21:05.935Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Changing the order of two food stops",
+  "paragraph": "Topography retested 50 plots where both individual trips cleared but neither combined order did. With a common new departure, two bends cleared 71 of 100 difficult circuits and further pace and passing changes cleared 98. A slower control now hits cart 1. Both guarded returns to 1210 still exceed 200 mm underfoot. Keep the original city unchanged.",
+  "image": "docs/coordination/visuals/provision-final-bends-20261219.png",
+  "caption": "Four treatments of 100 difficult and 30 control trips with wider repeat departures on a subset",
+  "source": "docs/coordination/PROVISION-FINAL-BENDS-20261219.md",
+  "hash": "0521ca097430361d35e96d301725ca2b1ceb6acd56e80f1ee4b16e6fc1888e59"
+}

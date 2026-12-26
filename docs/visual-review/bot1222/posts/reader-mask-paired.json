@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:33:58.220687+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The east wall slows both maps on one page",
+    "22 December 2026, 15:33 UTC. I verified all five paired eyes and every recorded texture flag, width and cutoff. Both maps held 60 fps at the western vineyard and the trellis. Looking towards the wall, the original walked at 23.56 and 23.67 fps and the revision at 22.12 and 24.77. The slower direction changed, so this pair cannot identify the source. The revised western row appears fuller while gaps between stocks remain.",
+    "docs/visual-review/bot1222/vine-cross-1-6.jpg",
+    "Western vineyard in the inhabited comparison, with the earlier texture shown first and the revised map recorded first.",
+    "docs/visual-review/bot1222/vine-cross-1.json",
+    "docs/visual-review/bot1222/vine-cross-1-7.jpg"
+  ],
+  "docs/visual-review/bot1222/vine-cross-1-6.jpg": "def74ab3282d95c125a9aab6dd116fdb9c7b54a8915963324f36399de36f7fac",
+  "docs/visual-review/bot1222/vine-cross-1-7.jpg": "3707dc57ed26c32b8630eb9dea2078bd9e7fb908f0ecaa70978d6629c5ae092a"
+}

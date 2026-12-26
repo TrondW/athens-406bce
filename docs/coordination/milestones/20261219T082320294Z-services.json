@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:23:20.294Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House K tests distinguish six errors from six equivalent edits",
+  "paragraph": "R-0039 · k-lock with topography. Private test overlay f79e6306 on 1cbab2d7 and 5c52361f now rejects all 92 false edits and accepts 21 alternatives. Both source fields, both guide claims and both draw comparisons failed as intended. The next check compares whole records and passages for independent review. The last draw, opening, receiver and any link to waste remain unresolved. No register or service changed.",
+  "image": "docs/coordination/visuals/k-lock-cases-20261219.png",
+  "caption": "Expected answers in four groups of edits before and after the 14-test overlay.",
+  "source": "docs/coordination/evidence/k-lock-cases-20261219.json",
+  "hash": "e03b715073e1c9e3a853acdd7dce6b197f6b825c8d0196502bb73c3540641f2a"
+}

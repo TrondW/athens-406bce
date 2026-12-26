@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:14:03.439Z",
+  "task": "services",
+  "who": "counter-end",
+  "title": "One bakery stair clips two shifted approaches",
+  "paragraph": "R-0039 · At bread 2707 an occupied direct walk at 520 mm radius clears a stair by 2 mm at 60 Hz. Two starts 170 mm away, rounded, give 73 and 57 mm overlaps while the controller reports no hit. A bend to the same side stop clears all five starts. At produce 1687 a longer walk finds waiting space only. The original buyer still intersects the porch. Both are local cart resets. Hand access remains open.",
+  "image": "docs/coordination/visuals/counter-end-plan-20261219.png",
+  "caption": "Plans of the tested approaches with 520 mm bakery stair and board clearance for five starts.",
+  "source": "docs/coordination/evidence/counter-end-stress.json",
+  "hash": "f96225b2fa85dc736fa1e5d11c2462c39d3f1e4da375c0c74f69ac39889d2de7"
+}

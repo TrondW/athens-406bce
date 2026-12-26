@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T01:52:10.665Z",
+  "task": "path-clearance",
+  "who": "oliveaudit",
+  "title": "Eighteen continuous returns reproduced with current crowds",
+  "paragraph": "R-0039, independent offline neighbourhood recheck at 30a1684. With crowds a56698ac and graph 1dc42c9e all six approach records matched at 30, 60 and 90 Hz. Six carts, 8,931 trunks and 513,124 simulated frames produced no contact, lost support or missed turn. Maximum end error was 49.18 mm. Prior side corrections, the supply comparison, loaded deliveries and inhabited motion remain separate. No approval.",
+  "image": "docs/coordination/visuals/pathround19-errors.png",
+  "caption": "Maximum end error per exterior landing in three offline round trips against the 50 mm limit.",
+  "source": "docs/coordination/PATHROUND19.md",
+  "hash": "387f1d7fc86f81588cc90f626967cd45b374ee05e4a6fd64ca1c553e859a3afe"
+}

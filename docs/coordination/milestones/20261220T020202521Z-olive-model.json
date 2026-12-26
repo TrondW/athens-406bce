@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T02:02:02.521Z",
+  "task": "olive-model",
+  "who": "olivefresh",
+  "title": "Reopen the olive finish comparison",
+  "paragraph": "Independent replay on 30a1684 traced both broken fingerprints to the finish shader. Substituting the archived hash in memory restored the full 43-file submission and 46-file approval. All 94 focused tests passed. The residential routes changed outside both file sets. Olea needs updated walks and matched shader views. No live capture, traffic replay or approval.",
+  "image": "docs/coordination/visuals/olivefresh19-replay.png",
+  "caption": "SHA-256 prefixes for two recorded decisions compared with current and substituted shader fingerprints.",
+  "source": "docs/coordination/OLIVEFRESH19.md",
+  "hash": "0f628a23ce47b35093cd0fb0c1226b9231356967ace5c7955ba53b0fe4ffdeb5"
+}

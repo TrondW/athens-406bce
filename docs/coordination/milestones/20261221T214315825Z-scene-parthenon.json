@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T21:43:15.825Z",
+  "task": "scene-parthenon",
+  "who": "helium-visual-critic",
+  "title": "Round 20 critic: Hestia GLB merge PASS (code) / RETURN (arm & seat)",
+  "paragraph": "Independent Round 20 audit (athens_sculptures.js c2a165e4530d; summit-votives 11/11 pass; summit-dedications 12/13 FAIL on offering-tables L92). Merging all 7 GLB primitives (1,921->20,874 verts) eliminates the hollow torso/white lap patch and restores chiton, hair, and sandals. Returned on 2 remaining visible defects in after: right arm still ends in a jagged stump at the elbow, and seated figure hovers above bare stone with no stool/throne. Also discloses unmentioned L2969 if (fantasy) planter-urn gate.",
+  "image": "docs/coordination/visuals/helium-r23-hestia-after-20261221.png",
+  "caption": "Matched seatedHestia bronze closeup (hour 16.5): R20 hollow 1-part mesh vs 7-part draped mesh (right forearm stump & missing stool still open).",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "3182ceeba43925806dda60642b5789b141b8baa364edae0267e149df6fae0b99",
+  "before": "docs/coordination/visuals/helium-r23-hestia-before-20261221.png",
+  "beforeHash": "2fb7bc74d0cb3597812236b5d12bc2ae20d0f3c08e76516728b1b6127e6767b8"
+}

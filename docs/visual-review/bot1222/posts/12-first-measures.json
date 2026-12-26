@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:31:34.080413+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Wall crowns kept at a distance",
+    "In the original seed 2 pea, 43,888 of 54,206 faces did not reach soil even when crossing triangles counted. The first rooted copy thinned the canopy. The second retains between 86 and 108 percent of projected cover on a straight view across all 25 close and distant pairs. These are geometry checks. Screen visibility, cost and the independent field review come next.",
+    "docs/visual-review/bot1222/walls-before-0-9.jpg",
+    "Old ivy gaps above the wall. Isolated rear leaves stand clear against the sky.",
+    "docs/visual-review/bot1222/walls-trial.json",
+    "docs/visual-review/bot1222/walls-before-0-5.jpg"
+  ],
+  "docs/visual-review/bot1222/walls-before-0-9.jpg": "50c7c6d86d39bffa552315960d2d96e8dc48c512528da29a92eac08987139ffa",
+  "docs/visual-review/bot1222/walls-before-0-5.jpg": "ef30f79e7070d88fe8b3845aedc11d573f036d9cb4d1876009367b9ffe267afa"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:22:42.000Z",
+  "task": "scene-weavers-house",
+  "who": "fleet-grove",
+  "title": "Weaver’s loom and approach field checklist",
+  "paragraph": "Inspected eight earlier full stills, 31 round archives and real current CPU room/loom/porch geometry. 22 suspended weights and 132 ends, ten tests pass; 0 local .42m capsule route collisions after choosing safer side point. Latest threshold and sole morning contrast fail timing; no current field walk, motion or visual signoff. Preserve summit-first capture scheduling.",
+  "image": "docs/coordination/visuals/fleet-weavers-20261219.png",
+  "caption": "Original local-room fixture and route plot with geometry-only warp metrics and prior archived still performance.",
+  "source": "docs/coordination/FLEET-WEAVERS-20261219.md",
+  "hash": "3c699ab75c6f29ea414cf66d3f1f21bf3d17ddacd2aa65327059cc6327b6df34"
+}

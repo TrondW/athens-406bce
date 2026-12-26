@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T06:27:58.565Z",
+  "task": "services",
+  "who": "feed28",
+  "title": "C6 inlet clears only on axis",
+  "paragraph": "19 December Pacific, isolated section. A 50 mm deeper upper run removes the central step and keeps the 59 mm fall. Independent offset probes show reverse grades beside the axis. Combined terrain still fails the exterior cut limit at wall 1. Keep the inlet, outlet and field review open.",
+  "image": "docs/coordination/visuals/feed28.png",
+  "caption": "Model section with expanded clay approach and fitted elevations. No measured ancient grade.",
+  "source": "docs/coordination/FEED28.md",
+  "hash": "1eed0cfc2f289af5d6933189d8da388b71dba4b61fb2328f4397e9f8630ea7b5"
+}

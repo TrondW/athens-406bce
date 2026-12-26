@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:10:27.577Z",
+  "task": "light",
+  "who": "topography",
+  "title": "Most changed floor samples sit under walls",
+  "paragraph": "R-0039 · Room-delta with topography. The 2afb1735 trial changes 51,014 room visibility bytes. Of these, 31,354 sit under the nominal 42 cm wall footprint outside door openings, accounting for 96.8% of the absolute difference. All 1,606 increases cluster near the jambs. The remaining decreases concentrate along the pottery workshop walls and in two small groups by the olive press. Testing those groups against the furnished model. No production or Chrome change.",
+  "image": "docs/coordination/visuals/room-delta-floors-20261219.png",
+  "caption": "Signed difference in R8 values by room, at one pixel per sample with entrances at the bottom. The separately lit Choragos facade is a control.",
+  "source": "docs/coordination/evidence/room-delta-layers-20261219.json",
+  "hash": "19e19586d93a6cc7676390a0b56348cb62734c98585b64c9ce361874349e006d"
+}

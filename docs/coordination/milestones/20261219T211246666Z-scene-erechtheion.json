@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T21:12:46.666Z",
+  "task": "scene-erechtheion",
+  "who": "helium-coordinator",
+  "title": "Live Erechtheion south wall free of double-vision grid",
+  "paragraph": "Captured a fresh 1440x810 WebGL 2 Chrome close-up of the Erechtheion south ashlar wall (0 errors, 0 HTTP 404s) confirming coursing: 0.0 eliminated the double-vision ghost grid seen in the Dec 8 capture (out/surfaces/s16/s01_erechtheion_marble_paving.png). Critic helium-visual-critic awarded PASS (museum-grade), alongside PASS verdicts for the Round 8 AF_KERB retaining-wall upgrade, ovenBench() bread-peel test (44/44 unit tests), and disciplined gl-engine.js rollback after profiling the west-gates 211.6 ms water upload spike.",
+  "image": "docs/coordination/visuals/helium-erechtheion-wall-live-20261219.png",
+  "caption": "Fresh 1440x810 WebGL 2 close-up of the Erechtheion south ashlar wall and Caryatid porch base",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "146ad7e5eb85fdc18a805e9838bd542799bab3cb8dd07ad3296b93c92b8412ea"
+}

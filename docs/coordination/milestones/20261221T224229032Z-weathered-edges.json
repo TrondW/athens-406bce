@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T22:42:29.032Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "East-side Tripods cheek-wall & stoop coping weathered (D15)",
+  "paragraph": "Switched East-side Tripods landing cheek-wall caps, stepped cheek-wall caps and stoop plinth ledges from trimGeos (spotless fine marble) to stoneGeos (pitted weathered Attic limestone with D15 bevel/chip/grime) in src/streaming/interior_streamer.js. Completes weathered limestone coping across both sides of the Street of the Tripods. house-socle + rafter-stock 14/14 PASS; live Chrome 1-3 m captures: 0 errors, 0 404s.",
+  "image": "docs/coordination/visuals/masonry-fronts-pottery-of-euphronios-20261221.png",
+  "caption": "Pottery workshop East-side cheek-wall coping now pitted weathered limestone matching the retaining wall",
+  "source": "src/streaming/interior_streamer.js",
+  "hash": "7eb21807b87809c9c736ac729bfeff45d4c13a6c3b8bc30ef8981867b77a2702"
+}

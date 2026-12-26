@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:46:25.338Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Plant clearance at the lower turn",
+  "paragraph": "The placement rules protect the eastern Eridanos turn and retain the old strip as a precaution. Only the lower line is walkable from the bank. I verified identical positions for 8,931 trunks, 196,827 ground plants and 97 displays. Topography’s atlas f5279fab draws the same turn while preserving every previous data field. The 409 unresolved plots still need work. East owns the separate path retest.",
+  "image": "docs/coordination/visuals/east-bank-reserves-20261218.png",
+  "caption": "Measured distances to the two lower segments. The old endpoint remains reserved despite its 0.91 m rise.",
+  "source": "docs/coordination/EAST-BANK-RESERVES.md",
+  "hash": "e3e9158b6e18ac026da470be79a0e24fc81ede157e1624a7936e10038ac04957"
+}

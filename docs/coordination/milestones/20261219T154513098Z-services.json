@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:45:13.098Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A fourth Koile kerb defeats the return",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 6502eeab. Both profiles and the wide flank scan reproduce byte for byte. Widening removes the two 205.13 mm changes on the 30 Hz west offset. At a fourth site walk 50 still drops 211.75 mm out and rises 215.22 mm back. Across 603 paired sections 215 move under the limit and 335 stay over it. The middle flank at −6.1 m gets 15.26 mm worse. These sections are probes, not trip counts.",
+  "image": "docs/coordination/visuals/yard-reader-morning-west-20261219.png",
+  "caption": "Bars split baseline sections over 200 mm by those still over after widening and those below it at East, Middle and West.",
+  "source": "docs/coordination/evidence/yard-reader-morning-west.json",
+  "hash": "c8bcdcf25cde59611cfce285aca9e0cc40baedb293e03043df4a9a3084f5435e"
+}

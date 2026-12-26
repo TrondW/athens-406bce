@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T18:55:43.332Z",
+  "task": "services",
+  "who": "service41",
+  "title": "A 36 mm path adjustment clears the house on all 180 trips",
+  "paragraph": "The corner alone cleared 146 trips. Adding the other geometry trials cleared 175. Five trips still met carts. One of the five also lost support for 17 frames, a fault hidden by counting only the first failure category.",
+  "image": "docs/coordination/visuals/corner54.png",
+  "caption": "Matched 180-trip replays with six carts, 21 December 2026",
+  "source": "docs/coordination/corner54.md",
+  "hash": "f378fe6b753fbcfbfde4e037a046702f624e9a04dae400acaeab1f8cb0607c8d"
+}

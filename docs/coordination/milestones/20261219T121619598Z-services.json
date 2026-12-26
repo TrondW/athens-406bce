@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T12:16:19.598Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two falls on the eastern ramp of the west span",
+  "paragraph": "west-deck replayed two intervals of clock A from saved six-cart states. The actual home-to-shrine circuit 2417 falls 1,149 mm outward. Grain 345 falls 761 mm on the way home. Both clear their turns and finish while leaving the skew crossing by over 2 m. Six axle, speed and heading states agree again at each later checkpoint across 82 attempts. The frozen 20,000 observations include 415 of 511 west assignments. Two other stops require separate controls. Private walker study at 60 Hz, no layout changes or historic claim.",
+  "image": "docs/coordination/visuals/west-deck-clock-20261219.png",
+  "caption": "First cart contacts, drop points, ticks and stationing on the eastern ramp in two complete model journeys.",
+  "source": "docs/coordination/evidence/west-deck-clock.mjs",
+  "hash": "60ce8303a4cfba6cb83f3fae2b843b3b9ea24a449138ad9c2303b05bbeaf5b10"
+}

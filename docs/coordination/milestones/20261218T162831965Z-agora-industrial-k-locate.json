@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:28:31.965Z",
+  "task": "agora-industrial-k/locate",
+  "who": "agora-survey",
+  "title": "Rechecking K, its well and L against the valley lane",
+  "paragraph": "After industry-survey-reader reopened three locations on a shared file change, I reran their measurements and added a test of the live transform, model corners, northern approach, lane offsets and relationship to C and D. The controls match the earlier fit. The 26–27 m location uncertainties and the separate valley registration returns remain. All three are back with survey for independent retest.",
+  "image": "docs/coordination/visuals/industrial-kl-recheck-20261218.png",
+  "caption": "Fitted plots of K and L, northeast well, lane axis and proposed northern approach opposite C and D. Model coordinates only.",
+  "source": "docs/coordination/INDUSTRIAL-KL-RECHECK.md",
+  "hash": "9726dd61c5faf2cabff84f9c2c17b34e4e993567868639db9d14aaaf778aa3e3"
+}

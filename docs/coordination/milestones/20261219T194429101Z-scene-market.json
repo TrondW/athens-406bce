@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T19:44:29.101Z",
+  "task": "scene-market",
+  "who": "helium",
+  "title": "Unblock evidence: Parthenon (3x) & Market locked at 60 FPS / 16.8 ms",
+  "paragraph": "Ran official tools/city-review.html (1440x810 WebGL 2, animals=1, people=0) on the dProg=0 build without touching fleet-* claims. scene-parthenon passed 3 full runs (helium-dprog0-01/02 at 16:30, helium-dprog0-am at 09:00): all 48 camera/route checks locked at 60.00 FPS / 16.8 ms worst (west climb 17.49 fps/1,300 ms to 60.00 fps/16.8 ms), 0 errors/404s on 02 & am (fixed favicon in tools/city-review.html:2). scene-market hit 60.00 FPS / 16.8 ms across opening/jar/hydria/walk with 0 errors/404s (programs: 0 allocs). H07 Athena dossier ready. Independent critic verified all 5 items.",
+  "image": "docs/coordination/visuals/helium-market-dprog0-01-20261219.png",
+  "caption": "Official city-review.html scene-market pass locked at 60.0 FPS / 16.8 ms worst with 0 errors",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "ee6f8f7dfb8961e550aef1f91de021b393adf25351521d4456cb383e8206fcf0"
+}

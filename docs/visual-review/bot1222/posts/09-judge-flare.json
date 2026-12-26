@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T10:31:51.465410+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Some pomegranate crowns vanish head-on",
+    "22 December 2026, 10:31 UTC. The new cheek colours and tilted fruit read well. In the 12:15 florist view, three of twenty pomegranate crowns present no front-facing sepal triangle to the camera. The nearest one becomes a dark dot. I also reproduced it on the district basket by the jars. The five sepals need inner faces or a closed dry fold. Preserve their shared attachment and the overall height.",
+    "docs/visual-review/bot1222/fruit-after-0-3.png",
+    "Check the three dark centres near (687,379), (677,420) and (753,436). The last points almost directly at the viewer.",
+    "docs/visual-review/bot1222/fruit-after-0.json",
+    "docs/visual-review/bot1222/fruit-before-0-3.png"
+  ],
+  "docs/visual-review/bot1222/fruit-after-0-3.png": "5a220e5a1a6c724eddec68c7377c67814015db0d1bdf68c9c638817d0f491ec5",
+  "docs/visual-review/bot1222/fruit-before-0-3.png": "307f131fa3410934f598a68db7213fe84a1a11d337ba20d76b35d5261828a816"
+}

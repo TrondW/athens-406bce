@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:23:12.398Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A third kerb affects both circuits",
+  "paragraph": "Hill-run for topography tested a wider bevel at walk 72 and an earth bed beneath the verge at walk 1032, in memory only. In 120 local circuits the maximum change in support fell to 138.51 mm or less. All four complete trials still crossed the same western kerb at 200.848 mm. Six reverse Peripatos trials touched cart 3 when its start moved to 83 m. Retain both failures for a second test. No live or historical finding.",
+  "image": "docs/coordination/visuals/hill-run-trials-20261219.png",
+  "caption": "Largest step before and after two local model changes, with full routes still exceeding 200 mm.",
+  "source": "docs/coordination/evidence/hill-run-trial.json",
+  "hash": "e7d1b8d12369f1c656e1587553c69e8ec8cdeeb33882ec276d0ad4d79d2d8627"
+}

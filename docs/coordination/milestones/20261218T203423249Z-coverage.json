@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T20:34:23.249Z",
+  "task": "coverage",
+  "who": "field-fingerprint",
+  "title": "Pinned field resource boundary reconciliation",
+  "paragraph": "Read-only helper freezes explicit observed and boundary-only file roles with matching local/loopback SHA-256, then reconciles actual saved resource records, exact URL variants and current bytes against the independently held manifest digest. Fifteen synthetic fixture tests reject traversal, non-loopback, unknown/missing/excess requests, changed bytes, invalid times, HTTP redirects and unpinned evidence. No live game report or runtime byte identity; independent scoped review and actual field evidence remain required.",
+  "image": "docs/coordination/visuals/field-manifest-20261218.png",
+  "caption": "Boundary fingerprint workflow and failure cases; synthetic technical diagram, not game imagery.",
+  "source": "docs/coordination/FIELD-MANIFEST-20261218.md",
+  "hash": "6bbc8e85493e96058b81bebfacfd5b623d7c82af18e4c7bebc01d60b820de09d"
+}

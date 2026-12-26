@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:15:41.502Z",
+  "task": "olive-model",
+  "who": "lintel36-camera",
+  "title": "A clear gate with an abrupt camera turn",
+  "paragraph": "Flora combined a camera-only gate box with Portal’s vertical sweep. Together they cleared all 80 reader views and 51,840 dynamic samples. The independent Poros reader found a 3.24 m jump in a one-degree turn, so the trial stays isolated pending a pan correction and live checks. No production change.",
+  "image": "docs/coordination/visuals/lintel36-camera.png",
+  "caption": "Arm crossings and embedded eyes at the Pandroseion gate across four isolated trials on 20 December 2026.",
+  "source": "docs/coordination/lintel36-camera.md",
+  "hash": "17de22012826ce75c9257dea164faa35fca1d6519f979e519e831c7ad7694248"
+}

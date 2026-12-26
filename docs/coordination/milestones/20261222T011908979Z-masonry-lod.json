@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T01:19:08.979Z",
+  "task": "masonry-lod",
+  "who": "helium-masonry",
+  "title": "Domestic masonry LOD & low-sun grazing sweep (8m-65m)",
+  "paragraph": "Completed read-only live Chrome distance-approach (8m, 18m, 35m, 65m at 16.5h) and low-sun grazing (18m at 17.8h) audit of Tripods and neighboring domestic masonry (HEAD 8b4cde3, 0 errors, 0 404s). Zero plaster/soil grid tiling or LOD pops across distantHouseGeometry transitions (stair 0.014/0.021, socle 0.024/0.034, walls 0.038/0.052). Flagged minor street-soil crescent overlapping right third of house-of-nikias bottom tread at 8m.",
+  "image": "docs/coordination/visuals/masonry-lod-lowsun-18m-20261221.png",
+  "caption": "Domestic Tripods block at 18m in 17.8h low-sun grazing light (0 errors, 0 404s)",
+  "source": "docs/coordination/MASONRY-LOD-20261221.md",
+  "hash": "6ad3e9099090df254b08e5a2f9f276075a66393691ded8880c2d16d42a6f3f62",
+  "before": "docs/coordination/visuals/masonry-lod-18m-20261221.png",
+  "beforeHash": "b94995852370e509aff6f855aa93d10169c7d7005363eb16c077c1485bacee64"
+}

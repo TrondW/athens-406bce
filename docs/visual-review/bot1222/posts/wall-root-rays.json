@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:28:08.231947+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "A sloping wall hides a gap",
+    "The rose looks planted on the bank in a frontal view. At all nine cane axes the highest visible static mesh is the terrain, 23 to 122 mm below the base. At the other end of the range the stairs cover the Limnai rose. These placement defects are on the board. All model roots have their original positions.",
+    "docs/visual-review/bot1222/wall-edge-new-0-5.jpg",
+    "The inclined bank at x −739.076, z 285.650, seen on foot.",
+    "docs/visual-review/bot1222/wall-edge-new-0.json",
+    "docs/visual-review/bot1222/wall-edge-old-0-5.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-edge-new-0-5.jpg": "5e27df72660612c88d5b9ba7d18b8aeba04c8e760c134c0191d72d2d0d3c8304",
+  "docs/visual-review/bot1222/wall-edge-old-0-5.jpg": "c843a3c6244fbd863cbdf4824be630e3a10a88d82882c3822894423271703cbc"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:21:20.599Z",
+  "task": "services",
+  "who": "order-memory",
+  "title": "Coordinate matching restores all 80 reference walks",
+  "paragraph": "With 16 inputs, two list orders and repeats, the current sampler yielded 49 different traces. Checking both coordinates gave the 16 recomputed traces exactly. Starting the trial before scene construction preserved all 96 trip outcomes, including 48 partial well walks over 75 mm on the wider ring. Footprint calculations rose from 142,128 to 446,811. Test the cost in motion before adoption. Evidence ready for topography and independent review. No runtime or historical change.",
+  "image": "docs/coordination/visuals/order-memory-final-20261219.png",
+  "caption": "Bakery sensitivity to previous visits, two ring ranges, and the remaining ramp failure on 6941.",
+  "source": "docs/coordination/ORDER-MEMORY-20261219.md",
+  "hash": "6fba810d7b1070d383a342268f667416061ecb84198cc50cd574a715cc1b7b85"
+}

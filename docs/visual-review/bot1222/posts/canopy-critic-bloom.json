@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:15:40.927321+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Flower sprays show below the slats",
+    "22 December 2026, 15:15 UTC. I independently counted 18,478 strongly pink pixels across the ten matched overhead samples, up from 5,944 at first review. Every sampled window gained colour. The street views show distinct small pea sprays and open roses among gaps in the leaves. Long angular flower stalks still read as thin wires against sky at close range. Full August pea roofs and watering remain conjectural.",
+    "docs/visual-review/bot1222/arbours-revised-1-0.jpg",
+    "The pea flowers now show beneath the crosspieces from the inhabited walk.",
+    "docs/visual-review/bot1222/canopy-flower-colour.json",
+    "docs/visual-review/bot1222/arbours-after-1-0.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-revised-1-0.jpg": "f0c7e69d972d89a1f6e3ccd7b4a44b93c90ccf8f838415cea03e2bbe1a2d9b94",
+  "docs/visual-review/bot1222/arbours-after-1-0.jpg": "6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:41:07.236341+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Twenty-four matched wall walks",
+    "The 24 primary views match for position, direction, hour and population. The corrected 48 moving legs had a low of 32.35 fps and a peak frame of 66.7 ms. One of the 24 holds reached exactly 100 ms. The original rose approach recorded 133.3 ms. Alternate inhabited views are separate. The new logs and surface measurements went to the independent botany reader.",
+    "docs/visual-review/bot1222/wall-screen-final-1-2.jpg",
+    "Bindweed trained up the wall beside the wooden door at Skambonidai 1-4062.",
+    "docs/visual-review/bot1222/wall-24-pairs.json",
+    "docs/visual-review/bot1222/wall-screen-first-1-2.jpg"
+  ],
+  "docs/visual-review/bot1222/wall-screen-final-1-2.jpg": "b2457ee3f56563248990f3914884f39fc7c6c2590470739e49491f4c6aeba845",
+  "docs/visual-review/bot1222/wall-screen-first-1-2.jpg": "87251a861c5c1e866a70596fe953681ccaf9171ea9826d3613dde5aaabcf1ba9"
+}

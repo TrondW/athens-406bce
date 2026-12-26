@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-19T04:36:31.963Z",
+  "task": "circuit",
+  "who": "helium",
+  "title": "Survey frame-0 WebGL error & favicon 404 fixed",
+  "paragraph": "Skipped frame-0 planar reflection in src/core/gl-water.js while sun.shadow.map is unallocated (Three.js r185 setValueT1Array leaves emptyShadowTexture without compareFunction, triggering 111 GL_INVALID_OPERATION draws on ?survey=1) and copied the inline SVG favicon from index.html to tools/west-gates.html. Live Chrome ?survey (WebGL 2, 1440x810) completed all 5 routes in 11.6s boot at 60.00 FPS (max 16.8 ms) with 0 errors, 0 target warnings and 0 HTTP 404s. Eastern upperEridanos uphill climb remains open for source review.",
+  "image": "docs/coordination/visuals/helium-circuit-survey-after-20261218.png",
+  "caption": "Matched ?survey Eastern inlet after eliminating frame-0 GL_INVALID_OPERATION and favicon 404",
+  "source": "docs/coordination/HELIUM-FIXLOOP-20261218.md",
+  "hash": "7519bf26ae608becd4c192f1f2e07caf12220225c865a0f33d2903a1012caa15",
+  "before": "docs/coordination/visuals/helium-circuit-survey-20261218.png",
+  "beforeHash": "2bca94af9488a157ba55181df10589714f93f8c599767b0ee45577cd4932886f"
+}

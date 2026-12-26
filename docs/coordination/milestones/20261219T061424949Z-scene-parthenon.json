@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:14:24.949Z",
+  "task": "scene-parthenon",
+  "who": "fleet-summit",
+  "title": "Summit approach intervals and door coverage audit",
+  "paragraph": "88 historical capture reports; 946 JPEG hashes match, 18 dimension-only. Latest climb is 17.49 fps with 1300 ms peak; 21/22 hitches end before local station −52m. Current timed east route is axial, not either 80.71m static side loop. All 11 latest stills inspected; quantified high-key outer lighting. No new Chrome, geometry or gate approval. H07 remains open; cold/warm and full door returns require exclusive slot and current independent owner evidence.",
+  "image": "docs/coordination/visuals/fleet-summit-20261219.png",
+  "caption": "Original archived timing map and schematic of offline route; not a new capture.",
+  "source": "docs/coordination/FLEET-SUMMIT-20261219.md",
+  "hash": "6349a40ca3d2d494d359df61a5f39fb15ee3c5092b114729e6fcb8618e55bdf5"
+}

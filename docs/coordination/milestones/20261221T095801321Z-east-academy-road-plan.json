@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:58:01.321Z",
+  "task": "east-academy-road/plan",
+  "who": "east-survey",
+  "title": "Reserve the earlier western ditch",
+  "paragraph": "Road_plan for east-survey. The earlier ditch constrains the west side, without a known invert or registered line. Across the gate the 16 m nominal ribbon passes through an oblique pinch. At 7.1 m only offsets −1.68 to +7.58 m remain clear for sampled capsule centres. Both tested inner paths clear the static gate structure. No traffic or field clearance follows.",
+  "image": "docs/coordination/visuals/dipylon38-plan.png",
+  "caption": "Relative western hold, model road and gate-only static access samples.",
+  "source": "docs/coordination/evidence/dipylon38.mjs",
+  "hash": "ad7ccea48b6c291e6a546158b579f7e95f702cf968ee16d1f26524202fa95074"
+}

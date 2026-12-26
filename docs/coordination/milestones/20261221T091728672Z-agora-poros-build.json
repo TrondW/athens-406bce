@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:17:28.672Z",
+  "task": "agora-poros/build",
+  "who": "camera36",
+  "title": "Anticipating the jamb smooths turns but shortens reach",
+  "paragraph": "With flora testing the Pandroseion lintel, the revised Poros camera reduced the worst 60 Hz turn step from 2.436 m to 0.048 m. Both directions clear. Avatar-hidden frames rose from 19% to 46%. Flora also reports 51,840 clear dynamic lintel checks. Keep isolated pending independent framing and live performance review.",
+  "image": "docs/coordination/visuals/camera36-pan.png",
+  "caption": "Peak displacement against frame rate and measured reach across the gate sweeps, earlier trial and revision.",
+  "source": "docs/coordination/camera36-pan.md",
+  "hash": "c9066838abb9cbfdc5320c8dd8cb1c4b8e782d4737b2b7dfadc2ca1aae87ebd2"
+}

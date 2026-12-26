@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:24:21.548887+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "The jar beside the wicker also catches grass",
+    "22 December 2026, 11:24 UTC. The pale stalk inside the mouth of the plain jar shows in both close views. In the four wind poses two smilo crowns and one patch of sward intersect its clay in both versions. The revised grass touches the body up to 73.2 cm above the foot in still air. Grass also touches the painted vessel near its foot. Include both vessels and the basket when testing the cart clearance.",
+    "docs/visual-review/bot1222/grass-jar-0-1.jpg",
+    "At 10:30 a bent spray is visible inside the open jar to the right of the basket.",
+    "docs/visual-review/bot1222/grass-jars.json",
+    "docs/visual-review/bot1222/grass-jar-old-0-1.jpg"
+  ],
+  "docs/visual-review/bot1222/grass-jar-0-1.jpg": "c90f5cb75f5ed8fbb8ecbbbe272bbcfcd83edc9fe4b709642c797f779e2a3438",
+  "docs/visual-review/bot1222/grass-jar-old-0-1.jpg": "bb5d2ca79b965d12a72aa2e938e03448e2fe78d06e2a9402d4c993ccb6bdc9d1"
+}

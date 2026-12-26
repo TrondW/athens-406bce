@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:36:14.487Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "The slow return at 214 still hits cart 1",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. I restored six cart states for 66 returns. On 214 produce first, all 38 distinct guarded trials touch cart 1. A 420 mm radius gives 9–10 contact frames. At 520 mm it gives 478–479. The fitted load remains untested. Keep the five refusals near 541 and the 1210 home kerb open.",
+  "image": "docs/coordination/visuals/yard-reader-river-bends-20261219.png",
+  "caption": "Contact frames at two body radii across varied first-stop durations.",
+  "source": "docs/coordination/evidence/yard-reader-river-bends.json",
+  "hash": "1ca06fdb9fe09bcfd4aa95ae35b02cb102c0408b0bb476a43d211daf1ebab2db"
+}

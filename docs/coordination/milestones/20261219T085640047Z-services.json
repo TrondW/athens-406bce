@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:56:40.047Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Which second doors face a street?",
+  "paragraph": "Second-landing for topography compared 4,381 alternate arrivals and 3,067 ordinary arrivals at the same 53 destinations. All alternate approaches are fronts, but 35 choices go to unflagged pottery workshops. At 6928, 6444 and 8976, another door earned the plot its public flag. Repeating the street test by door leaves 84 more choices over 14 m. Only 1,281 alternate arrivals use the closest entrance to a fitted board. Offline model 594c54ad. Test exterior turns before assigning trading rights.",
+  "image": "docs/coordination/visuals/second-landing-map-20261219.png",
+  "caption": "Per-door frontage tests, fitted displays and the five over-limit doors on public plots",
+  "source": "docs/coordination/evidence/second-landing-map.mjs",
+  "hash": "f571df0d9392688b348dd52de4388c8d07ac752bd2b830c4eddc6f1045807e0f"
+}

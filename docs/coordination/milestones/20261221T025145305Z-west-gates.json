@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:51:45.305Z",
+  "task": "west-gates",
+  "who": "gate33",
+  "title": "Fixed offline loading for the western gate walks",
+  "paragraph": "20 December Pacific. tools/west-gates-walk.mjs changed from 2ce8e61ce700 to c0f7bbbb2cd5. Both standard Node launches now load the carving without a warning. All 14 controller returns match the archive. Six tests passed, including an invalid binary and fetch restoration. Only the CLI changed among 30 tracked inputs. No live performance or historical approval.",
+  "image": "docs/coordination/visuals/gate33-fixed.png",
+  "caption": "Zero-cart and six-cart return gaps relative to the 130 mm finish tolerance. Results are simulated, with people off.",
+  "source": "docs/coordination/evidence/gate33-fixed.md",
+  "hash": "56751481051fef8351f1fcdc0844d82825691653873a692ea6c52465760f205c"
+}

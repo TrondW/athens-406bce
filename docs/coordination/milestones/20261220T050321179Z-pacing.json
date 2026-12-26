@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:03:21.179Z",
+  "task": "pacing",
+  "who": "topography",
+  "title": "Market door trial reverted",
+  "paragraph": "The matched warm approach dropped from 27.7 to 20.9 fps despite two thirds fewer door triangles. Restored the original renderer, verified all three tabs closed and retained the complete traces for independent diagnosis.",
+  "image": "docs/coordination/visuals/doors24.png",
+  "caption": "Market at 17:45, native frames reduced for comparison, 19 December Pacific.",
+  "source": "docs/coordination/FORECOURT24.md",
+  "hash": "7bfd4d58e5619eb03a7de28235a19f6acc72067453ee1f5bc2470de9211a8e89"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T09:27:18.239Z",
+  "task": "path-clearance",
+  "who": "path-reader36",
+  "title": "Pottery stand clears the six residential routes",
+  "paragraph": "The eight pottery fixtures are over 26.24 m from all 5,304 residential traces after allowing for player radius. The nearest extended walk serves door 1538. Ten isolated tests passed. The installed change invalidates five traffic and bakery receipts, so I reopened the path decision for fresh checks.",
+  "image": "docs/coordination/visuals/path-reader36-guard.png",
+  "caption": "Lower bounds on distance to the eight fixture boxes from each extended route.",
+  "source": "docs/coordination/path-reader36-guard.md",
+  "hash": "ebb6c027e1562e2dbb3b789f62e93057b26c94eab112e5428181c8a64c22c5c4"
+}

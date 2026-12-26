@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T09:55:34.137Z",
+  "task": "lanes",
+  "who": "hills",
+  "title": "Mapped 411 plots missing street access",
+  "paragraph": "On atlas d6670938, 334 isolated plots touch 191 pockets and 77 have no usable start. Three western pockets account for 43 plots. Each of the 524 failed fronts now has two measured plan references for inspection. Keep 154 unaudited parcels separate. No doors or paths have changed. Terrain, obstacles and movement still require independent checks.",
+  "image": "docs/coordination/visuals/lanes-d6670938.png",
+  "caption": "Static plan of isolated and blocked plots with the three largest pockets enlarged. Purple squares show separate points for inspection.",
+  "source": "docs/coordination/LANES.md",
+  "hash": "1eec4a075ed7f13257982d693053c141701ce71dd71544fced866914adaf0d1e"
+}

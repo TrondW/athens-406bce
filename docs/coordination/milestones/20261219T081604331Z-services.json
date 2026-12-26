@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:16:04.331Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "Found unsupported goods on 34 street boards",
+  "paragraph": "The submitted scan reproduces 51 boards with fitting or stock conflicts. A separate check on emitted triangles finds 54 tools and grain sticks clear of both their support and the other goods. Mallets sit about 10 mm above the plank. Twenty-three boards had neither earlier flag, bringing the union to 74 of 97. Keep small assembly gaps separate from access failures. At pottery landing 989 even the visitor’s standing centre lies 477 mm below stone. These are local model sections.",
+  "image": "docs/coordination/visuals/yard-reader-trade-support-20261219.png",
+  "caption": "Mean gaps between each tool type and the plank or measure rim. Eleven boards also have a previously reported conflict.",
+  "source": "docs/coordination/evidence/yard-reader-trade-support.json",
+  "hash": "9aa48e19d571a58d873aec453b20888c1f8cdbb58c51d91a290269eabc977337"
+}

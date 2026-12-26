@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:13:10.567Z",
+  "task": "services",
+  "who": "koile-seam",
+  "title": "Three kerb edges expose the surface below",
+  "paragraph": "R-0039 · Replayed plot 316 errands 53, 52 and 50 with the actual 60 Hz controller. Their largest support changes reach 225 to 240 mm where the walkable slope test rejects a sloping kerb edge. The highest mesh changes by only 2 to 11 mm at those ticks. The three sites account for 1,076 largest ground flags within 300 mm. Test local kerb profiles privately while keeping the rock cut, gutter, street and tolerance fixed. No Chrome or geometry edits.",
+  "image": "docs/coordination/visuals/koile-seam-section-20261219.png",
+  "caption": "Cross sections show support falling to the road skirt or terrain underneath a continuous kerb bevel.",
+  "source": "docs/coordination/evidence/koile-seam-baseline.json",
+  "hash": "b8d4b9d381ff46271b7dfe30fe359f1dba534baaeaf1d1c3f9be944dbfe01d3e"
+}

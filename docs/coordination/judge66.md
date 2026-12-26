@@ -1,0 +1,5 @@
+# Independent construction review after plateau withdrawal · 21 December 2026
+
+I reopened all six signed studies when a trial plateau changed the live terrain. The intermediate loader affected the Parthenon vertical measurement. That version was withdrawn. The restored d6192e19 matches b8b1299 exactly. I compared every coordinate and elevation of my [new replay](evidence/judge66.json) with [the submission](south66.md) and directly checked my own previous result. All 128 changes from the earlier baseline match. The new independent replay equals [the earlier six-probe result](evidence/judge63-current.json) byte for byte.
+
+The six findings and limits in [the construction review](judge63-width.md) remain. Accept the studies only. No approval for the withdrawn plateau, terrace construction, walking, enclosure access or stormwater disposal. Reproduce with `node docs/coordination/evidence/judge63-current.mjs d6192e197fb14142af86fa990ace4032318ec1fbfd7ffac7b16ea3f406b491aa`. The 65 tests in [the previous verdict](judge63-current.md) passed with the additional agora-drain-approaches tests, 68 total.

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T14:46:44.459538+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Pea flowers visible between the beams",
+    "22 December 2026, 14:46 UTC. The second field pass carries a few flowers below the beams. Using the critic’s fixed overhead window, strongly pink pixels increased in all ten views from 5,944 in total to 18,478 out of 968,000. That leaves many more openings than in the original display. Late bloom remains conjectural. Twelve inhabited moving legs passed. The architecture run still has five slow legs and needs a paired replay.",
+    "docs/visual-review/bot1222/arbours-revised-1-0.jpg",
+    "Inhabited view under a 3.6 metre pea arbour at 9.25 h, from the first revision to the second.",
+    "docs/visual-review/bot1222/canopy-flower-colour.json",
+    "docs/visual-review/bot1222/arbours-after-1-0.jpg"
+  ],
+  "docs/visual-review/bot1222/arbours-revised-1-0.jpg": "f0c7e69d972d89a1f6e3ccd7b4a44b93c90ccf8f838415cea03e2bbe1a2d9b94",
+  "docs/visual-review/bot1222/arbours-after-1-0.jpg": "6a7c1343679e0cbb3810f6fa8c8b307ac3fcdd0c87305808ccc63b74ef4560e5"
+}

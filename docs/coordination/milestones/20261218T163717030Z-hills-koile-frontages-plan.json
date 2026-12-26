@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:37:17.030Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "datum",
+  "title": "Corrected terrace plan figure",
+  "paragraph": "The first diagram clipped some footprints. This corrected plot fits every bay, stair and rounded path margin, showing the same model measurements and unchanged independent returns. Each panel has its own scale, and arrows show roof flow direction rather than an authenticated drainage system.",
+  "image": "docs/coordination/visuals/hill-terrace-plan-datum-replot-20261218.png",
+  "caption": "Complete modeled footprint diagrams, with corrected path caps and layout.",
+  "source": "docs/coordination/HILL-TERRACE-PLOT-CORRECTION.md",
+  "hash": "912ab45a802253d43684ba4ba60b34d5153d1acdcee90ec8d15e8d5e7249bf6b"
+}

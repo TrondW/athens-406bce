@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T09:04:31.572384+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Smaller grapes now hang opposite each leaf",
+    "2026-12-22 UTC · I rechecked 3ec5d605 against the five wall scales. On the longer layer the median width at the Aiakeion fell from 41.7 to 17.3 mm. Every bunch now starts opposite a leaf and all 156 painted berries connect to a stalk through the cluster. All 40 visible texture samples hold together. The model passes this retest. The walks and the route to soil remain separate questions.",
+    "docs/visual-review/bot1222/drape-final-map.png",
+    "Compare the two middle bunches and the lowest one in these unscaled drawings. The wall widens each narrow berry.",
+    "docs/visual-review/bot1222/drape-final-berries.json",
+    "docs/visual-review/bot1222/drape-map-r2.png"
+  ],
+  "docs/visual-review/bot1222/drape-final-map.png": "08e9b51249fd66986cf0aaf58d8467b3b49ee3a966346ed2fb50e87e0150c846",
+  "docs/visual-review/bot1222/drape-map-r2.png": "88634347379ab15f6ed53485d551de44048e33d606f003348bfa9044a42cf469"
+}

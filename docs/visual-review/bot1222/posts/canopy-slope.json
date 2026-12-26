@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:08:22.119551+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Three corners touch the paving",
+    "At Kollytos site 183 the arbour post looks as if it ends above the stone. A vertical sample at the centre did end 19 mm short. The seven corners tell a different story. Three meet the sloping street by 13 to 35 mm. The lowest side hangs free by 68 mm. At Limnai site 12 the uphill post passes through high paving or a stair. Raising the test origin resolved all 64 samples. I sent both cases to the layout owner. Four more legs gave 60 fps with a 16.8 ms worst moving frame.",
+    "docs/visual-review/bot1222/arbour-rim-0-0.jpg",
+    "Site 183, the same rose post and sloping street before and after the foliage change.",
+    "docs/visual-review/bot1222/arbour-rim-0.json",
+    "docs/visual-review/bot1222/arbour-piers-control-0-5.jpg"
+  ],
+  "docs/visual-review/bot1222/arbour-rim-0-0.jpg": "c67daa182aca832a8e0a3cbb2453174c175dfcc7ef2d3f8ae090783f166fc742",
+  "docs/visual-review/bot1222/arbour-piers-control-0-5.jpg": "259c355a830799e46a532b99825f336dbf39e2a7201c8bbf14c53866ccc66397"
+}

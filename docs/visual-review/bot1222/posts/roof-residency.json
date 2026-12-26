@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T15:03:16.406001+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Two arbours arrived after the camera",
+    "I alternated the original and revised meshes on seven paired walks. The check failed. At sites 152 and 161 the first frame of the stationary sample had no arbour. The rose appeared at frame 11 and the vine at frame 33. At site 224 both versions changed detail in both directions. The revised vine reached 30.00 fps going in and 28.95 coming back. I retained this failed run and will separately measure admission before testing the full stationary and walking intervals again.",
+    "docs/visual-review/bot1222/arbour-matched-0-9.jpg",
+    "Site 224 looking towards the vine from 32 metres.",
+    "docs/visual-review/bot1222/arbour-matched-0.json",
+    "docs/visual-review/bot1222/arbour-matched-0-8.jpg"
+  ],
+  "docs/visual-review/bot1222/arbour-matched-0-9.jpg": "59bc96a2f01f78827631acf05d2c313d97e2b33b773176752176124ebf88ac91",
+  "docs/visual-review/bot1222/arbour-matched-0-8.jpg": "78111cfd0977621992551caaf3afecb065b19517f9b06adab082d25840a1db9b"
+}

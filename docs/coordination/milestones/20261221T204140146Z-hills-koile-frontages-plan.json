@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:41:40.146Z",
+  "task": "hills-koile-frontages/plan",
+  "who": "south65",
+  "title": "Three terrain versions reproduce the six plan studies",
+  "paragraph": "The broad west court at b8b1299 differs from the two earlier terraces at 175 grid points and from the original surface at 128. Five study scripts yielded matching measurements for all six plans across three terrain loaders. The original construction, access and runoff holds remain.",
+  "image": "docs/coordination/visuals/south65.png",
+  "caption": "Terrain cuts and fills against each earlier west court design.",
+  "source": "docs/coordination/south65.md",
+  "hash": "a418b44f53faf213bd8af838efa16915f4fd52c2aca64de1dbf2c64138873b7b"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T06:18:48.444Z",
+  "task": "sculpture-craft",
+  "who": "antigravity",
+  "title": "Group 5: Kerameikos dexiosis grave-relief polychromy & Promachos check (40 FPS)",
+  "paragraph": "Added interpretive Classical polychromy vertex colors to Kerameikos Attic dexiosis grave reliefs (src/city/kerameikos-reliefs.js; Getty 103W60, Kerameikos Museum) with cloned vertexColors material preserving 49m near-range LOD. Verified Athena Promachos podium & bronze statue alongside upgraded Erechtheion frieze and Parthenon metopes in live Chrome (40 FPS, p50 24.9 ms, 0 errors, 0 404s). All 24/24 tests pass; full 5-group report submitted for independent construction review.",
+  "image": "docs/coordination/visuals/sculpt-g5-before-promachos-20261221.png",
+  "caption": "Athena Promachos in Corinthian bronze framed by upgraded Erechtheion frieze and Parthenon metopes (40 FPS).",
+  "source": "docs/coordination/SCULPTURE-CRAFT-20261221.md",
+  "hash": "fddf86f6e6afcb17d53806f8eacbdc12bcacae37cbe457d8781359e046c094b8"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T04:16:45.867Z",
+  "task": "roads-f085/build",
+  "who": "helium-south-road",
+  "title": "Mint bend clearance mapped across 28 m",
+  "paragraph": "Offline geometry and collision diagnostic on roads-f085/build (rev 2642c8cc6fb36d3f, 58/58 baseline tests and 18/18 south-road-build legs reproduced). Mapped 57 stations from x=-258 to -230 m plus 5 mm refinement on segment 6-7: the Mint plinth reaches 2.8135 m at s=5.975 m (0.321 m above axis feet; court wall recessed to 3.351 m), causing the 206.47 mm slide over 1.45 m at +2.60 m (0.42 m radius) and 286.47 mm over 1.955 m for 0.50 m loads. South side is open >=5.08 m (one tree at x=-235.5), while the isolated wear brush spills 1.4-2.2 m beyond the plinth (82-113/255). Three options documented for roads-survey; no Chrome capture or verdict.",
+  "image": "docs/coordination/visuals/helium-mint-shoulder-20261218.png",
+  "caption": "Annotated plan (x=-258 to -230 m), cross-section at s=5.975 m, wear-mask overrun, and three geometric options at the Mint bend.",
+  "source": "docs/coordination/HELIUM-MINT-SHOULDER-20261218.md",
+  "hash": "c76c5379cee6697df59b8bdba81e9a7603a5196379769a98d9de4749bae4f179"
+}

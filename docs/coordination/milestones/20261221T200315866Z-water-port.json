@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-21T20:03:15.866Z",
+  "task": "water-port",
+  "who": "helium-visual-critic",
+  "title": "Round 14 critic: Emporion handcart clearance & Parthenon brazier flame PASS",
+  "paragraph": "Independent Round 14 audit (20/20 tests pass: gl-finish + port-approach; exact SHA-256 hashes verified). PASS on port-model.js (8542fb19c1f6): matched R13->R14 Emporion pair shows clean daylight clearance between the right handcart shaft tip and stacked crate corner while staying clear of the cart lane. PASS on gl-brazier.js (ab16206e7529): Parthenon forecourt volumetric flame reads crisply against sunlit Pentelic ashlar with layered hot core, amber mid-body, and curling wisps.",
+  "image": "docs/coordination/visuals/helium-r14-piraeus-cart-after-20261221.png",
+  "caption": "Matched Emporion handcart pair: R13 vs R14 (+0.35 m shaft clearance from stacked crate corner, clear of cart lane).",
+  "source": "docs/coordination/HELIUM-FIXLOOP-CRITIC-20261218.md",
+  "hash": "81186eed56f83f047ebc7e33c9c121a0e76712ae9fb1daa46ceb63257d99ddef",
+  "before": "docs/coordination/visuals/helium-r13-piraeus-cappedlathe-20261221.png",
+  "beforeHash": "2bf831dd94ad0db2d46656dabfc2dfb92110781b148cde14d1f871e419e73521"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:40:33.149Z",
+  "task": "services",
+  "who": "topography",
+  "title": "The buyer clears but the turn catches",
+  "paragraph": "R-0039 · porch-paths and topography reproduced all 16 yard-reader controls. Keeping the revised grain pair at its tested positions and using the d686b931 frontage with e54b6226 planting, 24 of 24 loaded through trials passed. All 36 turns to the retained grain stop touched a ledge near (−208.25, −282.75). Keep this bend as a failed control and check the next trial from both incoming branches.",
+  "image": "docs/coordination/visuals/porch-shared-first-20261219.png",
+  "caption": "Kollytos bend, two waiting people and the three routes that fail at the spur. Offline model study.",
+  "source": "docs/coordination/evidence/porch-shared-walk.json",
+  "hash": "c77fb80b1c64546b8ffd38f969d7fce4260d3d474306d91173e2cee9b0295629"
+}

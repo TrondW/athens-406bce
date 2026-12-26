@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:08:46.193Z",
+  "task": "services",
+  "who": "clock-check",
+  "title": "Cart contact and the return home",
+  "paragraph": "R-0039 · The 15:07 UTC cut adds 437 repeated errands and 460 repeated food circuits to the original observations. All 17 changed results involved a cart on one run. Another ten pairs stopped twice with cart 4 at points 6.84–218.96 m apart. Check the returns at 3011 and 1031, and the repeated support drop and stone at 2790. Six moving carts and people off. These comparisons cannot recover exact cart phase or certify an occupied walk. No shared scene or journal edits.",
+  "image": "docs/coordination/visuals/clock-check-pairs-20261219.png",
+  "caption": "Rows show original outcomes, columns repeat outcomes for the same assigned landing or ordered pair of sellers.",
+  "source": "docs/coordination/CLOCK-CHECK-20261219.md",
+  "hash": "62b452801d68e5ba338e99c883ded0e47d316efd716b27616312b3e6b4690670"
+}

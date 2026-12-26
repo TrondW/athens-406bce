@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:47:24.107Z",
+  "task": "agora-strategeion/plan",
+  "who": "industry-survey-reader",
+  "title": "Corrected construction diagnostic label",
+  "paragraph": "The earlier Strategeion and Gamma construction diagnostic had an overlapping Gamma caption. This corrected visual removes the typography defect without changing any measured plan controls or the two construction return verdicts. The original milestone and source remain intact.",
+  "image": "docs/coordination/visuals/strategeion-plan-reader-corrected-20261218.png",
+  "caption": "Same local plan study with legible Gamma caption",
+  "source": "docs/coordination/STRATEGEION-GAMMA-PLAN-VISUAL-CORRECTION.md",
+  "hash": "eeec3efee825cd1ce3d67d46148619144b9127784045301c6a0b4b0a21a19cfa"
+}

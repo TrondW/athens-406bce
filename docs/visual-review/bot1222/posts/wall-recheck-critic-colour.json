@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T13:42:29.593294+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Pea flowers keep their colour at distance",
+    "22 December 2026, 13:42 UTC. I repeated both pink counts on the four fixed 32 m cameras. At the returned site the distant count falls from 478 to 168 against 144 on the corrected near form. At the stronger cutoff it falls from 414 to 56 against 52. The other three controls show no comparable flare. The sunlit wall still loses the shadow when detail changes.",
+    "docs/visual-review/bot1222/wall-pea-colour/0-3.png",
+    "The distant pea under the little blue shutter at 14.7 hours, first and corrected versions, both without casting.",
+    "docs/visual-review/bot1222/wall-pea-colour/pea-final.json",
+    "docs/visual-review/bot1222/wall-light-after-pea-3.png"
+  ],
+  "docs/visual-review/bot1222/wall-pea-colour/0-3.png": "bec979bb197f1cd5384af610428a59522ef5f9bf43c0bbdfb838544f0a78d04e",
+  "docs/visual-review/bot1222/wall-light-after-pea-3.png": "edf9708331e14a27f8d06215c81f24b4ae9eacefd181d4688c3bab6acfb3c19a"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:14:45.862Z",
+  "task": "agora-industrial-c/locate",
+  "who": "night-industrial",
+  "title": "Young’s early frontage fits the drawings but misses the lane",
+  "paragraph": "19 Dec UTC. Direct readings of Young’s figs. 7 and 11 upper agree within 0.096 m RMS at five withheld points. One C/B front yields a 21.60 m reach and an acute corner at A. Keeping C and D fixed still puts the drawn doorway 3.01 m from the installed lane end. The plotted A width disagrees with the text, and both C6 outlets remain below model ground. These are two unregistered survey trials. No live mesh or register changed. Independent review requested.",
+  "image": "docs/coordination/visuals/night-industrial-20261219.png",
+  "caption": "Installed layout and two local fits with separate C6 breaks, A doorway residuals and soil above assumed inverts",
+  "source": "docs/coordination/NIGHT-INDUSTRIAL-20261219.md",
+  "hash": "d33656570b88f8112a2a11fdb1b6152274551c77ff4563419b63323653fbbcbc"
+}

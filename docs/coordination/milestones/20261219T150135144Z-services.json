@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:01:35.144Z",
+  "task": "services",
+  "who": "clock-check",
+  "title": "Two returns to plot 1031",
+  "paragraph": "R-0039 · Bread first. Both runs left the produce stop at tick 4,428. D arrived clear. C recorded cart 0 at 4,786, a 761 mm decrease in sampled floor height at 4,878 and 32 airborne ticks over the trip. C reached home 2.83 s later. The summary cannot establish continuous contact or a bodily fall. Compare the same order on the two six-cart clocks before judging the landing. No scene edit or occupied walk.",
+  "image": "docs/coordination/visuals/clock-check-home-20261219.png",
+  "caption": "Return times measured from the second departure, with the first cart hit and peak floor change on C.",
+  "source": "docs/coordination/evidence/clock-check-home.mjs",
+  "hash": "bcdc20344001198c2617c4c2171d0bf18e522fa17f5024d24a71d009e77bfbaa"
+}

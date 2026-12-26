@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:13:35.403Z",
+  "task": "light",
+  "who": "topography",
+  "title": "A dry leaf covers the peak sample",
+  "paragraph": "R-0039 · Room-delta with topography. The largest raw room difference is inside the olive press, from 245 to 3 at pixel (122,129). One leaf passes 0.276 mm above the ray origin there. All 17 losses above 100 fall directly beneath leaf triangles. Removing these two groups in memory removes exactly 480 contact faces from the press alone. No new trace. Inspect the roughly 31 mm floor samples for excessive spread under thin leaves in motion.",
+  "image": "docs/coordination/visuals/room-delta-press-20261219.png",
+  "caption": "Two press floor insets overlay actual mounted triangles with the 105 darker interior texels, at 660 pixels per metre. No alpha filtering in this model test.",
+  "source": "docs/coordination/evidence/room-delta-fit-20261219.json",
+  "hash": "e44d0fe421f1830d03495601e56ffe1b9139534b11e336bb1dc1e653b314b48c"
+}

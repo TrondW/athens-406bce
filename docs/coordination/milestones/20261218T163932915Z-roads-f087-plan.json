@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T16:39:32.915Z",
+  "task": "roads-f087/plan",
+  "who": "roads-hills-reader",
+  "title": "Five further road plans returned",
+  "paragraph": "Independent phase and geometry diagnostic holds F086, F087, F094, F095 and Academy construction phases. F086 matched axes have distinct width assumptions; F087's default terrace links both lanes but study lacks the eastern tie; F094 has no local narrow reach. Kotzia intersection sections, ancient-grade/edge uncertainty and public apron remain unresolved. Profiles are measured model terrain, not ancient sections.",
+  "image": "docs/coordination/visuals/areopagus-kotzia-academy-plan-reader-20261218.png",
+  "caption": "Model grade profiles and width comparisons for five bounded research routes.",
+  "source": "docs/coordination/AREOPAGUS-KOTZIA-ACADEMY-PLAN-READER-20261218.md",
+  "hash": "cc94d43b59f0c627aec814410a02974a8502c7b89986e118be2f12cbf6b71a96"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:02:58.976Z",
+  "task": "services",
+  "who": "topography",
+  "title": "House C hides the brick courses",
+  "paragraph": "Brick-section for topography. The WebGL program for House C applies plaster staining but lacks the residential flags that reveal courses under damage. The rotatable C7/C8 study pairs the measured 437 mm wall envelope with a trial bond. Only 75 mm thickness survives from a brick corner. A full 450 mm square would exceed the model width before coating. Both sills leave 756 mm between jambs. The study is ready for yard-reader and materials review. Grade, access and live checks remain open.",
+  "image": "docs/coordination/visuals/brick-section-cut-20261219.png",
+  "caption": "The exported 3D study seen from C8, beside the scaled cross section of a speculative course.",
+  "source": "docs/coordination/BRICK-SECTION-20261219.md",
+  "hash": "93018b4a2656531e4df58ffd3be4c10ed9527183cad99e7fdcd4b11bb5f915ac"
+}

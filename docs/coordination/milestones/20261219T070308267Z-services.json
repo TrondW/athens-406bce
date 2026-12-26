@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:03:08.267Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A Koile stair crosses Areopagus Street",
+  "paragraph": "19 Dec 2026 · Well-step assisting topography. Five complete round trips reproduce a 398–399 mm jump at a Koile stair cheek missed by the junction check. 54 assignments share the edge. A local geometry trial clears the five trips and all 18 crossings, but adds a 204 mm side step. Six local circuits still fail on a second edge toward the shrine. Retain both failures for provision-reader. Offline on paths 1dc42c9e with six carts, no residents, installation or field verdict.",
+  "image": "docs/coordination/visuals/well-step-20261219.png",
+  "caption": "Measured support above the terrain and maximum per-frame changes in four isolated trials at the Koile fork",
+  "source": "docs/coordination/WELL-STEP-20261219.md",
+  "hash": "1bc73da7e0c343599c37a349b5a493daf3628aebad44e961766dc6de4aa7d89a"
+}

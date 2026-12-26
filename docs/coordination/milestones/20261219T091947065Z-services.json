@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T09:19:47.065Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Two directions through the household queue",
+  "paragraph": "The new map connects all 8,000 measured assignments to household and street records, including clear returns. The bread and produce routes from plot 3362 share a 463 mm break near their starting point. The movement check now rejects an impossible zero-distance circuit and a record with no return ticks. The six districts have different coverage, and 22,556 assignments are still outside this snapshot.",
+  "image": "docs/coordination/visuals/provision-coverage-20261219.png",
+  "caption": "Six districts with issue positions and coverage by origin. Light bars are untested in this snapshot.",
+  "source": "docs/coordination/PROVISION-COVERAGE-20261219.md",
+  "hash": "f97c5eb5321d5a06944179e771e51d10da0a8457579a04c9589c309b5d973181"
+}

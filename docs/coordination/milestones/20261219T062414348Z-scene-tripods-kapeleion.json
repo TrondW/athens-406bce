@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:24:14.348Z",
+  "task": "scene-tripods-kapeleion",
+  "who": "fleet-tripods",
+  "title": "Kapeleion counter and porch audit",
+  "paragraph": "Matched 10 archived native images; three occupied threshold timing failures, two earlier empty still sets pass static only. Current .42m capsule sample exposes a narrow straight flight interval 5.41–5.45m, with porch contacts outside. Eight post bearings and four covered jars meet in mesh; smallest rail clearance 14mm. 14 targeted tests pass. Actual movement, contrast, scene model-description correction and independent critic remain required.",
+  "image": "docs/coordination/visuals/fleet-kapeleion-audit-20261219.png",
+  "caption": "Actual source local room/flight, sampled porch offset contacts, jar lid clearance and old threshold FPS; not a live render.",
+  "source": "docs/coordination/FLEET-KAPELEION-20261219.md",
+  "hash": "7fcce4238b5f67593cbbce2d182c71f720f08f82294edfa6f3f79b8a48a57bb2"
+}

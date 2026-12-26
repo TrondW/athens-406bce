@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:16:17.260Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Porches intercept 120 residential path centrelines",
+  "paragraph": "R-0039 · topography and porch-paths measured 437 generated workshop porches against the 30 walking streets and 5,304 inferred paths on 1dc42c9e. The street strips clear. Residential axes cross 120 porches, of which 119 occur on 5,159 saved assignments across seven tables. The Kollytos detail shows a 0.923 m crossing used by 131 assignments. This is a plan test. Check actual foot support and player contacts before changing access.",
+  "image": "docs/coordination/visuals/porch-paths-plan-20261219.png",
+  "caption": "Model map of all 437 porches and detail of two strips on path 2192 at lot--2117--2909",
+  "source": "docs/coordination/evidence/porch-paths-plan.json",
+  "hash": "c554a4036bc839a989eb19ccbeac734e05a066bf249e8fee44d9e6f03508a4e1"
+}

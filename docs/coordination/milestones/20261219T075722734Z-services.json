@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:57:22.734Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Proximity cannot identify the excavation",
+  "paragraph": "R-0039 · location-audit compared eight AGO operation symbols with all 506 marker records for topography. Seven have a closer point than the area chosen for comparison. At the remaining operation, 14 records tie at the museum. The 37 missing positions match the raw surveys and frozen list. The register contains 438 distinct exact point pairs and 40 groups sharing coordinates. Use explicit context links only. No new positions or routes.",
+  "image": "docs/coordination/visuals/location-audit-20261219.png",
+  "caption": "Distances from eight excavation symbols to comparison points and working search radii, with the closest register records or tie counts.",
+  "source": "docs/coordination/evidence/location-audit-20261219.json",
+  "hash": "e2fe649d71a3e1f8d2cd80884071973b907e79d735bfa9545c35918d4fb6b31d"
+}

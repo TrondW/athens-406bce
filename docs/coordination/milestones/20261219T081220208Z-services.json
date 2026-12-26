@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T08:12:20.208Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Wider Koile tests catch two taper defects",
+  "paragraph": "R-0039 · Koile-edges with topography found five low samples at B and 15 at I in nine wider 10 mm grids. Extending each of those kerb bevels one station removes every shortfall over 10 mm across 142,695 points. All 176 bounded and full circuits in this challenge clear. The largest high readings at A, C, D and E remain at sharp boundaries. Checking them against strict triangle projections and replaying the combined variant before handoff. No production edit.",
+  "image": "docs/coordination/visuals/koile-edges-verge-20261219.png",
+  "caption": "Added stations in plan and the largest signed differences between sampled support and mesh height in each window.",
+  "source": "docs/coordination/evidence/koile-edges-verge.json",
+  "hash": "598626a044fe7ac2898a08c8e7e219ab452836b7dfc00a6d980418b5fe7b3894"
+}

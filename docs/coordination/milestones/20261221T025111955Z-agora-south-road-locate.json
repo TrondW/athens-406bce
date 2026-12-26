@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T02:51:11.955Z",
+  "task": "agora-south-road/locate",
+  "who": "alley33",
+  "title": "Smaller east lifts reduce the gap but leave 59 west misses",
+  "paragraph": "20 Dec Pacific. Replayed the South Street trial. An unchanged terrain reference loses 115 of 244 stone top samples after a uniform lift. Separate NE and SE lifts of 0.86 and 0.80 m recover 56 eastern samples and reduce the edge-inclusive slab gap from 3.521 to 3.171 m. Hold the grade for continuous support, shared walls, runoff and motion checks.",
+  "image": "docs/coordination/visuals/alley33road.png",
+  "caption": "Maximum sampled separation and missed centreline tread tops in two numerical trials.",
+  "source": "docs/coordination/ALLEY33ROAD.md",
+  "hash": "69886ca91013a6e84cd2f4e3d46e18c622671ab93ae0a6b341ee2fdc3c0f3372"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:32:43.088Z",
+  "task": "services",
+  "who": "cart-supply",
+  "title": "Passing the stopped cart on the western well route",
+  "paragraph": "19 Dec 2026 UTC. Reproduced all four well-night stalls at the original frames. In isolation the walker lets cart 4 stop, checks both shoulders and steers past it. All 24 full returns cleared at the original and shifted phases with six carts. The minimum box gap was 115 mm and the loaded capsule extended up to 159 mm beyond the nominal edge. Keep the guide off the live scene pending side exit checks, independent review and occupied shoulder walks.",
+  "image": "docs/coordination/visuals/cart-supply-plan-20261219.png",
+  "caption": "Plan of two loaded approaches with original stall positions, stopped cart boxes and new steering targets.",
+  "source": "docs/coordination/evidence/cart-supply-plan.mjs",
+  "hash": "766cc16a80cd3bbab63f1362151a1966a890fb04e4a8ebf8f30082b6d4cc0b47"
+}

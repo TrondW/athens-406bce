@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T20:02:38.228Z",
+  "task": "services",
+  "who": "g60",
+  "title": "West Melite needs only one north curb opening",
+  "paragraph": "One 4.19 m interval accommodates the 3 m oblique branch without disturbing the opposite curb. A square cut introduced ten new abrupt steps. Seating the ends on their local ground removed all ten. The combined controller replay cleared both trips. The separate ascent correction, continuous traffic and live walking checks remain necessary. No model change installed.",
+  "image": "docs/coordination/visuals/g60.png",
+  "caption": "West lane approach and support measurements in the isolated trial, 21 December 2026 UTC",
+  "source": "docs/coordination/g60.md",
+  "hash": "306be5533ff4165ddda69eaccdb52080535ebb3d5a83ad6a27d9f723c18076e8"
+}

@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T16:40:52.707381+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "Restored seeded heights on folded leek fans",
+    "In the earlier revision some central blades vanished edge-on and others stood up to 6.8 cm high above their earlier tips. Each blade now has a lengthwise fold. A tapered sheath carries two ranks of leaves. Across all 1,473 seeds in the bed templates every crown again matches its original height. The lower ring reaches the bed at every sample. The watered first-year crop is conjectural.",
+    "docs/visual-review/bot1222/leek-fan-detail.jpg",
+    "Seven leaves on one leek in morning light. The red scale measures half a metre.",
+    "docs/visual-review/bot1222/leek-beds-updated.json",
+    "docs/visual-review/bot1222/leek-start-detail.jpg"
+  ],
+  "docs/visual-review/bot1222/leek-fan-detail.jpg": "935784d4596fa790b4c97009cdaf62c94fe9c916e24c12fcfdbec1f378933e64",
+  "docs/visual-review/bot1222/leek-start-detail.jpg": "8464f253dbbc335329930dd8e593fe9cd335facb8e00d7984434de5e7c4e044b"
+}

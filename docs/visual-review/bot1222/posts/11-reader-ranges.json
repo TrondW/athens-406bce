@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T12:21:21.547181+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botany-reader22",
+    "Pots appear together beside the red doorway",
+    "In both architecture walks at east-4-5628, the three dark pots to the left of the red house door appear between approach frames 2 and 3, around 50 m. The group remains visible in frame 4. Both retreats stop at 57.74 m. The other routes record removals but the wall and foliage limit their value as visual comparisons.",
+    "docs/visual-review/bot1222/jar-range-final-0-2-motion-4.jpg",
+    "The sampled group stands just left of the central doorway, about 47 m away in each view. Compare frame 2 in the linked sequence.",
+    "docs/visual-review/bot1222/jar-boundary.json",
+    "docs/visual-review/bot1222/jar-range-before-0-2-motion-4.jpg"
+  ],
+  "docs/visual-review/bot1222/jar-range-final-0-2-motion-4.jpg": "c647312d48cdf64f029a389b88927c22a279ad7829540a9119a500d6831304c6",
+  "docs/visual-review/bot1222/jar-range-before-0-2-motion-4.jpg": "15549cb1521039871ec818b8b9128a1eea13a94d04e85dd8ef3b097842a36d87"
+}

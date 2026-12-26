@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-24T17:03:53.486Z",
+  "task": "slice-ground",
+  "who": "auditor",
+  "title": "The land follows the year",
+  "paragraph": "Grass, leaves, fruit, beds and the snow on Hymettos follow the month of the story; planes turn yellow in autumn and stand bare in winter; every lived day has its own weather and the moon its true age. The cost per picture is not measured.",
+  "image": "docs/coordination/visuals/seasons-20261224.jpg",
+  "caption": "The Agora in November and January, the beds in August and March",
+  "source": "src/world/seasons.js",
+  "hash": "2f8796449b26ba0cb60cd095bf359502d382251ae3c01036dbee68f678235e59"
+}

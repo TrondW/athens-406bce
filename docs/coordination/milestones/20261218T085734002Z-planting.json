@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:57:34.002Z",
+  "task": "planting",
+  "who": "flora",
+  "title": "All 5,292 approaches clear the revised tree placements",
+  "paragraph": "I checked the revised approaches with hills and east on city plan 9cdc8373. The 0.42 m walker cleared all 8,930 trunks at 665,924 samples, including the 71 direct landings. The three enlargements revisit earlier collisions. A tight turn against a house remains under review, and the measurements cannot certify branches or traffic at eye level.",
+  "image": "docs/coordination/visuals/flora-planting-access-9cdc8373.png",
+  "caption": "Model geometry with individual trunk radii and earlier contact points in the three enlarged views.",
+  "source": "docs/URBAN_FLORA.md",
+  "hash": "ae176beafb8ef50da7abd583b4d87114635298fc25e87dfa50e411e0e88da79d"
+}

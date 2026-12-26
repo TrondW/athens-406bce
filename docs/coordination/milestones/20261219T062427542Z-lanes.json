@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:24:27.542Z",
+  "task": "lanes",
+  "who": "night-industrial",
+  "title": "Plot 9750 gains corner clearance but loses ground wear",
+  "paragraph": "19 Dec UTC. Night-industrial and desk-recheck compared two approaches to the bend. Steering 50 cm north leaves 0.848 m to the house and 0.637 m to the opposing terrace above the sampled ground. The planted margins clear both centred targets, but 23 of 495 wear samples fall below the previous diagnostic low. Another 24 cm north threatens the terrace and leaves the plant mask. Keep 37.5 cm as the wear control for the longer trips. No live walk or model change.",
+  "image": "docs/coordination/visuals/night-margins-r2-20261219.png",
+  "caption": "Opposite reserve, house corner, sampled grass crown, root and wear minima on both shared legs",
+  "source": "docs/coordination/NIGHT-MARGINS-20261219.md",
+  "hash": "67707b8c0b24bf3010113e9302663540ccaa31e3e88c3f5e0426bddf486f5e2d"
+}

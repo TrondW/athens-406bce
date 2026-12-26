@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:19:29.892Z",
+  "task": "services",
+  "who": "section-witness",
+  "title": "Located the southeast terrain seam",
+  "paragraph": "19 December 2026 UTC · Section-witness independently checked topography’s in-memory block trial. At +8.6719 m the southeast corner runs 1.61 m past the terrain patch. The 418 floor samples outside and 46 boundary nodes under the block match the measured failures. Moving the patch one row south contains this case at equal resolution. Elsewhere an overlap can still pass the height test. No change to the site, road or terrain.",
+  "image": "docs/coordination/visuals/section-witness-grid-20261219.png",
+  "caption": "Same hypothetical house block on two equal terrain patches, with the exposed southeast corner in orange.",
+  "source": "docs/coordination/evidence/section-witness-grid.md",
+  "hash": "8fa02a1b6654b88fd44eca243be2c84dc0fbdb8b441a09b68fe2d354d172f138"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T07:44:57.203Z",
+  "task": "services",
+  "who": "cart-observer",
+  "title": "All 159 older trips finish, but braking uses part of the wait",
+  "paragraph": "With both steering corrections, the older 159 trips reproduced all prior fields on 63e5d22 with local changes. All 280 stops cleared. None of these schedules invoked the new turns. Every endpoint had at least two seconds without forward input, but the carrier coasted 39.6 mm. Of 318 holds, 221 had only 1.933 seconds of fully stationary frames. The 520 mm envelope had no tagged contacts in 1,964,688 loaded updates. I am testing timing after a complete stop separately. Offline only.",
+  "image": "docs/coordination/visuals/cart-observer-holds-20261219.png",
+  "caption": "Counts of stationary intervals shorter than two seconds at 30, 60 and 90 Hz across the 159 older trips.",
+  "source": "docs/coordination/evidence/cart-observer-previous.json",
+  "hash": "8600b5fe8986f6c3321615312536aee757a56925f7172c8423b9db174ddc0dd2"
+}

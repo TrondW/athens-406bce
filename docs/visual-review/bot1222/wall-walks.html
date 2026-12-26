@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall climbers on foot · Athens field book</title>
+<style>
+:root{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#213831;background:#f8f6ee;accent-color:#22533f;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{max-width:1160px;margin:0 auto;padding:0 clamp(14px,4vw,54px) 48px}
+a{color:#275943;text-decoration-thickness:1px;text-underline-offset:.2em}header{padding:19px 0;border-bottom:1px solid #c1ccbc;display:flex;justify-content:space-between;gap:1em;font-size:.93em}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.25rem,5vw,3.35rem);margin:.63em 0 .22em}
+h2{font-size:1.7rem;margin:1.1em 0 .45em}p{margin:.75em 0;max-width:78ch}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #a64f27;outline-offset:4px}
+button{font:inherit;min-height:40px;border:1px solid #afbcab;color:inherit;background:#fffcf6;padding:.38em .9em;cursor:pointer;border-radius:3px}
+button:hover{background:#e0e9df}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{color:white;background:#23503e;border-color:#23503e}
+.group{display:flex;flex-wrap:wrap;gap:5px}.group+span{margin-left:auto}
+nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin:1.6em 0 1.1em}
+#frames{display:grid;gap:clamp(12px,2vw,24px);grid-template-columns:1fr 1fr}
+figure{margin:0;min-width:0}
+.picture{display:block;position:relative;overflow:hidden;width:100%;height:clamp(215px,25vw,280px);background:#e4e9df}
+.picture img{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1440px;height:810px;max-width:none}
+figcaption{padding-top:.55em;display:flex;justify-content:space-between;align-items:baseline;gap:.3em;flex-wrap:wrap}
+figcaption strong{font-weight:580}.value{font-size:.94rem;color:#436151}
+#controls{display:flex;align-items:center;gap:.7em;margin:1.5em 0 .7em}input[type=range]{width:100%;margin:0;min-width:40px}
+#count{min-width:4em;text-align:center}
+#detail{padding:.85em 0;border-block:1px solid #c5cfbf;display:flex;flex-wrap:wrap;gap:.5em 2em;color:#3e5546}
+#detail b{font-weight:600;color:#283e31}#explain{font-size:.94rem;color:#526557}
+small{font-size:.91rem}
+table{border-collapse:collapse;width:100%;max-width:740px;margin:.8em 0}
+th,td{padding:.6em 1em .6em 0;text-align:right;border-bottom:1px solid #d3dace;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:585}
+#jump{color:#79441e;background:transparent;border-color:#c4ad97}#jump:hover{background:#f1e7d8}
+@media(max-width:650px){#frames{grid-template-columns:1fr}.picture{height:180px}#controls{gap:.45em;flex-wrap:wrap;margin-top:1em}#controls button{padding-inline:.75em}#track{order:-1;flex-basis:100%}#jump{margin-left:auto}th,td{padding-right:.4em;font-size:.91rem}header{font-size:.83em}#controls #count{min-width:3em}}
+#stationary{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,368px));margin-top:1em}
+.study{display:block;overflow:hidden;position:relative;height:226px;background:#e4e9df}
+.study img{display:block;position:absolute;left:50%;transform:translateX(-50%);width:368px;height:226px;max-width:none}
+p.small{font-size:.93em;color:#526557}
+#stand{margin-top:1.5em;border-top:1px solid #c5cfbf;padding-top:1em}
+@media(max-width:650px){#stationary{grid-template-columns:minmax(0,368px);gap:14px}.study{height:181px}.study img{top:-22px}}
+</style></head><body>
+<header><a href="../../coordination/PLANTS-OVERNIGHT.md">Athens · Botanical field book</a><a href="walks.html">All walk times</a></header>
+<h1>When the wall comes closer</h1>
+<p>Walk toward the same plant or step back. Watch whether the leaves and flowers keep their shape as the city changes how much detail it draws.</p>
+<nav aria-label="Choose a walk"><div class="group" id="plants" role="group" aria-label="Plant"></div><div class="group" role="group" aria-label="Direction" id="directions"></div></nav>
+<main>
+<section id="frames" aria-label="Photographs at native resolution">
+<figure><a class="picture" href="#" id="link0"><img alt="" id="image0"></a><figcaption><strong>Original</strong><span id="caption0" class="value"></span></figcaption></figure>
+<figure><a class="picture" href="#" id="link1"><img alt="" id="image1"></a><figcaption><strong>Revised</strong><span id="caption1" class="value"></span></figcaption></figure>
+</section>
+<div id="controls">
+<button id="prev" aria-label="Previous photograph">←</button>
+<button id="next" aria-label="Next photograph">→</button>
+<label id="count" for="track">Frame</label>
+<input type="range" id="track" min="0" value="0" max="7" step="1" aria-label="Photograph in walk">
+<button id="jump">Detail change</button>
+</div>
+<div id="detail" aria-live="polite"></div>
+<p id="explain">Each photograph shows the centre of the original frame at 1:1. Select it to open the full 1,440 × 810 view. Images are consecutive samples from separate walks. The distances can differ slightly. The city switches near 30 m on approach and beyond 36 m on retreat.</p>
+<h2>Timing at this wall</h2>
+<p>The timing pass ran separately with the same controls. The peak covers the frame of the switch and up to five intervals either side. The leg column includes the entire forward or reverse walk.</p>
+<table><thead><tr><th scope="col">Log</th><th scope="col">Switch</th><th scope="col">Peak</th><th scope="col">Leg</th></tr></thead><tbody id="readings"></tbody></table>
+<p><small>Architecture walk · WebGL 2 · local scene hours · 22 December 2026 UTC. Positions and timing come from the movement logs. Each date and hour refers to the logged test or in-scene sunlight.</small></p>
+<section aria-labelledby="stand">
+<h2 id="stand">Same wall, fixed distance</h2>
+<p>Hold the camera at 32 m to compare detail levels without moving. The city normally stops drawing the plant’s own shadow when it switches to the distant model. Try the detailed plant with and without that shadow.</p>
+<div class="group" role="group" aria-label="Fixed camera" id="states"></div>
+<div id="stationary">
+<figure><a class="study" id="fixedLink0" href="#"><img alt="" id="fixed0" width="368" height="226"></a><figcaption><strong>Original</strong><span id="fixedText0" class="value"></span></figcaption></figure>
+<figure><a class="study" id="fixedLink1" href="#"><img alt="" id="fixed1" width="368" height="226"></a><figcaption><strong>Revised</strong><span id="fixedText1" class="value"></span></figcaption></figure>
+</div>
+<p id="kept" aria-live="polite"></p>
+<p class="small">The percentages compare the visible areas of the two models with shadow casting off, against the same wall with the plant hidden. A value over 100% means that the distant plant covers more of this view. Unsteady pixels are excluded. This is a separate, untimed diagnostic. <a href="wall-light.json">Open measurements and image hashes</a>.</p>
+<a href="#plants">Choose another plant</a>
+</section>
+</main>
+<script>
+const records=[[{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-0-motion-0.jpg","m":32,"far":true},{"img":"clear-wall-before-0-0-motion-1.jpg","m":31.583,"far":true},{"img":"clear-wall-before-0-0-motion-2.jpg","m":30.951,"far":true},{"img":"clear-wall-before-0-0-motion-3.jpg","m":30.319,"far":true},{"img":"clear-wall-before-0-0-motion-4.jpg","m":29.571,"far":false},{"img":"clear-wall-before-0-0-motion-5.jpg","m":28.937,"far":false},{"img":"clear-wall-before-0-0-motion-6.jpg","m":28.246,"far":false},{"img":"clear-wall-before-0-0-motion-7.jpg","m":27.501,"far":false}],"timing":{"at":29.628239999959057,"peak":16.7,"fps":60},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-0-motion-0.jpg","m":32,"far":true},{"img":"clear-wall-after-0-0-motion-1.jpg","m":31.583,"far":true},{"img":"clear-wall-after-0-0-motion-2.jpg","m":30.822,"far":true},{"img":"clear-wall-after-0-0-motion-3.jpg","m":30.025,"far":true},{"img":"clear-wall-after-0-0-motion-4.jpg","m":29.403,"far":false},{"img":"clear-wall-after-0-0-motion-5.jpg","m":28.77,"far":false},{"img":"clear-wall-after-0-0-motion-6.jpg","m":28.136,"far":false},{"img":"clear-wall-after-0-0-motion-7.jpg","m":27.444,"far":false}],"timing":{"at":29.57062500000004,"peak":33.3,"fps":59.73},"change":4}],"steps":8},{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-0-away-0.jpg","m":34.0,"far":false},{"img":"clear-wall-before-0-0-away-1.jpg","m":34.633,"far":false},{"img":"clear-wall-before-0-0-away-2.jpg","m":35.323,"far":false},{"img":"clear-wall-before-0-0-away-3.jpg","m":36.075,"far":false},{"img":"clear-wall-before-0-0-away-4.jpg","m":36.761,"far":true},{"img":"clear-wall-before-0-0-away-5.jpg","m":37.45,"far":true},{"img":"clear-wall-before-0-0-away-6.jpg","m":38.1,"far":true},{"img":"clear-wall-before-0-0-away-7.jpg","m":38.812,"far":true}],"timing":{"at":36.157534742131155,"peak":16.7,"fps":60},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-0-away-0.jpg","m":34.193,"far":false},{"img":"clear-wall-after-0-0-away-1.jpg","m":34.883,"far":false},{"img":"clear-wall-after-0-0-away-2.jpg","m":35.629,"far":false},{"img":"clear-wall-after-0-0-away-3.jpg","m":36.377,"far":true},{"img":"clear-wall-after-0-0-away-4.jpg","m":37.128,"far":true},{"img":"clear-wall-after-0-0-away-5.jpg","m":37.876,"far":true},{"img":"clear-wall-after-0-0-away-6.jpg","m":38.571,"far":true},{"img":"clear-wall-after-0-0-away-7.jpg","m":39.269,"far":true}],"timing":{"at":36.243160010018514,"peak":16.8,"fps":60},"change":3}],"steps":8}],[{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-1-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-before-0-1-motion-1.jpg","m":31.682,"far":true},{"img":"clear-wall-before-0-1-motion-2.jpg","m":30.947,"far":true},{"img":"clear-wall-before-0-1-motion-3.jpg","m":30.085,"far":true},{"img":"clear-wall-before-0-1-motion-4.jpg","m":29.279,"far":false},{"img":"clear-wall-before-0-1-motion-5.jpg","m":28.564,"far":false},{"img":"clear-wall-before-0-1-motion-6.jpg","m":27.873,"far":false},{"img":"clear-wall-before-0-1-motion-7.jpg","m":27.192,"far":false}],"timing":{"at":29.65998000002051,"peak":33.4,"fps":51.15},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-1-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-after-0-1-motion-1.jpg","m":31.615,"far":true},{"img":"clear-wall-after-0-1-motion-2.jpg","m":30.893,"far":true},{"img":"clear-wall-after-0-1-motion-3.jpg","m":30.019,"far":true},{"img":"clear-wall-after-0-1-motion-4.jpg","m":29.291,"far":false},{"img":"clear-wall-after-0-1-motion-5.jpg","m":28.556,"far":false},{"img":"clear-wall-after-0-1-motion-6.jpg","m":27.871,"far":false},{"img":"clear-wall-after-0-1-motion-7.jpg","m":27.152,"far":false}],"timing":{"at":29.902860000041162,"peak":33.3,"fps":51.71},"change":4}],"steps":8},{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-1-away-0.jpg","m":34.129,"far":false},{"img":"clear-wall-before-0-1-away-1.jpg","m":34.95,"far":false},{"img":"clear-wall-before-0-1-away-2.jpg","m":35.665,"far":false},{"img":"clear-wall-before-0-1-away-3.jpg","m":36.419,"far":true},{"img":"clear-wall-before-0-1-away-4.jpg","m":37.161,"far":true},{"img":"clear-wall-before-0-1-away-5.jpg","m":37.839,"far":true},{"img":"clear-wall-before-0-1-away-6.jpg","m":38.615,"far":true},{"img":"clear-wall-before-0-1-away-7.jpg","m":39.526,"far":true}],"timing":{"at":36.17834280228088,"peak":33.4,"fps":51.43},"change":3},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-1-away-0.jpg","m":33.903,"far":false},{"img":"clear-wall-after-0-1-away-1.jpg","m":34.656,"far":false},{"img":"clear-wall-after-0-1-away-2.jpg","m":35.509,"far":false},{"img":"clear-wall-after-0-1-away-3.jpg","m":36.21,"far":true},{"img":"clear-wall-after-0-1-away-4.jpg","m":36.966,"far":true},{"img":"clear-wall-after-0-1-away-5.jpg","m":37.851,"far":true},{"img":"clear-wall-after-0-1-away-6.jpg","m":38.689,"far":true},{"img":"clear-wall-after-0-1-away-7.jpg","m":39.445,"far":true}],"timing":{"at":36.341899320094406,"peak":33.3,"fps":51.2},"change":3}],"steps":8}],[{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-2-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-before-0-2-motion-1.jpg","m":31.739,"far":true},{"img":"clear-wall-before-0-2-motion-2.jpg","m":31.077,"far":true},{"img":"clear-wall-before-0-2-motion-3.jpg","m":30.37,"far":true},{"img":"clear-wall-before-0-2-motion-4.jpg","m":29.692,"far":true},{"img":"clear-wall-before-0-2-motion-5.jpg","m":29.037,"far":false},{"img":"clear-wall-before-0-2-motion-6.jpg","m":28.368,"far":false},{"img":"clear-wall-before-0-2-motion-7.jpg","m":27.693,"far":false}],"timing":{"at":29.583045000082247,"peak":33.4,"fps":56.96},"change":5},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-2-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-after-0-2-motion-1.jpg","m":31.719,"far":true},{"img":"clear-wall-after-0-2-motion-2.jpg","m":30.995,"far":true},{"img":"clear-wall-after-0-2-motion-3.jpg","m":30.342,"far":true},{"img":"clear-wall-after-0-2-motion-4.jpg","m":29.602,"far":false},{"img":"clear-wall-after-0-2-motion-5.jpg","m":28.9,"far":false},{"img":"clear-wall-after-0-2-motion-6.jpg","m":28.19,"far":false},{"img":"clear-wall-after-0-2-motion-7.jpg","m":27.518,"far":false}],"timing":{"at":29.992215000061556,"peak":16.8,"fps":57.24},"change":4}],"steps":8},{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-2-away-0.jpg","m":34.057,"far":false},{"img":"clear-wall-before-0-2-away-1.jpg","m":34.72,"far":false},{"img":"clear-wall-before-0-2-away-2.jpg","m":35.439,"far":false},{"img":"clear-wall-before-0-2-away-3.jpg","m":36.175,"far":false},{"img":"clear-wall-before-0-2-away-4.jpg","m":36.879,"far":true},{"img":"clear-wall-before-0-2-away-5.jpg","m":37.593,"far":true},{"img":"clear-wall-before-0-2-away-6.jpg","m":38.021,"far":true},{"img":"clear-wall-before-0-2-away-7.jpg","m":38.197,"far":true}],"timing":{"at":36.276650175605326,"peak":16.7,"fps":58.01},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-2-away-0.jpg","m":33.961,"far":false},{"img":"clear-wall-after-0-2-away-1.jpg","m":34.747,"far":false},{"img":"clear-wall-after-0-2-away-2.jpg","m":35.463,"far":false},{"img":"clear-wall-after-0-2-away-3.jpg","m":36.152,"far":false},{"img":"clear-wall-after-0-2-away-4.jpg","m":36.877,"far":true},{"img":"clear-wall-after-0-2-away-5.jpg","m":37.592,"far":true},{"img":"clear-wall-after-0-2-away-6.jpg","m":38.003,"far":true},{"img":"clear-wall-after-0-2-away-7.jpg","m":38.179,"far":true}],"timing":{"at":36.00025021997098,"peak":16.7,"fps":57.77},"change":4}],"steps":8}],[{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-3-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-before-0-3-motion-1.jpg","m":31.75,"far":true},{"img":"clear-wall-before-0-3-motion-2.jpg","m":31.18,"far":true},{"img":"clear-wall-before-0-3-motion-3.jpg","m":30.606,"far":true},{"img":"clear-wall-before-0-3-motion-4.jpg","m":30.031,"far":true},{"img":"clear-wall-before-0-3-motion-5.jpg","m":29.455,"far":false},{"img":"clear-wall-before-0-3-motion-6.jpg","m":28.881,"far":false},{"img":"clear-wall-before-0-3-motion-7.jpg","m":28.306,"far":false}],"timing":{"at":29.743124999999853,"peak":16.8,"fps":60},"change":5},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-3-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-after-0-3-motion-1.jpg","m":31.75,"far":true},{"img":"clear-wall-after-0-3-motion-2.jpg","m":31.18,"far":true},{"img":"clear-wall-after-0-3-motion-3.jpg","m":30.606,"far":true},{"img":"clear-wall-after-0-3-motion-4.jpg","m":30.031,"far":true},{"img":"clear-wall-after-0-3-motion-5.jpg","m":29.456,"far":false},{"img":"clear-wall-after-0-3-motion-6.jpg","m":28.88,"far":false},{"img":"clear-wall-after-0-3-motion-7.jpg","m":28.307,"far":false}],"timing":{"at":29.628930000020254,"peak":16.8,"fps":60},"change":5}],"steps":8},{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-3-away-0.jpg","m":34.228,"far":false},{"img":"clear-wall-before-0-3-away-1.jpg","m":34.803,"far":false},{"img":"clear-wall-before-0-3-away-2.jpg","m":35.437,"far":false},{"img":"clear-wall-before-0-3-away-3.jpg","m":36.068,"far":false},{"img":"clear-wall-before-0-3-away-4.jpg","m":36.703,"far":true},{"img":"clear-wall-before-0-3-away-5.jpg","m":37.333,"far":true},{"img":"clear-wall-before-0-3-away-6.jpg","m":37.967,"far":true},{"img":"clear-wall-before-0-3-away-7.jpg","m":38.598,"far":true}],"timing":{"at":36.12585499991817,"peak":16.7,"fps":60},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-3-away-0.jpg","m":34.223,"far":false},{"img":"clear-wall-after-0-3-away-1.jpg","m":34.801,"far":false},{"img":"clear-wall-after-0-3-away-2.jpg","m":35.374,"far":false},{"img":"clear-wall-after-0-3-away-3.jpg","m":36.063,"far":false},{"img":"clear-wall-after-0-3-away-4.jpg","m":36.702,"far":true},{"img":"clear-wall-after-0-3-away-5.jpg","m":37.334,"far":true},{"img":"clear-wall-after-0-3-away-6.jpg","m":37.967,"far":true},{"img":"clear-wall-after-0-3-away-7.jpg","m":38.593,"far":true}],"timing":{"at":36.240745009858365,"peak":16.7,"fps":60},"change":4}],"steps":8}],[{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-4-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-before-0-4-motion-1.jpg","m":31.749,"far":true},{"img":"clear-wall-before-0-4-motion-2.jpg","m":31.123,"far":true},{"img":"clear-wall-before-0-4-motion-3.jpg","m":30.49,"far":true},{"img":"clear-wall-before-0-4-motion-4.jpg","m":29.911,"far":true},{"img":"clear-wall-before-0-4-motion-5.jpg","m":29.226,"far":false},{"img":"clear-wall-before-0-4-motion-6.jpg","m":28.533,"far":false},{"img":"clear-wall-before-0-4-motion-7.jpg","m":27.844,"far":false}],"timing":{"at":29.570624999999993,"peak":16.7,"fps":60},"change":5},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-4-motion-0.jpg","m":32.0,"far":true},{"img":"clear-wall-after-0-4-motion-1.jpg","m":31.641,"far":true},{"img":"clear-wall-after-0-4-motion-2.jpg","m":31.01,"far":true},{"img":"clear-wall-after-0-4-motion-3.jpg","m":30.261,"far":true},{"img":"clear-wall-after-0-4-motion-4.jpg","m":29.514,"far":false},{"img":"clear-wall-after-0-4-motion-5.jpg","m":28.772,"far":false},{"img":"clear-wall-after-0-4-motion-6.jpg","m":28.076,"far":false},{"img":"clear-wall-after-0-4-motion-7.jpg","m":27.326,"far":false}],"timing":{"at":29.56717499999996,"peak":16.7,"fps":60},"change":4}],"steps":8},{"clips":[{"log":"clear-wall-before-0.json","frames":[{"img":"clear-wall-before-0-4-away-0.jpg","m":34.079,"far":false},{"img":"clear-wall-before-0-4-away-1.jpg","m":34.77,"far":false},{"img":"clear-wall-before-0-4-away-2.jpg","m":35.515,"far":false},{"img":"clear-wall-before-0-4-away-3.jpg","m":36.205,"far":false},{"img":"clear-wall-before-0-4-away-4.jpg","m":36.895,"far":true},{"img":"clear-wall-before-0-4-away-5.jpg","m":37.586,"far":true},{"img":"clear-wall-before-0-4-away-6.jpg","m":38.275,"far":true},{"img":"clear-wall-before-0-4-away-7.jpg","m":38.91,"far":true}],"timing":{"at":36.29283500004103,"peak":16.8,"fps":60},"change":4},{"log":"clear-wall-after-0.json","frames":[{"img":"clear-wall-after-0-4-away-0.jpg","m":34.109,"far":false},{"img":"clear-wall-after-0-4-away-1.jpg","m":34.803,"far":false},{"img":"clear-wall-after-0-4-away-2.jpg","m":35.493,"far":false},{"img":"clear-wall-after-0-4-away-3.jpg","m":36.181,"far":true},{"img":"clear-wall-after-0-4-away-4.jpg","m":36.873,"far":true},{"img":"clear-wall-after-0-4-away-5.jpg","m":37.562,"far":true},{"img":"clear-wall-after-0-4-away-6.jpg","m":38.249,"far":true},{"img":"clear-wall-after-0-4-away-7.jpg","m":38.95,"far":true}],"timing":{"at":36.322607555555656,"peak":16.7,"fps":60},"change":3}],"steps":8}]];
+const by=id=>document.getElementById(id);
+const plants=['Pea','Rose','Bindweed','Grape','Ivy'];
+const directions=['Approach','Retreat'];
+let plant=0,side=0,step=0;
+function buttons(group,names,select){
+  names.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.addEventListener('click',()=>select(i));by(group).append(b)});
+}
+function mark(group,i){Array.from(by(group).children).forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))}
+buttons('plants',plants,i=>pick(i,side));
+buttons('directions',directions,i=>pick(plant,i));
+const photoControls=['Detailed','Distant','Detailed, no shadow','Hide plant'];
+const frameKeys=[2,3,1,0],fixedRows=[[{"img":["wall-light-before-pea-0.png","wall-light-before-pea-1.png","wall-light-before-pea-2.png","wall-light-before-pea-3.png","wall-light-before-pea-4.png"],"fraction":0.523},{"img":["wall-light-after-pea-0.png","wall-light-after-pea-1.png","wall-light-after-pea-2.png","wall-light-after-pea-3.png","wall-light-after-pea-4.png"],"fraction":0.942}],[{"img":["wall-light-before-rose-0.png","wall-light-before-rose-1.png","wall-light-before-rose-2.png","wall-light-before-rose-3.png","wall-light-before-rose-4.png"],"fraction":0.298},{"img":["wall-light-after-rose-0.png","wall-light-after-rose-1.png","wall-light-after-rose-2.png","wall-light-after-rose-3.png","wall-light-after-rose-4.png"],"fraction":1.029}],[{"img":["wall-light-before-bindweed-0.png","wall-light-before-bindweed-1.png","wall-light-before-bindweed-2.png","wall-light-before-bindweed-3.png","wall-light-before-bindweed-4.png"],"fraction":0.487},{"img":["wall-light-after-bindweed-0.png","wall-light-after-bindweed-1.png","wall-light-after-bindweed-2.png","wall-light-after-bindweed-3.png","wall-light-after-bindweed-4.png"],"fraction":0.991}],[{"img":["wall-light-before-vine-0.png","wall-light-before-vine-1.png","wall-light-before-vine-2.png","wall-light-before-vine-3.png","wall-light-before-vine-4.png"],"fraction":0.741},{"img":["wall-light-after-vine-0.png","wall-light-after-vine-1.png","wall-light-after-vine-2.png","wall-light-after-vine-3.png","wall-light-after-vine-4.png"],"fraction":1.048}],[{"img":["wall-light-before-ivy-0.png","wall-light-before-ivy-1.png","wall-light-before-ivy-2.png","wall-light-before-ivy-3.png","wall-light-before-ivy-4.png"],"fraction":0.652},{"img":["wall-light-after-ivy-0.png","wall-light-after-ivy-1.png","wall-light-after-ivy-2.png","wall-light-after-ivy-3.png","wall-light-after-ivy-4.png"],"fraction":1.054}]];
+let atFrame=0;
+buttons('states',photoControls,hold);
+function hold(index){
+ atFrame=index;mark('states',index);
+ const fact=fixedRows[plant];
+ for(let i=0;i<2;i++){
+  const changes=fact[i],photo=changes.img[frameKeys[index]],img=by('fixed'+i);
+  by('fixedLink'+i).href=photo;
+  by('fixedText'+i).textContent=photoControls[index];
+  img.alt=(i?'Revised':'Original')+' '+plants[plant].toLowerCase()+' at 32 m. '+photoControls[index]+'.';
+  img.src=photo;
+ }
+ const retained=fact.map(v=>(v.fraction*100).toFixed(1)+'%');
+ by('kept').textContent=plants[plant]+' at 32 m. The distant model covers '+retained[0]+' of the close view’s area in the original and '+retained[1]+' in the revision.';
+}
+function pick(i,d){
+ plant=i;side=d;
+ const {clips,steps}=records[i][d];
+ by('track').max=Math.max(0,steps-1);
+ by('readings').replaceChildren();
+ for(let k=0;k<2;k++){
+  const t=clips[k].timing;
+  const row=document.createElement('tr'),cell=document.createElement('th'),a=document.createElement('a');
+  cell.scope='row';a.href=clips[k].log;a.textContent=k?'Revised':'Original';cell.append(a);row.append(cell);
+  for(const value of [t.at===null?'None':t.at.toFixed(2)+' m',t.peak===null?'—':t.peak.toFixed(1)+' ms',t.fps.toFixed(2)+' fps']){
+    const td=document.createElement('td');td.textContent=value;row.append(td);
+  }
+  by('readings').append(row);
+ }
+ mark('plants',i);mark('directions',d);step=-1;
+ jump();
+ hold(atFrame);
+}
+function jump(){
+ const r=records[plant][side];
+ const change=Math.max(0,r.clips[1].change);
+ show(step===change&&change>0?change-1:change);
+}
+function show(i){
+ const {clips,steps}=records[plant][side];
+ step=Math.max(0,Math.min(steps-1,i));by('track').value=step;
+ by('count').textContent=(step+1)+' / '+steps;
+ by('prev').disabled=step===0;by('next').disabled=step>=steps-1;
+ by('jump').disabled=clips[1].change<1;
+ by('detail').replaceChildren();
+ for(const [j,clip] of clips.entries()){
+   const frame=clip.frames[step],state=frame.far?'Distant':'Detailed',name=j?'Revised':'Original',node=by('image'+j);
+   by('link'+j).href=frame.img;node.alt=name+' '+plants[plant].toLowerCase()+' at '+frame.m.toFixed(2)+' m, '+directions[side].toLowerCase()+'. Open full photograph.';
+   node.src=frame.img;
+   by('caption'+j).textContent=frame.m.toFixed(2)+' m · '+state;
+   const msg=document.createElement('span'),b=document.createElement('b');
+   b.textContent=name+' ';msg.append(b);
+   msg.append(clip.change<1?'No switch in these photos':'Changes from frame '+clip.change+' to '+(clip.change+1));
+   by('detail').append(msg);
+ }
+ history.replaceState(null,'','#'+[plants[plant].toLowerCase(),side,step].join('-'));
+}
+by('track').addEventListener('input',e=>show(+e.target.value));
+by('prev').addEventListener('click',()=>show(step-1));
+by('next').addEventListener('click',()=>show(step+1));
+by('jump').addEventListener('click',jump);
+const keys=location.hash.slice(1).split('-');
+const k=plants.findIndex(x=>x.toLowerCase()===keys[0]);
+pick(Math.max(0,k),Number(keys[1])===1?1:0);
+if(Number.isInteger(+keys[2]))show(+keys[2]);
+</script></body></html>

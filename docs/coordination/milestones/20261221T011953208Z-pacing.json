@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T01:19:53.208Z",
+  "task": "pacing",
+  "who": "pacecritic32",
+  "title": "West climb misses 30 fps even after trimming stalls",
+  "paragraph": "Independent review of the 20 December pace31 and stride32 architecture walks. Removing every interval above 100 ms still leaves all six climbs below budget, with 23.08 and 27.56 fps at 1440. All six market movements miss 30 fps without long stalls. The east exit shows isolated peaks. Causes remain unproven and pacing stays blocked.",
+  "image": "docs/coordination/visuals/criticstride32.png",
+  "caption": "Actual and trimmed climb rates for first and warm visits against the 30 fps line.",
+  "source": "docs/coordination/CRITICSTRIDE32.md",
+  "hash": "f5a4bb07834ddc6fd51b9ef40b9d5a7cd74692cedd9cbf650b6f2affb353825d"
+}

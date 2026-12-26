@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:00:19.053Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A loaded return leaves 6.64 mm underfoot",
+  "paragraph": "For topography, buyer-space added 24 paired paths at 60 and 90 Hz. In all 36 full-duration paths including the earlier 30 Hz group the two moving bodies keep at least 23.91 mm apart, and the unloaded person clears the parcel by at least 19.29 mm. Case 7 from the board has 6.64 mm of model pressure margin at 90 Hz with a 1 mm shift. The leg still meets the step at 30 and 90 Hz. These offline readings need an independent check.",
+  "image": "docs/coordination/visuals/buyer-space-rates-20261219.png",
+  "caption": "Minimum body and parcel gaps for both starts, loaded and empty pressure margins, and seller leg clearance to hard surfaces by sample rate.",
+  "source": "docs/coordination/evidence/buyer-space-high-20261219.json",
+  "hash": "aabbe216dabfd939b8783f03348402b8e1d7f95d0b411ab9d7619985f7fd3288"
+}

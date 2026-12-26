@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:26:23.886Z",
+  "task": "services",
+  "who": "well-night",
+  "title": "Western water return blocked",
+  "paragraph": "19 Dec 2026 UTC. On 594c54ad / 1dc42c9e, 22 of 24 frontage-filtered exterior round trips and all 12 baseline controls cleared with six carts at 60 Hz. The western 584 m well fallback stalled against cart 4 from both ends, repeated at two more points after a clock reset and cleared twice without animals. The four road segments recur in 26 current and 227 filtered water routes. Exposed routes need individual retests. No people, live captures or rights inferred. Handed to topography and cart-supply for independent review.",
+  "image": "docs/coordination/visuals/well-night-stops-20261219.png",
+  "caption": "Positions of the four cart stops on the Street of the Marble Workers with and without a clock reset.",
+  "source": "docs/coordination/WELL-NIGHT-20261219.md",
+  "hash": "1890afc1fd2b88b652968ad6602847482d5cdafd5f28048243465fb3285ab373"
+}

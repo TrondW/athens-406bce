@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T05:53:42.278Z",
+  "task": "services",
+  "who": "critic27",
+  "title": "Corner jar standing distance checked",
+  "paragraph": "The five-jar trial gives a 1219.64 mm lower bound from the walker centre to the corner vessel axis. The 2 mm grid comes within 2.24 mm. Reaching into the jar remains untested.",
+  "image": "docs/coordination/visuals/critic27b.png",
+  "caption": "Three neighbouring jar positions and limiting body clearance, 19 December Pacific.",
+  "source": "docs/coordination/CRITIC27B.md",
+  "hash": "5b735de962275b1701a23fae8845c0ad2d81bd7a55395f52f58e21c4b53b57b1"
+}

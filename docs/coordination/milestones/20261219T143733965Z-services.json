@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:37:33.965Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A clear body can still catch a sack",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. On the private 1462 bend, all 72 large-load fits with 10%, 15% or 20% mass retained clearance. Two following carriers at six seconds clear each other’s bodies but the body and sack bounds overlap by up to 101 mm. Opposing bodies overlap even at a 33 s delay. A shared lane still needs priority and a waiting place.",
+  "image": "docs/coordination/visuals/yard-reader-river-guard-20261219.png",
+  "caption": "Projected body and load margins in millimetres against departure delays.",
+  "source": "docs/coordination/evidence/yard-reader-river-guard.json",
+  "hash": "040dbfe5b6a47d4c4525fbb51cadd3cbaeebaec9be3783cd45d83e52c3b98223"
+}

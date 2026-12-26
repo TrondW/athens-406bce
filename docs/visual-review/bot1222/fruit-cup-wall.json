@@ -1,0 +1,150 @@
+{
+  "method": "Measure horizontal radial rays to actual high wicker, low floor basket and florist shell triangles plus a faithful 16-section district lathe in template metres. Negative inner clearance indicates contact. Positive outer clearance means the sampled outer surface remains beyond the crop vertex. Also tests tall combinations not in use. No loading or placement changes.",
+  "date": "2026-12-22T10:36:13.762Z",
+  "rows": [
+    {
+      "kind": "fig",
+      "compact": false,
+      "vessel": "district",
+      "tested": 1204,
+      "overlap": 16,
+      "insideMM": -1.815,
+      "outsideMM": 61.357
+    },
+    {
+      "kind": "fig",
+      "compact": false,
+      "vessel": "tall",
+      "tested": 1207,
+      "overlap": 16,
+      "insideMM": -2.029,
+      "outsideMM": 59.248
+    },
+    {
+      "kind": "fig",
+      "compact": true,
+      "vessel": "district",
+      "tested": 578,
+      "overlap": 16,
+      "insideMM": -1.815,
+      "outsideMM": 61.357
+    },
+    {
+      "kind": "fig",
+      "compact": true,
+      "vessel": "tall",
+      "tested": 576,
+      "overlap": 16,
+      "insideMM": -2.029,
+      "outsideMM": 59.248
+    },
+    {
+      "kind": "fig",
+      "compact": true,
+      "vessel": "floor",
+      "tested": 369,
+      "overlap": 17,
+      "insideMM": -4.814,
+      "outsideMM": 45.474
+    },
+    {
+      "kind": "olive",
+      "compact": false,
+      "vessel": "district",
+      "tested": 2486,
+      "overlap": 16,
+      "insideMM": -1.857,
+      "outsideMM": 61.304
+    },
+    {
+      "kind": "olive",
+      "compact": false,
+      "vessel": "tall",
+      "tested": 2473,
+      "overlap": 16,
+      "insideMM": -2.073,
+      "outsideMM": 59.214
+    },
+    {
+      "kind": "olive",
+      "compact": true,
+      "vessel": "district",
+      "tested": 1960,
+      "overlap": 16,
+      "insideMM": -1.903,
+      "outsideMM": 61.246
+    },
+    {
+      "kind": "olive",
+      "compact": true,
+      "vessel": "tall",
+      "tested": 1959,
+      "overlap": 16,
+      "insideMM": -2.121,
+      "outsideMM": 59.176
+    },
+    {
+      "kind": "olive",
+      "compact": true,
+      "vessel": "floor",
+      "tested": 1280,
+      "overlap": 16,
+      "insideMM": -4.919,
+      "outsideMM": 45.391
+    },
+    {
+      "kind": "olive",
+      "compact": false,
+      "vessel": "florist",
+      "tested": 1053,
+      "overlap": 48,
+      "insideMM": -10.962,
+      "outsideMM": 6.913
+    },
+    {
+      "kind": "pomegranate",
+      "compact": false,
+      "vessel": "district",
+      "tested": 309,
+      "overlap": 17,
+      "insideMM": -3.946,
+      "outsideMM": 56.947
+    },
+    {
+      "kind": "pomegranate",
+      "compact": false,
+      "vessel": "tall",
+      "tested": 309,
+      "overlap": 17,
+      "insideMM": -2.374,
+      "outsideMM": 58.974
+    },
+    {
+      "kind": "pomegranate",
+      "compact": true,
+      "vessel": "district",
+      "tested": 210,
+      "overlap": 13,
+      "insideMM": -6.347,
+      "outsideMM": 55.691
+    },
+    {
+      "kind": "pomegranate",
+      "compact": true,
+      "vessel": "tall",
+      "tested": 208,
+      "overlap": 12,
+      "insideMM": -3.306,
+      "outsideMM": 52.757
+    },
+    {
+      "kind": "pomegranate",
+      "compact": false,
+      "vessel": "florist",
+      "tested": 101,
+      "overlap": 28,
+      "insideMM": -11.171,
+      "outsideMM": 6.695
+    }
+  ]
+}

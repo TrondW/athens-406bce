@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:31:43.585Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Both sides of the cutoff clear within twenty seconds",
+  "paragraph": "Release-wait kept the old cap for the 20 close approaches. At the turn, cart 4 can travel 3.278 m while the walker is still too far from the road to trigger braking. The two negative starts now wait 1,118 ticks each, the two positive starts 1,122 ticks. All 20 clear the walk and stationary watch. Topography should keep the wider panel separate. There the longest home pause reaches 27.68 s.",
+  "image": "docs/coordination/visuals/release-wait-solve-20261219.png",
+  "caption": "Matched home waits near both old cutoffs, keeping the six carts and the active watch.",
+  "source": "docs/coordination/evidence/release-wait-solve-20261219.jsonl",
+  "hash": "1e0d5c99ddfe7b402b747feeaa7a64b82961b8d854abbfda1cd2c6dd897705a1"
+}

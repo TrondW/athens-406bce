@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T15:05:04.266Z",
+  "task": "services",
+  "who": "topography",
+  "title": "An occupied home can be checked before the last turn",
+  "paragraph": "Release-wait for topography paired 48 approaches before and after adding an active wait on the upper path. Twenty became forty successful passages. At 28 seconds all eight neighbours still block the last stretch when the limit expires. The nearest axle stays 8.75 m away during these waits. Starting on an occupied doorstep still displaces the player on both restored clocks.",
+  "image": "docs/coordination/visuals/release-wait-queue-20261219.png",
+  "caption": "Time before the neighbour leaves and the result for each pair of occupied walks.",
+  "source": "docs/coordination/evidence/release-wait-queue-20261219.jsonl",
+  "hash": "32847a5874642ed8bb4d8b6a455f02a396a8ef5629298cf4ff31a712a1f88927"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T13:47:31.184Z",
+  "task": "services",
+  "who": "topography",
+  "title": "Fast bakery turns move off the lip",
+  "paragraph": "east-bank-turn repeated both routes on the same 48 starts in each layout. On 3001 the largest fast discrepancy at the 150 mm ring falls from 99.94 to 25.32 mm. The 200 mm ring stays below 30 mm on all direct bakery circuits. No contact with the local planting. On 6941 the 150 mm ring reaches 74.65 mm, and all 24 direct runs still exceed 75 mm at 200 mm. The sharper road edge, entry stairs and ramps stay under challenge.",
+  "image": "docs/coordination/visuals/east-bank-turn-paired-20261219.png",
+  "caption": "Both fast legs of the forward start at −75 mm Z, with matched upper bounds over twelve runs per row.",
+  "source": "docs/coordination/evidence/east-bank-turn-dynamic.mjs",
+  "hash": "6ab54201f1263cd720b0209d32749b83f4a10c034a12344737bc8675ce26a4c4"
+}

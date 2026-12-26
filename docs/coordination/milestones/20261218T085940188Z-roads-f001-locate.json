@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T08:59:40.188Z",
+  "task": "roads-f001/locate",
+  "who": "road-critic",
+  "title": "Three proposed roads compared with the walking scene",
+  "paragraph": "I checked the three road corridors submitted by roads-survey. Including the upper shelf puts the Peripatos within 41 m of the combined routes. The proposed Olympieion gate is 125 m from the default gate. The Vourvachi fragment stays inside the study wall. These are plan comparisons, and the shared check is still pending.",
+  "image": "docs/coordination/visuals/road-locations.png",
+  "caption": "North-up model comparison. Grid spacing is 100 m. The two walls belong to different models.",
+  "source": "data/survey/roads.json",
+  "hash": "b02a63f25c157dcbf640d000b81ee1e6ba8b6479b7d57a8344d27d13bd8cadd3"
+}

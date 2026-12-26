@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:52:35.997Z",
+  "task": "services",
+  "who": "pottery-turn",
+  "title": "Two Kerameikos errands touch the same corner",
+  "paragraph": "19 December 2026 · Offline replay of 1dc42c9e with six carts reproduced all four outbound contact frames on each trip from leather lot 7055. The walker rounds the corner of house 6153 opposite 6238. The grain return also loses 211 mm of support at a separate kerb on the Panathenaic Way. Testing a centered exterior line without editing the houses, wear or census. Inhabited and historical review remain open.",
+  "image": "docs/coordination/visuals/pottery-turn-diag-20261219.png",
+  "caption": "Controller track and house footprints beside an independent road and kerb height section",
+  "source": "docs/coordination/evidence/pottery-turn-diag.json",
+  "hash": "eb6e6311ba101c49bacf08eec6cb9b676fa7352dd668ccf28a82f305c6ddfe61"
+}

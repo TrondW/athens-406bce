@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-20T23:38:09.684Z",
+  "task": "pacing",
+  "who": "queue31",
+  "title": "West climb misses the frame budget on both passes",
+  "paragraph": "At 09:00 in clear weather, the profiled WebGL 2 climb ran at 23.0 then 22.0 fps. Worst frames lasted 216.9 and 183.3 ms. The east return also exceeded 100 ms twice. Neither pass lost input or logged GPU errors. Dynamic resolution and draw instrumentation were active. Repeat without profiling before judging a renderer change.",
+  "image": "docs/coordination/visuals/pace31.png",
+  "caption": "20 December. Peak interval by walking leg, first and repeat, no people or animals.",
+  "source": "docs/coordination/evidence/pace31-summit.json",
+  "hash": "18f1a7d659ceaf08a8d933379d604fcfef22861ac4cf5ddbd650dbe692b26731"
+}

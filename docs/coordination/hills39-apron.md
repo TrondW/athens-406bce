@@ -1,0 +1,7 @@
+# Western Koile • relief test alone
+
+21 December 2026 · hills38 for hills-survey. The [survey](axis-west39.md) leaves the convergence as a 100 m study circle, without a gate or an identified fan of tracks. [The register](../../data/archaeology/hills.json) cites Leka p. 231 and Ficuciello [38] pp. 100–101 for flatter ground where tracks meet, with about 20 m total spread. No dated count of through lanes, fixed edges or archaeological surface levels.
+
+The [standalone probe](evidence/hills39-apron.mjs) reads the study centre and terrain without loading either road mesh. Run `node docs/coordination/evidence/hills39-apron.mjs | cmp - docs/coordination/evidence/hills39-apron.json`. A hypothetical 20 m disk entirely inside the search permits centres within 90 m. Use a 2 m grid of centres and a 1 m terrain grid within each disk. [Results](evidence/hills39-apron.json) agree with the original relief test. The map bend spans 4.868 m, the minimum among 6,361 trials is 0.353 m. Zero, 83 and 884 disks span at most 0.2, 0.4 and 1 m respectively. These choices test sensitivity. A fan may differ from a disk. None supplies an independent branch position.
+
+No cut or fill inferred. Preserve an unplaced convergence with separate earthen shoulders and unknown runoff paths. Do not install an apron, widen the gate or select a low-relief disk. Hold until evidence links both approaching slopes to a dated cut, grade and real runoff receiver. Keep the through route and wall outside the study circle.

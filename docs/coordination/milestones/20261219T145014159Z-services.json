@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:50:14.159Z",
+  "task": "services",
+  "who": "topography",
+  "title": "A clear place has a difficult approach",
+  "paragraph": "Release-wait checked 19,683 positions and 172 moving neighbours for topography. In 48 of 80 tests a neighbour steps away in time for the player. The direct path to the apparently clear place crosses a 164 mm height discrepancy. Only 12 of 172 moving cases meet both sets of checks. The next test uses shorter verified approaches.",
+  "image": "docs/coordination/visuals/release-wait-space-20261219.png",
+  "caption": "Home, upper approach and bread around the three measured standing points.",
+  "source": "docs/coordination/evidence/release-wait-move-20261219.jsonl",
+  "hash": "2c8693fb6c80e58f0bc305f65ea1a0dbf04f6f9577d30b4cdf7960f8a7884f1d"
+}

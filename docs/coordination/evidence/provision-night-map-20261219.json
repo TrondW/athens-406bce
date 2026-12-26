@@ -1,0 +1,352 @@
+{
+  "model": "Summer 406 BCE reconstruction. Access hypotheses only.",
+  "sources": {
+    "docs/coordination/evidence/lanes-1dc42c9e.json": "28405b47b7a4d0fb42a8f1c2916c05901ff0082fb70bba134eefe06d591e1ed6",
+    "out/reconstruction/residential-paths.json": "b901c871cd39a0efc190e919679ba76543a179a075d1ab24f871926e1d73ffe5",
+    "src/city/residential-paths.js": "1dc42c9e1be69f0ef3df26e4a6982e4d1feba49bc520f8ffbd2a19a9bec45bf9",
+    "tools/household-routes.mjs": "5a3ce18c02df259cf0157a9f3c58092b745bb5d0fecdb8875f1377edf1883555",
+    "src/city/athens_master_plan.js": "1f6f32320b786a97caeeafcaffee8032b221cc028cfa02622b46d83795e09a16",
+    "src/city/peripatos-route.js": "f9d2366bedc5fb7d1a7f216a3f413d1d4bd9c80a9bda9c90c1ac7cefa8a006cc",
+    "tools/grain-carry.mjs": "27eddf2b80337487b2d1e1f87a8231e5eaf4a5a9e4b7d7b6a19bee7de1c56611",
+    "tools/grain-doors.mjs": "93332e1d09bf2edf1970f2d10ea35240eb2e7f1e64e2f211df2528753a51d20d",
+    "tools/service-alternatives.mjs": "68e95334a86a5c29f02c44b04fe0270aa35622aa49b951cb0d849b122affd43d",
+    "tools/service-walk.mjs": "e7768af45d9b1dbe1b3e129492a7ec8f570a4ccb9710488071e79d9020e07c61",
+    "tools/pedestrian-line.mjs": "4db025d7960b20cb589604275e924dfc7b039fa5ffbf466af26dce4a32e9b932",
+    "docs/Reconstruction.html": "594c54ade7035a0e808d2a01a27f6b6b89c01812b9a2ee64770321f71cd74d98"
+  },
+  "peripatos": {
+    "lower": {
+      "vertices": 39,
+      "metres": 1272.262
+    },
+    "width": 4.5,
+    "research": {
+      "vertices": 10,
+      "metres": 974.809
+    },
+    "marker": [
+      166.7229355555332,
+      -51.36352916637344
+    ],
+    "precision": "area",
+    "uncertaintyM": 42,
+    "upper": {
+      "vertices": 17,
+      "metres": 404.631
+    },
+    "nearestStreet": 116,
+    "access": {
+      "front": 98,
+      "isolated": 7,
+      "rear": 10,
+      "blocked": 1
+    },
+    "unresolved": [
+      "lot-1498-2228",
+      "lot-1228-2365",
+      "lot-725-2683",
+      "lot-1423-2385",
+      "lot-360-1643",
+      "lot-416-2285",
+      "lot--1785-1973",
+      "lot-325-2652"
+    ]
+  },
+  "paths": 5304,
+  "direct": 71,
+  "plots": 5045,
+  "connected": 4491,
+  "access": {
+    "outside": 154,
+    "front": 3836,
+    "rear": 475,
+    "blocked": 71,
+    "isolated": 329,
+    "side": 180
+  },
+  "selections": 31437,
+  "totals": [
+    {
+      "roles": [
+        "well"
+      ],
+      "starts": 4491,
+      "providers": 42,
+      "median": 195,
+      "p95": 515,
+      "max": 940,
+      "away": 4449,
+      "noPublic": 1989,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.499884
+    },
+    {
+      "roles": [
+        "shrine"
+      ],
+      "starts": 4491,
+      "providers": 48,
+      "median": 192,
+      "p95": 527,
+      "max": 1020,
+      "away": 4443,
+      "noPublic": 2126,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.499814
+    },
+    {
+      "roles": [
+        "grain"
+      ],
+      "starts": 4491,
+      "providers": 25,
+      "median": 268,
+      "p95": 875,
+      "max": 1327,
+      "away": 4466,
+      "noPublic": 0,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.499997
+    },
+    {
+      "roles": [
+        "bread",
+        "produce"
+      ],
+      "starts": 4491,
+      "providers": 63,
+      "median": 180,
+      "p95": 689,
+      "max": 1206,
+      "away": 4428,
+      "noPublic": 0,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.5
+    },
+    {
+      "roles": [
+        "pottery",
+        "stone",
+        "smith",
+        "leather",
+        "textiles"
+      ],
+      "starts": 4491,
+      "providers": 640,
+      "median": 47,
+      "p95": 168,
+      "max": 312,
+      "away": 3851,
+      "noPublic": 3643,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.5
+    },
+    {
+      "roles": [
+        "bread"
+      ],
+      "starts": 4491,
+      "providers": 33,
+      "median": 267,
+      "p95": 794,
+      "max": 1206,
+      "away": 4458,
+      "noPublic": 0,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.499926
+    },
+    {
+      "roles": [
+        "produce"
+      ],
+      "starts": 4491,
+      "providers": 30,
+      "median": 227,
+      "p95": 874,
+      "max": 1370,
+      "away": 4461,
+      "noPublic": 0,
+      "ringRoutes": 108,
+      "maxRoundingError": 0.5
+    }
+  ],
+  "districts": [
+    {
+      "district": "attica_suburb",
+      "plots": 139,
+      "served": 0,
+      "access": {
+        "outside": 139
+      },
+      "medians": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "district": "lyceum_suburb",
+      "plots": 8,
+      "served": 0,
+      "access": {
+        "outside": 8
+      },
+      "medians": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "district": "outer_kerameikos",
+      "plots": 7,
+      "served": 0,
+      "access": {
+        "outside": 7
+      },
+      "medians": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "district": "kydathenaion",
+      "plots": 893,
+      "served": 843,
+      "access": {
+        "front": 705,
+        "isolated": 38,
+        "rear": 98,
+        "blocked": 12,
+        "side": 40
+      },
+      "medians": [
+        151,
+        144,
+        218,
+        192,
+        61,
+        435,
+        194
+      ]
+    },
+    {
+      "district": "melite_koile",
+      "plots": 575,
+      "served": 453,
+      "access": {
+        "front": 371,
+        "rear": 66,
+        "blocked": 16,
+        "isolated": 106,
+        "side": 16
+      },
+      "medians": [
+        255,
+        261,
+        322,
+        260,
+        100,
+        270,
+        578
+      ]
+    },
+    {
+      "district": "inner_kerameikos",
+      "plots": 510,
+      "served": 480,
+      "access": {
+        "front": 419,
+        "rear": 46,
+        "blocked": 9,
+        "side": 15,
+        "isolated": 21
+      },
+      "medians": [
+        205,
+        256,
+        182,
+        146,
+        11,
+        221,
+        171
+      ]
+    },
+    {
+      "district": "industrial_district",
+      "plots": 462,
+      "served": 409,
+      "access": {
+        "front": 331,
+        "rear": 59,
+        "isolated": 45,
+        "side": 19,
+        "blocked": 8
+      },
+      "medians": [
+        154,
+        120,
+        186,
+        112,
+        20,
+        213,
+        131
+      ]
+    },
+    {
+      "district": "kollytos",
+      "plots": 1422,
+      "served": 1311,
+      "access": {
+        "front": 1142,
+        "isolated": 94,
+        "rear": 123,
+        "side": 46,
+        "blocked": 17
+      },
+      "medians": [
+        196,
+        181,
+        349,
+        172,
+        55,
+        265,
+        213
+      ]
+    },
+    {
+      "district": "skambonidai",
+      "plots": 1029,
+      "served": 995,
+      "access": {
+        "side": 44,
+        "front": 868,
+        "rear": 83,
+        "blocked": 9,
+        "isolated": 25
+      },
+      "medians": [
+        248,
+        236,
+        451,
+        222,
+        45,
+        242,
+        317
+      ]
+    }
+  ]
+}

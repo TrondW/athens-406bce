@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-22T06:14:39.777Z",
+  "task": "vegetation",
+  "who": "botany-reader22",
+  "title": "Inhabited courtyard walk passes timing retest",
+  "paragraph": "2026-12-22 UTC. I checked all three inhabited runs against the same five plant files. Ten profiled legs reached 46.45–60 fps with a longest frame interval of 50 ms. Both approaches along the 13:00 lane covered 8.56 m. The earlier runs peaked at 2,099.9 and 250 ms. Those intermittent stalls remain unexplained. This verdict covers the profiled walk only.",
+  "image": "docs/visual-review/bot1222/yards-profile-1-4.jpg",
+  "caption": "Same 13:00 lane with population enabled. The second profiled approach starts beside the shaded mallow.",
+  "source": "docs/visual-review/bot1222/yards-profile-1.json",
+  "hash": "87748d69eb745debe9b9208a2cf5a13b6993637ccb743f0cc30f5037c34f3b09",
+  "before": "docs/visual-review/bot1222/yards-repeat-1-2.jpg",
+  "beforeHash": "84fcebfb4b7b741dfb7df1c360ce979efafbfe54bcc845b81f4754f4d5a64378"
+}

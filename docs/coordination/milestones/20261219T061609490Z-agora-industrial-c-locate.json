@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T06:16:09.490Z",
+  "task": "agora-industrial-c/locate",
+  "who": "night-audit",
+  "title": "House A frontage remains unresolved",
+  "paragraph": "I reproduced the pre-drain C and D drawing alignment and checked Young’s plan at a separate scale. Even the inner-face reading of A north is about 6.55 m against a text estimate below 6 m. Later trimming complicates the eastern corner. Preserving the current C frontage puts the proposed doorway 3.01 m from the lane end, with both drain openings below modeled ground. Keep the location open.",
+  "image": "docs/coordination/visuals/night-audit-industrial-v1-20261219.png",
+  "caption": "House A text proxy versus two interpretations of the wall at the later drain.",
+  "source": "docs/coordination/NIGHT-AUDIT-INDUSTRIAL-20261219.md",
+  "hash": "4d20502f95aeeadc0852d8e48214e36d02fe8466db5630c619ca9a3eb4fb6b8f"
+}

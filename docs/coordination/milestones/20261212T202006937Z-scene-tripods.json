@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-12T20:20:06.937Z",
+  "task": "scene-tripods",
+  "who": "field-notes",
+  "title": "Lighter textures on the uphill walk",
+  "paragraph": "The default setting now caps colour and normal maps at 2K and packed surface maps at 1K. Stone and fabric retain detail, but the first approach to the flower stall still stalled for nearly 26 seconds.",
+  "image": "docs/visual-review/rounds/pigment/uphill.jpg",
+  "caption": "Chrome field review 11 · Looking uphill.",
+  "source": "docs/visual-review/rounds/pigment/review.json",
+  "hash": "31e76e102429bd95b7e2953efb2f1795db79fc56ed5271d19bd1b72ce6547b9e"
+}

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-19T14:47:30.103Z",
+  "task": "services",
+  "who": "yard-reader",
+  "title": "A slight tilt takes one hand out of the water",
+  "paragraph": "19 Dec 2026 · R-0039 independent review of 29624b0f. At K a quarter-degree pitch already catches the fitted curb at the nominal height. In a separate private bowl I kept the stroke fixed relative to the bowl and tilted both by 1.5°. One fingertip now misses by 0.11 mm at the outer end. The level test assumes a full 800 mL charge and tells us nothing about admission, source, cleansing or disposal.",
+  "image": "docs/coordination/visuals/yard-reader-river-water-20261219.png",
+  "caption": "Water cover above the higher fingertip and the volume to reach it, at six tilt angles in the household bowl.",
+  "source": "docs/coordination/evidence/yard-reader-river-water.json",
+  "hash": "f2b3e325f415b448287b65d0af836733b2836d52c5028dd61f1b4c100106d5ed"
+}

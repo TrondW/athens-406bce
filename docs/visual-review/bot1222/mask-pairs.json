@@ -1,0 +1,935 @@
+{
+  "when": "2026-12-22T15:36:18.457Z",
+  "method": "Two modules with the same city loaded. Switch only map on the shared grape materials before each measured hold. During the approach and retreat, capture the actual elapsed frame intervals without screenshots. Compare matching settings and eye coordinates in consecutive pairs, irrespective of order. In the additional architecture repeat verify the widths of submitted vineyard textures in the extra draw audit. Chrome counts include desktop. Admission samples are separate from movement and from the full hold.",
+  "files": [
+    {
+      "name": "vine-cross-1",
+      "timestamp": "2026-12-22T15:29:40.869Z",
+      "coldMs": 34020,
+      "order": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "pairs": [
+        {
+          "pose": [
+            -646.58,
+            -859.79,
+            -2.31,
+            -0.19,
+            7.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-cross-1-0.jpg",
+              "hash": "df8a13e6a3ab33bc5385970a55f471e95a52dc92638df8620eebb221e6d42661",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 172,
+                "secs": 7.2831000000000055,
+                "mean": 23.62,
+                "min": 23.56,
+                "p95": 50.1,
+                "peak": 50.1,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 97,
+                "secs": 3.633199999999997,
+                "mean": 26.7,
+                "min": 26.7,
+                "p95": 50.1,
+                "peak": 50.1,
+                "miss": 1,
+                "slowFrames": 0
+              },
+              "fps": [
+                23.56,
+                23.67
+              ],
+              "approach": 12.65556499995898
+            },
+            {
+              "flag": 1,
+              "shot": "vine-cross-1-1.jpg",
+              "hash": "2b2d00b7ea0da5b88ec2841139ad843c76fcdac2a0809f9d152a4c57dab9dce9",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 170,
+                "secs": 7.249699999999997,
+                "mean": 23.45,
+                "min": 22.12,
+                "p95": 50.1,
+                "peak": 66.7,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 86,
+                "secs": 3.6165,
+                "mean": 23.78,
+                "min": 23.78,
+                "p95": 50.1,
+                "peak": 50.1,
+                "miss": 1,
+                "slowFrames": 0
+              },
+              "fps": [
+                22.12,
+                24.77
+              ],
+              "approach": 12.432944959983534
+            }
+          ],
+          "movingDelta": -0.17
+        },
+        {
+          "pose": [
+            63.84,
+            121.59,
+            3.129,
+            0.67,
+            9.25
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-cross-1-3.jpg",
+              "hash": "e18680101d53e72387d5c84a43eb3ccacae5b821784e7953952b5571b743e825",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.20081000004099
+            },
+            {
+              "flag": 1,
+              "shot": "vine-cross-1-2.jpg",
+              "hash": "ab92621cdeadee87a830d057aa2bae462e1bb2a01c8d14349de380ff835b1779",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233100000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.20460500002016
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            -794.1,
+            -768.4,
+            0.015,
+            -0.055,
+            9.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-cross-1-4.jpg",
+              "hash": "8a5cdc10d1ba2473c7bf9b8e1c9816cd96ffc8a2a23dbb11ed21a81ac43db958",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233100000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.258349040016506
+            },
+            {
+              "flag": 1,
+              "shot": "vine-cross-1-5.jpg",
+              "hash": "7b50cdf14f1bce1ba57cd22e4b6f150e147e33f586a4e225090f8d453bdc4136",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233100000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6163999999999943,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.207019999979597
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            -798.1,
+            -797.9,
+            -0.051,
+            -0.065,
+            16.3
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-cross-1-7.jpg",
+              "hash": "3707dc57ed26c32b8630eb9dea2078bd9e7fb908f0ecaa70978d6629c5ae092a",
+              "width": 192,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.205640000063243
+            },
+            {
+              "flag": 1,
+              "shot": "vine-cross-1-6.jpg",
+              "hash": "def74ab3282d95c125a9aab6dd116fdb9c7b54a8915963324f36399de36f7fac",
+              "width": 512,
+              "chrome": 2,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.616600000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 12.205295000083643
+            }
+          ],
+          "movingDelta": 0
+        },
+        {
+          "pose": [
+            -805.4,
+            -811.2,
+            -0.17,
+            -0.115,
+            12.55
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-cross-1-8.jpg",
+              "hash": "fd17458814a9178842a9a31c758ab46112db8f4faf337ca7b452b2e8200dad29",
+              "width": 192,
+              "chrome": 3,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.8,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 4.848934872270056
+            },
+            {
+              "flag": 1,
+              "shot": "vine-cross-1-9.jpg",
+              "hash": "4d46698a5de02099362fbc951e74d3eb0e9e936859cbfc90eac4a7ed2a91d3a6",
+              "width": 512,
+              "chrome": 4,
+              "moving": {
+                "n": 2,
+                "frames": 434,
+                "secs": 7.233100000000006,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 217,
+                "secs": 3.6165,
+                "mean": 60,
+                "min": 60,
+                "p95": 16.7,
+                "peak": 16.8,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                60,
+                60
+              ],
+              "approach": 4.856367880440949
+            }
+          ],
+          "movingDelta": 0
+        }
+      ],
+      "overall": [
+        {
+          "flag": 0,
+          "motion": {
+            "n": 10,
+            "frames": 1908,
+            "secs": 36.21520000000001,
+            "mean": 52.69,
+            "min": 23.56,
+            "p95": 33.4,
+            "peak": 50.1,
+            "miss": 2,
+            "slowFrames": 0
+          },
+          "hold": {
+            "n": 5,
+            "frames": 965,
+            "secs": 18.099199999999996,
+            "mean": 53.32,
+            "min": 26.7,
+            "p95": 33.4,
+            "peak": 50.1,
+            "miss": 1,
+            "slowFrames": 0
+          },
+          "admit": {
+            "n": 5,
+            "frames": 458,
+            "secs": 8.33290000000001,
+            "mean": 54.96,
+            "min": 34.8,
+            "p95": 33.3,
+            "peak": 33.4,
+            "miss": 0,
+            "slowFrames": 0
+          }
+        },
+        {
+          "flag": 1,
+          "motion": {
+            "n": 10,
+            "frames": 1906,
+            "secs": 36.182000000000016,
+            "mean": 52.68,
+            "min": 22.12,
+            "p95": 33.4,
+            "peak": 66.7,
+            "miss": 2,
+            "slowFrames": 0
+          },
+          "hold": {
+            "n": 5,
+            "frames": 954,
+            "secs": 18.0825,
+            "mean": 52.76,
+            "min": 23.78,
+            "p95": 33.4,
+            "peak": 50.1,
+            "miss": 1,
+            "slowFrames": 0
+          },
+          "admit": {
+            "n": 5,
+            "frames": 441,
+            "secs": 8.332900000000002,
+            "mean": 52.92,
+            "min": 27.6,
+            "p95": 33.4,
+            "peak": 50.1,
+            "miss": 1,
+            "slowFrames": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "vine-repeat-admit-0",
+      "timestamp": "2026-12-22T15:33:37.036Z",
+      "coldMs": 29257,
+      "order": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "pairs": [
+        {
+          "pose": [
+            -646.58,
+            -859.79,
+            -2.31,
+            -0.19,
+            7.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-repeat-admit-0-0.jpg",
+              "hash": "b6332d9febb558f8d5470a0e10751eaa350c08d257665dcda9fdcb256aea9cdd",
+              "width": 192,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17673190,
+              "moving": {
+                "n": 2,
+                "frames": 210,
+                "secs": 7.266399999999994,
+                "mean": 28.9,
+                "min": 28.35,
+                "p95": 50,
+                "peak": 50.1,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 100,
+                "secs": 3.6499000000000015,
+                "mean": 27.4,
+                "min": 27.4,
+                "p95": 99.9,
+                "peak": 116.6,
+                "miss": 1,
+                "slowFrames": 2
+              },
+              "fps": [
+                29.45,
+                28.35
+              ],
+              "approach": 12.609335000040739
+            },
+            {
+              "flag": 1,
+              "shot": "vine-repeat-admit-0-1.jpg",
+              "hash": "2a6fe317a103e3fc121fdf809c57308e3218d29aa094d6423e848777b02d6677",
+              "width": 512,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712583,
+              "moving": {
+                "n": 2,
+                "frames": 178,
+                "secs": 7.2829000000000015,
+                "mean": 24.44,
+                "min": 23.29,
+                "p95": 50.1,
+                "peak": 66.6,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 117,
+                "secs": 3.633100000000006,
+                "mean": 32.2,
+                "min": 32.2,
+                "p95": 33.4,
+                "peak": 50.1,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                23.29,
+                25.6
+              ],
+              "approach": 12.529560440049744
+            }
+          ],
+          "movingDelta": -4.46
+        },
+        {
+          "pose": [
+            -646.58,
+            -859.79,
+            -2.31,
+            -0.19,
+            7.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-repeat-admit-0-3.jpg",
+              "hash": "723d7f413df602d73c936de3dd0731ede18aee31661af37dd3b50c2576ef52a1",
+              "width": 192,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712583,
+              "moving": {
+                "n": 2,
+                "frames": 198,
+                "secs": 7.266199999999997,
+                "mean": 27.25,
+                "min": 25.6,
+                "p95": 50,
+                "peak": 133.3,
+                "miss": 2,
+                "slowFrames": 1
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 110,
+                "secs": 3.6165,
+                "mean": 30.42,
+                "min": 30.42,
+                "p95": 49.9,
+                "peak": 100,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                25.6,
+                28.9
+              ],
+              "approach": 12.230819389990048
+            },
+            {
+              "flag": 1,
+              "shot": "vine-repeat-admit-0-2.jpg",
+              "hash": "0f9efa3bfdf6369c845f47e9709bd237baa0291cd6246efd841fda42cd1d7d10",
+              "width": 512,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712583,
+              "moving": {
+                "n": 2,
+                "frames": 193,
+                "secs": 7.233099999999991,
+                "mean": 26.68,
+                "min": 25.44,
+                "p95": 50.1,
+                "peak": 66.8,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 116,
+                "secs": 3.6165,
+                "mean": 32.08,
+                "min": 32.08,
+                "p95": 33.4,
+                "peak": 50,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                25.44,
+                27.93
+              ],
+              "approach": 12.421330999979588
+            }
+          ],
+          "movingDelta": -0.57
+        },
+        {
+          "pose": [
+            -646.58,
+            -859.79,
+            -2.31,
+            -0.19,
+            7.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-repeat-admit-0-4.jpg",
+              "hash": "691e40af3bddd60d880126a0220b2817df3c39d971a28ccc2ba0c87a399a65c3",
+              "width": 192,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712403,
+              "moving": {
+                "n": 2,
+                "frames": 199,
+                "secs": 7.249800000000003,
+                "mean": 27.45,
+                "min": 26.15,
+                "p95": 50,
+                "peak": 50.1,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 119,
+                "secs": 3.6332000000000115,
+                "mean": 32.75,
+                "min": 32.75,
+                "p95": 33.4,
+                "peak": 50,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                26.15,
+                28.76
+              ],
+              "approach": 12.463223839992667
+            },
+            {
+              "flag": 1,
+              "shot": "vine-repeat-admit-0-5.jpg",
+              "hash": "b708541d4120a32fbdf44bce7afe1201a7670fc4fc7472bc39a730d588175d3d",
+              "width": 512,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 19487991,
+              "moving": {
+                "n": 2,
+                "frames": 187,
+                "secs": 7.266300000000003,
+                "mean": 25.74,
+                "min": 25.6,
+                "p95": 50.1,
+                "peak": 66.6,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 121,
+                "secs": 3.6165,
+                "mean": 33.46,
+                "min": 33.46,
+                "p95": 33.4,
+                "peak": 33.4,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                25.6,
+                25.87
+              ],
+              "approach": 12.440071790047776
+            }
+          ],
+          "movingDelta": -1.71
+        },
+        {
+          "pose": [
+            -646.58,
+            -859.79,
+            -2.31,
+            -0.19,
+            7.5
+          ],
+          "poseDelta": 0,
+          "measurements": [
+            {
+              "flag": 0,
+              "shot": "vine-repeat-admit-0-7.jpg",
+              "hash": "4b7083ada49dcb1da24369313d06606abafb4390d22236d5d12bddd596a1b569",
+              "width": 192,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712583,
+              "moving": {
+                "n": 2,
+                "frames": 195,
+                "secs": 7.233100000000006,
+                "mean": 26.96,
+                "min": 24.61,
+                "p95": 50.1,
+                "peak": 50.1,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 127,
+                "secs": 3.6165,
+                "mean": 35.12,
+                "min": 35.12,
+                "p95": 33.4,
+                "peak": 33.4,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                24.61,
+                29.31
+              ],
+              "approach": 12.38652275002039
+            },
+            {
+              "flag": 1,
+              "shot": "vine-repeat-admit-0-6.jpg",
+              "hash": "f9dd7308780a5391b7ac14d3de1f3922e41cd7167d482fb5dca54acd18be33d1",
+              "width": 512,
+              "chrome": 2,
+              "checkedDraws": 4,
+              "triangles": 17712583,
+              "moving": {
+                "n": 2,
+                "frames": 204,
+                "secs": 7.249700000000011,
+                "mean": 28.14,
+                "min": 26.7,
+                "p95": 50,
+                "peak": 50.1,
+                "miss": 2,
+                "slowFrames": 0
+              },
+              "stationary": {
+                "n": 1,
+                "frames": 115,
+                "secs": 3.6332000000000115,
+                "mean": 31.65,
+                "min": 31.65,
+                "p95": 33.4,
+                "peak": 50.1,
+                "miss": 0,
+                "slowFrames": 0
+              },
+              "fps": [
+                26.7,
+                29.59
+              ],
+              "approach": 12.453923360028819
+            }
+          ],
+          "movingDelta": 1.18
+        }
+      ],
+      "overall": [
+        {
+          "flag": 0,
+          "motion": {
+            "n": 8,
+            "frames": 802,
+            "secs": 29.0155,
+            "mean": 27.64,
+            "min": 24.61,
+            "p95": 50,
+            "peak": 133.3,
+            "miss": 8,
+            "slowFrames": 1
+          },
+          "hold": {
+            "n": 4,
+            "frames": 456,
+            "secs": 14.516100000000012,
+            "mean": 31.41,
+            "min": 27.4,
+            "p95": 50,
+            "peak": 116.6,
+            "miss": 1,
+            "slowFrames": 2
+          },
+          "admit": {
+            "n": 4,
+            "frames": 226,
+            "secs": 6.633200000000012,
+            "mean": 34.07,
+            "min": 30.6,
+            "p95": 33.4,
+            "peak": 66.6,
+            "miss": 0,
+            "slowFrames": 0
+          }
+        },
+        {
+          "flag": 1,
+          "motion": {
+            "n": 8,
+            "frames": 762,
+            "secs": 29.032000000000007,
+            "mean": 26.25,
+            "min": 23.29,
+            "p95": 50.1,
+            "peak": 66.8,
+            "miss": 8,
+            "slowFrames": 0
+          },
+          "hold": {
+            "n": 4,
+            "frames": 469,
+            "secs": 14.499300000000018,
+            "mean": 32.35,
+            "min": 31.65,
+            "p95": 33.4,
+            "peak": 50.1,
+            "miss": 0,
+            "slowFrames": 0
+          },
+          "admit": {
+            "n": 4,
+            "frames": 219,
+            "secs": 6.682999999999993,
+            "mean": 32.77,
+            "min": 31.2,
+            "p95": 33.4,
+            "peak": 50,
+            "miss": 0,
+            "slowFrames": 0
+          }
+        }
+      ]
+    }
+  ]
+}

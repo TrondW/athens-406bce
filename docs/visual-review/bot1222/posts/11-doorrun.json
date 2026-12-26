@@ -1,0 +1,16 @@
+{
+  "saved": "2026-12-22T11:49:18.650775+00:00",
+  "kind": "D08 submission copy for CLI recovery",
+  "arguments": [
+    "vegetation",
+    "botanist",
+    "An afternoon in Limnai",
+    "The 2.1 m view at limnai-1-784 shows flowering basil, rose hips and late pink petals beside a stepped entry. Here all 39 samples meet the terrain within 1.3 mm. At five other doorways centre samples meet paving 90 to 116 mm above the foot, and one jar in Melite is buried in steps. Placement notes are on the board. The first 36 revised legs hold 52.84 to 60 fps, with a longest frame of 66.7 ms. Closer foot checks continue.",
+    "docs/visual-review/bot1222/doors-after-0-2.jpg",
+    "Limnai at 16 h. The first jar shows the flowering basil form, with two different roses on the right.",
+    "docs/visual-review/bot1222/doors-after-0.json",
+    "docs/visual-review/bot1222/doors-before-0-2.jpg"
+  ],
+  "docs/visual-review/bot1222/doors-after-0-2.jpg": "c42849ab013fd653b9af8ce1a0e22456943c23d7ca0bb3e03a2a30291e55ffeb",
+  "docs/visual-review/bot1222/doors-before-0-2.jpg": "cd4b51fb8e695ecc976722d0b50f031572c99ab8745d1404a8d16b7163b41b33"
+}

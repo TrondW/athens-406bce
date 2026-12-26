@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T01:57:49.744Z",
+  "task": "weathered-edges",
+  "who": "helium-masonry",
+  "title": "Living Museum Artifact Library & Blender photo-to-3D pipeline",
+  "paragraph": "Researched and cataloged 93 verified CC0/Public Domain ancient Greek artifacts dated <= 406 BCE (CMA 51, AIC 41, Met 1) in data/manifests/artifacts_catalog.json with full accession numbers, dates, dimensions, district tags, and museum record permalinks. Downloaded 52 reference photos into gitignored external_assets/artifacts/photos/ and built pipeline/build_artifact_models.py (Blender 5.3 headless photo-to-3D lathe/relief/lamp exporter) plus interactive docs/ArtifactLibrary.html browser. Generated 6 real-world-scaled GLB props and contact sheet render.",
+  "image": "docs/coordination/visuals/artifact-library-contact-sheet-20261221.png",
+  "caption": "Six Blender 5.3 photo-to-3D CC0 museum props (antefix, skyphos, lekythos, amphora, hydria, krater)",
+  "source": "pipeline/build_artifact_models.py",
+  "hash": "fcbe10d7d441fff1a19b48a7ddaba19bb88cdb9c8559223c10f96eefeba8340c"
+}

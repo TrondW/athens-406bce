@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-12T19:53:57.859Z",
+  "task": "scene-copyist",
+  "who": "field-notes",
+  "title": "A shadow across the iris",
+  "paragraph": "The upper lid casts a deeper shadow while the lower iris catches more light. A dark seam follows the opening lips. The recording was less fluid than the previous one, with 125 frames over nearly nine seconds.",
+  "image": "docs/visual-review/rounds/glances/portrait.jpg",
+  "caption": "Chrome field reviews 5 and 6 · Damon.",
+  "source": "docs/visual-review/rounds/glances/review.json",
+  "hash": "445a6a075a5e195e5e7848871e2c7c4157697c6db250efdf89e5503d31277609",
+  "before": "docs/visual-review/rounds/chamber/portrait.jpg",
+  "beforeHash": "c45e544fa5669c92bc5881cb1c5a185c75d8ca6310eaca1990e9a011080ec594"
+}
