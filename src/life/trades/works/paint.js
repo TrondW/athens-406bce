@@ -11,15 +11,15 @@ const CUP=RED.body;
 // Closed outlines in a box from -100 to 100, in strokes that share their ends,
 // and the thin lines inside that are drawn when the edge is dry. Our own drawings.
 export const subjects={
-  dolphin:{name:'A dolphin',why:'He lives by the harbour, and drinks to get home.',strokes:[
+  dolphin:{name:'A dolphin',why:'He lives by the harbour, and he likes anything with a fish on it.',strokes:[
     [[88,34],[74,14],[50,-10],[24,-27],[4,-33]],[[4,-33],[0,-50],[-16,-60],[-14,-46],[-18,-32]],[[-18,-32],[-42,-22],[-62,-2],[-72,16]],
     [[-72,16],[-90,14],[-100,26],[-84,30],[-78,36],[-84,50],[-70,48],[-62,30]],[[-62,30],[-40,16],[-16,8],[4,8]],[[4,8],[0,24],[10,36],[16,24],[24,12]],[[24,12],[44,16],[60,28],[74,38],[88,34]]],
     inner:[[[-60,14],[-30,-4],[4,-10],[36,0],[60,18]],[[74,24],[66,28],[58,26]],[[-14,-44],[-6,-36]],[[8,14],[14,28]]],eye:[58,12]},
-  owl:{name:'An owl',why:'It is for his son, who has been put on a jury for the first time.',strokes:[
+  owl:{name:'An owl',why:'It’s for his son. The boy’s sitting on a jury for the first time.',strokes:[
     [[-46,-58],[-30,-74],[-4,-78],[20,-74],[36,-58]],[[36,-58],[42,-40],[34,-24],[42,-4],[44,22]],[[44,22],[40,46],[26,64],[12,72]],[[12,72],[14,88],[4,88],[-2,74],[-10,74],[-10,90],[-20,88],[-20,70]],
     [[-20,70],[-44,76],[-72,92],[-84,86]],[[-84,86],[-66,60],[-58,30],[-54,0]],[[-54,0],[-46,-20],[-52,-40],[-46,-58]]],
     inner:[[[-36,-24],[-10,-16],[24,-24]],[[-6,-44],[-10,-34],[-4,-28],[0,-36],[-6,-44]],[[-30,2],[-44,40],[-66,78]],[[-6,0],[-20,42],[-44,72]],[[10,2],[14,30],[4,58]],[[26,4],[28,30],[20,54]]],eyes:[[-26,-44,13],[14,-44,13]]},
-  horse:{name:'A horse',why:'He sold his in the spring. He would like to look at one.',strokes:[
+  horse:{name:'A horse',why:'He had to sell his in the spring, and he misses it.',strokes:[
     [[-70,88],[-66,46],[-50,10],[-24,-26]],[[-24,-26],[-8,-50],[2,-62],[6,-86],[18,-64]],[[18,-64],[34,-50],[50,-26],[70,0]],[[70,0],[84,12],[84,26],[72,34],[58,32]],[[58,32],[44,22],[28,16],[14,20]],[[14,20],[10,44],[20,68],[34,88]],[[34,88],[0,94],[-36,94],[-70,88]]],
     inner:[[[-58,50],[-34,16],[-10,-20],[4,-44]],[[-62,70],[-32,34],[-8,0],[8,-34]],[[-40,84],[-18,50],[0,20]],[[14,20],[22,2],[18,-20]],[[70,22],[62,20],[56,24]],[[18,-64],[8,-54],[6,-40]]],eye:[34,-28]},
 };
@@ -29,13 +29,13 @@ export default class Paint extends Craft{
   static title='Painting a cup';static trade='At the painter’s table';static skill='clay';
   static how='Lead the brush along the scratched line. It goes on by itself. Lift it at the end of each stroke; the slip in the bowl dries while he thinks. The figure is not painted at all. It is what he leaves.';
   static keys=[['act','Set the brush down'],[['up','down','left','right'],'Up, Down, Left, Right']];
-  static open='The line, first. The black comes after.';
+  static open='Do the outline first. The black comes after that.';
   setup(){this.pick=0;this.ids=Object.keys(subjects).slice(0,Math.max(1,1+this.level));if(this.opts.subject)this.ids=[this.opts.subject];else if(this.opts.all)this.ids=Object.keys(subjects);this.wish=this.opts.wish??null;this.set(this.ids[0]);this.choosing=this.ids.length>1;this.wetness=1;this.brushSound=this.loop({low:2900,q:2.6,pink:false})}
   set(id){this.id=id;this.sub=subjects[id];this.path=this.sub.strokes.map(s=>smooth(s,14).map(([x,y])=>[x*S,Y+y*S]));this.n=0;this.mine=[];this.marks=[];this.now=null;this.done_=0}
   go(){if(this.choosing){this.say(this.wish?subjects[this.wish].why:'Which one?');this.hint([[['left','right'],'Another, Another'],['act','This one']])}}
   press(n){
     if(this.choosing){if(n==='left'||n==='right'){this.pick=(this.pick+(n==='right'?1:-1)+this.ids.length)%this.ids.length;this.set(this.ids[this.pick]);this.sound('tick',.2);this.say(this.sub.name+'.')}
-      if(n==='act'){this.choosing=false;this.hint(this.constructor.keys);this.sound('dip');this.say(!this.wish||this.wish===this.id?'Good. He has scratched it in with a point of wood. Follow it.':'“That is not what he asked for. Well. Perhaps he does not know what he wants.”')}return}
+      if(n==='act'){this.choosing=false;this.hint(this.constructor.keys);this.sound('dip');this.say(!this.wish||this.wish===this.id?'Good. He’s scratched it in with a bit of wood. Now follow the line.':'“That isn’t what he asked for,” she says. “Oh, go on, then. Perhaps he’ll like it.”')}return}
     if(n==='act'&&!this.now&&this.n<this.path.length)this.down();
   }
   touch(what){if(this.choosing)return this.press(what==='down'?(this.ptr.x>0?'right':'left'):'');if(what==='down'&&!this.now&&this.n<this.path.length)this.down();if(what==='up'&&this.now&&this.now.p>.9)this.lift()}
@@ -43,7 +43,7 @@ export default class Paint extends Craft{
   tick(dt){
     if(this.choosing)return;
     if(this.n>=this.path.length){this.done_+=dt/(this.still?.5:3.6);if(this.done_>=1)this.sum();return}
-    if(!this.now){this.idle=(this.idle??0)+dt;if(!this.calm&&this.idle>2.5){this.wetness=Math.max(.35,this.wetness-dt*.11);this.mutter('The slip is getting thick.',6)}return}
+    if(!this.now){this.idle=(this.idle??0)+dt;if(!this.calm&&this.idle>2.5){this.wetness=Math.max(.35,this.wetness-dt*.11);this.mutter('The slip’s getting thick.',6)}return}
     const s=this.now,p=this.path[this.n],speed=(this.calm?62:82)+5*this.level;let want=null;
     if(this.ptr.down){const dx=this.ptr.x-s.x,dy=this.ptr.y-s.y;if(Math.hypot(dx,dy)>7)want=Math.atan2(dy,dx)}
     else{const x=this.ax||(+this.on('right')-+this.on('left')),y=this.ay||(+this.on('down')-+this.on('up'));if(x||y)want=Math.atan2(y,x)}
@@ -59,11 +59,11 @@ export default class Paint extends Craft{
   }
   lift(){
     const s=this.now,rms=Math.sqrt(s.err/Math.max(1,s.k)),cover=s.p;this.marks.push(clamp(1.08-rms/(this.calm?30:22))*clamp(cover+.05)*(.75+.25*s.load));this.mine.push({pts:thin(s.pts),load:s.load});this.now=null;this.n++;this.brushSound.set(0);this.idle=0;this.wetness=1;
-    const m=this.marks.at(-1);if(this.n<this.path.length)this.say(m>.85?['One breath, one line.','Again like that.','He has stopped holding his own.','Good.'][this.n%4]:m>.5?'It wavers. So does the animal, a little.':'That will need a wide black edge.');
-    else{this.say('Now the black. All of it, up to the line and not over it.');this.hint([]);this.sound('brush')}
+    const m=this.marks.at(-1);if(this.n<this.path.length)this.say(m>.85?['That’s a good clean line.','Now the next one just like that.','He’s got the hang of it now.','Good.'][this.n%4]:m>.5?'It’s a bit wobbly.':'That’s gone right off. He’ll have to hide it with the black.');
+    else{this.say('Now fill in the black, right up to the line, and not over it.');this.hint([]);this.sound('brush')}
   }
   sum(){const s=this.marks.reduce((a,b)=>a+b,0)/this.marks.length,right=!this.wish||this.wish===this.id;this.finish(s*(right?1:.94),{subject:this.id,right,gives:'painted'})}
-  verdict(s){const w=this.wish&&this.wish!==this.id?' And it is not what he asked for. ':' ';return s>.86?'“Look at that. It would move if I blew on it.”'+w:s>.62?'“That will do for people who look at the wine.”'+w:s>.38?'“From across a room, by one lamp.”'+w:'“Tell him it is from Corinth.”'+w}
+  verdict(s){const w=this.wish&&this.wish!==this.id?' And it is not what he asked for. ':' ';return s>.86?'“Look at that!” says Melitta. “I wish I’d done that one.”'+w:s>.62?'“That’s good,” says Melitta. “He’ll be pleased with that.”'+w:s>.38?'“It’s all right from a distance,” says Melitta. “Put it at the back.”'+w:'“What is it?” says Melitta. “No, don’t tell me.”'+w}
   // ---- the picture ----
   figure(){const p=this.mine.flatMap(m=>m.pts);return p}
   paint(g){

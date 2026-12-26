@@ -11,9 +11,9 @@ function street(){
   for(const x of [118,141]){const d=new T.Mesh(new T.BoxGeometry(1.3,2.2,.12),wood);d.name='house-door';d.position.set(x,51.1,100.02);root.add(d)}
   return root;
 }
-function walk(stops,houses=[]){
+function walk(stops,houses=[],walkableHeightAt=()=>50){
   const root=street(),cylinders=[];
-  const fronts=createLiveFronts({houses,root,heightAt:()=>50,walkableHeightAt:()=>50,collisionWorld:{addCylinder:c=>cylinders.push(c)}});
+  const fronts=createLiveFronts({houses,root,heightAt:()=>50,walkableHeightAt,collisionWorld:{addCylinder:c=>cylinders.push(c)}});
   fronts.finishSurvey();
   for(const [x,z] of stops)for(let i=0;i<400;i++)fronts.update(x,z);
   const goods=fronts.group.children.find(m=>m.isBatchedMesh),M=new T.Matrix4(),at=[];
@@ -38,6 +38,13 @@ test('what hangs on a peg hangs from it, and what stands at a wall stands on the
   for(const [list,low,high] of [[standing,-.12,.02],[hung,-1.4,-.10]])for(const n in list)for(let seed=0;seed<3;seed++){
     const g=model(n,seed);g.computeBoundingBox();const y=g.boundingBox.min.y;assert.ok(y>=low&&y<=high,`${n} ${seed}: its lowest point lies at ${y.toFixed(2)}`)}
   for(const n in hung){const g=model(n,0);assert.ok(g.boundingBox.max.y<.35,`${n} reaches ${g.boundingBox.max.y.toFixed(2)} above its peg`)}
+});
+test('nothing stands on the treads of a flight along the wall, but a landing carries goods like the ground',()=>{
+  // Up to the east from 122 to 134 in treads of .8 m, each a hand high; then a landing.
+  const n=x=>Math.max(0,Math.min(15,Math.floor((x-122)/.8))),steps=(x,z)=>50+(z<101.6?n(x)*.18:0);
+  const {cylinders}=walk([[130,106]],[],steps);
+  const on=cylinders.filter(c=>c.cx>122.8&&c.cx<133.6);assert.deepEqual(on.map(c=>[c.cx,c.minY]),[]);
+  assert.ok(cylinders.some(c=>c.cx<122||c.cx>134),'the rest of the street has its goods');assert.ok(walk([[130,106]]).cylinders.some(c=>c.cx>122.4&&c.cx<133.6),'and so has this wall without the flight');
 });
 test('the same walk lays out the same street',()=>{
   assert.deepEqual(walk([[130,106]]).at,walk([[130,106]]).at);

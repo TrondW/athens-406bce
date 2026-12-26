@@ -64,7 +64,7 @@ export class StoryCast{
   _raise(s){
     const folk=this.folk,life=this.life;if(!folk||!life)return;
     const look=s.id==='lykos'?lykosLook(folk):makeLook(folk,{seed:7,...s.who}),act=folk.sexes[look.sex].clips[s.want]?s.want:'idle';
-    const p=s.p={id:'story:'+s.id,look,x:s.x,z:s.z,y:s.fixedY??this.ground(s.x,s.z),yaw:s.yaw,shown:true,act,was:act,base:act,time:1+(s.id.length*3.1)%4,wasTime:0,mix:0,walk:0,phase:0,
+    const p=s.p={id:'story:'+s.id,look,x:s.x,z:s.z,y:s.fixedY??this.ground(s.x,s.z),yaw:s.yaw,shown:this.played!==s.id,act,was:act,base:act,time:1+(s.id.length*3.1)%4,wasTime:0,mix:0,walk:0,phase:0,
       pitch:0,lean:0,twist:0,gaze:0,sit:act==='sit'?1:0,seat:act==='sit',rest:0,wantGaze:0,wantPitch:0,eyes:0,watching:null,post:{talk:false,story:true},
       things:[...look.things,...s.things.map(t=>folk.thing(t,look.sex)).filter(Boolean)]};
     if(s.ghost){

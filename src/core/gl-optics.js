@@ -166,6 +166,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     reset();
   }
   function motionBudget(dt,reuse,w,h){
+    if(settings.coarse&&reuse)return settings.coarse; // the studio's: 1 or 2, as on a machine that cannot keep up
     // Ignore idle sway, a single long frame, inspection, camera cuts and
     // small windows. Keep the output and reprojected history native.
     const sweep=axis.distanceToSquared(oldAxis);
@@ -402,7 +403,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         // A 1/90 s exposure, whatever the frame rate. Skip it when still.
         const open=reuse&&!(uniforms.focusBlend.value>0)?gain(settings.motionBlur,defaults.motionBlur):0;
         const sweeping=eye.distanceToSquared(oldEye)>(.35*dt)**2||axis.distanceToSquared(oldAxis)>(.03*dt)**2;
-        if(open>0&&(sweeping||movers.moverCount.value>0)){
+        if(open>0&&(sweeping||movers.moverCount.value>0||movers.limbCount.value>0)){
           s.shutter.value=open*Math.min(.6,1/90/dt);
           s.frameTime.value=dt;
           draw(passes.motion,velocity);

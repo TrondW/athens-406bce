@@ -4,6 +4,8 @@
 // through the lines with E does not answer a question by accident.
 import {capText} from '../inputs.js';
 import {Script} from '../../game/talk-script.js';
+/** What one says when one goes. */
+export const farewell=life=>{const h=life?.host?.hour?.();return h>=19.5||h<4?'Good night.':'Good day.'};
 export function strip(life,scene,{names={},done,with:other}={}){
   const {h}=life.host,script=new Script(scene,life.flags);let wait=null,over=false,since=0;
   const who=h('small',{'aria-hidden':'false'}),line=h('p',{'aria-live':'polite'}),ways=h('div.people-ways'),el=h('section.people-strip',{role:'dialog','aria-label':'Talk'},h('div.people-in',null,who,line,ways));
@@ -13,7 +15,7 @@ export function strip(life,scene,{names={},done,with:other}={}){
   const end=()=>life.close();
   // They turn to each other, and the lens to both (src/game/hero-talk.js).
   const two=life.host.hero?.converse?.(life.host,other??(scene.who??[]).find(id=>life.host.cast?.has?.(id)));
-  function say(b){if(b.who)two?.says(b.who==='lykos'?'me':'them');who.textContent=b.who?names[b.who]??'':'';line.textContent=b.text??b.say??'';line.className=b.who?'':'told'}
+  function say(b){if(b.who)two?.says(b.who==='lykos'?'me':'them',b.text??b.say,{mood:typeof b.feel==='string'?b.feel:null});who.textContent=b.who?names[b.who]??'':'';line.textContent=b.text??b.say??'';line.className=b.who?'':'told'}
   function show(b){
     if(!b)return end();
     if(b.kind==='choice'){wait=b;since=performance.now();return ways.replaceChildren(...b.options.map((o,i)=>button(o.say,()=>pick(i),String(i+1)))),all()[0]?.focus?.({preventScroll:true})}
@@ -22,9 +24,9 @@ export function strip(life,scene,{names={},done,with:other}={}){
     // What can be answered stands under the last thing said; there is no empty step between.
     let n=script.next();while(n&&n.kind==='pause'&&!n.say)n=script.next();
     if(n?.kind==='choice')return show(n);
-    wait=n??null;ways.replaceChildren(button(n?'Go on':'Good day.',()=>{const w=wait;w?show(w):end()},capText(life.host,'E')));all()[0]?.focus?.({preventScroll:true});
+    wait=n??null;ways.replaceChildren(button(n?'Go on':farewell(life),()=>{const w=wait;w?show(w):end()},capText(life.host,'E')));all()[0]?.focus?.({preventScroll:true});
   }
-  function pick(i){if(wait?.kind!=='choice'||!wait.options[i])return;life.host.sound?.('choose');two?.says('me');const o=wait.options[i];const n=script.choose(i);if(o.value==='end'&&!n)return end();show(n)}
+  function pick(i){if(wait?.kind!=='choice'||!wait.options[i])return;life.host.sound?.('choose');const o=wait.options[i];two?.says('me',o.say,{chosen:true});const n=script.choose(i);if(o.value==='end'&&!n)return end();show(n)}
   const move=d=>{const f=all();if(!f.length)return;f[(f.indexOf(document.activeElement)+d+f.length)%f.length].focus()};
   const page={el,script,pick,get now(){return wait},on:()=>show(wait),
     key(e){

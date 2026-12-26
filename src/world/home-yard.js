@@ -201,11 +201,16 @@ export function lattice(parts,x,y,z,yaw,w,h){
     for(const q of [-.22,.22])block(m,0,y+q*h,.052,w,.030,.018,c('red',.8));
   });
 }
+const HINGE=.09,OPEN=1.66,FLAT=2.98;
+// Out in the porch a leaf at right angles and the post before the door leave half a metre between them, and whoever walks straight out of bed
+// was caught there. So those two lie back flat on the wall.
+/** Where the open leaf of the door at s stands: its middle along the wall and behind it, half its width, and how far it is turned from the wall. */
+export const leafAt=(s,wide,flat=false)=>{const half=(wide-.2)/2,turn=flat?FLAT:OPEN;return {along:s-wide/2+HINGE+Math.cos(turn)*half,back:-(flat?.265:.20)-Math.sin(turn)*half,half,turn}};
 /** A door of upright planks with ledges, studs and a ring, standing open against the wall behind it. */
-export function plankLeaf(parts,w,s,wide,dye,foot=.05,high=1.98){
+export function plankLeaf(parts,w,s,wide,dye,flat=false,foot=.05,high=1.98){
   const [x,z,u,v]=w.at,m=parts.joinery,W=wide-.2,n=5;
   frame([m],x,z,Math.atan2(z-v,u-x),()=>{
-    m.push().translate(s-wide/2+.09,0,-.20).rotateY(1.66);
+    m.push().translate(s-wide/2+HINGE,0,flat?-.265:-.20).rotateY(flat?FLAT:OPEN);
     for(let i=0;i<n;i++)block(m,(i+.5)*W/n,(foot+high)/2,0,W/n-.006,high-foot,.048,c(dye,.88+.10*((i*3)%4)/2));
     block(m,W/2,(foot+high)/2,0,W-.01,high-foot-.01,.034,c(dye,.35));   // no light between the planks
     for(const y of [foot+.16,foot+1.0,high-.18])for(const d of [-1,1]){block(m,W/2,y,d*.036,W-.02,.12,.028,c(dye,.62));for(let i=0;i<n;i++)block(m,(i+.5)*W/n,y,d*.054,.034,.034,.014,c('iron'))}

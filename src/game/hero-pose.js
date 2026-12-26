@@ -59,6 +59,8 @@ export class Pose{
   rest(){for(const b of this.list){b.p.copy(b.p0);b.q.copy(b.q0)}this.refresh()}
   P(n){return this.list[this.at[n]].P}
   Q(n){return this.list[this.at[n]].Q}
+  /** As it lies in the resting body. */
+  Q0(n){return this.list[this.at[n]].Q0}
   setQ(n,Q){
     const i=this.at[n],b=this.list[i];
     b.q.copy(this.list[b.parent].Q).invert().multiply(Q).normalize();this.refresh(i);
@@ -70,16 +72,24 @@ export class Pose{
   turn(n,R){this.setQ(n,r.copy(R).multiply(this.Q(n)))}
   bend(n,axis,angle){if(angle)this.turn(n,_t.setFromAxisAngle(axis,angle))}
   swing(n,from,to){this.turn(n,_t.setFromUnitVectors(_a.copy(from).normalize(),_b.copy(to).normalize()))}
-  /** Two bones reach for a point. The middle joint points towards pole. */
+  /** Two bones reach for a point. The middle joint points towards pole. It folds no farther than flesh lets it: calf on thigh, forearm on upper arm; whoever wants more does not get there. */
   limb(a,b,c,goal,pole){
     const s=this.P(a),e=_e.copy(this.P(b)),h=_h.copy(this.P(c)),u=s.distanceTo(e),l=e.distanceTo(h);
-    const d=_d.copy(goal).sub(s),n=Math.min(Math.max(d.length(),Math.abs(u-l)+.02),(u+l)*.9995);d.normalize();
+    const d=_d.copy(goal).sub(s),n=Math.min(Math.max(d.length(),Math.sqrt(u*u+l*l-2*u*l*(a.endsWith('Arm')?FOLDS_ARM:FOLDS))),(u+l)*.9995);d.normalize();
     const x=(u*u-l*l+n*n)/(2*n),y=Math.sqrt(Math.max(0,u*u-x*x));
     const side=_s.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();
     const to=_k.copy(d).multiplyScalar(x).addScaledVector(side,y);
     this.swing(a,v.copy(e).sub(s),to);
     e.copy(this.P(b));h.copy(this.P(c));
     this.swing(b,v.copy(h).sub(e),w.copy(s).addScaledVector(d,n).sub(e));
+  }
+  /** Before limb(): a thigh goes up in front of him, however high. Without that the shortest way from hanging to pointing up is any way, and it would spin about itself. */
+  raise(side,goal,to,k=1,shin=0){
+    const T=this.P(side+'_Thigh'),K=this.P(side+'_Calf'),u=K.distanceTo(T),l=this.P(side+'_Foot').distanceTo(K),d=_d.copy(goal).sub(T),n=Math.max(Math.abs(u-l)+.02,Math.min(u+l-.002,d.length()));d.normalize();
+    const x=(u*u-l*l+n*n)/(2*n),y=Math.sqrt(Math.max(0,u*u-x*x)),e=_e.copy(to).addScaledVector(d,-to.dot(d)).normalize().multiplyScalar(y).addScaledVector(d,x),a=Math.atan2(e.z,-e.y)-Math.atan2(K.z-T.z,T.y-K.y);
+    this.bend(side+'_Thigh',X,-k*Math.atan2(Math.sin(a),Math.cos(a)));
+    // And the shin back under it in the same plane.
+    if(shin<=0)return;const sx=d.y*n-e.y,sz=d.z*n-e.z,F=this.P(side+'_Foot'),c=Math.atan2(sz,-sx)-Math.atan2(F.z-K.z,K.y-F.y);this.bend(side+'_Calf',X,-shin*Math.atan2(Math.sin(c),Math.cos(c)));
   }
   /** Where the middle of a closed hand is. */
   hold(side,out=new Vector3(),r=.0135){
@@ -93,9 +103,18 @@ export class Pose{
     const now=basis(_m,h.along,h.across),then=basis(_n,f,k);
     this.setQ(side+'_Hand',then.multiply(now.invert()).multiply(b.Q0));
   }
+  /** An arm that is only half way there has its elbow half way there too: round the line from the shoulder to the hand, on the outer side where both ways are as long. */
+  _comes(side,goal,to,t){
+    const S=this.P(side+'_UpperArm'),h=_c.copy(this.P(side+'_Hand')).sub(S).normalize(),own=_free3.copy(this.P(side+'_Forearm')).sub(S);own.addScaledVector(h,-own.dot(h));if(own.lengthSq()<1e-5)return to;own.normalize();
+    const d=_d.copy(goal).sub(S).normalize(),a=own.applyQuaternion(q.setFromUnitVectors(h,d)),b=_e.copy(to).addScaledVector(d,-to.dot(d));if(a.lengthSq()<1e-4||b.lengthSq()<1e-6)return to;a.normalize();b.normalize();
+    // Angles about that line from the inner side, where no elbow goes: the way from one to the other never leads through there.
+    const i=_h.set(side==='L'?-1:1,.35,.3);i.addScaledVector(d,-i.dot(d));if(i.lengthSq()<1e-4)return to;i.normalize();const j=_k.crossVectors(d,i),full=x=>x<0?x+Math.PI*2:x,phi=full(Math.atan2(b.dot(j),b.dot(i)))-full(Math.atan2(a.dot(j),a.dot(i)));
+    return a.applyAxisAngle(d,phi*Math.max(0,Math.min(1,t)));
+  }
   /** turn: how far the hand has come round to that, from 0 to 1. */
   reach(side,goal,{elbow,fingers=null,thumb=null,turn=1}={}){
-    const target=_g.copy(goal),e=elbow??_o.set(side==='L'?.5:-.5,-.7,-.5),b=this.list[this.at[side+'_Hand']];_own.copy(b.q);
+    const target=_g.copy(goal),e=_pole.copy(elbow??_o.set(side==='L'?.5:-.5,-.7,-.5)),b=this.list[this.at[side+'_Hand']];_own.copy(b.q);
+    if(turn<.85)e.copy(this._comes(side,goal,e,turn/.85));
     if(turn<1)target.add(b.P).sub(this.hold(side,_c));
     for(let i=0;i<3;i++){
       if(turn<1&&i){b.q.copy(_own);this.refresh(this.at[side+'_Hand'])}
@@ -132,7 +151,7 @@ export class Pose{
   /** Round a shaft or a handle r thick from its middle. */
   clasp(side,r){const h=this[side+'hand'];h.want.set(h.fits[r]??=grasp(h.model,r));h.asked=true}
   /** The hands nobody has asked for anything hang, tighter the harder he works. */
-  slack(tight=0){for(const s of SIDES){const h=this[s+'hand'];if(!h.asked)curl(.30+tight*.42+(s==='R'?.03:0),h.want)}}
+  slack(tight=0){for(const s of SIDES){const h=this[s+'hand'];if(!h.asked)curl(.36+tight*.36+(s==='R'?.03:0),h.want)}}
   /** Bring the fingers on by dt seconds. t: his clock, step: his place in the stride or -1. */
   settle(dt,t=0,step=-1){
     for(let i=0;i<2;i++){
@@ -143,7 +162,7 @@ export class Pose{
     }
   }
   write(){
-    for(const b of this.list){if(b.parent<0)continue;b.o.quaternion.copy(b.q);b.o.position.copy(b.p)}
+    for(const b of this.list){if(b.parent<0)continue;b.o.quaternion.copy(b.q);if(b.lies)b.o.quaternion.multiply(b.lies);b.o.position.copy(b.p)} // lies: toes on the sole of a shoe (hero-sandals.js)
     for(const f of this.fingers)f.o.quaternion.copy(f.q);
     // The skin of a forearm turns with the hand, half of it halfway: see forearms() in limbs.js.
     if(this.long)for(const {side,fore,hand,axis,bones} of this.long){
@@ -154,9 +173,10 @@ export class Pose{
     }
   }
 }
-const TURN=2.23,LYKOS=406,SIDES=['L','R'],W=new Float64Array(60),places=new Float64Array(60),clamp=(v,a,b)=>v<a?a:v>b?b:v,_lies={bent:0,out:0,turn:0};
+// An arm folds a little closer than a leg: with 23 degrees his hand came up to 12 cm off the edge he pulls himself up on.
+const TURN=2.23,FOLDS=Math.cos(23*Math.PI/180),FOLDS_ARM=Math.cos(18*Math.PI/180),LYKOS=406,SIDES=['L','R'],W=new Float64Array(60),places=new Float64Array(60),clamp=(v,a,b)=>v<a?a:v>b?b:v,_lies={bent:0,out:0,turn:0};
 const _w=new Vector3(),_X=new Vector3(),_Y=new Vector3(),_Z=new Vector3(),_own=new Quaternion(),_free=new Quaternion(),_Qf=new Quaternion(),_Qh=new Quaternion();
-const _a=new Vector3(),_b=new Vector3(),_c=new Vector3(),_d=new Vector3(),_e=new Vector3(),_g=new Vector3(),_h=new Vector3(),_k=new Vector3(),_o=new Vector3(),_s=new Vector3(),
+const _pole=new Vector3(),_free3=new Vector3(),_a=new Vector3(),_b=new Vector3(),_c=new Vector3(),_d=new Vector3(),_e=new Vector3(),_g=new Vector3(),_h=new Vector3(),_k=new Vector3(),_o=new Vector3(),_s=new Vector3(),
   _t=new Quaternion(),_u=new Quaternion(),_m=new Quaternion(),_n=new Quaternion(),bx=new Vector3(),by=new Vector3(),bz=new Vector3();
 // The turn that carries +x to a and +y towards b.
 function basis(out,a,b){

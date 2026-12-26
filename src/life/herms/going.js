@@ -25,21 +25,21 @@ export function lasts(hours,ridden=false){const m=hours*60,by=ridden?'':' on foo
 /** Why he cannot go by the map now, in one short line; null if he can. */
 export function why(xp,at=null){
   const g=xp?.game?.on?xp.game:null,p=xp?.walker?.worldPos;
-  if(at&&p&&Math.hypot(at[0]-p.x,at[1]-p.z)<THERE)return 'You are standing in front of it.';
+  if(at&&p&&Math.hypot(at[0]-p.x,at[1]-p.z)<THERE)return 'You’re standing in front of it.';
   if(!g)return null;const Q=g.quests,step=id=>Q.step(id);
-  if(g.holds?.size||g.film||g.ride||g.talk?.open||g.life?.busy)return 'Not now. You are in the middle of something.';
-  if(!Q.done('ashore'))return 'Not now. There is something to do here first.';
-  if(g.chase)return 'Not now. Somebody is getting away.';
-  if(g.trailing)return 'Not now. You would lose sight of them.';
-  if(g.bier)return 'Not now. Nobody leaves a bier in the street.';
-  if(g.ember)return 'Not with fire in your hands. That has to be walked, and slowly.';
-  if(g.rope)return 'Not now. The rope is behind you.';
-  if(g.life?.byId?.get('book')?.tours?.on)return 'Not now. You are showing somebody the city.';
-  const o=g.hero?.horse;if(o?.busy)return 'Not now. One foot is in the air.';
-  if(o?.state==='led')return 'Not with a horse on the halter. That has to be walked.';
+  if(g.holds?.size||g.film||g.ride||g.talk?.open||g.life?.busy)return 'Not now. You’re in the middle of something.';
+  if(!Q.done('ashore'))return 'Not yet. There’s something to do here first.';
+  if(g.chase)return 'Not now. He’s getting away.';
+  if(g.trailing)return 'Not now. You’d lose sight of them.';
+  if(g.bier)return 'Not now. You can’t leave a bier standing in the street.';
+  if(g.ember)return 'Not with fire in your hands. You’ll have to walk, and slowly.';
+  if(g.rope)return 'Not now. You’re on a rope.';
+  if(g.life?.byId?.get('book')?.tours?.on)return 'Not now. You’re showing somebody round.';
+  const o=g.hero?.horse;if(o?.busy)return 'Not now. You’re halfway into the saddle.';
+  if(o?.state==='led')return 'Not with a horse on the halter. You’ll have to walk him.';
   const steps=Q.active().map(q=>[q,step(q)]);
-  if(steps.some(([,s])=>s?.do==='ride')&&o?.ridden)return 'Not now. The horse is being tried, and so are you.';
-  if(steps.some(([,s])=>s?.lead==='goat')&&g.sideLife?.led?.(steps.find(([,s])=>s?.lead==='goat')[1]))return 'Not with a goat. She does not read maps.';
+  if(steps.some(([,s])=>s?.do==='ride')&&o?.ridden)return 'Not now. You’re supposed to be riding.';
+  if(steps.some(([,s])=>s?.lead==='goat')&&g.sideLife?.led?.(steps.find(([,s])=>s?.lead==='goat')[1]))return 'Not with the goat. You’ll have to walk her there.';
   return null;
 }
 /** What he would be late for: the task of a step that waits only until a certain hour. */

@@ -26,12 +26,13 @@ test('he who sits in a scene has the hair, the skin, the tunic and the height of
   for(const l of looks){
     assert.deepEqual(l.row,looks[0].row);assert.deepEqual(l.kin,looks[0].kin);
     near(l.row.slice(0,3),colour(parts.chiton),.002,'wool');near(l.row.slice(8,11),colour(parts.curls),.002,'hair');assert.equal(l.row[11],0,'no grey');
-    // Skin: the photograph's mean times its tint, in both.
-    near(l.row.slice(12,15).map((v,k)=>v*report.man_a.skin[k]),colour(parts.body).map((v,k)=>v*report.man_a.skin[k]),.004,'skin');
+    // Skin: the picture's mean times its tint, in both. The picture of the people kit has the mean of man_a; that of his own body has .30 at the cheek.
+    near(l.row.slice(12,15).map((v,k)=>v*report.man_a.skin[k]),colour(parts.body).map(v=>v*.30),.004,'skin');
     assert.equal(l.tall,height);assert.equal(l.garment,'tunic');assert.ok(l.shod);assert.ok(l.parts.some(p=>p.key==='sandals-men'));
-    assert.deepEqual(l.kin,[index.lykos,index.lykos,0,COMBED[WHO.comb]+64*BEARDS[WHO.chin]],'his own face, his curls, his beard');
+    assert.deepEqual(l.kin,[index.lykos,index.lykos,0,COMBED[WHO.comb]+64*(BEARDS[WHO.chin]??0)],'his own face, his curls');
+    assert.ok(!l.parts.some(p=>/^beard/.test(p.key))&&l.kin[3]<64,'no beard: he is to be taken for him who walks');
   }
-  assert.ok(report[LYKOS.head]);near(skinOf(report),colour(parts.body).map((v,k)=>v*report.man_a.skin[k]),.004,'skin');
+  assert.ok(report[LYKOS.head]);near(skinOf(report),colour(parts.body).map(v=>v*.30),.004,'skin');near(colour(parts.head),colour(parts.body),1e-6,'face and body');
 });
 
 test('a hand on the hip does not spread the sleeve like a sail',async()=>{

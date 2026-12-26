@@ -3,6 +3,7 @@
 // settings and saved progress. The city itself knows nothing about it. The
 // page calls update() each frame after the walker has moved, and key() and
 // pad() for input that belongs to this layer.
+import {bring} from '../core/again.js';
 import {hearthSmoke} from '../world/hearth-smoke.js';
 import {goOn} from '../core/lost-picture.js';
 import {session} from '../core/session.js';
@@ -240,7 +241,7 @@ export class Experience{
     document.body.classList.add('fetching');
     // From here on it is dark until the first card: the title is not seen again.
     if(how==='begin'&&this.mode==='title'&&!this.cover){const root=h('div.xp.early.dark',null,tale()),t0=performance.now();document.body.append(root);this.cover=root;read=()=>performance.now()-t0}
-    try{const {Story}=await import('../game/story-mode.js');this.game??=new Story(this)}
+    try{const {Story}=await bring(()=>import('../game/story-mode.js'));this.game??=new Story(this)}
     catch(e){console.warn('[athens] the story could not be opened',e);this._uncover();if(this.mode==='title')this.title.hidden=false;this.toast('The story could not be opened. Check the connection and try again.');return}
     finally{document.body.classList.remove('fetching')}
     if(how==='acts')return this.openMenu('story');
@@ -276,7 +277,7 @@ export class Experience{
   // calendar. Another sun and another land come only while the veil is down.
   async _year(){
     if(!this.visiting||this.game?.on)return;
-    const {showDay,dayShown}=await import('../world/seasons.js'),at=years[this.settings.year];if(this.game?.on)return;
+    const {showDay,dayShown}=await bring(()=>import('../world/seasons.js')),at=years[this.settings.year];if(this.game?.on)return;
     const d=at===undefined?null:date(at);if(dayShown()===(d?.slot??-1))return;
     this.veil.hidden=false;this.veil.classList.remove('lift');this.veilTime=0;this.steady=0;
     showDay(this.engine,d);
@@ -334,7 +335,7 @@ export class Experience{
     // Whoever holds the lens now, it goes there and does not jump.
     (this.lens??=new SoftLens(this.engine,{still:()=>this.settings.motion==='off',
       hidden:()=>!['game','view',null].includes(this.mode??null)||!this.veil.hidden||!!this.game?.cardEl&&!this.game.cardEl.hidden||!!this.herms.trip,
-      open:(a,b)=>!(this.collision?.raycastCameraArm?.(a.x,a.y,a.z,b.x,b.y,b.z,.12)<.999)})).update(dt,this.placed&&this.engine.camera.position.equals(this._held));
+      open:(a,b)=>!(this.collision?.raycastCameraArm?.(a.x,a.y,a.z,b.x,b.y,b.z,.12)<.999)&&!this.game?.talk?.meets?.(a,b)})).update(dt,this.placed&&this.engine.camera.position.equals(this._held));
   }
   _frame(dt){
     this.t+=dt;
@@ -437,7 +438,7 @@ export class Experience{
   }
   _titleCamera(){
     // The story is fetched while the title stands, so that it begins at once.
-    if(this.t>1.5&&!this.ahead)this.ahead=Promise.all([import('../game/story-mode.js'),import('../game/story-shore.js')]).catch(()=>{});
+    if(this.t>1.5&&!this.ahead)this.ahead=Promise.all([bring(()=>import('../game/story-mode.js')),bring(()=>import('../game/story-shore.js'))]).catch(()=>{});
     this._titleSmoke(this.t);const v=this._titleView(this.t);this._place(v.eye,v.target,v.fov)}
   _openingCamera(dt){
     const w=this.walker,n=this.openingTime,still=this.settings.motion==='off';
@@ -524,7 +525,7 @@ export class Experience{
   _voices(x,z){
     if(!this.street){
       if(this.t<20||!this.visiting||this._street)return;this._street=true;
-      import('../game/story-street.js').then(({Street})=>{const el=h('p.voice',{hidden:true,'aria-live':'polite'});this.root.append(el);
+      bring(()=>import('../game/story-street.js')).then(({Street})=>{const el=h('p.voice',{hidden:true,'aria-live':'polite'});this.root.append(el);
         const free={seen:[],heard:new Map()},on=()=>this.game?.on;let played=0,last=this.t;
         const now=()=>{const d=Math.min(1,Math.max(0,this.t-last));last=this.t;if(on())return this.game.played(d);return played+=d};
         this.street=new Street({el,now,act:()=>on()?this.game.state.act:0,seen:()=>on()?this.game.state.seen:free.seen,keep:(v,t,late)=>on()?this.game.overheard(v,t,late):free.seen.push('voice:'+v.id,...(late?['late:'+v.id]:[]))});

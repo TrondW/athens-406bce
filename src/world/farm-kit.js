@@ -56,15 +56,15 @@ export function wellHead(k,blockStone){
   g.computeVertexNormals();k.add(g,shade(lime,1.05),[0,0,0],[],1,.04);
   k.turn([[0,-.25],[.36,-.25]],[.02,.025,.024],[0,0,0],[],24);
 }
-/** The Greek kelon: a pole on a forked post, stone at one end, bucket at the other. */
-export function wellSweep(k){
-  const px=-2.35;
-  k.rod([px,-.6,0],[px,2.35,0],.085,bark,10,.07);for(const s of [-1,1])k.rod([px,2.25,0],[px+.02,2.72,s*.17],.05,bark,8,.038);
-  k.rod([px,2.52,-.2],[px,2.52,.2],.026,wood,7);
-  const a=[px-2.0,1.55,0],b=[.02,3.72,0];k.rod(a,b,.062,pale,10,.030);
-  k.ball(.24,stone,[a[0]+.12,a[1]-.10,0],[1.25,.9,1],[.3,.2,.3],1);for(const s of [-1,1])k.cord([[a[0]+.12+s*.09,1.78,0],[a[0]+.12+s*.10,1.55,.22],[a[0]+.12+s*.09,1.25,.02],[a[0]+.12+s*.10,1.50,-.22],[a[0]+.12+s*.09,1.78,0]],.014,hemp,20,5);
-  k.cord([[.02,3.70,0],[.03,2.4,.02],[.02,1.05,.0]],.011,hemp,12,5);
-  k.turn([[0,.68],[.12,.69],[.155,.80],[.165,.98],[.15,.98],[.13,.80],[0,.74]],[.19,.10,.05],[.02,0,0],[],18);k.cord([[-.14,.96,0],[-.08,1.08,0],[.02,1.08,0],[.12,1.08,0],[.18,.96,0]],.009,hemp,12,5);
+/** The Greek kelon: a pole on a forked post, stone at one end, bucket at the other. part: only `post`, `pole` or `bucket` (without its bow), for the one that moves (game/story-tools.js). */
+export function wellSweep(k,part=null){
+  const px=-2.35,is=p=>!part||part===p;
+  if(is('post')){k.rod([px,-.6,0],[px,2.35,0],.085,bark,10,.07);for(const s of [-1,1])k.rod([px,2.25,0],[px+.02,2.72,s*.17],.05,bark,8,.038);
+  k.rod([px,2.52,-.2],[px,2.52,.2],.026,wood,7)}
+  const a=[px-2.0,1.55,0],b=[.02,3.72,0];if(is('pole')){k.rod(a,b,.062,pale,10,.030);
+  k.ball(.24,stone,[a[0]+.12,a[1]-.10,0],[1.25,.9,1],[.3,.2,.3],1);for(const s of [-1,1])k.cord([[a[0]+.12+s*.09,1.78,0],[a[0]+.12+s*.10,1.55,.22],[a[0]+.12+s*.09,1.25,.02],[a[0]+.12+s*.10,1.50,-.22],[a[0]+.12+s*.09,1.78,0]],.014,hemp,20,5)}
+  if(!part)k.cord([[.02,3.70,0],[.03,2.4,.02],[.02,1.05,.0]],.011,hemp,12,5);
+  if(is('bucket'))k.turn([[0,.68],[.12,.69],[.155,.80],[.165,.98],[.15,.98],[.13,.80],[0,.74]],[.19,.10,.05],[.02,0,0],[],part?40:18);if(!part)k.cord([[-.14,.96,0],[-.08,1.08,0],[.02,1.08,0],[.12,1.08,0],[.18,.96,0]],.009,hemp,12,5);
 }
 /** Mattock with an iron blade, the tool of the gardener who leads water (Iliad 21.257-262). */
 export function mattock(k,[x,y,z],[a,b,c]){k.rod([x,y,z],[a,b,c],.017,pale,7,.015);const d=[a-x,b-y,c-z],l=Math.hypot(...d);k.add(new T.BoxGeometry(.13,.012,.24),[.07,.062,.055],[a,b,c+.09],[.35,0,0]);k.ball(.035,[.07,.062,.055],[a-d[0]/l*.01,b,c],[1,.8,1.2])}

@@ -83,6 +83,9 @@ export function choose(moves,pose,{act,kind,gap=0,phase=0,top=0}){
   // A brisk walk begins as a walk does, only quicker. He turns no quicker than the man who was recorded, and goes on by himself once he is under way.
   const brisk=act==='start'&&kind==='walk'?ramp(top,1.6,2.4):0,p=new Playing(best,turn,skip,deg?1+.06*brisk:(RATE[act+' '+kind]??1)*(1+.25*brisk));
   if(brisk){p.most=1.35-.25*brisk;if(deg)p.end=Math.min(best.time,best.peak()+(1-brisk)*best.time)}
+  // Straight on at a walk only the way is taken from the recording. The recorded man leaned back and reached out with his first step;
+  // hero-motion.js lets him fall forward and catch himself with a short one.
+  p.plain=act==='start'&&kind==='walk'&&!deg;
   return p;
 }
 
@@ -147,18 +150,3 @@ class Playing{
   joints(out,at){PARTS.forEach((_,j)=>{out[at[j]].fromArray(this.row,BODY+4*j).normalize()});return out}
   get hip(){return [this.row[HIP],this.row[HIP+1]+this.lift(),this.row[HIP+2]]}
 }
-/** Trunk, head and arms of the recorded run over one stride, 0 when the left foot lands. pace: metres a second. */
-export class Carriage{
-  constructor(moves,pose){
-    this.loops=['jog','run','sprint'].map(k=>moves.find(m=>m.act==='loop'&&m.kind===k));this.at=PARTS.map(n=>pose.at[n]);
-    this.row=new Float32Array(WIDTH);this.two=new Float32Array(WIDTH);
-  }
-  /** Blends them over the joints a, by weight. */
-  over(a,phase,pace,weight){
-    const p=phase-Math.floor(phase),n=pace<4.4?clamp((pace-2.6)/1.8):1+clamp((pace-4.8)/1.6),i=Math.min(1,Math.floor(n)),f=n-i,A=this.loops[i],B=this.loops[i+1];
-    A.read(p*A.time,this.row);B.read(p*B.time,this.two);
-    for(let j=0;j<UPPER;j++){const k=BODY+4*j;q0.fromArray(this.row,k).normalize().slerp(q1.fromArray(this.two,k).normalize(),f);a[this.at[j]].slerp(q0,weight*SHARE[j])}
-  }
-}
-// Arms wholly, the twist of the trunk in part. Neck and head stay as they are: they are steadier.
-const SHARE=PARTS.map(n=>/Neck|Head/.test(n)?0:/^[LR]_/.test(n)?1:.25),UPPER=PARTS.indexOf('L_Thigh'),q0=new Quaternion(),q1=new Quaternion();

@@ -14,16 +14,16 @@ export default class Boat extends Bench{
   get beat(){const n=this.n;return (n>=7&&n<10?1.15:n>17?1.05:1.4)*(this.calm?1.4:1)}
   get turning(){return TURN.includes(this.n)}
   press(n,down){
-    if(!down||n!=='act'||this.t<1.6)return;if(this.turning){this.say('Not now. Hold water on the left.');return}
+    if(!down||n!=='act'||this.t<1.6)return;if(this.turning){this.say('Not now! Hold water on the left!');return}
     if(this.q!==null)return;const off=Math.abs(this.u<.5?this.u:1-this.u)*this.beat;
     // Early counts for the stroke that is coming, late for the one that has gone by.
     this.q=Math.max(0,1-Math.max(0,off-.07)/.33);this.v+=.35+this.q*.9;this.life.host.sound?.(this.q>.5?'next':'act');
   }
   step(dt){
     if(this.t<1.6)return;this.u+=dt/this.beat;if(this.turning&&this.down.has('left'))this.turned+=dt;
-    if(this.u>=.5&&!this.closed){this.closed=true;if(!this.turning){const q=this.q??0;this.marks.push(q);this.say(q>.8?'“In!” All eight of them, like one door.':q>.4?'“In!” A little beside it.':'“In!” An oar has hit another in the back.')}this.q=null}
-    if(this.u>=1){this.u-=1;this.closed=false;this.n++;this.life.host.sound?.('note');if(this.n===TURN[0])this.say('The stake. Left side, hold water!');if(this.n===TURN[2]+1){const q=Math.min(1,this.turned/2.6);this.marks.push(q,q,q);this.say(q>.7?'Round. One could have touched it.':'Wide. Very wide. Somebody on the mole waves to them.')}}
-    this.v*=Math.exp(-1.1*dt);this.way+=this.v*dt;if(this.n>=STROKES){const s=this.marks.reduce((a,b)=>a+b,0)/this.marks.length;this.finish(s,s>.8?'Second, by the length of a nose. The steersman has kissed everybody.':s>.45?'Fifth. Nobody has drowned.':'Eighth.')}
+    if(this.u>=.5&&!this.closed){this.closed=true;if(!this.turning){const q=this.q??0;this.marks.push(q);this.say(q>.8?'“In!” That’s all eight of them together.':q>.4?'“In!” That was a bit off.':'“In!” Somebody’s got an oar in the back.')}this.q=null}
+    if(this.u>=1){this.u-=1;this.closed=false;this.n++;this.life.host.sound?.('note');if(this.n===TURN[0])this.say('There’s the stake! Left side, hold water!');if(this.n===TURN[2]+1){const q=Math.min(1,this.turned/2.6);this.marks.push(q,q,q);this.say(q>.7?'They’re round! He could have touched it!':'That was wide. That was very wide. Somebody on the mole’s waving to them.')}}
+    this.v*=Math.exp(-1.1*dt);this.way+=this.v*dt;if(this.n>=STROKES){const s=this.marks.reduce((a,b)=>a+b,0)/this.marks.length;this.finish(s,s>.8?'They’re second, by a nose! The steersman’s going round kissing everybody.':s>.45?'They’re fifth. At least nobody fell in.':'Eighth.')}
   }
   // A long boat from the side, as on the rim of a wine bowl: the crew sits with
   // the back to the bow, the steersman looks ahead. The sea runs along below.

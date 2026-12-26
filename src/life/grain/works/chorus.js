@@ -13,16 +13,16 @@ export default class Chorus extends Bench{
   deal(){const n=LENGTH[this.round];this.steps=[];for(let i=0;i<n;i++){let k=Math.floor(grain(this.round*7+i,3)*4);if(i>1&&WAYS[k]===this.steps[i-1]&&WAYS[k]===this.steps[i-2])k=(k+1)%4;this.steps.push(WAYS[k])}this.at=-1;this.show=1.1;this.mine=false;this.wrong=0;this.i=0;this.slow=0}
   press(n,down){
     if(!down||!this.mine||!WAYS.includes(n)||this.rest>0)return;this.move(1,n);this.slow=0;
-    if(n===this.steps[this.i]){this.i++;this.life.host.sound?.('next')}else{this.wrong++;this.life.host.sound?.('act');this.say(['You have gone into Myrto. She says nothing.','The donkey went that way too. It was wrong as well.','That was a very good step. It belongs in another play.'][(this.wrong+this.round)%3]);if(this.wrong>=3)this.i=this.steps.length}
-    if(this.i>=this.steps.length){this.marks.push(Math.max(0,1-this.wrong*.34));this.rest=1.2;if(!this.wrong)this.say(['Good. Now with one more.','“You’ve done that before,” says Phanes. “In the water.”','They are all doing it now. Somebody has started to croak.','That is it. That is the whole lake.'][this.round])}
+    if(n===this.steps[this.i]){this.i++;this.life.host.sound?.('next')}else{this.wrong++;this.life.host.sound?.('act');this.say(['He’s walked into Myrto. She just turns him round.','The donkey went that way as well. They were both wrong.','That was a lovely step. It isn’t in this play.'][(this.wrong+this.round)%3]);if(this.wrong>=3)this.i=this.steps.length}
+    if(this.i>=this.steps.length){this.marks.push(Math.max(0,1-this.wrong*.34));this.rest=1.2;if(!this.wrong)this.say(['Good! And now one more.','“You’ve done that before,” says Phanes. “In the water.”','They’re all doing it now. Somebody’s started to croak.','That’s it! That’s the whole lake!'][this.round])}
   }
   move(who,way){this.pose={who,way,t:.45}}
   step(dt){
     if(this.pose.t>0)this.pose.t-=dt;
-    if(this.rest>0){this.rest-=dt;if(this.rest<=0){this.round++;if(this.round>=LENGTH.length){const s=this.marks.reduce((a,b)=>a+b,0)/this.marks.length;return this.finish(s,s>.8?'Forty frogs, and only one of them is a donkey.':'“It doesn’t matter,” says Phanes. “Frogs are like that.”')}this.deal();this.say('Watch.')}return}
+    if(this.rest>0){this.rest-=dt;if(this.rest<=0){this.round++;if(this.round>=LENGTH.length){const s=this.marks.reduce((a,b)=>a+b,0)/this.marks.length;return this.finish(s,s>.8?'That’s thirty frogs, and only one of them’s a donkey.':'“It doesn’t matter,” says Phanes. “Real frogs get it wrong, too.”')}this.deal();this.say('Watch.')}return}
     if(!this.mine){this.show-=dt;if(this.show<=0){this.at++;if(this.at>=this.steps.length){this.mine=true;this.say('Now you.')}else{this.move(0,this.steps[this.at]);this.life.host.sound?.('note');this.show=this.pace}}}
     // Whoever has forgotten is shown it again; nobody is made to guess.
-    else if((this.slow+=dt)>6&&!this.done){this.at=-1;this.mine=false;this.i=0;this.show=.6;this.slow=0;this.say('Once more, then. Watch.')}
+    else if((this.slow+=dt)>6&&!this.done){this.at=-1;this.mine=false;this.i=0;this.show=.6;this.slow=0;this.say('We’ll do it again. Watch.')}
   }
   // An actor in the mask of a frog, his cushions tied on under a tunic that is
   // too short. k: how much of the step is left; face: which way he looks.

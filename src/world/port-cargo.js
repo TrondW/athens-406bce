@@ -94,7 +94,7 @@ export function sack(k,x,y,z,yaw,c='sack',s=1){
   k.turn('cloth',[[.10*s,0],[.034*s,.055*s],[.034*s,.075*s],[.075*s,.14*s],[.05*s,.145*s],[0,.09*s]],c,[x+C*(e-.05),y+.16*s,z-S*(e-.05)],[0,yaw,-Math.PI/2],9);
   k.turn('rope',[[.034*s,0],[.044*s,.012],[.034*s,.026]],'rope',[x+C*(e+.0),y+.16*s,z-S*(e+.0)],[0,yaw,-Math.PI/2],8);
 }
-function openSack(k,x,z,fill,s=1){
+export function openSack(k,x,z,fill,s=1){
   k.turn('cloth',[[0,0],[.20*s,.01],[.262*s,.09*s],[.268*s,.28*s],[.235*s,.46*s],[.262*s,.50*s],[.285*s,.47*s],[.292*s,.42*s]],'sack',[x,0,z],[0,k.rng.range(0,6),0],16);
   k.turn('food',[[.245*s,.44*s],[.17*s,.50*s],[.08*s,.54*s],[0,.55*s]].reverse(),fill,[x,0,z],[0,0,0],14);
 }

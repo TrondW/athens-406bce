@@ -106,6 +106,15 @@ test('a save comes back whole, and a broken one is no save',()=>{
   assert.ok(q.step('hinge'));assert.deepEqual(old.done,['ashore']);
 });
 
+test('a save from before the plank had a name of its own knows whether he spoke of the man on it',async()=>{
+  const {clean,fresh}=await import('../src/game/save.js'),of=flags=>clean({...fresh(),flags}).flags.plank;
+  assert.equal(of({spoken1:'tub',spoken2:'big'}),'said');assert.equal(of({spoken1:'tub'}),undefined);
+  assert.equal(of({spoken2:'big',plank:'kept'}),'kept','what the story says itself stands');
+});
+test('wood he leaves half cleared is gone, wood he has laid aside stays',async()=>{
+  const {Clear}=await import('../src/game/story-work.js'),after=(n,since)=>{const brush={aside:n>0};Clear.prototype.leave.call({brush,n,since});return brush.aside};
+  assert.equal(after(1,9),false);assert.equal(after(3,.2),false,'the last armful is still in the air');assert.equal(after(3,9),true);assert.equal(after(5,.1),true);
+});
 test('everybody stands on open, dry ground, and can be reached',async()=>{
   const {world}=await prepareWorld();
   const free=(x,z,r)=>{const y=heightAt(x,z);return y>.16&&!world.resolveCapsule(x,z,y,r,1.75,null).hitCount};

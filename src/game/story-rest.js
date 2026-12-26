@@ -10,14 +10,14 @@ export const actDay=[0,0,slotOf('Metageitnion',12),slotOf('Boedromion',12),slotO
 
 // After these acts he is left alone. Act 4 ends with sleep on the night before the Assembly.
 export const rests={
-  1:{title:'The evening is his',task:'Look about you, then sleep in the porch at the top of the Agora',where:'Where the great street comes in. Nobody is chased out of it before it is light. Anywhere else where people sleep will do.',
-    says:'“I know a porch,” says Mikon. “At the top of the Agora. Nobody chases you out of it before it is light.”'},
+  1:{title:'The evening is his',task:'Have a look round, then sleep in the porch at the top of the Agora',where:'Where the great street comes in. They don’t turn people out of there till it’s light. Anywhere else where people sleep will do.',
+    says:'“I know a porch,” says Mikon. “At the top of the Agora. They don’t turn you out till it’s light.”'},
   2:{title:'The day is his',task:'Do what you like. The story goes on when you sleep, or ask Myrto',where:'She is out by the kilns, in front of the Dipylon Gate.',
-    ask:'Two men had been there, said Myrto. Good cloaks, clean shoes. They had asked for him by name, and would come back.'},
+    ask:'Two men had been round, said Myrto. Good cloaks, clean shoes. They’d asked for him by name, and they’d said they would come back.'},
   3:{title:'The day is his',task:'Do what you like. The story goes on when you sleep, or ask Myrto',where:'She is out by the kilns, in front of the Dipylon Gate.',
-    ask:'The Apatouria were coming, said Myrto. For three days everybody would be busy belonging to somebody.'},
+    ask:'It was nearly the Apatouria, said Myrto. For three days everybody would be off with their own families, and nothing would get done.'},
   5:{title:'The evening is his',task:'Do what you like. The story goes on when you sleep, or ask Myrto',where:'She is out by the kilns, in front of the Dipylon Gate.',
-    ask:'In the winter they would carry out the year’s dead, said Myrto. She would walk behind. He could walk behind too.'},
+    ask:'In the winter they carried out the year’s dead, said Myrto. She’d be walking behind them. He could come with her, if he liked.'},
 };
 
 const weeks=['A few days','A week','Two weeks','Three weeks','Four weeks','Five weeks','Six weeks','Seven weeks','Eight weeks'];
@@ -33,7 +33,7 @@ export function lived(life,to){
   if(!works&&life.purse.obols<had)s.obols=had;if(!works)s.fed=1;
   const d=date(s.slot),by=life.purse.obols-had,th=n=>n+(n%10===1&&n!==11?'st':'th');
   return weeks[Math.min(8,Math.round(days/7))]+' went by, and it was the '+th(d.day)+' of '+d.month.name+'. '
-    +(works?(job.id==='build'?'He had built at home':'He had worked for '+(job.who??'other people'))+(by>0?', and had '+say(by)+' more than before.':by<0?', and had '+say(-by)+' less than before.':'.'):'He took what work there was, and it paid for what he ate.');
+    +(works?(job.id==='build'?'He had built at home':'He had worked for '+(job.who??'other people'))+(by>0?', and had '+say(by)+' more than before.':by<0?', and had '+say(-by)+' less than before.':'.'):'He took whatever work there was, and it paid for his food.');
 }
 /** He is through with the act, and the next has not begun. For saves in which that was not written down. */
 export const between=(list,state)=>!!rests[state.act]&&list.every(q=>q.act!==state.act||state.done.includes(q.id))&&!list.some(q=>q.act>state.act&&state.step[q.id]!==undefined)?state.act:0;

@@ -18,7 +18,7 @@ export class Contest{
   tie(){
     const c=this.claim;if(!c||!this.knots||c.tied)return null;this.knots--;this.tiedAt=this.i;this.tied??=new Set();if(this.tied.has(this.i))return null;this.tied.add(this.i);
     if(c.false){this.cord.push(c.false);return {good:true,text:c.caught}}
-    return {good:false,text:'He tied a knot. Later he looked at it and did not know what it was for.'};
+    return {good:false,text:'He tied a knot. But there’d been nothing wrong with that one, and now there’s a knot gone.'};
   }
   go(){
     if(this.phase!=='hear')return;this.i++;if(this.i<this.data.claims.length)return;
@@ -34,11 +34,11 @@ export class Contest{
     const a=this.ask;if(!a)return null;const o=this.options().find(o=>o.id===id);if(!o)return null;
     let points,mood,then,read='',good;
     if(o.plain){({points,mood,then}=o.plain);Object.assign(this.set,o.plain.set);good=points>5}
-    else{const f=o.card.fits[a.id];read=o.card.read;good=!!f;[points,then,mood='still']=f??[-5,'“What’s that got to do with it?” It comes from three places at the same time.','murmur'];this.hand=this.hand.filter(h=>h!==id);
+    else{const f=o.card.fits[a.id];read=o.card.read;good=!!f;[points,then,mood='still']=f??[-5,'“What’s that got to do with it?” Three of them call it out at once.','murmur'];this.hand=this.hand.filter(h=>h!==id);
       if(id==='list')this.set['b2:said']='was'}
     // A laugh opens them for one good answer. Two laughs running, and it is a comedy.
     if(good&&this.lastMood==='laugh'&&mood!=='laugh')points+=2;
-    if(mood==='laugh'&&this.lastMood==='laugh'){points-=3;then+=' It was funnier the first time.'}
+    if(mood==='laugh'&&this.lastMood==='laugh'){points-=3;then+=' It doesn’t get as big a laugh as the last one.'}
     this.lastMood=this.mood=mood;this.belief+=points;this.water-=o.cost;this.played.push([a.id,id,points]);this.q++;
     const dry=this.water<=0;if(dry)this.water=0;
     const over=dry||this.q>=this.data.asks.length;if(over)this.phase='count';

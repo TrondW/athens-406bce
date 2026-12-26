@@ -62,6 +62,9 @@ export const both={
     for(const [y,r] of [[-.055,.133],[-.040,.137],[.062,.134]])k.add(new T.TorusGeometry(r,.0035,5,36),soot,[0,y,0],[Math.PI/2,0,0]);
     for(const z of [-1,1])k.cord([[0,.186,z*.050],[0,.196,z*.092],[0,.160,z*.122],[0,.098,z*.108]],.0115,clay,12,7);
     k.ball(.064,lime,[0,.216,0],[1,.36,1],[],2);k.add(new T.CylinderGeometry(.0565,.064,.034,22,1,true),lime,[0,.186,0]);k.add(new T.TorusGeometry(.0585,.0046,5,26),straw,[0,.184,0],[Math.PI/2,0,0])},
+  // The first basket of barley and chaff off the threshing floor, and what lies in it (game/story-tools.js).
+  winnow(k){coil(k,.205,.22,rush,-.11);for(const s of [-1,1])k.cord([[s*.196,.09,-.055],[s*.236,.135,-.03],[s*.244,.15,0],[s*.236,.135,.03],[s*.196,.09,.055]],.0085,straw,12,6)},
+  barley(k){k.ball(.182,[.50,.37,.17],[0,0,0],[1,.20,1],[],3);for(let i=0;i<70;i++){const a=i*2.4,d=.170*Math.sqrt(i/70);k.rod([Math.cos(a)*d,.034-.030*(d/.17)**2,Math.sin(a)*d],[Math.cos(a)*d+k.rng.range(-.035,.035),.040-.026*(d/.17)**2+k.rng.range(0,.012),Math.sin(a)*d+k.rng.range(-.035,.035)],.0022,k.rng.chance(.4)?[.62,.52,.30]:[.46,.32,.12],3)}},
   lump(k){k.ball(.098,clay,[0,0,0],[1.02,.80,.92],[.2,.4,0],3);k.ball(.050,clay,[.045,.045,.02],[1.1,.7,1],[0,.7,.3],2);k.ball(.044,clay,[-.05,.035,-.02],[1,.75,1.1],[.3,0,0],2)},
 };
 // Held at the grip, foot on the ground.

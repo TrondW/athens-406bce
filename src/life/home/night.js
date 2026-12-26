@@ -43,31 +43,31 @@ export const heardOf={
   worked(t,d){if(Number.isFinite(d.score)){t.works.push([d.name,d.score]);if(t.works.length>4)t.works.shift()}},
   noted(t,d){if(d.first)t.seen++},ate(t){t.ate=true},home(t,d){if(d.kind!=='hands')t.home=d.kind==='thing'?'thing':d.kind==='person'?'person':t.home||'begun'},
 };
-const works={brick:['He laid bricks along a cord, and most of them stayed where he put them.','He laid bricks along a cord until the wall and the cord agreed.'],tiles:['He set tiles from the eaves up, and only had to go back twice.','He set a roof’s edge of tiles, each with its foot on the one below.'],
-  well:['He hauled earth out of a hole until his hands closed by themselves.','He hauled up a well’s worth of earth without spilling much of it on the man below.'],ridge:['He lifted a beam with seven other men, and it went up in the end.','He and seven others walked a beam up a wall, and it lay level.']};
+const works={brick:['He laid bricks. The wall’s a bit crooked, but it’s standing.','He laid bricks all along the cord, and the wall’s dead straight.'],tiles:['He put tiles on the roof, and he had to take two of them off again.','He put tiles on the roof, a whole edge of them, and not one of them slipped.'],
+  well:['He hauled earth up out of the well, and a good deal of it fell back on the man at the bottom.','He hauled earth up out of the well all day, and hardly spilled any of it.'],ridge:['He helped seven other men get a beam up onto a wall. It took them three goes.','He and seven other men got a beam up onto a wall, and it went in first time.']};
 const pick=(list,n)=>list[((n%list.length)+list.length)%list.length];
 /** Three sentences, from what is known of the day. Short days get short ones. */
 export function told(life,where='home'){
   const t=life.mine('home').today??day0(life),slot=life.s.slot,out=[],Q=life.host.quests,done=t.done>=0?(life.host.state?.done??[]).slice(t.done):[];
   const q=done.length&&Q?.byId?.get(done.at(-1)),stades=Math.round(t.walked/185);
-  if(q)out.push(done.length>1?'He saw “'+q.title+'” to its end, and '+(done.length===2?'one other thing':'other things')+' besides.':'He saw “'+q.title+'” to its end.');
-  const w=t.works.at(-1);if(w)out.push(works[w[0]]?.[w[1]>.72?1:0]??(w[1]>.72?'His hands did what he asked of them.':'His hands did about half of what he asked of them.'));
-  if(t.home==='person')out.push('Somebody else put a bundle down in the corner of his house, and stayed.');else if(t.home==='thing')out.push('He put a new thing in its place, went out, and came back in to look at it.');else if(t.home==='begun')out.push('Bricks and timber stood in the yard, more than he had thought he would ever own.');
+  if(q)out.push(done.length>1?'He’s done with “'+q.title+'”, and with '+(done.length===2?'one other thing':'a few other things')+' as well.':'He’s done with “'+q.title+'”.');
+  const w=t.works.at(-1);if(w)out.push(works[w[0]]?.[w[1]>.72?1:0]??(w[1]>.72?'He did a good piece of work.':'He got some work done, though he’s had better days.'));
+  if(t.home==='person')out.push('He isn’t living by himself any more. There’s somebody else’s bundle in the corner.');else if(t.home==='thing')out.push('He’s got something new in the house. He keeps going back in to look at it.');else if(t.home==='begun')out.push('The yard’s full of bricks and timber, and it’s all his.');
   if(out.length<2&&(t.took||t.gave))out.push(t.took>=t.gave?say(t.took)+' came in.':say(t.gave)+' went out'+(t.took?', and '+say(t.took)+' came in.':'.'));
-  if(out.length<2&&t.seen)out.push(t.seen>2?'He stood in front of so many old things that a guard asked him what he was looking for.':'He stopped to look at something that he had walked past before.');
-  if(out.length<2)out.push(stades>40?'He walked some '+Math.round(stades/10)*10+' stades, and his sandals know every one of them.':stades>12?'He walked about '+Math.round(stades/5)*5+' stades, there and back.':pick(['It was a day without much in it, and he had not had many of those.','He stayed close to the street, and the street got used to it.','Nothing happened that anybody will tell.'],slot));
+  if(out.length<2&&t.seen)out.push(t.seen>2?'He went round looking at old things all day. A guard asked him if he’d lost something.':'He stopped to have a proper look at something that he always walks past.');
+  if(out.length<2)out.push(stades>40?'He walked about '+Math.round(stades/10)*10+' stades, and his feet hurt.':stades>12?'He walked about '+Math.round(stades/5)*5+' stades, there and back.':pick(['It was a quiet day. He hasn’t had many of those.','He hardly left the street all day.','Nothing much happened.'],slot));
   // What the season was like, when the day has little to say for itself.
-  if(out.length<2)out.push(sentence(life)??pick(({Hekatombaion:['The street was too hot to stand in.','By noon even the dogs had found a wall.'],Metageitnion:['The dust stayed in the air behind every cart.','The figs are ripe, and the wasps know it.'],Boedromion:['The evenings have begun to smell of must.','For the first time nobody complained of the heat.'],Pyanopsion:['Cranes went over, very high, all talking.','People have begun to look at the sky before they go out.'],
-    Maimakterion:['The lamps were lit before supper.','The thick cloaks have come out, and the whole street smells of the chest.'],Poseideon:['It was dark before the bread was sold.','People stood where the sun was, and moved when it did.'],Gamelion:['Every brazier in the street had six hands over it.','Everybody walked fast and said little.'],Anthesterion:['Somebody had seen a swallow, and nobody believed him.','The almond by the gate is in flower, too early as always.'],
-    Elaphebolion:['The street was full of strangers with cushions.','There was green on the walls that was not there a week ago.'],Mounichion:['The sea was open again, for those who had a ship.','The poppies are out along the road.'],Thargelion:['The first barley came in, still warm.','The swifts screamed round the towers until it was dark.'],Skirophorion:['The threshing floors could be seen from the wall, each with its own cloud.','The well was a hand lower than last month.']})[life.date.month.name],slot));
+  if(out.length<2)out.push(sentence(life)??pick(({Hekatombaion:['It was too hot to stand about in the street.','It was so hot by noon that even the dogs had gone in.'],Metageitnion:['It’s so dry that every cart brings a cloud of dust with it.','The figs are ripe, and there are wasps everywhere.'],Boedromion:['In the evenings the whole street smells of new wine.','It wasn’t so hot today.'],Pyanopsion:['The cranes went over, very high up, and made a great noise about it.','It looked like rain, on and off, and nobody could decide about their washing.'],
+    Maimakterion:['It was dark before supper.','Everybody’s got their thick cloaks out, and the whole street smells of the chest.'],Poseideon:['It was dark again before he’d got anything done.','People stood about wherever there was a bit of sun.'],Gamelion:['It was so cold that people queued up to warm their hands.','It was too cold to stop and talk.'],Anthesterion:['Somebody said he’d seen a swallow, and nobody believed him.','The almond tree by the gate’s in flower already.'],
+    Elaphebolion:['The street was full of strangers, all carrying cushions to the theatre.','There’s something green coming up out of all the walls.'],Mounichion:['The ships are going out again.','The poppies are out along the road.'],Thargelion:['The first of the barley came in.','The swifts were screaming round the towers till it got dark.'],Skirophorion:['They’re threshing. You can see the dust from the wall.','The water in the well’s a hand lower than it was last month.']})[life.date.month.name],slot));
   const n=life.mine('home').people?.length??0,winter=['Poseideon','Gamelion','Anthesterion'].includes(life.date.month.name);
-  out.push(where==='kiln'?pick(['The kiln ticks as it cools.','Myrto left the woodshed open and said nothing about it.'],slot):where==='neighbour'?'The neighbour’s boy fed the fire all night and talked to it.':where==='inn'?'The man on his left talks in his sleep, in two languages.':where==='stoa'?'Three others have had the same idea, and nobody says good evening.':
-    n?pick(['Somebody banked the fire before he thought of it.','There are voices behind the wall, not loud, and they are at home.','Two people are arguing in whispers about the goat.'].slice(0,life.mine('home').stage>=6?3:2),slot):winter?'The cold comes in under the door, but it has to come in by a door.':pick(['The fig tree moves a little, and then it doesn’t.','An owl. Then the other owl.','Next door Myrto drops something, and swears by a god he does not know.'],slot));
+  out.push(where==='kiln'?pick(['The kiln’s cooling down. It ticks all night.','Myrto’s left the woodshed open for him. She hasn’t said anything about it.'],slot):where==='neighbour'?'The neighbour’s boy is minding the fire, and he talks to it all night.':where==='inn'?'The man next to him talks in his sleep.':where==='stoa'?'There are three others lying there already. One of them moves his bag to make room.':
+    n?pick(['Somebody’s already banked up the fire.','He can hear them talking behind the wall. It’s about who snores.','Two people are arguing in whispers about the goat.'].slice(0,life.mine('home').stage>=6?3:2),slot):winter?'There’s a draught under the door. But it’s his door.':pick(['It’s so quiet that he can hear the fig tree.','There’s an owl somewhere, and another one that answers.','Next door Myrto drops something, and swears.'],slot));
   return [...out.slice(0,2),out.at(-1)];
 }
 /** One line on the next lived day, a debt first, then a feast, then somebody who waits; and the next date that matters. */
 export function ahead(life){
-  const next=life.open?nextDate(life):null,debt=life.s.debts.some(d=>d.due<=life.s.slot+1);return [soon(life),next&&!(next.kind==='debt'&&debt)&&!(next.kind==='feast'&&feast(life.s.slot))&&next.text].filter(Boolean).join(' ')||'Nobody is waiting for him. That is new.';
+  const next=life.open?nextDate(life):null,debt=life.s.debts.some(d=>d.due<=life.s.slot+1);return [soon(life),next&&!(next.kind==='debt'&&debt)&&!(next.kind==='feast'&&feast(life.s.slot))&&next.text].filter(Boolean).join(' ')||'There’s nothing he has to do tomorrow.';
 }
 function soon(life){
   const slot=life.s.slot,next=date(slot+1),debt=life.s.debts.filter(d=>d.due<=slot+1).sort((a,b)=>b.obols-a.obols)[0],f=feast(slot),Q=life.host.quests;
@@ -90,7 +90,7 @@ export function night(life,w){
   const m=piece(life),build=jobs.find(j=>j.wage===0),id=()=>between(life).job?.wage===0?s.job:m?'':s.job??'';
   const choose=key=>{s.job=key||(m&&s.job!==build?.id?s.job:null);page.fill(...body())};
   const row=(id,name,text)=>{const b=between(life,id||null);return [id,name,b.sum?say(b.sum):b.job?.wage===0?'for the house':'nothing',text]};
-  const rows=()=>[m?row('',life.jobs.get(m.id).name,life.jobs.get(m.id).text):null,...(m?[]:jobs.filter(j=>j!==build).map(j=>row(j.id,j.name,j.text))),build&&row(build.id,build.name,build.text),m?null:row('','Odd jobs','Water, wood, somebody’s donkey. It pays for bread, and not much more.')].filter(Boolean);
+  const rows=()=>[m?row('',life.jobs.get(m.id).name,life.jobs.get(m.id).text):null,...(m?[]:jobs.filter(j=>j!==build).map(j=>row(j.id,j.name,j.text))),build&&row(build.id,build.name,build.text),m?null:row('','Odd jobs','He’ll fetch water, chop wood, hold somebody’s donkey. It pays for his bread, but not for much more.')].filter(Boolean);
   const go=()=>{
     if(night.open!==page||page.gone)return;if(w.obols&&!life.purse.pay(w.obols,'A night at the inn'))return;
     page.gone=true;page.asleep=true;page.el.classList?.add('asleep');s.slept=w.home?'home':'out';night.woke=w;life.host.sound?.('choose');
@@ -116,7 +116,7 @@ const many=['','One day','Two days','Three days','Four days','Five days','Six da
 export function gone(life,d,report){
   const n=span(d.slot-1),was=date(d.slot-1);if(n<2)return null;
   const worked=report.some(r=>r.kind==='work'&&!r.odd),told=life.mine('hud')?.told,first=told&&told.six===undefined;if(first)told.six=d.slot;
-  return many[n]+' have gone by since the '+was.day+(was.day===1?'st':'th')+'. '+(worked?'He worked through them.':'He took what work there was.')+(first?' He lives six days of every month here. The others pass in a night.':'');
+  return many[n]+' have gone by since the '+was.day+(was.day===1?'st':'th')+'. '+(worked?'He worked all through them.':'He took whatever work there was.')+(first?' He lives six days of every month here. The others pass in a night.':'');
 }
 /** What happened, what it cost or brought, what waits. Every line of the report goes to one of the three. */
 export function sorted(report){
@@ -139,10 +139,10 @@ export function dayPage(life,d,report){
   const wait=[...waits.map(r=>r.text),today&&'Today: '+f[3]+'.',step&&'Still to do: '+step.task[0].toLowerCase()+step.task.slice(1)+'.',life.open&&nextDate(life,!waits.some(r=>r.kind==='due')).text].filter(Boolean);
   return [canvas,h('h3.night-date',null,d.day+' '+d.month.name+(d.due?', the old and new day':d.newMoon?', new moon':'')),
     since&&h('p.night-since'+(did.length?'':'.first'),null,since),
-    did.length?h('ul.night-did',null,...did.slice(0,4).map(r=>h('li',null,r.text))):!report.length&&!since&&h('p.night-since',null,'The night went by, and nobody wrote it down.'),
+    did.length?h('ul.night-did',null,...did.slice(0,4).map(r=>h('li',null,r.text))):!report.length&&!since&&h('p.night-since',null,'He slept right through till morning.'),
     sums.length>0&&h('section.night-part',null,h('h4',null,'What it brought and cost'),h('ul.night-sums',null,...sums.slice(0,6).map(sum),h('li.all',null,h('span',null,'In the purse'),h('b',null,life.purse.obols?short(life.purse.obols):'nothing')))),
     wait.length>0&&h('section.night-part',null,h('h4',null,'What waits'),h('ul.night-waits',null,...wait.map(t=>h('li',null,t)))),
-    h('footer.leaf-foot',null,h('button.do.night-up',{onclick:()=>life.close()},'Get up'),h('span.saved',null,'This is written down. You can stop here.'))].filter(Boolean);
+    h('footer.leaf-foot',null,h('button.do.night-up',{onclick:()=>life.close()},'Get up'),h('span.saved',null,'It’s all saved. You can stop here.'))].filter(Boolean);
 }
 /** The new day: the page he fell asleep on turns to morning. If he was up, hud/index.js opens it when nothing else is said. */
 night.after=(life,{date:d,report=[]})=>{

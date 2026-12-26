@@ -1,329 +1,165 @@
 // Lykos himself: a sailor's son of about twenty-two in a short working chiton
 // girt at the waist, sandals, a felt cap hung on his belt and a small leather
-// bag. The body, cloth, sandals and hair are the people kit's (see
-// docs/PEOPLE.md). This man and his things are conjectural. The short belted
+// bag. This file only puts him together: the parts, and what they agree on, are
+// described in hero-parts.js; what he may wear in life/wear/catalogue.js. The short
 // chiton and the pilos of working men are common on Attic vases of the time.
-import {at as addressOf} from '../core/address.js';
-import {goatskinBag} from '../living/goatskin-bag.js';
+//
+//   loadHeroBody({level, wear, …look}) → body
+//   body.root, .pose, .clips, .height    for hero.js and hero-motion.js
+//   body.parts.name                      meshes by name, always those that are drawn now
+//   body.follow(dt, motion)              once a picture, after the pose, before pose.write()
+//   body.see(distance, fov, dt)          how near the lens is: levels of detail
+//   body.reset()                         he was set down elsewhere
+//   body.keep.value                      1 whole, 0 gone (the lens goes into his eyes)
+//   body.dress(outfit) → Promise         another garment, while he walks (hero-wear.js); body.wardrobe
+//   body.wear(on)                        his bag and its strap, or neither
+//   body.soak(wet)                       0 dry to 1 wet
+//   body.face                            hero-head.js: set({name: 0..1}), gaze(side, down)
+//   body.admit(part, slot) → Promise     a part that comes later, or takes the place of the one in that slot
+//   body.link                            set by hero.js: async(meshes) → programs and pictures are on the card
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {loadDress,clothMaterial,swapHead,hairMaterial,strandPicture,paintHead} from '../living/greek-dress.js';
-import {skinLight} from '../living/skin-light.js';
-import {skinnedEyes,eyeDisc,crowdEyes} from '../living/eyes.js';
-import {LYKOS} from '../living/lykos.js';
+import {LYKOS,wearing} from '../living/lykos.js';
+import {declareRole} from '../core/roles.js';
 import {Pose} from './hero-pose.js';
-import {Skirt} from './hero-skirt.js';
-import {fineHands,wristKeep} from './hero-hands.js';
-import {loadLimbs,limbPicture} from '../living/limbs.js';
+import {model,thin,soak,breather} from './hero-parts.js';
+import {headFiles,graft,buildHead} from './hero-head.js';
+import {hairFiles,buildHair} from './hero-hair.js';
+import {skinFiles,buildSkin} from './hero-skin.js';
+import {clothFiles,buildCloth} from './hero-cloth.js';
+import {gearFiles,buildGear} from './hero-gear.js';
+import {buildActing} from './hero-acting.js';
+import {gird} from '../life/wear/girding.js';
+import {HeroWear} from './hero-wear.js';
+import {session} from '../core/session.js';
 
-/** Forearms and hands, burnt at the oar: the same words for the skin of the body and of the hands, so that no edge shows. */
-const sunburn='diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.72,.62),.442*smoothstep(.36,.46,abs(vRest.x))*(1.-.5*smoothstep(.56,.64,abs(vRest.x))));';
-const base='/external_assets/people-web/',HEM=.62,WAIST=1.0,CALM={};
-
-export async function loadHeroBody({head:face=LYKOS.head,beard=LYKOS.beard,hair=LYKOS.hair,wool=LYKOS.wool,border=LYKOS.border,skin=LYKOS.skin,height=LYKOS.height}={}){
-  const loader=new GLTFLoader(),get=n=>loader.loadAsync(addressOf(`${base}${n}.glb`)),textures=new T.TextureLoader();
-  const picture=async(n,flip)=>{const t=await textures.loadAsync(addressOf(`${base}${n}.png`));t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
-  const locksOf=face==='man_c'?'man_c':'man_a';
-  const [file,donor,walks,stands,tunic,sandals,locks,mask,own,strands,weave,report,kit,nails]=await Promise.all([get('man_a'),face==='man_a'?null:get(face),get('men-walk'),get('men-stand'),
-    loadDress('tunic'),loadDress('sandals-man_a'),loadDress(`youth-hair-${locksOf}`),picture(face+'-hair',false),picture('man_a-hair',false),strandPicture(),textures.loadAsync(addressOf(base+'linen-normal.jpg')),fetch(addressOf(base+'people.json')).then(r=>r.json()),loadLimbs('man_a'),limbPicture()]);
-  weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(5,5);weave.anisotropy=8;
-  const o=file.scene,root=new T.Group();root.name='hero';
-  if(donor)swapHead(o,donor.scene,report[face].skin.map((v,k)=>v/report.man_a.skin[k]),face==='man_b');
-  root.add(o);root.updateMatrixWorld(true);
-  let body,head,chest;const spare=[];
-  o.traverse(m=>{
-    if(!m.isSkinnedMesh)return;
-    if(m.material.name==='body')body=m;else if(m.material.name==='head'){if(m.name==='chest')chest=m;else head=m}else spare.push(m);
-  });
-  const pose=new Pose(o),clips={};
+/** His head beside his body, measured on the picture of his whole figure; everything that hangs on the bone goes with it. */
+export const SKULL=1.06;
+export async function loadHeroBody({level='full',wear,...own}={}){
+  const look={...LYKOS,...own},[headOf,hairOf,skinOf,clothOf,gearOf,walks,stands]=await Promise.all([headFiles(look,level),hairFiles(look,level),skinFiles(look,level),clothFiles(look,level),gearFiles(look,level),model('men-walk'),model('men-stand')]);
+  const person=skinOf.file.scene,root=declareRole(new T.Group(),{round:true});root.name='hero';
+  // Behind the title he is made in one go. Called into a running game he is made between its pictures, a few milliseconds in each.
+  const whole=breather(session.playable?6:Infinity),{under}=graft(person,headOf,look);await whole();
+  root.add(person);root.updateMatrixWorld(true);
+  let body;person.traverse(m=>{if(m.isSkinnedMesh&&m.material.name==='body')body=m});
+  const pose=new Pose(person),clips={};
   for(const c of [...walks.animations,...stands.animations]){c.tracks=c.tracks.filter(t=>t.name.endsWith('.quaternion')||/Pelvis\.position$/.test(t.name));clips[c.name]=c}
 
-  const burnt=new T.Color(...skin),grain={value:0},gaze={value:new T.Vector3()},look=new Float32Array(8);let clock=0;
-  if(donor&&chest)joined(head,chest,pose.list[pose.at.Neck].P0,{mask,hair:new T.Color(hair),beard});
-  paintHead(head,{mask,color:hair,beard});
-  if(chest)paintHead(chest,{mask:own,color:hair,beard});
-  // Sun and salt: nose, cheekbones, brow and the back of the neck are redder.
-  for(const m of [head,chest])if(m){
-    const painted=m.material.onBeforeCompile;m.material.color.multiply(burnt);
-    m.material.onBeforeCompile=function(s,r){
-      painted.call(this,s,r);
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSun;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSun=position;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSun;')
-        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-          {vec3 q=vec3(abs(vSun.x),vSun.yz);
-          float burn=smoothstep(.055,.0,length((q-vec3(.0,1.655,.125))*vec3(1.4,1.,1.)))+.8*smoothstep(.05,.0,length(q-vec3(.052,1.655,.085)))+.45*smoothstep(.05,.0,length((q-vec3(.03,1.735,.10))*vec3(.6,1.3,1.)));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.10,.80,.74),clamp(burn,0.,1.)*.42*(1.-hairCover));}`);
-      skinnedEyes(s,{gaze});
-      skinLight(s,'1.-hairCover','0.',{wet:eyeDisc,rep:'vec2(12.6)',limb:'0.',lines:'.00085*(1.-hairCover)'});
-    };
-    m.material.customProgramCacheKey=()=>'hero-head';
+  // What he measures at rest, kept for the garments that are made while he moves.
+  const from=root.matrixWorld.clone().invert(),named=new Map(),still=new Map(),{bones,boneInverses}=body.skeleton;
+  for(const b of bones){named.set(b.name,b);named.set(b.name.replace(/^Bip01_/,''),b);still.set(b,from.clone().multiply(b.matrixWorld).invert())}
+  const ctx={root,pose,body,look,level,grain:{value:0},breath:whole,bind:from.clone().multiply(bones[0].matrixWorld).multiply(boneInverses[0]),
+    bone(n){const b=named.get(n);if(!b)throw Error('No bone '+n);return b},inverse:b=>still.get(b).clone(),
+    put(geometry,material,name,skeleton){const m=new T.SkinnedMesh(geometry,material);m.name=name;m.bind(skeleton,new T.Matrix4());root.add(m);return m}};
+
+  // ---- the parts ----
+  const keep={value:1},slots=new Map(),parts={};let live=[],drawn=[],damp=0,near=1,since=0;
+  const first=HeroWear.start(wear);await whole();const skin=await buildSkin(ctx,skinOf);await whole();const face=await buildHead(ctx,headOf,{under});await whole();const hair=await buildHair(ctx,hairOf,{head:face.parts.head});await whole();
+  const make={cloth:async(n,c=ctx)=>gird(await buildCloth(c,clothOf,{wear:n,figure:skin.figure}),n.belt),gear:(n,surface,c=ctx)=>buildGear(c,gearOf,{wear:n,surface})};
+  const cloth=await make.cloth(HeroWear.numbers('cloth',first));await whole();const gear=await make.gear(HeroWear.numbers('gear',first),cloth.surface);
+  skin.cover?.(cloth.covers);await whole();
+  await skin.join?.(whole);await whole();
+  // Who moves whom: the face first, the things hung on the cloth last.
+  const order=['acting','head','hair','skin','cloth','gear'];
+  for(const [slot,part] of Object.entries({acting:buildActing(ctx,{face:face.face}),head:face,hair,skin,cloth,gear}))finish(part,slot),slots.set(slot,part),await whole();
+  // The head of the pictures is this much larger beside the body than the one that was built from the close pictures.
+  ctx.bone('Head').scale.setScalar(SKULL);
+  tell();root.scale.setScalar(look.height);
+
+  /** The marks on a mesh become what the engine reads. */
+  function finish(part){
+    for(const m of part.meshes){
+      m.frustumCulled=false;m.receiveShadow=true;m.castShadow=m.userData.castShadow=!!m.userData.casts;
+      if(!m.isSkinnedMesh&&!m.children.length)m.add(new T.Object3D());
+      if(!/^(chiton|hero-)/.test(m.name))m.name='hero-'+(m.name||[m.material].flat()[0].name||'part');
+      for(const q of [m.material].flat()){q.userData.keepShader=true;thin(q,keep)}
+    }
+    part.detail?.(near);
   }
-  {
-    const m=body.material=body.material.clone(),under={value:new T.Color(wool).multiplyScalar(.42)};
-    m.color.multiply(burnt);m.roughness=.70;
-    m.onBeforeCompile=s=>{
-      s.uniforms.shift=under;
-      // Under the cloth the skin draws in by a centimetre, so it never shows through.
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;')
-        .replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;transformed-=normalize(objectNormal)*.013*smoothstep(.60,.70,position.y)*(1.-smoothstep(1.32,1.38,position.y))*(1.-smoothstep(.19,.23,abs(position.x)));');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vRest;uniform vec3 shift;float shifted;
-float gh3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh3(i),gh3(i+vec3(1,0,0)),f.x),mix(gh3(i+vec3(0,1,0)),gh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh3(i+vec3(0,0,1)),gh3(i+vec3(1,0,1)),f.x),mix(gh3(i+vec3(0,1,1)),gh3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
-        .replace('#include <map_fragment>',`#include <map_fragment>
-          shifted=smoothstep(.715,.725,vRest.y)*(1.-smoothstep(1.245,1.265,vRest.y))*(1.-smoothstep(.195,.215,abs(vRest.x)));
-          diffuseColor.rgb=mix(diffuseColor.rgb,shift*(.86+.14*sin(vRest.x*210.+sin(vRest.y*31.))),shifted);
-          {
-            // A month at the oar in the sun: shoulders and forearms are burnt.
-            float side=abs(vRest.x),burn=smoothstep(1.34,1.43,vRest.y)*smoothstep(.10,.16,side)*(1.-smoothstep(.27,.36,side));
-            float peel=smoothstep(.62,.74,gn3(vRest*58.))*smoothstep(1.38,1.43,vRest.y);
-            diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.72,.62),clamp(burn,0.,1.)*.52);${sunburn}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.55,.44),peel*burn*.10);
-            // Dust on the feet and shins.
-            float dust=(1.-smoothstep(.03,.30,vRest.y))*.42;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.31,.22),dust);
-          }`)
-        .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,shifted);');
-      skinLight(s,'1.-shifted');
-      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`vec3 plainly=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(plainly,normal,${wristKeep(kit.planes)}));`);
-    };
-    m.customProgramCacheKey=()=>'hero-body';
+  function tell(){
+    const n=k=>{const i=order.indexOf(k);return i<0?order.length:i};
+    live=[...slots].sort((a,b)=>n(a[0])-n(b[0])).map(s=>s[1]);drawn=live.flatMap(p=>p.meshes);
+    for(const k in parts)delete parts[k];for(const p of live)Object.assign(parts,p.parts);
+    // The townsman who stands in for him where he cannot play a scene himself wears his tunic (living/lykos.js).
+    const {tunic}=slots.get('cloth')?.wear??{};if(tunic){wearing.cloth=tunic.colour;wearing.border=tunic.border?.colour??null}
   }
-
-  // ---- cloth ----
-  const cord=new T.MeshStandardMaterial({color:0x4a2a18,roughness:.8,side:T.DoubleSide}),cloth=clothMaterial({color:wool,border,weave});
-  worn(cloth);
-  const data=tunic.data.arrays,points=Float32Array.from(data.stand);
-  for(let i=1;i<points.length;i+=3)if(points[i]<WAIST)points[i]=WAIST-(WAIST-points[i])*(WAIST-HEM)/(WAIST-.53);
-  clear(points,body,pose);
-  const skirt=new Skirt(pose,points,{hem:HEM});
-  const rest=new Map(),bones=tunic.data.bones.map(n=>{const b=body.skeleton.bones.find(b=>b.name===n.replaceAll(' ','_'));if(!b)throw Error('No bone '+n);return b});
-  for(const b of bones)rest.set(b,root.matrixWorld.clone().invert().multiply(b.matrixWorld).invert());
-  const frames=skirt.bones(root),skeleton=new T.Skeleton([...bones,...frames.map(f=>f.bone)],[...bones.map(b=>rest.get(b)),...frames.map(f=>f.inverse)]);
-  const {joints,weights}=skirt.weights(points,data.joints,data.weights,bones.length);
-  const put=(geometry,material,name)=>{const m=new T.SkinnedMesh(geometry,material);m.name=name;m.bind(skeleton,new T.Matrix4());root.add(m);return m};
-  const g=new T.BufferGeometry();
-  g.setIndex(new T.BufferAttribute(data.index,1));g.setAttribute('position',new T.BufferAttribute(points,3));
-  g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(data.standNormal,x=>x/127),3));g.setAttribute('uv',new T.BufferAttribute(data.uv,2));
-  g.setAttribute('skinIndex',new T.BufferAttribute(joints,4));g.setAttribute('skinWeight',new T.BufferAttribute(weights,4,true));
-  tunic.data.groups.forEach(([a,n],i)=>n&&g.addGroup(a,n,i));
-  const chiton=put(g,[cloth,cord],'chiton');
-
-  const leather=[new T.MeshStandardMaterial({color:0x7a5230,roughness:.85}),new T.MeshStandardMaterial({color:0x4d2d18,roughness:.7,side:T.DoubleSide})];
-  const shoes=sandals.skinned('stand',leather,body,root);
-  const strand=hairMaterial({map:strands,color:hair});strand.alphaToCoverage=false;
-  const styled=strand.onBeforeCompile;
-  strand.onBeforeCompile=(s,r)=>{
-    styled.call(strand,s,r);s.uniforms.heroGrain=grain;
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float heroGrain;')
-      .replace('if (diffuseColor.a < alphaTest) discard;','if(diffuseColor.a<mix(.12,.88,fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*heroGrain,vec2(.06711056,.00583715))))))discard;');
-  };
-  strand.customProgramCacheKey=()=>'hero-hair';
-  const curls=locks.skinned('stand',[strand,strand],body,root);
-
-  const hands=fineHands({body,pose,kit,picture:nails,color:body.material.color,sunburn});
-
-  // ---- bag, strap and cap ----
-  const things=belongings(points,data,{put,root,weave});
-  const gear=[things.bag,things.cap];
-
-  root.scale.setScalar(height);
-  root.traverse(m=>{
-    if(!m.isMesh)return;
-    m.frustumCulled=false;m.receiveShadow=true;m.castShadow=m.userData.castShadow=m===body||m===hands||m===chiton||m===head||m===things.bag||m===things.cap;
-    if(!m.isSkinnedMesh&&!m.children.length)m.add(new T.Object3D());
-    if(!/^(chiton|hero-)/.test(m.name))m.name='hero-'+(m.name||m.material.name||'part');
-    for(const q of [m.material].flat())q.userData.keepShader=true;
-  });
-  // The brow, eyes and lashes come with the head; nothing else is drawn.
-  void curls;void shoes;
-  const swings=gear.map(m=>({m,a:[0,0],s:[0,0],at:m.userData.at,p:new T.Vector3(),v:new T.Vector3(),old:null}));
-  const v=new T.Vector3(),q=new T.Quaternion(),tilt=new T.Quaternion(),e=new T.Euler();
-  const keep={value:1};thinned(root,keep);
-  return {root,pose,clips,skirt,grain,keep,parts:{body,hands,head,chest,chiton,shoes,curls,...things},height,
-    /** Cloth and hanging things follow the pose. motion gives his place in the city. */
-    follow(dt,motion){
-      grain.value=(grain.value+1)%64;
-      // His eyes rest on things and jump, as everyone's do.
-      crowdEyes(CALM,.37,clock+=dt,0,look);gaze.value.set(0,look[6],look[7]);
-      skirt.step(dt,motion);skirt.write(frames);
-      const pel=pose.list[pose.at.Pelvis];q.copy(pel.Q).multiply(tilt.copy(pel.Q0).invert());
-      for(const w of swings){
-        v.copy(w.at).sub(pel.P0).applyQuaternion(q).add(pel.P);w.m.position.copy(v);
-        // Hung from one point: it lags when that point speeds up.
-        motion.toWorld(v.x,v.z,w.p);w.p.y=motion.y+v.y*height;
-        if(w.old&&dt>0){
-          const vx=(w.p.x-w.old.x)/dt,vy=(w.p.y-w.old.y)/dt,vz=(w.p.z-w.old.z)/dt,cl=x=>T.MathUtils.clamp(x,-45,45),ax=cl((vx-w.v.x)/dt),az=cl((vz-w.v.z)/dt),up=T.MathUtils.clamp((vy-w.v.y)/dt,-9,30);
-          const s=Math.sin(motion.yaw),c=Math.cos(motion.yaw),side=ax*c-az*s,fore=ax*s+az*c,G=(9.8+up)/w.m.userData.length;
-          for(let n=0;n<3;n++){
-            const h=dt/3;
-            w.s[0]+=(-G*w.a[0]+fore/w.m.userData.length*.6-9*w.s[0])*h;w.s[1]+=(-G*w.a[1]-side/w.m.userData.length*.6-9*w.s[1])*h;
-            w.a[0]+=w.s[0]*h;w.a[1]+=w.s[1]*h;
-            // The hip stops it on the inner side.
-            const out=Math.sign(w.at.x),lift=out*w.a[1];if(lift<-.04){w.a[1]=-.04*out;w.s[1]*=-.2}
-            for(const i of [0,1]){const m=i?.5:.7;if(Math.abs(w.a[i])>m){w.a[i]=Math.sign(w.a[i])*m;w.s[i]*=.3}}
-          }
-          w.v.set(vx,vy,vz);
-        }
-        (w.old??=new T.Vector3()).copy(w.p);
-        w.m.quaternion.setFromEuler(e.set(w.a[0],0,w.a[1])).multiply(tilt.setFromAxisAngle(T.Object3D.DEFAULT_UP,yawOf(q)));
-      }
-    },
-    /** His bag and its strap, or neither: once a boy runs off with it. */
-    wear(on){things.bag.visible=things.strap.visible=on},
-    reset(){skirt.reset();for(const w of swings){w.old=null;w.a=[0,0];w.s=[0,0];w.v.set(0,0,0)}},
-  };
-}
-const _f=new T.Vector3(),yawOf=q=>{_f.set(0,0,1).applyQuaternion(q);return Math.atan2(_f.x,_f.z)};
-
-// Sun-bleached at the shoulders, salt and dust at the hem.
-function worn(m){
-  const before=m.onBeforeCompile;
-  m.onBeforeCompile=(s,r)=>{
-    before.call(m,s,r);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWorn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWorn=position;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWorn;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}')
-      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-        {vec2 p=vUv;float slub=wn(vec2(p.x*36.,p.y*900.))*.6+wn(vec2(p.x*900.,p.y*36.))*.4,blot=wn(p*7.)*.6+wn(p*19.)*.4;
-        diffuseColor.rgb*=.90+.17*slub;diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.90,.84),smoothstep(.45,.75,blot));
-        diffuseColor.rgb*=mix(vec3(1.),vec3(1.07,1.06,1.05),smoothstep(1.25,1.45,vWorn.y));
-        // One repair: a patch of darker wool, sewn round with thick thread.
-        vec2 at=(vec2(vWorn.x,vWorn.y)-vec2(.070,.775))*mat2(.985,-.17,.17,.985)/vec2(.036,.045);float back=step(vWorn.z,-.02),edge=max(abs(at.x),abs(at.y));
-        float patchy=back*(1.-smoothstep(.95,1.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.70,.63,.55),patchy);
-        float run=abs(at.x)>abs(at.y)?at.y*.045:at.x*.036,stitch=back*smoothstep(.05,.02,abs(edge-.88))*step(.45,fract(run*140.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.11,.07),stitch*.85);
-        diffuseColor.rgb*=1.-.35*back*smoothstep(.10,.0,abs(edge-1.03));
-        float dirt=(1.-smoothstep(.62,.80,vWorn.y+.05*blot))*.55;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.70,.56),dirt);}`);
-  };
-  m.customProgramCacheKey=()=>'hero-cloth';
-}
-
-function belongings(points,data,{put,root}){
-  const n=points.length/3,at=i=>new T.Vector3(points[3*i],points[3*i+1],points[3*i+2]),torso=[];
-  for(let i=0;i<n;i++)if(points[3*i+1]>.93&&points[3*i+1]<1.56&&Math.abs(points[3*i])<.235)torso.push(i);
-  // The strap runs over the right shoulder and under the left arm to the hip.
-  const top=new T.Vector3(-.115,1.50,-.01),low=new T.Vector3(.185,.985,-.03),mid=top.clone().lerp(low,.5),U=low.clone().sub(top).normalize(),V=new T.Vector3(0,0,1),N=new T.Vector3().crossVectors(U,V).normalize();
-  const R=64,reach=new Float32Array(R),who=[];
-  for(let k=0;k<R;k++){
-    const a=k/R*Math.PI*2,d=U.clone().multiplyScalar(Math.cos(a)).addScaledVector(V,Math.sin(a));let best=0;
-    for(const i of torso){const p=at(i).sub(mid),off=Math.abs(p.dot(N));if(off>.022)continue;const s=p.dot(d),c=p.clone().addScaledVector(N,-p.dot(N)).addScaledVector(d,-s).length();if(s>best&&c<.014+.03*s){best=s}}
-    reach[k]=best;
+  function retire(part){
+    for(const m of part.meshes){m.removeFromParent();m.geometry.dispose();for(const q of [m.material].flat())q.dispose()}
+    part.dispose?.();
   }
-  // Pulled tight it spans the hollows: the hull of what it lies on.
-  const flat=reach.slice(),turn=Math.PI*2/R;
-  for(let k=0;k<R;k++)for(let i=1;i<R/2-1;i++)for(let j=1;j<R/2-i;j++){
-    const p=flat[(k-i+R)%R],q=flat[(k+j)%R],A=i*turn,B=j*turn,d=p*Math.sin(A)+q*Math.sin(B);if(d>1e-6)reach[k]=Math.max(reach[k],p*q*Math.sin(A+B)/d);
-  }
-  const pos=[],uv=[],idx=[],ji=[],we=[],W=.013,full=data.weights instanceof Uint16Array?65535:255;
-  for(let k=0;k<=R;k++){
-    const a=k/R*Math.PI*2,d=U.clone().multiplyScalar(Math.cos(a)).addScaledVector(V,Math.sin(a)),p=mid.clone().addScaledVector(d,reach[k%R]+.004);
-    let near=torso[0],best=9;for(const i of torso){const q=at(i).distanceToSquared(p);if(q<best){best=q;near=i}}
-    // A flat strap with a little thickness: five points across.
-    for(const [s,h] of [[-1,-.002],[-1,.002],[0,.0034],[1,.002],[1,-.002]]){pos.push(...p.clone().addScaledVector(N,s*W).addScaledVector(d,h).toArray());uv.push(k*.05,s);for(let c=0;c<4;c++){ji.push(data.joints[4*near+c]);we.push(data.weights[4*near+c]/full)}}
-    if(k<R)for(let s=0;s<4;s++){const b=5*k+s;idx.push(b,b+5,b+1,b+1,b+5,b+6)}
-  }
-  void who;
-  const g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  g.setAttribute('skinIndex',new T.BufferAttribute(Uint16Array.from(ji),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(we,4));g.computeVertexNormals();
-  const hide=new T.MeshStandardMaterial({color:0x5f3a20,roughness:.72,side:T.DoubleSide});rubbed(hide);
-  const strap=put(g,hide,'hero-strap');
-
-  const {pouch,flap}=goatskinBag();
-  const bagHide=new T.MeshStandardMaterial({color:0x8a5a34,roughness:.78,side:T.DoubleSide}),flapHide=new T.MeshStandardMaterial({color:0x6d4224,roughness:.70,side:T.DoubleSide});rubbed(bagHide);rubbed(flapHide);
-  const bag=new T.Mesh(pouch,bagHide),lid=new T.Mesh(flap,flapHide);bag.add(lid);
-  const toggle=new T.Mesh(new T.CapsuleGeometry(.0042,.022,4,10).rotateZ(Math.PI/2),new T.MeshStandardMaterial({color:0xd8c7a0,roughness:.5}));toggle.position.set(0,-.098,.052);bag.add(toggle);
-  // The strigil is too long for it: the bronze loop of the handle looks out.
-  const bronze=new T.MeshStandardMaterial({color:0x8a6a35,roughness:.42,metalness:.75}),bend=new T.CatmullRomCurve3([[.050,-.07,.004],[.062,-.01,.004],[.070,.035,.004],[.078,.052,.004],[.087,.046,.004],[.086,.018,.004],[.080,-.03,.004]].map(p=>new T.Vector3(...p)));
-  const strigil=new T.Mesh(new T.TubeGeometry(bend,28,.0036,7).scale(1,1,1.8),bronze);bag.add(strigil);
-  // He wears it on the left hip, flat side in.
-  const holder=new T.Group();void holder;
-  const twist=new T.Matrix4().makeRotationY(Math.PI/2-.35);for(const q of [pouch,flap,strigil.geometry])q.applyMatrix4(twist);toggle.position.applyMatrix4(twist);toggle.rotation.y=Math.PI/2-.35;
-  bag.name='hero-bag';bag.userData={at:new T.Vector3(.225,.985,-.045),length:.16};root.add(bag);
-
-  // The felt cap hangs from the belt by its loop, half flattened: round at the crown, its rim turned up in a roll.
-  const pr=[[.003,0],[.022,-.004],[.045,-.024],[.063,-.062],[.075,-.106],[.081,-.146],[.083,-.172],[.089,-.187],[.099,-.189],[.105,-.178],[.105,-.160],[.101,-.149],[.0985,-.158],[.0965,-.174],[.090,-.181],[.080,-.176],[.070,-.120],[.050,-.055],[.02,-.02]].map(([r,y])=>new T.Vector2(r,y));
-  const felt=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(64),44);
-  {const p=felt.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),d=1+.05*Math.sin(3*a+y*24)+.03*Math.sin(7*a-y*40);p.setXYZ(i,x*1.10*d,y+.006*Math.sin(2*a+1),z*.62*d+.010*Math.sin(y*22))}felt.computeVertexNormals()}
-  felt.applyMatrix4(new T.Matrix4().makeRotationY(-Math.PI*.30));
-  const wool=new T.MeshStandardMaterial({color:0x94806a,roughness:1,side:T.DoubleSide});fuzz(wool); // grey-brown sheep: dark brown looked like a hole in the tunic, a pale one was lost on it
-  const cap=new T.Mesh(felt,wool);cap.name='hero-pilos';cap.userData={at:new T.Vector3(-.122,1.040,-.140),length:.17};
-  const loop=new T.Mesh(new T.TorusGeometry(.013,.0022,6,18),hide);loop.position.y=.010;cap.add(loop);root.add(cap);
-  return {strap,bag,cap};
-}
-const grainy=(m,code,key)=>{
-  m.onBeforeCompile=s=>{
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAt=position;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vAt;float gh(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float gn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+code)
-      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-        {float h=(gn(vAt*420.)*.6+gn(vAt*150.)*.8)*.0007*(1.-smoothstep(.0008,.0030,length(fwidth(vAt))));vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r=cross(b,normal),t=cross(normal,a);float d=dot(a,r);normal=normalize(normal-sign(d)*(dFdx(h)*r+dFdy(h)*t)/max(abs(d),1e-9));}`);
-  };m.customProgramCacheKey=()=>key;
-};
-const rubbed=m=>grainy(m,'{float n=gn(vAt*46.)*.6+gn(vAt*130.)*.4;diffuseColor.rgb*=.70+.55*n;roughnessFactor*=.82+.3*n;}','hero-hide');
-const fuzz=m=>grainy(m,'{float n=gn(vAt*70.)*.5+gn(vAt*330.)*.5;diffuseColor.rgb*=.78+.42*n;}','hero-felt');
-
-/**
- * Head and breast come from two people. Under the jaw the breast takes on the neck above it, its girth,
- * the lie of its surface and its colour, and loses them again over a hand's breadth, so no ring shows there.
- */
-function joined(head,chest,neck,{mask,hair,beard}){
-  const S=48,v=new T.Vector3(),above=p=>p.y-neck.y-.061+.55*(p.z-neck.z),smooth=T.MathUtils.smoothstep;
-  const read=image=>{if(typeof OffscreenCanvas==='undefined')return ()=>[160,120,100];const c=new OffscreenCanvas(image.width,image.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(image,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
-    return (u,v)=>{const i=4*(Math.min(c.height-1,Math.max(0,Math.floor(v*c.height)))*c.width+Math.min(c.width-1,Math.max(0,Math.floor(u*c.width))));return [d[i],d[i+1],d[i+2]]}};
-  const linear=c=>(c/=255)<=.04045?c/12.92:((c+.055)/1.055)**2.4;
-  const rim=m=>{const g=m.geometry,out=[];for(const i of new Set(g.index.array)){v.fromBufferAttribute(g.attributes.position,i);const h=above(v);if(Math.abs(h)<.014)out.push({i,h,p:v.clone()})}return out};
-  const upper=rim(head),lower=rim(chest),cz=(Math.max(...upper.map(q=>q.p.z))+Math.min(...upper.map(q=>q.p.z)))/2;
-  // What the edge is like in each direction round the neck.
-  const round=(list,m,cover)=>{
-    const {normal,uv}=m.geometry.attributes,look=read(m.material.map?.image),t=m.material.color;
-    for(const q of list){q.a=Math.atan2(q.p.x,q.p.z-cz);q.r=Math.hypot(q.p.x,q.p.z-cz);q.n=new T.Vector3().fromBufferAttribute(normal,q.i);const c=look(uv.getX(q.i),uv.getY(q.i)).map(linear),k=cover?cover(uv.getX(q.i),uv.getY(q.i)):0;q.c=[t.r,t.g,t.b].map((v,j)=>v*c[j]*(1-k)+hair.toArray()[j]*.8*k)}
-    return Array.from({length:S},(_,s)=>{
-      const o={r:0,n:new T.Vector3(),c:[0,0,0]};let sum=0;
-      for(const q of list){const d=Math.atan2(Math.sin(q.a-s/S*2*Math.PI),Math.cos(q.a-s/S*2*Math.PI)),w=Math.exp(-((d/.17)**2)-(q.h/.007)**2);sum+=w;o.r+=w*q.r;o.n.addScaledVector(q.n,w);for(let k=0;k<3;k++)o.c[k]+=w*q.c[k]}
-      o.r/=sum;o.n.normalize();o.c=o.c.map(v=>v/sum);return o});
-  };
-  const stubble=read(mask?.image),up=round(upper,head,(u,v)=>Math.min(1,Math.max(stubble(u,v)[0]/255,.8*beard*stubble(u,v)[1]/255))),low=round(lower,chest);
-  const g=chest.geometry,p=g.attributes.position,n=g.attributes.normal,tone=new Float32Array(3*p.count).fill(1),m=new T.Vector3();
-  for(let i=0;i<p.count;i++){
-    v.fromBufferAttribute(p,i);const h=above(v),w=1-smooth(-h,.002,.062);if(w<=0)continue;
-    const a=((Math.atan2(v.x,v.z-cz)/(2*Math.PI)+1)%1)*S,s=Math.floor(a)%S,f=a-Math.floor(a),q=(s+1)%S,of=(t,k)=>t[s][k]*(1-f)+t[q][k]*f,r=Math.hypot(v.x,v.z-cz);
-    const more=(of(up,'r')-of(low,'r'))*w-.0009*smooth(h,-.006,-.002);p.setXYZ(i,v.x*(1+more/r),v.y,cz+(v.z-cz)*(1+more/r));
-    m.copy(up[s].n).lerp(up[q].n,f);v.fromBufferAttribute(n,i).lerp(m,w*w).normalize();n.setXYZ(i,v.x,v.y,v.z);
-    for(let k=0;k<3;k++)tone[3*i+k]=1+w*(T.MathUtils.clamp((up[s].c[k]*(1-f)+up[q].c[k]*f)/(low[s].c[k]*(1-f)+low[q].c[k]*f),.5,1.6)-1);
-  }
-  g.setAttribute('color',new T.BufferAttribute(tone,3));chest.material=chest.material.clone();chest.material.vertexColors=true;p.needsUpdate=n.needsUpdate=true;
-}
-
-// Between belt and hem nothing of the thigh may come through the folds. The
-// hidden part of the leg is made a little slimmer, and any fold that still
-// cuts into it is moved out. Neither can be seen from outside.
-function clear(cloth,body,pose){
-  const g=body.geometry=body.geometry.clone(),p=g.attributes.position=g.attributes.position.clone(),legs=['L','R'].map(s=>[pose.list[pose.at[s+'_Thigh']].P0,pose.list[pose.at[s+'_Calf']].P0]);
-  const a=new T.Vector3(),d=new T.Vector3(),o=new T.Vector3(),ramp=(x,a,b)=>{const t=T.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},A=24,Y=14,thick=[0,1].map(()=>new Float32Array(A*Y));
-  g.userData.rest=p.array.slice();
-  const at=(x,y,z,k)=>{const [h,q]=legs[k];d.copy(q).sub(h);const t=T.MathUtils.clamp((h.y-y)/(h.y-q.y),-.25,1);o.copy(h).addScaledVector(d,t);a.set(x-o.x,0,z-o.z);return a.length()};
-  const cell=(y,k)=>{const j=Math.floor((y-.60)/.40*Y),i=Math.floor(((Math.atan2(a.x,a.z)/(2*Math.PI))%1+1)%1*A)%A;return j<0||j>=Y?null:j*A+i};
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<.60||y>1||Math.abs(x)>.26)continue;
-    const k=x>0===legs[0][0].x>0?0:1,r=at(x,y,z,k),s=1-.20*ramp(y,.655,.74)*(1-ramp(y,.90,.99));
-    p.setXYZ(i,o.x+a.x*s,y,o.z+a.z*s);const c=cell(y,k);if(c!==null)thick[k][c]=Math.max(thick[k][c],r*s);
-  }
-  for(let i=0;i<cloth.length;i+=3){
-    const x=cloth[i],y=cloth[i+1],z=cloth[i+2];if(y<.60||y>.97||Math.abs(x)>.34)continue;
-    for(const k of [0,1]){
-      const r=at(x,y,z,k),c=cell(y,k);if(c===null||r<1e-4)continue;
-      const j=Math.floor(c/A),n=c%A,need=Math.max(thick[k][c],thick[k][j*A+(n+1)%A],thick[k][j*A+(n+A-1)%A])+.012;
-      // Only outward from the whole man: never into the other leg.
-      if(r<need&&(a.x*Math.sign(legs[k][0].x)>-.03||Math.abs(a.z)>.05)){cloth[i]=o.x+a.x*need/r;cloth[i+2]=o.z+a.z*need/r}
+  /** A linked program is not enough: at the first drawing with it the card makes its own of it, for a third of a second. So every
+   *  new mesh is drawn once before it is put on, one a picture and only one triangle of it, while he stands and holds the thing. */
+  const drawnOnce=new WeakSet();
+  async function once(meshes){
+    if(!api.link||typeof requestAnimationFrame!=='function'||globalThis.document?.hidden)return;
+    for(const m of meshes)if(!drawnOnce.has(m)&&m.parent&&m.visible&&root.visible){
+      drawnOnce.add(m);const g=m.geometry,{start,count}=g.drawRange,mask=m.layers.mask,after=m.onAfterRender;g.setDrawRange(start,3);m.layers.mask=1;
+      // Whoever holds it back until its program is there (core/late-shaders.js) gives it free himself: afterwards it is hidden again.
+      await new Promise(done=>{const end=()=>{clearTimeout(late);done()},late=setTimeout(end,1500);m.onAfterRender=()=>{m.onAfterRender=after;requestAnimationFrame(end)}});
+      m.onAfterRender=after;m.layers.mask=mask;g.setDrawRange(start,count);
     }
   }
-}
-/** 1 whole, 0 gone, between them a sieve of points: so he goes when the view goes into his eyes. His shadow stays whole. */
-function thinned(root,keep){
-  const done=new Set();root.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())done.add(m)});
-  for(const m of done){
-    const before=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
-    m.onBeforeCompile=function(s,r){
-      before.call(this,s,r);s.uniforms.heroKeep=keep;
-      s.fragmentShader=s.fragmentShader.replace('void main() {','uniform float heroKeep;\nvoid main() {\nif(heroKeep<.999&&heroKeep<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;');
-    };
-    m.customProgramCacheKey=()=>key+'|keep';
+  /** [slot, part] of new parts, still unseen: linked first, then all of them in one go, between two pictures. */
+  async function change(list){
+    const start=performance.now(),seen=new Map();
+    for(const [,p] of list){if(!p.finished)finish(p);for(const m of p.meshes){seen.set(m,m.visible);m.visible=false}p.show?.()}
+    const meshes=[...seen.keys()],laid=list.find(l=>l[0]==='cloth')&&!list.some(l=>l[0]==='gear')?await slots.get('gear').over?.(list.find(l=>l[0]==='cloth')[1].surface):null;
+    if(meshes.length)await api.link?.(meshes);
+    for(const [m,v] of seen)if(v&&!drawnOnce.has(m)){m.visible=true;await once([m]);m.visible=false}
+    const now=performance.now();
+    for(const [m,v] of seen)m.visible=v;
+    const gone=[];for(const [slot,p] of list){const old=slots.get(slot);if(old){p.resume?.(old);gone.push(old)}slots.set(slot,p);p.detail?.(near)}
+    laid?.();if(slots.get('cloth').covers)skin.cover?.(slots.get('cloth').covers);
+    for(const p of gone)retire(p);
+    limbs.look=(limbs.look??0)+1; // the smoothing takes nothing from the pictures in which he wore something else (gl-movers.js)
+    tell();if(damp)soak(meshes,damp);
+    return {link:now-start,swap:performance.now()-now};
   }
+  // While a piece is being made he goes on being drawn. What is hung on him meanwhile is on no layer: seen half made it would
+  // be a second tunic over the first, and its program would be made on the spot, which held a picture up for a quarter of a
+  // second and more. Its materials are marked at once, too: the engine looks through the scene while it is made, and would
+  // take an unmarked one for a wall and give it another (hide then became grey stone). change() shows it. If the maker fails, nothing of it stays on him.
+  // What the story puts into his hands meanwhile (hero.js, hold; hero-lift.js) is no part of the garment.
+  const CARRIED=new Set(['hero-held','hero-left']),making=new Set(),homes=[...new Set([root,body.parent])],every=()=>{const l=[];root.traverse(o=>{if(o.isMesh)l.push(o)});return l};
+  const later=async f=>{
+    const known=new Set(every()),added=[],unseen=new Set(),hide=()=>{for(const m of every())if(!known.has(m)&&!CARRIED.has(m.name)){m.layers.mask=0;unseen.add(m);for(const q of [m.material].flat())q.userData.keepShader=true}},hang=({child})=>{if(!CARRIED.has(child.name))added.push(child);hide()},show=()=>{for(const m of unseen)m.layers.mask=1};
+    const c={...ctx,breath:breather()};for(const h of homes)h.addEventListener('childadded',hang);making.add(hide);
+    try{const p=await f(c);await c.breath();hide();
+      // Marked before anybody links it: the mark is part of the program (hero-parts.js, thin), and a program without it is never drawn.
+      if(!p.finished){finish(p);p.finished=true}p.took=c.breath.longest;p.drop=()=>{show();retire(p)};p.show=show;return p}
+    catch(e){for(const o of added)o.removeFromParent();show();throw e}
+    finally{for(const h of homes)h.removeEventListener('childadded',hang);making.delete(hide)}
+  };
+  const wardrobe=new HeroWear(first,{change,link:async l=>{await api.link?.(l);await once(l)},make:{cloth:n=>later(c=>make.cloth(n,c)),gear:(n,s)=>later(c=>make.gear(n,s??slots.get('cloth').surface,c))},missing:()=>live.flatMap(p=>p.missing??[])});
+
+  // His limbs for the smoothing of the picture (gl-movers.js): each with the joint it hangs on, where it ends and how thick it
+  // is with what he wears over it. Upper leg and hip are wide for the skirt, which goes with whichever leg is nearer.
+  // The trunk ends under the shoulders: any higher and it takes the hair of the nape, which turns with the head.
+  // A place in a bone, given in metres: the skeleton itself may count in centimetres.
+  const sized=new T.Vector3(),inBone=(n,to)=>{const o=ctx.bone(n);o.updateWorldMatrix(true,false);return to.applyQuaternion(pose.list[pose.at[n]].Q0.clone().invert()).divideScalar(sized.setFromMatrixScale(o.matrixWorld).x)};
+  const TIPS={Spine1:[0,.22,0],Head:[0,.10,.01],L_Foot:[0,-.05,.09],R_Foot:[0,-.05,.09]},tip=n=>TIPS[n]?new T.Vector3(...TIPS[n]):pose.list[pose.at[n]].P0.clone().sub(pose.list[pose.at[n.replace('Hand','Forearm')]].P0).multiplyScalar(.35);
+  const limbs=[['Pelvis','Spine',.19],['Spine1',null,.21],['Neck','Head',.11],['Head',null,.165],...['L_','R_'].flatMap(s=>[[s+'UpperArm',s+'Forearm',.085],[s+'Forearm',s+'Hand',.07],[s+'Hand',null,.12],[s+'Thigh',s+'Calf',.13],[s+'Calf',s+'Foot',.095],[s+'Foot',null,.13]])]
+    .map(([n,to,r])=>({o:ctx.bone(n),end:to?ctx.bone(to):inBone(n,tip(n)),r})),many=limbs.length;
+  // And his staff, if he has one: without it the wood went with the hand, and where it slid through his fist it took on the colour of the sky behind.
+  const withStaff=()=>{const s=slots.get('gear')?.staff;limbs.length=many;if(s)limbs.push(s.limb??={o:s.mesh,end:new T.Vector3(0,s.HIGH,0),r:.027});return limbs};
+
+  const api={root,pose,clips,limbs:()=>root.visible?withStaff():null,keep,parts,height:look.height,grain:ctx.grain,face:face.face,wardrobe,link:null,
+    get skirt(){return slots.get('cloth').skirt},
+    /** What is on him now at this place, 'cloth' or 'gear' (life/wear/: hands that go round the cloth, a belt that is looked at). */
+    part:slot=>slots.get(slot)??null,
+    /** His tunic still waits for its shader (core/late-shaders.js), on a slow driver for seconds: until then nobody sees him (hero.js, see). */
+    get bare(){return !!slots.get('cloth')?.meshes.some(m=>m.visible&&!m.layers.mask)},
+    // Whatever moves his bones belongs in a part's `before`: in `follow` the clothes are laid on him, and an arm bent after that comes out of its sleeve.
+    follow(dt,motion){ctx.grain.value=(ctx.grain.value+1)%64;for(const p of live){if(p===slots.get('cloth'))for(const q of live)q.before?.(dt,motion);p.follow?.(dt,motion)}for(const hide of making)hide()},
+    see(distance,fov=56,dt=0){
+      const d=distance*Math.tan(fov*Math.PI/360)/.5317;since+=dt;
+      const to=near===0?d>2.2?d>9?2:1:0:near===2?d<1.9?0:d<8.2?1:2:d<1.9?0:d>9?2:1;
+      if(to===near||since<.34)return;near=to;since=0;for(const p of live)p.detail?.(near);
+    },
+    get detail(){return near},
+    dress:(what,o)=>wardrobe.put(what,o),
+    admit:(part,slot)=>change([[slot,part]]),
+    wear(on){slots.get('gear').bag(on)},
+    soak(wet){damp=wet;soak(drawn,wet)},
+    reset(){for(const p of live)p.reset?.()}};
+  return api;
 }

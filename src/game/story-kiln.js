@@ -7,13 +7,19 @@ export const hers=[-641.4,-822.2],next=[-632.26,-826.34];
 // In the wet month of the second book it goes out once more, until he has brought the coals (kindled: 2).
 export const fired=(q,kindled=0)=>!q||(q.done('hinge')?kindled>1||!['cold','askS','askP','walk','walkS','light'].includes(q.step('b2-fire')?.id):['night','sleep','morning'].includes(q.step('hinge')?.id));
 /** The mouth of her kiln, and where one stands before it. */
-export const mouth={at:[-643.12,-820.47],out:-.78,lykos:[-644.32,-820.67,1.0],myrto:[-642.48,-819.62,-1.98],mikon:[-644.75,-821.95,1.12],stand:[-644.5,-819.1]};
+export const mouth={at:[-643.12,-820.47],out:-.78,lykos:[-644.32,-820.67,1.0],myrto:[-642.48,-819.62,-1.98],mikon:[-644.75,-821.95,1.12],stand:[-644.5,-819.1],bowl:[-643.69,-820.17]};
 /** Straw and coals in the mouth: 1 it thinks, 2 it burns. The light comes from below. */
 export class Kindling{
   constructor(story){this.story=story;this.t=0;this.n=0;this.k=0;const [x,z]=mouth.at,y=story.cast.ground(x,z);this.lamp=[x+Math.sin(mouth.out)*.55,y+.42,z+Math.cos(mouth.out)*.55,0];
     this.fire=fires([['coals',{bowl:.17,height:.10}]],'story kindling');this.fire.position.set(x+Math.sin(mouth.out)*.12,y+.20,z+Math.cos(mouth.out)*.12);
     this.blaze=fires([['hearth',{bowl:.19,height:.42,smoke:.3}]],'story kindling:flame');this.blaze.position.copy(this.fire.position);this.blaze.visible=false;
     story.xp.engine.addWorld(this.fire);story.xp.engine.addWorld(this.blaze)}
+  /** The bowl he brought them in stands before the mouth from one picture to the next: this is a cut, not a movement (hero-lift.js). */
+  empty(hero){
+    const mesh=hero?.held?.id==='coals'?hero.held.mesh:null,lift=hero?.motion?.jolt?.lift;if(!mesh||!lift)return;hero.hold(null);const o=lift.off;if(o?.mesh!==mesh)return;
+    const {bowl:[x,z]}=mouth,g=mesh.geometry;if(!g.boundingBox)g.computeBoundingBox();
+    o.place={x,y:this.story.cast.ground(x,z)+(.002-g.boundingBox.min.y)*(hero.motion?.scale??1),z,yaw:.6};lift._leave(o);
+  }
   set(n){this.n=n;this.blaze.visible=n>1}
   update(dt){this.t+=dt;const goal=this.n>1?1.55:.42;this.k+=(goal-this.k)*(1-Math.exp(-1.6*dt));const f=this.story.xp.settings.motion==='off'?1:1+.07*Math.sin(this.t*8.3)+.05*Math.sin(this.t*19);this.lamp[3]=this.k*f;const s=this.n>1?Math.min(1,this.k/1.4):.001;this.blaze.scale.setScalar(Math.max(.05,s));this.story.lampAt('kindling',this.lamp)}
   end(){this.story.lamps?.delete('kindling');for(const m of [this.fire,this.blaze]){m.removeFromParent();m.geometry.dispose()}}

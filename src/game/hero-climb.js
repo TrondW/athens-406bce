@@ -67,20 +67,21 @@ const marked=(x,z,kind)=>marks.find(h=>h.kind===kind&&Math.hypot(h.x-x,h.z-z)<h.
  * `speed`. null: there is nothing. {barred, tag}: there is, and he leaves it
  * alone. ahead: so much further off than he can reach from here. Otherwise kind 'up' or 'over', the edge his hands take, the way he
  * faces, and where he stands afterwards.
+ * low: from which height on; below LOW it is for ledges hero.js has already found fit to be stepped on (stepHold).
  */
-export function findHold(w,world,yaw,speed=0,ahead=0){
+export function findHold(w,world,yaw,speed=0,ahead=0,low=LOW){
   const p=w.worldPos,y=w._feetY,sx=Math.sin(yaw),sz=Math.cos(yaw),reach=.98+.13*Math.min(speed,3.4)+ahead,pad=3.4;if(!world)return null;
   const tree=fork(p,y,yaw,speed,ahead);if(tree)return tree;
   const list=world._collect(p.x-pad,p.x+pad,p.z-pad,p.z+pad).filter(c=>!FOLK.test(c.tag??'')&&!c.isPassable?.());
   let who=null;
   // The top of whatever stands there on the ground, one thing upon another.
   const top=(x,z)=>{let t=w._groundYAt(x,z);who=null;for(let again=true,n=0;again&&n<4;n++){again=false;for(const c of list)if(c.maxY>t+1e-4&&c.minY<Math.max(y+.6,t+.3)&&within(c,x,z)){t=c.maxY;who=c;again=true}}return t};
-  let d0=0;for(let d=.14;d<=reach;d+=.04)if(top(p.x+sx*d,p.z+sz*d)-y>LOW-.02){d0=d;break}
+  let d0=0;for(let d=.14;d<=reach;d+=.04)if(top(p.x+sx*d,p.z+sz*d)-y>low-.02){d0=d;break}
   if(!d0)return null;
   let t=top(p.x+sx*(d0+.05),p.z+sz*(d0+.05));const c=who,high=t-y;
-  if(high<=LOW||high>TALL+.004)return null;
+  if(high<=low||high>(low<LOW?LOW+.02:TALL+.004))return null;
   if(c?sacred(c)||guarded(c):false)return {barred:true,why:'rule',tag:c.tag,holy:whose(c)};
-  if(c?!pulls(c):!marked(p.x,p.z,'rock')&&!w.hero?.swim?.on)return null; // from the water any quay will do
+  if(low===LOW&&(c?!pulls(c):!marked(p.x,p.z,'rock')&&!w.hero?.swim?.on))return null; // from the water any quay will do
   // He faces it squarely, whatever way he came.
   let nx=-sx,nz=-sz;
   if(c){const f=wallAhead({_collect:()=>[c]},p.x,p.z,y,sx,sz,d0+.3,.02);if(f){nx=f.nx;nz=f.nz}}
@@ -91,7 +92,7 @@ export function findHold(w,world,yaw,speed=0,ahead=0){
   let ex=0,ez=0,ok=false;
   for(const s of [0,.12,-.12,.24,-.24,.36,-.36]){
     ex=p.x+sx*(d0+.05)+lx*s;ez=p.z+sz*(d0+.05)+lz*s;if(Math.abs(top(ex,ez)-t)>.12)continue;
-    let a=0;while(a<.7&&top(ex-fx*(a+.02),ez-fz*(a+.02))-y>LOW-.02)a+=.02;ex-=fx*a;ez-=fz*a;
+    let a=0;while(a<.7&&top(ex-fx*(a+.02),ez-fz*(a+.02))-y>low-.02)a+=.02;ex-=fx*a;ez-=fz*a;
     ok=true;for(const h of [-.24,.24])if(Math.abs(top(ex+fx*.07+lx*h,ez+fz*.07+lz*h)-t)>.10)ok=false;if(ok)break;
   }
   if(!ok)return null;
@@ -118,6 +119,17 @@ export function findHold(w,world,yaw,speed=0,ahead=0){
     return {...base,kind:'over',b,y:g,fall:t-g,yard:private_(c)&&yard(w,world,x,z,g,p.x,p.z,y)};
   }
   return {barred:true,why:trap?'trap':deep?'deep':'full',tag:base.tag};
+}
+
+/**
+ * A block or a low wall up to his chest that he means to stand on: `l` is what hero.js has found. Up it one foot
+ * after the other, the hands on the edge if it is above his knees, and not with both feet at once like a frog.
+ */
+export function stepHold(w,world,l,speed=0){
+  if(!l||l.barred||l.over||l.kind)return l;
+  // As far off as findLedge in hero.js sees it: at a sprint that is farther than his hands reach, and he flew up with both feet drawn to his hips.
+  const h=findHold(w,world,l.yaw,speed,Math.max(.12,.16*speed-.13*Math.min(speed,3.4)-.32),.34);
+  return h&&!h.barred&&h.kind==='up'&&Math.abs(h.top-l.top)<.06?{...h,low:true}:l;
 }
 
 const STEP=.5;
@@ -149,6 +161,22 @@ function yard(w,world,x,z,y,x0,z0,y0){
 const known=[];
 
 // ---- the way up ----
+const KNEE=.80; // m: up to here one long step does it, without a hand
+/** One foot up, the weight over it, and the other leg drawn after. As wayUp. */
+function stepUp(l,s){
+  const h=l.high,e=clamp((h-.34)/.36),S=s.S,bE=l.b,near=s.feet[0].b>s.feet[1].b?0:1,push=s.feet[0].swing?0:s.feet[1].swing?1:1-near,g=push===0?1:-1; // the foot that stands further back pushes
+  const v=Math.max(0,s.speed[1]),lead=clamp((-s.hip[1]-.62-.10*v)/2.2,0,.2),q=mix(1,.80,smooth(v,.8,3.2))*mix(.92,1.06,e),b0=s.hip[1],T=t=>t*q+lead;
+  const up=l.y-l.edge.y+h,k=[T(.13),T(.34),T(.52),T(.74),T(1.02)],fp=s.feet[push],fw=s.feet[1-push],P=[[0,fp.a,fp.b,fp.y,fp.p??0]],W=[[0,fw.a,fw.b,Math.max(0,fw.y),fw.p??0]];
+  const hips=[[0,...s.hip],[k[0],s.hip[0]*.5-g*.01,mix(b0,-.40,.55),S-.030-.015*e],[k[1],-g*.035,-.26,S-.005+.045*e],[k[2],-g*.050,-.05,mix(S,h+S*.66,.72)],[k[3],-g*.045,mix(.16,bE,.35),h+S*.87],[k[4],0,bE,up+S]];
+  const turn=[[0,s.yaw,0,0],[k[0],s.yaw*.3,.10,.06],[k[1],0,.20+.10*e,.13],[k[2],0,.38+.14*e,.20+.06*e],[k[3],0,.20,.12],[k[4],0,0,0]];
+  const pb=clamp(fp.b,-.62,-.34),pa=mix(fp.a,g*.10,.5);
+  if(fp.swing||Math.abs(fp.b-pb)>.07)P.push([.09+lead*.5,mix(fp.a,pa,.55),mix(fp.b,pb,.55),Math.max(.055,fp.y),-.1],[T(.17)+lead*.3,pa,pb,0,0]);else P[0][3]=0;
+  const a=P.at(-1)[1],b=P.at(-1)[2];if(P.length===1)P.push([T(.17),a,b,0,.1]);
+  P.push([k[1],a,b,0,.42],[k[2]-.03*q,a,b,0,.98],[k[2]+.08*q,mix(a,g*.12,.5),mix(b,-.22,.5),.10+h*.30,1.05],[k[3]-.05*q,g*.115,-.11,h+.075,.62],[k[3]+.09*q,g*.11,mix(.10,bE,.6),h+.055,.05],[k[3]+.19*q,g*.11,Math.min(.36,bE+.03),up,0],[k[4],g*.11,Math.min(.36,bE+.03),up,0]);
+  W.push([Math.max(.05,T(.09)-lead*.8),fw.a,fw.b,0,Math.max(fw.p??0,.5)],[T(.24),-g*.13,-.27,h*.72+.02,.55],[T(.33),-g*.125,-.03,h+.050,-.12],[T(.41),-g*.12,.17,h,0],[k[3]+.06*q,-g*.12,.17,h,0],[k[4],-g*.12,.17,h,smooth(bE,.16,.42)*.62]);
+  const hands=[1,-1].map(x=>({x,on:98,rise:1,off:99,P:new Keys([[0,x*.2,0,h],[1,x*.2,0,h]])}));
+  return {time:k[4],lead,push,g,step:true,limbs:1e9,hips:new Keys(hips,s.speed,[0,0,0]),turn:new Keys(turn,[s.spin??0,0,0]),feet:(push===0?[P,W]:[W,P]).map(f=>new Keys(f)),hands,fall:null,quit:k[1]};
+}
 const HANG=.945; // from the hips to hands that hold fast, m
 /**
  * The movement as keys, in the frame of the wall: a to his left, b into the
@@ -156,14 +184,15 @@ const HANG=.945; // from the hips to hands that hold fast, m
  * the balls of the feet, p how far the toes point down.
  */
 export function wayUp(l,s){
+  if(l.low&&l.high<KNEE)return stepUp(l,s);
   // s: {hip:[a,b,y], speed:[a,b,y], S: hips above the ground standing, feet:[{a,b,y,swing}], yaw: his own against the wall's}
-  const h=l.high,e=clamp((h-LOW)/(TALL-LOW)),over=l.kind==='over',tree=l.kind==='tree',S=s.S,step=h<1.34,D=l.depth,L=(a,b)=>mix(a,b,e);
+  const h=l.high,e=clamp((h-LOW)/(TALL-LOW)),over=l.kind==='over',tree=l.kind==='tree',S=s.S,step=h<1.10,D=l.depth,L=(a,b)=>mix(a,b,e);
   // The foot that comes down next, or stands nearer, pushes off; the other one goes up first.
   const near=s.feet[0].b>s.feet[1].b?0:1,push=s.feet[0].swing?0:s.feet[1].swing?1:near,g=push===0?1:-1; // g: the side of the pushing foot, +1 left
   const T=[0,L(.14,.15),L(.31,.33),L(.38,.43),L(.52,.68),L(.64,.88),L(.76,1.05),L(.88,1.22),L(1.00,1.40),L(1.16,1.60)],
     lead=clamp((-s.hip[1]-.72-.10*Math.max(0,s.speed[1]))/2.4,0,.16),k=T.map((t,i)=>i?t+lead:t); // a step more if he stands further off
   const y1=mix(S+.10,Math.max(S+.08,h-HANG),smooth(h,1.45,1.8)),b0=s.hip[1],end=(over?h+S:l.y-l.edge.y+h+S*(tree?.95:1)),bE=l.b;
-  const hips=[[0,...s.hip],[k[1],s.hip[0]*.5,mix(b0,-.36,.72),S-L(.09,.07)],[k[2],0,-.32,y1],[k[3],0,-.32,mix(y1+.11,y1-.012,e)],[k[4],0,-.27,h-L(.02,.44)],[k[5],0,-.16,h+L(.22,-.03)]];
+  const hips=[[0,...s.hip],[k[1],s.hip[0]*.5,mix(b0,-.36,.72),S-L(.09,.07)],[k[2],0,-.32,y1],[k[3],0,-.32,mix(y1+.11,y1-.012,e)],[k[4],0,-.27,step?Math.max(h-L(.02,.44),y1+.08):h-L(.02,.44)],[k[5],0,-.16,step?Math.max(h+L(.22,-.03),y1+.15):h+L(.22,-.03)]];
   const turn=[[0,s.yaw,0,0],[k[1],s.yaw*.25,.16,.14],[k[2],0,L(.18,-.05),L(.12,-.05)],[k[3],0,L(.30,-.02),L(.2,.0)],[k[4],0,L(.5,.18),L(.3,.24)],[k[5],0,L(.62,.50),L(.36,.36)]]; // own turn, bow of the hips, bow of the back
   const F=[[],[]],P=F[push],W=F[1-push],fp=s.feet[push],fw=s.feet[1-push],A=.10;
   // Pushing foot: one last step if he stands too far off, then down until his weight is in his arms.
@@ -173,8 +202,8 @@ export function wayUp(l,s){
   P.push([k[2]-L(.05,.12),pa,pb,0,.85]);
   const tw=Math.min(L(.12,.13)+lead,Math.max(.05,(.44-s.hip[1]+fw.b)/2.6)); // it stays down no longer than the leg is long
   W.push([0,fw.a,fw.b,Math.max(0,fw.y),fw.p??0],[tw,fw.a,fw.b,0,Math.max(fw.p??0,.35+2*lead)]);
-  if(step){ // the first foot goes straight up beside his hands
-    W.push([L(.28,.30)+lead,-g*.15,-.30,h*.55,.5],[k[4]-.02,-g*.15,-.02,h+.10,-.05],[k[4]+.06,-g*.14,.20,h,0]);
+  if(step){ // the first foot goes straight up beside his hands, once the hips are up: before that it had to pass them, and the knee was thrown round
+    W.push([L(.28,.30)+lead,-g*.15,-.30,h*.55,.5],[k[4]+.06,-g*.15,-.02,h+.07,-.05],[k[4]+.14,-g*.14,.20,h,0]);
     P.push([k[3]+.02,pa,mix(pb,-.32,.4),.17,1.0],[k[4]+.10,g*.10,-.34,h*.5,1.0]);
   }else{ // up the wall with the balls of his feet
     const w1=Math.max(.26,y1-.55),w2=mix(w1+.30,h-.88,.75);

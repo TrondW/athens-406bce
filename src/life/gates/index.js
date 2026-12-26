@@ -17,7 +17,7 @@ import {DAWN,dusk,shut,toWall} from '../hud/gates.js';
 import {cue} from '../hud/cues.js';
 import {strip} from '../people/strip.js';
 import {CLOSING,SIGHT,Turning,passageAt} from './turn.js';
-import {clean,company,fresh,guardOf,nightOf,scene} from './scene.js';
+import {circle,clean,company,fresh,guardOf,hearth,nightOf,scene} from './scene.js';
 import {gateNames,guards,slept,told as words} from './words.js';
 import {byId as neighbours} from '../people/neighbours.js';
 const HORN=.27,REACH=6.2,far=(x,z,g)=>Math.hypot(x-g.x,z-g.z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -139,29 +139,38 @@ class Watch{
     if(s?.night&&host.story?.dawnFor)return host.story.dawnFor(s);
     const me=this.own,night=nightOf(host.hour(),life.s.slot),l=company(me,night),spot=this.fire(g,q),cast=host.cast,rest=()=>{
       if(spot)host.travel?.([spot.x,spot.z,Math.atan2(spot.x-g.x,spot.z-g.z),0]); // he wakes with the gate before him
-      life.sleep({hour:DAWN-.04,text:slept[((night%slept.length)+slept.length)%slept.length]});for(const id of ['g-late-a','g-late-b'])setTimeout(()=>cast?.remove?.(id),1500)};
+      const by=spot?.lit?slept:slept.slice(1);life.sleep({hour:DAWN-.04,text:by[((night%by.length)+by.length)%by.length]});for(const id of ['g-late-a','g-late-b'])setTimeout(()=>cast?.remove?.(id),1500)};
     if(spot&&cast?.place){
       host.travel?.([spot.x,spot.z,spot.yaw,-.24]);
       for(const [i,id] of ['g-late-a','g-late-b'].entries()){const [x,z]=spot.seats[i];cast.place(id,{x,z,yaw:Math.atan2(spot.fx-x,spot.fz-z),clip:'ground',who:(i?l.b:l.a)[1]})}
     }
-    strip(life,{who:['a','b','lykos'],beats:[{pause:1,say:spot?.lit?'There was a fire, and two others who had come too late.':'In the gate yard sat two others who had come too late.'},...l.say]},{names:{a:l.a[0],b:l.b[0],lykos:'Lykos'},done:()=>Promise.resolve().then(rest)});
+    const say=spot?.lit?'Two others have come too late as well. They move up, so that he gets some of the fire.':'In the gate yard sit two others who have come too late as well.';
+    // They sit down together, and one sees who is talking (game/talk.js).
+    if(spot&&cast?.place&&host.story?.fireside){
+      const id={a:'g-late-a',b:'g-late-b',lykos:'lykos'},c=host.collision,view=hearth(spot,{ground:host.ground,clear:(x,z,r)=>!c||!c.resolveCapsule(x,z,host.ground(x,z)+.5,r,1.2,null).hitCount,open:this.sees()});
+      return host.story.fireside({who:[id.a,id.b,'lykos'],names:{[id.a]:l.a[0],[id.b]:l.b[0]},round:view,beats:[{pause:2.2,shot:'wide',say},...l.say.map(([w,text])=>[id[w],text]),{pause:1.6,shot:'wide'}]},rest);
+    }
+    strip(life,{who:['a','b','lykos'],beats:[{pause:1,say},...l.say]},{names:{a:l.a[0],b:l.b[0],lykos:'Lykos'},done:()=>Promise.resolve().then(rest)});
+  }
+  /** How much of the way from a to b is free, 0 to 1. The notice-board, the watchmen's bench and the stalls are in the way as well, the fire is not. */
+  sees(){
+    const c=this.host.collision,also=c=>c.tag!=='outwork:watchfire',ray=(a,b)=>c.raycastCameraArm(a.x,a.y,a.z,b.x,b.y,b.z,.08,also);
+    // From both ends: a line that comes down behind a low wall meets it only from there.
+    return (a,b)=>c?.raycastCameraArm?Math.min(ray(a,b),ray(b,a)):1;
   }
   /** Outside, the watch fire of this gate. Inside, the open front of its yard, or the foot of the tower. */
   fire(g,q){
     const host=this.host,c=host.collision,clear=(x,z,r=.4)=>{const y=host.ground(x,z);return !c||!c.resolveCapsule(x,z,y,r,1.6,null).hitCount};
-    const plan=globalThis.__OUTWORKS?.userData?.plan??[],o=q.side<0&&plan.find(o=>o.kind==='watchfire'&&o.gate===g.id);let at=null,out=1.75;
-    if(o)at=[o.x,o.z];
-    else if(q.side>0){const gate=HISTORIC_GATES.find(h=>h.id===g.id);
-      if(['dipylon','acharnian','diochares','phaleric','piraeus','sacred'].includes(g.id)){const y=gateYard(g.id,...ring[gate.idx]);at=[y.x+Math.sin(y.rotY)*5.6,y.z+Math.cos(y.rotY)*5.6];out=1.3}}
-    at??=g.world(q.o.b+1.6,q.o.z+q.side*(q.o.reach+4.2));if(!o)out=1.3;
+    const plan=globalThis.__OUTWORKS?.userData?.plan??[],o=q.side<0&&plan.find(o=>o.kind==='watchfire'&&o.gate===g.id),out=o?1.75:1.3;let at=[];
+    if(o)at=[[o.x,o.z]];
+    else{if(q.side>0){const gate=HISTORIC_GATES.find(h=>h.id===g.id);
+      // Before the open front of the yard, first near it and then further out.
+      if(['dipylon','acharnian','diochares','phaleric','piraeus','sacred'].includes(g.id)){const y=gateYard(g.id,...ring[gate.idx]);at=[5.6,7.2,8.8].map(d=>[y.x+Math.sin(y.rotY)*d,y.z+Math.cos(y.rotY)*d])}}
+      at.push(...[4.2,6,8].map(d=>g.world(q.o.b+1.6,q.o.z+q.side*(q.o.reach+d))))}
     // By the watch fire lie two blocks of stone (watchfire in src/world/outworks-kit.js): nobody's legs go into them.
-    const stones=o?[[.85,-.2],[-.8,.1]].map(([u,v])=>[at[0]+u*Math.cos(o.yaw)+v*Math.sin(o.yaw),at[1]-u*Math.sin(o.yaw)+v*Math.cos(o.yaw)]):[];
-    const free=[];for(let i=0;i<24;i++){const a=i*Math.PI/12,x=at[0]+Math.sin(a)*out,z=at[1]+Math.cos(a)*out;if(stones.every(s=>Math.hypot(s[0]-x,s[1]-z)>1.02)&&clear(x,z)&&Math.abs(host.ground(x,z)-host.ground(...at))<.5)free.push([x,z,a])}
-    if(free.length<3)return null;
-    // He sits down with his back to the road, where nothing grows between him and the eye; the others across the fire from him.
-    const lens=f=>[1.1,2.1,3.1].reduce((n,d)=>n+(clear(f[0]+Math.sin(f[2])*d,f[1]+Math.cos(f[2])*d,.45)?0:3),0),off=f=>Math.abs(g.local(f[0],f[1])[0]-q.o.mid)+lens(f),mine=free.slice().sort((a,b)=>off(a)-off(b))[0],gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),turn=f=>Math.atan2(Math.sin(f[2]-mine[2]),Math.cos(f[2]-mine[2])),best=want=>free.slice().sort((a,b)=>Math.abs(turn(a)-want)-Math.abs(turn(b)-want))[0],one=best(2.4);
-    let two=best(-2.1);if(gap(one,two)<.9)two=free.slice().sort((a,b)=>Math.min(gap(b,mine),gap(b,one))-Math.min(gap(a,mine),gap(a,one)))[0];
-    return {x:mine[0],z:mine[1],fx:at[0],fz:at[1],yaw:Math.atan2(mine[0]-at[0],mine[1]-at[1]),seats:[one,two],lit:!!o};
+    const stones=o?[[.85,-.2],[-.8,.1]].map(([u,v])=>[at[0][0]+u*Math.cos(o.yaw)+v*Math.sin(o.yaw),at[0][1]-u*Math.sin(o.yaw)+v*Math.cos(o.yaw)]):[];
+    for(const met of [true,false])for(const p of at){const s=circle(p,{met,out,ground:host.ground,clear,open:this.sees(),road:(x,z)=>Math.abs(g.local(x,z)[0]-q.o.mid),free:(x,z)=>stones.every(s=>Math.hypot(s[0]-x,s[1]-z)>1.02)});if(s)return {...s,lit:!!o}}
+    return null;
   }
 }
 // ---- the sounds: a horn of bronze, an old hinge, a beam that drops into its place ----

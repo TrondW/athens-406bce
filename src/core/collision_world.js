@@ -1291,7 +1291,8 @@ export class AthensCollisionWorld {
    * Returns fraction `t in [0.14, 1.0]` along segment (1.0 = completely unobstructed, <1.0 = wall pullback!).
    * Handles origins already inside an expanded OBB (`tHit === 0`) safely instead of leaking through walls!
    */
-  raycastCameraArm(ox, oy, oz, tx, ty, tz, camRadius = 0.36) {
+  // also(c): of the low things that a lens swings through, which count all the same.
+  raycastCameraArm(ox, oy, oz, tx, ty, tz, camRadius = 0.36, also = null) {
     const minX = Math.min(ox, tx) - camRadius - 0.5;
     const maxX = Math.max(ox, tx) + camRadius + 0.5;
     const minZ = Math.min(oz, tz) - camRadius - 0.5;
@@ -1305,7 +1306,7 @@ export class AthensCollisionWorld {
 
     for (let i = 0; i < candidates.length; i++) {
       const c = candidates[i];
-      if (c.blocksCamera === false) continue;
+      if (c.blocksCamera === false && !also?.(c)) continue;
       if (c.isPassable && c.isPassable()) continue;
       const segMinY = Math.min(oy, ty) - camRadius;
       const segMaxY = Math.max(oy, ty) + camRadius;

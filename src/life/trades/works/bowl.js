@@ -14,33 +14,33 @@ export default class Bowl extends Craft{
   static title='A bowl from a disc';static trade='At the smith’s';static skill='stone';
   static how='The disc turns by itself. Strike when an unbeaten place comes under the hammer, ring after ring, from the middle outwards. When the note climbs, the bronze has gone hard: put it in the fire and take it out at cherry red. At the rim nobody helps you: hard bronze is grey, rings high and trembles for a long time.';
   static keys=[['act','Strike'],['alt','Into the fire, and out']];
-  static open='You will hear it before you see it.';
+  static open='Listen to it. You’ll hear it before you see it.';
   setup(){this.rings=(this.level>1?[8,12,16]:[8,12,14]).map((n,i)=>({n,r:62+i*56,hit:new Float32Array(n)}));this.k=0;this.a=0;this.hard=.05;this.blows=0;this.clean=0;this.crack=0;this.mode='beat';this.T=300;this.sparks=[];this.raise=0;this.swing=0;this.quality=0;this.anneal=[];this.early=0;this.shake=0;this.reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches}
   /** The last ring, where he has only his eyes and his ears. Slow hands keep the marks. */
   get alone(){return this.k===this.rings.length-1&&!this.calm}
   tick(dt){
     this.swing=Math.max(0,this.swing-dt*4.6);this.shake=Math.max(0,this.shake-dt/(.16+1.1*Math.max(0,this.hard-.3)));
-    if(this.mode==='fire'){this.T+=(this.T<700?210:150)*dt*(this.calm?.72:1)*(this.alone?this.draught:1);if(this.alone){if(this.T>1010)this.out();return}if(this.T>930)this.mutter('Too bright! It will run off the tongs.',2);if(this.T>1010){this.out()}else if(this.T>780&&this.T<860)this.mutter('Cherry.',3);return}
-    if(this.mode==='quench'){this.wait-=dt;if(this.wait<=0){this.mode='beat';this.say('Soft again. It takes the hammer like clay.')}return}
+    if(this.mode==='fire'){this.T+=(this.T<700?210:150)*dt*(this.calm?.72:1)*(this.alone?this.draught:1);if(this.alone){if(this.T>1010)this.out();return}if(this.T>930)this.mutter('That’s too bright! It’ll melt!',2);if(this.T>1010){this.out()}else if(this.T>780&&this.T<860)this.mutter('Cherry red. Now!',3);return}
+    if(this.mode==='quench'){this.wait-=dt;if(this.wait<=0){this.mode='beat';this.say('It’s soft again.')}return}
     const g=this.rings[this.k],step=(this.calm?.80:.62)-.02*this.level;this.a+=dt*TAU/(g.n*step);
-    if(this.hard>.78&&!this.alone)this.mutter('It rings like a cup. It is hard now, and it will split.',4);
+    if(this.hard>.78&&!this.alone)this.mutter('Hear that? It’s gone hard. It’ll split if you go on.',4);
   }
   slot(){const g=this.rings[this.k],u=((this.a/TAU*g.n)%g.n+g.n)%g.n,i=Math.round(u)%g.n;return {i,off:Math.abs(u-Math.round(u))}}
   press(n){
     if(n==='act'&&this.mode==='beat'){
       if(this.swing>.45)return;this.swing=1;const g=this.rings[this.k],{i,off}=this.slot(),fresh=g.hit[i]<.3;this.blows++;this.shake=1;this.sound('bronze',this.hard);for(let k=0;k<5;k++)this.sparks.push({a:noise(this.t+k)*TAU,l:1});
-      if(fresh){const q=clamp(1-Math.max(0,off-.17)*2.7/this.ease);g.hit[i]=Math.max(.3,q);this.quality+=q;this.clean++}else{g.hit[i]+=1;this.double=(this.double??0)+1;this.mutter('Twice in one place. It grows thin there.',2)}
-      if(this.hard>.92){this.crack++;if(this.alone)this.rim=(this.rim??0)+1;this.sound('crack');this.say(this.crack>1?'Another crack at the rim.':'A small dry sound. There is a crack in the rim.')}
+      if(fresh){const q=clamp(1-Math.max(0,off-.17)*2.7/this.ease);g.hit[i]=Math.max(.3,q);this.quality+=q;this.clean++}else{g.hit[i]+=1;this.double=(this.double??0)+1;this.mutter('That’s twice in the same place. It’s getting thin there.',2)}
+      if(this.hard>.92){this.crack++;if(this.alone)this.rim=(this.rim??0)+1;this.sound('crack');this.say(this.crack>1?'That’s another crack in the rim.':'There’s a nasty little crack. It’s split at the rim.')}
       // Along the rim it is thinner in some places, and hardens faster there.
       this.hard=Math.min(1.1,this.hard+(this.alone?.072+.052*noise(this.blows*3+7):.049)/this.ease);
-      if(g.hit.every(h=>h>=.3)){this.k++;this.raise=this.k;if(this.k>=this.rings.length){this.k=this.rings.length-1;return this.sum()}this.a=0;this.say(this.k===1?'It has begun to be a bowl. Further out.':this.calm?'The last ring, along the rim.':'The rim. He has turned his back. “Now you tell me when.”')}
+      if(g.hit.every(h=>h>=.3)){this.k++;this.raise=this.k;if(this.k>=this.rings.length){this.k=this.rings.length-1;return this.sum()}this.a=0;this.say(this.k===1?'It’s starting to look like a bowl. Go further out.':this.calm?'That’s the last ring now, along the rim.':'It’s the rim now, and Dexios has turned his back. “You tell me when it’s done,” he says.')}
     }
     if(n==='alt'){if(this.mode==='beat'){if(this.alone&&this.hard<.5){this.early++;this.wasted=true}this.mode='fire';this.T=430;this.draught=.85+.4*noise(this.blows+11);this.sound('wood');this.say('Into the coals.')}else if(this.mode==='fire')this.out()}
   }
   touch(w){if(w==='down')this.press(this.mode==='fire'?'alt':'act')}
-  out(){const T=this.T,q=this.alone?(T<700?.3:T<780?.65:T<890?1:T<950?.5:.1):T<700?.35:T<770?.8:T<900?1:T<960?.6:.1;if(this.alone&&T>=890&&T<=960)this.grain=(this.grain??0)+1;this.anneal.push(q);this.hard=mix(this.hard,0,q);if(T>960){this.crack++;this.say('Too long. The rim has slumped, and he has to beat it back.')}else if(this.wasted)this.say('It was still soft. Every fire eats a little of it.');else this.say(T<700?'Too soon. It is hardly tired.':T<900?'Cherry red, and into the water.':'A little late. It has gone grainy.');this.wasted=false;this.sound('hiss');this.mode='quench';this.wait=this.calm?.6:1.1;this.steam=this.t}
+  out(){const T=this.T,q=this.alone?(T<700?.3:T<780?.65:T<890?1:T<950?.5:.1):T<700?.35:T<770?.8:T<900?1:T<960?.6:.1;if(this.alone&&T>=890&&T<=960)this.grain=(this.grain??0)+1;this.anneal.push(q);this.hard=mix(this.hard,0,q);if(T>960){this.crack++;this.say('That was too long. The rim’s gone soft and sagged, and he has to beat it back up.')}else if(this.wasted)this.say('It didn’t need that yet. It was still soft.');else this.say(T<700?'That’s too soon. It’s hardly warm.':T<900?'Cherry red, and into the water with it.':'That was a bit late. It’s gone grainy.');this.wasted=false;this.sound('hiss');this.mode='quench';this.wait=this.calm?.6:1.1;this.steam=this.t}
   sum(){const n=this.rings.reduce((a,b)=>a+b.n,0),even=this.quality/n;this.finish(clamp(even*1.06-.045*(this.double??0)-.11*this.crack-.07*(this.rim??0)-.05*this.early-.08*(this.grain??0)-(this.anneal.length?0:.2)),{cracks:this.crack,fires:this.anneal.length,gives:'bowl'})}
-  verdict(s){return s>.85?'He flicks the rim with a fingernail and lets it ring, all the way out. “That one has a voice.”':s>.62?'“Even enough. The light will do the rest.”':s>.36?'“It holds soup. Soup is not proud.”':'“We melt it. Bronze doesn’t remember.” He looks at it. “I do.”'}
+  verdict(s){return s>.85?'He flicks the rim with his fingernail, and holds it to his good ear. “Listen to that!” he says. “That’s a beauty.”':s>.62?'“That’s nice and even,” he says. “I can sell that.”':s>.36?'“It’s a bit lumpy,” he says. “It’ll do for soup.”':'“Well, we can always melt it down,” he says. “I’ve melted down worse. I’ve melted down my own.”'}
   paint(g){
     const F=this.bands(g),wide=this.wide,ink=C.ink,cx=wide?-90:0,cy=300,f=this.mode==='fire',show=this.stage==='show',hot=clamp((this.T-430)/500);
     // the coals, and a few flames over them

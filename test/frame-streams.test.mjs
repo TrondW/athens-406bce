@@ -36,3 +36,24 @@ test('far patches of yard wall draw the same corners as their cells, and never t
   }
   assert.ok(near.plain.visible);
 });
+
+test('the plain wall stands until every part of the fine one can be drawn',()=>{
+  const root=buildPlannedQuarters((x,z)=>x*.02-z*.01,{stream:true}),s=root.userData.stream,streams=createFrameStreams();
+  streams.add(s);
+  const c=s.cells[Math.floor(s.cells.length/2)],ready=new Set();
+  s.drawable=m=>ready.has(m);
+  streams.update(c.x,c.z,Infinity);
+  assert.ok(c.made.length>1,'plaster and stone are separate meshes');
+  for(let n=0;n<c.made.length;n++){
+    s.show(c.x,c.y,c.z);
+    assert.ok(c.plain.visible,n+' of '+c.made.length+' parts ready');
+    // What waits is offered to the renderer, what is ready does not stand inside the plain wall.
+    for(const m of c.made)assert.equal(m.visible,!ready.has(m));
+    ready.add(c.made[n]);
+  }
+  s.show(c.x,c.y,c.z);
+  assert.equal(c.plain.visible,false);
+  assert.ok(c.made.every(m=>m.visible),'the whole wall comes in one picture');
+  streams.update(c.x+5000,c.z,Infinity);
+  assert.ok(c.plain.visible&&!c.fit,'and has to wait again when it is built anew');
+});

@@ -5912,7 +5912,7 @@
   "kind": "material",
   "problem": "The cover course on plastered yard walls should read as roof tiles but shows long dark wood grain with nail-dark streaks, so every garden wall looks topped with stained planks. At corners two strips also overlap with an open thin edge. Mesh group yard-walls:*, the coping uses a timber map. Camera -239.5,1.65,506 to -230,0.9,497. Also -331,1.65,324.5 to -334,2,328 and -263,1.65,457 to -258,2.2,452.",
   "better": "Fired-clay cover tiles: single slightly curved tiles with overlaps, a terracotta surface without grain, and a mitred or capped corner.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B206.jpg",
   "found": "2026-12-25T12:44:56.619Z",
   "log": [
@@ -5935,6 +5935,16 @@
     "state": "open",
     "when": "2026-12-25T17:00:15.299Z",
     "note": "r2h 8dc79d7: court copings of the house types now show single tiles, no plank grain (picture r2h-shots/e7/c1.jpg), but they are still flat boxes, and the ridge of the small roof behind, seen from -960,1.65,235 to -950,2.4,250, still has streaks. Better, not done"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-25T21:39:44.623Z",
+    "note": "The coping of the garden walls shows single fired tiles with joints instead of planks (d8fa0f8)"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-25T21:39:51.060Z",
+    "note": "The coping of the garden walls shows single fired tiles with joints instead of planks (d8fa0f8)"
    }
   ],
   "after": "pictures/B206-after.jpg"
@@ -8365,10 +8375,17 @@
   "kind": "geometry",
   "problem": "Camera -969,1.65,217 to -975,1.5,205 at hour 10, a few seconds after arriving. The plaster and the coping are drawn, the stone foot is not, so the wall hovers and one looks under it. Half a minute later it is complete. Seen on a busy computer.",
   "better": "Show a stretch of wall only when all of its materials are ready; keep the plain far wall until then.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B284.jpg",
   "found": "2026-12-25T17:33:51.882Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-25T19:49:32.890Z",
+    "note": "The plain wall stands until every part of the fine one can be drawn; the parts are prepared some way before the swap. Measured on arriving at -969,217: before, up to 9 stretches without their stone foot during 31 frames; now none. Test in frame-streams."
+   }
+  ],
+  "after": "pictures/B284-after.jpg"
  },
  {
   "id": "B285",
@@ -8383,9 +8400,41 @@
   "kind": "material",
   "problem": "Camera -960,1.65,235 to -950,2.4,250 at hour 10. The rain stain is a bundle of sharp upright strokes; the flat coping shows streaks like planed wood.",
   "better": "Rain runs start wide and faint under the edge and fade down; fired tiles without grain.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B285.jpg",
   "found": "2026-12-25T17:33:51.988Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-25T21:39:44.578Z",
+    "note": "Rain washes the plaster in broad pale runs, copings show single fired tiles, and the woven pattern on shaded walls is gone: it came from too few samples of the light thrown up by the ground (d8fa0f8, ba49c02)"
+   }
+  ],
+  "after": "pictures/B285-after.jpg"
+ },
+ {
+  "id": "B286",
+  "title": "Rubble walls look like folded paper from close by",
+  "place": "Garden wall at the well below the Agora, seen while Lykos draws water",
+  "at": [
+   -383,
+   -478
+  ],
+  "yaw": 2,
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "At arm length every stone of the dry wall and its flat cover slabs shows large flat facets with sharp straight edges between them, and hardly any grain. The stone lip of the well has the same facets round its rim. The story brings the lens here to within two metres.",
+  "better": "Rounded field stones with worn edges and a fine grain, at least within some four metres of the lens; the lip of the well smooth from the ropes.",
+  "state": "fixed",
+  "picture": "pictures/B286.jpg",
+  "found": "2026-12-26T04:26:38.321Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-26T07:01:26.604Z",
+    "note": "The well stands at (-531.17,-835.54), not where this entry says. Its ring is now poros: rounded, worn, joined stones. Seen in the city from .5 and 2 m."
+   }
+  ],
+  "after": "pictures/B286-after.jpg"
  }
 ]

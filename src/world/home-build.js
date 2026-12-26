@@ -30,7 +30,7 @@ import {stoneHerms,hermShaft} from '../arch/stone-herm.js';
 import {declareFinish} from '../materials/finish.js';
 import {fires} from '../materials/fire-kit.js';
 import {things} from '../life/home/things.js';
-import {ruinWall,yardFloor,gutter,shutters,lattice,plankLeaf,washing,herbBed,herbs,nettles,siteOfWork,porchHood,midden,joinery} from './home-yard.js';
+import {ruinWall,yardFloor,gutter,shutters,lattice,plankLeaf,leafAt,washing,herbBed,herbs,nettles,siteOfWork,porchHood,midden,joinery} from './home-yard.js';
 
 export const STAGES=8;
 // Middle lines of the walls.
@@ -54,12 +54,12 @@ const all=[
   {at:[E,M1,E,M2],yard:1,from:1,to:1},{at:[E,M1,E,M2],from:2,high:HIGH},
   {at:[E,M2,E,B],yard:1,from:1,to:4},{at:[E,M2,E,B],from:5,high:HIGH},
   // The rooms: first the one with the hearth, then the one behind, then the men's room.
-  {at:[P,M1-.22,P,M2+.22],from:2,high:HIGH,doors:[[1.73,1.16,blue]],dado:red},
+  {at:[P,M1-.22,P,M2+.22],from:2,high:HIGH,doors:[[1.73,1.16,blue,true]],dado:red},
   {at:[P-.22,M1,E,M1],from:2,high:HIGH,part:1},{at:[P-.22,M2,E,M2],from:2,to:4,high:HIGH,part:1},
   // The stair stands in front of the second room, so one goes in from the hearth.
   {at:[P-.22,M2,E,M2],from:5,high:HIGH,part:1,doors:[[1.17,1.10,blue]]},
   {at:[P,M2-.22,P,B],from:5,high:HIGH,dado:red},
-  {at:[P,F,P,M1+.22],from:7,high:HIGH,doors:[[2.85,1.16,red]],dado:red},
+  {at:[P,F,P,M1+.22],from:7,high:HIGH,doors:[[2.85,1.16,red,true]],dado:red},
   // The workshop, or a stall for the horse.
   {at:[W,M1-.3,S+.22,M1-.3],from:4,only:['workshop','stall'],high:LOW},
   // The upper floor.
@@ -90,7 +90,7 @@ const solids=[
   {x:S,z:M1-.3,w:.1,d:.1,h:2.4,from:4,only:['workshop','stall'],id:'post'},{x:S,z:-2.5,w:.1,d:.1,h:2.4,from:4,only:['workshop','stall'],id:'post'},
   ...[-3.1,2.2].flatMap(x=>[-9.0,-11.75].map(z=>({x,z,w:.09,d:.09,h:2.5,from:6,id:'pergola'}))),
   {x:-7.45,z:-8.75,w:.45,d:.46,h:.95,from:6,id:'hives'},
-  {x:-2.55,z:-2.45,w:1.15,d:.10,h:2.0,turn:-.12,from:1,id:'washing'},
+  {x:-2.55,z:-2.45,w:1.15,d:.10,h:2.0,turn:-.12,from:1,id:'washing',eye:true},
   {x:3.05,z:-.78,w:.78,d:.18,h:.46,from:1,id:'bench'},{x:-2.45,z:-1.18,w:1.3,d:.36,h:.35,from:1,id:'herbs'},
   // Dining couches and tables along three walls.
   {x:6.2,z:-.95,w:1.55,d:.42,h:.7,from:7,id:'couch'},{x:7.4,z:-2.6,w:.42,d:1.0,h:.7,from:7,id:'couch'},
@@ -106,6 +106,11 @@ export function homeSolids(){
       const end=Math.min(L,s-Math.max(wide/2-.05,.56));
       if(end-start>.05)out.push({x:x+a*(start+end)/2,z:z+b*(start+end)/2,w:(end-start)/2,d:.225,turn:Math.atan2(-b,a),h:w.high??YARD,from:w.from,to:w.to,only:w.only,id:'wall',eye:true});
       start=s+Math.max(wide/2-.05,.56);
+    }
+    // The leaf of each door, standing open as plankLeaf draws it: nobody walks through it, and no lens looks through it.
+    for(const [s,wide,,flat] of w.gate??w.doors??[]){
+      const {along,back,half,turn}=leafAt(s,wide,flat);
+      out.push({x:x+a*along-b*back,z:z+b*along+a*back,w:half,d:.045,turn:Math.atan2(-b,a)+turn,h:1.98,from:w.from,to:w.to,only:w.only,id:'leaf',eye:true});
     }
   }
   for(const {at:[x,z,u,v],h} of stumps){const L=Math.hypot(u-x,v-z);out.push({x:(x+u)/2,z:(z+v)/2,w:L/2,d:.24,turn:Math.atan2(z-v,u-x),h:Math.max(...h),from:0,to:0,id:'wall',eye:false})}
@@ -207,7 +212,7 @@ export function* raise({stage=0,choice='workshop',placed=[],ground=()=>0,buildin
     wall(parts,flat,random,at,open.map(([s,wide])=>[s,wide,true,gate?.06:.05,-.2]),high,
       {socle:part?.10:.42,wash:white,dado:yard?(dado||(at[1]===F?blue:0)):dado,thickness:part?.38:.45});
     if(yard)coping(parts,random,at,high+.11,[]);
-    for(const [s,wide,wash=blue] of open)plankLeaf(parts,w,s,wide,gate?'blue':wash===red?'red':'blue');
+    for(const [s,wide,wash=blue,flat] of open)plankLeaf(parts,w,s,wide,gate?'blue':wash===red?'red':'blue',flat);
     if(!yard)painted.push(w);
     yield 'wall';
   }
@@ -262,7 +267,7 @@ export function* raise({stage=0,choice='workshop',placed=[],ground=()=>0,buildin
     goods.push(['mat',6.55,-7.2,0],['hearth',5.0,-6.6,0],['firewood',7.35,-5.5,1.5708],['basket',6.9,-6.1,.5]);
   }
   if(is(2)){
-    goods.push(['hearth',6.0,-6.35,0],['firewood',3.62,-7.36,1.5708],['stool',3.62,-5.50,-1.2],['walllamp',P-.235,-5.05,-1.5708]);
+    goods.push(['hearth',6.0,-6.35,0],['firewood',3.62,-7.36,1.5708],['stool',3.62,-5.50,-1.2],['walllamp',P-.235,-7.16,-1.5708]);
     if(!own.has('kline'))goods.push(['mat',7.0,-7.4,1.5708],['cloak',7.86,-6.6,-1.5708]);
     // A shelf inside, by the door; the painted cup stands on it.
     boxC(wood,4.56,1.0,-5.30,.28,.035,.9,.006,tone(1.15));for(const z of [-5.65,-4.95])boxC(wood,4.47,.90,z,.10,.16,.04,.005,tone(1));

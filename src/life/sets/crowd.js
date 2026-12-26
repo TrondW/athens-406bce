@@ -53,6 +53,7 @@ export class Crowd{
   update(dt){
     this.t+=dt;if(!this.ready)this.raise(3);const k=1-Math.exp(-dt*3.2);
     for(const m of this.men){
+      if(this.glad!==undefined)m.laughs=(m.laughs??0)+(this.glad*(.55+.45*m.s)-(m.laughs??0))*k;
       if(m.along===undefined)m.time+=dt*(.85+.3*m.q);else if(this.ready)this._walk(m,dt);if(m.mix>0){m.wasTime+=dt;m.mix=Math.max(0,m.mix-dt/.5)}
       if(m.next&&this.t>m.when){const a=m.next;m.next=null;if(a!==m.act){m.was=m.act;m.wasTime=m.time;m.act=m.base=a;m.mix=1;m.time=m.q*3}}
       if(m.turn!==undefined&&m.along===undefined&&this.t>(m.when??0))m.yaw+=(m.turn-m.yaw)*k;

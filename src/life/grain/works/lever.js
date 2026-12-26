@@ -14,7 +14,7 @@ export default class Lever extends Bench{
   }
   get away(){return this.v>0}
   step(dt){
-    if(this.fall>0){this.fall-=dt;if(this.fall<=0){this.n++;this.a=.06;this.v=0;this.took=0;if(this.n>=STONES){const s=Math.max(.3,1-this.t0/110-this.against*.05);this.finish(s,s>.75?'The whole row is in the grass. The girl with the pipes nods. She has seen worse.':'It is down. It took longer to put up.')}}return}
+    if(this.fall>0){this.fall-=dt;if(this.fall<=0){this.n++;this.a=.06;this.v=0;this.took=0;if(this.n>=STONES){const s=Math.max(.3,1-this.t0/110-this.against*.05);this.finish(s,s>.75?'The whole row’s in the grass. The girl with the pipes looks at it, and starts on the next tune.':'It’s down. Somebody’s grandfather put that up.')}}return}
     this.took+=dt;this.t0=(this.t0??0)+dt;const push=this.down.has('act')?1:0,was=this.v;
     this.v+=(-this.k*this.a+push*(this.v>=0?2.2:1.5)*(this.v>=0?1:.7)-.16*this.v)*dt;this.a+=this.v*dt;if(this.a<-.4){this.a=-.4;this.v=0}
     if(push&&this.v<-.15)this.against+=dt;
@@ -22,9 +22,9 @@ export default class Lever extends Bench{
     // Alone it never quite comes to rest: twenty others are at the same row.
     if(Math.abs(this.a)<.05&&Math.abs(this.v)<.1)this.v+=.16;
     // Whoever cannot find the time gets help: after a while two more take hold of the bar.
-    if(this.took>12){if(!this.help){this.help=true;this.say('Two men take hold of the bar beside him. “With us,” says one.')}if(this.v>0)this.v+=dt*(.5+(this.took-12)*.12)}else this.help=false;
-    if(this.a>.62){this.fall=1.15;this.life.host.sound?.('act');this.say(['The plaster is your own. It holds well.','Under it there is a potsherd. Somebody wrote on it, and one cannot read it any more.','Straw in it, and a barley ear. Somebody’s field went into that wall.','Somebody is singing along. He knows the words.','“Mind your feet,” says Ampelis. She lived behind that one.','Then one can see through. There are fields, and somebody else’s tents.'][this.n])}
-    else if(this.against>1.2&&!(this.told>this.t)){this.told=this.t+7;this.say('You are pushing against it. Wait until it leans away.')}
+    if(this.took>12){if(!this.help){this.help=true;this.say('Two men take hold of the bar next to him. “We’ll do it together,” one of them says.')}if(this.v>0)this.v+=dt*(.5+(this.took-12)*.12)}else this.help=false;
+    if(this.a>.62){this.fall=1.15;this.life.host.sound?.('act');this.say(['That’s his own plaster. It’s good. It won’t come off.','There’s a bit of a pot in the wall, with writing on it. You can’t read it any more.','There’s straw in the bricks, and a whole ear of barley.','Somebody’s started singing along with the pipes. Then he stops.','“Mind your feet,” says Ampelis. She used to live behind this bit.','Now you can see through. There are the fields, and there are the Spartans’ tents.'][this.n])}
+    else if(this.against>1.2&&!(this.told>this.t)){this.told=this.t+7;this.say('It’s coming back at you. Wait till it tips away.')}
   }
   draw(c,w,h){
     const floor=frieze(c,w,h),s=Math.min(w*.125,h*.150),x0=w*.5-s*2.45,small=w<760,sh=s*.72,sw=s*.94,b=sh/3,rows=small?Math.max(2,Math.min(4.6,(floor-74-s*3.0)/s)):2.15,n=Math.round((s*rows-b*3.4)/b),tall=n*b+b*3.4,top=floor-tall,H=Math.min(s*2.3,top-sh-64),fall=this.fall>0;

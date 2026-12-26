@@ -77,16 +77,16 @@ export class Tours{
   beats(l){return l.map(b=>this.beat(b))}
   ask(){
     const g=this.g,o=this.own,back=o.seen[g.id]!=null,able=this.knows()>=need;let go=false;
-    const start=()=>{go=true;return this.beats([['x','Good. You go first. I’ll do the asking.']])};
-    const menu=[...(able?[{say:'Come along. I’ll show you something.',then:start}]:[{say:'I don’t know my own way about yet.',then:()=>this.beats([['x','Then have a look round, and come back when you’ve found something. I’m in no hurry.']])}]),
+    const start=()=>{go=true;return this.beats([['x','Oh, good! You go first, and I’ll ask the questions.']])};
+    const menu=[...(able?[{say:'Come along. I’ll show you something.',then:start}]:[{say:'I don’t know my own way about yet.',then:()=>this.beats([['x','Well, have a look round, and come and find me when you do. I’m in no hurry.']])}]),
       {say:'What would you like to see?',then:()=>[...this.beats([['x',g.hints[hash(this.life.s.slot,3)%g.hints.length]]]),{choose:'people:tour2',options:[...(able?[{say:'I think I know where.',then:start}]:[]),{say:'Another time.',value:'end',then:[]}]}]},
       {say:'Not today.',value:'end',then:[]}];
-    return this.play([...(back?[['x','There you are again. I’ve still got a day.']]:g.hello),{choose:'people:tour',options:menu}],()=>{if(go)this.begin()});
+    return this.play([...(back?[['x','There you are again! I’m still here, you see.']]:g.hello),{choose:'people:tour',options:menu}],()=>{if(go)this.begin()});
   }
   begin(){
     const o=this.own,g=this.g,slot=this.life.s.slot;o.last=slot;o.seen[g.id]=slot;if(o.next===g.id)o.next=null;
     this.on={slot,mood:0,past:[],asked:[],heart:false,i:0,next:24};this.t=0;this.near=true;this.cast?.follow?.(this.id,2.2);if(g.with)this.cast?.follow?.(UNCLE,4.6);
-    this.life.host.aside?.('What he has understood he can show. '+cap(g.called)+' comes along.',6);
+    this.life.host.aside?.('He can show people round the places that he knows. '+cap(g.called)+' comes along.',6);
   }
   /** He has brought somebody before a thing he knows. */
   show(s){
@@ -102,10 +102,10 @@ export class Tours{
     };
     const tag=s.tags.find(t=>tall[t])??'strange',lie=tall[tag][k%tall[tag].length];
     const opts=[
-      {say:'Tell it as he saw it',then:()=>[['lykos','“'+s.name.replace(/”|“/g,'')+'.” That’s what I call it.'],[null,'And he tells it, as he had found it out: slowly, and with his hands.'],...after('story')()]},
-      {say:'Say how one knows it',then:()=>[['lykos',proofOf(s,k)],...after('proof')()]},
+      {say:'Tell it as he saw it',then:()=>[['lykos','“'+s.name.replace(/”|“/g,'')+'.” That’s what I call it.'],[null,'He tells it just as he found it out, slowly, and with his hands.'],...after('story')()]},
+      {say:'Say how he knows',then:()=>[['lykos',proofOf(s,k)],...after('proof')()]},
       {say:'Add a little',then:()=>[[null,lie],...after('tall')()]},
-      {say:'Say nothing, and let '+(g.who.sex==='women'?'her':'him')+' look',then:()=>[[null,'They stand there. Somebody walks round them.'],...after('quiet')()]}];
+      {say:'Say nothing, and let '+(g.who.sex==='women'?'her':'him')+' look',then:()=>[[null,'They stand there and look. People have to walk round them.'],...after('quiet')()]}];
     // The thing itself first: he points, and they look where he looks.
     this.cast?.turn?.(this.id,s.see[0],s.see[1],.5);life.host.sound?.('touch');
     return this.play([[null,place+'. He stops, and points.'],{choose:'people:tell',options:opts}],()=>this.closed());

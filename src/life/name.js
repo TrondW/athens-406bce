@@ -12,12 +12,12 @@ export const circles={
 };
 // Every circle runs to 100. The whole name is the sum.
 export const ranks=[
-  {at:0,name:'A stranger',text:'Nobody knows whose man he was, or whose he is.'},
-  {at:30,name:'A face in the street',text:'People nod. Some know the name.'},
-  {at:80,name:'A neighbour',text:'He is asked for, and asked things.'},
-  {at:150,name:'A known man',text:'His word is taken without a witness.'},
-  {at:250,name:'A man people send for',text:'When there is trouble, somebody comes to his door.'},
-  {at:380,name:'A name in the city',text:'Those who were not there say that they were.'},
+  {at:0,name:'A stranger',text:'Nobody’s heard of him.'},
+  {at:30,name:'A face in the street',text:'People nod to him. Some of them know his name.'},
+  {at:80,name:'A neighbour',text:'People ask after him, and ask him things.'},
+  {at:150,name:'A known man',text:'People take his word for it, even without a witness.'},
+  {at:250,name:'A man people send for',text:'When there’s trouble, somebody comes and knocks on his door.'},
+  {at:380,name:'A name in the city',text:'People who weren’t there say they were.'},
 ];
 /** What ordinary living is worth, all in one place. A year of it, however busy, comes to about a hundred: he is a neighbour then.
  *  The rest has to come from what he decided (missions, debts, what he did for somebody), and that counts in full.

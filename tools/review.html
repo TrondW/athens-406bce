@@ -27,7 +27,7 @@ async function capture() {
   const timeout = performance.now() + 240000;
   while (!game.__READY) {
     const text = game.document.getElementById('loading-text')?.textContent;
-    if (text?.startsWith('Boot error')) throw Error(text);
+    if (text?.startsWith('The city did not load')) throw Error(text);
     if (performance.now() > timeout) throw Error('Athens is still loading. Check the game window for errors.');
     await tick();
   }

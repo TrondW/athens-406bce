@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,ShaderChunk,Vector3} from 'three';
-import {createMovers,MOVERS} from '../src/core/gl-movers.js';
+import {Group,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,ShaderChunk,Vector3} from 'three';
+import {createMovers,LIMBS,MOVERS} from '../src/core/gl-movers.js';
 import {createMirror,reflects} from '../src/core/gl-mirror.js';
 import {hillFunctions,hillSurface} from '../src/world/hill-relief.js';
 import {skinLight,scattered} from '../src/living/skin-light.js';
@@ -40,6 +40,37 @@ test('only the nearest bodies are kept, within the uniform budget',()=>{
   for(let i=0;i<30;i++){t+=.02;m.update(camera,root,dt)}
   assert.equal(m.uniforms.moverCount.value,MOVERS);
   assert.ok(m.uniforms.moverBase.value.every(b=>b.z>-3-MOVERS-.01));
+});
+
+test('the limbs of the man we walk with bring their own turn, and nothing when he jumps or is away',()=>{
+  const m=createMovers(),dt=1/60,world=new Group(),body=new Group(),head=new Group(),arm=new Group(),eye=camera.clone(),u=m.uniforms;
+  world.position.copy(root);world.add(body);body.add(head,arm);head.position.y=1.6;arm.position.set(.2,1.4,0);body.position.set(3,0,-5);
+  let there=true,look=0,staff=false;m.limbs(()=>there?Object.assign([{o:head,end:new Vector3(0,.1,0),r:.16},{o:arm,end:head,r:.1},...staff?[{o:arm,end:new Vector3(0,1.2,0),r:.027}]:[]],{look}):null);
+  const picture=()=>{world.updateMatrixWorld(true);eye.updateMatrixWorld();m.update(eye,world.position,dt)};
+  picture();assert.equal(u.limbCount.value,2);
+  const nose=new Vector3(0,.05,.1),was=head.localToWorld(nose.clone()).sub(world.position);
+  // He turns his head and walks on, the eye goes with him, and the origin of the city is moved, all between two pictures.
+  head.rotation.y=.3;body.position.x+=.02;body.rotation.y=.1;eye.position.x+=.02;world.position.x+=512;eye.position.x+=512;picture();
+  const seen=p=>p.clone().add(world.position).applyMatrix4(eye.matrixWorldInverse);
+  const now=seen(head.localToWorld(nose.clone()).sub(world.position)),back=now.clone().applyMatrix4(u.limbWas.value[0]);
+  assert.ok(back.distanceTo(seen(was))<1e-6,'back where it was');assert.ok(now.distanceTo(back)>.03,'and it did move');
+  // The reach holds every limb whole.
+  const h=u.limbHome.value;for(let i=0;i<2;i++){const a=u.limbA.value[i];assert.ok(Math.hypot(a.x-h.x,a.y-h.y,a.z-h.z)+1/Math.sqrt(a.w)<=h.w+1e-9)}
+  // And the frame in the picture holds him too, out to the thickness of every limb: outside it nobody looks for his rim.
+  const f=u.limbFrame.value,onScreen=new Vector3();
+  for(let i=0;i<2;i++){const c=u.limbA.value[i],r=1/Math.sqrt(c.w);for(const [dx,dy] of [[-r,0],[r,0],[0,-r],[0,r]]){
+    onScreen.set(c.x+dx,c.y+dy,c.z).applyMatrix4(eye.projectionMatrix);const x=.5+.5*onScreen.x,y=.5+.5*onScreen.y;assert.ok(x>f.x&&x<f.z&&y>f.y&&y<f.w,'in the frame: '+[x,y,...f.toArray()].map(n=>n.toFixed(2)))}}
+  body.position.x+=20;picture();assert.deepEqual(u.limbWas.value[0].elements,u.limbWas.value[1].elements);assert.equal(u.limbWas.value[0].elements[12],0);
+  // In other clothes, too, nothing of him comes from the picture before: no point has a place in it, and none has a streak.
+  const way=()=>{const p=seen(head.localToWorld(nose.clone()).sub(world.position));return p.clone().applyMatrix4(u.limbWas.value[0]).distanceTo(p)};
+  picture();head.rotation.y+=.1;picture();assert.ok(u.limbRate.value>0);assert.ok(way()>.005&&way()<.05);
+  look=1;head.rotation.y+=.1;picture();for(const W of u.limbWas.value.slice(0,2))assert.ok(new Vector3(.3,-.2,-4).applyMatrix4(W).z>.5,'behind the eye');assert.equal(u.limbRate.value,0);
+  picture();assert.ok(u.limbRate.value>0);head.rotation.y+=.1;picture();assert.ok(way()>.005&&way()<.05,'one picture later he is known again');
+  // A staff that he takes or lays aside is one limb more or less: one picture without a past, and no more.
+  staff=true;picture();assert.equal(u.limbCount.value,3);assert.equal(u.limbRate.value,0);picture();assert.ok(u.limbRate.value>0);
+  staff=false;picture();assert.equal(u.limbRate.value,0);picture();assert.ok(u.limbRate.value>0,'without it he is known again as well');
+  there=false;picture();assert.equal(u.limbCount.value,0);
+  there=true;picture();assert.equal(u.limbWas.value[0].elements[12],0,'fresh again');
 });
 
 test('reflections attach to glossy opaque surfaces and to nothing else',()=>{

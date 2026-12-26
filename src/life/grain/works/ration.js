@@ -7,9 +7,9 @@ import {figure,lying,blend} from '../../works-art/figure.js';
 import {jar,openJar,stool,jarWide} from '../../works-art/things.js';
 const FULL=120,DAYS=40,STEP=.25;
 const EVENTS=[null,
-  {text:'Mikon has a cough. He needs a whole measure now, or it will settle.',who:1,need:1},
-  {text:'Phanes has caught six small fish. They stretch the jar by six measures.',jar:6},
-  {text:'It is freezing at night. Whoever is on the wall needs more. That is you.',who:0,need:.8}];
+  {text:'Mikon’s got a cough. He needs a whole measure a day now, or it’ll go to his chest.',who:1,need:1},
+  {text:'Phanes has caught six small fish. That’s six measures saved.',jar:6},
+  {text:'It’s freezing at night. Anybody who’s on the wall needs more to eat, and that’s you.',who:0,need:.8}];
 export default class Ration extends Bench{
   constructor(life,opts,end){
     super(life,opts,end,{title:'Struck level',how:'Left and right choose a bowl, up and down put more or less into it. Space: ten days like that. It has to last for forty.',touch:'Choose a bowl, more or less. Then ten days like that. It has to last for forty.',buttons:[['left','Before'],['right','Next'],['down','Less'],['up','More'],['act','Ten days',true]]});
@@ -25,7 +25,7 @@ export default class Ration extends Bench{
     else if(n==='up'||n==='down'){b.give=Math.max(0,Math.min(1,b.give+(n==='up'?STEP:-STEP)));s('act');this.tell()}
     else if(n==='act'){this.pour=1.6;s('note')}
   }
-  tell(){const b=this.bowls[this.i];this.say(b.name+': '+['nothing','a quarter of a measure','half a measure','three quarters','a whole measure'][b.give*4]+'. '+(b.well<.35?'Lies down in the daytime. ':b.well<.6?'Is getting thin. ':'')+'Like this the jar lasts '+this.lasts+' more days, and there are '+(DAYS-this.day)+' to go.')}
+  tell(){const b=this.bowls[this.i];this.say(b.name+': '+['nothing','a quarter of a measure','half a measure','three quarters','a whole measure'][b.give*4]+'. '+(b.well<.35?'Lies down in the daytime. ':b.well<.6?'Getting thin. ':'')+'Like this the jar lasts '+this.lasts+' more days, and there are '+(DAYS-this.day)+' to go.')}
   step(dt){
     if(!(this.pour>0))return;this.pour-=dt;if(this.pour>0)return;
     const days=Math.min(10,this.lasts);this.bowls.forEach((b,i)=>{b.well=Math.max(.08,Math.min(1,b.well+(b.give-b.need)*.55));this.given[i]+=b.give*days});this.jar=Math.max(0,this.jar-this.daily*days);this.day+=days;
@@ -38,7 +38,7 @@ export default class Ration extends Bench{
     this.life.flags['w:gave']=this.given.map(g=>Math.min(100,Math.round(g/DAYS*100))).join();
     const w=this.bowls.map(b=>b.well),mean=w.reduce((a,b)=>a+b,0)/6,me=this.given[0],rest=this.given.slice(1).reduce((a,b)=>a+b,0)/5;
     this.life.flags['w:less']=me<rest-1.2?'self':me>rest+1.2?'others':'even';
-    this.finish(Math.min(1,.35+.45*mean+.4*Math.min(...w)),Math.min(...w)>=.35?'Forty days. There is a handful left in the bottom, and everybody can still stand on the stairs.':'Forty days. Not everybody gets up when somebody knocks. But they are all there.');
+    this.finish(Math.min(1,.35+.45*mean+.4*Math.min(...w)),Math.min(...w)>=.35?'That’s forty days. There’s a handful left in the bottom, and they can all still get up the stairs.':'That’s forty days. Some of them don’t get up any more when there’s a knock at the door. But they’re all still there.');
   }
   // The six of them round the jar, and under the line what each one gets.
   draw(c,w,h){

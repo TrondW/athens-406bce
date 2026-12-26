@@ -22,3 +22,13 @@ test('it changes at once behind a card, through a wall, far away and with motion
   for(const [there,o] of [[[3,1.6,-2],{hidden:()=>true}],[[3,1.6,-2],{open:()=>false}],[[3,1.6,-2],{still:()=>true}],[[FAR+1,2,0],{}]]){const r=rig(there,o);r.frame(false);assert.equal(r.frame(true).p[0],-700+there[0])}
   const there=[3,1.6,-2],r=rig(there);r.frame(false);for(let i=0;i<TAKES*60+2;i++)r.frame(true);there[0]=-3;assert.equal(r.frame(true).p[0],-703);
 });
+test('the scene thinks better of it while the lens is on its way: a way that is open goes on softly, one through a wall is cut',()=>{
+  for(const [walled,most] of [[false,.2],[true,9]]){
+    // A wall stands at x = -698.5 from z = 1 on: the first picture is reached past it, the second lies behind it.
+    const there=[3,1.6,-2],asked=[],r=rig(there,{open:(a,b)=>{asked.push(b.z);return !(walled&&b.z>1)}});r.frame(false);
+    for(let i=0;i<20;i++)r.frame(true);assert.equal(asked.length,1,'asked once while the picture stays');
+    there[2]=3;r.reset();const p=r.frame(true).p;assert.equal(asked.length,2);
+    if(walled)assert.deepEqual(p.map(v=>+v.toFixed(6)),[-697,1.6,3]);else assert.ok(r.most<.02,'it goes on from where it is: '+r.most);
+    for(let i=0;i<60;i++)r.frame(true);if(!walled)assert.ok(r.most<most,r.most+'');assert.deepEqual(r.frame(true).p.map(v=>+v.toFixed(6)),[-697,1.6,3]);
+  }
+});

@@ -3,6 +3,7 @@
 // prices.js for the prices, haggle.js for the bargaining, coins.js for bad
 // silver, docs/life/PRICES.md for what is known.
 import {goods} from '../goods.js';
+import {deals} from '../wear/index.js';
 import {say} from '../money.js';
 import {emit} from '../../game/bus.js';
 import {Prices} from './state.js';
@@ -29,7 +30,7 @@ export default {
   /** A donkey that is his carries for him. */
   carry:life=>life.stash.has('donkey')?goods.donkey.carries:0,
   keys:{KeyI:life=>{emit('satchel',{});return satchel(life)}},
-  jobs:[{id:'tester',name:'At the coin tester’s table',days:'He sat beside Leukon and looked at silver',who:'Leukon',work:'Coins',made:'The silver he tried',skill:'trade',circle:'market',want:{skill:{trade:1}},text:'Six hours on a bench, with other people’s money.'}],
+  jobs:[{id:'tester',name:'At the coin tester’s table',days:'He sat beside Leukon and looked at silver',who:'Leukon',work:'Coins',made:'The silver he tried',skill:'trade',circle:'market',want:{skill:{trade:1}},text:'He’d sit on a bench for six hours, looking at other people’s money.'}],
   wants:{sold:(o,life)=>Object.entries(o).every(([id,n])=>(life.mine('market').all?.[id]??0)>=n),bargained:(n,life)=>life.mine('market').won>=n,tested:(n,life)=>life.mine('market').tested>=n},
   gives:{why(){},bad:(id,life)=>life.market?.found(id)},
   dawn(life,report){
@@ -40,8 +41,8 @@ export default {
     if(now)report.push({kind:'market',text:now.said});else if(soon)report.push({kind:'market',text:soon.soon,waits:true});
     M.friends(report);
     // The two-obol grant (Ath. Pol. 28.3; IG I3 375). Who got it is not known: that it goes to those with nothing is a game choice.
-    if(life.purse.obols<4&&!Object.keys(life.stash.all).some(id=>goods[id]?.feeds)){life.purse.earn(12,'The two obols');report.push({kind:'market',text:'He stood in line for the two obols, six days running. Nobody in that line looks at anybody.',obols:12})}
-    const w=siege(s);if(w>1&&s%6===0)report.push({kind:'market',text:'A loaf costs '+M.tag('bread')+' now.'});
+    if(life.purse.obols<4&&!Object.keys(life.stash.all).some(id=>goods[id]?.feeds)){life.purse.earn(12,'The two obols');report.push({kind:'market',text:'He’s queued for the two obols that the city gives to the poor, six days running. Everybody in that queue looks at the ground.',obols:12})}
+    const w=siege(s);if(w>1&&s%6===0)report.push({kind:'market',text:'A loaf’s gone up to '+M.tag('bread')+' now.'});
   },
   notice(p,life){life.market?.walk(p)},
   offers(see,life){
@@ -51,7 +52,7 @@ export default {
       // What he may hold in his hand here is struck while he walks up.
       if(M.mine.owlDue){ahead('owl',FIRST.owl);ahead('owl',FIRST.head,'head')}else if(M.bad.length)ahead('owl',PLATED,'head');
       see([s.at[0],s.at[1]],s.reach??3.6,()=>open(s,h)
-        ?{id:'stall:'+s.id,text:'Buy or sell',name:'with '+s.name,act:()=>stall(life,s),more:[{text:'Listen to '+s.name,act:()=>M.chat(s)},...(M.bad.length?[{text:'Show the doubtful coin',act:()=>M.show(s)}]:[])]}
+        ?{id:'stall:'+s.id,text:'Buy or sell',name:'with '+s.name,act:()=>stall(life,s),more:[...deals(life,s.id),{text:'Listen to '+s.name,act:()=>M.chat(s)},...(M.bad.length?[{text:'Show the doubtful coin',act:()=>M.show(s)}]:[])]}
         :{id:'stall:'+s.id,text:'Look at the empty counter',name:'of '+s.name,act:()=>life.host.aside(shut(s),4)});
     }
     for(const t of Object.values(tables)){

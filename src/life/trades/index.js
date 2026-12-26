@@ -52,7 +52,7 @@ export const trades={
     const m=life.mine('trades');
     for(const x of m.pieces)if(!x.where&&life.s.slot>=x.due){const busy=new Set(m.pieces.filter(y=>y.where&&!y.met).map(y=>y.where)),met=m.pieces.map(y=>y.where),s=seen.filter(s=>s.kinds.includes(x.kind)&&!busy.has(s.id)).sort((a,b)=>met.filter(w=>w===a.id).length-met.filter(w=>w===b.id).length)[0];
       if(s){x.where=s.id;life.hear({id:'mark:'+x.at+':'+x.kind,text:s.news,until:life.s.slot+18});break}}
-    const j=byId.get(life.s.job);if(j&&!season(j,life)){life.s.job=null;report.push({kind:'work',text:j.lines.gone??'There is no more work with '+j.name+' until the season comes round.'})}
+    const j=byId.get(life.s.job);if(j&&!season(j,life)){life.s.job=null;report.push({kind:'work',text:j.lines.gone??'There’s no more work with '+j.name+' until next season.'})}
   },
 
   // ---- the page at the workplace ----
@@ -61,8 +61,8 @@ export const trades={
     const usual=r.good>4&&l>1?p.lines.good.concat(p.lines.usual):p.lines.usual,line=!r.n?p.lines.first:paid?p.lines.done:usual[(life.s.slot+r.n)%usual.length];
     const rows=[],row=(name,price,text,act,off=false)=>rows.push(h('button',{type:'button',disabled:off,onclick:()=>{if(!off)act()}},h('strong',null,name),h('em',null,price),h('span',null,text)));
     for(const x of p.pieces){
-      if((x.level??0)>l){if((x.level??0)===l+1)row(x.name,'not yet',(p.she?'She does not give that to everybody. She watches':'He does not give that to everybody. He watches')+' the hands first.',()=>{},true);continue}
-      row(x.name,paid||full?'practice':'up to '+say(life.paid(pay(p,l,1))),paid||!full?x.text:'He has earned enough with his hands today. They shake. For practice, then.',()=>trades.do(life,p,x,{paid:!paid&&!full}));
+      if((x.level??0)>l){if((x.level??0)===l+1)row(x.name,'not yet',(p.she?'She won’t let him try that yet. She wants':'He won’t let him try that yet. He wants')+' to see a few more of the easy ones first.',()=>{},true);continue}
+      row(x.name,paid||full?'practice':'up to '+say(life.paid(pay(p,l,1))),paid||!full?x.text:'He’s been paid twice today, and that’s as much as anybody will give him. He can still do it for practice.',()=>trades.do(life,p,x,{paid:!paid&&!full}));
     }
     if(p.own)trades.own(life,p,m,d,row);
     if(p.job&&life.flags['vouch:'+p.id]){const on=life.s.job===p.job.id;row(on?'He works here on the days between':'Work here on the days between',say(between(life,p.job.id).wage)+' a day',on?'Press to give it up.':p.job.text+' The best piece of the day sets the pay.',()=>{life.s.job=on?null:p.job.id;life.host.save?.();trades.page(life,p)})}
@@ -71,9 +71,9 @@ export const trades={
   own(life,p,m,d,row){
     const done=d.own.includes(p.id),full=d.own.length>=OWN,has=c=>Object.entries(c??{}).every(([id,n])=>life.satchel.has(id,n)),cost=c=>Object.entries(c??{}).map(([id,n])=>n+' × '+goods[id].name.toLowerCase()).join(', ');
     const no=done||full;
-    if(p.id==='wheel')for(const x of p.pieces)if((x.level??0)<=level(life,p))row('For himself: '+x.name.toLowerCase(),cost(p.own.cost),no?'Enough for one day.':has(p.own.cost)?(x.raw[1]>1?['','','Two','Three','Four'][x.raw[1]]+' from one lump. ':'')+p.own.text:'He has no clay with him.',()=>trades.do(life,p,x,{own:true}),no||!has(p.own.cost));
-    if(p.id==='paint')row('One of his own cups',m.raw.cup+' on the board',no?'Enough for one day.':m.raw.cup?p.own.text:'He has thrown none that are still raw.',()=>trades.do(life,p,{id:'own',name:'His own cup',opts:{all:true}},{own:true}),no||!m.raw.cup);
-    if(p.id==='kiln'){const n=Object.values(m.raw).reduce((a,b)=>a+b,0);row('His own pots',cost(p.own.cost),no?'Enough for one night.':!n?'There is nothing of his on the board.':has(p.own.cost)?n+(n>1?' pieces':' piece')+' on the board. '+p.own.text:'He has not brought enough wood.',()=>trades.do(life,p,{id:'own',name:'His own pots',opts:{}},{own:true}),no||!n||!has(p.own.cost))}
+    if(p.id==='wheel')for(const x of p.pieces)if((x.level??0)<=level(life,p))row('For himself: '+x.name.toLowerCase(),cost(p.own.cost),no?'Enough for one day.':has(p.own.cost)?(x.raw[1]>1?['','','Two','Three','Four'][x.raw[1]]+' from one lump. ':'')+p.own.text:'He hasn’t got any clay with him.',()=>trades.do(life,p,x,{own:true}),no||!has(p.own.cost));
+    if(p.id==='paint')row('One of his own cups',m.raw.cup+' on the board',no?'Enough for one day.':m.raw.cup?p.own.text:'He hasn’t got any raw ones to paint.',()=>trades.do(life,p,{id:'own',name:'His own cup',opts:{all:true}},{own:true}),no||!m.raw.cup);
+    if(p.id==='kiln'){const n=Object.values(m.raw).reduce((a,b)=>a+b,0);row('His own pots',cost(p.own.cost),no?'Enough for one night.':!n?'He’s got nothing on the board to fire.':has(p.own.cost)?n+(n>1?' pieces':' piece')+' on the board. '+p.own.text:'He hasn’t brought enough wood.',()=>trades.do(life,p,{id:'own',name:'His own pots',opts:{}},{own:true}),no||!n||!has(p.own.cost))}
   },
   do(life,p,x,{paid=false,own=false}={}){
     const l=level(life,p),day=today(life.mine('trades'),life);if(paid&&(day.paid.includes(p.id)||day.paid.length>=PAID)||own&&(day.own.includes(p.id)||day.own.length>=OWN))return;
@@ -97,26 +97,26 @@ export const trades={
     if(best){const t=after(life);if(t)out.push(t)}
     if(first&&p.lesson)life.learn(p.lesson);
     // Somebody speaks for him: work for the other days.
-    if(p.job&&!life.flags['vouch:'+p.id]&&r.good>=2&&life.pressure!==undefined){life.flags['vouch:'+p.id]=true;out.push(vouch[p.id]??p.name+' would have him on the other days, too.');life.hear({id:'vouch:'+p.id,text:p.name+' has said a word for him: '+p.job.name.toLowerCase()+'.',until:life.s.slot+12})}
+    if(p.job&&!life.flags['vouch:'+p.id]&&r.good>=2&&life.pressure!==undefined){life.flags['vouch:'+p.id]=true;out.push(vouch[p.id]??p.name+' would like him to come on the other days as well.');life.hear({id:'vouch:'+p.id,text:p.name+' has put in a word for him: '+p.job.name.toLowerCase()+'.',until:life.s.slot+12})}
     if(out.length)life.host.aside(out.join(' '),6);life.host.save?.();
     const kind=own&&p.id==='kiln'?trades.best(m,detail):own&&p.id==='paint'?null:paid&&['bowl','band','stele'].includes(p.id)?p.id:null;
     if(kind&&score>=.85&&!helped&&life.s.slot-m.marked>=6)trades.mark(life,p,kind,m);
   },
   made(life,p,x,m,score,detail){
-    if(p.id==='wheel'){life.satchel.take('clay',1);const [id,n]=x.raw,k=score>.25?n:Math.max(0,n-1);m.quality[id]=mix(m.quality[id]??0,score,m.raw[id],k);m.raw[id]+=k;return [k?(k>1?k+' pieces stand':'It stands')+' on the board, raw. They want a painter, or a fire.'.replace('They want',k>1?'They want':'It wants'):'It fell in when he cut it off.']}
-    if(p.id==='paint'){if(!m.raw.cup)return [];m.raw.cup--;if(score>.3){m.quality.painted=mix(m.quality.painted??0,score,m.raw.painted,1);m.raw.painted++;return ['His cup stands on the board, painted, and still grey.']}m.raw.cup++;return ['He wipes it off with a wet rag. The cup has not taken it badly.']}
+    if(p.id==='wheel'){life.satchel.take('clay',1);const [id,n]=x.raw,k=score>.25?n:Math.max(0,n-1);m.quality[id]=mix(m.quality[id]??0,score,m.raw[id],k);m.raw[id]+=k;return [k?(k>1?k+' pieces stand':'It stands')+' on the board to dry. They still need painting, or firing.'.replace('They still need',k>1?'They still need':'It still needs'):'It fell in on itself when he cut it off.']}
+    if(p.id==='paint'){if(!m.raw.cup)return [];m.raw.cup--;if(score>.3){m.quality.painted=mix(m.quality.painted??0,score,m.raw.painted,1);m.raw.painted++;return ['His cup’s on the board, painted. It only needs firing now.']}m.raw.cup++;return ['He wipes it all off with a wet rag. At least the cup’s all right.']}
     life.satchel.take('wood',3);const got=[],loss=1-(detail?.survive??1);m.last=null;let bad=loss;
     for(const id of ['painted','jar','flask','cup']){const n=m.raw[id];if(!n)continue;const out=score<.2?0:Math.max(score>.4?1:0,Math.round(n*(1-bad)));if(out){life.satchel.add(id,out,{force:true});got.push(out+' '+(out>1?plural[id]:goods[id].name.toLowerCase()));if((m.quality[id]??0)>.8)m.last??=id}m.raw[id]=0;m.quality[id]=0}
-    return [got.length?'In the morning he takes out '+got.join(', ')+'.'+(loss>.2?' The rest is for the heap.':''):'Everything for the heap. Even that has a use: the road needs something to lie on.'];
+    return [got.length?'In the morning he takes out '+got.join(', ')+'.'+(loss>.2?' The rest have cracked.':''):'They’ve all cracked, every one. He carries them out to the heap.'];
   },
   best:m=>{const k=m.last;delete m.last;return k},
   /** A good one, now and then: his mark goes on it, and it goes its own way. */
   mark(life,p,kind,m){
-    const h=life.host.h,go=yes=>{life.close();if(!yes)return;m.marked=life.s.slot;m.pieces.push({kind,at:life.s.slot,due:life.s.slot+4+life.s.slot%5,where:null,met:false});life.host.aside('One letter, where nobody looks. Λ.',4);life.host.save?.()};
-    open(life,{title:'A good one',small:p.trade,kind:'trade',body:[h('p.trade-say',null,'He turns '+called[kind]+' round once more. There is nothing on it that he would do again. '+p.name+' is looking at something else, and says: “There is room for a letter, underneath.”'),
-      h('div.trade-list',null,h('button',{type:'button',onclick:()=>go(true)},h('strong',null,'Scratch in a letter'),h('span',null,'Lambda. It takes three strokes.')),h('button',{type:'button',onclick:()=>go(false)},h('strong',null,'Leave it as it is'),h('span',null,'It knows who made it.')))]});
+    const h=life.host.h,go=yes=>{life.close();if(!yes)return;m.marked=life.s.slot;m.pieces.push({kind,at:life.s.slot,due:life.s.slot+4+life.s.slot%5,where:null,met:false});life.host.aside('He scratches it in underneath, very small. Λ.',4);life.host.save?.()};
+    open(life,{title:'A good one',small:p.trade,kind:'trade',body:[h('p.trade-say',null,'He turns '+called[kind]+' round once more, and he can’t find a thing wrong with it. '+p.name+' sees him looking. “Go on,” says '+p.name+'. “Put your mark on it, underneath.”'),
+      h('div.trade-list',null,h('button',{type:'button',onclick:()=>go(true)},h('strong',null,'Scratch in a letter'),h('span',null,'Lambda. It only takes two strokes.')),h('button',{type:'button',onclick:()=>go(false)},h('strong',null,'Leave it as it is'),h('span',null,'He’ll know it if he sees it again.')))]});
   },
 };
 const list=v=>Array.isArray(v)?v:[],mix=(a,b,n,k)=>n+k?(a*n+b*k)/(n+k):0;
 const plural={cup:'black cups',flask:'oil flasks',jar:'water jars',painted:'painted cups'};
-const vouch={wheel:'“If anybody asks,” says Menon, “he works here.”',paint:'Melitta has cleared a corner of the table.',kiln:'Pistias has told the other yards that he can be left alone with a fire.',row:'Phormis has told the clerk to write him down for the other days.',quay:'Hegesias writes a name on the tablet. It is spelled right.',stele:'Euthydikos has hung a second apron on the nail.',press:'Timarete says he can come every day. She means from now on.',bowl:'Dexios throws him a leather apron. It has been burnt in all the same places.',bread:'“Tomorrow,” says Kallisto. “And the day after. Do I have to say it every time?”'};
+const vouch={wheel:'“If anybody asks,” says Menon, “you work here. All right?”',paint:'Melitta’s cleared a corner of her table for him.',kiln:'Pistias has told all the other yards that you can leave him alone with a fire.',row:'Phormis has told the clerk to put him down for the other days as well.',quay:'Hegesias has put his name down on the list. He’s even spelt it right.',stele:'There’s a second apron on the nail at Euthydikos’s.',press:'Timarete says he can come every day, if he likes.',bowl:'Dexios throws him an apron. “That was mine,” he says. “It’s only got the four holes.”',bread:'“You’ll be here tomorrow, won’t you?” says Kallisto. “And the day after? I can’t do it all by myself any more.”'};

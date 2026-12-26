@@ -19,17 +19,17 @@ export default class Measure extends Bench{
       if(!down||this.anim>0)return;
       if(n==='left'||n==='right'){this.i=(this.i+(n==='left'?2:1))%3;s?.('next');this.say('This is '+names[this.i]+'.')}
       else if(n==='act'){this.anim=1.5;this.into=0;s?.('act')}
-      else if(n==='up'){if(this.tried.size<2)return this.say('One against nothing proves nothing. Pour another.');if(this.i===1)return this.finish(1-.2*this.wrong,'Two fingers of wax, and chaff pressed on top. One in twelve, and then some.');this.wrong++;this.say('That one is honest. Pour them again and look at the jug.')}
+      else if(n==='up'){if(this.tried.size<2)return this.say('You can’t tell from just the one. Pour another.');if(this.i===1)return this.finish(1-.2*this.wrong,'There’s wax in the bottom of it, two fingers deep, with chaff stuck on top. That’s one measure in every twelve that he’s been keeping, and a bit over.');this.wrong++;this.say('There’s nothing wrong with that one. Pour them again, and watch the jug.')}
       return;
     }
     if(n==='act'){if(down&&!this.striking)s?.('act')}
     else if(n==='right'&&down&&!this.striking&&this.level>.3){this.striking=.01;s?.('next')}
   }
   step(dt){
-    if(this.cmp){if(this.anim>0){this.anim-=dt;this.into=Math.min(1,(1.5-this.anim)/1.2)*holds[this.i];if(this.anim<=0){this.tried.set(this.i,holds[this.i]);this.say(holds[this.i]<.95?'It stops short of the line. By two fingers.':'It comes up to the line, and stops there.')}}return}
+    if(this.cmp){if(this.anim>0){this.anim-=dt;this.into=Math.min(1,(1.5-this.anim)/1.2)*holds[this.i];if(this.anim<=0){this.tried.set(this.i,holds[this.i]);this.say(holds[this.i]<.95?'It stops two fingers short of the line.':'It comes right up to the line.')}}return}
     if(this.striking){this.striking+=dt*1.5;if(this.striking>=1.35){this.striking=0;const gap=Math.max(0,1-(this.level-this.settle)),waste=Math.max(0,this.level-this.settle-1.16),q=Math.max(0,1-gap*6-waste*2.2);this.marks.push(q);
-        this.say(gap>.03?'Hollow in the middle. Somebody gets up from the table hungry.':waste>.06?'Half of it is on the stones. The sparrows are for you.':'Level.');
-        this.n++;this.level=0;this.settle=.04+.08*grain(this.n+1,9);if(this.n>=this.all){const s=this.marks.reduce((a,b)=>a+b,0)/this.all;this.finish(s,s>.85?'Kteson says nothing. He has written it down without counting again.':'“It will do,” says Kteson. He says it to the barley.')}}return}
+        this.say(gap>.03?'It’s hollow in the middle. That’s somebody’s supper short.':waste>.06?'Half of it’s on the ground.':'Level.');
+        this.n++;this.level=0;this.settle=.04+.08*grain(this.n+1,9);if(this.n>=this.all){const s=this.marks.reduce((a,b)=>a+b,0)/this.all;this.finish(s,s>.85?'Kteson writes it down. He doesn’t even check it.':'“That’ll do,” says Kteson. He sweeps up what’s been spilt, and puts it back in the sack.')}}return}
     const want=this.down.has('act')?1:0;this.flow+=(want-this.flow)*(1-Math.exp(-(want?2.2:7)*dt));this.level=Math.min(1.6,this.level+this.flow*dt*(this.calm?.42:.62)*(1+.2*Math.sin(this.t*2.3)));
   }
   // The measure, cut open so that one sees how full it is: staves, two hoops.

@@ -69,7 +69,7 @@ async function run(){
   while(!game.__READY) {
     const message=game.document.getElementById('loading-text')?.textContent;
     status(message || 'Loading');
-    if(message?.startsWith('Boot error') || performance.now()-start>420000) throw Error(message);
+    if(message?.startsWith('The city did not load') || performance.now()-start>420000) throw Error(message);
     await new Promise(r=>setTimeout(r,250));
   }
   const engine=game.__ATHENS, source=engine.renderer.domElement;

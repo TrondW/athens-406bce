@@ -18,7 +18,8 @@ import * as five from './pack-five.js';
 import * as book from './pack-book.js';
 import * as gates from './pack-gates.js';
 import * as cella from './pack-cella.js';
-export const packs=[one,side,house,market,trades,peoplePack,two,three,four,five,book,gates,cella];
+import * as wear from '../life/wear/lessons.js';
+export const packs=[one,side,house,market,trades,peoplePack,two,three,four,five,book,gates,cella,wear];
 const lists=k=>packs.flatMap(p=>p[k]??[]),maps=k=>Object.assign({},...packs.map(p=>p[k]??{}));
 export const all={quests:lists('quests'),cast:lists('cast'),asks:lists('asks'),later:lists('later'),
   scenes:maps('scenes'),people:maps('people'),things:maps('things'),drawings:maps('drawings'),evidence:maps('evidence'),lessons:new Map(Object.entries(maps('lessons')))};

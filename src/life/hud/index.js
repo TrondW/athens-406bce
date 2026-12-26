@@ -66,8 +66,8 @@ export const plugin={
     if(since&&!life.busy&&life.host.story&&t-since.at>.4&&(!life.host.xp||!survey(life.host.xp).whole&&!screen.line)){const r=since;since=null;if(!r.report.told)morning(life,r.report);return}
     if(life.pressure==='off')return;
     const h=p.hour;
-    if(life.s.fed<.5&&h>9&&h<20)once('hungry',{kind:'body',text:life.s.fed<.2?'He had not eaten. His hands were slower than he was.':'There had not been enough to eat, and he could think of little else.',cue:'none'});
-    if((h>21.6||h<3.4)&&life.pressure==='full')once('tired',{kind:'body',text:'His legs were heavy. It was time to lie down somewhere.',cue:'none'});
+    if(life.s.fed<.5&&h>9&&h<20)once('hungry',{kind:'body',text:life.s.fed<.2?'He hadn’t eaten, and his hands were slow.':'He hadn’t had enough to eat, and he couldn’t think about anything else.',cue:'none'});
+    if((h>21.6||h<3.4)&&life.pressure==='full')once('tired',{kind:'body',text:'His legs were heavy. He needed to find somewhere to lie down.',cue:'none'});
     for(const d of life.s.debts)if(d.due===slot&&h>7)once('due:'+d.id,{kind:'note',small:'The old and new day',text:say(d.obols)+' to '+d.to+', today.',weight:3,danger:true});
   },
   /** For his map (ui/atlas.js). */

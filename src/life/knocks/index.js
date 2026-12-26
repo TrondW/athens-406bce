@@ -4,6 +4,7 @@
 // Now and then something lay in it. Which jar held what is settled by the jar
 // and the day (world/jars/fate.js) and kept in the save, so that nothing is
 // gained by coming back. The jars themselves are world/jars/jars.js. All OURS.
+import {looks} from '../../game/hero-props.js';
 import {on,off} from '../../game/bus.js';
 import {cue} from '../hud/cues.js';
 import {strip} from '../people/strip.js';
@@ -24,21 +25,21 @@ export function clean(raw){
 const names={olives:'the olives',figs:'the figs',knucklebone:'the knucklebone',weight:'the loom weight',ribbon:'the ribbon',scrap:'the sherd',obol:'the obol',ring:'the ring'};
 const good={weight:'loomweight'};
 const told={
-  olives:'Under the sherds a heap of olives, still clean. He ties them into his cloak.',
-  figs:'A string of figs. Somebody had hidden them from somebody.',
-  knucklebone:'A knucklebone. Some child has been looking for it since spring.',
-  weight:'A loom weight. There’s a warp in this street that hangs crooked.',
-  ribbon:'A ribbon, rolled up small. Nobody rolls a ribbon like that who wants to forget it.',
-  scrap:'A sherd with writing on it.',
-  obol:'An obol. The jar had been saving.',
-  ring:'A bronze ring, worn thin. Somebody will be asking for it.',
+  olives:'There were olives in it, and they’re still clean. He picks them out of the bits.',
+  figs:'There was a string of figs in it. Somebody’s been hiding those.',
+  knucklebone:'There’s a knucklebone. Some child will have been looking for that.',
+  weight:'There’s a loom weight. Somebody’s one short.',
+  ribbon:'There’s a ribbon, rolled up very small, and put away carefully.',
+  scrap:'There’s a sherd with writing on it.',
+  obol:'There’s an obol in it.',
+  ring:'There’s a bronze ring, worn quite thin. Somebody’s going to miss that.',
 };
 /** What people scratch into sherds: a list, a message, a grudge. Made up for the game. */
-export const scraps=['“Two obols to Simon, for the strap.”','“Bring the saw. Leave your brother.”','“The key is where it was.” It doesn’t say where that was.','“Glauke, I waited by the fountain. So did your aunt.”','“Barley 3, oil 1, nails.” The nails are crossed out.','“Whoever reads this owes me a cup.”'];
-const beast={mouse:'A mouse had that jar to itself. It’s moving.',lizard:'A lizard, and gone. It had only been in the shade.'};
+export const scraps=['“Two obols to Simon, for the strap.”','“Bring the saw. Don’t bring your brother.”','“The key’s in the usual place.”','“Glauke, I waited by the fountain. So did your aunt.”','“Barley 3, oil 1, nails.” The nails are crossed out.','“Kallias is a pig.” Somebody’s drawn the pig as well.'];
+const beast={mouse:'There was a mouse living in that. There it goes.',lizard:'There was a lizard in there. It’s gone up the wall.'};
 /** What the owner says first: his own words for one jar, and for more. */
-const loss={one:['That was my jar.','That jar was my mother’s. She didn’t like it either. But it was hers.','It stood there for eleven years. Then you came.','I heard that. I hoped it was next door.'],many:['That was all of them. I only wanted to see whether you’d stop.','One, I’d have said nothing. Well, I’d have said something.']};
-const tip=['It’s still whole. You’re luckier than I am. Set it up again, will you?','Jars stand. That’s all they do. Let them.','It didn’t break. Don’t look so pleased.'];
+const loss={one:['Hey! That was my jar!','What was that? Oh no. That was my mother’s!','That’s been standing there since before I was married! Can’t you look where you’re going?','I heard that! That was mine, wasn’t it?'],many:['All of them! That’s all of them! What’s the matter with you?','Stop it! Stop! What have my jars ever done to you?']};
+const tip=['It isn’t broken, is it? Stand it up again, would you?','Mind my jar!','That was lucky. Put it back, please.'];
 const pick=(list,n)=>list[Math.abs(Math.floor(n))%list.length];
 
 class Knocks{
@@ -106,16 +107,16 @@ class Knocks{
   worth(m){return Math.min(12,m.obols)}
   answer(m){
     const life=this.life,own=this.own,s=this.street,cost=this.worth(m),half=Math.max(1,Math.floor(cost/2)),circle=s?.circleAt(m.x,m.z)??'potters',x=t=>['x',t];s?.hush?.();
-    const pay=(n,line)=>()=>{if(!life.purse.pay(n,'a broken jar'))return this.owe(m,n,[x('With that? Then bring it when you’ve got it.')]);life.name.add(circle,.5,'Paid for a jar');this.done(m);return [x(line)]};
-    const beats=[x(m.line??'That was my jar.'),{choose:'people:jar',options:[
-      {say:'What did it cost? ('+sum(cost)+')',value:'pay',then:pay(cost,m.n>1?'That’s right. I’ll buy uglier ones, then it’ll hurt less.':'That’s right. I’ll say that it was the cat.')},
-      {say:'Let me clear it up, and I’ll pay for the clay. ('+sum(half)+')',value:'help',then:()=>{if(!life.purse.can(half))return this.owe(m,half,[x('Clear up, then. The rest can wait. I know where it stood.')]);life.purse.pay(half,'a broken jar');life.name.add(circle,1,'Cleared up after himself');this.sweep(m);this.done(m);return [x('Mind your fingers. The small ones go under the wall, with the others.')]}},
-      {say:'I’ll bring it to you.',value:'owe',then:()=>this.owe(m,cost,[x('I’ll be here. I live here.')])},
-      {say:'(Walk on.)',value:'end',then:()=>{this.away(m);return [x('That’s how it is, then.')]}},
+    const pay=(n,line)=>()=>{if(!life.purse.pay(n,'a broken jar'))return this.owe(m,n,[x('You haven’t got enough there. Well, bring it when you have.')]);life.name.add(circle,.5,'Paid for a jar');this.done(m);return [x(line)]};
+    const beats=[x(m.line??'Hey! That was my jar!'),{choose:'people:jar',options:[
+      {say:'I’m sorry. What did it cost? ('+sum(cost)+')',value:'pay',then:pay(cost,m.n>1?'Yes, that’ll cover it. I’ll put them on the other side of the door this time.':'Thank you. Oh, don’t look like that. It’s only a jar.')},
+      {say:'I’ll clear it up. Can I give you half? ('+sum(half)+')',value:'help',then:()=>{if(!life.purse.can(half))return this.owe(m,half,[x('Well, clear it up, at least. You can bring me the rest.')]);life.purse.pay(half,'a broken jar');life.name.add(circle,1,'Cleared up after himself');this.sweep(m);this.done(m);return [x('All right. Mind your fingers. And get the little bits as well, the children go barefoot here.')]}},
+      {say:'I’ll bring you the money.',value:'owe',then:()=>this.owe(m,cost,[x('You’d better. I know what you look like.')])},
+      {say:'(Walk on.)',value:'end',then:()=>{this.away(m);return [x('Oh, just walk off, then! Lovely!')]}},
     ]}];
     m.open=true;strip(life,{who:['x','lykos'],beats},{names:{x:m.name,lykos:'Lykos'},with:m.p,done:()=>{m.open=false;if(this.matter===m)this.owe(m,cost);life.host.save?.()}});
   }
-  sweep(m){this.J?.clear?.(m.x,m.z,3.4);this.host.hero?.play?.('pickup')}
+  sweep(m){this.J?.clear?.(m.x,m.z,3.4);this.host.hero?.hands?.('pickup',[],{what:'sherd',at:{x:m.x,z:m.z},again:true})}
   done(m){if(this.matter===m)this.matter=null;m.over=true}
   owe(m,n,then=null){if(!m.over){this.own.owed.push({x:Math.round(m.x*10)/10,z:Math.round(m.z*10)/10,obols:n,slot:this.life.s.slot,late:false,who:m.name});if(this.own.owed.length>12)this.own.owed.shift()}this.done(m);return then}
   away(m){const c=this.street?.circleAt(m.x,m.z)??'potters';this.owe(m,this.worth(m));this.life.name.add(c,-1.5,'Broke a jar and walked on')}
@@ -129,16 +130,16 @@ class Knocks{
     const own=this.own,life=this.life;if(!this.J?.take(f))return false;own.took[f.key]=life.s.slot;own.finds++;
     let text=told[f.thing];if(f.thing==='obol'){life.purse.earn(1,'found in a jar');cue(this.host.audio,'coin-found')}else{life.satchel.add(good[f.thing]??f.thing,1,{force:true});cue(this.host.audio,f.thing==='ring'?'metal':f.thing==='ribbon'?'cloth':'pebble')}
     if(f.thing==='scrap')text+=' '+pick(scraps,life.s.slot*7+Math.round(f.x));if(f.thing==='ring')own.ring={x:Math.round(f.x),z:Math.round(f.z),slot:life.s.slot};
-    this.host.aside?.(text,5.5);this.host.hero?.play?.('pickup');this.host.save?.();return true;
+    this.host.aside?.(text,5.5);this.host.hero?.hands?.('pickup',[],{what:f.thing==='obol'?'one':looks(good[f.thing]??f.thing),at:{x:f.x,z:f.z},again:true});this.host.save?.();return true;
   }
   /** Whoever has lost the ring asks for it from the next day on, there where it was. */
   asks(){const r=this.own.ring;return r&&this.life.satchel.has('ring')&&r.slot<this.life.s.slot&&(h=>h>7&&h<18.5)(this.host.hour())?r:null}
   ring(){
     const life=this.life,own=this.own,x=t=>['x',t],s=this.street,r=own.ring,c=s?.circleAt(r.x,r.z)??'potters',gone=()=>{life.satchel.take('ring');own.ring=null};s?.hush?.();
-    strip(life,{who:['x','lykos'],beats:[x('You haven’t seen a ring, have you? Bronze, thin on one side. I’ve had the whole street on its knees.'),{choose:'people:ring',options:[
-      {say:'This one?',value:'give',then:()=>{gone();life.name.add(c,2,'Gave back a ring');life.satchel.add('figs',1,{force:true});return [x('That’s it. Where was it? No, don’t say. I put it in the jar myself, so that I’d not lose it.'),{pause:.6,say:'She gives him a string of figs. There’s no arguing with her.'}]}},
-      {say:'What is it worth to you?',value:'ask',then:()=>{gone();life.purse.earn(2,'for a ring that was found');life.name.add(c,-.5,'Asked money for a ring');return [x('Two obols. My husband paid less for it. Here.')]}},
-      {say:'No.',value:'no',then:()=>{own.ring.slot=life.s.slot+3;return [x('If you do, it’s the blue door. Everybody knows it by now.')]}},
+    strip(life,{who:['x','lykos'],beats:[x('You haven’t found a ring, have you? It’s only bronze, and it’s worn thin on one side. I’ve had the whole street down on their knees looking.'),{choose:'people:ring',options:[
+      {say:'This one?',value:'give',then:()=>{gone();life.name.add(c,2,'Gave back a ring');life.satchel.add('figs',1,{force:true});return [x('That’s it! Where was it? In the jar? But I put it in there myself, so that I wouldn’t lose it!'),{pause:.6,say:'She runs in, and comes back with a string of figs for him.'}]}},
+      {say:'What’s it worth to you?',value:'ask',then:()=>{gone();life.purse.earn(2,'for a ring that was found');life.name.add(c,-.5,'Asked money for a ring');return [x('Oh. Oh, I see. I’ve got two obols. Here.')]}},
+      {say:'No.',value:'no',then:()=>{own.ring.slot=life.s.slot+3;return [x('Well, if you do, I’m at the blue door. Just knock, please, any time.')]}},
     ]}]},{names:{x:'A woman at her door',lykos:'Lykos'},done:()=>life.host.save?.()});
   }
 
@@ -148,15 +149,15 @@ class Knocks{
     for(const f of J?.finds??[])see([f.x,f.z],2,()=>({id:'find:'+f.key,text:'Take',name:names[f.thing],act:()=>this.take(f)}),.1);
     if(m?.said&&!m.open){
       if(m.seen)see([m.x,m.z],7,()=>({id:'jar',text:'Answer',name:'about the jar',act:()=>this.answer(m)}),.95,3); // before any chat with whoever stands nearer
-      else{const n=this.worth(m);if(life.purse.can(n))see([m.x,m.z],3,()=>({light:true,id:'jar:leave',text:'Leave '+sum(n),name:'where it stood',act:()=>{if(life.purse.pay(n,'a jar that nobody saw')){life.name.add(this.street?.circleAt(m.x,m.z)??'potters',.4,'Paid for a jar nobody saw him break');this.done(m);this.host.aside?.('Nobody saw it. The coin on the step says it all the same.',4.5)}}}))}
+      else{const n=this.worth(m);if(life.purse.can(n))see([m.x,m.z],3,()=>({light:true,id:'jar:leave',text:'Leave '+sum(n),name:'where it stood',act:()=>{if(life.purse.pay(n,'a jar that nobody saw')){life.name.add(this.street?.circleAt(m.x,m.z)??'potters',.4,'Paid for a jar nobody saw him break');this.done(m);this.host.aside?.('He puts the money on the step. Nobody saw him break it.',4.5)}}}))}
     }
-    const l=this.lying;if(l&&J&&!m)see([l.x,l.z],2.2,()=>({light:true,id:'right:'+l.key,text:'Set up',name:l.kind==='pot'?'the pot again':l.kind==='amphora'?'the amphora again':'the jar again',act:()=>{if(J.right(l.key)){this.lying=null;this.host.hero?.play?.('pickup')}}}));
+    const l=this.lying;if(l&&J&&!m)see([l.x,l.z],2.2,()=>({light:true,id:'right:'+l.key,text:'Set up',name:l.kind==='pot'?'the pot again':l.kind==='amphora'?'the amphora again':'the jar again',act:()=>{if(J.right(l.key)){this.lying=null;this.host.hero?.hands?.('push',[['dust']],{at:{x:l.x,z:l.z},again:true})}}}));
     for(const o of own.owed)see([o.x,o.z],4.5,()=>({id:'jar:pay',text:'Pay for the jar',name:sum(o.obols),act:()=>this.settle(o)}));
     const r=this.asks();if(r&&!m)see([r.x,r.z],5,()=>({id:'ring',text:'Talk',name:'to a woman at her door',act:()=>this.ring()}));
   }
   settle(o){
-    const own=this.own,l=this.life;if(!l.purse.pay(o.obols,'a broken jar'))return this.host.aside?.('He hasn’t got '+sum(o.obols)+'. The jar will go on being broken.',4);
-    own.owed=own.owed.filter(x=>x!==o);if(!o.late)l.name.add(this.street?.circleAt(o.x,o.z)??'potters',.5,'Paid for a jar');this.speak('From the house','I’d given you up. I’d nearly bought a new one.',8);l.host.save?.();
+    const own=this.own,l=this.life;if(!l.purse.pay(o.obols,'a broken jar'))return this.host.aside?.('He hasn’t got '+sum(o.obols)+'.',4);
+    own.owed=own.owed.filter(x=>x!==o);if(!o.late)l.name.add(this.street?.circleAt(o.x,o.z)??'potters',.5,'Paid for a jar');this.speak('From the house','Oh, you did come! I’d told my husband you wouldn’t.',8);l.host.save?.();
   }
   attach(){
     const J=globalThis.__JARS??null;if(J===this.J)return;this.J=J;if(!J)return;const own=this.own;J.changed=null;J.keep(own.broke);J.dawn(this.life.s.slot,{anew:true}); // the street of this story, not of the one before

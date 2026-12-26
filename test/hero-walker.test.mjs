@@ -103,3 +103,15 @@ test('a step is heard in the frame in which the foot comes down, walking and run
   down('KeyW');run(150);down('ShiftLeft');run(150);up('ShiftLeft');up('KeyW');run(30);assert.ok(seen.length>14,String(seen.length));
   for(const [i,side] of seen){if(i<8||i>n-20)continue;const x=h[side];assert.ok(Math.abs(x[Math.min(n-1,i+1)])<.06,'the foot is down at frame '+i+': '+x[i+1]);assert.ok(Math.max(...x.slice(Math.max(0,i-14),i))>x[i+1]+.015,'it was in the air before frame '+i)}
 });
+test('a wall that turns solid beside him lets him out gently, and a thin one still stops him at a sprint',()=>{
+  // A cheek of a stair, 40 cm wide: above it is level ground, then the way sinks along it and its top comes up past his knee.
+  world.addOBB({cx:60,cz:-4,halfW:.2,halfD:3.5,minY:-1,maxY:1});land=(x,z)=>Math.abs(x-60)<3?Math.max(0,Math.min(1,1+.6*(z+2))):0;
+  for(const run of [false,true]){
+    start(60.05,-.6);w.setThirdPerson(true);down('KeyW');if(run)down('ShiftLeft');let last=w.worldPos.x,most=0;
+    for(let i=0;i<150&&w.worldPos.z>-6;i++){tick(1);most=Math.max(most,Math.abs(w.worldPos.x-last));last=w.worldPos.x}
+    up('KeyW');if(run)up('ShiftLeft');assert.ok(most<.17,`${run?'running':'walking'}: moved aside ${(100*most).toFixed(0)} cm in one picture`);assert.ok(Math.abs(w.worldPos.x-60)>.2+w.playerRadius-.02,'he stands clear of it '+w.worldPos.x);
+  }
+  land=()=>0;world.addOBB({cx:80,cz:-12,halfW:6,halfD:.04,minY:0,maxY:3});
+  for(const yaw of [0,.5]){start(80,-2);w.yaw=yaw;down('KeyW');w._shiftAt=performance.now()-100;down('ShiftLeft');let far=0;for(let i=0;i<200;i++){tick(1);if(Math.abs(w.worldPos.x-80)<5.5)far=Math.min(far,w.worldPos.z)}
+    up('KeyW');up('ShiftLeft');assert.ok(far>-12+w.playerRadius-.05,'he got to '+far)}
+});

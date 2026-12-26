@@ -17398,7 +17398,7 @@ class WebGLRenderer {
 
 			if ( targetScene === null ) targetScene = scene;
 
-			currentRenderState = renderStates.get( targetScene );
+			currentRenderState = renderStates.get( targetScene, renderStateStack.length );
 			currentRenderState.init( camera );
 
 			renderStateStack.push( currentRenderState );
@@ -17482,6 +17482,8 @@ class WebGLRenderer {
 			} );
 
 			currentRenderState = renderStateStack.pop();
+
+			if ( renderStateStack.length > 0 ) currentRenderState = renderStateStack[ renderStateStack.length - 1 ];
 
 			return materials;
 

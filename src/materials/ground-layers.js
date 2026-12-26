@@ -5,13 +5,13 @@
 // the open ground of 406 BCE. The rock is the hard grey Acropolis limestone
 // (Higgins & Higgins, A Geological Companion to Greece and the Aegean, 1996).
 import {at as addressOf} from '../core/address.js';
+import {steadyImage} from '../core/steady-files.js';
 import {DataArrayTexture,InstancedBufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,RGBAFormat,RGFormat,SRGBColorSpace} from 'three';
 
 const size=1024,count=6;
 async function pixels(name){
   const image=new Image();image.crossOrigin='anonymous'; // as src/preload.js asks for it, or it comes twice
-  image.src=addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href);
-  await image.decode();
+  await steadyImage(image,addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href));await image.decode();
   const canvas=typeof OffscreenCanvas==='undefined'?Object.assign(document.createElement('canvas'),{width:size,height:size*count}):new OffscreenCanvas(size,size*count);
   const c=canvas.getContext('2d',{willReadFrequently:true});
   c.drawImage(image,0,0);

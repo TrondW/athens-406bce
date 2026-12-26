@@ -90,7 +90,7 @@ async function run(lock){
       await pause(300);
       const msg=game.document.getElementById('loading-text')?.textContent||'Loading Athens';
       output.value=msg;
-      if(msg.startsWith('Boot error')||performance.now()-start>420000)throw Error(msg);
+      if(msg.startsWith('The city did not load')||performance.now()-start>420000)throw Error(msg);
     }
     const engine=game.__ATHENS, renderer=engine.renderer;
     renderer.setPixelRatio(1);renderer.setSize(1440,810);

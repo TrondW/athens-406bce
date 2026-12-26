@@ -131,7 +131,7 @@ async function run(options){
     const bootStart=performance.now();
     while(!game.__READY){
       const message=game.document.getElementById('loading-text')?.textContent;
-      status(message||'Loading game…');if(message?.startsWith('Boot error')||performance.now()-bootStart>420000)throw Error(message||'Boot timed out');
+      status(message||'Loading game…');if(message?.startsWith('The city did not load')||performance.now()-bootStart>420000)throw Error(message||'Boot timed out');
       if(cancelled||hiddenDuring||bookingFailure)throw Error(bookingFailure||'Interrupted during boot');await wait(250);
     }
     const engine=game.__ATHENS;walker=game.__WALKER;

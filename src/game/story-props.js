@@ -8,6 +8,7 @@ import {loadDoorwayHerm} from '../streaming/doorway-herm.js';
 import {spots} from './story-acts.js';
 import {chests,stele} from './story-bier.js';
 import {jug,dish} from './story-vessels.js';
+import {vessels} from './story-pour.js';
 
 import {holds} from './quests.js';
 import {load} from '../living/film-loads.js';
@@ -16,6 +17,14 @@ import {spots as side} from './story-side.js';
 import {cutStump,oliveLooks} from '../plants/old-olives.js';
 import {climberMaterial,climberShape} from '../plants/climbers.js';
 import {fires} from '../materials/fire-kit.js';
+import {homeAt,homeYaw} from '../world/home-site.js';
+import {benches,table,step,around,key,DEEP,HIGH} from '../life/grain/meeting.js';
+import * as winter from '../life/grain/jar.js';
+import * as comedy from '../life/grain/play.js';
+import {market,pitch,table as board,sack as open} from '../life/grain/queue.js';
+import {strand,beach,boat} from '../life/grain/ashore.js';
+import {counter,seat,sacks,ashore} from './story-grain.js';
+import {stool as barber,corner} from '../life/grain/shave.js';
 const post=(k,x,y,z,r0,r1,l,n)=>{k.push().translate(x,y-l/2,z);cylinder(k,r0,r1,0,l,n,{capTop:true,capBottom:true});k.pop()};
 const mesh=parts=>{const g=new THREE.Group();for(const p of parts){const m=new THREE.Mesh(p.geometry,p.material);m.receiveShadow=true;m.castShadow=m.userData.castShadow=true;g.add(m)}return g};
 
@@ -77,7 +86,7 @@ const stand=()=>{const g=mesh(kit(({timber})=>{for(let i=0;i<3;i++){const a=i*2.
 // That Zeus had one here is certain, its place and shape are ours.
 function altar(){
   const g=mesh(kit(({stone})=>{boxC(stone,0,.11,0,1.75,.22,1.35,.02);boxC(stone,0,.30,0,1.16,.16,.82,.018);boxC(stone,0,.70,0,1.0,.66,.66,.012);boxC(stone,0,1.06,0,1.14,.09,.80,.018);for(const s of [-1,1])boxC(stone,s*.50,1.14,0,.12,.09,.78,.02)}));
-  const j=jug();j.position.set(.70,.22,.50);g.add(j);const d=dish();d.position.set(.36,.22,.54);g.add(d);return g;
+  const j=jug();j.position.set(.70,.22,.50);g.add(j);const d=dish();d.position.set(.36,.22,.54);g.add(d);return vessels(g,d);
 }
 // There is one Korax. Until the hero's own horse is there to take the place a
 // horse of the city stands in; check() looks again and sends him off.
@@ -130,13 +139,103 @@ function brush(){
   const g=new THREE.Group();g.layers3=[0,1,2].map(n=>{const o=mesh(kit(({timber})=>{for(let i=0;i<26-n*3;i++){const a=(i*7+n*5)%13/13,b=(i*11+n*3)%17/17,c=(i*5+n)%7/7;timber.push().translate((a-.5)*.62,.46-n*.13+(b-.5)*.13,(c-.5)*.62).rotateY(a*6.3).rotateZ(Math.PI/2+(b-.5)*.5);post(timber,0,0,0,.009+.006*c,.005,.85+.4*b,5);timber.pop()}}));g.add(o);return o});
   return g;
 }
+// The neighbours' benches: a board on two planks set on edge, with a rail between them. Each lies as the lane does.
+function bench(l){
+  return mesh(kit(({timber})=>{
+    boxC(timber,0,HIGH-.022,0,l,.044,DEEP,.008);
+    for(const s of [-1,1])boxC(timber,s*(l/2-.20),(HIGH-.044)/2-.02,0,.045,HIGH-.004,DEEP-.05,.006);
+    boxC(timber,0,.17,0,l-.36,.07,.028,.005);
+  }));
+}
+/** Benches of the plot, laid out round a point as the lane falls. */
+function lay(benches,[x0,z0],S){
+  const g=new THREE.Group(),y0=S.cast.ground(x0,z0),X=new THREE.Vector3(),Y=new THREE.Vector3(),Z=new THREE.Vector3(),M=new THREE.Matrix4();
+  for(const [a,b] of benches){
+    const [p,q]=[a,b].map(e=>{const [x,z]=homeAt(...e);return [x,S.cast.ground(x,z),z]}),o=bench(Math.hypot(a[0]-b[0],a[1]-b[1]));
+    X.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize();Z.set(X.x,X.y,X.z).cross(Y.set(0,1,0)).normalize();Y.crossVectors(Z,X);
+    o.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z));o.position.set((p[0]+q[0])/2-x0,(p[1]+q[1])/2-y0,(p[2]+q[2])/2-z0);g.add(o);
+  }
+  return g;
+}
+const street=(_,S)=>lay(benches,around.at,S);
+const boxes=list=>list.map(([a,b])=>{const [cx,cz]=homeAt((a[0]+b[0])/2,(a[1]+b[1])/2);return {cx,cz,halfW:Math.abs(a[0]-b[0])/2||DEEP/2,halfD:Math.abs(a[1]-b[1])/2||DEEP/2,rotY:homeYaw(0),h:HIGH}});
+/** A house key of the time: an iron bar bent twice, with a hook at the end that lifts the bolt, and a ring to hang it up by. A hand long. */
+function houseKey(_,S){
+  const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x4a4640,roughness:.55,metalness:.75}),add=b=>{const o=new THREE.Mesh(b,m);o.castShadow=o.receiveShadow=o.userData.castShadow=true;g.add(o)},r=.0042;
+  const way=new THREE.CurvePath(),P=[[-.062,0],[.012,0],[.018,.026],[.068,.026],[.068,.004]].map(([x,z])=>new THREE.Vector3(x,r,z));for(let i=1;i<P.length;i++)way.add(new THREE.LineCurve3(P[i-1],P[i]));
+  add(new THREE.TubeGeometry(way,60,r,8));for(const p of [P[0],P.at(-1)]){const b=new THREE.SphereGeometry(r*1.05,10,8);b.translate(p.x,p.y,p.z);add(b)}
+  const o=new THREE.TorusGeometry(.0105,.0024,8,20);o.rotateX(Math.PI/2);o.translate(-.074,.0028,0);add(o);
+  // On the bench, which lies as the lane does.
+  const [a,b]=benches[0],y=e=>S.cast.ground(...homeAt(...e)),k=(key[0]-a[0])/(b[0]-a[0]),top=y(a)+(y(b)-y(a))*k+HIGH;
+  for(const c of g.children)c.position.y=top-S.cast.ground(...homeAt(...key));g.rotation.z=0;return g;
+}
+/** The jar of the hungry winter: coarse clay, a thick lip, two bands pressed with a thumb. Inside one sees how far down the barley is. */
+function store(grain=true){
+  const {r,h}=winter.jar,g=new THREE.Group(),wall=[[.001,0],[.15,0],[.17,.02],[r*.80,h*.26],[r*.985,h*.48],[r,h*.60],[r*.93,h*.74],[r*.74,h*.88],[r*.66,h*.925],[r*.74,h*.945],[r*.78,h*.965],[r*.77,h*.99],[r*.70,h],[r*.60,h*.99],[r*.58,h*.93],[r*.64,h*.88],[r*.84,h*.74],[r*.90,h*.62]];
+  const b=new THREE.LatheGeometry(new THREE.CatmullRomCurve3(wall.map(([x,y])=>new THREE.Vector3(x,y,0)),false,'catmullrom',.3).getPoints(110).map(p=>new THREE.Vector2(Math.max(.001,p.x),p.y)),64),p=b.attributes.position,c=[],clay=new THREE.Color(0xa9714a);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),band=Math.exp(-(((y-h*.50)/.016)**2))+Math.exp(-(((y-h*.72)/.014)**2)),out=1+(.024*band+.0025*Math.sin(a*3+y*9))*(1+.35*Math.sin(a*34)*Math.min(1,band));
+    p.setX(i,x*out);p.setZ(i,z*out);const t=.80+.10*Math.sin(a*5+y*7)*Math.sin(y*23+a)+.06*Math.sin(a*41+y*57)-.16*Math.max(0,1-y/.16)+.05*band;c.push(clay.r*t,clay.g*t,clay.b*t)}
+  b.setAttribute('color',new THREE.Float32BufferAttribute(c,3));b.computeVertexNormals();
+  const pot=new THREE.Mesh(b,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.93,side:THREE.DoubleSide}));pot.castShadow=pot.receiveShadow=pot.userData.castShadow=true;g.add(pot);
+  if(!grain)return g;
+  // Barley, a little hollow where the hands go in.
+  const f=new THREE.CircleGeometry(r*.88,40).rotateX(-Math.PI/2),q=f.attributes.position,k=[];for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),n=.5+.5*Math.sin(x*310+z*97)*Math.sin(z*270-x*61);q.setY(i,h*.70+.02*Math.hypot(x,z)/r);k.push(.50+.16*n,.37+.12*n,.16+.07*n)}
+  f.setAttribute('color',new THREE.Float32BufferAttribute(k,3));f.computeVertexNormals();const m=new THREE.Mesh(f,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));m.receiveShadow=true;g.add(m);return g;
+}
+/** A dish with barley in it, more or less of it. */
+function portion(full=1){
+  const c=dish(),p=new THREE.Mesh(new THREE.SphereGeometry(.052*full**.5,20,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xb99a63,roughness:.85}));
+  p.scale.y=.24;p.position.y=.016+.006*full;p.receiveShadow=true;c.add(p);return c;
+}
+function hers(){const g=new THREE.Group(),c=portion();c.position.y=winter.hers[2];g.add(c);return g}
+/** Two benches, and a bowl on every pair of knees. */
+function suppers(_,S){
+  const o=homeAt(-1.6,1.1),g=lay(winter.benches,o,S),y0=S.cast.ground(...o);
+  // The same in every one of them; in his own what he has given himself.
+  const less=S.state.flags['w:less'];
+  winter.bowls.forEach(([u,v,h],i)=>{
+    const [x,z]=homeAt(u,v),c=portion(i?1:less==='self'?.55:less==='others'?1.2:1);c.position.set(x-o[0],S.cast.ground(x,z)-y0+h,z-o[1]);g.add(c);
+  });
+  return g;
+}
+/** A door that somebody has lifted off its pins and laid down: five boards, and on the side that is up now the two battens that hold them. */
+function door(){
+  const {w,l,h}=comedy.boat,n=5,b=w/n;
+  return mesh(kit(({timber})=>{
+    for(let i=0;i<n;i++)boxC(timber,(i-(n-1)/2)*b,h/2-.004*(i%2),0,b-.006,h,l-.012*(i%3),.005);
+    for(const s of [-1,1])boxC(timber,0,h+.014,s*(l/2-.24),w-.06,.030,.11,.006);
+    // The two pins it turned on, and the hole where the handle was.
+    for(const s of [-1,1])post(timber,-w/2+.035,h*.5+.028,s*(l/2+.035),.024,.024,.056,10);
+  }));
+}
+const crust=new THREE.Color(0xa8713a);
+/** A round loaf, cut across the top before it was baked. */
+function loaf(r,seed){
+  const g=new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI*.56),p=g.attributes.position,c=[];
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=y/r,cut=Math.min(Math.abs(x),Math.abs(z))<r*.07&&k>.45?1:0,n=.5+.5*Math.sin(x*91+seed)*Math.sin(z*77+seed*2);p.setY(i,y*.52-cut*r*.06);const t=.62+.30*k+.10*n+cut*.25;c.push(crust.r*t,crust.g*t,crust.b*(t-.06))}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}));m.castShadow=m.receiveShadow=m.userData.castShadow=true;return m;
+}
+// As big as a loaf, and straight, with his own lime on one side.
+const wallStone=(k,x,y,z,yaw=0,w=step.w,h=step.h,d=step.d)=>{k.push().translate(x,y+h/2,z).rotateY(yaw);boxC(k,0,0,0,w,h,d,.014);k.pop()};
+/** Three legs, as they all have; under one of them lies the city wall, if he put it there. */
+function supper(_,S){
+  const {w,d,h}=table,under=S.state.flags['w:stone']==='table',g=mesh(kit(({timber,stone})=>{
+    boxC(timber,0,h-.018,0,w,.036,d,.008);
+    for(const [i,[x,z]] of [[-w/2+.07,-d/2+.07],[-w/2+.07,d/2-.07],[w/2-.07,0]].entries()){const up=under&&i===2?.10:0;post(timber,x,(h-.036+up)/2,z,.024,.030,h-.036-up,10)}
+    if(under)wallStone(stone,w/2-.09,0,.02,.3,.30,.10,.20);
+  }));
+  for(const [x,z,r,s] of [[-.16,.07,.105,1],[.05,.10,.098,4],[-.05,-.09,.102,7]]){const l=loaf(r,s);l.position.set(x,h,z);l.rotation.y=s;g.add(l)}
+  const c=dish();c.scale.setScalar(.8);c.position.set(.24,h,.10);g.add(c);
+  g.lit=S=>lamp(S,'meeting-table',g,.17,h,-.10);return g;
+}
+const doorstep=()=>mesh(kit(({stone})=>wallStone(stone,0,0,0)));
 const at=(q,...ids)=>S=>{const i=S.state.step[q];return i!==undefined&&ids.includes(S.quests.byId.get(q).steps[i].id)};
 const sites=[
   {id:'jar',act:2,at:side.jar,yaw:.7,when:S=>!S.quests.done('jar')&&(S.state.step.jar===undefined||at('jar','lift')(S)),make:jar},
   {id:'jar-home',act:2,at:side.set,yaw:.7,when:S=>S.quests.done('jar')||at('jar','thanks')(S),make:jar},
   {id:'stump',act:2,at:side.stump,yaw:1.1,make:stump},
   {id:'thorns',act:2,at:[side.goat[0]+Math.sin(.9)*.95,side.goat[1]+Math.cos(.9)*.95],yaw:.9,make:thorns},
-  {id:'brush',act:2,at:side.stump,yaw:.3,when:S=>!S.quests.done('stump')&&!at('stump','word','tell')(S),make:brush},
+  {id:'brush',act:2,at:side.stump,yaw:.3,when:S=>S.props?.up?.get('brush')?.aside||!S.quests.done('stump')&&!at('stump','word','tell')(S),make:brush},
   {id:'ribbons',act:2,at:[spots.philinna[0]+Math.cos(2.09)*1.45,spots.philinna[1]-Math.sin(2.09)*1.45],yaw:2.09,make:ribbons},
   {id:'chairs',act:2,at:spots.chairs,yaw:-1.2,quest:['horse','chairs'],make:chairs},
   {id:'herm',act:2,at:spots.herm,yaw:0,make:herm},
@@ -147,6 +246,23 @@ const sites=[
   {id:'chests',act:6,at:spots.chests,yaw:spots.chests[2],make:chests},
   {id:'slab',act:6,at:spots.slab,yaw:spots.slab[2],make:stele},
   {id:'korax-led',act:6,at:spots.koraxLed,yaw:0,only:{theodoros:['both','well','horse']},make:koraxLed},
+  {id:'meeting',act:1,at:around.at,yaw:0,when:at('w-meet','bench','dusk','meet','hang','in'),make:street,solid:()=>boxes(benches)},
+  {id:'house-key',act:1,at:homeAt(...key),yaw:homeYaw(.5),when:S=>!!S.state.flags['meet:key']&&at('w-meet','meet','hang','in')(S),make:houseKey},
+  {id:'larder',act:1,at:homeAt(...winter.jar.at),yaw:.4,when:at('w-store','jar','share','eat','night'),make:()=>store(),solid:()=>{const [cx,cz]=homeAt(...winter.jar.at),{r,h}=winter.jar;return [{cx,cz,halfW:r*.9,halfD:r*.9,rotY:homeYaw(0),h}]}},
+  {id:'suppers',act:1,at:homeAt(-1.6,1.1),yaw:0,when:at('w-store','eat','night'),make:suppers,solid:()=>boxes(winter.benches)},
+  {id:'her-supper',act:1,at:homeAt(...winter.hers),yaw:0,when:S=>S.state.flags['eat:sits']&&at('w-store','eat','night')(S),make:hers},
+  {id:'meeting-table',act:1,at:homeAt(...table.at),yaw:homeYaw(Math.PI/2),when:at('w-meet','meet','hang','in'),make:supper,solid:()=>{const [cx,cz]=homeAt(...table.at);return [{cx,cz,halfW:table.w/2,halfD:table.d/2,rotY:homeYaw(Math.PI/2),h:table.h}]}},
+  {id:'play-rows',act:1,at:comedy.around.at,yaw:0,when:at('w-frogs','dusk','play'),make:(_,S)=>lay(comedy.benches,comedy.around.at,S),solid:()=>boxes(comedy.benches)},
+  {id:'play-lake',act:1,at:homeAt(...comedy.lake.at),yaw:1.1,when:at('w-frogs','dusk','play'),make:()=>store(false),solid:()=>{const [cx,cz]=homeAt(...comedy.lake.at),{r,h}=comedy.lake;return [{cx,cz,halfW:r*.9,halfD:r*.9,rotY:homeYaw(0),h}]}},
+  {id:'play-boat',act:1,at:homeAt(...comedy.boat.at),yaw:homeYaw(0),when:at('w-frogs','dusk','play'),make:door,
+    tread:()=>{const [cx,cz]=homeAt(...comedy.boat.at),a=homeYaw(0),{w,l,h}=comedy.boat;return {cx,cz,cosR:Math.cos(a),sinR:Math.sin(a),halfW:w/2,halfD:l/2,h}}},
+  {id:'play-lamp',act:1,at:homeAt(...comedy.lamp.at),yaw:homeYaw(Math.PI),when:at('w-frogs','dusk','play'),make:stand,solid:()=>{const [cx,cz]=homeAt(...comedy.lamp.at),{r,h}=comedy.lamp;return [{cx,cz,halfW:r,halfD:r,rotY:homeYaw(0),h}]}},
+  {id:'barber-stool',act:1,at:barber,yaw:corner.yaw(0),when:at('w-word','after'),make:seat,solid:()=>[{cx:barber[0],cz:barber[1],halfW:.2,halfD:.17,rotY:corner.yaw(0),h:.45}]},
+  {id:'counter',act:1,at:pitch,yaw:market.yaw(0),when:at('g-rumour','dear'),make:counter,solid:()=>{const [cx,cz]=market.at(...board.at),[ax,az]=market.at(...open);return [{cx,cz,halfW:board.w/2,halfD:board.d/2,rotY:market.yaw(0),h:board.h},{cx:ax,cz:az,halfW:.25,halfD:.25,rotY:0,h:.45}]}},
+  {id:'boat',act:1,at:strand.at(...boat.bow),yaw:0,when:at('w-boat','sacks'),make:ashore,solid:()=>{const [cx,cz]=strand.at(boat.bow[0],boat.bow[1]+boat.long*.31);return [{cx,cz,halfW:boat.wide*.46,halfD:boat.long/2,rotY:0,h:1.1}]}},
+  {id:'sacks',act:1,at:beach,yaw:0,when:at('w-boat','sacks'),make:(e,S)=>sacks(e,S,lamp),solid:()=>{const [cx,cz]=strand.at(-1.31,.80);return [{cx,cz,halfW:1.72,halfD:1.0,rotY:0,h:.8}]}},
+  {id:'doorstep',act:1,at:homeAt(...step.at),yaw:homeYaw(0),when:S=>S.quests.done('w-walls'),only:{'w:stone':'step'},make:doorstep,
+    tread:()=>{const [cx,cz]=homeAt(...step.at),a=homeYaw(0);return {cx,cz,cosR:Math.cos(a),sinR:Math.sin(a),halfW:step.w/2,halfD:step.d/2,h:step.h}}},
   {id:'horse',act:2,until:5,at:spots.korax,yaw:2.6,make:korax},
 ];
 export class Props{
@@ -157,14 +273,21 @@ export class Props{
       const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.z),q=s.quest,on=(!s.when||s.when(S))&&S.state.act>=s.act&&S.state.act<=(s.until??9)&&holds(S.state.flags,s.only)&&d<140&&(!q||S.quests.done(q[0])||(S.state.step[q[0]]??-1)>=S.quests.byId.get(q[0]).steps.findIndex(x=>x.id===q[1]));
       if(on)this.up.get(s.id)?.check?.();
       if(on&&!this.up.has(s.id)){
-        let g=null;try{g=s.make(S.xp.engine)}catch(e){console.warn('[story] '+s.id,e)}
+        let g=null;try{g=s.make(S.xp.engine,S)}catch(e){console.warn('[story] '+s.id,e)}
         this.up.set(s.id,g);if(!g)continue;
-        g.name='story:'+s.id;g.position.set(s.at[0],S.cast.ground(s.at[0],s.at[1]),s.at[1]);g.rotation.y=s.yaw;S.xp.engine.addWorld(g);g.lit?.(S);
+        g.name='story:'+s.id;g.position.set(s.at[0],S.cast.ground(s.at[0],s.at[1]),s.at[1]);g.rotation.y=s.yaw;S.xp.engine.addWorld(g);g.lit?.(S);this._stands(s,g);
         if(s.id==='slab'){const n=S.state.notes;if(n.includes('bier/name'))g.carve(true);g.bone.visible=n.includes('bier/ledge')}
-      }else if(!on&&this.up.has(s.id)&&d>(q||s.when&&!s.when(S)?0:170)){const g=this.up.get(s.id);g?.gone?.();g?.removeFromParent();S.lamps?.delete(s.id);this.up.delete(s.id)}
+      }else if(!on&&this.up.has(s.id)&&d>(q||s.when&&!s.when(S)?0:170)){const g=this.up.get(s.id);g?.gone?.();g?.removeFromParent();S.lamps?.delete(s.id);this.up.delete(s.id);this._falls(s)}
     }
     if(this.up.get('herm')&&!this.bow&&S.quests.done('ribbons')){this.bow=victorRibbon();this.up.get('herm').add(this.bow)}
   }
+  /** What is in the way of feet is so for as long as it stands there, and what one steps up on is ground. */
+  _stands(s,g){
+    const w=this.story.xp.walker,c=this.story.xp.collision,y=g.position.y;
+    if(s.solid&&c?.addOBB){const made=c.props??=new Set();if(!made.has(s.id)){made.add(s.id);for(const {h,...b} of s.solid())c.addOBB({...b,minY:y-.5,maxY:y+h+.25,tag:'story:'+s.id,blocksCamera:false,isPassable:()=>!this.up.get(s.id)})}}
+    if(s.tread&&w){const {h,...t}=s.tread();w.treads=[...(w.treads??[]),this.tread={...t,maxY:y+h}]}
+  }
+  _falls(s){const w=this.story.xp.walker;if(s.tread&&w?.treads)w.treads=w.treads.filter(t=>t!==this.tread)}
   carve(){this.up.get('slab')?.carve?.(this.story.state.flags.simias==='name')}
   tie(){if(this.up.get('herm')&&!this.bow){this.bow=victorRibbon();this.up.get('herm').add(this.bow)}}
   clear(){this.story.lamps?.clear();for(const g of this.up.values()){g?.gone?.();g?.removeFromParent()}this.up.clear();this.bow=null}

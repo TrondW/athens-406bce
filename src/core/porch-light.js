@@ -227,10 +227,19 @@ float plLight(vec3 p,vec3 n,vec3 r,float rough,vec3 sun,vec3 sunColour,vec3 day,
 export const shadeFront=/* glsl */`
 #if defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF) && NUM_DIR_LIGHT_SHADOWS > 0
   outside*=(1.-smoothstep(.45,.85,abs(N.y)))*smoothstep(.03,.12,sunward.y);
+  // Eight looks at the ground are too few: their pattern stood on every shaded wall like
+  // woven cloth. So the four pixels that are worked out together take different parts of
+  // each strip and share what they saw. The derivative of a known pattern tells which of
+  // the four this one is. Some chips give one derivative for all four: there the last pixel
+  // sees none of its neighbours, so it looks where the first one looks and three are shared.
+  vec2 odd=mod(floor(gl_FragCoord.xy),2.),at4=vec2(dFdx(odd.x)>0.?odd.x:1.-odd.x,dFdy(odd.y)>0.?odd.y:1.-odd.y);
+  bool fine=abs(dFdy(dFdx(at4.x*at4.y)))>.5;
+  float turn4=fine?.5*at4.x+.25*at4.y:fract((at4.x+2.*at4.y)/3.),pair=fine?.375:.5;
+  float seen=.17,high=1.;
   if(outside>.004){
     vec4 land=plLand(enu.xz);
     outside*=land.w;
-    float high=enu.y-land.x;
+    high=enu.y-land.x;
     // A place the field calls dim lies under a roof: rooms and house walks keep the baked light.
     float airy=dot(gi,vec3(.2126,.7152,.0722));
     outside*=(1.-smoothstep(9.,14.,high))*smoothstep(.10,.26,airy);
@@ -240,10 +249,12 @@ export const shadeFront=/* glsl */`
       // Shares of the view that four strips of ground before a wall fill, from .1 m out to 11 m.
       vec4 far=vec4(.9,2.4,5.2,11.),less=high/sqrt(high*high+far*far);
       vec4 share=.5*(vec4(high/sqrt(high*high+.01),less.xyz)-less);
-      float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+plPhase),seen=0.;
+      vec2 four=floor(gl_FragCoord.xy*.5);
+      float grain=fract(52.9829189*fract(dot(four,vec2(.06711056,.00583715)))+plPhase+turn4);
+      seen=0.;
       for(int i=0;i<8;i++){
         int k=i>>1;
-        float from=k==0?.1:far[k-1],to=far[k],u=mix(from,to,fract(grain+float(i)*.375));
+        float from=k==0?.1:far[k-1],to=far[k],u=mix(from,to,fract(grain+float(i)*pair+float(k)*.17));
         vec2 step2=away*u+along*((i&1)==0?1.:-1.)*u*(.18+.5*fract(grain*7.+float(i)*.618));
         vec3 spot=vec3(enu.x+step2.x,land.x+dot(land.yz,step2)+.22,enu.z+step2.y)+agRoot;
         vec3 sc=(plShadow*vec4(spot,1.)).xyz;
@@ -251,11 +262,20 @@ export const shadeFront=/* glsl */`
         float lit=max(rim.x,rim.y)>.49?.5:texture(directionalShadowMap[0],sc);
         seen+=.5*share[k]*lit;
       }
-      vec3 thrown=vec3(.44,.375,.285)*sunlight*sunward.y*.31831/max(agDay,vec3(.02));
-      // The baked field already holds the mean of this over a street. Keep that mean, give it its place.
-      vec3 grown=gi*mix(.84,1.06,smoothstep(.2,5.,high))+thrown*(seen-.17);
-      gi=mix(gi,max(grown,gi*.55),outside);
     }
+  }
+  if(fine){
+    seen+=(.5-at4.x)*dFdx(seen);
+    seen+=(.5-at4.y)*dFdy(seen);
+  }else{
+    vec2 to=vec2(dFdx(seen),dFdy(seen));
+    seen+=(to.x+to.y)/3.-(at4.x*at4.y>.5?0.:dot(at4,to));
+  }
+  if(outside>.004){
+    vec3 thrown=vec3(.44,.375,.285)*sunlight*sunward.y*.31831/max(agDay,vec3(.02));
+    // The baked field already holds the mean of this over a street. Keep that mean, give it its place.
+    vec3 grown=gi*mix(.84,1.06,smoothstep(.2,5.,high))+thrown*(clamp(seen,0.,1.)-.17);
+    gi=mix(gi,max(grown,gi*.55),outside);
   }
 #endif
 `;

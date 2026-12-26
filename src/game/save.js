@@ -19,6 +19,8 @@ export function clean(raw){
   s.begun=raw.begun===true;
   for(const k of ['done','items','met','notes','seen'])s[k]=words(raw[k]);
   s.flags=plain(raw.flags);
+  // Before the story asked for it by name, only the piece he had spoken told that the hill has heard of the man on the plank.
+  if(s.flags.plank===undefined&&['spoken1','spoken2','spoken3'].some(k=>s.flags[k]==='big'))s.flags.plank='said';
   for(const [k,v] of Object.entries(plain(raw.step)))if(Number.isInteger(v)&&v>=0)s.step[k]=v;
   if(typeof raw.tracked==='string')s.tracked=raw.tracked;
   if(Number.isInteger(raw.act)&&raw.act>=0&&raw.act<=60)s.act=raw.act;

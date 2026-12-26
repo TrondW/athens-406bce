@@ -17,6 +17,7 @@ const NEARER=[1,.82,.66,.52];
 const PATH=[.2,.4,.6,.8,1];
 const SOMEBODY=/^(person|resident|horse|crowd|cart)/;
 const HEAD=.28; // seconds after the feet
+const ANSWER=2.6; // an answer that was chosen takes him no longer than this
 let probe=null;
 
 /** Who he talks with. who: somebody of the crowd, or the name of one of the cast. Null if he is nowhere to be seen. */
@@ -38,13 +39,29 @@ export class Exchange{
     this.hero=hero;this.other=other;this.t=0;this.over=false;this.k=new Glide(0);this.view=new Glide(0);this.shot=null;this.tried=false;this.arc=0;this.at=0;this.o={};this.look_=[0,0];
     const p=hero.walker.worldPos;other.turn(p.x,p.z);
   }
-  says(who){if(!this.over&&this.hero.leads)this.hero.play(who==='me'?'talk':'listen')}
-  end(){if(this.over)return;this.over=true;this.other.leave();const g=this.hero.gesture;if(g&&/talk|listen/.test(this.hero.motion?.act??''))g.t=Math.max(g.t,g.time-.35);this.k.go(0,this.hero.walker.reducedMotion?0:(this.T??0)*.9)}
+  get act(){return this.hero.body?.face?.act}
+  /**
+   * who: 'me' or 'them'; text: what is said; mood: a name of hero-feelings.js. The strip shows what the other says to his answer in the same
+   * moment as the answer is chosen: he says it all the same, not too slowly, and listens after that.
+   */
+  says(who,text=null,{mood=null,chosen=false}={}){
+    if(this.over||!this.hero.leads)return;const {act}=this;
+    if(who==='me'){this.then=null;if(text&&act){const n=act.say(text,{mood});if(chosen&&n>ANSWER)act.say(text,{mood,seconds:ANSWER});this.mine=chosen}this.hero.play('talk');return}
+    if(this.mine&&act?.speaking>.15){this.then=text??'';this.felt=mood;return}
+    act?.hush();act?.hears(text,mood);this.hero.play('listen');
+  }
+  /** He has said his answer: now he listens to what is said to it. */
+  _heard(){
+    const {act,hero}=this,g=hero.gesture;if(this.then!==null&&this.then!==undefined&&!(act?.speaking>0)){const t=this.then;this.then=null;this.mine=false;act?.hears(t,this.felt);if(!this.over)hero.play('listen')}
+    // A gesture has its time; a long line has more.
+    else if(act?.speaking>.6&&hero.motion?.act==='talk'&&g&&g.t>g.time-.5&&!g.idle)hero.play('talk');
+  }
+  end(){if(this.over)return;this.over=true;this.other.leave();this.then=null;this.act?.hush();const g=this.hero.gesture;if(g&&/talk|listen/.test(this.hero.motion?.act??''))g.t=Math.max(g.t,g.time-.35);this.k.go(0,this.hero.walker.reducedMotion?0:(this.T??0)*.9)}
   /** Nothing of it is left in the picture. */
   get done(){return this.over&&this.k.still}
   /** Before the body moves. */
   body(dt){
-    this.t+=dt;if(this.over)return;const {hero}=this,p=hero.walker.worldPos,b=this.other.at();
+    this.t+=dt;if(this.over)return;this._heard();const {hero}=this,p=hero.walker.worldPos,b=this.other.at();
     if(this.other.still){const w=hero.walker,[x,y]=w.axes??[0,0];this.was??=[w.yaw,w.pitch];if(x||y||hero.now>.6||Math.hypot(wrap(w.yaw-this.was[0]),w.pitch-this.was[1])>.004)return this.end()}
 if(Math.hypot(b.x-p.x,b.z-p.z)<.2)return;
     hero.face=Math.atan2(b.x-p.x,b.z-p.z);hero.aim=null;hero.going[0]=hero.going[1]=0;

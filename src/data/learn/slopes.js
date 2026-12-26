@@ -47,13 +47,13 @@ export const places={
 };
 export const people=[
  {id:'book-prompter',name:'Philonides',called:'a man with wool in one ear',circle:'hill',at:T(-7,12.6),yaw:2.6,clip:'idle',hours:[9,18],who:{seed:4442,sex:'men',age:'elder',dress:'himation',cloth:0x7a3f4c,border:0xd0a85c,pattern:2},
-  hello:[['x','Don’t stand there. That’s where the king dies.'],['lykos','Which king?'],['x','All of them.']],
-  again:'Quietly, please. Somebody might be thinking.',told:'Now you could do it yourself. God forbid.',
+  hello:[['x','Don’t stand there. That’s where the king dies.'],['lykos','Which king?'],['x','It’s always there. I’ve only got the one door.']],
+  again:'Quiet, please! We’re trying to remember something.',told:'You’ve seen how it all works. Don’t tell your friends. They’ll only look for the ropes.',
   asks:[
-   {say:'What do you do here?',then:[['x','I teach fifteen men to turn round at the same time. After four months they can do it. Then the festival is over.'],['x','It’s no different from the army, except that here somebody notices.']]},
-   {say:'Who pays for all this?',then:[['x','A rich man who’d rather have paid for a warship. The warship is cheaper, and nobody hisses at it.']]},
-   {say:'I’ve looked through a mask.',want:{known:'theatre/masks'},then:[['x','Then you know. We had one who walked off the edge at the Lenaia, in the middle of a curse. He finished it from below. First prize.']]},
-   {say:'Does the crane ever go wrong?',want:{known:'theatre/crane'},then:[['x','We had Hermes hanging there for the whole of a choral ode. He turned, slowly. He blessed the audience each time he came round.'],['x','People still ask whether we’ll do that again.']]},
-   {say:'How many did you say fit in?',want:{known:'theatre/seats'},then:[['x','It depends who’s asking. The man who sells the places says four thousand. The man who collects from him says seven.']]},
+   {say:'What do you do here?',then:[['x','I teach fifteen men to turn round at the same time. It takes me four months. Then they do it once, in front of everybody, and it’s over.']]},
+   {say:'Who pays for all this?',then:[['x','One rich man, every time. It’s his turn, so he has to. They get a choice, you see, it’s a play or a warship. This one wanted the ship. He comes and sighs at the costumes.']]},
+   {say:'I’ve looked through one of the masks.',want:{known:'theatre/masks'},then:[['x','Then you know what it’s like. You can’t see your own feet! We had one who walked straight off the edge, in the middle of a curse. He finished the curse down there. We won.']]},
+   {say:'Does the crane ever go wrong?',want:{known:'theatre/crane'},then:[['x','It got stuck once with Hermes on it. He hung there for a whole choral song, going round and round, and every time he came past he blessed the audience.'],['x','They thought it was meant. People still come and ask me if we’ll do it again.']]},
+   {say:'How many people get in here?',want:{known:'theatre/seats'},then:[['x','The man who sells the places says four thousand. He has to pay by the head. The man he pays it to has counted seven.']]},
   ]},
 ];

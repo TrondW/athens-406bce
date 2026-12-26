@@ -1,0 +1,95 @@
+/* Pages about his clothes. He himself is the picture: the sheet stands at one side, no veil lies over the city,
+   and where the screen is narrow the sheet is below him. Colours and letters: src/ui/look.css. */
+.wear.seen{display:block;padding:0;background:none}
+.wear.seen .leaf-in{position:absolute;right:0;top:0;bottom:0;width:min(560px,46vw);max-height:none;z-index:1}
+.wear-field{position:absolute;inset:0;cursor:grab;touch-action:none}.wear-field:active{cursor:grabbing}
+.wear-hint{position:absolute;left:0;right:min(560px,46vw);bottom:max(22px,env(safe-area-inset-bottom));z-index:1;margin:0;padding-left:max(24px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;pointer-events:none}
+.xp .wear-hint button,.xp .wear-words button{pointer-events:auto;min-height:44px;padding:11px 18px 9px;background:var(--olive);color:var(--white);font:600 calc(18px*var(--words))/1.3 var(--name)}
+.xp .wear-hint button:hover,.xp .wear-words button:hover{background:var(--olive-mid)}
+.wear-hint .keys{padding:6px 8px 6px 12px;background:var(--olive);color:var(--white)}
+.wear .leaf-head{padding-right:124px}.wear.seen .leaf-head h2{font-size:calc(26px*var(--words));padding-right:0}
+/* On a small screen what he costs stands beside the name, where the sum itself has rolled out of sight; and the button that turns
+   him is an arrow at the edge of the picture, where no arm of his comes. */
+.wear .tag{display:none}
+/* The sheet goes away for a while, and comes back. */
+.wear.seen .leaf-in,.wear.seen .wear-hint{transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.wear.seen.gone .leaf-in{transform:translateX(104%);visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.8,.4),visibility 0s .5s}
+.wear.seen.gone .wear-hint{opacity:0;visibility:hidden}
+/* Before the lens stands he is the whole picture: the sheet waits beside it, and so do the words of a moment while his hands are full. */
+.wear.seen.coming .leaf-in{transform:translateX(104%);visibility:hidden;transition:none}.wear.seen.coming .wear-hint{opacity:0;visibility:hidden}
+.wear-words{transition:opacity .3s}.wear-words.wait{opacity:0;visibility:hidden}
+.wear-words{position:absolute;left:50%;bottom:max(6vh,28px);transform:translateX(-50%);z-index:2;margin:0;display:flex;align-items:center;gap:22px;width:max-content;max-width:min(860px,92vw);padding:14px 16px 14px 24px;background:var(--olive);color:var(--white);font:calc(21px*var(--words))/1.4 var(--read)}
+.xp .wear-words button{flex:none;background:var(--olive-up)}
+/* A garment on its peg, in its own colours, on olive: silver would make every wool look grey. */
+.pegs{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;margin:0 0 16px}
+.xp .leaf .peg{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:10px 8px 11px;background:var(--olive-up);color:var(--white);text-align:center;font:calc(16px*var(--words))/1.25 var(--read)}
+.xp .leaf .peg:hover{background:var(--olive-mid)}.xp .leaf .peg:focus-visible{outline:3px solid var(--olive-mid)!important;outline-offset:2px}
+.peg b{font:600 calc(16px*var(--words))/1.2 var(--name);letter-spacing:.012em}
+.peg span:not(.cloth-pic){color:var(--pale)}.xp .leaf .peg:hover span{color:var(--white)}
+.xp .leaf .peg.on{box-shadow:inset 0 0 0 3px var(--leaf)}.xp .leaf .peg.picked{background:var(--olive-mid)}.xp .leaf .peg.picked span{color:var(--white)}
+.peg .worn{color:var(--leaf)}.xp .leaf .peg.away .cloth-pic,.xp .leaf .peg[disabled] .cloth-pic{opacity:.45}.xp .leaf .peg[disabled]{cursor:default}
+.peg .far{text-decoration:underline dotted;text-underline-offset:3px}
+.cloth-pic{display:block;width:100%;max-width:138px;aspect-ratio:5/4}.cloth-pic svg{display:block;width:100%;height:100%}
+.cloth-pic.large{max-width:none;padding:12px;background:var(--olive-up);box-sizing:border-box}
+.pegs.on-counter{padding:14px;margin-bottom:8px;background:var(--olive-up)}
+/* One piece. */
+.wear .piece{display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:20px;align-items:start;margin-bottom:14px}
+.wear .piece h3{margin:0;font:600 calc(26px*var(--words))/1.1 var(--name)}.wear .piece p,.wear .chosen p{margin:8px 0 0}
+.wear .greek{color:var(--soft);font-size:calc(18px*var(--words))}
+.wear .known{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--rule);font:calc(18px*var(--words))/1.45 var(--read)}
+.wear .does{margin-bottom:14px}.wear .asks small{margin-right:10px}
+.wear .work{margin-top:4px}
+.wear .mood{display:flex;align-items:center;gap:14px;margin:12px 0}.wear .mood .pebbles{margin:0}
+/* What he wears. */
+.wear-tabs{display:flex;gap:4px;margin:-4px 0 18px;border-bottom:2px solid var(--olive)}
+.xp .leaf .wear-tabs button{min-height:44px;padding:10px 16px 8px;color:var(--ink);font:600 calc(18px*var(--words))/1.3 var(--name)}
+.xp .leaf .wear-tabs button:hover{background:var(--silver-2)}.xp .leaf .wear-tabs .on{background:var(--olive);color:var(--white)}
+/* What he has just touched never rolls away: it stands under the head of the sheet, and where the thumb is on a phone. */
+.wear .leaf-foot.chosen{display:block;padding:14px 30px;background:var(--silver-2);border-top:0}
+.wear .leaf-foot.does,.wear .chosen .does{display:flex;flex-wrap:wrap;gap:8px;margin:0}.wear .chosen .does:not(:empty){margin-top:12px}
+.wear.seen .leaf-in:has(.chosen){grid-template-rows:auto auto minmax(0,1fr)}
+.wear.seen .leaf-foot.chosen{grid-row:2;min-height:calc(158px*var(--words));box-sizing:border-box}.wear.seen .leaf-in:has(.chosen) .leaf-body{grid-row:3}
+.wear .chosen .does:empty{display:none}.xp .leaf .chosen button.do{background:var(--silver);color:var(--ink)}.xp .leaf .chosen button.do:hover{background:var(--silver-3)}
+.wear .chosen .known{max-height:24vh;overflow:auto}.wear .leaf-in:has(.chosen) .peg{scroll-margin:34px 0 26px}
+/* Groups of one or two pieces stand beside each other: the sheet is full before it has to roll. */
+.wear .leaf-in:has(.chosen) .leaf-body{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 22px}.wear .leaf-in:has(.chosen) .wear-tabs{flex:0 0 100%}
+.wear .leaf-in:has(.chosen) .pegs{display:flex;flex-wrap:wrap}.wear .leaf-in:has(.chosen) .peg{width:150px}
+.wear .chosen h4{margin:0;font:600 calc(21px*var(--words))/1.2 var(--name)}
+.wear .chosen .seen{margin:0;font:calc(21px*var(--words))/1.4 var(--read)}
+.wear section h3{margin:0 0 7px;font:600 calc(18px*var(--words))/1.2 var(--name)}
+@media (max-width:860px),(max-aspect-ratio:1/1){
+  .wear.seen .leaf-in{left:0;right:0;top:auto;width:100vw;height:min(55vh,580px);max-height:none}
+  .wear.seen .leaf-head{padding:8px 18px 28px}.wear.seen .leaf-head h2{font-size:calc(21px*var(--words));padding-right:110px}.wear.seen .leaf-close{top:-5px;right:8px}
+  .wear-tabs{margin-bottom:12px}.xp .leaf .wear-tabs button{flex:1;padding:10px 8px 8px;text-align:center;font-size:calc(16px*var(--words))}.wear.seen .leaf-in:has(.chosen){grid-template-rows:auto minmax(0,1fr) auto}.wear.seen .leaf-foot.chosen{grid-row:3;min-height:0;padding:10px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--rule)}.wear.seen .leaf-in:has(.chosen) .leaf-body{grid-row:2}.wear .leaf-foot.does{padding:10px 18px max(12px,env(safe-area-inset-bottom))}.wear .chosen p{margin-top:3px;font-size:calc(16px*var(--words))}.wear .chosen .does:not(:empty){margin-top:8px}.xp .leaf .chosen button.do,.xp .leaf .leaf-foot.does button.do{padding:10px 13px 8px;font-size:calc(16px*var(--words))}.wear.seen .leaf-body{padding-top:12px}.wear .leaf-in:has(.chosen) .leaf-body{gap:0 14px}.wear .leaf-in:has(.chosen) .peg{width:108px}.wear .chosen .from{display:none}
+  /* Over the sheet it would lie on his hem. */
+  .wear-hint{right:auto;padding-left:max(12px,env(safe-area-inset-left));bottom:calc(min(55vh,580px) + 14px)}.wear-hint .keys,.wear.seen .leaf-head small{display:none}
+  .wear.seen .leaf-body{padding-bottom:34px;scroll-padding-bottom:34px}
+  .wear.seen.gone .leaf-in,.wear.seen.coming .leaf-in{transform:translateY(104%)}
+  .wear .piece{grid-template-columns:104px 1fr;gap:14px}.cloth-pic.large{padding:6px}.pegs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  /* What he holds up over the sheet needs no drawing below it, and the buttons come before the thumb has to go looking. */
+  .wear .piece.in-hand{display:block;margin-bottom:8px}.wear .in-hand .cloth-pic{display:none}.wear .in-hand h3,.wear .in-hand .greek{display:inline;margin-right:12px}.wear .in-hand p{margin-top:4px}
+  .xp .wear .says{margin-bottom:10px;font-size:calc(18px*var(--words))}.wear .piece h3{font-size:calc(21px*var(--words))}.wear .sum{margin:0 0 10px;gap:10px}
+  .wear-words{flex-direction:column;gap:12px;padding:16px;width:auto;left:4vw;right:4vw;transform:none;text-align:center}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){.wear .chosen .from{display:none}.wear.seen .leaf-head{height:auto}.wear.seen .leaf-in{top:0;bottom:0;left:auto;right:0;width:54vw;height:auto}.wear-hint{right:54vw;left:0;bottom:12px}.wear.seen .leaf-head{padding:9px 18px 27px}.wear.seen .leaf-head small{display:none}.wear.seen .leaf-close{top:-3px}.wear .piece.in-hand{display:block;margin-bottom:8px}.wear .in-hand .cloth-pic{display:none}.wear .in-hand h3,.wear .in-hand .greek{display:inline;margin-right:12px}.xp .wear .says{margin-bottom:8px;font-size:calc(18px*var(--words))}.wear .piece h3{font-size:calc(21px*var(--words))}}
+@media (max-width:860px),(max-aspect-ratio:1/1),(max-height:520px){
+  .xp .wear-hint button{width:44px;height:44px;padding:0}.wear-hint button span{display:none}
+  .wear-hint button::before{content:'';display:block;width:24px;height:24px;margin:auto;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 4.6 0 1 1-4.6-4.2M12.4 4.6l3.4 3.2-3.6 3'/%3E%3C/svg%3E") center/contain no-repeat}
+  .wear .tag{display:inline-block;margin-right:12px;font:600 calc(18px*var(--words))/1.2 var(--name)}.wear .in-hand .greek{display:none}
+  /* The lowest row and the line under it are seen whole: only what comes after them fades. */
+  .wear.seen .leaf-body{mask-image:linear-gradient(#000 calc(100% - var(--more)*.35),#0000)}
+  .xp .leaf .peg{padding:8px 4px 9px;text-wrap:balance}
+}
+@media (max-height:700px) and (max-aspect-ratio:1/1),(max-height:520px){
+  .wear .pegs{margin-bottom:10px}.wear .pegs:not(.on-counter) .cloth-pic{max-width:74px}
+}
+/* His own clothes in the satchel, in their colours and under their names. */
+.xp .market .lies.cloth-of-his{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:auto;min-height:96px;padding:6px 4px 5px;box-sizing:border-box}
+:is(.market .lies.cloth-of-his) .cloth-pic svg[viewBox="0 0 200 160"]{filter:none}
+.market .counter.for-others{background:var(--olive)}.market .lies.cloth-of-his .word{font-size:calc(16px*var(--words))}.market .lies.cloth-of-his .cloth-pic{max-width:92px}.market .does .do.main{order:-1}
+@media (pointer:coarse){.wear-hint .keys,.wear .leaf-close .key,.wear .leaf-close kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.wear.seen .leaf-in{transition:none}}
+.still .wear.seen .leaf-in{transition:none}
+/* The cloth that goes past the lens while he changes (sweep.js): under the sheet, over the city. Two and a half pictures long. */
+.wear-sweep{position:absolute;left:-6%;top:0;width:112%;height:250%;z-index:6;pointer-events:none;overflow:visible;will-change:transform;transform:translate3d(0,102%,0);transform-origin:50% 50%}
+.wear-sweep canvas{display:block;width:100%;height:100%}

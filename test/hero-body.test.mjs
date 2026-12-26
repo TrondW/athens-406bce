@@ -33,9 +33,30 @@ test('nothing on him strays: gestures',()=>{
   }
   motion.gesture=null;
 });
-test('no part of the stride stands still: every mark of the walk differs from the one before it',async()=>{
+// Until round 10 this read the marks of the one recorded walk, legs and all. That clip is gone: trunk and arms are tables now and the legs follow
+// the feet, so the same is asked, with the same limit, of what is drawn: 48 pictures of one stride, at each of his paces.
+test('no part of the stride stands still: every mark of every pace differs from the one before it',async()=>{
   const {buildRider}=await import('./support/city-rig.mjs'),{AthensCollisionWorld}=await import('../src/core/collision_world.js');
-  const g=(await buildRider({world:new AthensCollisionWorld(),floor:()=>0})).hero.motion.walk,B=g.bones,N=g.pelvis.length/3,all=[];
-  for(let i=0;i<N;i++){let s=0;for(let b=0;b<B;b++){let q=0;for(let j=0;j<4;j++)q+=g.q[4*(i*B+b)+j]*g.q[4*((i+1)%N*B+b)+j];s+=2*Math.acos(Math.min(1,Math.abs(q)))}all.push(s)}
-  assert.ok(Math.min(...all)>.2,'a frozen mark: '+all.map(v=>v.toFixed(2)).join(' '));
+  const {motion:m,body:b}=(await buildRider({world:new AthensCollisionWorld(),floor:()=>0})).hero,list=b.pose.list.slice(1);
+  for(const v of [1.5,2.4,4.6,6.5]){
+    m.place(0,0,0,0,()=>0);let z=0;const go=dt=>{z+=v*dt;m.update(dt,{x:0,y:0,z,vx:0,vz:v,vy:0,grounded:true,aim:0,ground:()=>0,look:[0,0]})};
+    for(let i=0;i<240;i++)go(1/60);
+    const dt=2*m.stride/v/48,all=[];let was=null;
+    for(let i=0;i<=48;i++){go(dt);const now=list.map(b=>b.q.clone());if(was)all.push(now.reduce((s,q,k)=>s+2*Math.acos(Math.min(1,Math.abs(q.dot(was[k])))),0));was=now}
+    assert.ok(Math.min(...all)>.2,`a frozen mark at ${v}: `+all.map(v=>v.toFixed(2)).join(' '));
+  }
+});
+test('his limbs for the smoothing of the picture reach as far as he does: a glance aside turns all of his hair',()=>{
+  // The ends stood in metres in a skeleton that counts in centimetres: the upper half of his head did not turn, and a line cut through his hair.
+  motion.place(0,0,0,0,()=>0);body.reset();for(let i=0;i<30;i++){motion.update(1/60,{x:0,y:0,z:0,vx:0,vz:0,grounded:true,vy:0,ground:()=>0,look:[0,0]});body.follow(1/60,motion)}
+  body.pose.write();body.root.updateMatrixWorld(true);const d=new T.Vector3();
+  const list=body.limbs().map(({o,end,r})=>{const a=new T.Vector3().setFromMatrixPosition(o.matrixWorld),b=end.isObject3D?new T.Vector3().setFromMatrixPosition(end.matrixWorld):end.clone().applyMatrix4(o.matrixWorld);return {a,ab:b.sub(a),r}});
+  for(const l of list)assert.ok(l.ab.length()>.05,'a limb of '+l.ab.length().toFixed(3)+' m');
+  let hairs=0;body.root.traverse(m=>{
+    if(m.name!=='hero-hair')return;const n=m.geometry.attributes.position.count;
+    for(let i=0;i<n;i+=97){m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);let best=1,of=-1;
+      list.forEach(({a,ab,r},k)=>{const t=Math.min(1,Math.max(0,d.copy(v).sub(a).dot(ab)/ab.lengthSq())),far=d.addScaledVector(ab,-t).lengthSq()/r/r;if(far<best){best=far;of=k}});
+      assert.equal(of,3,'hair at '+v.toArray().map(x=>x.toFixed(3)));hairs++}
+  });
+  assert.ok(hairs>1000);
 });

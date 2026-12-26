@@ -53,7 +53,7 @@ export const CAST={
 };
 
 // Tools a movement carries. A person who owns them takes them up for it.
-const WORK={chisel:['mallet','chisel'],write:['tablet','stylus'],lean:['staff'],guard:['spear'],wheel:['wheel']},TOOLS=new Set(Object.values(WORK).flat());
+const WORK={chisel:['mallet','chisel'],write:['tablet','stylus'],lean:['staff'],standStaff:['staff'],guard:['spear'],wheel:['wheel']},TOOLS=new Set(Object.values(WORK).flat());
 /** How each of them stands when nothing else is asked: 'idle' means this. */
 const STANDS={mikon:'behind','zea-woman':'clasp',clerk:'standR',myrto:'hip',pamphilos:'lean',philinna:'hip',simias:'clasp',kerdon:'folded'};
 /** Who can swim. A boy of the harbour can (life/days/deck.js: they dive for coins off the mole); the others wait where it gets deep. */
@@ -67,6 +67,7 @@ const OWNS={clerk:['tablet','stylus'],kerdon:['mallet','chisel'],pamphilos:['sta
 export class Cast{
   constructor({town=()=>globalThis.__FOLK,ground=()=>0,sea=()=>-1e9,player=()=>({x:1e9,y:0,z:1e9}),facing=()=>0,free=()=>true,warm=null}={}){
     Object.assign(this,{town,ground,sea,player,facing,free,warm});this.people=new Map();this.extras=new Set();this.faces=new Map();this.t=0;
+    this.played=null; // the one of them whom the hero plays himself (game/hero-scene.js): he is here for everybody, and not drawn
   }
   get folk(){return this.town()?.folk}
   get life(){return this.town()?.life}
@@ -193,7 +194,7 @@ export class Cast{
   }
 
   _act(p,act){
-    const clips=this.folk.sexes[p.look.sex].clips;if(!clips[act])act='idle';const own=STANDS[p.id.slice(6)];if(act==='idle'&&clips[own])act=own;
+    const clips=this.folk.sexes[p.look.sex].clips;if(!clips[act])act=/^sit/.test(act)?'sit':'idle';const own=STANDS[p.id.slice(6)];if(act==='idle'&&clips[own])act=own;
     if(p.act===act)return;p.was=p.act;p.wasTime=p.time;p.mix=1;p.act=p.base=act;p.time=.3+(p.id.length*1.7)%2;
     const sits=/^sit/.test(act);p.sit=sits?1:0;p.seat=sits;this._hold(p);
   }
@@ -206,7 +207,7 @@ export class Cast{
     const folk=this.folk,life=this.life;if(!folk||!life)return;
     this._face(s.id);
     const look=this._look(s.id,s.who),clips=folk.sexes[look.sex].clips,act=clips[s.want]&&s.want!=='idle'?s.want:clips[STANDS[s.id]]?STANDS[s.id]:'idle',sits=/^sit/.test(act);
-    const p=s.p={id:'story:'+s.id,look,x:s.x,z:s.z,y:s.fixedY??this.ground(s.x,s.z),yaw:s.yaw,shown:true,act,was:act,base:act,time:1+(s.id.length*3.1)%4,wasTime:0,mix:0,walk:0,phase:0,
+    const p=s.p={id:'story:'+s.id,look,x:s.x,z:s.z,y:s.fixedY??this.ground(s.x,s.z),yaw:s.yaw,shown:this.played!==s.id,act,was:act,base:act,time:1+(s.id.length*3.1)%4,wasTime:0,mix:0,walk:0,phase:0,
       pitch:0,lean:0,twist:0,gaze:0,sit:sits?1:0,seat:sits,rest:0,wantGaze:0,wantPitch:0,eyes:0,watching:null,post:{talk:false,story:true},
       own:s.things,things:[],face:new Float32Array(8),nod:0,breath:0};
     this._hold(p);p.manner=this._manner(s,look);

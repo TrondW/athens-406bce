@@ -29,8 +29,11 @@ button,.stop-card button{-webkit-user-select:none;user-select:none}
 #loading-bar{height:100%;background:var(--branch);border-radius:0;transition:width .5s}
 #loading-text{font:16px/1.4 var(--read);color:var(--pale);min-height:1.4em}
 /* The title is there from the first moment; the city catches up. */
+/* Opened by a link, with the notes and the bar under the title: in a low window the title must not leave it at the top. */
+@media(min-width:821px){#loading:not(.early):not(.ready) .loading-card{bottom:auto;top:max(46px,calc(50% - 356px))}}
 .loading-again{margin:.7em 0 0;font:16px/1.4 var(--name);color:var(--white)}
 .loading-again button{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--leaf);padding:.55em .1em;cursor:pointer}
+.loading-again.failed button{display:block;margin:.35em 0 0}
 .loading-again button:focus-visible{outline:2px solid var(--leaf);outline-offset:3px}
 #loading.early .loading-wait{position:fixed;right:0;bottom:0;width:min(286px,60vw);box-sizing:border-box;padding:8px 22px 10px;background:var(--olive)}
 #loading.early .loading-notes{display:none}#loading.early .loading-track{width:100%;margin:0 0 3px}
@@ -389,7 +392,7 @@ body:not(.in-story) .story-only{display:none!important}
 .touch .xp :is(.aside,.voice){bottom:auto;top:calc(116px + env(safe-area-inset-top))}
 .voice[hidden]{display:none}.voice.out{opacity:0;animation:none}.voice.told{font-style:italic}
 .voice small{display:block;color:var(--leaf);font:500 calc(16px*var(--words))/1.4 var(--read)}
-:is(.talking,.in-menu,.at-title,.narrating,.taking-photo) .voice{visibility:hidden}
+:is(.talking,.in-menu,.at-title,.narrating,.taking-photo) .voice,.xp:has(>.leaf) .voice{visibility:hidden}
 
 /* The graphics card came back empty: the page opens again. */
 .lost-picture{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--night);color:var(--pale);font-size:18px;text-align:center;padding:24px}

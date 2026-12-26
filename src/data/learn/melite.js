@@ -239,21 +239,21 @@ export const places={
 };
 export const people=[
  {id:'book-turnkey',name:'Sosias',called:'a doorkeeper with a ring of keys',circle:'hill',at:S(1.6,15.6),yaw:.1,clip:'idle',hours:[7,19],who:{seed:4494,sex:'men',age:'elder',dress:'tunic',cloth:0x5f5a50,border:0x3a332a,pattern:0},
-  hello:[['x','Visit, delivery, or staying?'],['lykos','Visit.'],['x','They all say that.']],
-  again:'Still visiting?',told:'If you ever have to come here for longer, I’ll give you the one with the morning sun.',
+  hello:[['x','Are you visiting, or delivering, or staying?'],['lykos','Visiting.'],['x','That’s what they all say.']],
+  again:'Still only visiting?',told:'If you ever do have to stay, tell them you want the end one. It gets the sun in the mornings.',
   asks:[
-   {say:'Is anyone in there?',then:[['x','Two debtors and a man who bit a clerk. They’re playing knucklebones. The clerk came yesterday and joined in.']]},
-   {say:'Is it a hard job?',then:[['x','You open, you shut. The hard part is in between. They want to tell you things.']]},
-   {say:'One portion, never more.',want:{known:'poros-building/cups'},then:[['x','You’ve looked. … It’s ground fresh. My father taught me: whoever has to do something like that should at least do it so that it doesn’t have to be done twice.']]},
-   {say:'There’s a bath.',want:{known:'poros-building/basin'},then:[['x','That was here before me. I scrub it. You wouldn’t believe how many say thank you.']]},
+   {say:'Is there anybody in there?',then:[['x','Two men who owe money, and one who bit a clerk. They’re playing knucklebones. The clerk came yesterday to see that he was locked up properly, and now he’s playing as well.']]},
+   {say:'Is it a hard job?',then:[['x','No. You open it, and you shut it. But they talk to you. They’re on their own in there, so they talk, and then you go home and you’ve got it all in your head.']]},
+   {say:'You only grind one cup at a time.',want:{known:'poros-building/cups'},then:[['x','You’ve been in there. Yes. Fresh every time, and the right amount. My father taught me that. He said, if you’ve got to do it, then don’t let it take them all night.']]},
+   {say:'There’s a bath.',want:{known:'poros-building/basin'},then:[['x','I scrub it out myself. They can have one before. Most of them do. And they say thank you, you know. You wouldn’t think they would.']]},
   ]},
  {id:'book-old-herald',name:'Theokles',called:'an old herald without a voice',circle:'hill',at:P(-6.4,15.4),yaw:-.6,clip:'idle',hours:[8,18],who:{seed:4495,sex:'men',age:'elder',dress:'himation',cloth:0xb7a98c,border:0x7c2f24,pattern:1},
-  hello:[['x','Closer. I’ve only got a little left.'],['lykos','What happened to your voice?'],['x','I gave it to the Assembly. Forty years. They never gave it back.']],
-  again:'Closer.',told:'I’ve got one good shout left. I’m keeping it. You’ll hear it.',
+  hello:[['x','Come closer. I can’t talk any louder than this.'],['lykos','What happened to your voice?'],['x','Forty years in the Assembly, that’s what. And always into the wind.']],
+  again:'Closer.',told:'I’ve got one good shout left in me, I think. I’m saving it. You’ll know when you hear it.',
   asks:[
-   {say:'What was the worst day?',then:[['x','The ones when they all agreed.']]},
-   {say:'Who spoke best?',then:[['x','A charcoal burner from Acharnai. Three sentences. Nobody knows his name, the thing was voted, and it was right. That was in the fourth year.']]},
-   {say:'I’ve stood on the step.',want:{known:'pnyx/step'},then:[['x','And?'],['lykos','My knees.'],['x','That’s what it’s for. The ones without knees are the dangerous ones.']],note:'The ones whose knees don’t shake are the dangerous ones, says the old herald.'},
-   {say:'I was here on the day of the generals.',want:{known:'pnyx/generals'},then:[['x','I called the vote.'],['x','One can ask that question in such a way that people hear the answer. I’ve thought about that a good deal.']]},
+   {say:'What was the worst day?',then:[['x','They were all bad when everybody agreed. Everybody agreed about Sicily.']]},
+   {say:'Who was the best speaker?',then:[['x','There was a charcoal burner, from Acharnai. He stood up and he said three sentences, and they voted for it, and it worked. I never got his name. I asked him to say it louder.']]},
+   {say:'I’ve stood on the step.',want:{known:'pnyx/step'},then:[['x','How was it?'],['lykos','My knees went.'],['x','Good. Mine did, every single time. You want to look out for the ones who like it up there.']],note:'Look out for the ones who like it up on the step, says the old herald.'},
+   {say:'I was here on the day of the generals.',want:{known:'pnyx/generals'},then:[['x','I had to call the vote.'],['x','You can say it so that they hear which hand you want. I tried not to. I’ve been over it and over it. I don’t know if I managed.']]},
   ]},
 ];

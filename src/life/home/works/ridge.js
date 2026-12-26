@@ -12,15 +12,15 @@ export default class Ridge extends Bench{
   }
   press(n,down){
     if(!down||(n!=='left'&&n!=='right'))return;const side=n==='left'?'l':'r',other=side==='l'?'r':'l',lead=this[side]-this[other];
-    if(lead>=2){this.off+=1;this.say(n==='left'?'The left is too high. Now the right.':'The right is too high. Now the left.');return}
-    if(this[side]>=HIGH)return this.say('That end is up. It rests on the wall.');
+    if(lead>=2){this.off+=1;this.say(n==='left'?'The left’s too high! Now the right!':'The right’s too high! Now the left!');return}
+    if(this[side]>=HIGH)return this.say('That end’s up! It’s on the wall!');
     this[side]=Math.min(HIGH,this[side]+1);this.n++;this.off+=Math.max(0,Math.abs(this.l-this.r)-1)*.6;this.life.host.sound?.('next');
-    if(this.l>=HIGH&&this.r>=HIGH){const s=1-this.off/(this.calm?22:14);return this.finish(s,s>.8?'It drops into its bed with one sound. The man who shouted is given the first cup.':'It is up. Somebody’s thumb will be black tomorrow.')}
+    if(this.l>=HIGH&&this.r>=HIGH){const s=1-this.off/(this.calm?22:14);return this.finish(s,s>.8?'It drops into place, first go. Everybody gets a drink, and the man who did the shouting has lost his voice.':'It’s up. Somebody’s got his thumb squashed.')}
   }
   // Now and then one end tires and sinks a hand. The caller has to see it.
   step(dt){
     this.sl+=(this.l-this.sl)*Math.min(1,dt*7);this.sr+=(this.r-this.sr)*Math.min(1,dt*7);const d=Math.abs(this.l-this.r);if(d>=2)this.off+=dt*.5;
-    if(!this.calm&&(this.slip-=dt)<=0){this.k++;this.slip=3.4+grain(this.k)*1.6;const side=grain(this.k,4)>.5?'l':'r';if(this[side]>0&&this[side]<HIGH){this[side]-=1;this.say(side==='l'?'The left is slipping.':'The right is slipping.')}}
+    if(!this.calm&&(this.slip-=dt)<=0){this.k++;this.slip=3.4+grain(this.k)*1.6;const side=grain(this.k,4)>.5?'l':'r';if(this[side]>0&&this[side]<HIGH){this[side]-=1;this.say(side==='l'?'The left’s slipping!':'The right’s slipping!')}}
   }
   draw(c,w,h){
     const k=SILVER,small=w<620,base=frieze(c,w,h),W=Math.min(w*(small?.86:.80),1000),x=(w-W)/2,top=h*.30,low=base-h*.09,at=v=>low-(low-top)*v/HIGH,H=Math.min(h*.31,w*(small?.27:.2)),t=small?34:48;

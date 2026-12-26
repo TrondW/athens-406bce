@@ -11,6 +11,7 @@ import {buildAcropolisPavingTerraces,buildPhotogrammetryAcropolisCliffs,buildAcr
 import {promX,promZ,promYaw,spine,votivePlatforms} from '../src/world/summit-paving.js';
 import {porosHalfWidth,promachosPodium} from '../src/arch/promachos-podium.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
+import {earlyWall} from '../src/arch/entrance-court.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 
 const previous=globalThis.fetch;
@@ -98,6 +99,15 @@ test('the terrace walls hold back higher ground and the surveyed flights climb i
   assert.ok(rise>3.2);
 });
 
+test('every stone of the early wall is one skin, and its face stays within a hand of the wall',()=>{
+  const g=earlyWall(()=>148.6),{position,normal}=g.attributes,ids=g.index.array,seen=new Map();
+  // Light broke on every triangle when each had its own corners. Now those of a face share theirs.
+  for(const i of ids)seen.set(i,(seen.get(i)??0)+1);
+  const shared=[...seen.values()].filter(n=>n>=4).length;
+  assert.ok(shared>position.count*.4,`${shared} of ${position.count} corners belong to four triangles or more`);
+  for(let i=0;i<normal.count;i++)assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<1e-3);
+  assert.ok(ids.length/3<80000,`${ids.length/3} triangles`);
+});
 test('all six headers of every western tread clear the hill and agree with the walking surface',()=>{
   const stairs=site.getObjectByName('acropolis:west-approach-stairs');
   const {position:p,normal:n}=stairs.geometry.attributes;

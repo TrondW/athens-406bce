@@ -7,19 +7,19 @@
 // he has found by turning the thing over, a ship that people talk about. The
 // page never offers one that he does not have.
 export const kinds={
-  harbour:{pull:.46,say:x=>x.place==='port'?'“Up in the city it is '+x.price+'.”':'“In the harbour it is '+x.price+'.”'},
-  rival:{pull:.4,say:x=>'“'+x.who+' asks '+x.price+'.”'},
+  harbour:{pull:.46,say:x=>x.place==='port'?'“It’s only '+x.price+' up in the city.”':'“It’s only '+x.price+' down at the harbour.”'},
+  rival:{pull:.4,say:x=>'“'+x.who+' only wants '+x.price+' for it.”'},
   flaw:{pull:.46,say:x=>'“'+x.text+'”'},
-  ship:{pull:.44,say:()=>'“You have heard what comes in tomorrow.”'},
-  measure:{pull:.42,say:()=>'“Shall we pour it into the bronze, you and I?”'},
-  proof:{pull:.6,say:()=>'“I have poured it into the bronze. It did not reach the rim.”'},
+  ship:{pull:.44,say:()=>'“There’s a ship coming in tomorrow. You’ll have heard.”'},
+  measure:{pull:.42,say:()=>'“Shall we go and pour it into the city’s measure?”'},
+  proof:{pull:.6,say:()=>'“I poured the last lot into the city’s measure. It was short.”'},
   season:{pull:.34,say:x=>'“'+x.text+'”'},
-  bulk:{pull:.36,say:x=>'“I take '+x.n+', and I carry them myself.”'},
-  late:{pull:.4,say:()=>'“You would have to carry it home.”'},
-  regular:{pull:.3,say:()=>'“I was here yesterday, and I shall be here tomorrow.”'},
+  bulk:{pull:.36,say:x=>'“I’ll take '+x.n+', and I’ll carry them myself.”'},
+  late:{pull:.4,say:()=>'“You’ll only have to carry it all home again.”'},
+  regular:{pull:.3,say:()=>'“Come on, I’m here nearly every day.”'},
   friend:{pull:.24,say:x=>'“'+x.text+'”',warm:true},
   quiet:{pull:.2,say:()=>'He says nothing, and goes on looking at it.'},
-  plain:{pull:.16,say:()=>'“Too much.”'},
+  plain:{pull:.16,say:()=>'“That’s too much.”'},
 };
 /** buy: he may come down to this part of the fair price. sell: he may be brought up to this part. */
 export const FLOOR=.82,CEIL=1.08;

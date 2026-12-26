@@ -40,11 +40,11 @@ export default class Oil extends Craft{
     }else{this.flow=this.near(this.flow,0,18,dt);if(!held)this.gulp=Math.ceil(this.gulp-.35)}
     this.run.set(.05*this.flow,700+900*this.oil);
     this.flame=this.near(this.flame,.42+.58*this.full,2.6,dt);
-    if(this.oil>BRIM+(this.calm?.035:0)){this.ran=2.1;this.spilt=this.t;this.sound('spill');this.say('Over the rim. Wipe it, and once more.','');return}
+    if(this.oil>BRIM+(this.calm?.035:0)){this.ran=2.1;this.spilt=this.t;this.sound('spill');this.say('It’s gone over the rim. Wipe it off, and try again.','');return}
     if(held||this.tilt>.05){this.rest=0;return}
     this.rest+=dt;
     if(this.oil>=FULL){if(this.rest>.55)this.finish(clamp(1-3.2*Math.abs(.965-this.oil),.7,1),{tries:this.tries})}
-    else if(this.oil>START+.01&&this.rest>.9)this.say('It takes a little more.','');
+    else if(this.oil>START+.01&&this.rest>.9)this.say('There’s room for a bit more.','');
   }
   after(dt){this.flame=this.near(this.flame,1,2,dt)}
   // ---- the picture ----

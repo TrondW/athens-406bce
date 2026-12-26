@@ -18,6 +18,7 @@ import {places} from '../../data/places.js';
 import {neighbours,byId,body,anchorAt} from './neighbours.js';
 import {choose,hear,prune,hash} from './rules.js';
 import {timeOf} from './when.js';
+import {deals} from '../wear/index.js';
 import {identity,keyOf,seedOf,plate} from './who.js';
 import {deeds,deedOf,fresh as freshDeeds} from './deeds.js';
 import {night,witness} from './gossip.js';
@@ -25,7 +26,7 @@ import {standing as stand,markup,room,cross,atDoor,knows} from './standing.js';
 import {meeting,mine} from './meeting.js';
 import {Bodies} from './bodies.js';
 import {Ahead,NEAR as AHEAD} from './ahead.js';
-import {strip} from './strip.js';
+import {farewell,strip} from './strip.js';
 import {make as page} from './page.js';
 import {scenes} from '../../game/pack-people.js';
 
@@ -67,7 +68,8 @@ class Street{
     const mode=h.xp?.weather?.mode,season=timeOf(s.slot,hour),sky=mode==='rain'?'rain':mode==='mist'?'mist':outdoors.wind>1.55?'wind':season.season==='summer'&&hour>11&&hour<16?'hot':outdoors.cold>.62?'cold':null;
     const beside=id=>{const c=h.cast?.has?.(id)&&h.cast.head?.(id);return c&&Math.hypot(c.x-pos.x,c.z-pos.z)<7},horse=h.hero?.horse;
     const did=[];for(const id in own.deeds){const d=own.deeds[id],ago=s.slot-d.at;if(ago>=1&&ago<=6&&d.n<3)did.push(id)}
-    return {...season,kind,at:this.place(pos.x,pos.z),q:quarter(pos.x,pos.z),sky,due:season.due,sex:p?.look?.sex,named:knows(life.name.rank,m&&m.s<s.slot?m.n:0),stand:st,him:who.him&&(life.name.rank>0||!!m||did.length>0),known:m&&m.s<s.slot?(m.n>3?'2':'1'):null,did,
+    const worn=life.wear?.tokens({hour,wet:Math.max(life.wear.wet??0,h.hero?.swim?.s?.wet??0),feast:!!season.fest});
+    return {...season,wear:worn,new:worn,kind,at:this.place(pos.x,pos.z),q:quarter(pos.x,pos.z),sky,due:season.due,sex:p?.look?.sex,named:knows(life.name.rank,m&&m.s<s.slot?m.n:0),stand:st,him:who.him&&(life.name.rank>0||!!m||did.length>0),known:m&&m.s<s.slot?(m.n>3?'2':'1'):null,did,
       has:Object.keys(s.goods).filter(g=>s.goods[g]>0),carries:['hydria','wood','pot'].filter(k=>items.some(i=>i.toLowerCase().includes(k))),with:[beside('mikon')&&'mikon',horse?.out&&Math.hypot((horse.x??1e9)-pos.x,(horse.z??1e9)-pos.z)<9&&'horse'].filter(Boolean)};
   }
   line(topic,p,who,own=null){
@@ -93,7 +95,7 @@ class Street{
     this.heed(p,7);this.with={p,who,until:this.t+7};this.speak(plate(who,m?.kn),text);
     if(m){if(m.s!==s)m.n++;m.s=s}else{const keep=Object.entries(own.met);if(keep.length>=90)for(const [k] of keep.sort((a,b)=>a[1].s-b[1].s).slice(0,10))delete own.met[k];
       own.met[who.key]={s,n:1,k:who.kind,nm:who.name,fr:who.from,x:Math.round(p.x),z:Math.round(p.z),h:Math.round(this.host.hour()*10)/10,seed:p.post?0:seedOf(p)}}
-    this.refresh(p);
+    this.host.hero?.hands?.(m?.n>2?'greet':'nod',[],{to:p,again:true});this.refresh(p);
   }
   /** The questions. They stand in one place and can be asked in any order. */
   scene(p,who){
@@ -107,7 +109,7 @@ class Street{
     const menu=()=>{
       const o=own1&&!asked.has('book')?[{say:own1.say,value:'book',then:()=>{asked.add('book');own1.done();return [...own1.then,menu()]}}]:[];for(const [id,say] of topics){if(o.length>3||asked.has(id))continue;
         o.push({say,value:id,then:()=>{asked.add(id);const t=id==='self'?self():this.line(id,p,who)??(asked.size>2&&this.line('more',p,who))??'I couldn’t tell you.';return [x(t||'I couldn’t tell you.'),...(asked.size<5?[menu()]:[])]}})}
-      o.push({say:'Good day.',value:'end',then:[]});return {choose:'people:say',options:o};
+      o.push({say:farewell(this.life),value:'end',then:[]});return {choose:'people:say',options:o};
     };
     return {who:['x','lykos'],beats:[x(this.said?.line??'Good day.'),menu()]};
   }
@@ -233,7 +235,7 @@ class Street{
   offers(see){
     if(this.yard&&!this.yard.shrugged)see([this.yard.x,this.yard.z],9,()=>this.yard.offer??={id:'yard',text:'Answer',name:'the man of the house',act:()=>this.answer(this.yard.key)});
     else for(const k in this.own.yards){const y=this.own.yards[k];if(!y.ok&&this.life.s.slot-y.at<6)see([y.x,y.z],8,()=>({id:'yard:'+k,text:'Call over the wall',name:'and say something',act:()=>this.answer(k)}))}
-    for(const {n,x,z} of this.forty??[])this.speed<=RUNS&&see([x,z],this.busyHere?1.8:3.4,()=>({id:'meet:'+n.id,text:'Talk',name:'to '+(this.own.nb[n.id]?.met>=0?n.name:n.called),act:()=>this.meet(n)}));
+    for(const {n,x,z} of this.forty??[])this.speed<=RUNS&&see([x,z],this.busyHere?1.8:3.4,()=>({id:'meet:'+n.id,text:'Talk',name:'to '+(this.own.nb[n.id]?.met>=0?n.name:n.called),act:()=>this.meet(n),more:deals(this.life,n.id)}));
     const c=this.one();if(c)see([c.p.x,c.p.z],REACH,()=>c.offer);
   }
   update(dt){

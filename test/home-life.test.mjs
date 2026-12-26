@@ -133,6 +133,15 @@ test('at every stage he can walk from the street to the hearth, the bed, the che
   assert.deepEqual(bad,[]);
 });
 
+test('the open leaf of every door has a body where it is drawn, for his feet and for the lens',async()=>{
+  const {homeSolids}=await import('../src/world/home-plot.js'),{plankLeaf}=await import('../src/world/home-yard.js'),{MeshBuilder}=await import('../src/arch/geom.js');
+  const leaves=homeSolids().filter(b=>b.id==='leaf');assert.ok(leaves.length>=4&&leaves.every(b=>b.eye));
+  // One door in the middle of a wall that runs askew: the planks lie inside the body, and fill it.
+  const {leafAt}=await import('../src/world/home-yard.js'),w={at:[1,2,4,6]},s=2.2,wide=1.16,m=new MeshBuilder(),L=5,a=.6,b=.8,{along,back,half,turn}=leafAt(s,wide);
+  plankLeaf({joinery:m},w,s,wide,'blue');const p=m.geometry().attributes.position,T=Math.atan2(-b,a)+turn,x=1+a*along-b*back,z=2+b*along+a*back;let u0=9,u1=-9,v1=0;
+  for(let i=0;i<p.count;i++){const dx=p.getX(i)-x,dz=p.getZ(i)-z,u=dx*Math.cos(T)-dz*Math.sin(T),v=dx*Math.sin(T)+dz*Math.cos(T);u0=Math.min(u0,u);u1=Math.max(u1,u);v1=Math.max(v1,Math.abs(v))}
+  assert.ok(Math.abs(u0+half)<.02&&Math.abs(u1-half)<.02&&v1<.08,[u0,u1,v1,half].join());
+});
 test('the animals of the yard are kinds that the city has',async()=>{
   const {yardBeasts}=await import('../src/world/home-plot.js'),{kinds}=await import('../src/living/beasts.js');
   for(const [kind] of yardBeasts)assert.ok(kinds[kind],kind);

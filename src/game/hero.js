@@ -3,7 +3,7 @@
 // It is loaded after the first picture and never holds it up.
 import {Vector3,Mesh,Quaternion} from 'three';
 import {emit} from './bus.js';
-import {HeroMotion} from './hero-motion.js';
+import {HeroMotion,REACHUP} from './hero-motion.js';
 import {FollowCamera,freeView} from './hero-camera.js';
 import {Exchange,partner,stone} from './hero-talk.js';
 import {Bedside} from './hero-bed.js';
@@ -20,6 +20,9 @@ import {OnLadder,ladderAt} from './hero-ladder.js';
 import {choose,loadMoves,over} from './hero-moves.js';
 import {Swim} from './hero-swim.js';
 import {HeroJolt} from './hero-jolt.js';
+import {HeroScene} from './hero-scene.js';
+import {light} from '../ui/fit.js';
+import {windAt} from './hero-parts.js';
 
 const ease=(k,dt)=>1-Math.exp(-k*dt);
 const HARD=13.5; // m/s2, the most his legs give
@@ -61,6 +64,15 @@ export class Hero{
     if(!this.leads||!this.motion||this.horse?.ridden||this.vault||this.held)return false;const p=this.walker.worldPos;if(Math.hypot(p.x-place.stand[0],p.z-place.stand[1])>2.2)return false;
     if(this.bed&&!this.bed.done)this.bed.end(true);for(const t of this.talks)t.end();this.bed=new Bedside(this,place,{seated,then});return true;
   }
+  /**
+   * A scene of the story in which he sits, pours or works: he does what the `lykos` of this cast does, in his place (hero-scene.js). null: it is over.
+   * works: he puts the bag down for it. False if he cannot, in first person or on a horse: then a townsman has to play him, as before.
+   */
+  plays(cast,{works=false}={}){
+    const s=this.scene;if(s&&s.cast!==cast){this.scene=null;s.end()}
+    if(!cast||!this.leads||this.horse?.ridden||this.vault||this.swim.on)return false;
+    if(!this.scene){if(this.bed&&!this.bed.done)this.bed.end(true);for(const t of this.talks)t.end();this.gesture=null;this.motion.gesture=null;this.scene=new HeroScene(this,cast,{works})}return true;
+  }
   /** Returns seconds, or 0 if there is no such gesture. */
   play(name){const g=gestures[name];if(!g||!this.motion)return 0;this.gesture={draw:g.draw,t:0,time:g.time,w:0};this.motion.act=name;return g.time}
   async hold(id){
@@ -83,7 +95,8 @@ export class Hero{
   /** group: where the city's own coordinates apply. */
   embody(body,group){
     this.body=body;this.motion=new HeroMotion(body.pose,body.clips,{scale:body.height,onStep:(side,speed,p)=>this._step(side,speed,p)});
-    this.motion.jolt=new HeroJolt(this);
+    this.motion.jolt=new HeroJolt(this);this.motion.wind={x:0,z:0};
+    this.motion.breathes=()=>body.face?.act?.breath??null; // one breath for mouth, breast and stoop
     group.add(body.root);body.root.visible=false;this.appear();
     loadMoves().then(v=>this.learn(v)).catch(()=>{}); // without them he moves by hero-motion.js alone
   }
@@ -98,7 +111,8 @@ export class Hero{
   appear(cut=true){
     if(!this.motion)return;
     const w=this.walker,p=w.worldPos;this.heading=w.yaw+Math.PI;this.now=0;this._drop();this.vault=null;this.bed?.end(true);this.bed=null;this.face=this.aim=null;this.force.x=this.force.z=0;for(const t of this.talks)t.end();this.talks.length=0;
-    this.motion.place(p.x,w._feetY,p.z,this.heading,(x,z)=>w._groundYAt(x,z));this.body.reset();this.camera.reset(cut);this.swim.reset();
+    const j=this.motion.jolt;j?.drop?.forget();j?.lift?.forget();
+    this.motion.place(p.x,w._feetY,p.z,this.heading,(x,z)=>w._groundYAt(x,z));this.body.reset();this.camera.reset(cut);this.swim.reset();if(this.scene)this.scene.fresh=true;
   }
   _step(side,speed,p){
     if(!this.leads||speed<.12||this.swim.on)return;
@@ -129,7 +143,9 @@ export class Hero{
     // Leading: away from the horse only as far as the rope lets him.
     if(this.horse?.state==='led'){const k=this.horse,p=w.worldPos;if((p.x-k.x)*want.x+(p.z-k.z)*want.z>0)top*=k.rope}
     const x=w.worldPos.x,z=w.worldPos.z,sin=Math.sin(this.heading),cos=Math.cos(this.heading),up=(w._groundYAt(x+sin*.7,z+cos*.7)-w._groundYAt(x-sin*.5,z-cos*.5))/1.2;
-    this.grade+=(clamp(up,-.8,.8)-this.grade)*ease(5,dt);top*=uphill(this.grade,top);
+    // Running down steps he takes an eighth less than down a slope, and is that slow already where they begin: not on the level before them.
+    const m=this.motion,c=m?.coming,near=m?.rush&&(!c||(c.x-x)*c.dx+(c.z-z)*c.dz<.55);this.stepped=(this.stepped??0)+((near?1:0)-(this.stepped??0))*ease(near?9:2.5,dt);
+    this.wish=top;this.grade+=(clamp(up,-.8,.8)-this.grade)*ease(!near&&this.stepped>.05?2:5,dt);top*=uphill(this.grade,top)*(1-.14*this.stepped);
     if(!w._isGrounded){ // little can be changed in the air
       this._drop();this.aim=null;this.force.x=this.force.z=0;
       const vx=w.velocity.x+(want.x*Math.max(top,now)-w.velocity.x)*(amount>.05?ease(1.6,dt):0),vz=w.velocity.z+(want.z*Math.max(top,now)-w.velocity.z)*(amount>.05?ease(1.6,dt):0);
@@ -200,7 +216,7 @@ export class Hero{
       if(!open||this.now<.6*now&&now>1)return false;
       const kind=v=>v<1.95?'walk':v<3.4?'jog':'run',yaw=m.yaw;let ask=null;
       if(goal===null){if(now>1.1&&m.cut<.15&&Math.abs(wrap(this.heading-yaw))<.4)ask={act:'stop',kind:kind(now),phase:m.phase}}
-      else if(now<.12&&!m.moving&&top>1.2)ask={act:'start',kind:top<2.7?'walk':'run',gap:wrap(goal-yaw),top};
+      else if(now<.12&&!m.moving&&top>1.2&&!m.feet.some(f=>f.mode==='step'&&(f.flew||f.goal&&Math.hypot(f.goal.x-f.P.x,f.goal.z-f.P.z)>.10)))ask={act:'start',kind:top<2.7?'walk':'run',gap:wrap(goal-yaw),top};
       if(!ask||!(p=choose(this.moves,this.body.pose,ask)))return false;
       p.from(yaw,now,this.heading);if(!flat(goal??this.heading,Math.min(2.6,p.reach+.4))||now>1&&!flat(this.heading,.3*now+.35))return false;
       p.goal=goal??yaw;m.move=p;
@@ -265,7 +281,8 @@ export class Hero{
       for(const c of list)if(!c.isPassable?.()&&c.minY<y+.6&&c.maxY>t&&!/^(person|horse)/.test(c.tag??'')&&within(c,x,z,0)){t=c.maxY;who=c}
       return [t,who];
     };
-    let d0=0;for(let d=.20;d<=reach;d+=.05)if(top(p.x+sx*d,p.z+sz*d)[0]-y>.40){d0=d;break}
+    const least=this.speed<.8?.35:.40; // from a stand a leap does not carry him onto what is higher than that
+    let d0=0;for(let d=.20;d<=reach;d+=.05)if(top(p.x+sx*d,p.z+sz*d)[0]-y>least){d0=d;break}
     if(!d0)return null;
     const [t,who]=top(p.x+sx*(d0+.04),p.z+sz*(d0+.04)),high=t-y;if(high>1.06)return null;
     if(who&&!climbable(who))return {barred:true,tag:who.tag,holy:whose(who)};
@@ -317,7 +334,9 @@ export class Hero{
   /** Up with both hands: hero-climb.js knows the way, hero-climb-body.js draws it. */
   _climb(l){
     const w=this.walker,p=w.worldPos,v=w.velocity;this.gesture=null;this.motion.gesture=null;this.motion.talking=0;if(w.isCrouching)w.isCrouching=false;w.perch=null;
-    this.vault={climb:new Climb(this.motion,l,[v.x,v.z],{x:p.x,y:w._feetY,z:p.z}),yaw:l.yaw,l};this._drop();emit('climb',{kind:l.kind,height:l.high,tag:l.tag});
+    this.vault={climb:new Climb(this.motion,l,[v.x,v.z],{x:p.x,y:w._feetY,z:p.z}),yaw:l.yaw,l};this._drop();
+    this.motion.crouch=0;this.motion.ducks?.set(); // he comes up out of his crouch in the climb; left as it was it was still there at the end, and his hips dropped by 25 cm
+    emit('climb',{kind:l.kind,height:l.high,tag:l.tag});
   }
   /** The next moment of a climb. The capsule follows his hips. */
   _climbing(dt){
@@ -444,24 +463,28 @@ export class Hero{
     this._alone(dt,riding);let look=[w.yaw+Math.PI,w.pitch];
     if(this.talks.length){this.talks=this.talks.filter(t=>!t.done);const t=this.talks.at(-1);if(t&&!riding){t.body(dt);look=t.look??look}}
     if(this.gesture){
-      const g=this.gesture;g.t+=dt;g.w=smooth(g.t,0,.28)*(1-smooth(g.t,g.time-.35,g.time));m.gesture=(pose)=>g.draw(pose,g.t/g.time,g.w,m);m.talking+=((g.draw===gestures.talk.draw||g.draw===gestures.listen.draw?g.w:0)-m.talking)*ease(8,dt);
-      if(g.idle&&(this.now>.15||this.locked)&&g.t<g.time-.35)g.t=g.time-.35;
-      if(g.t>=g.time||this.now>2){this.gesture=null;m.gesture=null;m.talking=0}
+      const g=this.gesture;g.t+=dt;const ends=g.ends??g.time;g.w=smooth(g.t,0,.28)*(1-smooth(g.t,ends-(g.ends&&!g.falls?.6:.35),ends));m.letsGo=g.falls?clamp(1-(ends-g.t)/.6):null;m.gesture=(pose)=>g.draw(pose,g.t/g.time,g.w,m);m.talking+=((g.draw===gestures.talk.draw||g.draw===gestures.listen.draw?g.w:0)-m.talking)*ease(8,dt);
+      if(g.idle&&!g.ends&&(this.now>.15||this.locked)&&g.t<g.time-.35)g.t=g.time-.35;
+      if(g.t>=ends||this.now>2){this.gesture=null;m.gesture=null;m.talking=0}
     }
     m.effort+=((clamp((1-this.breath)*1.1)*(1-.5*running(this.now)))-m.effort)*ease(2,dt);
     this.horse?.tick(dt);const ramp=riding?w._feetY:this._ramp(dt,vx,vz);
+    const plays=!riding&&this.scene?.on?this.scene:null;
     if(riding)m.ride(dt,this.horse,[w.yaw+Math.PI,w.pitch]);
+    else if(plays)plays.draw(m,dt);
     else if(this.vault?.climb||this.vault?.ladder)(this.vault.climb??this.vault.ladder).draw(m,dt);
-    else if(!this.bed?.draw(m,dt))m.update(dt,{x:p.x,y:w._feetY,ramp,z:p.z,vx,vz,vy:w._velY,grounded:w._isGrounded,crouch:w.isCrouching?1:w.duck,grade:this.grade,aim:w.lastCollision?.hitCount&&this.now>.25?null:this.aim,face:this.vault?this.vault.yaw:this.face,vault:this.vault,held:!!this.held,
-      ground:(x,z)=>w._groundYAt(x,z),look,wading});
-    if(!riding)this.swim.draw(dt,m);
+    else if(!this.bed?.draw(m,dt))m.update(dt,{x:p.x,y:w._feetY,ramp,z:p.z,vx,vz,vy:w._velY,grounded:w._isGrounded,crouch:w.isCrouching?1:w.duck,grade:this.grade,wish:this.wish,aim:w.lastCollision?.hitCount&&this.now>.25?null:this.aim,face:this.vault?this.vault.yaw:this.face,vault:this.vault,held:this.held?.id,deep:Math.max(0,w.seaLevel-w._feetY),
+      ground:this._treads??=(x,z)=>this._tread(x,z),look,wading});
+    if(!riding&&!plays)this.swim.draw(dt,m);
     if(this.held)this._carryItem();
     if(this.horse?.state==='led')m.leadHand(this.horse);
-    b.follow(dt,m);m.hands(dt);b.pose.write();
+    // The air reaches him in the open. blows: the strength of the weather, once the city has one.
+    if(this.indoors){m.wind.x=m.wind.z=0}else windAt(m.wind,this.airs=(this.airs??0)+dt,this.blows?.value??1);
+    b.follow(dt,m);if(plays)plays.rest(m);m.hands(dt);b.pose.write();
     b.root.position.set(m.x,m.y+.0095*b.height,m.z);b.root.rotation.y=m.yaw;this.horse?.hands();
-    Object.assign(this.position,{x:p.x,y:w._feetY,z:p.z});
+    const at=Object.assign(this.position,plays?{x:m.x,y:m.y,z:m.z}:{x:p.x,y:w._feetY,z:p.z});
 
-    const inside=w.getInteriorFloorY?.(p.x,p.z),high=riding?this.horse.u:0,nag=this.horse;let o=this.camera.update(dt,{x:p.x,y:w._feetY+.62*high,ramp:ramp+.62*high,z:p.z,yaw:w.yaw,pitch:w.pitch,vx,vz,speed:this.now,goal:riding||this.vault?null:w.wish,go:this.vault?.climb||this.vault?.ladder?this._go(vx,vz):this.now>.3&&!riding&&!this.vault?this.going:null,wall:this._behind(),crouch:m.crouch,height:b.height,world:this.world,
+    const inside=w.getInteriorFloorY?.(p.x,p.z);this.indoors=inside!=null;const high=riding?this.horse.u:0,nag=this.horse;let o=this.camera.update(dt,{x:p.x,y:w._feetY+.62*high,ramp:ramp+.62*high,z:p.z,yaw:w.yaw,pitch:w.pitch,vx,vz,speed:this.now,goal:riding||this.vault?null:w.wish,go:this.vault?.climb||this.vault?.ladder?this._go(vx,vz):this.now>.3&&!riding&&!this.vault?this.going:null,wall:this._behind(),crouch:m.crouch,height:b.height,world:this.world,
       ground:(x,z)=>w._groundYAt(x,z),ceiling:inside==null?null:inside+2.5,eye:w.eyeHeight,whole:!!(this.vault||this.soon>0),looked:this.looked,zoom:clamp(w._desiredArmDist/3.2,.55,1.65),baseFov:w.baseFov,reduced:w.reducedMotion,align:this.align!==false&&w._recenterTargetYaw===null,
       ride:high?{u:high,v:nag.speed,a:nag.pace.a,spin:nag.spin,yaw:nag.yaw,tilt:nag.gait.tilt,dodge:nag.dodge??0}:null,aspect:w.engine.camera.aspect});
     w.yaw+=o.cut;this._yaw=w.yaw;this._pitch=w.pitch;
@@ -473,8 +496,11 @@ export class Hero{
     // Pressed against a wall the lens is inside his head. Then he is not drawn.
     const [hx,hz]=engine.floatingOrigin.worldToLocalXZ(...mid);lookFrom(engine.camera.position,hx,w._feetY,hz,dt);watchLeaves(engine.camera,dt);
     // On the way into his eyes he is gone before the lens is there: thinned out, not cut off.
-    const e=this.camera.eyes.x*(1-aside),keep=Math.min(1-smooth(e,.25,.7),smooth(Math.hypot(o.x-p.x,o.y-w._feetY-.62*high-1.55*b.height,o.z-p.z),.55,.85));
-    if(b.keep)b.keep.value=keep;b.root.visible=!this.away&&w.active&&keep>.02;
+    const e=this.camera.eyes.x*(1-aside),keep=plays?1:Math.min(1-smooth(e,.25,.7),smooth(Math.hypot(o.x-p.x,o.y-w._feetY-.62*high-1.55*b.height,o.z-p.z),.55,.85));
+    if(b.keep)b.keep.value=keep;b.root.visible=!this.away&&w.active&&keep>.02&&!b.bare;
+    // In a talk of the story the picture is taken from elsewhere: talk.js says from where.
+    const c=this.film?.();if(c)b.see?.(Math.hypot(c.eye.x-at.x,c.eye.y-at.y-1.55*b.height,c.eye.z-at.z),c.fov,dt);
+    else b.see?.(Math.hypot(o.x-p.x,o.y-w._feetY-.62*high-1.55*b.height,o.z-p.z),o.fov,dt);
     this.ms+=(performance.now()-t0-this.ms)*.05;
   }
   /**
@@ -500,6 +526,15 @@ export class Hero{
     return y+((sum+y)/(all+1)-y)*this.stairs;
   }
   /**
+   * The ground as his feet see it. What rises before him in one jump, higher than he can step, is a wall and no ground: in the run he set his
+   * foot on top of it, higher than his hip. On a flight of stairs as high a place is reached by many small ones: halved five times, the way there ends at the largest.
+   */
+  _tread(x,z){
+    const w=this.walker,p=w.worldPos,y=w._feetY,g=w._groundYAt(x,z);if(g-y<=REACHUP+.02||!w._isGrounded)return g;
+    let a=0,b=1,ya=y,yb=g;for(let i=0;i<5;i++){const m=(a+b)/2,h=w._groundYAt(p.x+(x-p.x)*m,p.z+(z-p.z)*m);if(h-ya>yb-h){b=m;yb=h}else{a=m;ya=h}}
+    return yb-ya>REACHUP-.10?y:g;
+  }
+  /**
    * Left standing he does something small now and then: looks about, settles
    * the strap of the bag, at midday wipes his brow. Any step ends it.
    */
@@ -517,7 +552,7 @@ export class Hero{
     pose.grip('R',.8);pose.hold('R',mesh.position);mesh.position.y-=.012;mesh.quaternion.copy(pose.Q('Pelvis')).multiply(_q.copy(pose.list[pose.at.Pelvis].Q0).invert());
   }
   /** When he is not drawn the horse still is. */
-  apart(dt){this.talks=this.talks.filter(t=>!t.over);this.talks.at(-1)?.turn(dt);if(this.horse){if(this.horse.ridden)this.horse.dismount(true);this.horse.tick(dt)}}
+  apart(dt){this.scene?.aside();this.talks=this.talks.filter(t=>!t.over);this.talks.at(-1)?.turn(dt);if(this.horse){if(this.horse.ridden)this.horse.dismount(true);this.horse.tick(dt)}}
   hide(){if(this.body)this.body.root.visible=false;lookAway();this.walker.playerRadius=.42}
 }
 const _q=new Quaternion();
@@ -528,7 +563,7 @@ export const within=(c,x,z,pad=0)=>{
 
 /** Fetch and dress him, long before there is a city to stand in. */
 let files=null,loading=null;
-export function heroFiles(){return files??=import('./hero-body.js').then(m=>m.loadHeroBody()).catch(e=>{files=null;throw e})}
+export function heroFiles(){return files??=import('./hero-body.js').then(m=>m.loadHeroBody({level:light()?'light':'full'})).catch(e=>{files=null;throw e})}
 
 /** Put him into the running city. Safe to call twice; after a failure the next call tries again. */
 export function loadHero({walker=globalThis.__WALKER,engine=globalThis.__ATHENS}={}){
@@ -536,12 +571,16 @@ export function loadHero({walker=globalThis.__WALKER,engine=globalThis.__ATHENS}
     const body=await heroFiles(),hero=new Hero(walker),game=globalThis.game??={};game.hero=hero;globalThis.__GAME??=game;
     hero.embody(body,engine.worldRoot);
     engine.movers?.add(visit=>{if(body.root.visible)visit('hero',hero.position.x,hero.position.y,hero.position.z,.6,1.95)});
+    engine.movers?.limbs?.(body.limbs);
     // Shaders are made ready before he is first seen.
     // With the city's own light: a program for the bare materials would never be used.
     const parts=[];body.root.traverse(o=>{if(o.isMesh)parts.push(o)});
     if(engine.linkMeshes)try{await Promise.race([engine.linkMeshes(parts),new Promise(r=>setTimeout(r,15000))])}catch(e){console.warn('[hero] shaders',e)}
     else{body.root.visible=true;try{await Promise.race([engine.renderer.compileAsync?.(body.root,engine.camera,engine.scene),new Promise(r=>setTimeout(r,4000))])}catch{}}
+    // What he puts on later is made ready the same way before it is seen (hero-body.js, change).
+    body.link=async l=>{if(engine.linkMeshes)await Promise.race([engine.linkMeshes(l),new Promise(r=>setTimeout(r,8000))])};
     body.root.visible=!!hero.leads;
+    import('../core/weather_system.js').then(m=>{hero.blows=m.WEATHER_UNIFORMS.windStrength}).catch(()=>{});
     hero.horse=new Horse(hero,engine.worldRoot);hero.horse.put(WAITS.x,WAITS.z,WAITS.yaw);
     engine.movers?.add(visit=>{const k=hero.horse;if(k.visible)visit('horse',k.x,k.gait.y,k.z,1.2,2.6)});
     hero.ready=true;walker.heroArrived?.();

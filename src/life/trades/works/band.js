@@ -17,18 +17,18 @@ export default class Band extends Craft{
   static title='A pattern band';static trade='At the loom';static skill='word';
   static how='Each key lifts other threads and leaves another row. Copy the finished band on the left, row by row, from below. There is no hurry. When the hands have the tune, she covers the band, and they go on alone.';
   static keys=[[['left','up','right','down'],'First shed, Second shed, Third shed, Fourth shed'],['alt','Take a row out']];
-  static open='Do not count. If you count, you lose it.';
+  static open='Don’t count. If you count, you’ll lose it.';
   setup(){this.b=bands[this.opts.band]??bands[['zigzag','diamond','goose'][Math.min(2,this.level)]];this.seq=this.b.row.slice(0,this.b.rows);this.made=[];this.undone=0;this.fly=1;this.beat=0;this.last=[];this.streak=0;this.cover=0;this.blind=0;this.next=null}
   press(n){
-    if(n==='alt'){if(!this.made.length)return;this.made.pop();this.undone++;this.next=null;this.streak=0;this.sound('cut');return this.say(this.undone>3?'“Penelope had three years,” she says.':'He draws the thread out again. It leaves no mark. That is the good thing about wool.')}
+    if(n==='alt'){if(!this.made.length)return;this.made.pop();this.undone++;this.next=null;this.streak=0;this.sound('cut');return this.say(this.undone>3?'“Never mind,” she says. “I’ve done that a hundred times.”':'He pulls the thread out again. You can’t even see where it was.')}
     const s=DIR.indexOf(n);if(s<0||this.made.length>=this.seq.length)return;
     // Hands that are ahead of the shuttle are not made to wait: the next shed is kept for them.
     if(this.fly<.55){this.next=n;return}
     this.made.push(s);this.fly=0;this.beat=1;this.sound('shed',s);this.last.push(this.t);if(this.last.length>7)this.last.shift();
     const i=this.made.length-1,right=this.seq[i]===s;if(right){this.streak++;if(this.cover>.5){this.blind++;this.sound('shed',s+4)}}else this.streak=0;
     if(!right){if(this.level<2||this.calm)this.mutter('Something has gone crooked. Look at the row.',1.5)}
-    else if(!this.calm&&this.streak===8&&!this.told){this.told=true;this.say('She lays a cloth over the finished one. “Now without looking. You have it already.”')}
-    else if(this.last.length>6&&this.last[6]-this.last[0]<5)this.mutter(['There is a tune in it.','His hands are ahead of him.','He has not looked at the other band for a while.'][i%3],6);
+    else if(!this.calm&&this.streak===8&&!this.told){this.told=true;this.say('She puts a cloth over the finished one. “Now try it without looking.”')}
+    else if(this.last.length>6&&this.last[6]-this.last[0]<5)this.mutter(['It goes like a tune now.','His hands are ahead of him.','He hasn’t looked at the other band for a while.'][i%3],6);
     if(this.made.length===this.seq.length)this.ending=this.t;
   }
   tick(dt){if(this.next&&this.fly>=.55){const n=this.next;this.next=null;this.press(n)}
@@ -37,7 +37,7 @@ export default class Band extends Craft{
   get wrong(){return this.made.reduce((n,s,i)=>n+(s!==this.seq[i]),0)}
   sum(){const w=this.wrong/this.seq.length;this.finish(clamp(1-w*2.6-.012*Math.max(0,this.undone-2)+.012*Math.min(8,this.blind)),{wrong:this.wrong,band:this.b.name,gives:'band'})}
   touch(){}
-  verdict(s,d){return s>.92?'She turns it over and looks at the back. Everybody does that. Not everybody nods.':s>.7?'“'+['','One thread','Two rows','Three rows'][Math.min(3,d.wrong)]+' crooked. You will always see it. Nobody else.”':s>.4?'“It is a pattern. It is not this pattern.”':'“That was wool,” she says. “It can be wool again.”'}
+  verdict(s,d){return s>.92?'She turns it over and looks at the back. “Good,” she says. “That’s really good.”':s>.7?'“'+['','One thread','Two rows','Three rows'][Math.min(3,d.wrong)]+' crooked. You will always see it. Nobody else.”':s>.4?'“It’s a nice pattern,” she says. “It’s just not the one I showed you.”':'“We’ll undo it,” she says. “We’ll have to start again, I’m afraid.”'}
   _cloth(g,x,y,w,rows,h,{ghost=false,from=0,mark=false}={}){
     const c=w/COLS;poly(g,[[x-9,y+4],[x+w+9,y+4],[x+w+9,y-rows.length*h],[x-9,y-rows.length*h]],C.wine);
     for(let r=0;r<rows.length;r++){const Y=y-(r+1)*h,bad=mark&&rows[r]!==this.seq[r];for(let i=0;i<COLS;i++){const hit=on(i,rows[r]);g.fillStyle=hit?C.white:'#43151a';const o=r===rows.length-1&&!ghost&&this.fly<1?1-this.fly:0;if(o>.0&&i/COLS>this.fly*1.3)continue;g.beginPath();g.ellipse(x+(i+.5)*c,Y+h/2,c*.56,h*.50,hit?.0:.14,0,TAU);g.fill();if(hit){g.fillStyle='#b99f7088';g.fillRect(x+i*c+c*.18,Y+h*.60,c*.64,h*.18)}}

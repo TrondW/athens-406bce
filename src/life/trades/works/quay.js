@@ -11,10 +11,10 @@ export default class Quay extends Craft{
   static title='From ship to heap';static trade='On the grain quay';static skill='body';
   static how='Lean against the sack, a little and early. At the heap, drop a pebble in the jar for every line painted on the sack: one line or two. Remember how many. The clerk will ask.';
   static keys=[[['left','right'],'Lean left, Lean right'],['act','Drop a pebble']];
-  static open='The plank is wet. The middle of it is wetter.';
+  static open='Mind the plank, it’s wet. It’s worst in the middle.';
   setup(){const n=this.level>1?7:6,seed=(this.opts.seed??this.life.s.slot)*7.3;this.sacks=Array.from({length:n},(_,i)=>1+(noise(seed+i*3.1)>.52?1:0));if(!this.sacks.includes(2))this.sacks[1]=2;this.i=0;this.at='walk';this.p=0;this.a=0;this.v=0;this.good=0;this.nn=0;this.fell=0;this.peb=0;this.missed=0;this.jar=0;this.heap=0;this.seed=seed;this.phase=0;
     this.total=this.sacks.reduce((a,b)=>a+b,0);this.creak=0}
-  go(){this.say('The first one. '+(this.sacks[0]>1?'Two lines: a double measure.':'One line: a measure.'))}
+  go(){this.say('The first one. '+(this.sacks[0]>1?'It’s got two lines on it, so it’s a double measure.':'It’s got one line on it, so it’s a single measure.'))}
   tick(dt){
     this.in=(this.in??0)+dt;const E=this.ease;
     if(this.at==='walk'){
@@ -23,13 +23,13 @@ export default class Quay extends Craft{
       const push=this.ptr.down?clamp(this.ptr.x/90,-1,1):this.ax||(+this.on('right')-+this.on('left'));
       this.v+=(this.a*3.0*heavy/E+drive*1.9/E+push*4.9-this.v*1.5)*dt;this.a+=this.v*dt;this.nn+=dt;this.good+=dt*clamp(1.25-Math.abs(this.a)/.34);
       const f=Math.floor(this.phase/Math.PI);if(f!==this.pace){this.pace=f;this.sound('step');if(plank>.5&&f%3===0)this.sound('creak')}
-      if(Math.abs(this.a)>.35)this.mutter(this.a>0?'It is going over to the right.':'It is going over to the left.',2.4);
-      if(Math.abs(this.a)>.74){this.fell++;this.sound('spill');this.sound('sack');this.say(['The sack goes. Somebody laughs. Somebody else sweeps.','Again. The sparrows are pleased.','The man behind him steps over it.'][Math.min(2,this.fell-1)]);this.a=0;this.v=0;this.good-=.9;this.p=Math.max(.02,this.p-.12);this.spilt={t:this.t,x:this.X()}}
+      if(Math.abs(this.a)>.35)this.mutter(this.a>0?'It’s tipping over to the right!':'It’s tipping over to the left!',2.4);
+      if(Math.abs(this.a)>.74){this.fell++;this.sound('spill');this.sound('sack');this.say(['He’s dropped the sack. Somebody laughs, and somebody else goes for a broom.','He’s dropped that one as well. The sparrows are pleased.','And another one’s gone. The man behind him steps over it.'][Math.min(2,this.fell-1)]);this.a=0;this.v=0;this.good-=.9;this.p=Math.max(.02,this.p-.12);this.spilt={t:this.t,x:this.X()}}
       if(this.p>=1){this.at='drop';this.in=0;this.sound('sack');this.heap++;this.jar=0;this.dropped=0}
     }else if(this.at==='drop'){
       const wait=this.calm?3.4:2.3;if(this.in>wait){const want=this.sacks[this.i];if(this.dropped!==want)this.missed+=Math.abs(this.dropped-want);this.i++;this.at='back';this.in=0;
         // the clerk counts, for himself, aloud, and not very well
-        this.call={t:this.t,text:say[(this.peb+[1,2,0,3,1][this.i%5])%12]};if(this.i<this.sacks.length)this.say(['“That makes '+this.call.text+'. Or was that yours?” says the clerk to somebody.','A mule is being argued with. “'+cap(this.call.text)+'!” shouts a man who is selling onions.','“'+cap(this.call.text)+' for the Thasian,” says the clerk. It has nothing to do with him.'][this.i%3])}
+        this.call={t:this.t,text:say[(this.peb+[1,2,0,3,1][this.i%5])%12]};if(this.i<this.sacks.length)this.say(['“That makes '+this.call.text+'. Or was that yours?” says the clerk to somebody else.','“'+cap(this.call.text)+' for an obol!” shouts a man with onions.','“'+cap(this.call.text)+' for the Thasian,” says the clerk. That’s another ship altogether.'][this.i%3])}
     }else if(this.at==='back'){
       if(this.in>1.5){if(this.i>=this.sacks.length)return this.ask();this.at='walk';this.p=0;this.a=(noise(this.seed+this.i)-.5)*.12;this.v=0;this.say(this.sacks[this.i]>1?'Two lines on this one.':'One line on this one.')}
     }
@@ -42,7 +42,7 @@ export default class Quay extends Craft{
       if(n==='act'){const right=this.nums[this.pick]===this.total,bal=clamp(this.good/this.nn-.13*this.fell);this.finish(.58*bal+(right?.30:0)+.12*clamp(1-this.missed/2),{right,said:this.nums[this.pick],total:this.total,fell:this.fell})}}
   }
   touch(w){if(w!=='down')return;if(this.at==='drop')this.press('act');if(this.at==='ask'){const i=Math.round(this.ptr.x/110)+1;if(i>=0&&i<3){if(i===this.pick)this.press('act');else this.pick=i}}}
-  verdict(s,d){const a=d.right?'The clerk empties the jar and counts. He counts again. “'+cap(say[this.total])+',” he says, as if he had said it all along.':'He empties the jar. It is '+say[this.total]+'. Neither of them had it, or only one, and it was not Lykos.';return a+(s>.8?' He looks at his back, and then at his face.':this.fell?' “And one for the sparrows.”':'')}
+  verdict(s,d){const a=d.right?'The clerk empties the jar and counts the pebbles, and then he counts them again. “'+cap(say[this.total])+',” he says. “That’s what I said.”':'He empties the jar. It is '+say[this.total]+'. Lykos got it wrong, and so did the clerk.';return a+(s>.8?' “You can come again,” he says. “You’ve got a good back.”':this.fell?' “And one on the ground,” he says. “I saw that.”':'')}
   X(){return mix(this.wide?-300:-215,this.wide?196:160,this.at==='walk'?clamp(this.p):this.at==='back'?1-ease(this.in/1.5):1)}
   paint(g){
     const F=this.bands(g),k=SILVER,L=this.L,R=this.R,wide=this.wide,y0=430,qy=y0+38,e=-52,show=this.stage==='show';

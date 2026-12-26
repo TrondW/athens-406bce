@@ -11,7 +11,7 @@ export default class Press extends Craft{
   static title='The first oil';static trade='At the press';static skill='land';
   static how='Hold to hang on the beam, let go to ease it. Too gentle and nothing runs; too hard and the bags burst. Swing the spout to the right jar as the stream changes: bitter water left, clear oil in the middle, the cloudy rest on the right.';
   static keys=[['act','Hang on the beam'],[['left','right'],'Spout left, Spout right']];
-  static open='Listen to the beam. It says when.';
+  static open='Listen to the beam. It creaks when it’s had enough.';
   setup(){
     // the run of one pressing: [what, how much of it]
     const lay=[['lees',1.1],['oil',1.5],['both',.7],['oil',2.0],['lees',.7],['oil',1.8],['both',1.1],['oil',1.0],['lees',.9]];this.run=lay.map(([k,n])=>({k,n}));this.total=lay.reduce((a,b)=>a+b[1],0);
@@ -24,20 +24,20 @@ export default class Press extends Craft{
   gap(){return this.wide?128:112}
   tick(dt){
     this.time+=dt;const pull=this.on('act')||this.ptr.down&&this.ptr.y<=430;this.v=this.near(this.v,pull?.62:-.50,3.2,dt);this.p=clamp(this.p+this.v*dt,.04,1);
-    if(this.p>.8&&!this.warn){this.warn=true;this.sound('creak');this.mutter('The beam cries. The bags stand out at the sides.',1)}if(this.p<.7)this.warn=false;
-    if(this.p>.93){this.strain=(this.strain??0)+dt/this.ease;if(this.strain>.45){this.strain=0;this.burst++;this.p=.35;this.v=-.2;this.sound('spill');this.say('A bag goes. Skins and stones, all down the side.');this.lost+=.35;this.muddy=1.4}}else this.strain=0;
+    if(this.p>.8&&!this.warn){this.warn=true;this.sound('creak');this.mutter('The beam’s creaking, and the bags are bulging out at the sides.',1)}if(this.p<.7)this.warn=false;
+    if(this.p>.93){this.strain=(this.strain??0)+dt/this.ease;if(this.strain>.45){this.strain=0;this.burst++;this.p=.35;this.v=-.2;this.sound('spill');this.say('One of the bags has burst. There are skins and stones all down the side.');this.lost+=.35;this.muddy=1.4}}else this.strain=0;
     const q=clamp((this.p-.30)/.35)*(this.calm?.20:.27)*(1+.35*clamp((this.p-.65)/.25));this.muddy=Math.max(0,(this.muddy??0)-dt);this.q=q;
     this.at=this.near(this.at,this.spout,13,dt);const k=this.muddy>0?'both':this.now().k;this.k=k;
     if(q>.01){this.out+=q*dt;const j=clamp(Math.round(this.at),0,2);this.vol[j]+=q*dt;if(kinds[k].jar!==j){this.slack=(this.slack??0)+dt;if(this.slack>.26*this.ease)this.bad[j]+=q*dt}else this.slack=0;
-      const n=this.next();if(n.k&&n.left<.20&&this.told!==n.k+Math.round(this.out)){this.told=n.k+Math.round(this.out);this.mutter({lees:'It is going thin and dark.',oil:'It comes slower, and round. That is oil.',both:'It has gone cloudy.'}[n.k],0)}}
-    else if(this.time>4)this.mutter('Nothing. Hang on it.',5);
+      const n=this.next();if(n.k&&n.left<.20&&this.told!==n.k+Math.round(this.out)){this.told=n.k+Math.round(this.out);this.mutter({lees:'It’s gone thin and dark. That’s the bitter water.',oil:'It’s coming slower now, and it’s thicker. That’s oil.',both:'It’s gone cloudy. That’s the rest.'}[n.k],0)}}
+    else if(this.time>4)this.mutter('Nothing’s coming. Hang on it harder.',5);
     this.stream.set(q*.22,k==='lees'?2300:k==='oil'?850:1500);if(Math.random()<dt*q*14)this.sound('drip');
-    if(!this.water&&this.out>this.total*.62){this.water=true;this.say('She pours warm water over the bags. “Now the ones that are ashamed of themselves.”')}
+    if(!this.water&&this.out>this.total*.62){this.water=true;this.say('She pours warm water over the bags. “Now we’ll get the last of it out,” she says.')}
     if(this.out>=this.total||this.time>(this.calm?200:88))this.sum();
   }
   sum(){const oil=this.vol[1]-this.bad[1],want=this.run.filter(r=>r.k==='oil').reduce((a,b)=>a+b.n,0),got=clamp(oil/want/.92),pure=clamp(1-this.bad[1]/Math.max(.2,this.vol[1])*3.4),done=clamp(this.out/this.total*1.04);
     this.finish((.12+.58*got+.30*pure)*done-.07*this.burst,{oil:Math.max(0,Math.round(got*3)),pure})}
-  verdict(s){return s>.85?'She puts a finger in it, and then the finger in her mouth, and looks at the hills. “That is what they mean, when they say Attica.”':s>.62?'“Clear enough to eat, and clear enough to swear by.”':s>.36?'“For lamps. For good lamps.”':'“For wheels,” she says. “For the wheels of people I don’t like.”'}
+  verdict(s){return s>.85?'She dips a finger in it and tastes it. “Oh, that’s lovely,” she says. “Quick, get some bread!”':s>.62?'She dips a finger in it and tastes it. “That’s good,” she says. “I’ll keep some of that for us.”':s>.36?'“It’ll do for lamps,” she says.':'She tastes it, and pulls a face. “We can grease the cart with it,” she says.'}
   paint(g){
     const F=this.bands(g),show=this.stage==='show',p=this.p,L=this.L,R=this.R,wide=this.wide,fl=wide?F:Math.min(F,590),piv=[wide?-404:-284,258],len=wide?800:552,a=-.07+.12*p,end=[piv[0]+Math.cos(a)*len,piv[1]+Math.sin(a)*len],cx=wide?-190:-150,cy=piv[1]+Math.tan(a)*(cx-piv[0]),ink=C.ink;
     // the wall that the beam is let into, and the floor of the press room

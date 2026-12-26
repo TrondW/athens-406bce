@@ -40,7 +40,9 @@ test('through a doorway the lens never closes up on his head',()=>{
 });
 test('footfalls: longer and quicker steps with speed, both feet down only in a walk',()=>{
   let last=0,rate=0;for(const v of [SPEEDS.stroll,SPEEDS.brisk,SPEEDS.run,SPEEDS.sprint]){const s=stepAt(v);assert.ok(s>last&&v/s>rate);last=s;rate=v/s}
-  assert.ok(dutyAt(1.5)>.5&&dutyAt(2.4)>.5&&dutyAt(4.6)<.5);
+  // Until round 10 both feet were still down together at 2.4 m/s, though the picture showed a jog: his body fell and rose as if it flew,
+  // his feet did not leave the ground. Men go over to a run near 2.1 m/s, and since round 10 his feet do as his body does.
+  assert.ok(dutyAt(1.5)>.5&&dutyAt(2)>.5&&dutyAt(2.4)<.5&&dutyAt(4.6)<.5);
   // Heel up or toes up, the part that bears on the ground stays where it is.
   for(const a of [-1,-.4,.3]){
     const [x,y]=ankleAt(a),p=a>0?-FOOT.heel:FOOT.ball,z=p-x,h=-y; // from the ankle to the bearing point

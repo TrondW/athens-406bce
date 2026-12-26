@@ -81,10 +81,10 @@ test('an old save keeps what it holds, and what he was paid for that day still c
   x.life.s.job='nobody knows it';assert.equal(between(x.life).wage,1);x.life.s.job='tester';x.life.s.made={slot:x.life.s.slot,id:'gone',score:1};assert.ok(between(x.life).wage>=1);x.life.dawn();
 });
 test('the evening and the morning say which piece brings what',()=>{
-  const x=start(),{life}=x;assert.match(tonight(life),/made nothing today.*1 obol a day.*good piece would bring 4/);do_(x,'wheel',.7);
+  const x=start(),{life}=x;assert.match(tonight(life),/hasn’t made anything today.*1 obol a day.*something good it’d be 4/);do_(x,'wheel',.7);
   assert.equal(tonight(life),'The pot he threw brings him 4 obols a day for the next five days.');assert.match(after(life),/4 obols a day/);assert.ok(x.said.some(t=>/For the days between that makes 4 obols a day/.test(t)));
   assert.equal(told(between(life)),'Throwing at Menon’s wheel, five days at 4 obols: 3 drachmas 2 obols. That was the pot he threw.');
-  const rep=life.dawn();assert.ok(rep.some(r=>r.kind==='work'&&/the pot he threw/.test(r.text)));assert.match(life.dawn().find(r=>r.kind==='work').text,/no piece of his/);
+  const rep=life.dawn();assert.ok(rep.some(r=>r.kind==='work'&&/the pot he threw/.test(r.text)));assert.match(life.dawn().find(r=>r.kind==='work').text,/have a piece of his own/);
   for(const p of places){life.s.made={slot:life.s.slot,id:p.id,score:.7};for(const t of [tonight(life),told(between(life))])assert.doesNotMatch(t,/[—–]|'|undefined|NaN/)}
   life.s.made=null;life.flags['vouch:wheel']=true;life.s.job=null;x.host.setHour(22);
   const flat=el=>[el.tag==='button'?'['+el.text+']':'',...el.kids.filter(k=>typeof k==='object').flatMap(flat)].filter(Boolean),page=night(life,{home:true,text:'',where:'home'}),words=()=>flat(page.el).join('');

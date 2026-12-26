@@ -69,6 +69,10 @@ export function inSteps(source){
   // see-through thing does, but it is painted among the solid ones, in its renderOrder: after the ground, before the feet.
   const laid=once(source,'\t\t} else if ( material.transparent === true ) {\n\n\t\t\ttransparent.push( renderItem );','\t\t} else if ( material.transparent === true && material.laid !== true ) {\n\n\t\t\ttransparent.push( renderItem );');
   let out=once(laid,scene,scene+b+branches);out=once(out,objects,objects+c);out=once(out,render,render+a);
+  // compile() between two steps of a picture: it counts the lights in a list of its own. In that of the half-drawn picture they
+  // would stand twice, and every program of the scene would be made again for twice as many lights, which takes a minute.
+  out=once(out,'\t\t\tcurrentRenderState = renderStates.get( targetScene );\n','\t\t\tcurrentRenderState = renderStates.get( targetScene, renderStateStack.length );\n');
+  out=once(out,'\t\t\tcurrentRenderState = renderStateStack.pop();\n\n\t\t\treturn materials;','\t\t\tcurrentRenderState = renderStateStack.pop();\n\n\t\t\tif ( renderStateStack.length > 0 ) currentRenderState = renderStateStack[ renderStateStack.length - 1 ];\n\n\t\t\treturn materials;');
   // renderer.alike(material,object): one shader for single things and for groups, for things with and without a colour of
   // their own, for one side and for two. A single thing is a group of one at its own place: instanceMatrix and
   // instanceColor then have no list, and stand for every program at the same numbers, where they mean "as it is".

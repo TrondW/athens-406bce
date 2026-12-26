@@ -12,7 +12,7 @@ export default class Bread extends Craft{
   static title='Hot bread';static trade='At the oven';static skill='land';
   static how='Go along the loaves and take each one out when it is golden and steams from the cross. Then the next goes into the empty place. The three at the back are the first. People buy what is hot.';
   static keys=[[['left','right','up','down'],'Left, Right, Back, Front'],['act','Take out, put in']];
-  static open='Not with the eyes only. Smell it.';
+  static open='Don’t just look at it. Smell it.';
   setup(){this.place=[0,1,2,3,4,5].map(i=>({b:i<3?.22-.12*i:.02*i,on:true,r:HOT[i]*(.94+.12*noise(i+this.life.s.slot))}));this.at=1;this.left=this.level>1?12:10;this.out=[];this.time=0;this.wait=[];this.sold=0;this.coin=0;this.fly=[];this.heat=this.loop({low:240,q:.8});this.need=.8;this.hands=0}
   go(){this.heat.set(.07)}
   pos(i){const w=this.wide?1:.92;return [(i%3-1)*136*w,i<3?268:378]}
@@ -24,17 +24,17 @@ export default class Bread extends Craft{
   take(){
     if(this.hands>0)return;const p=this.place[this.at];this.hands=.22;this.sound('peel');
     if(p.on){const s=state(p.b),q=s==='right'?1:s==='nearly'?.72:s==='dark'?.6:s==='pale'?.25:0;this.out.push(q);p.on=false;this.sound('loaf');this.fly.push({t:0,from:this.pos(this.at),b:p.b});this.last=s;
-      this.say({pale:'Grey dough. He can see his thumb in it.',nearly:'A little early. It is soft, and nobody minds soft.',right:['It sounds hollow. That is how it ought to sound.','That one is gone before it is on the board.','A boy has followed the smell from the corner.'][this.out.length%3],dark:'Dark. Old men like it. He hopes for old men.',black:'Black. The sparrows, then.'}[s]);
+      this.say({pale:'It’s still grey. His thumb’s left a hole in it.',nearly:'It’s a bit early. It’s soft in the middle, but it’ll sell.',right:['He knocks on it, and it sounds hollow. That’s how it should be.','That one’s sold before he’s put it down.','A boy’s come round the corner after the smell.'][this.out.length%3],dark:'It’s a bit dark. Somebody’ll like it like that.',black:'It’s black. That one’s for the sparrows.'}[s]);
       if(q>.5){this.sold++;this.coin+=1}}
     else if(this.left>0){this.left--;p.on=true;p.b=0;this.sound('loaf');this.mutter(this.left?'In with the next.':'That was the last of the dough.',1)}
   }
   tick(dt){
     {const [x,y]=this.pos(this.at);this.px=this.near(this.px??x,x,24,dt);this.py=this.near(this.py??y,y,24,dt)}this.time+=dt;this.hands=Math.max(0,this.hands-dt);const k=(this.calm?.066:.108)*(1+.04*this.level);for(const p of this.place)if(p.on)p.b+=dt*k*p.r;for(const f of this.fly)f.t+=dt*1.5;this.fly=this.fly.filter(f=>f.t<1);
-    if(this.place.some(p=>p.on&&p.b>1.2&&p.b<1.4))this.mutter('Something smells of too late.',3);
+    if(this.place.some(p=>p.on&&p.b>1.2&&p.b<1.4))this.mutter('Something’s burning.',3);
     const all=this.left<=0&&this.place.every(p=>!p.on);if(all||this.time>(this.calm?170:80)){for(const p of this.place)if(p.on)this.out.push(p.b>.8&&p.b<1.2?.8:.2);this.sum()}
   }
   sum(){const n=(this.level>1?12:10)+6,s=this.out.reduce((a,b)=>a+b,0)/n;this.finish(clamp(s*1.05),{loaves:this.out.length,good:this.out.filter(q=>q>.6).length,left:this.left,gives:'bread'})}
-  verdict(s){return s>.85?'The board is empty. She turns it over, as if there might be something on the other side. “You can come again.”':s>.62?'“Two for the donkey. The rest were bread.”':s>.36?'“People are hungry,” she says. “You were lucky in that.”':'“I have sold worse,” she says. “In the year of the plague.”'}
+  verdict(s){return s>.85?'There’s nothing left on the board but crumbs. “All of it!” she says. “You can come again tomorrow.”':s>.62?'“Two for the donkey,” she says. “The rest were fine.”':s>.36?'“We sold them,” she says. “People were hungry, thank goodness.”':'“Oh dear,” she says. “Well, everybody burns their first ones. I did.”'}
   paint(g){
     const F=this.bands(g),wide=this.wide,show=this.stage==='show',cy=330,ink=C.ink;
     // coals round the baking floor, the lid raised above it

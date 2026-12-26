@@ -11,6 +11,13 @@ export function createStartWatch(tell,{patience=60,step=5}={}){
     end(){this.tick=()=>{};if(said){said=false;tell(false)}},
   };
 }
+/** What a visitor reads when the city cannot be built. `box` holds the bar, `line` is its text. The reason stands in the console. */
+export function startFailed(box,line,again=()=>location.reload()){
+  if(line)line.textContent='The city did not load. A part of it never arrived.';
+  const note=document.createElement('p'),button=document.createElement('button');note.className='loading-again failed';note.setAttribute('role','alert');
+  button.type='button';button.textContent='Try again';button.onclick=again;note.append('This is usually the connection.',button);
+  box?.append(note);button.focus?.({preventScroll:true});
+}
 /** Puts the watch on a loading page. `box` holds the bar and its text. */
 export function watchStart(box,again=()=>location.reload()){
   let note=null;

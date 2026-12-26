@@ -15,7 +15,9 @@ import {dues} from './dues/index.js';
 import {weather} from './weather/index.js';
 import {plugin as herms} from './herms/index.js';
 import {knocks} from './knocks/index.js';
-export const plugins=[weather,home,market,trades,people,sets,grain,late,days,dues,gates,hud,book,herms,knocks];
+import {water} from './water/index.js';
+import {wear} from './wear/index.js';
+export const plugins=[weather,home,market,trades,people,sets,grain,late,days,dues,gates,hud,book,herms,knocks,water,wear];
 /** Work for the hands, loaded when it is wanted: name → () => Promise<class>. */
 export const works={
   ...setWorks,

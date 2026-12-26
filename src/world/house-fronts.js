@@ -168,7 +168,7 @@ ${fade?`if(smoothstep(${(fade-8).toFixed(1)},${fade.toFixed(1)},length(vViewPosi
 // shoulders beside a door. Houses were limed again every year or two: marks are few and faint.
 export function wearMaterial(fade=0){
   const m=new T.MeshStandardMaterial({roughness:.95,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.name='front-wear';m.userData.keepShader=true;const night=m.userData.night={value:0};
-  m.customProgramCacheKey=()=>'front-wear-7/'+fade;
+  m.customProgramCacheKey=()=>'front-wear-8/'+fade;
   m.onBeforeCompile=s=>{
     s.uniforms.hNight=night;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mark;varying vec2 vHm,vHs;varying float vHk,vHr;')
@@ -191,8 +191,15 @@ export function wearMaterial(fade=0){
         diffuseColor=vec4(mix(vec3(.60,.52,.40),c,a),max(a,.62*rim));
         hh=-.007*joint*a+.004*fine*a+.006*(1.-a);
       }else if(vHk<1.5){
-        float t=.5-.5*e.y,run=hff(vec2(q.x*13.,q.y*.55)),a=smoothstep(.36,.62,run)*(1.-abs(e.x))*smoothstep(0.,.05,t)*(1.-smoothstep(.35,1.,t+.35*(n-.5)));
-        diffuseColor=vec4(vec3(.24,.195,.14),.24*a);
+        // Dust that rain has washed from the edge: a wide, faint film under it, and in the film a few runs.
+        // Each wanders a little, ends at its own height and thins out before it ends.
+        float t=.5-.5*e.y,side=smoothstep(1.,.30,abs(e.x)+.30*(n-.5)),film=hff(vec2(q.x*2.3,q.y*.8))*(1.-smoothstep(.05,.62,t+.30*(n-.5)));
+        float x=q.x+.075*(hff(vec2(q.y*1.3,q.x*1.1))-.5)+.018*(hff(vec2(q.y*7.,q.x*2.))-.5),runs=0.;
+        for(int i=0;i<2;i++){float k=float(i),wide=mix(.23,.105,k),c=x/wide+.37*k,id=floor(c)+19.*k,own=hf1(vec2(id,3.+k)),ends=mix(.30,1.,hf1(vec2(id,8.)));
+          float half_=mix(.30,.12,hf1(vec2(id,5.)))*mix(1.,.42,smoothstep(0.,ends,t)),off=abs(fract(c)-.5-.20*(hf1(vec2(id,9.))-.5));
+          runs+=step(.42+.10*k,own)*(1.-smoothstep(half_*.25,half_*1.35,off))*(1.-smoothstep(.35*ends,ends,t))*mix(.75,.5,k);}
+        float a=side*smoothstep(0.,.05,t)*(.30*film+.62*min(1.,runs)*(.72+.55*(fine-.5)));
+        diffuseColor=vec4(vec3(.25,.205,.15),.27*a);
       }else if(vHk<2.5){
         // Rising damp keeps nearly one height along a wall; its salt is a faint, broken rim, no cloud on the paint.
         float t=.5+.5*e.y,edge=t+.17*(n-.5)+.10*(fine-.5),a=1.-smoothstep(.16,.78,edge);a*=smoothstep(1.,.55,abs(e.x));
@@ -309,6 +316,8 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
         if(!(y>0)||f.y1<y+1.2)continue;
         // The top of a yard wall carries whoever climbs it, but no baskets (B135).
         if(earth&&y>earth(x+f.nx*.95,z+f.nz*.95)+1.3)continue;
+        // Nor do the treads of a flight that runs along the wall: a landing is as high a pace to either side.
+        if(earth&&y>earth(x+f.nx*.95,z+f.nz*.95)+.12&&[-1,1].some(q=>Math.abs(walkableHeightAt(x+f.nx*.6-f.nz*.34*q,z+f.nz*.6+f.nx*.34*q)-y)>.12))continue;
         // A stone footing may stand proud of the wall. Goods go in front of it,
         // and the plaster starts above it.
         c.low=hit(x,y+.36,z);c.mid=hit(x,y+1.0,z);c.out=0;
@@ -395,7 +404,7 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
         const s=door(i-1)?-1:1,q=at(c.u+.35*s);if(hit(q[0],c.y+1.2,q[1])===1&&hit(q[0],c.y+.8,q[1])===1)mark(7,q[0],c.y+1.18,q[1],f,.62,1.05)}
       yield;
       for(let n=0;n<L*H*(live?.05:.12)/big+(live?.4:1);n++){yield;const w=(.35+1.5*rng.random()**1.6)*big,h=w*rng.range(.45,.9),u=rng.range(f.u0+.1,f.u1-.1),y=base+(rng.chance(.55)?rng.range(.35,1.3):rng.range(.6,Math.max(.8,H-.5)));const lw=.52*w/big,lh=.46*h/big,low=base+lh*.5+.05+.16*(h*7.3%1);if(poor&&n<2&&solid(u,low,lw,lh)){const [x,z]=at(u);mark(0,x,low,z,f,lw,lh)}}
-      for(let n=0;n<L*.8;n++){yield;const w=rng.range(.5,1.5),h=Math.min(H*.7,rng.range(1,2.4)*big),u=rng.range(f.u0+.2,f.u1-.2);let y=base+H-.12;for(let j=0;j<8;j++,y-=.2){const [x,z]=at(u);if(hit(x,y,z)===1)break}if((!live||n%2===0)&&solid(u,y-h/2,w,h*.8)){const [x,z]=at(u);mark(1,x,y-h/2,z,f,w,h)}}
+      for(let n=0;n<L*.8;n++){yield;const w=rng.range(.5,1.5),h=Math.min(H*.7,rng.range(1,2.4)*big),u=rng.range(f.u0+.2,f.u1-.2);let y=base+H-.12;for(let j=0;j<8;j++,y-=.2){const [x,z]=at(u);if(hit(x,y,z)===1)break}for(let j=0;j<3;j++){const [x,z]=at(u);if(hit(x,y+.05,z)!==1)break;y+=.05}if((!live||n%2===0)&&solid(u,y-h/2,w,h*.8)){const [x,z]=at(u);mark(1,x,y-h/2,z,f,w,h)}}
       // At most one crack to a front, and few fronts have one. It starts under
       // the eaves near a corner, where the foundation gives.
       if(rng.chance(.16)){yield;const w=.8,h=rng.range(1.1,Math.max(1.2,Math.min(2.6,H*.55))),u=(rng.chance(.5)?f.u0+rng.range(.5,1.3):f.u1-rng.range(.5,1.3));let y=base+H-.05;for(let j=0;j<8;j++,y-=.12){const [x,z]=at(u);if(hit(x,y,z)===1)break}

@@ -19,10 +19,10 @@ export const plugin={
   touched(life,o){return find(life.mine('herms'),o.id,life.s.slot)},
   take(life){
     const own=life.mine('herms'),g=own.gift;if(!g||g.done)return false;g.done=true;
-    if(g.kind==='fig'){cue(life.host.audio,'leaves');life.host.aside?.('A dried fig, left for whoever comes by. He comes by.',5)}
+    if(g.kind==='fig'){cue(life.host.audio,'leaves');life.host.aside?.('Somebody’s left a dried fig for whoever comes past. It’s still good.',5)}
     else if(own.half){own.half=false;life.purse.earn(1,'two halves, from the foot of a herm')}
-    else{own.half=true;cue(life.host.audio,'coin');life.host.aside?.('Half an obol. It wants its other half before anybody takes it.',5)}
-    life.host.xp?.walker?.hero?.play?.('take');life.host.save?.();return true;
+    else{own.half=true;cue(life.host.audio,'coin');life.host.aside?.('Half an obol. He’ll need to find another half before he can spend it.',5)}
+    life.host.xp?.walker?.hero?.hands?.('pickup',[],{what:g.kind==='fig'?'bit':'one',again:true});life.host.save?.();return true;
   },
   /** What else he can do at a stone he knows: leave something, once in a day. */
   more(life,o){
@@ -33,7 +33,7 @@ export const plugin={
     const own=life.mine('herms');if(own.leftOn===life.s.slot||!life.satchel.take(id,1))return false;own.leftOn=life.s.slot;own.left++;
     cue(life.host.audio,id==='oil'?'water':'leaves');life.host.xp?.walker?.hero?.play?.('reach');
     const P=life.byId.get('people');P?.did?.('herm',life,P.street?.closest?.(o.x,o.z,2));life.name.add(P?.street?.circleAt?.(o.x,o.z)??'potters',.5,'Left something at '+called(o));
-    life.host.aside?.(id==='oil'?'The oil runs down over the shoulder. It darkens the stone.':'He puts them down at the foot. Somebody hungry will thank Hermes.',5);life.host.save?.();return true;
+    life.host.aside?.(id==='oil'?'The oil runs down over the shoulder, and the stone goes dark.':'He puts them down at the foot. They’ll be gone by the morning.',5);life.host.save?.();return true;
   },
   // A word from somebody in the street, a few steps after the stone, when nothing else is said.
   notice(p,life){

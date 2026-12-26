@@ -35,7 +35,7 @@ test('the light version is a setting like the others, and off',()=>{
 });
 test('the page and the list of files wait for the choice',()=>{
   const page=readFileSync(new URL('../index.html',import.meta.url),'utf8'),list=readFileSync(new URL('../src/preload.js',import.meta.url),'utf8');
-  assert.match(page,/await window\.__HOLD;\s*await import\('\/src\/athens_main\.js'\)/);
+  assert.match(page,/await window\.__HOLD;\s*const \{ bring \} = await import\('\/src\/core\/again\.js'\);\s*await bring\(\(\) => import\('\/src\/athens_main\.js'\)\)/);
   assert.match(page,/onload="window\.__HOLD\|\|window\.__askForCity/);
   assert.match(list,/if\(!touch\)setTimeout\(\(\)=>window\.__HOLD\|\|askForCity\(\),1000\)/);
   assert.match(list,/window\.__HOLD\?window\.__HOLD\.then\(read\):read\(\)/);

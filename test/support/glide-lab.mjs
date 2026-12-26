@@ -55,7 +55,9 @@ export async function glideLab(){
       for(let i=0;i<steps;i++){const a=t<until?view(t+dt)-view(t):0;w.yaw+=a;if(given){w.yaw+=given;given=0}if(!script.follow)hero.looked=0;w.update(dt);t+=dt}
       const c=Math.cos(m.yaw),s=Math.sin(m.yaw),k=m.scale,cam=engine.camera,[lx,lz]=engine.floatingOrigin.worldToLocalXZ(0,0),L=w.lookDir;
       const at=n=>{const p=pose.P(n);return [m.x+k*(p.x*c+p.z*s),m.y+k*p.y,m.z+k*(p.z*c-p.x*s)]};
-      rows.push({t,dt:frame,v:Math.hypot(w.velocity.x,w.velocity.z),x:w.worldPos.x,z:w.worldPos.z,mid:[m.x,(m.level??m.y)+.9,m.z],yaw:m.yaw,P:JOINTS.map(at),feet:['L_Foot','R_Foot','L_Hand','R_Hand','Spine2'].map(at),
+      // On a flight motion.level holds, besides the ramp, how far the hips go down with each step (motion.sagged): rise and fall of the stride, which is not
+      // meant here, as it says below. Two clocks may be a tenth of a stride apart there. The hips themselves are watched by shake().
+      rows.push({t,dt:frame,v:Math.hypot(w.velocity.x,w.velocity.z),x:w.worldPos.x,z:w.worldPos.z,mid:[m.x,(m.level??m.y)-(m.downs?.x>0?m.sagged??0:0)+.9,m.z],yaw:m.yaw,P:JOINTS.map(at),feet:['L_Foot','R_Foot','L_Hand','R_Hand','Spine2'].map(at),
         cam:[cam.position.x-lx,cam.position.y,cam.position.z-lz],look:[L.x,L.y,L.z],fov:cam.fov,dist:hero.camera.dist});
     }
     for(const c of KEYS)rig.up(c);w.touchMove=null;w.setVirtualGamepad(null);w.getInteriorFloorY=null;return rows;

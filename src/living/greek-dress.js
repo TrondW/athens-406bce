@@ -134,13 +134,14 @@ export class GreekDress {
     return mesh;
   }
 
-  /** Skin to a body that is still in its bind pose. root is the person's own space, in metres. */
-  skinned(pose, materials, body, root) {
+  /** Skin to a body that is still in its bind pose. root is the person's own space, in metres. For a body that moves
+   *  already give `bound`: from the space of its skeleton at rest to root's, as it was found in the bind pose. */
+  skinned(pose, materials, body, root, bound = null) {
     root.updateMatrixWorld(true);
     const {skeleton} = body, {arrays, bones, vertices} = this.data;
     const at = bones.map(n => skeleton.bones.findIndex(b => b.name === n.replaceAll(' ', '_')));
     if (at.includes(-1)) throw new Error('missing bone ' + bones[at.indexOf(-1)]);
-    const rest = root.matrixWorld.clone().invert().multiply(skeleton.bones[at[0]].matrixWorld).multiply(skeleton.boneInverses[at[0]]).invert();
+    const rest = (bound ?? root.matrixWorld.clone().invert().multiply(skeleton.bones[at[0]].matrixWorld).multiply(skeleton.boneInverses[at[0]])).clone().invert();
     const g = this.geometry(pose).clone();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(arrays[pose]), 3));
     g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(arrays[pose + 'Normal'], v => v / 127), 3));
@@ -173,7 +174,8 @@ function insideFace(p) {
  */
 const above = (p, neck) => p.y - neck.y - .061 + .55 * (p.z - neck.z);
 
-function cut(mesh, field) {
+/** The part of a skinned mesh, in its bind pose, where field(point in the world) is positive. Points keep their numbers; new ones follow. */
+export function cut(mesh, field) {
   const v = new T.Vector3(), g = mesh.geometry, source = g.index.array, kept = [], added = [];
   const count = g.attributes.position.count;
   const over = Float32Array.from({length: count}, (_, i) =>

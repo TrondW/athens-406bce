@@ -18,14 +18,14 @@ export default class Kiln extends Craft{
   static title='The firing';static trade='At the kiln, by night';static skill='clay';
   static how='First with air, until the glow is bright orange: everything is red. Then shut the vent and throw green wood: everything goes black. When the painted parts have closed, open again: the clay turns red, and the paint stays black. He has three trial sherds to hook out and look at.';
   static keys=[['act','Dry wood'],['alt','Green wood'],['up','Vent'],['left','Hook out a trial']];
-  static open='Slowly at the start. There is still water in them.';
-  setup(){this.gale=clamp((outdoors.wind-1.3)/.6);if(this.gale>.2&&!this.opts.open)this.opts={...this.opts,open:'The wind is in the vent. It will eat wood tonight, and it will not burn evenly.'};this.T=600;this.f=.25;this.open=true;this.smoke=0;this.ox=1;this.body=0;this.black=0;this.seal=0;this.over_=0;this.cracks=0;this.crack=0;this.trials=3;this.trial=null;this.time=0;this.embers=[];this.roar=this.loop({low:420,q:.8});this.phase=1}
+  static open='Slowly, to begin with. They’re still damp inside.';
+  setup(){this.gale=clamp((outdoors.wind-1.3)/.6);if(this.gale>.2&&!this.opts.open)this.opts={...this.opts,open:'The wind’s blowing right into the vent. It’ll get through a lot of wood tonight, and it won’t burn evenly.'};this.T=600;this.f=.25;this.open=true;this.smoke=0;this.ox=1;this.body=0;this.black=0;this.seal=0;this.over_=0;this.cracks=0;this.crack=0;this.trials=3;this.trial=null;this.time=0;this.embers=[];this.roar=this.loop({low:420,q:.8});this.phase=1}
   press(n){
     if(n==='act'){if(this.t-(this.fed??-9)<.35)return;this.fed=this.t;this.f=Math.min(1.25,this.f+.26);this.logs=(this.logs??0)+1;this.sound('wood');for(let i=0;i<10;i++)this.embers.push({x:0,y:0,a:noise(this.t*9+i)*TAU,v:20+noise(i+this.t)*60,l:1})}
-    if(n==='alt'){if(this.t-(this.fed??-9)<.35)return;this.fed=this.t;this.f=Math.min(1.25,this.f+.09);this.smoke=1;this.sound('green');if(this.open)this.mutter('It all goes up the vent.',1)}
-    if(n==='up'||n==='down'){this.open=!this.open;this.sound('vent');this.say(this.open?'The vent is open. The fire draws breath.':'The vent is shut. It goes quiet in there.');if(!this.open&&this.phase===1)this.phase=2;else if(this.open&&this.phase===2)this.phase=3;this.moved=this.t}
-    if(n==='left'||n==='right'){if(!this.trials)return this.say('That was the last of them. Now he has to trust it.');if(this.trial&&this.trial.t<2.2)return;this.trials--;this.trial={t:0,body:this.body,black:this.black,seal:this.seal};this.sound('peel');
-      this.say(this.phase===1?(this.T<840?'Red clay, red paint, and dull. Not hot enough.':'All red, and it rings. Now it could go dark.'):this.phase===2?(this.seal>.95?'Black all over, and the painted part shines like water. It has closed.':this.body>.7?'Black all over, but the paint is still like soot. Longer.':'Brown. It wants more smoke, and no air.'):this.body<.2?(this.seal>.9?'Red clay. Black paint. There.':'Red clay, and the paint has gone brown with it.'):'The clay is still grey. More air, and keep it warm.')}
+    if(n==='alt'){if(this.t-(this.fed??-9)<.35)return;this.fed=this.t;this.f=Math.min(1.25,this.f+.09);this.smoke=1;this.sound('green');if(this.open)this.mutter('It’s all going up the vent.',1)}
+    if(n==='up'||n==='down'){this.open=!this.open;this.sound('vent');this.say(this.open?'The vent’s open. The fire roars up.':'The vent’s shut. It goes quiet in there.');if(!this.open&&this.phase===1)this.phase=2;else if(this.open&&this.phase===2)this.phase=3;this.moved=this.t}
+    if(n==='left'||n==='right'){if(!this.trials)return this.say('That was the last trial. He’ll have to guess from here.');if(this.trial&&this.trial.t<2.2)return;this.trials--;this.trial={t:0,body:this.body,black:this.black,seal:this.seal};this.sound('peel');
+      this.say(this.phase===1?(this.T<840?'It’s all red, and it’s dull. That’s not hot enough yet.':'It’s all red, and it rings when he taps it. Now he can shut the vent.'):this.phase===2?(this.seal>.95?'It’s black all over, and the paint’s shiny. That’s what he’s after. Now let the air in.':this.body>.7?'It’s black all over, but the paint’s still dull. It needs longer.':'It’s brown. It needs more smoke, and no air.'):this.body<.2?(this.seal>.9?'The clay’s red and the paint’s black. That’s it!':'The clay’s red, but the paint’s gone brown as well.'):'The clay’s still grey. It needs more air, and it has to stay hot.')}
   }
   tick(dt){
     this.time+=dt;const k=dt/(this.calm?1.25:1),v=this.open?1:.52;this.f=Math.max(0,this.f-k*(.105+.10*this.f)*(1+.35*this.gale));
@@ -34,19 +34,19 @@ export default class Kiln extends Craft{
     this.body=clamp(this.body+k*hot*(this.ox<0?.22*-this.ox:-.17*this.ox));
     if(this.seal<1)this.black=clamp(this.black+k*hot*(this.ox<0?.24*-this.ox:-.20*this.ox*(1-.9*this.seal)));
     if(this.ox<-.35&&this.T>865)this.seal=clamp(this.seal+k*.115*(-this.ox)*(this.T>890?1:.6));
-    const band=this.calm?1010:985;if(this.T>band){this.over_=clamp(this.over_+k*(this.T-band)/320);this.mutter('Yellow. That is too much. Let it fall.',4);if(this.over_>.35)this.seal=Math.max(0,this.seal-k*.05)}
-    const rate=up;if(rate>(this.calm?23:19)&&this.T<780){this.crack+=k*(rate-16)*.075;if(this.crack>1){this.crack=0;this.cracks++;this.sound('crack');this.say('A crack, inside, like a knuckle. One of them has gone.')}}
+    const band=this.calm?1010:985;if(this.T>band){this.over_=clamp(this.over_+k*(this.T-band)/320);this.mutter('It’s gone yellow. That’s much too hot. Let it cool down.',4);if(this.over_>.35)this.seal=Math.max(0,this.seal-k*.05)}
+    const rate=up;if(rate>(this.calm?23:19)&&this.T<780){this.crack+=k*(rate-16)*.075;if(this.crack>1){this.crack=0;this.cracks++;this.sound('crack');this.say('Something goes crack in there. That was one of the pots.')}}
     this.roar.set(.05+.11*this.f*(this.open?1:.5),this.open?520:260);
-    if(this.phase===1&&this.T>905&&this.T<985)this.mutter('Bright orange. If he means to take the air away, now.',7);
-    else if(this.phase===2&&this.T<858)this.mutter('It is falling. The paint will not close at a cherry red.',6);
-    else if(this.phase===2&&this.seal>.98&&this.t-(this.moved??0)>3)this.mutter('It has been dark in there a good while.',7);
-    else if(this.phase===2&&this.smoke<.15)this.mutter('The smoke has gone thin.',6);
-    else if(this.phase===3&&this.T<740&&this.body>.2)this.mutter('Too cool. The clay is not changing any more.',5);
-    else if(this.phase===1&&this.T<640&&this.time>8)this.mutter('It wants wood.',6);
+    if(this.phase===1&&this.T>905&&this.T<985)this.mutter('It’s bright orange. If he’s going to shut the vent, it’s got to be now.',7);
+    else if(this.phase===2&&this.T<858)this.mutter('It’s cooling down. At cherry red the paint won’t turn.',6);
+    else if(this.phase===2&&this.seal>.98&&this.t-(this.moved??0)>3)this.mutter('The vent’s been shut for a good while now.',7);
+    else if(this.phase===2&&this.smoke<.15)this.mutter('There’s hardly any smoke left.',6);
+    else if(this.phase===3&&this.T<740&&this.body>.2)this.mutter('It’s too cold. Nothing’s happening in there any more.',5);
+    else if(this.phase===1&&this.T<640&&this.time>8)this.mutter('It needs wood.',6);
     if(this.phase===3&&(this.body<.05||this.T<690)&&this.t-this.moved>4||this.time>(this.calm?260:130))this.sum();
   }
   sum(){const paint=this.seal>.92?1:this.black*(.35+.5*this.seal),s=(.12+.88*paint)*(.35+.65*(1-this.body))*(1-.75*this.over_)*(1-.09*this.cracks);this.paintBlack=paint;this.finish(this.phase<3?s*.6:s,{survive:clamp(1-.12*this.cracks-(s<.35?.35:0)),phase:this.phase})}
-  verdict(s){return s>.85?'In the morning they come out ringing. Black like water at night, and the red as if it had never been anywhere else.':s>.62?'Most of them are what they should be. Two have a brown cheek, where they leaned on each other.':s>.35?'They hold water. The black is brown, and looks at nobody.':this.over_>.4?'Blisters. The black has run and come back red.':'Grey and sooty. They can be given to somebody one does not have to meet.'}
+  verdict(s){return s>.85?'In the morning they unpack it, and every single one’s come out right. The black’s so shiny that Pistias can see his own nose in it.':s>.62?'Most of them have come out well. Two have got brown patches, where they were touching.':s>.35?'They’ll hold water. But the black’s come out brown, and it doesn’t shine.':this.over_>.4?'They’re all over blisters, and the black’s gone red again.':'They’re grey and sooty, the whole lot. Pistias says it happens to everybody. He says it several times.'}
   paint(g){
     const F=this.bands(g),wide=this.wide,kx=wide?-235:-120,ky=F-60,T=this.T,c=colour(T),show=this.stage==='show',ink=C.ink;
     lay(g,'stars'+wide,this.L,this.top,this.W,190,g=>{for(let i=0;i<34;i++)disc(g,mix(this.L,this.R,noise(i*3.3)),this.top+24+noise(i*5.7)*150,.9+noise(i)*1.3,C.pale)});

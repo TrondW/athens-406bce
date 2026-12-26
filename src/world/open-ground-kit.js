@@ -25,20 +25,34 @@ const TAU=2*Math.PI;
 // From some thirty metres off, without the small things and with plain fences.
 let far=false;
 const slab=(k,w,h,d,c,p,r)=>k.add(new BoxGeometry(w,h,d),c,p,r);
-// One field stone as it lies in a wall: a rough, swelling face towards +z with
-// an uneven outline. Its back is in the wall and is not drawn.
+// One field stone as it lies in a wall: a swelling face towards +z with an uneven outline, its edges worn round by weather and
+// by the plough, and where it once broke a flatter place or two whose edges are worn as well. Its back is in the wall and is
+// not drawn. The light on it is that of the round form and not of the few triangles it is drawn with.
+const SIDES=9;
 function fieldStone(rng){
-  const n=7,p=[],turn=rng.range(-.2,.2),rim=[],face=[];
-  for(let i=0;i<n;i++){
-    const a=(i+.5)/n*TAU+turn*rng.range(.5,1),c=Math.cos(a),s=Math.sin(a),q=rng.range(.90,1.05)/Math.pow(Math.abs(c)**3.2+Math.abs(s)**3.2,1/3.2);
-    rim.push([c*q,s*q,0]);const e=rng.range(.56,.80);face.push([c*q*e,s*q*e,rng.range(.72,1)]);
-  }
-  const mid=[rng.range(-.2,.2),rng.range(-.2,.2),rng.range(.86,1.12)];
-  for(let i=0;i<n;i++){const j=(i+1)%n;p.push(...rim[i],...rim[j],...face[j],...rim[i],...face[j],...face[i],...face[i],...face[j],...mid)}
-  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.computeVertexNormals();
-  // Worn: the light runs over the edges, but each face still has a tilt of its own.
-  const N=g.attributes.normal;for(let i=0;i<N.count;i++){const x=p[3*i]*.8+N.getX(i),y=p[3*i+1]*.8+N.getY(i),z=.35+N.getZ(i),l=Math.hypot(x,y,z);N.setXYZ(i,x/l,y/l,z/l)}
-  return g;
+  const n=7,rim=[],step=[],high=[],turn=rng.range(-.2,.2);
+  for(let i=0;i<n;i++){rim.push(turn*rng.range(.5,1));step.push(rng.range(.90,1.05));high.push([rng.range(.56,.80),rng.range(.72,1)])}
+  const lean=[rng.range(-.2,.2),rng.range(-.2,.2)],top=rng.range(.86,1.12);
+  // Round the stone the seven draws run into each other without a corner.
+  const along=(l,a)=>{const f=((a/TAU*n-.5)%n+n)%n,i=Math.floor(f),u=f-i,w=u*u*(3-2*u);return l[i]*(1-w)+l[(i+1)%n]*w};
+  const breaks=[0,2,5].map((i,j)=>{const a=(i+.5)/n*TAU+9*rim[i],d=.72+1.6*(high[i][0]-.56);return [Math.cos(a)*d,Math.sin(a)*d,.70+.10*j+.75*(high[i][1]-.72)]});
+  const lies=(x,y)=>{
+    const r=Math.hypot(x,y);let z=top*Math.pow(Math.max(0,1-Math.pow(Math.min(1,r),2.3)),1/2.1)*(1+lean[0]*x+lean[1]*y);
+    // A break is a plane across the round form; the two meet in a worn edge, never in a sharp one.
+    for(const [u,v,h] of breaks){const q=h-.80*(u*x+v*y),e=.07,k=Math.max(0,Math.min(1,.5+.5*(q-z)/e));z=q*(1-k)+z*k-e*k*(1-k)}
+    return Math.max(0,z);
+  };
+  const at=(a,r)=>{const c=Math.cos(a),s=Math.sin(a),q=along(step,a)/Math.pow(Math.abs(c)**3.2+Math.abs(s)**3.2,1/3.2);return [c*r,s*r,q]};
+  const point=(a,r)=>{const [x,y,q]=at(a,r);return [x*q,y*q,r>.999?0:lies(x,y)]};
+  const normal=(a,r)=>{
+    const [x,y,q]=at(a,r),e=.035,zx=(lies(x+e,y)-lies(x-e,y))/(2*e*q),zy=(lies(x,y+e)-lies(x,y-e))/(2*e*q);
+    let m=[-zx,-zy,1],l=Math.hypot(...m);m=m.map(v=>v/l);if(r<.999)return m;m=[Math.cos(a)*.97,Math.sin(a)*.97,.24];return m;
+  };
+  const p=[],N=[],put=(...l)=>{for(const [a,r] of l){p.push(...point(a,r));N.push(...normal(a,r))}},O=[],R=[];
+  // The ring between the rim and the middle runs in and out, so that its nine points lie where the form turns.
+  for(let i=0;i<SIDES;i++){O.push((i+.5)/SIDES*TAU+rim[i%n]*.6);R.push(i%3===1?.60:.80)}O.push(O[0]+TAU);R.push(R[0]);
+  for(let i=0;i<SIDES;i++){const a=O[i],b=O[i+1],q=R[i],r=R[i+1];put([a,1],[b,1],[b,r],[a,1],[b,r],[a,q],[a,q],[b,r],[0,0])}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(N,3));return g;
 }
 const fields=[[.40,.365,.30],[.35,.335,.295],[.44,.385,.29],[.33,.30,.255],[.42,.345,.265]];
 /**
@@ -223,10 +237,23 @@ function bricks(k,x,z,nx,nz,rows,turn=0){
 }
 const logs=(k,x,z,wide,high,long,turn=0)=>k.as('wood',()=>stackWood(k,[x,0,z],{wide,high,long,turn,r:[.042,.078],plain:far,tones:{bark,wood,pale}}));
 const bucket=(k,x,y,z)=>k.as('wood',()=>{k.turn([[0,0],[.10,0],[.135,.25],[.12,.25],[.09,.03]],pale,[x,y,z],[],10);k.cord([[x-.13,y+.24,z],[x,y+.40,z],[x+.13,y+.24,z]],.007,hemp,6,4)});
+// The lip of a well: nine hewn stones in a ring, their joints a finger's nail wide and closed behind, the edge towards the water worn round by hands
+// and jars, and three runs in it where the rope has gone over the stone for a lifetime. Stone i of the ring, its middle at +z.
+function lipStone(i){
+  const half=Math.PI/9,U=[-1.05,-1,-.94,-.6,-.2,.2,.6,.94,1,1.05],V=[[.368,-.10],[.366,.30],[.369,.365],[.382,.402],[.408,.420],[.470,.424],[.512,.414],[.532,.386],[.538,.33],[.540,-.10]],up=.006*Math.sin(i*2.4);
+  const at=(u,v)=>{
+    const a=u*half,all=i/9*TAU+a,[r,y]=V[v],joint=Math.max(0,Math.min(1,(Math.abs(u)-.94)/.06))*.009+(Math.abs(u)>1?.034:0),mid=.454;let q=r,h=y;
+    if(y>.2)for(const [c,d] of [[.5,.020],[1.15,.014],[3.9,.017]]){const e=Math.atan2(Math.sin(all-c),Math.cos(all-c))/.055,w=Math.exp(-e*e)*d;if(r<.48){h-=w*(r>.40?.8:1);q+=r<.40?w*.8:0}}
+    q+=Math.sign(mid-q)*joint;h+=y>.2?up-joint:0;return [Math.sin(a)*q,h,Math.cos(a)*q];
+  };
+  const p=[],index=[],n=V.length;for(let u=0;u<U.length;u++)for(let v=0;v<n;v++)p.push(...at(U[u],v));
+  for(let u=0;u+1<U.length;u++)for(let v=0;v+1<n;v++){const a=u*n+v,b=a+1,c=a+n,d=c+1;index.push(a,b,c,b,d,c)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();return g;
+}
 // Well with a sweep: a beam on a forked post, a stone at its short end.
 function sweep(k,x,z,turn){
   const c=Math.cos(turn),s=Math.sin(turn),at=(u,y)=>[x+c*u,y,z-s*u];
-  k.as('poros',()=>{for(let i=0;i<9;i++){const a=i/9*TAU;k.box(.34,.52,.17,poros,[x+Math.sin(a)*.45,.16,z+Math.cos(a)*.45],[0,a,0])}});
+  k.as('poros',()=>{for(let i=0;i<9;i++){const a=i/9*TAU;if(far)k.box(.34,.52,.17,poros,[x+Math.sin(a)*.45,.16,z+Math.cos(a)*.45],[0,a,0]);else k.add(lipStone(i),poros,[x,0,z],[0,a,0])}});
   k.as('water',()=>k.turn([[0,.02],[.40,.02]],water,[x,0,z],[],12));
   k.as('wood',()=>{
     k.rod(at(-2.1,-.3),at(-2.1,1.9),.075,bark,8,.06);for(const e of [-1,1])k.rod(at(-2.1,1.6),[at(-2.1,0)[0]+s*.15*e,2.12,at(-2.1,0)[2]+c*.15*e],.042,bark,6);

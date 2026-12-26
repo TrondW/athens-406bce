@@ -79,6 +79,10 @@ test('the guide walks round a wall, not through it or up a cliff',()=>{
   const lane=new Wayfinder({ground:()=>0,blocked:(x,z)=>z>6&&z<40&&Math.abs(x-3.1)>.6}),q=run(lane.search([3,0],[3,50]));
   assert.ok(q.reached);for(let i=1;i<q.length;i++)assert.ok(lane.clear(q[i-1],q[i]));
   // He stands with a shoulder in a wall, and still finds his way out of it.
+  // A gate that turns while a way is looked for empties what was known, and a second search with another step may run beside it.
+  const gate=new Wayfinder({ground:()=>0,blocked}),half=gate.search([0,0],[40,0]);let now=half.next();for(let i=0;i<2&&!now.done;i++)now=half.next();assert.equal(now.done,false,'still looking');
+  gate.known=null;gate.cell=1;const other=gate.search([0,0],[20,0]);other.next();while(!now.done){now=half.next();if(!other.over)other.over=other.next().done}
+  assert.equal(now.value?.reached,true);assert.deepEqual([...now.value].map(q=>q.map?.(v=>+v.toFixed(3))),[...p].map(q=>q.map?.(v=>+v.toFixed(3))),'the same way as without the gate');
   const tight=new Wayfinder({ground:()=>0,blocked:(x,z)=>Math.hypot(x,z)<1.5});
   assert.ok(run(tight.search([0,0],[30,0]))?.reached);
   // A room with no door is not reached, and no way through its wall is given.

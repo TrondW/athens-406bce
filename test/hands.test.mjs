@@ -156,10 +156,7 @@ test('the skin of his forearm turns with the hand along its whole length',async(
   const {body,motion}=await dressed(),{pose}=body;motion.place(0,0,0,0,()=>0);
   pose.rest();const F=pose.P('L_Hand').clone().sub(pose.P('L_Forearm')).normalize();pose.bend('L_Hand',F,1);pose.write();
   const [half,all]=pose.long[0].bones.map(b=>2*Math.acos(Math.min(1,Math.abs(b.quaternion.w))));assert.ok(Math.abs(half-.5)<.02&&Math.abs(all-1)<.02,`${half} ${all}`);
-  assert.ok(body.parts.hands.geometry.index.count/3>3000,'fine hands');
-  // One skin: hand and arm are coloured alike, or the wrist shows a cuff.
-  assert.ok(body.parts.hands.material.color.equals(body.parts.body.material.color),'the hands have the colour of the arm');
-  const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};body.parts.hands.material.onBeforeCompile(shader);
-  const f=shader.fragmentShader,skin=f.indexOf('vSeam.rgb,vSeam.a'),tint=f.indexOf('diffuseColor.rgb*=diffuse;');
-  assert.ok(skin>0&&tint>skin,'the tint comes after the tone of the cut, or it is lost just where the hand meets the arm');
+  // Hand and arm are one mesh and one picture (hero-skin.js): no cuff, and no seam to colour over.
+  assert.equal(body.parts.hands,body.parts.body);
+  const p=body.parts.body.geometry.userData.rest,H=pose.list[pose.at.L_Hand].P0;let fine=0;for(let i=0;i<p.length;i+=3)if(p[i]>H.x)fine++;assert.ok(fine>2000,'fine hands: '+fine);
 });

@@ -18,9 +18,9 @@ export default class Haul extends Bench{
     if(on&&held&&this.breath>.1){this.good+=dt;this.v+=dt*.085}else if(held){this.bad+=dt;this.breath=Math.max(0,this.breath-dt*.5)}else this.breath=Math.min(1,this.breath+dt*.8);
     // Fifty-nine others pull as well, only not so well.
     if(on)this.v+=dt*.016;this.v*=Math.exp(-2.1*dt);this.way=Math.min(1,this.way+this.v*dt*1.75);
-    if(this.n>=ALL||this.way>=1){const s=this.sum/Math.max(1,this.scored??0);this.finish(this.way>=.98?Math.max(.45,s):s,s>.75?'She goes by herself for the last part. Sixty men fall over, and all of them laugh.':s>=.3?'She is in the water. Nobody asks how.':'She has stopped half way.')}
+    if(this.n>=ALL||this.way>=1){const s=this.sum/Math.max(1,this.scored??0);this.finish(this.way>=.98?Math.max(.45,s):s,s>.75?'She goes the last bit all by herself. Sixty men fall over backwards, and lie there laughing.':s>=.3?'She’s in the water. It wasn’t pretty, but she’s in.':'She’s stopped halfway.')}
   }
-  count(){const q=Math.max(0,Math.min(1,this.good/(PULL*.72))-this.bad*.8);this.sum+=q;this.scored=(this.scored??0)+1;this.say(this.bad>.35?'Too long. You are pulling the man in front of you, not the ship.':q>.8?'Together.':q>.35?'Late. She felt it.':'With the pipe. Not after it.')}
+  count(){const q=Math.max(0,Math.min(1,this.good/(PULL*.72))-this.bad*.8);this.sum+=q;this.scored=(this.scored??0)+1;this.say(this.bad>.35?'That was too long! You’re only pulling the man in front of you!':q>.8?'Together.':q>.35?'Late!':'With the pipe! Not after it!')}
   // She comes stern first from the right; the men have their backs to the water.
   draw(c,w,h){
     const keep=this.keep.next(),floor=level(h),small=w<620,L=Math.max(w*.80,h*1.15),x=w*(.66-this.way*.42),shore=w*.20,k=SILVER;

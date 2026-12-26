@@ -1,7 +1,8 @@
 // All passes before presentation operate in scene-linear light. WebGLRenderer
 // supplies GLSL ES 3, precision qualifiers and the output color transform.
-import {moversGLSL} from './gl-movers.js';
+import {moversGLSL,rimGLSL} from './gl-movers.js';
 import {lampsGLSL} from './night-lights.js';
+import {hairMark,readNormal} from './gl-own-normal.js';
 
 export const fullscreen = /* glsl */`
   varying vec2 vUv;
@@ -37,7 +38,8 @@ export const surveyDepth=geometry+/* glsl */`
 
 // One half-resolution buffer carries ambient occlusion, illuminated fog and
 // surface depth. Both effects stop at the first solid surface along each ray.
-export const atmosphere = geometry + lampsGLSL + /* glsl */`
+export const atmosphere = geometry + lampsGLSL + readNormal + /* glsl */`
+  uniform sampler2D tScene;
   uniform float aoGain, focalPixels, phase, shaftGain, contactGain;
   uniform mat4 viewToShadow;
   uniform highp sampler2DShadow tShadow;
@@ -154,8 +156,10 @@ export const atmosphere = geometry + lampsGLSL + /* glsl */`
       if(p.z>-120.){
         n=cross(difference(uv,vec2(pixel.x,0.),p),difference(uv,vec2(0.,pixel.y),p));
         n*=inversesqrt(max(dot(n,n),1e-16));
+        if(p.z>-24.)n=ownNormalOr(n,texelFetch(tScene,ivec2(vUv/pixel),0).a);
       }
       lamps=lampField(p,n);
+      if(n==vec3(0.))lamps.x=-lamps.x; // hair says so, for the pixels beside it
     }
     // Shafts by day, the glow round the lamps by night, in one channel.
     gl_FragColor = vec4(occlusion(uv,p,j),lampCount>0?lamps.y:integrateAir(p,j),encodeZ(-p.z),lamps.x);
@@ -164,7 +168,7 @@ export const atmosphere = geometry + lampsGLSL + /* glsl */`
 
 // Reproject from the current view, using the previous *jittered* projection.
 // History has a single extra channel for disocclusion, not another full texture.
-export const resolve = geometry + moversGLSL + /* glsl */`
+export const resolve = geometry + moversGLSL + rimGLSL + hairMark + /* glsl */`
   uniform sampler2D tScene, tAir, tPrevious;
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift,sourcePixel;
@@ -177,18 +181,25 @@ export const resolve = geometry + moversGLSL + /* glsl */`
   uniform float logTolerance;
   uniform float farPlane;
   vec3 shadeNear; // the least, the mean and the most shade on this surface within a texel or so
-  vec3 reconstructAir(float depth) {
+  vec3 reconstructAir(float depth,bool hair) {
     ivec2 dims = textureSize(tAir,0), mid = ivec2(vUv*vec2(dims));
     vec2 at = vUv*vec2(dims)-.5;
     vec3 sum = vec3(0.);
     float norm = 0., all = 0.;
+    // Lamps on hair and on what lies beside it, a brow or an ear, which this pass lights and which is ten times as bright: neither takes from the other.
+    vec2 lit = vec2(0.);float least = 1e4,floor_ = .06;
     shadeNear = vec3(1.,0.,0.);
     for(int y=-1;y<2;y++) for(int x=-1;x<2;x++) {
       ivec2 d = mid+ivec2(x,y);
       vec4 tap = texelFetch(tAir,clamp(d,ivec2(0),dims-1),0);
       vec2 k = max(vec2(0.),1.-abs(vec2(d)-at));
       float same = 1.-smoothstep(logTolerance,logTolerance+.007,abs(tap.b-depth)), w = k.x*k.y*same;
-      sum += w*tap.rga;
+      sum += w*vec3(tap.rg,0.);
+      bool strand = tap.a<0.;
+      float mine = hair?strand?.02+k.x*k.y:0.:strand?.03*w:w;
+      lit += mine*vec2(abs(tap.a),1.);
+      if(strand)floor_ = .001;
+      least = min(least,abs(tap.a));
       norm += w;
       shadeNear.x = min(shadeNear.x,mix(1.,tap.r,same));
       shadeNear.y += same*tap.r;
@@ -196,7 +207,8 @@ export const resolve = geometry + moversGLSL + /* glsl */`
       all += same;
     }
     shadeNear.y /= max(all,.06);
-    return sum/max(norm,.06);
+    // A lone hair before skin finds no other: a sixth of what the skin gets is about right for it.
+    return vec3(sum.xy/max(norm,.06),hair&&lit.y<=0.?.16*least:lit.x/max(lit.y,floor_));
   }
   // Light bounces again inside a corner. On warm stone and earth the
   // deepest contact turns brown and slightly lighter instead of black.
@@ -205,13 +217,19 @@ export const resolve = geometry + moversGLSL + /* glsl */`
     const vec3 warm = vec3(.46,.38,.29);
     return max(vec3(open),((open*(2.0404*warm-.3324)-4.7951*warm+.6417)*open+2.7552*warm+.6903)*open);
   }
-  vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air,float shadeNow) {
+  // By starlight the eye loses colour. Pale marble turns silver, while whatever a lamp lights keeps its own hue.
+  // The pixels beside this one have to go the same way before they are compared with it or stand in for it: taken
+  // as they were drawn, they gave his lids the full colour of his skin, orange in a silver face, as long as they moved.
+  float rods=0.;
+  vec3 byNight(vec3 seen){return rods>0.?mix(seen,dot(seen,vec3(.2126,.7152,.0722))*vec3(.82,1.,1.34),rods):seen;}
+  vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air,float shadeNow,bool fresh) {
     // A walker's pixels come from where the walker was, not the street.
-    int body = moverAt(p);
-    vec3 was = body<0 ? p : p-moverStep[body].xyz;
+    vec2 toIt;
+    int his = rimAt(p,toIt);
+    vec3 was = wasAt(p);
     vec4 clip = oldClipFromView * vec4(was,1.);
     if (clip.w < .01) return current;
-    vec2 uv = .5 + .5*clip.xy/clip.w + sampleShift;
+    vec2 uv = .5 + .5*clip.xy/clip.w + sampleShift - toIt;
     float travel = length((uv-vUv)/pixel);
     // A still camera should never diffuse detail into adjacent pixels.
     // This also removes numerical drift after a long, shallow projection.
@@ -220,14 +238,14 @@ export const resolve = geometry + moversGLSL + /* glsl */`
     vec4 old = textureLod(tPrevious,uv,0.);
     float expected = min(clip.w,farPlane);
     float error = abs(decodeZ(old.a)-expected);
-    bool occluded = error > .016 + expected*(.021+logTolerance*13.);
-    vec3 w = texture(tScene,vUv-vec2(sourcePixel.x,0.)).rgb;
-    vec3 e = texture(tScene,vUv+vec2(sourcePixel.x,0.)).rgb;
-    vec3 n = texture(tScene,vUv+vec2(0.,sourcePixel.y)).rgb;
-    vec3 s = texture(tScene,vUv-vec2(0.,sourcePixel.y)).rgb;
+    bool occluded = his<2 && error > .016 + expected*(.021+logTolerance*13.);
+    vec3 w = byNight(texture(tScene,vUv-vec2(sourcePixel.x,0.)).rgb);
+    vec3 e = byNight(texture(tScene,vUv+vec2(sourcePixel.x,0.)).rgb);
+    vec3 n = byNight(texture(tScene,vUv+vec2(0.,sourcePixel.y)).rgb);
+    vec3 s = byNight(texture(tScene,vUv-vec2(0.,sourcePixel.y)).rgb);
     // Where somebody stood a moment ago there is no history yet, only the grain of one frame's shadow samples.
     // Its neighbours have the other samples: together they are smooth. A dot of light among them counts no more than they do.
-    if (occluded && travel>.55) {
+    if (fresh || occluded && travel>.55) {
       vec3 even = indirect*shaded(shadeNear.y)/max(vec3(.05),shaded(shadeNow));
       vec3 around = (w+e+n+s)*.25*even+air, low = min(min(w,e),min(n,s))*even+air, high = max(max(w,e),max(n,s))*even+air;
       return mix(clamp(current,low,high),around,.62);
@@ -267,15 +285,19 @@ export const resolve = geometry + moversGLSL + /* glsl */`
     // Keep bounded coverage in that case. Reject true motion quickly.
     float stable=1.-smoothstep(.04,.55,travel);
     float accept=1.-smoothstep(.19,.61,change)*(1.-.90*stable);
+    // His own way is known, limb by limb: strap, hem and sleeve keep what the pictures before had of them, however light stands
+    // against dark. On his rim the old picture is half him, half street. The bounds above hold both.
+    if(his>0&&!occluded)return mix(current,history,mix(.86,.62,smoothstep(8.,40.,travel)));
     return mix(current,history,blend*accept*(occluded?stable:1.));
   }
   void main() {
     vec3 p = viewAt(vUv);
     float d = encodeZ(-p.z);
-    vec3 field = reconstructAir(d);
+    float mark = texture(tScene,vUv).a;
+    vec3 field = reconstructAir(d,isHair(mark));
     // A statue that carries its own sun map and hollows (src/sculpt/gallery.js) marks its pixels with
     // alpha .25: the coarse contact shade of this pass would only draw grey teeth along its folds.
-    float coarse = smoothstep(.04,.10,abs(texture(tScene,vUv).a-.25));
+    float coarse = isHair(mark) ? 0. : smoothstep(.04,.10,abs(mark-.25));
     field.x *= coarse;
     shadeNear *= coarse;
     vec3 ambient = shaded(field.x);
@@ -306,14 +328,12 @@ export const resolve = geometry + moversGLSL + /* glsl */`
       ambient += lampHue*body*field.z*3.4/max(seen,vec3(.0008));
     }
     if(lampMix>0.&&-p.z<7000.){
-      // By starlight the eye loses colour. Pale marble turns silver, while
-      // whatever a lamp lights keeps its own hue.
       float dim=dot(seen,vec3(.2126,.7152,.0722));
-      float rods=.62*(1.-smoothstep(.16,.42,dot(lampShade,vec3(.2126,.7152,.0722))))*(1.-smoothstep(.10,.45,dim))*(1.-smoothstep(.004,.06,field.z));
-      seen=mix(seen,dim*vec3(.82,1.,1.34),rods);
+      rods=.62*(1.-smoothstep(.16,.42,dot(lampShade,vec3(.2126,.7152,.0722))))*(1.-smoothstep(.10,.45,dim))*(1.-smoothstep(.004,.06,field.z));
+      seen=byNight(seen);
     }
     vec3 rgb = seen*ambient + air;
-    if(reuse) rgb = resolveHistory(p,rgb,ambient,air,field.x);
+    if(reuse) rgb = resolveHistory(p,rgb,ambient,air,field.x,mark<0.);
     gl_FragColor = vec4(rgb,d);
   }
 `;
@@ -326,30 +346,32 @@ export const motion = geometry + moversGLSL + /* glsl */`
   uniform float shutter, frameTime;
   void main() {
     vec3 p = viewAt(vUv);
-    int body = moverAt(p);
-    if(body>=0)p-=moverFlow[body].xyz*frameTime;
+    vec3 way = wayAt(p,frameTime);
+    bool body = dot(way,way)>0.;
+    p-=way;
     vec4 clip = oldClipFromView*vec4(p,1.);
     vec2 v = clip.w>.01 ? (vUv-(.5+.5*clip.xy/clip.w+sampleShift))*shutter : vec2(0.);
     // At most two percent of the picture width.
     vec2 shape = vec2(1.,pixel.x/pixel.y);
     v *= min(1.,.02/max(1e-6,length(v*shape)));
-    gl_FragColor = vec4(v,body>=0?1.:0.,1.);
+    gl_FragColor = vec4(v,body?1.:0.,1.);
   }
 `;
 
 // How far each point has moved on the screen since the picture before, in full,
-// for the picture between the two (show in gl-optics.js). Then its log depth.
-export const flow = geometry + moversGLSL + /* glsl */`
+// for the picture between the two (show in gl-optics.js). Then its log depth, and whether it is the man we walk with.
+export const flow = geometry + moversGLSL + rimGLSL + /* glsl */`
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift;
   void main() {
     vec3 p = viewAt(vUv);
+    vec2 toIt;
+    float his = rimAt(p,toIt)>0?1.:0.;
     float d = clamp((log2(max(-p.z,.0157))+6.)/22.,0.,1.);
-    int body = moverAt(p);
-    if(body>=0)p-=moverStep[body].xyz;
+    p=wasAt(p);
     vec4 clip = oldClipFromView*vec4(p,1.);
-    vec2 v = clip.w>.01 ? vUv-(.5+.5*clip.xy/clip.w+sampleShift) : vec2(0.);
-    gl_FragColor = vec4(v,d,1.);
+    vec2 v = clip.w>.01 ? vUv+toIt-(.5+.5*clip.xy/clip.w+sampleShift) : vec2(0.);
+    gl_FragColor = vec4(v,d,his);
   }
 `;
 
@@ -392,30 +414,52 @@ export const between = /* glsl */`
   }
   void main() {
     float rest = 1.-share;
-    vec3 here = texture(tFlow,vUv).xyz, back = here;
-    vec2 found = vec2(-1.);
-    float nearest = 2., front = here.z;
-    float ring = clamp(rest*length(here.xy/pixel),3.,14.);
-    for(int i=0;i<5;i++){
-      vec2 to = i==0 ? vec2(0.) : i==1 ? vec2(.8,.6) : i==2 ? vec2(-.6,.8) : i==3 ? vec2(-.8,-.6) : vec2(.6,-.8);
-      vec3 f = i==0 ? here : texture(tFlow,vUv+to*ring*pixel).xyz;
+    vec3 here = texture(tFlow,vUv).xyz, back = here, deep = vec3(0.); // deep: the farthest of him round about, his back behind his arm
+    vec2 found = vec2(-1.), left = vec2(-1.);
+    float nearest = 2., front = here.z, leaving = 2.;
+    float ring = clamp(rest*length(here.xy/pixel),3.,14.), stir = 0.; // stir: the most that anything moves here or right beside
+    // A second, wider circle: someone he runs past goes thirty pixels from picture to picture, and beside a street that
+    // hardly moves the first circle never reached him. His face and hands were eaten away from the edge.
+    for(int i=0;i<9;i++){
+      if(i==5)ring = max(2.*ring,30.*rest);
+      vec2 to = i==0 ? vec2(0.) : i==1 ? vec2(.8,.6) : i==2 ? vec2(-.6,.8) : i==3 ? vec2(-.8,-.6) : i==4 ? vec2(.6,-.8) :
+        i==5 ? vec2(.96,-.28) : i==6 ? vec2(.28,.96) : i==7 ? vec2(-.96,.28) : vec2(-.28,-.96);
+      vec4 first = texture(tFlow,vUv+to*ring*pixel);
+      vec3 f = first.xyz;
+      stir = max(stir,length(f.xy/pixel));
+      if(first.a>.5&&f.z>deep.z)deep = f;
       vec2 at = vUv+rest*f.xy;
       f = texture(tFlow,at).xyz; at = vUv+rest*f.xy;
       f = texture(tFlow,at).xyz;
       vec2 off = (at-rest*f.xy-vUv)/pixel;
       if(f.z>back.z)back = f;
       front = min(front,f.z);
-      if(within(at)&&dot(off,off)<2.6&&f.z<nearest-.0004){nearest = f.z; found = at-off*pixel;}
+      if(f.z>=nearest-.0004)continue;
+      if(within(at)&&dot(off,off)<2.6){nearest = f.z; found = at-off*pixel;continue;}
+      // Two ways that meet here leave a crack, and along his outline the coarse map of ways has steps. So the way is taken as it
+      // is if it leads to something of the same depth in the finished picture, which is as fine as the screen.
+      at = vUv+rest*f.xy;
+      if(dot(off,off)<16.&&within(at)&&abs(texture(tNow,at).a-f.z)<.0014){nearest = f.z; found = at;continue;}
+      // His back, before his arm swings across it: hidden in the newer picture, it goes with him in the older one.
+      at = vUv-share*f.xy;
+      if(f.z<leaving&&within(at)&&abs(texture(tBefore,at).a-f.z)<.0014){leaving = f.z; left = at;}
     }
     if(nearest<1.5){
       // Ground that touched his outline in the newer picture has a little of him in it, and would keep a hair of it.
-      if(length(here.xy/pixel)*rest<.7||!touched(tNow,found,nearest)){gl_FragColor = sharp(tNow,found); return;}
+      // Under a still eye too: there a passer-by drew a dotted line before himself.
+      if(stir*rest<.7||!touched(tNow,found,nearest)){gl_FragColor = sharp(tNow,found); return;}
       vec2 old = vUv-share*texture(tFlow,found).xy;
       if(!within(old)||touched(tBefore,old,nearest)){gl_FragColor = sharp(tNow,found); return;}
     }
     // He hides it in one of the two pictures. Only something much nearer than the ground behind counts as him.
     // How deep the ground lies is asked of the older picture, where each blade has its own way to go.
     float him = mix(front,back.z,.5), d = back.z;
+    if(leaving<him){gl_FragColor = sharp(tBefore,left); return;}
+    // Before it and after it he covers this place: then he covers it now too, and no street shines through a seam of his cloth.
+    if(deep.z>0.){
+      vec2 then = vUv-share*deep.xy, soon = vUv+rest*deep.xy;
+      if(within(then)&&within(soon)&&texture(tNow,soon).a<deep.z+.0003&&texture(tBefore,then).a<deep.z+.0003){gl_FragColor = sharp(tNow,soon); return;}
+    }
     vec2 v = stands(vUv,d);
     for(int i=0;i<3;i++){
       v = stands(vUv+rest*v,d);
@@ -424,7 +468,8 @@ export const between = /* glsl */`
     }
     vec2 old = vUv-share*v, now = vUv+rest*v;
     float a = within(old) ? nearby(tBefore,old) : -1., b = within(now) ? nearby(tNow,now) : -1.;
-    if(a>=him||a>=b)gl_FragColor = a<0. ? texture(tNow,clamp(now,pixel,1.-pixel)) : sharp(tBefore,old);
+    if(b<0.&&a>=0.&&a<him)gl_FragColor = sharp(tNow,vUv); // at the edge of the picture: not his foot of a moment ago
+    else if(a>=him||a>=b)gl_FragColor = a<0. ? texture(tNow,clamp(now,pixel,1.-pixel)) : sharp(tBefore,old);
     else gl_FragColor = sharp(tNow,now);
   }
 `;
@@ -500,19 +545,24 @@ export const adapt = meter + /* glsl */`
   uniform sampler2D tPyramid, tMeter;
   uniform float dt;
   uniform bool adaptive, metered;
+  uniform float focusBlend;
   void main() {
     float ev = 0.;
     if(adaptive) {
-      float sum = 0., norm = 0.;
+      float sum = 0., norm = 0., bright = 0.;
       for(int y=0;y<6;y++) for(int x=0;x<8;x++){
         vec2 uv = (vec2(x,y)+.5)/vec2(8.,6.);
         vec2 d = (uv-vec2(.5,.44))*2.;
         float w = 1./(1.+2.8*dot(d,d));
-        sum += w*textureLod(tPyramid,uv,4.).a;
+        float stop = textureLod(tPyramid,uv,4.).a*12.-8.;
+        sum += w*stop;
+        bright += w*exp2(2.*stop);
         norm += w;
       }
-      float meanEV = sum/norm*12.-8.;
+      float meanEV = sum/norm;
       ev = clamp(.62*(log2(.25)-meanEV),-1.25,2.25);
+      // The lens on a face in the dark, by a fire or a lamp: it opens for the face and not for the night behind it.
+      ev = mix(ev,min(ev,max(0.,log2(.25)-.5*log2(bright/norm))),focusBlend);
       if(metered) {
         float previous = readEV(tMeter);
         float rate = ev > previous ? 1.16 : 3.24;
@@ -535,25 +585,61 @@ export const present = meter + /* glsl */`
   // f/1.8 on a 36 mm gate to pixel radii, at most 9 px across a 1440 image.
   float blurRadius(float depth, float diameter) {
     float z = exp2(depth*22.-6.);
-    return clamp(diameter*(1.-focusDistance/z),0.,.00045)/(.072*pixel.x);
+    // The lens stands on the face; ear, neck and the hair at the back of the head lie a span behind it (a sixth of the way to him) and belong to him. Blurred by that little, his cheek was
+    // wax, the loose hairs were gone and his outline stood in the street as a comb.
+    return clamp(diameter*(1.-1.16*focusDistance/z),0.,.00045)/(.072*pixel.x);
   }
+  // One point as it is, not a mixture of four: half his depth and half that of the street is a place between them, and what was
+  // drawn there, half his skin, was laid round him as thin parallel lines, red by lamplight.
+  vec4 tapAt(vec2 uv){return textureLod(tLinear,(floor(uv/pixel)+.5)*pixel,0.);}
   vec3 inspected(vec2 uv, vec4 center) {
     float diameter = inspectionLens*inspectionLens/(1.8*max(.05,focusDistance-inspectionLens));
     float radius = blurRadius(center.a,diameter);
-    if(radius<.48) return center.rgb;
-    float weight = 1.;
-    vec3 sum = center.rgb;
-    vec2 dir = vec2(1.,0.);
+    bool own = radius<.48;
+    vec3 him = vec3(0.), sum = own ? vec3(0.) : center.rgb;
+    float his = 0., weight = own ? 0. : 1., far = 0.;
+    vec2 dir = vec2(1.25,0.);
+    // Close by first: is this the outline of somebody who stands sharp before the street?
+    for(int i=0;i<4;++i) {
+      vec4 tap = tapAt(uv+dir*pixel);
+      float soft_ = blurRadius(tap.a,diameter), edge = step(soft_,.4799);
+      him += edge*tap.rgb;
+      his += edge;
+      far = max(far,soft_);
+      dir = vec2(-dir.y,dir.x);
+    }
+    if(own){if(far<.48) return center.rgb; radius = far;}
+    him *= .78; his *= .78;
+    dir = vec2(1.,0.);
     // A sharp foreground handle must not bleed into the street behind it.
     for(int i=0;i<20;++i) {
       float r = radius*sqrt((float(i)+.65)*.05);
-      vec4 tap = textureLod(tLinear,uv+dir*r*pixel,0.);
-      float w = smoothstep(-.32,.68,blurRadius(tap.a,diameter)-r);
+      vec4 tap = tapAt(uv+dir*r*pixel);
+      float soft_ = blurRadius(tap.a,diameter);
+      float w = smoothstep(-.32,.68,soft_-r);
       sum += w*tap.rgb;
       weight += w;
+      float edge = step(soft_,.4799)*exp2(-.16*r*r);
+      him += edge*tap.rgb;
+      his += edge;
       dir = mat2(-.737369,.67549,-.67549,-.737369)*dir;
     }
-    return mix(center.rgb,sum/weight,focusBlend);
+    vec3 seen = center.rgb;
+    if(weight>.05){
+      vec3 street = sum/weight;
+      seen = own ? center.rgb : street;
+      // The depth knows no half pixels, the picture does: on his outline a pixel of the street is part him, one of his part
+      // street, and a loose hair is thinner than a pixel. How much of him is in it is read from its colour, between his beside
+      // it and that of the blurred street. Without this his edge is a stair and his hair is cut out with scissors.
+      if(his>.05){
+        him /= his;
+        vec3 way = him-street;
+        float part = clamp(dot(center.rgb-street,way)/max(dot(way,way),1e-6),0.,1.);
+        if(own) seen = mix(mix(street,him,part),center.rgb,smoothstep(.55,.95,part));
+        else seen = mix(street,him,part*smoothstep(.05,.45,his));
+      }
+    }
+    return mix(center.rgb,seen,focusBlend);
   }
   // Restore only low-contrast surface detail in the presentation pass.
   // This never feeds back into history, bloom or the exposure meter. Use

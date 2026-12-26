@@ -115,21 +115,21 @@ export const places={
 };
 export const people=[
  {id:'book-goatherd',name:'Daos',called:'a goatherd among the big stones',circle:'land',at:[526.6,246.2],yaw:-1.6,clip:'idle',hours:[6,20],who:{seed:4499,sex:'men',age:'elder',dress:'tunic',cloth:0x77684a,border:0x4d3f2b,pattern:0},
-  hello:[['x','Seen a goat?'],['lykos','There’s one on top of the wall.'],['x','That’s Zeus. I mean another.']],
-  again:'Zeus is up again.',told:'When they go on building one day, they’ll need somebody who knows the place. I’ll tell them: ask Lykos.',
+  hello:[['x','Have you seen a goat?'],['lykos','There’s one on top of the wall.'],['x','That’s Zeus. I’ve lost the brown one.']],
+  again:'Zeus is up there again. I can’t find the others.',told:'When they start building again they’ll want somebody who knows the place. I’ll tell them to ask you. I’ll be dead by then.',
   asks:[
-   {say:'You call the goat Zeus?',then:[['x','It’s his temple. Somebody ought to live in it.']]},
-   {say:'Will it ever be finished?',then:[['x','My grandfather asked that. I ask it. The goat doesn’t, and he’s the only one who’s happy.']]},
-   {say:'Nine paces round.',want:{known:'olympieion/drum'},then:[['x','Ten, if one’s got a goat on a rope.']]},
-   {say:'Five hundred goats a year.',want:{known:'agrotera/goats'},then:[['x','Not so loud.'],['x','They know the month. They get very well behaved.']]},
+   {say:'You call the goat Zeus?',then:[['x','Well, it’s his temple. And there’s nobody living in it.']]},
+   {say:'Will they ever finish it?',then:[['x','My grandfather always said next year. My father said after the war. I don’t mind. If they finish it I’ll have to find somewhere else for the goats.']]},
+   {say:'It’s nine paces round.',want:{known:'olympieion/drum'},then:[['x','Is it? I make it ten. But I’ve always got a goat on a rope.']]},
+   {say:'They kill five hundred goats a year.',want:{known:'agrotera/goats'},then:[['x','Not so loud!'],['x','They always know when it’s coming. I don’t know how. They’re so good, that whole month. They come when I call them.']]},
   ]},
  {id:'book-priest-pythion',name:'Eumelos',called:'a watcher who looks at the sky',circle:'gods',at:[481.45,434.1],yaw:-.6,clip:'idle',hours:[6,21],who:{seed:4500,sex:'men',age:'elder',dress:'himation',cloth:0xe4dcc8,border:0x4f6a86,pattern:1},
-  hello:[['x','Don’t stand in front of the mountain.']],
-  again:'Nothing yet.',told:'Take my place for a moment, would you? Only as long as I drink something. If anything happens, shout.',
+  hello:[['x','You’re standing in front of the mountain.'],['lykos','Sorry.'],['x','A bit more. Thank you.']],
+  again:'Nothing yet.',told:'Could you take over for a moment? I only want to get a drink of water. If anything happens up there, shout!',
   asks:[
-   {say:'What are you looking for?',then:[['x','A flash. Up there, at the notch. I’ve been looking for twenty-two years.'],['lykos','And?'],['x','Four.']]},
-   {say:'Isn’t it boring?',then:[['x','One would think so. But who else in this city is paid to look at the sky and say nothing?']]},
-   {say:'The altar has faint letters.',want:{known:'pythion/letters'},then:[['x','We were asked if they should be cut in again. I said: he was a tyrant’s grandson. Faint is just right.']],note:'Faint is just right, says the watcher of the tyrant’s letters.'},
-   {say:'I waited too.',want:{known:'pythion/lightning'},then:[['x','And? Blue? … Yes. It was a good blue today. I’ll make a note of it.']]},
+   {say:'What are you looking for?',then:[['x','Lightning. It’s got to be up there, just over the notch. Then we can send the procession to Delphi. I’ve been looking for twenty-two years.'],['lykos','And?'],['x','Four times.']]},
+   {say:'Isn’t it boring?',then:[['x','It’s very quiet. My brother’s got a fish stall. He comes up here sometimes and sits next to me, and doesn’t say anything.']]},
+   {say:'The letters on the altar are very faint.',want:{known:'pythion/letters'},then:[['x','They asked us if we wanted them cut again. But he was a tyrant’s grandson. We said, no, leave it. You can read it if you try.']],note:'The letters on the altar are faint, and they’re leaving them like that. He was a tyrant’s grandson.'},
+   {say:'I waited for it as well.',want:{known:'pythion/lightning'},then:[['x','Did you see anything? No. No, there wasn’t anything today. But it was nice to have somebody else looking.']]},
   ]},
 ];

@@ -73,3 +73,13 @@ test('the drawn swimmer: hands over the water on the way forward, under it on th
   for(let i=0;i<240;i++){w.update(1/60);const a=bone('L_Hand'),s=bone('L_UpperArm');n++;const ahead=(a.x-s.x)*Math.sin(m.yaw)+(a.z-s.z)*Math.cos(m.yaw);if(a.y>.05)over++;if(a.y<-.15)under++;assert(Math.hypot(a.x-s.x,a.y-s.y,a.z-s.z)<.62*k&&ahead>-.6&&ahead<.7)}
   assert(over/n>.2&&under/n>.25,`${over/n} ${under/n}`);void stroke;
 });
+// To the side he breathes on he rolls further.
+test('a real stroke: he lies level, rolls with every arm, the water at his chin, and his face comes round for air once in two arms',()=>{
+  start(-6700,3868);hold('KeyW');for(let i=0;i<300;i++)w.update(1/60);const seen=[];let turns=0,was=0,rings=0;const sea=hero.swim.sea,ring=sea&&sea.ring.bind(sea);if(sea)sea.ring=(...a)=>{rings++;return ring(...a)};
+  const P=n=>m.pose.P(n);
+  for(let i=0;i<300;i++){w.update(1/60);const a=P('L_UpperArm'),b=P('R_UpperArm'),h=P('Head'),q=m.pose.Q('Head').clone().multiply(m.pose.list[m.pose.at.Head].Q0.clone().invert()),face={x:0,y:0,z:1},v=b.clone().set(0,0,1).applyQuaternion(q);void face;
+    seen.push({roll:Math.asin((a.y-b.y)/a.distanceTo(b)),level:Math.abs(P('Spine2').y-P('Pelvis').y)/P('Spine2').distanceTo(P('Pelvis')),head:bone('Head').y,side:v.x});const side=Math.abs(v.x)>.62;if(side&&!was)turns++;was=side}
+  if(sea)sea.ring=ring;const rolls=seen.map(s=>s.roll),strokes=300/60*hero.swim.s.lie.x*Math.max(.34,speed()/1.72);
+  assert(Math.max(...rolls)>.38&&Math.min(...rolls)<-.25&&Math.max(...rolls)<.80,`rolls ${Math.min(...rolls)} ${Math.max(...rolls)}`);assert(seen.every(s=>s.level<.45),`${Math.max(...seen.map(s=>s.level))}`);
+  assert(Math.min(...seen.map(s=>s.head))>.04&&Math.max(...seen.map(s=>s.head))<.26,`head ${Math.min(...seen.map(s=>s.head))} ${Math.max(...seen.map(s=>s.head))}`);assert(Math.abs(turns-strokes)<1.6&&turns>0,`${turns} breaths, ${strokes} strokes`);if(sea)assert(rings>strokes*4,`${rings} rings`);
+});

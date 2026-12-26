@@ -118,7 +118,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // One movement goes over into the next. A change of stance takes longer than
   // a gesture. Whoever changes his mind on the way goes back the way he came.
   function setAct(p,act,time=null){
-    if(!clips(p)[act])act='idle';
+    if(!clips(p)[act])act=/^sit/.test(act)?'sit':'idle'; // the women have one way of sitting: nobody stands up in her bench for want of another
     act=seemly(p.look,act,p.id*.37,p.grasp&&p.post?.people?.[p.member]?.things?.[0]);
     if(p.act===act&&time===null)return;
     const gait=GAIT.test(act),fade=gait||GAIT.test(p.act)?.45:p.seat?1.1:/^(talk|listen)$/.test(act)?.8:p.base==='idle'?1.35:.6;

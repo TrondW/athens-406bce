@@ -28,8 +28,8 @@ export const spots={
     // Nobody of the town within `alone` metres.
     kiln:{at:[-643.26,-822.12,-1.525],lykos:[-643.24,-821.65,-1.725],partner:[-643.28,-822.58,-1.325],clip:'ground',boy:[-643.02,-823.97,-2.33],boyClip:'sleep',alone:22,near:[.36,1.12]}},
   // Act 5: the way in at the end of the hill, his place on it, the platform.
-  zeaHill:hill(-38,20),wayIn:hill(-34,17),place:hill(-2.2,8),step:hill(2.9,15.9),slope:hill(-3.35,4.6),
-  altar:[-385.5,-479],pourer:[-383.75,-479.45,-1.45],passer:[-382.7,-477.2,-1.9],top:[-405,-512],
+  zeaHill:hill(-38,20),cousinHill:hill(-40.6,21.4),wayIn:hill(-34,17),place:hill(-2.2,8),step:hill(2.9,15.9),slope:hill(-3.35,4.6),
+  altar:[-385.5,-479],pourer:[-383.75,-479.45,-1.45],poured:[-383.75,-479.45,-.15],passer:[-382.7,-477.2,-1.9],top:[-405,-512],
   // Act 6: the public graves, on the road outside the Dipylon.
   bier:[-925.2,-1043],kerdonStone:[-923.4,-1054.6],reading:[-920.7,-1054.2],chests:[-930,-1049.5,.72],slab:[-921.7,-1056.3,.45],koraxLed:[-930.6,-1037.2,1.9],
   // Left from the feast (data/athena-festival.js), and the shaded walk outside the walls.
@@ -44,10 +44,10 @@ export const acts=[
     // Clear of the ship-sheds: the warship on his left hand, the line of women on his right.
     start:[-6663,3868,-.87,.03],hour:5.75},
   {n:2,name:'Four things in a bag',place:'Athens',when:'The next morning',
-    open:[{text:'He slept in the porch of a public building, sitting up, with the bag under his knees.'},{text:'Four men gave him something to carry. None of them knew the name of his own street. They told him what it was like.'}],
+    open:[{text:'He slept in the porch of a public building, sitting up, with the bag under his knees.'},{text:'Four men had given him something to take home. None of them could tell him the name of his street, so they told him what the door was like, or who would be there.'}],
     start:[-363,-482,-2.47,.02],hour:7.4},
   {n:3,name:'What the sea said',place:'Athens',when:'September, three days',
-    open:[{text:'He had promised to say one thing to the city. Until now nobody had asked him to say it.'},{text:'Now everybody asked.'}],
+    open:[{text:'He had promised to say one thing to the city, for the men in the water. Until now nobody had asked him to say it.'},{text:'Now there are two men in good cloaks, and they would like to hear it.'}],
     start:[-648.5,-815.5,-1.36,.0],hour:8.4},
   {n:4,name:'The presidents',place:'Athens',when:'October, one night',date:{month:10,day:20},
     open:[{text:'October. The Apatouria. For three days the families of Athens count their living, and write the new ones in.'},{text:'There is singing in every house in the street. Lykos has been asked whether he would mind standing outside while they do this part.'}],
@@ -63,128 +63,129 @@ export const acts=[
 export const wayOut=[[-343,-455],[-356,-463],[-376,-484],[-385,-503],[-405,-512]];
 
 export const quests=[
- {id:'ashore',act:1,title:'Ashore',lesson:'o-ships',reward:{name:{harbour:3},goods:{onions:2},gift:'Two strings of onions, the last of his ship’s food.'},tale:'He came in on another ship, with a bag that is not his.',steps:[
+ {id:'ashore',act:1,title:'Ashore',lesson:'o-ships',reward:{name:{harbour:3},goods:{onions:2},gift:'Two strings of onions, the last of his ship’s food.'},tale:'His own ship went down. Another one has brought him home, with a bag of things that are not his.',steps:[
   {id:'beach',do:'go',at:S.line,r:5.5,task:'Go up the beach',where:'A line of women is standing above the boats. Everybody has to pass them.'},
-  {id:'woman',do:'talk',scene:'zea-line',hail:3.4,at:S.woman,task:'Pass the line',where:'They look at each man’s face as he comes up.'},
-  {id:'clerk',do:'talk',scene:'zea-clerk',hail:3.1,at:S.clerk,task:'Find out who is calling you',where:'Somebody with a writing board, over by the ship-sheds.',gives:'coins',reward:{obols:48,why:'Half his pay for the ships'},note:'Half his pay. The other half when the city has silver.'},
-  {id:'chase',do:'catch',who:'mikon',at:S.caught,r:2.6,task:'Get the bag back',where:'He went along the beach, away from the sheds.',note:'The boy thought that it was food.'},
-  {id:'bag',do:'talk',scene:'mikon-bag',at:S.caught,task:'Talk to the boy',gives:['ring','strigil','foot','knucklebone'],note:'A cup’s foot, a ring, a strigil, a knucklebone. Sosias, Theodoros, Timon, Sannion.'},
-  {id:'women',do:'talk',scene:'zea-women',at:S.woman,task:'Go back past the line',where:'The women have not gone home.'},
+  {id:'woman',do:'talk',scene:'zea-line',hail:3.4,at:S.woman,task:'Walk past the women',where:'They look at each man’s face as he comes up. One of them has a question for you.'},
+  {id:'clerk',do:'talk',scene:'zea-clerk',hail:3.1,at:S.clerk,task:'Find out who is calling you',where:'Somebody with a writing board is waving, over by the ship-sheds.',gives:'coins',reward:{obols:48,why:'Half his pay for the ships'},note:'Half his pay. The other half when the city has silver.'},
+  {id:'chase',do:'catch',who:'mikon',at:S.caught,r:2.6,task:'Get the bag back',where:'The boy ran off with it, along the beach, away from the sheds.',note:'The boy thought that it was food.'},
+  {id:'bag',do:'talk',scene:'mikon-bag',at:S.caught,task:'Talk to the boy',gives:['ring','strigil','foot','knucklebone'],note:'The foot of a cup, from Sosias the potter. A ring, from Theodoros the horseman. A strigil, from Timon the wrestler. A knucklebone, from Sannion the stonecutter.'},
+  {id:'women',do:'talk',scene:'zea-women',at:S.woman,task:'Go back to the women',where:'They haven’t gone home. The one who asked for your ship is looking at you.'},
   {id:'carter',do:'talk',scene:'zea-carter',at:S.carter,task:'Find a way up to the city',where:'A carter is unloading behind the beach, near the sheds.'},
   {id:'ride',do:'find',thing:'ride',at:S.carter,only:{way:'cart'},auto:'ride',prompt:'Get on the cart',task:'Ride up between the Long Walls',note:'He rode up on a cart that carries meal down to the ships. He sat at the front.'},
-  {id:'road',do:'go',at:S.gate,r:24,hour:15.5,only:{way:'foot'},skip:true,task:'Walk up between the Long Walls',where:'The road runs from the harbour to the city, with a wall on either hand.',note:'He walked up between the Long Walls. It is forty stades, about seven kilometres.'},
-  {id:'gate',do:'talk',scene:'city-gate',hail:3.1,at:S.gate,task:'Go in at the gate',where:'The road ends at a gate in the city wall.',note:'The guard wanted a father’s name or a master’s.'},
-  {id:'front',do:'talk',scene:'front-way',hail:8,near:S.crest,at:S.crest,jump:{to:[...S.crest,-.90,.06],hour:17.9,card:'The road goes up between two hills. The whole town is walking home on it.'},task:'Go up the road',where:'Through the gate, and up the road.',note:'The front way in. Nobody was walking ahead of him.'},
+  {id:'road',do:'go',at:S.gate,r:24,hour:15.5,only:{way:'foot'},skip:true,task:'Walk up between the Long Walls',where:'The road runs from the harbour to the city, with a wall on either hand.',note:'He walked up between the Long Walls. It is forty stades, and he was a rower: his legs had forgotten how.'},
+  {id:'gate',do:'talk',scene:'city-gate',hail:3.1,at:S.gate,task:'Go in at the gate',where:'The road ends at a gate in the city wall.',note:'The slaves who rowed are to go down as citizens, on the same list as the people of Plataia.'},
+  {id:'front',do:'talk',scene:'front-way',hail:8,near:S.crest,at:S.crest,jump:{to:[...S.crest,-.90,.06],hour:17.9,card:'The road goes up between two hills. The whole town is walking home on it.'},task:'Go up the road',where:'Through the gate, and up the road.',note:'The road comes up between two hills, and there is the Acropolis. He had only known the back streets.'},
  ]},
 
- {id:'hinge',act:2,title:'The wrong hinge',lesson:'o-goblins',reward:{name:{potters:5},skill:{clay:1},goods:{jug:1},gift:'A jug from the last kiln.'},needs:['ashore'],thing:'foot',tale:'Sosias, a potter. “My door is the one with the wrong hinge. She has asked me for three years.”',steps:[
+ {id:'hinge',act:2,title:'The wrong hinge',lesson:'o-goblins',reward:{name:{potters:5},skill:{clay:1},goods:{jug:1},gift:'A jug from the last kiln.'},needs:['ashore'],thing:'foot',tale:'Take the foot of the cup to the wife of Sosias, a potter. “My door’s the one with the wrong hinge. She’s been asking me to mend it for three years.”',steps:[
   {id:'listen',do:'find',thing:'hinge',at:S.lane,among:S.doors,prompt:'Listen to the hinge',task:'Find the door with the wrong hinge',where:'The potters live by the Dipylon Gate, in the lanes just inside the wall. Try the doors.'},
-  {id:'door',do:'talk',scene:'myrto-door',hail:4,at:S.myrto,task:'Talk to the woman at the door',takes:'foot',note:'Myrto told him to look at the mud on his feet.'},
+  {id:'door',do:'talk',scene:'myrto-door',hail:4,at:S.myrto,task:'Talk to the woman at the door',takes:'foot',note:'The wife of Sosias is called Myrto. She has the foot of the cup now.'},
   {id:'kiln',do:'talk',scene:'myrto-kiln',at:S.kilnside,task:'Go out to the kiln',where:'Out by the Dipylon Gate and along under the wall. You can smell the neighbour’s smoke.',
-   night:'“Not now,” she said. “It’s shut. Come at first light.” He slept on her step, the clean one, and she stepped over him in the morning.',note:'If she fires them, they are his. If she does not, he is late.'},
+   night:'“Not now,” she said. “It’s shut. Come at first light.” He slept on her step, the clean one, and she stepped over him in the morning.',note:'They are the last pots Sosias made. They have to be stacked and fired today.'},
   {id:'jug',do:'find',thing:'jug',at:S.rack,prompt:'Take the jug in both hands',gives:'pot',task:'Fetch the last jug',where:'On the drying rack, by the yard wall.'},
   {id:'stack',do:'carry',item:'pot',thing:'stack',at:S.kiln,prompt:'Set it in the kiln, foot down',takes:'pot',task:'Set the jug in the kiln',where:'Foot down. Nothing may touch.'},
   {id:'wood',do:'find',thing:'woodpile',at:S.woodpile,prompt:'Take an armful of wood',gives:'wood',task:'Fetch dry wood',where:'Olive prunings, stacked against the wall. What lies by the kiln is green. That’s for the smoke.'},
   {id:'fire',do:'carry',item:'wood',thing:'fire',auto:'fire',at:S.kiln,prompt:'Light the kiln',takes:'wood',hour:17.6,evening:true,
    meanwhile:'She took half of them out again and stacked them better. Then the door had to be bricked up and smeared with clay. It was evening before she was content.',task:'Fire the kiln',note:'Red, then black, then red again where the clay is bare.'},
-  {id:'night',do:'talk',scene:'myrto-night',hour:20.2,evening:true,dark:'There was nothing more to do for the fire. They sat down by it, and it got dark.',at:S.kilnside,task:'Sit with Myrto',where:'She is by the kiln.'},
+  {id:'night',do:'talk',scene:'myrto-night',hour:20.2,evening:true,dark:'There was nothing more to do for the fire. They sat down by it, and it got dark.',at:S.kilnside,task:'Sit with Myrto',where:'She’s by the kiln.'},
   {id:'sleep',do:'wait',hour:6.6,span:3,evening:true,at:S.kiln,r:14,pass:true,prompt:'Sleep against the warm wall',task:'Sleep',where:'Against the kiln. It stays warm till morning.'},
-  {id:'morning',do:'talk',scene:'myrto-morning',evening:true,at:S.kilnside,task:'See what has come out',note:'Eleven good, one cracked. She is keeping the cracked one.'},
+  {id:'morning',do:'talk',scene:'myrto-morning',evening:true,at:S.kilnside,task:'See what has come out',note:'Eleven good jugs. That will pay the clay men until spring.'},
  ]},
- {id:'horse',act:2,title:'The father and the horse',lesson:'o-horsemen',reward:{name:{hill:4},goods:{oil:1},gift:'A flask of oil, and work in the stable if he wants it.'},needs:['ashore'],thing:'ring',tale:'Theodoros, a horseman who sold his place for an oar. “My father talks to the horse. He used to talk to me.”',steps:[
+ {id:'horse',act:2,title:'The father and the horse',lesson:'o-horsemen',reward:{name:{hill:4},goods:{oil:1},gift:'A flask of oil, and work in the stable if he wants it.'},needs:['ashore'],thing:'ring',tale:'Take the ring to the father of Theodoros, who sold his place in the cavalry for an oar. “My father talks to the horse. He used to talk to me.”',steps:[
   {id:'door',do:'talk',scene:'melite-door',at:S.porter,task:'Find the house with the stable',where:'In Melite, the high quarter west of the Agora.'},
-  {id:'father',do:'talk',scene:'pamphilos',at:S.court,task:'Talk to the father',where:'Round the back, where the big tree stands.',takes:'ring',note:'Pamphilos corrected his Greek. Then he said that he had corrected his son’s too.'},
-  {id:'korax',do:'find',thing:'korax',scene:'korax',at:S.korax,prompt:'Go up to the horse',task:'Take the halter',where:'By the stable.',set:{horse:true}},
-  {id:'ride',do:'ride',only:{mounted:true},at:S.run,from:S.ride,least:470,lead:true,jump:{to:[-1061.7,-472.8,1.85,.0],card:'Down the hill to the west, and out at the Piraeus Gate. He walked beside the horse. After a while the horse walked beside him.'},
+  {id:'father',do:'talk',scene:'pamphilos',at:S.court,task:'Talk to the father',where:'Round the back, where the big tree stands.',takes:'ring',note:'The father of Theodoros is called Pamphilos. The horse is called Korax, and has not been out since the spring.'},
+  {id:'korax',do:'find',thing:'korax',scene:'korax',at:S.korax,prompt:'Go up to the horse',task:'Go and meet Korax',where:'He’s standing by the stable. Mind his teeth.',set:{horse:true}},
+  {id:'ride',do:'ride',only:{mounted:true},at:S.run,from:S.ride,least:470,lead:true,jump:{to:[-1061.7,-472.8,1.85,.0],card:'Down the hill to the west, and out at the Piraeus Gate. He walked beside the horse, and neither of them hurried.'},
    task:'Get on, and let him run',where:'Straight along the road, away from the wall. He knows where he likes to run. Turn him round when you have had enough.',note:'Korax bit him once, to find out. They went out as far as the olive trees, and then the next olive trees. He came off twice. The second time, Korax waited for him.'},
   {id:'back',do:'go',only:{mounted:true},at:S.court,r:9,lead:true,jump:{to:[-794.1,-493.7,-.53,.0],later:1.5,fetch:true},
    task:'Bring him home',where:'Up the lane, to the house with the stable.'},
-  {id:'chairs',do:'talk',scene:'two-chairs',at:S.chairs,task:'Talk to Pamphilos',note:'Pamphilos asked one thing: did he row well?'},
+  {id:'chairs',do:'talk',scene:'two-chairs',at:S.chairs,task:'Talk to Pamphilos',note:'Pamphilos would like Korax to go out again, whenever there is time.'},
  ]},
- {id:'ribbons',act:2,title:'Ribbons',lesson:'o-ribbons',reward:{name:{market:4},goods:{ribbon:2},gift:'Two ribbons from Philinna’s tray.'},needs:['ashore'],thing:'strigil',tale:'Timon, a wrestler, nineteen. “She sells ribbons by the Herms. Tell people she is a citizen. She likes it said.”',steps:[
-  {id:'busy',do:'talk',scene:'philinna-busy',at:S.philinna,task:'Find the ribbon-seller by the Herms',where:'At the top of the Agora, where the great street comes in, there is a porch full of herms.'},
+ {id:'ribbons',act:2,title:'Ribbons',lesson:'o-ribbons',reward:{name:{market:4},goods:{ribbon:2},gift:'Two ribbons from Philinna’s tray.'},needs:['ashore'],thing:'strigil',tale:'Take the strigil to the mother of Timon, a wrestler, nineteen years old. “She sells ribbons by the Herms. Tell people she’s a citizen. She likes to hear it said.”',steps:[
+  {id:'busy',do:'talk',scene:'philinna-busy',at:S.philinna,task:'Find the ribbon-seller by the Herms',where:'At the top of the Agora, where the great street comes in, there’s a porch full of herms.'},
   {id:'queue',do:'stay',at:S.philinna,r:9,seconds:16,task:'Wait your turn',where:'There are three people before you.'},
-  {id:'turn',do:'talk',scene:'philinna',hail:4.2,at:S.philinna,task:'Talk to Philinna',takes:'strigil',gives:'ribbon',note:'He won once, and ran all the way to tell her. She had a customer.'},
+  {id:'turn',do:'talk',scene:'philinna',hail:4.2,at:S.philinna,task:'Talk to Philinna',takes:'strigil',gives:'ribbon',note:'Philinna has the strigil. The ribbon is for the herm in Limnai, where the winners tie theirs.'},
   {id:'tie',do:'carry',item:'ribbon',thing:'herm',at:S.herm,prompt:'Tie the ribbon',scene:'ribbon-tied',takes:'ribbon',
    jump:{to:[12.8,442,-1.2,.0],card:'Limnai is on the far side of the rock. Mikon asked what the ribbon was for, and then he asked again, and then they were there.'},
-   leap:{to:[-178,48.9,.1,.0],card:'They came back round the foot of the rock, by the west side. Mikon asked twice more what he had won.'},task:'Tie the ribbon on the herm at the wrestling ground',where:'Along the lane, and in. A walled court with raked sand.',note:'A bow, not a knot. A knot is for parcels.'},
+   leap:{to:[-178,48.9,.1,.0],card:'They came back round the foot of the rock, by the west side. Mikon asked twice more what he had won.'},task:'Tie the ribbon on the herm at the wrestling ground',where:'Along the lane, and in. A walled court with raked sand.',note:'Timon’s ribbon is on the herm, with the others.'},
  ]},
- {id:'flute',act:2,title:'The fourth flute',lesson:'o-piece',reward:{name:{stone:4},goods:{chisel:1},gift:'Sannion’s chisel. Simias had kept it.'},needs:['ashore'],thing:'knucklebone',tale:'Sannion, a stone-cutter who worked for his owner’s wages. “Mine is the fourth flute from the left. I cut it a hair too deep. Nobody saw.”',steps:[
-  {id:'simias',do:'talk',scene:'simias',hour:16.4,comes:[16,20],at:S.simias,task:'Find the men who worked with Sannion',where:'Up on the Acropolis, at the new temple with the stone women, on the side toward the sunrise. Simias comes when the heat is over.',
-   absent:'The mason does not look up. “Simias? When the heat is over. Sit in the shade, or go and earn something.”',prompt:'Wait in the shade',waits:'He sat down where the wall kept the sun off, and listened to the chisels. When the shadow had come round the corner, Simias came round it too.',note:'Simias had the wages of two men. He counted Sannion as money, and was ashamed, and said both.'},
+ {id:'flute',act:2,title:'The fourth flute',lesson:'o-piece',reward:{name:{stone:4},goods:{chisel:1},gift:'Sannion’s chisel. Simias had kept it.'},needs:['ashore'],thing:'knucklebone',tale:'Find out who the knucklebone belongs to now. Sannion cut stone on the Acropolis, and his owner drew the wages. “There’s a column by the altar. The fourth groove from the left is mine. I cut it a hair too deep. Nobody saw.”',steps:[
+  {id:'simias',do:'talk',scene:'simias',hour:16.4,comes:[16,20],at:S.simias,task:'Find the men who worked with Sannion',where:'Up on the Acropolis, at the new temple with the stone women, on the side towards the sunrise. Simias comes when the heat is over.',
+   absent:'The mason does not look up. “Simias? When the heat is over. Sit in the shade, or go and earn something.”',prompt:'Wait in the shade',waits:'He sat down where the wall kept the sun off, and listened to the chisels. When the shadow had come round the corner, Simias came round it too.',note:'Simias owned Sannion, and collected his wages along with his own. Kerdon worked beside him.'},
   {id:'kerdon',do:'talk',scene:'kerdon',at:S.kerdon,task:'Talk to Kerdon',where:'By the column next to the altar.'},
-  {id:'hand',do:'find',thing:'flute',auto:'flute',at:S.flute,prompt:'Put your hand on the column',task:'Find Sannion’s flute',where:'The fourth from the left. It cannot be seen.',note:'The edge is the same. The bottom comes later, a hair later.'},
+  {id:'hand',do:'find',thing:'flute',auto:'flute',at:S.flute,prompt:'Put your hand on the column',task:'Find Sannion’s flute',where:'The fourth from the left. You can’t tell by looking.',note:'The fourth flute from the left is a hair deeper than the others.'},
   {id:'whose',do:'talk',scene:'whose-bone',at:S.kerdon,task:'Talk to Kerdon',note:'Nobody there could say who the knucklebone should go to. He still has it.'},
  ]},
- {id:'word',act:2,title:'The man on the tub',lesson:'o-tub',reward:{name:{potters:3},goods:{barley:1},gift:'A bag of meal from Myrto’s tub.'},needs:['hinge','horse','ribbons','flute'],tale:'One thing is left in the bag.',steps:[
-  {id:'word',do:'talk',scene:'the-word',hail:5,at:null,near:'mikon',task:'Talk to Mikon',where:'He is never far away.',note:'Two men in good cloaks want to help him keep a promise.'},
+ {id:'word',act:2,title:'The man on the tub',lesson:'o-tub',reward:{name:{potters:3},goods:{barley:1},gift:'A bag of meal from Myrto’s tub.'},needs:['hinge','horse','ribbons','flute'],tale:'Everything has been handed over, except the knucklebone and the message to the city. And somebody has been talking.',steps:[
+  {id:'word',do:'talk',scene:'the-word',hail:5,at:null,near:'mikon',task:'Talk to Mikon',where:'He’s never far away.',note:'Two men are asking for him at Myrto’s.'},
  ]},
 
- {id:'cloaks',act:3,title:'Good cloaks',lesson:'o-storm',reward:{name:{hill:2},goods:{wine:1},gift:'A jug of wine that the two men had left behind.'},needs:['word'],tale:'Two men are waiting in Myrto’s yard. They are friends of a captain.',steps:[
+ {id:'cloaks',act:3,title:'Good cloaks',lesson:'o-storm',reward:{name:{hill:2},goods:{wine:1},gift:'A jug of wine that the two men had left behind.'},needs:['word'],tale:'Two men in good cloaks are waiting in Myrto’s yard. They have heard about the promise.',steps:[
   {id:'two',do:'talk',scene:'cloaks',hail:4.6,at:S.cloaks,task:'Talk to the two men',where:'At Myrto’s, out by the kilns.',
-   night:'The gate was shut. “They have waited since noon,” said the guard. “They can wait until first light.” He slept in the porch by the tower.',note:'They did not ask him to lie. They asked him to keep a promise.'},
+   night:'The gate was shut. “They’ve been waiting since noon,” said the guard. “They can wait until first light.” He slept in the porch by the tower.',note:'They want him to tell the Assembly that the generals left the men in the water.'},
   {id:'after',do:'talk',scene:'after-cloaks',at:S.kilnside,task:'Talk to Myrto',where:'By the kiln.'},
-  {id:'friend',do:'talk',scene:'friend',hour:10.2,at:S.friend,task:'Find the other man at the Painted Stoa',where:'On the north side of the Agora, in front of the long porch with the paintings.',note:'Forty-seven ships were told off for the wrecks. “Ask who had them.”'},
+  {id:'friend',do:'talk',scene:'friend',hour:10.2,at:S.friend,task:'Find the other man at the Painted Stoa',where:'On the north side of the Agora, in front of the long porch with the paintings.',note:'If the generals are blamed, they will be put to death. They had sent forty-seven ships to fetch the men. Theramenes was one of those in charge of them, and the men in good cloaks are his friends.'},
  ]},
- {id:'pilot',act:3,title:'A pilot',lesson:'o-oarpay',reward:{name:{harbour:3},goods:{saltfish:1},gift:'Salt fish from the pilot’s own stores.'},needs:['cloaks'],tale:'He steered one of the ships that won.',steps:[
-  {id:'ask',do:'talk',scene:'pilot',at:S.pilot,task:'Ask the pilot',where:'In the Agora, by the altar where all the roads are measured from.',note:'Eukles, a pilot: the sea was flat after the fighting. There was time to eat. They ate.'},
+ {id:'pilot',act:3,title:'A pilot',lesson:'o-oarpay',reward:{name:{harbour:3},goods:{saltfish:1},gift:'Salt fish from the pilot’s own stores.'},needs:['cloaks'],tale:'He steered one of the ships that won. Ask him whether anybody could have come.',steps:[
+  {id:'ask',do:'talk',scene:'pilot',at:S.pilot,task:'Ask the pilot',where:'In the Agora, by the altar where all the roads are measured from.',note:'Eukles, a pilot: the sea was flat after the fighting. The wind came some time later.'},
  ]},
- {id:'samian',act:3,title:'A Samian',lesson:'o-samians',reward:{name:{harbour:3},goods:{oil:1},gift:'A flask of oil from Samos.'},needs:['cloaks'],tale:'Samos sent ships to the battle. He was on the beach afterwards.',steps:[
+ {id:'samian',act:3,title:'A Samian',lesson:'o-samians',reward:{name:{harbour:3},goods:{oil:1},gift:'A flask of oil from Samos.'},needs:['cloaks'],tale:'Samos sent ships to the battle. He was on the beach when the generals decided what to do. Ask him what he saw.',steps:[
   {id:'ask',do:'talk',scene:'samian',at:S.samian,task:'Ask the Samian',where:'At the south end of the Agora, in front of the long stoa with the dining rooms.',note:'Dexion of Samos: eight generals in a ring on the beach. One pointed at the wrecks, one at Mytilene.'},
  ]},
- {id:'oarsman',act:3,title:'An oarsman',lesson:'o-charon',reward:{name:{harbour:4},goods:{rope:1},gift:'A coil of rope from a ship that has no more use for it.'},needs:['cloaks'],tale:'His ship was one of the forty-seven.',steps:[
-  {id:'ask',do:'talk',scene:'oarsman',at:S.manes,task:'Ask the oarsman',where:'Up by the temple of Hephaistos, where the smiths are.',note:'Dromon, of the forty-seven: a wave filled her to the benches. The captain said go on. The rowers stopped.'},
+ {id:'oarsman',act:3,title:'An oarsman',lesson:'o-charon',reward:{name:{harbour:4},goods:{rope:1},gift:'A coil of rope from a ship that has no more use for it.'},needs:['cloaks'],tale:'He rowed in one of the forty-seven ships. Ask him what happened.',steps:[
+  {id:'ask',do:'talk',scene:'oarsman',at:S.manes,task:'Ask the oarsman',where:'Up by the temple of Hephaistos, where the smiths are.',note:'Dromon, from one of the forty-seven: a sea filled her to the benches. The captain said go on. The rowers stopped.'},
  ]},
- {id:'sister',act:3,title:'A brother who came home',lesson:'o-two-obols',reward:{name:{market:3},goods:{bread:2},gift:'Two loaves. She had baked for one more than there were.'},needs:['cloaks'],tale:'Her brother was picked up.',steps:[
+ {id:'sister',act:3,title:'A brother who came home',lesson:'o-two-obols',reward:{name:{market:3},goods:{bread:2},gift:'Two loaves. She had baked for one more than there were.'},needs:['cloaks'],tale:'Her brother was in the water too, and he is at home. Ask her how he got there.',steps:[
   {id:'ask',do:'talk',scene:'sister',at:S.sister,task:'Ask the woman at the fountain',where:'At the fountain house, in the south-east corner of the Agora. She goes twice a day.',note:'Aristylla: a small boat with a lamp picked up her brother. There was a big man in it who told them to go back.'},
  ]},
- {id:'black',act:3,title:'The man at the end',lesson:'o-mourners',reward:{name:{market:2},goods:{garlic:1},gift:'A plait of garlic. The hired man had been paid partly in it.'},needs:['cloaks'],tale:'People in black are standing in the Agora. One of them cries better than the rest.',steps:[
+ {id:'black',act:3,title:'The man at the end',lesson:'o-mourners',reward:{name:{market:2},goods:{garlic:1},gift:'A plait of garlic. The hired man had been paid partly in it.'},needs:['cloaks'],tale:'People in black are standing in the Agora. They have all lost somebody. Go and ask them who.',steps:[
   {id:'see',do:'talk',scene:'in-black',at:S.black,task:'Talk to the people in black',where:'In the middle of the Agora. Nobody walks close to them.'},
   {id:'trail',do:'trail',who:'hired',at:S.hiredAt,path:wayOut,task:'Follow the man at the end',where:'Up the great street, and not too near.'},
-  {id:'paid',do:'talk',scene:'hired',hail:6.5,at:S.paid,task:'See who he meets',where:'By the porch at the top of the square.',note:'He lost a brother at Syracuse. He is paid three obols to cry, and he does not have to pretend.'},
+  {id:'paid',do:'talk',scene:'hired',hail:6.5,at:S.paid,task:'See who he meets',where:'By the porch at the top of the square.',note:'The man at the end lost a brother at Syracuse, seven years ago. A friend of Theramenes pays him three obols to cry for this year’s dead.'},
  ]},
- {id:'sherds',act:3,title:'Two rows',lesson:'o-sherd',reward:{name:{potters:3},goods:{lamp:1},gift:'A lamp for the next time he has to think at night.'},needs:['pilot','samian','oarsman','sister','black'],tale:'What he saw, and what he was told.',steps:[
+ {id:'sherds',act:3,title:'Two rows',lesson:'o-sherd',reward:{name:{potters:3},goods:{lamp:1},gift:'A lamp for the next time he has to think at night.'},needs:['pilot','samian','oarsman','sister','black'],tale:'Everybody has told him something about that night. Now he has to find out what he saw himself, and what he only heard.',steps:[
   {id:'draw',do:'talk',scene:'sherds',hail:5,near:S.sherds,hour:16.6,at:S.sherds,
-   meanwhile:'He walked about until the light was yellow. Five people had told him five things, and he had been there, and they had not.',
+   meanwhile:'He walked about until the light was yellow. Five people had told him five things. He had been there himself, and he was less and less sure what he had seen.',
    night:'The gate was shut. Mikon called through the crack that he was all right, it was warm by the kiln, and there were sherds. They opened at first light.',
    task:'Go back to Myrto’s yard',where:'Mikon has run ahead to the kilns with something in his shirt.',says:'I’ve got an idea. I’ll show you at the kilns.'},
-  {id:'sort',do:'find',thing:'sherds',auto:'sort',now:true,evening:true,at:S.sherds,prompt:'Lay out the sherds',task:'Put each piece in its row',where:'What he saw himself, and what he was told.',note:'Two things that he had been sure of went across to the other row.'},
+  {id:'sort',do:'find',thing:'sherds',auto:'sort',now:true,evening:true,at:S.sherds,prompt:'Lay out the sherds',task:'Put each piece in its row',where:'One row for what he saw himself, one for what he was told.',note:'Two things that he had been sure of went across to the other row.'},
   {id:'after',do:'talk',scene:'sherds-after',hail:9,evening:true,near:S.sherds,at:S.sherds,task:'Talk to Mikon'},
   {id:'sleep',do:'wait',hour:23,span:3,evening:true,at:S.kiln,r:14,pass:true,prompt:'Sleep against the warm wall',task:'Sleep',where:'Against the kiln.'},
   {id:'water',do:'find',thing:'water',auto:'water',now:true,at:S.kiln,task:'Sleep',note:'A big man held the other end of the plank. A boat took him. He told them to come back.'},
  ]},
 
- {id:'cousin',act:4,title:'Singing',lesson:'o-sheep',reward:{name:{potters:4},goods:{figs:2},gift:'Two strings of figs from the plate that went round the lane.'},needs:['sherds'],tale:'Everybody belongs to somebody tonight.',steps:[
-  {id:'home',do:'go',at:S.home,r:4.5,task:'Walk down the street',where:'It is the potters’ street, by the Dipylon Gate. Mikon is with you.'},
-  {id:'sing',do:'talk',scene:'singing',hail:3.6,at:null,near:'mikon',task:'Talk to Mikon',where:'He is never far away.',note:'He has a cousin. It was sworn without a sheep.'},
+ {id:'cousin',act:4,title:'Singing',lesson:'o-sheep',reward:{name:{potters:4},goods:{figs:2},gift:'Two strings of figs from the plate that went round the lane.'},needs:['sherds'],tale:'It is the feast of the families. Everybody belongs to somebody tonight.',steps:[
+  {id:'home',do:'go',at:S.home,r:4.5,task:'Walk down the street',where:'It’s the potters’ street, by the Dipylon Gate. Mikon is with you.'},
+  {id:'sing',do:'talk',scene:'singing',hail:3.6,at:null,near:'mikon',task:'Talk to Mikon',where:'He’s never far away.',note:'Mikon is his cousin now. The Assembly is tomorrow.'},
  ]},
- {id:'fifty',act:4,title:'The presidents',lesson:'o-dawn',reward:{name:{hill:3},goods:{olives:1},gift:'A jar of olives for the hill. It takes all day.'},needs:['cousin'],tale:'Fifty men preside for thirty-six days. Then it is another tribe’s turn.',steps:[
-  {id:'door',do:'talk',scene:'round-house',hour:18.7,at:S.server,task:'Go to the Round House',where:'On the west side of the Agora, under the temple of Hephaistos. It is round. You can’t miss it.',note:'The herald asks who wishes to speak, and you walk forward. That is all there is to it.'},
-  {id:'bench',do:'talk',scene:'old-man',hour:19.3,at:S.sokrates,task:'Talk to the old man on the bench',where:'By the door of the Round House. He has no shoes on.',note:'He told an old man about the man on the plank. It would only sound like a defence.'},
+ {id:'fifty',act:4,title:'The fifty',lesson:'o-dawn',reward:{name:{hill:3},goods:{olives:1},gift:'A jar of olives for the hill. It takes all day.'},needs:['cousin'],tale:'Tomorrow he may have to speak to the whole city. The fifty men who run the Assembly can tell him how it is done.',steps:[
+  {id:'door',do:'talk',scene:'round-house',hour:18.7,at:S.server,task:'Go to the Round House',where:'On the west side of the Agora, under the temple of Hephaistos. It’s round. You can’t miss it.',note:'The herald asks who wishes to speak, and you walk forward. The Council wants one vote on all six generals. If they are guilty, they die.'},
+  {id:'bench',do:'talk',scene:'old-man',hour:19.3,at:S.sokrates,task:'Talk to the man without shoes',where:'He’s sitting on the bench by the door of the Round House.',note:'He told the old man about the big man on the plank. Until then he had not told anybody.'},
   {id:'sleep',do:'wait',hour:6.2,span:3,evening:true,at:S.porch,r:14,pass:true,one:true,prompt:'Sleep in the porch',task:'Sleep',where:'In the porch where you slept the first night, at the top of the Agora.'},
  ]},
 
- {id:'hill',act:5,title:'The hill',lesson:'o-alone',reward:{name:{hill:5},goods:{mat:1},gift:'The mat that he sat on. Nobody came back for it.'},needs:['fifty'],tale:'Six thousand men, and one platform.',steps:[
+ {id:'hill',act:5,title:'The hill',lesson:'o-alone',reward:{name:{hill:5},goods:{mat:1},gift:'The mat that he sat on. Nobody came back for it.'},needs:['fifty'],tale:'Six of the generals are to be judged today, all of them with one vote. If it goes against them, they die. He has made a promise.',steps:[
   {id:'up',do:'go',at:S.wayIn,r:15,task:'Go up to the Pnyx',where:'South along the west side of the Agora, and up the hill on the right. Everybody is going there.'},
-  {id:'woman',do:'talk',scene:'zea-hill',hour:9.4,hail:3.6,at:S.zeaHill,task:'Go in',where:'At the end of the wall. Somebody is standing there.'},
-  {id:'seat',do:'talk',scene:'make-room',hour:10.6,hail:2.7,at:S.place,task:'Find somewhere to sit',where:'There is a way through the middle, up from the platform.',note:'One man would not make room. Another did.'},
+  {id:'woman',do:'talk',scene:'zea-hill',hour:9.4,hail:3.6,at:S.zeaHill,task:'Go in',where:'At the end of the wall. Somebody is standing there who knows you.'},
+  {id:'seat',do:'talk',scene:'make-room',hour:10.6,hail:2.7,at:S.place,task:'Find somewhere to sit',where:'There’s a way through the middle, up from the platform.',note:'One man would not make room. Another did.'},
   {id:'herald',do:'talk',scene:'who-wishes',now:'anywhere',at:S.place,task:'Listen'},
   {id:'stand',do:'choose',key:'stand',at:S.step,task:'Go down to the platform, or stay where you are',where:'The platform is in front of you, at the foot of the slope.',
    options:[{value:'up',at:S.step,prompt:'Go up'},{value:'stay',at:S.slope,prompt:'Stay where you are'}]},
-  {id:'speech',do:'talk',scene:'speech',now:'anywhere',only:{stand:'up'},at:S.step,task:'Speak',note:'He said it to the city.'},
+  {id:'speech',do:'talk',scene:'speech',now:'anywhere',only:{stand:'up'},at:S.step,task:'Speak',note:'He said it to the city, as he had promised.'},
   {id:'stranger',do:'talk',scene:'word-for-word',now:'anywhere',only:{stand:'stay'},set:{said:'silent'},at:S.place,task:'Listen',note:'A man he had never seen said it for him, word for word.'},
-  {id:'trial',do:'talk',scene:'trial',hour:12.4,now:'anywhere',at:S.place,task:'Listen',note:'The same hands. Fewer. Six men. One of them asked for something.'},
+  {id:'trial',do:'talk',scene:'trial',hour:12.4,now:'anywhere',at:S.place,task:'Listen',note:'They voted twice, and the second time it went against the six. One of them asked the city to pay the vows they had made.'},
   {id:'down',do:'go',at:S.top,r:7,jump:{to:[-456,-281,-2.75,.0],hour:16.3,card:'They went down as they had come up, in twos and threes. Some of them were already talking about supper.'},task:'Go down',where:'Back through the Agora, past the altar of Zeus, to the porch at the top of the square.'},
+  {id:'boy',do:'talk',scene:'mikon-told',hail:5,at:null,near:'mikon',task:'Talk to Mikon',where:'He’s never far away.',note:'Mikon had told the barber about the tub. That is how the whole hill knew.'},
  ]},
 
  {id:'bier',act:6,title:'The empty bier',lesson:'o-regret',reward:{name:{gods:5},goods:{jar:1},gift:'A water jar with three handles, from Myrto.'},needs:['hill'],tale:'For the ones who were not found.',steps:[
   {id:'walk',do:'go',at:S.bier,r:7.5,task:'Walk with the empty bier',where:'Behind it. Nobody is going fast.'},
-  {id:'beside',do:'talk',scene:'beside',hail:7,at:S.bier,task:'Talk to Myrto',where:'She is beside you.',note:'It is for all of them. It is wide.'},
-  {id:'name',do:'talk',scene:'one-name',only:{simias:'name'},at:S.kerdonStone,task:'Talk to Kerdon',where:'By the stone with the names.',note:'Sannion, without a father’s name. A hair too deep.'},
+  {id:'beside',do:'talk',scene:'beside',hail:7,at:S.bier,task:'Talk to Myrto',where:'She’s beside you.',note:'The cracked pot is for Sosias, and for one of the generals.'},
+  {id:'name',do:'talk',scene:'one-name',only:{simias:'name'},at:S.kerdonStone,task:'Talk to Kerdon',where:'By the stone with the names.',note:'Sannion is on the stone, at the bottom, without a father’s name.'},
   {id:'names',do:'find',thing:'names',auto:'read',at:S.reading,prompt:'Read the names',task:'Read the names',where:'On the tall stone, behind the chests.'},
-  {id:'ledge',do:'carry',item:'knucklebone',thing:'ledge',only:{simias:['anybody','freed']},at:S.reading,prompt:'Leave the knucklebone on the ledge',takes:'knucklebone',task:'Leave the knucklebone',where:'There is a ledge at the foot of the stone.',note:'There was no name for him. He left the knucklebone on the ledge.'},
+  {id:'ledge',do:'carry',item:'knucklebone',thing:'ledge',only:{simias:['anybody','freed']},at:S.reading,prompt:'Leave the knucklebone on the ledge',takes:'knucklebone',task:'Leave the knucklebone',where:'There’s a ledge at the foot of the stone.',note:'There was no name for him. He left the knucklebone on the ledge.'},
   {id:'knock',do:'find',thing:'knock',at:S.myrto,jump:{to:[-613.9,-777.5,.14,.0],hour:15.6,card:'A month later.'},prompt:'Knock',task:'Go to the front door',where:'Myrto’s. The one with the wrong hinge.'},
-  {id:'door',do:'talk',scene:'last-door',now:'anywhere',at:S.myrto,task:'Wait',note:'He came to the front.'},
+  {id:'door',do:'talk',scene:'last-door',now:'anywhere',at:S.myrto,task:'Wait',note:'Myrto mended the hinge herself.'},
  ]},
 ];
 
@@ -229,6 +230,8 @@ export const cast=[
   {id:'sokrates',at:S.sokrates,yaw:1.30,clip:'sit',sit:true,with:['fifty','door','bench']},
   // Act 5. The hill's own people are in story-assembly.js.
   {id:'zea-woman',at:S.zeaHill,yaw:-1.9,clip:'idle',with:['hill','up','down']},
+  // The cousin has come to look on. At the altar, in the evening, he is "passer".
+  {id:'friend',at:S.cousinHill,yaw:-1.9,clip:'folded',with:['hill','up','boy']},
   // Act 6.
   {id:'myrto',at:S.bier,roams:true,with:['bier','walk','beside']},
   {id:'myrto',at:[-927.3,-1041.2],yaw:2.29,clip:'idle',with:['bier','name','ledge']},
@@ -290,7 +293,7 @@ export const evidence={
       ['Two votes','Euryptolemos moved that each man be tried by himself. The show of hands went for him. Menekles objected on oath, they voted again, and it went for the Council.','Xenophon, Hellenika 1.7.16–34'],
       ['The six','Perikles, son of the great Perikles, Diomedon, Lysias, Aristokrates, Thrasyllos and Erasinides were put to death. Two more had not come home.','Xenophon, Hellenika 1.7.1–2, 1.7.34; Diodorus 13.101'],
       ['What Diomedon asked','As he was led away he asked the city to pay the vows that the generals had made for the victory. Only Diodorus tells it. Xenophon has nothing about it.','Diodorus 13.102'],
-    ],ours:'What Lykos says beyond the charge, and the choice itself. The neighbour, the man with the stick, the good cloaks in the third row. The words given to Euryptolemos, Menekles, the herald and Diomedon are ours, after what these writers say they said. That somebody paid the vow is ours.'},
+    ],ours:'What Lykos says and chooses, his neighbours, the good cloaks, and the man who paid the vow. The words of Euryptolemos, Menekles, the herald and Diomedon follow what these writers report. Why Menekles objected is not told. That he called the motion unlawful is the usual reading of such an oath.'},
   6:{known:[
       ['The empty bier','Bones in cypress chests, one for each tribe, on wagons, and one bier spread and carried empty for the missing. Anybody might walk with them, and women of the family came to the grave.','Thucydides 2.34'],
       ['Names on the stone','Lists of the war dead have survived, tribe by tribe, with bare names and no fathers.','IG I³ 1144, 1147'],

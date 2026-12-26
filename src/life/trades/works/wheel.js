@@ -19,7 +19,7 @@ export default class Wheel extends Craft{
   static title='Throwing a pot';static trade='At the wheel';static skill='clay';
   static how='The boy turns the wheel. He has only the wall between his fingers. At the lip, going up lifts the clay with it. The white line is the pot that was asked for.';
   static keys=[[['up','down'],'Hand up, Hand down'],[['left','right'],'In, Out'],['act','Wet the hands'],['alt','Cut it off']];
-  static open='Lift first. Then shape.';
+  static open='Pull it up first. You can shape it after that.';
   setup(){
     this.kind=pots[this.opts.kind]?this.opts.kind:'skyphos';this.pot=pots[this.kind];this.h=.15;this.y=.13;this.r=new Float32Array(N+1).fill(.17);for(let i=0;i<=N;i++)this.r[i]=.205-.05*(i/N)**3;
     this.wet=1;this.wobble=0;this.turn=0;this.time=0;this.press0=0;this.hum=this.loop({low:190,q:.9});this.slip=this.loop({low:1500,q:2.4,pink:false});
@@ -42,22 +42,22 @@ export default class Wheel extends Craft{
     const strain=(dx||dy?dry*.16:0)+clamp((.80-this.full)/.25)*.22;this.wobble=clamp(this.wobble+(strain-.035)*dt*(this.calm?.6:1),0,1);
     this.dent=Math.max(0,(this.dent??0)-dt*2);this.turn+=dt*9;this.slip.set(dx||dy?.03+.04*dry:0,1300+900*this.y);
     if(this.calm===false&&this.time>95)return this.cutOff();
-    if(dry>.2)this.mutter('The clay drags at his fingers. It wants water.',5);
-    else if(this.full<.82)this.mutter('It is getting thin. He can feel the turning through it.',5);
-    else if(this.h<f.h-.05&&this.time>7)this.mutter('Higher. Take the lip with you.',7);
-    else if(this.time>4){const w=this.worst();if(this.h>f.h+.06)this.mutter('Too tall. Press the lip down a little.',6);else if(w.by>.028)this.mutter((w.y>this.h*.66?'Up at the top: ':w.y<this.h*.3?'Down by the foot: ':'In the middle: ')+(w.sign>0?'let it out.':'draw it in.'),6);else this.mutter('There. Do not touch it again. Cut it off.',6)}
+    if(dry>.2)this.mutter('It’s sticking to his fingers. His hands are too dry.',5);
+    else if(this.full<.82)this.mutter('It’s getting very thin there.',5);
+    else if(this.h<f.h-.05&&this.time>7)this.mutter('Higher! Take the lip up with you.',7);
+    else if(this.time>4){const w=this.worst();if(this.h>f.h+.06)this.mutter('That’s too tall. Press the lip down a bit.',6);else if(w.by>.028)this.mutter((w.y>this.h*.66?'Up at the top: ':w.y<this.h*.3?'Down by the foot: ':'In the middle: ')+(w.sign>0?'let it out.':'draw it in.'),6);else this.mutter('That’s it. Don’t touch it any more, just cut it off.',6)}
     if(dy<0&&lip&&dx===0&&this.h>f.h+.02&&this.on('down')){this._lift(-.07*dt);this.y=this.h-.004}
   }
   _lift(by){const old=this.h,now=old+by,was=Float32Array.from(this.r);this.h=now;for(let i=0;i<=N;i++){const y=i/N*now;const u=clamp(y/old)*N,k=Math.min(N-1,Math.floor(u));this.r[i]=mix(was[k],was[k+1],u-k)}}
   worst(){let by=0,y=0,sign=1;for(let i=0;i<=N;i++){const v=i/N*this.h,d=this.want(v*this.pot.h/this.h)-this.r[i];if(Math.abs(d)>by){by=Math.abs(d);y=v;sign=Math.sign(d)}}return {by,y,sign}}
   off_(){let e=0;for(let i=0;i<=N;i++){const y=i/N*this.pot.h;e+=y<=this.h+.001?Math.abs(this.at(y)-this.want(y)):.1}return e/(N+1)}
-  press(n){if(n==='act'){this.wet=1;this.sound('dip');this.dipped=this.t}else if(n==='alt'){if(this.h<.24)return this.say('That is still a lump.');this.cutOff()}}
+  press(n){if(n==='act'){this.wet=1;this.sound('dip');this.dipped=this.t}else if(n==='alt'){if(this.h<.24)return this.say('That’s still just a lump.');this.cutOff()}}
   cutOff(){
     this.sound('cut');const e=this.off_()/.05,tall=Math.abs(this.h-this.pot.h)/.14;
     this.finish(clamp(1.12-.52*e*this.tight-.30*tall-.45*this.wobble),{kind:this.kind,gives:this.pot.gives});
   }
   get tight(){return this.calm?.7:1+.06*this.level}
-  verdict(s){return s>.86?'He walks once round it. “That one I would have signed.”':s>.66?'“It stands, it holds, and nobody will be ashamed of it.”':s>.4?'“It will pour. Not always where you want it.”':'“It is a pot. I have seen dogs drink from worse.”'}
+  verdict(s){return s>.86?'He walks all the way round it. “I’d put my own name on that,” he says.':s>.66?'“That’s a good pot,” he says. “I can sell that.”':s>.4?'“It’s a bit crooked,” he says. “It’ll pour, but watch your feet.”':'“Well, it’s a pot,” he says. “I think. The dog can have it.”'}
   fingerX(){return this.at(this.y)*TALL}
 
   // ---- the picture ----

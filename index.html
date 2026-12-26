@@ -328,13 +328,16 @@
     try {
       // On a phone the visitor decides first (src/ui/fit.js).
       await window.__HOLD;
-      await import('/src/athens_main.js');
+      const { bring } = await import('/src/core/again.js');
+      await bring(() => import('/src/athens_main.js'));
     } catch (error) {
       // A page kept by the browser may name files of a version that has gone. Ask once for the page of today.
       try {
         if (/import|fetch/i.test(error.message) && !sessionStorage['athens.again']) { sessionStorage['athens.again'] = 1; location.reload(); }
       } catch {}
-      document.getElementById('loading-text').textContent = 'Boot error · ' + error.message;
+      const line = document.getElementById('loading-text');
+      try { (await import('/src/ui/start-watch.js')).startFailed(document.querySelector('.loading-wait'), line); }
+      catch { line.textContent = 'The city did not load. Please check the connection and open the page again.'; }
       console.error('[athens] module load failed', error);
     }
   </script>

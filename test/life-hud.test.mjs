@@ -52,6 +52,16 @@ test('one thing is said at a time, never into a talk, and sums are added up',()=
   for(let t=0;t<20;t+=.05)q.update(.05);assert.equal(shown.length,2);assert.equal(shown.find(n=>n.kind==='coin').by,-3);
   assert.ok(reading({kind:'note',text:'x'.repeat(100)})>=6);
 });
+test('when sums are added up, all they were for is named, or none of it',()=>{
+  const told=(...sums)=>{let hush=true;const shown=[],q=new Queue({show:n=>shown.push(n),hide(){},quiet:()=>hush});for(const [by,why] of sums)q.push({kind:'coin',key:'coin',by,why});hush=false;for(let i=0;i<20;i++)q.update(.1);assert.ok(shown.length<2);return shown[0]&&[shown[0].by,shown[0].why]};
+  assert.deepEqual(told([-3,'Staff from Kydon']),[-3,'Staff from Kydon']);
+  // Paid 32 drachmas, and the last of it was a staff for three obols.
+  assert.deepEqual(told([-90,'Cream tunic from Melitta'],[-48,'Laced sandals from Dexias'],[-51,'Woven belt from Kleiso'],[-3,'Staff from Kydon']),[-192,'']);
+  assert.deepEqual(told([-90,'Cream tunic from Melitta'],[-3,'Staff from Kydon']),[-93,'Cream tunic from Melitta, Staff from Kydon']);
+  assert.deepEqual(told([-2,'Bread'],[-2,'Bread'],[-2,'Bread']),[-6,'Bread']);
+  assert.deepEqual(told([-4,''],[-3,'Staff from Kydon']),[-7,'']);assert.deepEqual(told([-3,'Staff from Kydon'],[-4,undefined]),[-7,'']);
+  assert.deepEqual(told([12,'Porter'],[-3,'Staff from Kydon']),[9,''],'earned and paid');assert.equal(told([3,'a'],[-3,'b']),undefined);
+});
 test('one book: every page opens, and a page of somebody else replaces a plain one',()=>{
   const t=lifeHost({plugins:[hud,{id:'x',pages:[{id:'people',name:'People',order:20,make:()=>['theirs']}]}]});t.life.s.open=true;
   const all=book(t.life);assert.equal(new Set(all.map(p=>p.id)).size,all.length);assert.equal(all.find(p=>p.id==='people').make(t.life)[0],'theirs');
@@ -107,7 +117,7 @@ test('between two acts the page Now still says where he can sleep, and marks the
   const {life,host}=lifeHost({plugins:[hud]});const went=[];
   host.story={resting:{...rests[1],at:spots.porch},wayTo:at=>went.push(at)};host.xp={closeMenu(){},map:{showMark(){}}};
   const text=now(life).map(e=>e?.text??'').join(' ');
-  assert.match(text,/porch at the top of the Agora/);assert.doesNotMatch(text,/nothing in particular/);
+  assert.match(text,/porch at the top of the Agora/);assert.doesNotMatch(text,/nothing he has to do just now/);
   const find=now(life).flatMap(e=>e?.all?.(k=>k.tag==='button'&&k.text==='Find it')??[])[0];find.click();
   assert.deepEqual(went[0],spots.porch);
 });

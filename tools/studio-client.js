@@ -82,7 +82,7 @@ async function review({round,views,hour,movie,refresh=true}) {
         line=message;
         await status(line,{elapsed:Math.round(performance.now()-start)});
       }
-      if(message?.startsWith('Boot error') || performance.now()-start>420000) throw Error(line || 'Scene failed to load');
+      if(message?.startsWith('The city did not load') || performance.now()-start>420000) throw Error(line || 'Scene failed to load');
       await delay(300);
     }
   }

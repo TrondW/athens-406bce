@@ -1004,7 +1004,8 @@ export async function loadTownsfolk({onStep}={}){
     let n=0;stats.drawn=0;near.begin();solve(list);
     for(const p of list){
       if(n>=MAX)break;
-      if(!p.shown)continue;
+      // only: what a man holds whom somebody else plays (game/hero-scene.js). The thing is drawn as his movement carries it, and he is not.
+      const bare=!p.shown&&p.only?.length>0;if(!p.shown&&!bare)continue;
       const slot=n++,look=p.look,sex=look.sex,s=sexes[sex],o=slot*COLUMNS*4;
       const row=(c,t)=>{const k=s.clips[c]??s.clips.idle;const f=k.loop?(t/k.seconds-Math.floor(t/k.seconds))*k.frames:Math.min(Math.max(0,t/k.seconds),.9999)*k.frames;return k.row+f};
       data[o]=p.x;data[o+1]=p.y+(p.rise??0)+(look.shod?.0095:0);data[o+2]=p.z;data[o+3]=p.yaw;
@@ -1028,7 +1029,7 @@ export async function loadTownsfolk({onStep}={}){
       if(look.kin)data.set(look.kin,o+76);else data.fill(0,o+76,o+80);
       const d=Math.max(.2,Math.hypot(p.x-eye.x,p.y+1.2-eye.y,p.z-eye.z)),size=focal/d*look.tall,edge=p.post?.show?SHOW:NEAR;
       // The sun can see people the eye cannot.
-      if(d<(p.post?.show?13:62)){const c=casters[look.garment],k=d<(p.post?.show?3:11)?0:1;wholes[look.garment][k].geometry.attributes.slot.array[c[k]++]=slot}
+      if(!bare&&d<(p.post?.show?13:62)){const c=casters[look.garment],k=d<(p.post?.show?3:11)?0:1;wholes[look.garment][k].geometry.attributes.slot.array[c[k]++]=slot}
       ball.center.set(p.x,p.y+.95,p.z);ball.radius=1.45*look.tall;
       if(!view.intersectsSphere(ball))continue;
       let level=p.level??2;
@@ -1036,12 +1037,13 @@ export async function loadTownsfolk({onStep}={}){
       const at=i=>edge[i]*(i<2?press:1);
       while(level<4&&size<at(level)*.94)level++;
       while(level>0&&size>at(level-1)*1.06)level--;
-      p.level=level;stats.drawn++;if(level===0)near.offer(p,d,slot);
+      p.level=level;stats.drawn++;if(level===0&&!bare)near.offer(p,d,slot);
       // As long as one part of the fine form is held back the simple form stands in for it, so that nobody is seen in pieces.
       const form=level<2&&!look.parts.every(q=>there(q,level))?2:level;
-      if(form<2)for(const q of look.parts)push(q,form,slot);
+      if(bare);
+      else if(form<2)for(const q of look.parts)push(q,form,slot);
       else push(look.whole,form-2,slot);
-      if(form<2||there(look.whole,form-2))for(const q of p.things)if(d<q.far)push(q,q.over?form:q.levels[1]&&size<110?1:0,slot);
+      if(form<2||there(look.whole,form-2))for(const q of bare?p.only:p.things)if(d<q.far)push(q,q.over?form:q.levels[1]&&size<110?1:0,slot);
     }
     stats.people=n;stats.close=close;stats.draws=0;stats.triangles=0;stats.shadow=0;
     for(const p of parts.values())p.levels.forEach((m,i)=>{

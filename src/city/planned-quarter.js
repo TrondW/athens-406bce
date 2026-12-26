@@ -362,10 +362,12 @@ function quilt(root,key,cells){
 function yardStream(cells,quilts=[]){
   const free=c=>{
     for(const m of c.made){c.group.remove(m);m.geometry.dispose()}
-    c.made=null;c.plain.visible=true;
+    c.made=null;c.fit=false;c.plain.visible=true;
   };
   return {
     cells,quilts,reach:1,
+    // Whether the renderer can draw this mesh now. A new kind of stone waits for its shader (src/core/late-shaders.js).
+    drawable:()=>true,
     scan(x,z,want){
       for(const c of cells){
         const d=Math.hypot(x-c.x,z-c.z)-c.r;
@@ -382,6 +384,13 @@ function yardStream(cells,quilts=[]){
       const {reach}=this;
       for(const c of cells)if(c.made){
         const d=Math.hypot(Math.max(0,Math.hypot(x-c.x,z-c.z)-c.r),Math.max(0,y-c.y-6));
+        // The plain wall stands until every part of the fine one can be drawn: plaster without its stone foot would hover.
+        // What still waits is shown to the renderer, which prepares it. This begins some way before the swap.
+        if(!c.fit){
+          const waiting=c.made.filter(m=>!this.drawable(m));
+          if(waiting.length){c.plain.visible=true;for(const m of c.made)m.visible=waiting.includes(m);continue}
+          c.fit=true;
+        }
         c.plain.visible=!(d<=FAR_WALL*reach);
         for(const m of c.made)m.visible=!c.plain.visible&&(m.userData.streetDetailMaxDist===undefined||d<=TILES*reach);
       }

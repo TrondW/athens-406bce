@@ -13,6 +13,7 @@ import {screen} from '../life/hud/priority.js';
 import {OURS} from '../life/hud/choose.js';
 import {emit,on} from './bus.js';
 import {scruple,behind} from './hero-ledges.js';
+import {Himself} from './story-himself.js';
 import {Talk} from './talk.js';
 import {StoryCast} from './story-cast.js';
 import {showDay} from '../world/seasons.js';
@@ -66,7 +67,7 @@ export class Story{
     this.cardEl=h('section.card',{hidden:true,onclick:()=>this.nextCard()});
     this.reader=h('section.reader',{hidden:true,role:'dialog'});
     xp.root.append(this.asideEl,this.cardEl,this.reader);
-    this.talk=new Talk(this);
+    this.talk=new Talk(this);this.himself=new Himself(this);
     this.life=new Life(storyHost(this),{plugins,works,lessons:all.lessons});
     // His hand on an altar or a grave: he takes it back, and once a day he says why.
     on('barred',e=>{const says=this.on&&!this.holds.size&&(scruple(e.holy,this.life.s?.slot??0,this.state.flags)??behind(e.why,this.state.flags));if(says)this.aside(says,3.5)});
@@ -119,7 +120,7 @@ export class Story{
   busy(why){this.xp.about?.hide?.();if(this.asideFor>0){this.asideFor=0;this.asideEl.hidden=true;document.body.classList.remove('narrating')}{const v=this.xp.street;if(v&&v.until!==null&&v.el){v.until=null;v.el.classList.add('out')}}this.holds.add(why);this.xp.walker.suspendInput();this.xp.mode='game';this.hero?.lock?.(why)}
   // Names of places stay out of the first scene.
   get hush(){return this.on&&this.t<(this.quietTill??0)||this.on&&!this.quests.done('ashore')&&this.xp.walker.worldPos.x<-6500}
-  free(why){this.freed=this.t;this.holds.delete(why);this.hero?.release?.(why);if(!this.holds.size&&this.xp.mode==='game')this.xp.mode=null;this.xp.walker.suspendInput()}
+  free(why){this.freed=this.t;this.holds.delete(why);if(!this.holds.size)this.himself.leave();this.hero?.release?.(why);if(!this.holds.size&&this.xp.mode==='game')this.xp.mode=null;this.xp.walker.suspendInput()}
 
   // ---- what the engine says ----
   // The light runs on to the wanted hour, never back.
@@ -172,7 +173,7 @@ export class Story{
     }
     this.dirty=true;
   }
-  met(id){if(id!=='lykos'&&!/^(searcher|rower|sosias|theodoros|timon|sannion|boat|big)/.test(id)&&!this.state.met.includes(id))this.state.met.push(id)}
+  met(id){if(id!=='lykos'&&!/^(g-late|searcher|rower|sosias|theodoros|timon|sannion|boat|big)/.test(id)&&!this.state.met.includes(id))this.state.met.push(id)}
   sound(kind){cue(this.xp.audio,kind)}
 
   // ---- an act opens: dark, a few lines, then the place ----
@@ -232,12 +233,14 @@ export class Story{
     have('rope',at('hill','up','up')&&near([-400,-370],190),start('rope','./story-rope.js','Rope'),r=>r.end());
     have('assembly',at('hill','up','trial')&&(near(spots.place,170)||!!this.assembly&&near(spots.place,220)),start('assembly','./story-assembly.js','Assembly'),a=>a.end());
     // The fire goes through the city in his hands, and into the kiln (book two).
-    const carry=this.state.items.includes('b2coal')&&['walk','walkS'].includes(this.quests.step('b2-fire')?.id)?this.quests.step('b2-fire'):null;
+    // Before her kiln they still glow, until the talk begins.
+    const carry=this.state.items.includes('b2coal')&&!this.kindling&&['walk','walkS','light'].includes(this.quests.step('b2-fire')?.id)?this.quests.step('b2-fire'):null;
     have('ember',!clear&&!!carry&&!this.leapTo,start('ember','./story-ember.js','Ember',carry),e=>e.end());
     if(this.kindling&&(clear||!this.talk.open&&this.quests.step('b2-fire')?.id!=='light'&&!near(this.kiln.at,40))){this.kindling.end();this.kindling=null}
     have('bier',at('bier','walk','ledge')&&near(spots.bier,120),start('bier','./story-bier.js','Procession',!at('bier','walk','walk')),b=>b.end());
   }
   view(kind,talk){
+    if(talk.round)return talk.round.view(kind,talk);
     if(talk.scene.bench){
       // Two people side by side with a wall behind them: the lens stays in front.
       const {at:b,near:[nu,no]=[.62,1.15]}=spots.benches[talk.scene.bench],c=Math.cos(b[2]),s=Math.sin(b[2]),L=talk._eyes('lykos'),P=talk._eyes(talk.partner),from=(p,u,o,y)=>({x:p.x+c*u+s*o,y:p.y+y,z:p.z-s*u+c*o}),m={x:(L.x+P.x)/2,y:(L.y+P.y)/2,z:(L.z+P.z)/2};
@@ -250,7 +253,11 @@ export class Story{
     return null;
   }
   /** Straw and coals in the mouth of Myrto's kiln: 1 laid, 2 alight. */
-  kindle(n){(this.kindling??=new Kindling(this)).set(n);this.laid='b2coal';this._inHand()}
+  kindle(n){
+    const first=!this.kindling;(this.kindling??=new Kindling(this)).set(n);this.laid='b2coal';if(!first)return;
+    // Straw, twigs, coals: that was before the picture begins. In it the coals lie in the kiln, and the bowl stands empty at its mouth.
+    this.ember?.end();this.ember=null;this.kindling.empty(this.hero);this._inHand();
+  }
   /** done: when the city comes back. dark: before that, while nothing of it can be seen. */
   cards(cards,done,dark){if(this.xp.loadingEl)this.xp.loadingEl.style.display='none';this.deck=cards;this.deckDone=done;this.deckDark=dark;this.cardT=0;this.cardEl.hidden=false;this.cardEl.classList.remove('lift');this._card()}
   _card(){
@@ -328,7 +335,7 @@ export class Story{
     if(this.film&&this.cardT>=100)this._film(dt);
     if(this.talk.open&&!this.ride)this.talk.update(dt);
     this.kiln?.update(dt,!fired(this.quests,this.kindling?.n));this.kindling?.update(dt);this.ember?.update(dt);if(this.hint>0&&(this.hint-=dt)<=0)this.aside(asides.swears,6);
-    this.ride?.update(dt);this.hands?.update(dt);this.vigil&&this._vigil(dt);
+    this.himself.update();this.ride?.update(dt);this.hands?.update(dt);this.vigil&&this._vigil(dt);
     if(this.asideFor>0&&(this.asideFor-=dt)<=0){this.asideEl.classList.add('out');setTimeout(()=>{if(!(this.asideFor>0))document.body.classList.remove('narrating')},700)}
     if(this.dirty){this.dirty=false;this._people()}
     // Taken up again in the middle of the ride: Korax is there as before.
@@ -654,7 +661,8 @@ export class Story{
       else if(s.among)s.among.forEach((at,i)=>!this.heard?.has(i)&&see(at,2.8,()=>({id:s.thing+i,text:s.prompt,name:'',act:()=>this._listen(s,i)})));
       else if(s.do==='find'||s.do==='carry')see(s.at,s.thing==='herm'?3.4:2.9,()=>({id:s.thing,text:s.prompt,name:'',act:()=>this._do(s)}));
       else if(s.do==='work')see(s.at,s.reach??3,()=>({id:'work:'+s.work,text:s.prompt,name:'',act:()=>this.life.work(s.work,{...s.with,step:s,quest:q},score=>{if(score===null)return;if(!this.quests.did('work',s.work,score))this.aside(s.again??'Not good enough. Once more.',4)})}));
-      else if(s.do==='choose')for(const o of s.options)see(o.at,3.1,()=>({id:s.key+':'+o.value,text:o.prompt,name:'',act:()=>{this.sound('choose');this.quests.did('choose',s.key,o.value)}}));
+      // bare: the same for a man without a cloak (life/wear).
+      else if(s.do==='choose')for(const o of s.options)see(o.at,3.1,()=>({id:s.key+':'+o.value,text:o.bare&&!this.life.wear?.on.mantle?o.bare:o.prompt,name:'',act:()=>{this.sound('choose');this.quests.did('choose',s.key,o.value)}}));
       else if(s.do==='wait'&&s.pass)see(s.at,3.4,()=>({id:'wait',text:s.prompt,name:'',skips:true,act:()=>this._sit(s)}));
     }
     for(const q of this.quests.active()){const s=this._absent(q),h=this.xp.getHour();if(s&&h>4.5&&h<s.comes[0])see(s.at,6,()=>({id:'wait:'+q.id,text:s.prompt,name:'',skips:true,act:()=>this._leap({card:s.waits,hour:s.hour})}))}
@@ -678,14 +686,17 @@ export class Story{
   /** Whom a step of a story leads him to: {name, look}, or nothing. */
   facing(s){const w=scenes[s?.scene]?.who?.find(n=>n!=='lykos'&&names[n]);return w?{name:this._called(w),look:names[w].who}:null}
   _called(id){return this.state.met.includes(id)?names[id].name.replace(/,.*/,'').replace(/^(A|His|Somebody|The|Clerk|Carter|Guard|Doorkeeper)\b/,m=>m==='A'?'a':'the '+m.toLowerCase()):
-    {'zea-woman':'the woman',clerk:'the clerk',mikon:'the boy',carter:'the carter',guard:'the guard',myrto:'the woman at the door',doorkeeper:'the doorkeeper',pamphilos:'the old man',philinna:'the ribbon-seller',simias:'the man counting',kerdon:'the mason',baker:'the woman with the loaves',bencher:'the man on the bench',shipwatch:'the man by the rope',runner:'the boy under the trees','cloak-1':'the man in the good cloak',friend:'the tired man',eukles:'the pilot',samian:'the Samian',manes:'the oarsman',nikarete:'the woman with the jar','black-1':'the woman in black',hired:'the man at the end',server:'the man at the door',sokrates:'the old man',neighbour:'the man who made room','cloak-2':'his friend',sneerer:'the man in the good cloak',stick:'the man with the stick',herald:'the herald',stranger:'the stranger',passer:'the woman on her way home',euryptolemos:'the man on the platform',menekles:'the other speaker',diomedon:'the general'}[id]??names[id]?.called??'them'}
+    {'zea-woman':'the woman',clerk:'the clerk',mikon:'the boy',carter:'the carter',guard:'the guard',myrto:'the woman at the door',doorkeeper:'the doorkeeper',pamphilos:'the old man',philinna:'the ribbon-seller',simias:'the man counting',kerdon:'the mason',baker:'the woman with the loaves',bencher:'the man with the stick',shipwatch:'the man by the rope',runner:'the boy under the trees','cloak-1':'the man in the good cloak',friend:'the tired man',eukles:'the pilot',samian:'the Samian',manes:'the oarsman',nikarete:'the woman with the jar','black-1':'the woman in black',hired:'the man at the end',server:'the man at the door',sokrates:'the old man',neighbour:'the man who made room','cloak-2':'his friend',sneerer:'the loud man',stick:'the man with the stick',herald:'the herald',stranger:'the stranger',passer:'the woman on her way home',euryptolemos:'the man on the platform',menekles:'the other speaker',diomedon:'the general'}[id]??names[id]?.called??'them'}
   // Whoever is to speak is there. Talking to nobody would put him, and the camera, nowhere.
   _present(sc){
     const p=this.xp.walker.worldPos,y=this.xp.walker.yaw,first=sc.partner!==undefined?sc.partner:sc.who.find(n=>n!=='lykos');
     for(const n of sc.who){if(n==='lykos'||this.cast.has(n))continue;const e=this._entry(n);
       if(e&&!e.roams)this._put(e);else if(n===first&&!sc.place&&!sc.altar&&sc.who[0]!=='lykos')this.cast.place(n,{x:p.x-Math.sin(y)*1.4,z:p.z-Math.cos(y)*1.4,yaw:y,clip:'idle',who:names[n].who,ghost:true})}
   }
-  _talk(scene,done){this._present(scenes[scene]);this.talk.play(scene,scenes[scene],()=>{done?.();if(scene==='one-name')this.props.carve();if(scene==='zea-clerk'&&this.quests.step('ashore')?.id==='chase')this.startChase()})}
+  _talk(scene,done){this.himself.call(()=>this._plays(scene,done))}
+  /** Something of the life in the city that is played like a scene of the story: people round a fire (src/life/gates/). */
+  fireside(scene,done){this.himself.call(()=>this.talk.play('fireside',scene,done))}
+  _plays(scene,done){if(scene==='b3-father')this.life.wear?.ownMantle?.();this._present(scenes[scene]);this.talk.play(scene,scenes[scene],()=>{done?.();if(scene==='one-name')this.props.carve();if(scene==='zea-clerk'&&this.quests.step('ashore')?.id==='chase')this.startChase()})}
   // A night is a night: whoever comes back to it by day finds it dark, and is told so.
   _byNight(s,go){
     // Two who sit down on the ground do it in the dark between, whatever the hour.
@@ -701,7 +712,7 @@ export class Story{
     if(s.auto==='sort')return this._sort(done);
     if(s.auto==='read')return this.read({title:slab.title,lines:[...slab.lines,...(this.state.flags.simias==='name'?[slab.one]:[])],note:slab.note},done);
     if(s.thing==='ledge'){done();this.props.up.get('slab')&&(this.props.up.get('slab').bone.visible=true);return this.sound('note')}
-    if(s.thing==='knock'){soundOf(this.xp.audio,'knock');this.freed=this.t+1.2;done();const e=this._entry('myrto');if(e)this._put(e);return}
+    if(s.thing==='knock'){const rap=()=>soundOf(this.xp.audio,'knock');if(this.hero?.hands?.('knock',[],{taken:rap,again:true}))this.freed=this.t+2.2;else{rap();this.freed=this.t+1.2}done();const e=this._entry('myrto');if(e)this._put(e);return}
     if(s.auto==='water')return this._water(done);
     if(s.auto==='fire'||s.auto==='flute')return this._hands(s.auto,done);
     if(s.scene==='ribbon-tied')return this._hands('bow',()=>{this.props.tie();this._talk(s.scene,done)});
@@ -711,9 +722,9 @@ export class Story{
     this._inHand();
     if(s.thing==='stack')soundOf(this.xp.audio,'vent');if(s.thing==='woodpile')soundOf(this.xp.audio,'wood');
   }
-  // What he carries in his hand is what is in his keeping, after a reload too.
+  // What he carries in his hand is what is in his keeping, after a reload too. While he tries on clothes it lies on the counter.
   _inHand(){
-    const o=this.hero;if(!o?.hold||!o.body)return;const i=this.state.items;if(this.laid&&!i.includes(this.laid))this.laid=null;const clay=this.quests.step('cloaks')?.id==='two'&&this.near(spots.cloaks,60),want=o.horse?.ridden?null:['hydria','wood','pot'].find(n=>i.includes(n)&&this.laid!==n)??(i.includes('b2coal')&&this.laid!=='b2coal'?'coals':clay?'lump':i.includes('c-oil')||this.quests.step('cella-lamp')?.id==='end'?'oil':null);
+    const o=this.hero;if(!o?.hold||!o.body)return;const i=this.state.items;if(this.laid&&!i.includes(this.laid))this.laid=null;const clay=this.quests.step('cloaks')?.id==='two'&&this.near(spots.cloaks,60),want=o.horse?.ridden||o.dresses?null:['hydria','wood','pot'].find(n=>i.includes(n)&&this.laid!==n)??(i.includes('b2coal')&&this.laid!=='b2coal'?'coals':clay?'lump':i.includes('c-oil')||this.quests.step('cella-lamp')?.id==='end'?'oil':null);
     if((o.held?.id??null)!==want&&this.asking!==want){this.asking=want;Promise.resolve(o.hold(want)).finally(()=>this.asking=undefined)}
   }
   _listen(s,i){
@@ -729,7 +740,9 @@ export class Story{
     this.cards([{text:'Down the hill to the west, and out at the Piraeus Gate. A walk. Then not a walk.'},{text:'He came off twice. The second time, Korax waited for him.'}],()=>{this.xp.setTime(17.2);const w=this.xp.walker;this.xp.travel([-766,-519,Math.atan2(-766-spots.chairs[0],-519-spots.chairs[1]),0]);this.showTask(true)});
   }
   _hands(kind,done){
-    this.busy('hands');
+    this.busy('hands');if(/^[A-Z]/.test(kind))return this.himself.call(()=>this._works(kind,done));this._works(kind,done);
+  }
+  _works(kind,done){
     import(/^[A-Z]/.test(kind)?'./story-work.js':'./story-hands.js').then(m=>{this.hands=new m[kind==='fire'?'Fire':kind==='flute'?'Flutes':kind==='bow'?'Bow':kind](this,()=>{this.hands=null;this.free('hands');done()})})
       .catch(e=>{console.warn('[story] '+kind,e);this.free('hands');done()});
   }
@@ -763,12 +776,13 @@ export class Story{
   }
   // He sits down on the ground and the hours pass. The lens stands off to one
   // side, where there is room for it.
-  _sit(s){
-    const w=this.xp.walker,p=w.worldPos,y=w._feetY;this.busy('vigil');
+  _sit(s){this.busy('vigil');this.himself.call(()=>this._sits(s))}
+  _sits(s){
+    const w=this.xp.walker,p=w.worldPos,y=w._feetY;
     const back=Math.atan2(p.x-s.at[0],p.z-s.at[1]),me=[p.x,p.z];let eye=null;
     const room=(x,z)=>Math.abs(w._groundYAt(x,z)-y)<.9&&!w.collisionWorld?.resolveCapsule(x,z,w._groundYAt(x,z),.45,1.5,null).hitCount&&this.xp.wayfinder.clear(me,[x,z]);
     for(const r of [3.7,3.1,2.5,2.0]){for(const a of [.75,-.75,.35,-.35,1.2,-1.2,0,1.8,-1.8,2.5,-2.5]){const x=p.x+Math.sin(back+a)*r,z=p.z+Math.cos(back+a)*r;if(room(x,z)){eye=[x,w._groundYAt(x,z)+1.05,z];break}}if(eye)break}
-    if(eye){if(this.hero)this.hero.away=true;this.cast.place('lykos',{x:p.x,z:p.z,y,yaw:back,clip:'ground',who:names.lykos.who,ghost:true});this.cast.clearView({x:eye[0],y:eye[1],z:eye[2]},{x:p.x,y:y+.7,z:p.z},['lykos']);this.clearNear({x:eye[0],z:eye[2]},{x:p.x,z:p.z},['lykos','mikon'])}
+    if(eye){if(this.hero){this.hero.away=!this.hero.plays?.(this.cast);const film={eye:{x:eye[0],y:eye[1],z:eye[2]},fov:46};this.hero.film=()=>film}this.cast.place('lykos',{x:p.x,z:p.z,y,yaw:back,clip:'ground',who:names.lykos.who,ghost:true});this.cast.clearView({x:eye[0],y:eye[1],z:eye[2]},{x:p.x,y:y+.7,z:p.z},['lykos']);this.clearNear({x:eye[0],z:eye[2]},{x:p.x,z:p.z},['lykos','mikon'])}
     // The boy sits down too, and before morning he lies down.
     const boy=this._boy&&this.cast.has('mikon')&&eye;
     // Beside him as the lens sees it: not hidden behind him, not under the lens.
@@ -784,7 +798,7 @@ export class Story{
     if(v.boy&&u>.42)this.cast.clip('mikon','sleep');
     // From the man slowly up to the sky behind him.
     this.xp._place(v.eye,v.me?[v.me[0],v.me[1]+(v.boy?.3:.55)*k,v.me[2]]:[v.at[0],c+.5*k,v.at[1]],v.me?46:50-6*k);
-    if(u>=1){this.vigil=null;if(v.me){this.cast.showAll();this.cast.remove('lykos');if(this.hero)this.hero.away=false}if(v.boy)this.cast.clip('mikon','idle');this.xp.engine.camera.fov=this.xp.walker.baseFov;this.xp.engine.camera.updateProjectionMatrix();this.free('vigil')}
+    if(u>=1){this.vigil=null;if(v.me){this.cast.showAll();this.hero?.plays?.(null);this.cast.remove('lykos');if(this.hero){this.hero.away=false;this.hero.film=null}}if(v.boy)this.cast.clip('mikon','idle');this.xp.engine.camera.fov=this.xp.walker.baseFov;this.xp.engine.camera.updateProjectionMatrix();this.free('vigil')}
   }
   // Whoever of the town stands between the lens and them, or looms at its side.
   clearNear(eye,focus,keep){

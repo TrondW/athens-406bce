@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {settled,versioned} from '../tools/versioned.mjs';
 import {sumOf} from '../src/core/baked.js';
 import {at} from '../src/core/address.js';
+import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
 
 const table="const marks={};\nexport const at=p=>p;";
 const city=(more={})=>new Map(Object.entries({
@@ -51,4 +55,12 @@ test('prepared results are checked once and then taken as they are',()=>{
   const bake=sum=>city({'src/data/baked/city.json':JSON.stringify({sum,inputs:['/src/work.js'],binSum:'x'})}),good=settled(bake(sumOf(['1'])));
   const file=JSON.parse(good.get('src/data/baked/city.json'));assert.deepEqual(file,{sum:sumOf([]),inputs:[],binSum:'x'});
   assert.throws(()=>settled(bake('old')),/out of date/);
+});
+
+// The build itself takes minutes and is only made before a release. This is the step of it that new code can break.
+test('the tool can follow every address in the game',()=>{
+  const root=fileURLToPath(new URL('..',import.meta.url)),walk=p=>statSync(join(root,p)).isDirectory()?readdirSync(join(root,p)).flatMap(n=>walk(p+'/'+n)):[p];
+  const all=['src','assets','generated','external_assets/people-web','external_assets/pbr-web','media/sound','data/survey'].filter(p=>existsSync(join(root,p))).flatMap(walk).filter(f=>!/\.DS_Store$|^src\/(bake|test)\/|^src\/data\/early-files\.json$/.test(f));
+  const files=new Map(all.map(f=>[f,/^src\/.*\.(js|css|html)$/.test(f)?readFileSync(join(root,f)):Buffer.from(f)]));files.set('index.html',readFileSync(join(root,'index.html')));
+  assert.ok(files.size>1500,`${files.size} files`);assert.doesNotThrow(()=>versioned(files));
 });

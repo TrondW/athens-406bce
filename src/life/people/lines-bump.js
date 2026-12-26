@@ -6,67 +6,69 @@
 // again today). Children have lines of their own (see rules.js).
 export const bump=`
 # brush *
-Mind yourself.
-There’s room for two. I’ve measured it.
-Your shoulder, my friend.
-[slave] After you. It’s after everybody.
-[old] I’m not as wide as I was. You could’ve gone round.
+Mind out.
+Careful.
+Sorry. No, you go.
+Oops.
+[slave] After you, after you.
+[old] You could have gone round me.
 # brush gentleman
-This cloak was fulled yesterday.
+Mind the cloak. It’s only just been cleaned.
 # brush porter,water
-Careful. It’s full.
+Careful, it’s full.
 # brush child
-Oy. I’m down here.
+Oy.
 # push *
-I was standing here first. I’d only just got used to it.
-Go through the wall, why don’t you. It’s softer.
-Well? Was it urgent?
-You’ve got eyes. They’re at the front, I see.
-[slave] My fault. It’s always my fault. Good day.
-[slave] They’ll ask me why my tunic’s dirty. I’ll say, a citizen.
-[old] I stood in the line at Delion. They pushed better.
-[old] Slowly. I’ve only got the one hip.
-[woman] Your mother taught you to walk. Did she stop half way?
+Hey, I was standing here.
+What’s the matter with you?
+Look where you’re going, will you?
+Ow. That was my foot.
+You might at least say sorry.
+[slave] It’s all right. It’s nothing.
+[slave] Now look at my tunic. And I’ll be the one who gets asked about it.
+[old] Careful. I’m not steady on my feet.
+[old] There’s no need for that.
+[woman] Who brought you up?
 # push gentleman
-Do you know whose foot that was?
-One says good day first. Then one pushes.
+I beg your pardon. You’re standing on my cloak.
+Do you know who I am?
 # push porter
-Don’t. If this goes, we both go.
+Don’t do that. If I drop this, I’ve got to pay for it.
 # push water
-Not the jar. Push me, but not the jar.
+Mind the jar. Mind the jar.
 # push guard
-I nearly had you on this spear. Think about that, and walk.
+Careful, this thing’s sharp.
 # push archer
-Where I come from, one does that to a horse.
+No pushing. No pushing here.
 # push priestess
-The goddess has seen that. She sees worse, but she has seen that.
+There’s no call for that, young man.
 # push child
-My father’s bigger than you. He isn’t here.
+My father’s bigger than you.
 You trod on my beetle.
 # ran *
-What’s burning? Nothing? Then walk.
-By Zeus, man. This is a street, not the stadium.
-You’ve knocked the breath out of me. I was using it.
-Is somebody after you? No? They will be.
-[slave] I’m all right. Nobody asks, so I’m telling you.
-[old] At my age, one doesn’t get up again. Look where you’re going.
-[woman] Are you out of your mind? There are children in this street.
+Slow down.
+What’s burning?
+You’ve knocked all the breath out of me.
+Is somebody after you?
+[slave] I’m all right. I’m all right.
+[old] You’ll kill somebody, running like that.
+[woman] Are you mad? There are children here.
 # ran archer
-Stop running, or I’ll run too.
+Stop. Why do you run? Who is behind you?
 # ran guard
-Whoever runs in this city is asked why. So. Why?
+Stop. What are you running for?
 # ran gentleman
-You’ll hear from me. I’ll find out whose you are.
+I’ll find out who you are, you know.
 # ran porter,water
-Twenty steps from the door. Twenty. And then you.
+I was nearly there. Another twenty steps, and I’d have been there.
 # ran child
-That hurt. I’m not crying.
-Do you want to race? You have to say it first.
+That hurt.
+Do you want to race?
 # rude *
-You again. I’d heard that you walk like this.
-That’s the one. He goes through people like a goat through barley.
-They’ve been talking about you further down. Now I know why.
-[old] Everybody in this street has a bruise from you. We’ve compared.
+Oh, not you again.
+That’s him. That’s the one who pushes.
+They were just talking about you, down the road.
+[old] I’ve still got the bruise from last time.
 # rude child
-You’re the one who pushes. Everybody says so.
+You’re the one who pushes. I’m telling.
 `;

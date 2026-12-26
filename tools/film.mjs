@@ -1,7 +1,7 @@
 // Renders a film of the city offline, one exact step at a time.
 //   node tools/film.mjs SHOTS.json OUT_DIR [--size 3840x2160] [--fps 30] [--blur 4] [--only id,id] [--every 1] [--town]
 // --town films the game as it is played, with its own people and look.
-// A shot with "ride" or "walk" has Lykos in it: see src/game/film-lykos.js.
+// A shot with "ride" or "walk" has Lykos in it, and "with" takes the camera along with him: see src/game/film-lykos.js.
 // Each shot becomes OUT_DIR/ID.mp4. Finished shots are kept, so a stopped run
 // can be started again. Needs Chrome and ffmpeg on this computer.
 import fs from 'node:fs';
@@ -76,11 +76,12 @@ await page.evaluate(()=>{
       for(const k of ['air','shafts'])if(keys[0][k]!==undefined)po.settings[k]=along(keys,k,t);
       const lens=po.uniforms;
       lens.focusBlend.value=look.lens?1:0;lens.inspectionLens.value=look.lens;lens.focusDistance.value=along(keys,'focus',t)??look.focus;
-      window.__filmStep(dt,along(keys,'pos',t),along(keys,'target',t),along(keys,'fov',t)??s.fov??40,0);
+      const eye=along(keys,'pos',t),aim=along(keys,'target',t);if(s.with)him.points=[eye,aim];
+      window.__filmStep(dt,eye,aim,along(keys,'fov',t)??s.fov??40,0);
     };
     // Close and wide views use different sun shadows, chosen by height. Hold one
     // for the whole shot, or the shadows jump as the camera passes 12 m.
-    const engine=A,high=keys.some(k=>k.pos[1]-window.__heightAt(k.pos[0],k.pos[2])>=12)?'lookout':'street';
+    const engine=A,high=!s.with&&keys.some(k=>k.pos[1]-window.__heightAt(k.pos[0],k.pos[2])>=12)?'lookout':'street';
     delete engine.setViewMode;const choose=engine.setViewMode;
     engine.setViewMode=()=>choose.call(engine,high);
     const rest=ms=>new Promise(r=>setTimeout(r,ms));
@@ -89,7 +90,7 @@ await page.evaluate(()=>{
     for(let i=0;i<=6;i++){for(let k=0;k<3;k++)step(1/60,length*(1-i/6));await rest(60)}
     const path=[];
     for(let i=0;i<=24;i++){
-      const t=curve(i/24)*length,p=along(keys,'pos',t),q=along(keys,'target',t),d=Math.hypot(q[0]-p[0],q[2]-p[2])||1;
+      const t=curve(i/24)*length,[p,q]=s.with?[0,1].map(a=>{const [x,z]=him.way.at(him.way.length*i/24+a);return [x,window.__heightAt(x,z)+1.6,z]}):[along(keys,'pos',t),along(keys,'target',t)],d=Math.hypot(q[0]-p[0],q[2]-p[2])||1;
       path.push([p[0],p[2],(q[0]-p[0])/d,(q[2]-p[2])/d,p[1]-window.__heightAt(p[0],p[2])<3,i/24*length]);
     }
     const cast=town?window.__peopleNear?.(path)??'town':await window.__castFilm(path,s.id);

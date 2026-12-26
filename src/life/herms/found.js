@@ -36,9 +36,9 @@ export function find(own,id,slot){
 }
 /** What people say when he has greeted so many. Each is said once. */
 export const praise=[
-  {id:'ten',n:10,who:'A man with a mule',line:'You again, with your hand on a herm. You’ll know the city better than my mule does.'},
-  {id:'twenty',n:20,who:'A water seller',line:'Twenty herms and a word for each. People ask me the way. I’ll send them to you.'},
-  {id:'all',n:herms.length,who:'An old woman',line:'Every one of them? My husband meant to do that. Here. This one stood by our door.'},
+  {id:'ten',n:10,who:'A man with a mule',line:'It’s you again! You say good day to all of them, don’t you? My mule stops at every one as well.'},
+  {id:'twenty',n:20,who:'A water seller',line:'You know all the corners by now, don’t you? People are always asking me the way. I’ll send them to you.'},
+  {id:'all',n:herms.length,who:'An old woman',line:'You’ve been to every one? My husband always wanted to do that. Here, you have this. It used to stand by our door.'},
 ];
 export const due=own=>{const n=greeted(own).length;return praise.filter(p=>n>=p.n&&!own.said.includes(p.id)).at(-1)??null};
 /** True the first time. */

@@ -3,547 +3,672 @@
 // attested behind a line stands in a comment above it. Heads: see rules.js.
 export const city=`
 # place * | at=dipylon
-The biggest gate there is. Two walls, two doors and a yard between, so that whoever gets through the first can think again.
-Shut at dark. Not a moment after. My cousin has slept in that yard, and he’s a citizen.
-There’s an altar behind it, for Zeus of the Fence. You touch it when you go out. Everybody does. Look how smooth it is.
-Everything comes in here. Brides, wood, envoys. Everything goes out here too, on a cart, with singing.
+This is the Dipylon, the big gate. It’s two gates, really, with a yard in between.
+They shut it when it gets dark, and then they don’t open it for anybody. My neighbour had to sleep outside.
+That altar behind it is for Zeus of the Fence. You put your hand on it when you go out. Look how smooth it is.
+Everything comes in through here. And the funerals go out.
 # place * | at=sacred-gate
-That one’s for the goddess. The river goes under and the procession goes over.
-The Eridanos. It’s a river. Don’t laugh. Here it’s still a river. Farther down, it’s an opinion.
-From here to Eleusis it’s all one road. She goes by ship now, because of the Spartans. Once Alkibiades walked it with her, with spears on both sides. It took all day, and nobody sneezed.
+That’s the Sacred Gate. The river goes through it, and so does the road to Eleusis.
+That’s the Eridanos. Yes, it’s a river! You should see it after rain.
+People used to walk to Eleusis from here, for the Mysteries. Now they’ve got to go by boat, because of the Spartans. Alkibiades took them along the road once, with soldiers the whole way.
 # place * | at=street-tombs
-Families. They look better in stone. That one hit his wife, and look how he’s holding her hand.
-Read them as you go out and you’ll be back early.
-[citizen] My grandmother’s behind the third. We bring her oil. She always said that we used too much.
+It’s the rich families along here. They buy a plot, and then they all want to be at the front.
+You can read them as you go along. There’s one with a dog.
+[citizen] My grandmother’s behind the third one. We bring her oil. She always said we used too much.
 # place * | at=demosion-sema
-The city’s own dead. By tribe, not by father. Rich next to poor. It’s the only place where they’ve managed it.
-They read the names out, once a year, and a man makes a speech. The names are better.
-Last winter’s stone is that one. You’ll see people with their fingers on it.
+This is where the city buries the men who fell. They’re all together, by tribe, rich and poor.
+They read the names out once a year, and then somebody makes a speech.
+That’s last winter’s stone. There’s always somebody there, looking for a name.
 # place * | at=potters,kitchen-gardens
-This is where the cups come from. All of them. Sicily, the Black Sea, everywhere. Somebody in Sicily’s drinking out of my uncle.
-Don’t step in the pits. It’s clay on top and more clay under it.
-You can tell the wind by whose smoke you’re eating.
-Those gardens get the river, and what’s in the river. The leeks are wonderful. Don’t ask.
+This is where the pots are made. Everybody here’s a potter, or married to one.
+Mind the pits. They dig out the clay, and they never put anything round the hole.
+They’re firing again. You can’t hang any washing out on this side.
+The gardens get their water from the river. They’re wonderful leeks. I always wash them.
 # place * | at=agora
-That’s the Agora. Buy anything, hear anything, lose anything.
-You see the stones at the corners? Nobody goes past those who’s run from a battle or hit his father. It thins it out a bit.
-The north side’s for news and the south side’s for money. In the middle you get run over.
-Go where the noise is, and it’s fish. Go where the whispering is, and it’s silver.
-You’ll want to keep your purse in your mouth. We all do. That’s why nobody here answers at once.
+That’s the Agora. You can get anything here. Hold on to your purse.
+If you want news, go over to the north side. If you want money changed, it’s the south.
+You see the stones at the corners? If you’ve run away from a battle you’re not allowed past them. Or if you’ve hit your father.
+Put your money in your mouth. I’m serious, everybody does it.
+It’s bad today. I’ve been pushed twice already, and I only came for onions.
 # place * | at=twelve-gods
-All the roads are measured from that altar. So wherever you are, you’re some way from there.
-If you sit down in there, nobody may drag you out. You’d be surprised who I’ve seen sitting there.
+That’s the altar of the Twelve Gods. They measure all the roads from there.
+If somebody’s after you, go and sit in there. Nobody’s allowed to drag you out.
 # place * | at=royal-stoa
-The laws are in there, cut on stone. People come from the hills to put their finger on one and say, there, you see.
-That’s the oath stone in front. The nine stand on it and swear. If they take a present, they owe a gold statue. I’ve never seen a statue.
+That’s the King’s Stoa. The laws are in there, cut in stone, so that anybody can go and look.
+You see that big stone in front? The archons have to stand on it when they swear their oath. If they take a bribe, they owe the city a gold statue.
 # place * | at=stoa-zeus
-It’s for Zeus the Liberator, and it’s the best shade in the city, so it’s full of people who’ve been liberated from work.
-[citizen] The shields on it were won. Every one was somebody’s. My father used to show me which was his.
+That’s the stoa of Zeus the Liberator. It’s got the best shade in the Agora, so there’s never anywhere to sit.
+[citizen] They’ve hung up shields in there. My father always showed people which one was his friend’s.
 # place * | at=stoa-poikile
-Go in and look at the paintings. Marathon’s at the end. My great-uncle’s the third helmet. You can’t see his face, but we know.
-There are shields from Pylos in there, with pitch on them so that they don’t rust. Spartans surrendered those. Imagine.
-Beggars at this end, thinkers at that end. In the evening they go home, and you can’t tell which is which.
+Go in and look at the paintings! There’s the battle of Marathon, right at the end.
+[citizen] My great-uncle’s in that picture. He’s the third helmet. You can’t see his face, but it’s him.
+Those shields are from Pylos. That’s where the Spartans gave up. They’ve put pitch on them, so that they don’t rust.
+It’s always full of beggars, that one. And people arguing.
 # place * | at=council
-Five hundred of them, by lot. My neighbour was in it. My neighbour can’t find his own door.
-They sit in there and decide what we’ll decide.
-There are two council houses. The old one’s full of old papers, and the new one’s full of new ones.
+That’s the Council house. There’s five hundred of them, and they draw lots for it. My neighbour was in it last year.
+They get everything ready in there for the Assembly. You can listen, if you stand at the rail and keep quiet.
+There are two of them, the old one and the new one. The old one’s full of records now.
 # place * | at=tholos
-The round one. They eat in there, the ones whose month it is, so that somebody’s always awake. We call it the Sunshade.
-A third of them sleep there. If you hear snoring, that’s the state.
-The weights are kept in there. If a man swears that his pound’s a pound, you go and wake the Sunshade.
+The round one’s the Tholos. We call it the Sunshade. There’s always somebody from the Council in there, even at night.
+They get their dinner in there, and the city pays. It’s not very good, I’m told.
+If you think somebody’s cheated you, go in there. They’ve got the proper weights.
 # place * | at=simon
-A shoemaker. The best straps in the city, if you catch him without company.
-If there’s a crowd at the door and nobody’s buying shoes, he’s in there. The barefoot one.
+That’s Simon’s, the shoemaker. He’s good. He isn’t cheap.
+If there’s a crowd at the door and nobody’s buying shoes, then the barefoot one’s in there, asking questions.
 # place * | at=south-stoa
-Fifteen little rooms with couches. The officers eat there. You can see from the door that it’s not in the middle: that’s so the couches fit.
-Money and measures. If they ask you in, wash. If they send for you, bring witnesses.
+It’s all little rooms, with couches in them. The market officers eat in there.
+You go there if there’s trouble about money. Take somebody with you.
 # place * | at=fountain
-[kin] Two basins and a row of spouts. It comes under the ground from the hills. My mother said that a girl walked along with it, underneath, with a lamp.
-Women in the morning, mules at noon, and boys at any time if they’re thrown out quickly.
+That’s the fountain house. The water comes all the way from the hills, under the ground.
+If you come in the morning, you’ll have to queue. There’s hardly anybody at noon.
 # place * | at=hephaisteion
-Hephaistos’s. He’s the only one of them who works for a living.
-Stand at the corner, and there’s Theseus pushing people off things. The smiths like it. It’s near the shops.
+That’s the temple of Hephaistos. He’s got all the smiths living round him.
+[parent] You see Theseus up there, throwing people about? My boy could look at that all day.
 # place * | at=eleusinion
-That’s Demeter’s, in the city. You can look at the wall. What’s behind it I can’t tell you, and I’d be put to death if I did. The leeks are planted by the gardener.
-They cut the names in there of the men who made fun of the Mysteries, and what their beds fetched. My aunt bought a stool.
+That belongs to Demeter. You can’t go in unless you’ve been shown the Mysteries, and I can’t tell you about it.
+There were some men who made fun of the Mysteries, and the city sold everything they had. It’s all cut on a stone in there. My neighbour’s got one of their stools.
 # place * | at=propylaea
-The gates of the gods, that is. It cost as much as a fleet, and it isn’t finished. There are knobs on the blocks still. They came off to fight a war and forgot.
-Go up in the morning. In the afternoon you get the sun and the priests, both in the eyes.
-There are paintings in the left wing. You can sit down in there. I think that’s what it’s for.
+That’s the gateway. It isn’t even finished! You can still see the knobs on the blocks, where they lifted them. Then the war came.
+Go up in the morning. In the afternoon you’ve got the sun in your eyes.
+There’s a room on the left with paintings in it. You can sit down in there, too.
 # place * | at=nike
-Victory, without wings. So that she can’t leave. Somebody thought that was clever, and then came Sicily.
-There’s a little wall round it now, all girls. One of them’s doing up her sandal. People go up only for the sandal.
+That’s the little temple of Victory. They’ve left her wings off, so that she can’t fly away.
+You’ve got to see the wall round it. There’s one who’s doing up her sandal. Everybody goes up for that one.
 # place * | at=promachos
-You see that spear? You see it from the ships, coming round the cape. Every man who’s ever come home has looked for that spear.
+That’s Athena, the big bronze one. When you come home by ship, the first thing you see is the point of her spear.
+They made her out of what the Persians left behind. It must have been a lot.
 # place * | at=parthenon
-Hers is made of gold and ivory. The gold comes off. That was thought of beforehand. They’re thinking of it now, too.
-There isn’t a straight line in it. My cousin’s a mason. He says that if you made it straight it’d look crooked. That’s masons.
-Look up, under the roof. It’s all of us, riding. I’ve looked for me.
-We don’t say good morning to it. But if it weren’t there we’d all fall over.
+She’s inside, all gold and ivory. They can take the gold off, if the city needs it.
+A mason told me there isn’t one straight line in the whole thing. They did that on purpose, he says.
+Look up, under the roof! That’s all of us, in the procession. You’ve got to look for a bit, it’s dark up there.
+It’s big, isn’t it? You do get used to it.
 # place * | at=erechtheion
-That’s the real one. Never mind the big one. The old goddess is in there, made of olive wood. She fell out of the sky. She looks it.
-The girls hold the roof up, and not one of them’s frowning. I’d like to know where they got them.
-There’s a hole in the porch where he struck it with the trident. And a hole in the roof above it, for good order.
+That’s where the old goddess is, the wooden one. She fell out of the sky. She’s the one who really matters.
+Those are the girls who hold up the porch. I always say good morning to the second one.
+There’s a hole in the floor, where Poseidon hit it with his trident. And they’ve left a hole in the roof, just above it.
 # place * | at=tripods
-Rich men’s street. Every one of those is a chorus that won. The ones that came second are at home, with a bill.
-You can walk from here to the theatre and never be out of sight of somebody’s victory.
+If you pay for a chorus and it wins, you get a tripod. And then you put it up along here, so that everybody can see it.
+It takes you all the way round to the theatre. You can’t go wrong.
 # place * | at=odeion
-The roof’s made of Persian masts. Perikles built it. They said that his head looked like it, and they said it to his face.
-It’s dark in there, with a forest of posts. Wherever you sit, there’s a post. But you hear every word.
+That’s the Odeion. Perikles built it, and the roof’s made out of masts from Persian ships. That’s what they say.
+You can hear every word in there. You just can’t see anything. There’s always a post in front of you.
 # place * | at=theatre
-It’s only a hillside with a floor at the bottom. In spring you can’t breathe in it.
-[husband] I saw the one where the women shut themselves up on the hill. I laughed. Then we walked home past my wife.
-The front seats are for priests. The back’s for the rest of us, and up there you get the birds and the smell of sausage.
+That’s the theatre. You should see it in the spring, when it’s full. You can’t move your elbows.
+The priests sit at the front, and the rest of us sit up there. Bring a cushion.
+[husband] I saw the one where the women shut themselves in up on the hill. I laughed till I cried. I told my wife about it, and she didn’t laugh.
 # place * | at=dionysos-temple
-The old temple. He’s wooden, and he’s a drunk, and once a year they carry him about in torchlight. I’ve had uncles like that.
+That’s the old temple of Dionysos. Once a year they get him out and carry him round by torchlight.
 # place * | at=asklepieion
-[kin] You sleep in there and the god comes. He told my sister to eat partridge. Partridge! She’d have got well by herself for that money.
-There’s a snake. It came in a cart. Sophokles put it up in his own house till they had a roof for it.
+[kin] That’s Asklepios. If you’re ill, you sleep in there, and he comes to you in a dream. He told my sister to eat partridge.
+They’ve got a snake in there. It’s quite a big one. It won’t hurt you.
 # place * | at=pnyx
-That’s where we decide. Sit in the back and you hear nothing. Sit in the front and it’s your fault.
-Six thousand of us, on bare rock, before breakfast. And then they ask why there’s a war.
-I spoke there, once. I said, louder. It was carried.
+That’s the Pnyx, where the Assembly meets. There’s nothing to see, really. You sit on the rock.
+You’ve got to come early, or you sit right at the back and don’t hear a thing.
+[voter] I got up to speak there, once. And then I couldn’t remember what I was for.
 # place * | at=olympieion
-A tyrant began it. When they’d thrown him out, nobody wanted to finish it, and nobody could lift it. So there it stands.
-There are people living in the column drums. It’s dry, and it’s round. You can’t put a bed against the wall.
+That was going to be the biggest temple in Greece. A tyrant started it, and then they threw him out.
+There are people living in there. You see the washing, between the drums?
 # place * | at=ilissos
-In summer you can step over it. In winter it’s taken a mule.
-Plane trees and frogs. Young men come here to be in love and to lose their sandals.
-It’s where the brides’ water comes from. The good spring’s up there. They all say that it’s cold. They say it for years.
+That’s the Ilissos. You can step across it now. In the winter you can’t.
+It’s nice here, isn’t it? It’s the plane trees. It’s always a bit cooler.
+The brides get their water from up there, from the spring. It’s like ice.
 # place * | at=agrotera
-Artemis of the wild. Five hundred goats a year, for Marathon. They promised her one for each dead Persian, and then they counted the Persians.
+That’s Artemis of the Wild. She gets five hundred goats a year, because of Marathon.
 # place * | at=kantharos
-That’s the big harbour. If it’s eaten, worn or argued over, it came in there.
-Grain on that side, everything else on this. In a good year you can’t see water.
-There’s a chain across the mouth. At night two men wind it up. They’ve got arms like doors.
+That’s the big harbour. The grain comes in over there, and everything else on this side.
+There’s a chain across the mouth. They pull it up at night.
+It used to be so full that you couldn’t see the water.
 # place * | at=hippodamos
-A man from Miletos drew this town with a ruler. You can see from one end of the street to the other. There’s nowhere to meet anybody by accident.
-Straight streets. The wind likes them too.
+A man from Miletos laid it all out, with straight streets. They say you can’t get lost. I still do.
+The wind comes right down here off the water. Hold on to your things.
 # place * | at=zea
-A roof for every ship. There are close on two hundred. When they’re all empty, like now, it hums.
-You’re not allowed in without a word from the overseers. I say that to you, and there’s a cat in there with five kittens.
+Those are the ship sheds. There’s room for nearly two hundred. They’re mostly empty now.
+You can’t go in without somebody from the dockyard. There’s a cat in there with five kittens.
 # place * | at=mounichia
-The top of the hill. Whoever sits up there has got the harbour by the neck. We say that, and then we go up and have a picnic.
+That’s Mounichia. Whoever’s got that hill has got the harbour. It’s a nice place for a picnic.
 # place * | at=thesmophorion
-[husband] Women only. My wife goes in for three days in autumn and comes out hoarse. I’ve asked. She says, seed corn.
+[husband] That’s only for the women. My wife goes for three days in the autumn. I’ve asked her what they do up there. She says, nothing.
 # place * | at=semnai
-The Dread Ones. We call them the kind ones. You walk past with your mouth shut. I’ve said too much already.
+That’s where the Dread Ones live. Ssh. You just go past quietly.
 # place * | at=barathron
-That’s the pit. Walk on this side. You don’t point, either.
+That’s the pit. It’s where they throw them, the ones who’ve been condemned. Come on, I don’t like standing here.
 # place * | at=academy
-Olives, a running track and shade. Kimon planted it. He’s the only general I’ve heard of who left a place cooler than he found it.
+That’s the Academy. There’s a running track, and all those olive trees. It was only dust before Kimon had them planted.
 # place * | at=lyceum
-Wolf Apollo’s. They drill here in the morning, and in the afternoon they sit down and ask each other what drill is.
+That’s the Lyceum. The men drill here in the morning, and in the afternoon they sit in the shade and talk.
 # place * | at=kynosarges
-That gymnasium’s for the ones with a foreign mother. Then the best families started coming, for the company. Now you can’t get a peg for your cloak.
+That’s Kynosarges. It’s the gymnasium for the ones whose mothers aren’t from Athens. Now the others come as well, and there’s never a peg free.
 # place * | at=long-walls
-Forty stadia of wall on that side, and the same on this. We live in the middle, like something in a flute.
-They built these so that we’d never need the land. Now the land’s come in to live with us.
+Those are the Long Walls. They go all the way down to the harbour, one on each side of the road.
+There are people living all along here. They came in from the country for one summer.
 # place * | at=phaleron
-The old harbour. It’s a beach now. Best sprats in the world. They’re so small that you eat their opinions too.
+This was the harbour, in the old days. It’s only a beach now. They’re very good sprats here.
 # place * | at=bendis
-Bendis. She’s Thracian. She wears a fox on her head, and there’s a horse race in the dark with torches. We took to her at once.
+That’s Bendis, she’s from Thrace. They have a race for her at night, on horses, with torches. You’ve got to see that.
 # place * | at=artemis-mounichia
-Artemis has it. Little girls run here, dressed as bears. In spring they bring her a cake with candles all round it, for the moon.
+That belongs to Artemis. In the spring they bring her cakes with little lights stuck all round them.
 # place * | at=theseion
-Theseus. A runaway slave can sit in there and ask to be sold to somebody better. That’s what our mercy looks like. But it is one.
+That’s the Theseion. If a slave’s got a cruel master, he can run in there and ask to be sold to somebody else.
 # place * | at=prytaneion
-The fire in there never goes out. It’s the city’s own hearth. If you win at Olympia, you eat there till you die. Or if you’re very useful. I bring my own.
+That’s where the city’s own fire is. It never goes out. If you win at Olympia, you get your dinner in there for the rest of your life.
 # place * | at=vineyard,orchard,fruit-orchard
-Out here you can hear yourself. I’m not sure that I like it.
-Whoever planted those never saw them bear. That’s olives. You plant them for somebody who hasn’t been rude to you yet.
+It’s all vines and olives out here. Isn’t it quiet?
+Somebody’s grandfather must have planted those. They take for ever, olives.
 # place * | at=threshing-floor,pasture
-From up there you see the smoke at Dekeleia, on a clear day. We’ve stopped looking up on clear days.
+You can see as far as Dekeleia from up there, when it’s clear. You can see the smoke.
 # place * | q=ker
-This? This is the Kerameikos. Pots inside, graves outside, and a good deal of coming and going.
-You’re in the deme of Kerameis. If you fall over, it’s our clay you’ll fall on.
-[parent] That lane goes to the gate, that one goes to the river, and that one goes to my mother-in-law.
+This is the Kerameikos. It’s pots on this side of the wall, and graves on the other.
+You’re in the Kerameikos. If you follow the big road, you come to the Agora.
+This is where the potters live. You can tell by the smoke.
 # place * | q=mel
-Melite. Good people live here. You can tell by the walls. There’s nothing on them but wall.
-Koile’s down there, in the hollow. The wheels have cut the rock as deep as your hand.
+This is Melite. It’s good families, mostly. You hardly ever see them.
+That’s Koile, down there in the hollow. The carts have worn the road as deep as your hand.
 # place * | q=ago
-You’re near enough to the Agora to be robbed politely.
-Everybody meets everybody here. I’ve met you, for one.
+You’re right by the Agora here. Just follow the noise.
+You’re in the middle of everything here. I couldn’t live here, I’d never sleep.
 # place * | q=pir
-It’s the Piraeus. The city’s up there, with the gods. We’ve got the food.
-In this town everybody’s from somewhere, and nobody asks what you did there.
+This is the Piraeus. The city’s up there, at the other end of the Walls.
+There’s people from everywhere down here. You should hear them when they’re all shouting.
 # place * | q=ili
-This is the quiet end. The gate’s behind you, the river’s in front of you, and Hymettos goes pink at supper time.
-We’re outside most things here. It suits us. You hear about them a day late, and half of them have been taken back.
+It’s nice and quiet out here, isn’t it? There’s only the river, and then it’s Hymettos.
+You’re outside the wall here. We hear everything a day late.
 # place *
-It’s a street. It’s been here longer than me, and it’s in a worse state.
-That house there had an olive in its yard before it had a yard.
-You see the herm with no nose? That’s where you are. If you get lost, ask for the nose.
-Nothing happened here. That’s what’s good about it.
-Somebody famous was sick against that wall once. I forget who.
+It’s just a street. I don’t think it’s got a name.
+You see the herm with no nose? If you get lost, ask people for that.
+I don’t know, really. I’m only going through.
+This? Nothing much. People live here.
+We’ve always just called it our street.
 # news * | war=won
-We won. You’ll have heard. We won, and there’s black in every second doorway.
-Seventy Spartan ships. Seventy! And then a wind.
-They say that there were still men holding on to planks when it got dark. They say that it could’ve been done. They say a lot.
-Kallikratidas fell off his own ship. Into the water. A Spartan. Plop.
-[citizen] The slaves who rowed are to be citizens. Like the Plataians. I said, good. My brother-in-law didn’t.
-They’ve melted the golden Victories. I saw one go in at the back door, with a blanket over her.
+Haven’t you heard? We won! But there’s somebody missing in every street.
+Seventy of their ships, they say! And then the storm came.
+There were men still holding on to planks when it got dark. And nobody went back for them.
+Their admiral’s dead. Kallikratidas. He fell overboard, and that was the last anybody saw of him.
+[citizen] The slaves who rowed are going to be citizens. I think that’s fair. My brother-in-law doesn’t.
+They’ve melted down the gold Victories, off the hill, to pay for the ships. I saw one go, with a blanket over her.
 # news * | war=generals
-Two of the generals didn’t come home. They heard that we’d won, and they took ship the other way.
-They want to know who left them in the water. Everybody’s sure, and it’s a different one each time.
-Theramenes says it was the generals. The generals say it was the storm. The storm hasn’t been asked.
-They’re reading out letters. When they start to read out letters, somebody’s for it.
-[citizen] My sister’s boy was on the Halkyone. She goes to every sitting and stands at the back.
+Two of the generals haven’t come home. They heard what was waiting for them, and they sailed off somewhere else.
+Everybody wants to know who left those men in the water. That’s all anybody talks about.
+Theramenes says it was the generals. The generals say it was the storm. I don’t know. I wasn’t there.
+They read out a letter in the Council. It doesn’t look good for the generals.
+[citizen] My sister’s boy was on the Halkyone. She goes up there every time they talk about it, and stands at the back.
 # news * | war=trial
-[voter] All of them, in one vote. Not one after the other. It isn’t the law. I put my hand up, so I should know.
-One man wouldn’t put the question. An old stonecutter from Alopeke, with a face like a satyr. They shouted at him till they were hoarse, and he sat there.
-I don’t want to talk about the hill. Is it true that figs are down?
-Six of them. One was Perikles’s boy. The last one that he had.
-They did what they were told and they won, and we killed them. Now find me six more.
+[voter] We voted on all six of them together, in one go. That’s against the law. And I put my hand up.
+One man wouldn’t have it. An old stonecutter, from Alopeke. They all shouted at him, and he just sat there.
+I’d rather not talk about it. Have figs gone down, do you know?
+They’ve put them to death, all six of them. One of them was Perikles’s son.
+They won that battle for us, and now we’ve killed them. I can’t get it into my head.
 # news * | war=regret
-Nobody voted for it, now. I’ve asked everybody. It must have been the birds.
-They’re after the man who moved it. Kallixeinos. They’ll have his skin, and that won’t bring back a boat.
-We’ve new generals. I know three of the names, and I wouldn’t lend a mule to two of them.
-The Spartans offered peace. Everybody keeps what he has. Then Kleophon came up the hill in a breastplate, and he’d had his lunch. So, no peace.
-Two obols a day for those who have nothing. My neighbour goes for it with his best cloak turned inside out.
-They’re paying us in copper. The city says that it’s good. The city doesn’t like being paid in it.
-Nobody’s seen an owl for weeks. The old silver’s gone to bed in people’s mattresses, and the copper goes out and works.
+You can’t find anybody now who voted for it. Go on, ask them!
+They’re looking for Kallixeinos, the one who put the motion. I wouldn’t like to be him.
+We’ve got new generals. Don’t ask me who they are.
+The Spartans offered us peace. And Kleophon got up and said no. He was drunk, people say.
+You can get two obols a day from the city now, if you’ve got nothing. The man next door goes.
+They’re paying us in copper! It’s got a bit of silver on the outside. You scratch it, and it’s gone.
+I haven’t had a proper owl in my hand since the summer. People are hiding them.
 # news * | war=winter
-[husband] My wife’s still crying for Euripides. He never had a good word for wives, and she cries.
-Old Sophokles is dead. Ninety. He was writing. There was a line half done, they say, and nobody dares.
-Wheat’s up again. They say that it’s the ice in the straits. In summer they said it was the heat.
-They’re giving out grain by the list. You’d be amazed who’s on the list.
+[husband] Euripides is dead. Up in the north somewhere. My wife’s been crying all morning.
+Old Sophokles has died. Ninety, he was! And still writing.
+Wheat’s gone up again. It’s the ice in the straits, they say.
+They’re handing out grain, but you’ve got to be on the list. We’re not on the list.
 # news * | war=frogs
-There was a dead man in the comedy, and he wouldn’t carry luggage for under two drachmas. That’s porters for you.
-[voter] Dionysos rowed across to the dead, and the frogs put him off his stroke. I laughed. My brother-in-law’s a rower, and he didn’t.
+Did you see the comedy? There was a dead man in it, and he wouldn’t carry the bags for less than two drachmas!
+Everybody’s doing the frogs. The man next door does them all night.
+They’re going to put that comedy on again, the one with the frogs. They never do that!
 # news * | war=lysander
-Lysander’s back. He’s not admiral, because they can’t have him twice. So he’s only the admiral’s friend, and he does it all.
-The Persian boy’s given him everything. His own tribute, by the chestful. We pay copper, and they pay gold.
-They’ve bought our rowers. Four obols, they pay. An obol more than we do. That’s what a city’s worth, an obol.
-The fleet’s fitting out. You can hear Zea from here when the wind’s right. Hammers, and somebody shouting about hammers.
-[man] They want every man who can hold an oar. They’re looking at my feet as I go by.
+Lysander’s back. He isn’t allowed to be admiral twice, so they’ve made him second, and he does it all anyway.
+The Persian king’s son is giving him money. He can have as much as he wants!
+They pay four obols over there. We pay three. So where do you think our rowers are going?
+The fleet’s getting ready. You can hear the hammering from Zea all night long.
+[man] They want everybody who can hold an oar. They’ve been to our door twice.
 # news * | war=wait
-The whole fleet’s up at the Hellespont. All of it. I don’t like it when all of anything’s in one place.
-No news is good news. That’s what I say. I’ve been saying it for twelve days.
-Somebody’s aunt had a letter. They’re lying on a beach with nothing to eat, waiting for the other lot to come out.
-[parent] A hundred and eighty ships. I’ve a boy on one of them. The rest I count for company.
+The whole fleet’s up at the Hellespont. I wish we’d hear something.
+There’s still no news. I go down and ask every morning.
+Somebody’s aunt had a letter. They’re sitting on a beach up there, and they’ve got nothing to eat.
+[parent] My boy’s up there with the fleet. He’s nineteen.
 # news * | war=after
-You were there that night? You heard it come up the Walls?
-Don’t ask me for news. I’ve had enough of it to last me.
-Every ship. They were on the beach, looking for their lunch. Every ship.
-They’re filling up two of the harbours with stones. Our harbours. We’re doing it ourselves.
-Nobody’s slept. You can see it. We all look like the same family.
-We’re all thinking of Melos. Nobody says it. What we did at Melos.
+Did you hear it too, that night? That sound, coming up along the Walls?
+Every ship. They were on the beach, getting their dinner. Every single ship.
+Don’t ask me. I can’t talk about it.
+They’re filling in the harbours. Our own harbours! So that nobody can get in.
+I haven’t slept. Nobody in our house has.
+They’ll do to us what we did to the Melians. Nobody says it aloud, but that’s what we’re all thinking.
 # news * | war=siege
-There are two kings outside. One would’ve done.
-Lysander’s sitting off the Piraeus with more ships than there are fish.
-Theramenes has gone to talk to him. That was in autumn. He must be a very good listener.
-They’ve let the banned ones back. If you’d lost your rights, you have them again. It’s good of us. There’s nothing to eat with them.
-[parent] A choinix of barley a day, and it’s half chaff. My daughter calls it horse bread. She used to like horses.
-There’s a man in our street who’s got a full jar. We all know. Nobody’s said it. We only look at his chimney.
-They want ten stadia of the Walls down, of each. A man said that we should agree, and they put him in chains.
+There are two kings outside now. You can see the tents from the wall.
+Lysander’s lying off the Piraeus with all his ships. Nothing gets in any more.
+Theramenes went to talk to them. That was in the autumn! What’s he doing there all this time?
+Everybody who’d lost their rights has got them back. We need every man, they say.
+[parent] It’s a measure of barley a day, and half of it’s chaff. The little one’s stopped asking.
+There’s a man in our street who’s got a full jar. We can all smell it in the evening.
+They want ten stades of the Walls pulled down, on each side. A man said we should do it, and they locked him up.
 # news * | war=walls
-They pulled it down to music. Flute girls! And people danced. I was there. I had a stone in my hand, and I was humming.
-It’s over. We lost. I had barley this morning, real barley. I don’t know what my face is supposed to do.
-[citizen] The exiles are coming home. My cousin’s got his house back. The people who live in it are packing.
-You can see right down to the sea now. I never knew that we had a view.
+They pulled it down to music. There were girls playing the flute, and people danced. I was there. I carried a stone.
+It’s over. We’ve lost. I had real bread this morning, and I sat there and cried.
+[citizen] The exiles are coming home. My cousin’s getting his house back, and there are people living in it.
+You can see right down to the sea from our roof now.
 # news metic,foreigner,seller
-A ship’s in from Kos. Eleven days. He says that the whole coast’s Spartan down to the goats.
-They’re searching bags at the gate for anything from Megara. I haven’t got any garlic. If you want some, I haven’t got it at the back.
-Prices? Oil’s sulking, wool’s in the clouds and pots are giving themselves away.
+There’s a ship in from Kos. Twelve days! He says the whole coast’s gone over to the Spartans.
+They’re searching bags at the gate, for anything from Megara.
+Oil’s up, and wool’s up. The only thing that’s cheap is pots.
+You can’t get anything brought up from the harbour. They’ve taken all the mules.
 # news maid,servant,water,porter
-You want news? Ask the man who carries it. I hear it all, and I’m not there.
-He sold the vineyard. The mistress doesn’t know. The cook knows, the mule knows, and now you do.
-At ours they talk about the price of us. Over dinner. With us holding the dish.
-There’s another one gone from the house on the corner. Over the wall, with a blanket. Good luck to him. I never saw a thing.
+He’s sold the vineyard, and she doesn’t know yet. You didn’t hear that from me.
+They were talking about selling one of us. At dinner, while I was holding the dish.
+There’s another one gone from the house on the corner. Over the wall, in the night. I didn’t see anything.
+There’s a big dinner at ours tonight. I’ve been plucking since before it was light.
 # news wife,widow,spinner
-There’s a wedding on the lane at the full moon. She’s fifteen, and he’s got a farm. He had a farm.
-The midwife was out three times last night. It’s nine months since the fleet was in.
-Philinna’s lot are saying that somebody’s left a baby on the steps at Eileithyia’s. It’s been taken in. We don’t ask by whom.
-The new people in the end house hang their washing on the street side. That’s all I’ll say. On the street side.
+There’s a wedding in our lane at the full moon. She’s fifteen. I’m doing the honey cakes.
+The midwife was out three times last night!
+Somebody’s left a baby on the steps at Eileithyia’s. It’s been taken in, thank the goddess.
+The new people in the end house hang their washing out on the street side!
 # news child
-There’s a dead cat behind the kiln. It’s a good one.
-A man fell in the clay pit. He said a word. I know the word.
-Nikias has got a new sister, and he wants to swap her.
+There’s a dead cat behind the kiln! Do you want to see?
+A man fell in the clay pit! He was brown all over!
+Nikias has got a new sister. He doesn’t like her.
+Our dog’s had puppies! Four! That one’s mine.
 # place child
-That’s a wall. I’ve been on it. I’m not going to say who pushed me.
-It’s where we live. It’s the third door, with the dog painted on it. There isn’t a dog.
-You’re not from here, are you? Everybody knows what this is. I’ve only forgotten the word.
-Here’s where the donkey fell down. You’ve just missed it. It was in the spring.
+That’s a wall. I can climb it.
+That’s our house, with the dog on the door. We haven’t got a dog.
+Are you lost? I’m not lost.
+This is where the donkey fell down! You missed it!
 # news elder,juror
-News? It’s always the same. I listen for the names.
-In my day the news came once a month, and it was over by the time that you’d heard it.
-They’ve voted me two obols a day. I asked them for my knee back.
+I don’t know. Nobody tells me anything.
+We never heard about anything until it was over, when I was young. It was much better.
+He’s dead, I hear, old, now, what was he called? The one with the mule.
 # news archer,guard
-I have no news. If I have news, there is shouting.
-Three fires fewer on the hill this week. Either they’ve gone home or they’ve found out that we count.
+No news. All quiet.
+Three fires fewer on the hill last night.
 # news farmer,drover
-They’ve cut down the ones at Acharnai again. How do you cut a tree down twice? You hate it enough.
-The wolves have come down as far as Kephisia. Nobody told them that it’s the Spartans’ now.
+They’ve been cutting down trees at Acharnai again. You could see them go.
+There are wolves at Kephisia. They come right up to the houses now, because there’s nobody in them.
+You can’t get through by the Kephisia road. We had to come round over the hills.
 # news *
-They found a purse in the fountain. Eleven men have lost it.
-A donkey sat down in front of the Royal Stoa and stopped the archon. They fined the donkey.
-[kin] There’s a doctor from Kos at the Piraeus who listens to your chest. He doesn’t say anything. My brother paid him, and he felt better at once.
-Somebody’s drawn on the general’s wall. It’s rather like him.
-[voter] They’ve put up a new list by the ten heroes. I went to look. I was so glad not to be on it that I forgot what it was for.
-The priest’s goat ate the wreath. They’re trying to decide whether it’s an omen or a goat.
+Somebody’s found a purse in the fountain. Half the street says it’s theirs.
+A donkey sat down in front of the King’s Stoa, and the archon couldn’t get in.
+[kin] There’s a doctor in the Piraeus, from Kos. He puts his ear on your chest and listens. My brother’s been to him.
+Somebody’s drawn something on the general’s wall. I can’t tell you what it is.
+They’ve put up a new list, by the ten heroes. I’m not on it.
+No, nothing. Have you heard anything?
+There was a fight at the fish stall! I missed it.
+A house has fallen down in Melite. There wasn’t anybody in it, luckily.
 # way *
-Down there, past the herm, and when you smell fish you’ve gone too far. Or not far enough.
-Follow the drain. It knows where it’s going.
-Go towards the Rock till you can’t see it any more. Then you’re under it.
-You could ask that man. He’ll send you wrong, but he does it beautifully.
-Keep the wall on your left hand and your left hand on your purse.
-Straight on, as far as straight goes.
-Don’t cut through the yards. There’s a dog, and he’s a citizen.
-Uphill, then ask again. It’s always uphill, and then ask again.
-See where that cart’s going? Not that way.
-I’d take you, but then I’d have to come back.
+It depends. If you want to buy something, go to the Agora.
+Have you been up on the Rock yet? No? Then go up there first.
+If you’re looking for work, I’d go down to the harbour.
+If it gets too hot, go out to the river. It’s cooler there.
+Go and have a look at the ships, at Zea. I like it down there.
+See the Rock? As long as you can see that, you can’t get lost.
+Don’t cut through the yards. People don’t like it, and there’s a dog.
+I’d have a wash first. The baths are nice when they’re empty.
+Where do you want to go? I can’t tell you if you don’t know.
+If you want the Piraeus, just stay between the Long Walls. It takes a good bit of the morning.
 # way archer
-That way. It is a good way. I say it to all.
-You go to the place with the bronze men. Then you ask somebody who is free.
+That way. No, not there. That way.
+You go to the ten bronze men, and there you ask again.
 # way child
-It’s further than you think. It’s further than anybody thinks. I went once, and I had to be carried.
-Go like that, and then like that, and then jump the gutter. You needn’t jump. I would.
-I’ll show you! No. I’m not allowed past the corner. It’s that way, past the corner.
+It’s that way! No, wait. It’s that way.
+I’ll show you! No, I’m not allowed past the corner.
+You go like that, and then like that, and then you jump over the gutter.
 # way foreigner
-You’re asking me? I’ve passed this fountain four times. We could be lost together.
+You’re asking me? I’ve been past this fountain four times.
 # work *
-Stand by the two pillars before it’s light. If nobody’s picked you by the time the sun’s on the roof, go and have breakfast.
-Everybody wants a man for one day. Nobody wants him for two.
-I’d ask at the yards. They’re short of everything there but smoke.
-Learn to do one thing that nobody else can stand doing.
-There was a man here who asked that yesterday. I sent him down the road. Go up it.
-At the harbour, if you can carry. On the hill, if you can talk. In between, you wait on tables.
+Go to the two pillars before it’s light, and stand there. That’s where they come if they want somebody.
+They might take you for a day. Nobody’s got enough for two.
+I’d ask at the potters’ yards. They always need somebody.
+Try the harbour, if you can carry.
+I wish I knew. My cousin’s been looking since the summer.
+Somebody asked me that yesterday. I sent him to the baths. I don’t know if he got anything.
 # greet * | sky=rain
-Good day. You’re wet. We’re both wet. That’s us done with the weather.
-Come in under here. No, farther. It comes off that tile like a tail.
-Zeus is washing his feet. Good day.
-Good day. The street’s a river and the river’s a street. I’ve lost a sandal to one of them.
-If you’re going to stand and talk, stand on this side and be a roof.
-Good for the barley. I say it every time. I haven’t got any barley.
+Good day. What weather!
+Come under here, you’re getting soaked!
+Oh no, my washing’s still out!
+Don’t stand there, it comes straight off the roof.
+I’ve got water in both my sandals.
+I can’t stop, I’m wet through!
+Good day. It’s been going since last night. We’ve got three pots on the floor.
+They say it’s good for the barley.
 # greet * | sky=wind
-Good day! I said good day! It’s gone round the corner without you.
-Hold your cloak. No, the other end. Now you’re dressed.
-Day. That was somebody’s roof. Don’t look up, look out.
-Good day. No fires in our yard till this drops. We’re eating olives.
+What? I can’t hear you!
+Hold on to your cloak!
+Mind your head, there’s tiles coming down.
+Have I got something in my eye? It’s all this dust.
+We can’t light a fire in this. It’s cold beans again.
 # greet * | sky=mist
-Good day. Is there still a city, back there?
-Day. I said good day to a pillar just now. It was politer than most.
-You came out of nowhere. Do it again.
+You can’t see your hand in front of your face!
+Oh! Where did you come from?
+Who’s that? I can only see your feet.
+I’ve just walked past my own door.
 # greet * | sky=hot
-Good day. Don’t come close, I’m hot enough by myself.
-Day. The dogs have the right idea. Look at them. Not one of them’s got a cloak on.
-[kin] It’s the Dog Star. My mother wouldn’t let us sign anything till it had gone.
-Good day. I’ve moved with the shade since morning. I started over there, by the well.
-You could bake on that step. Somebody has, I think.
-Good health. I’d get up, but I’ve stuck.
+Good day. This heat!
+Come over to this side, there’s a bit of shade.
+Is there any water left in the fountain, do you know?
+I’m not moving till it’s evening.
+Don’t sit on that step, you’ll burn yourself.
+The milk’s gone off again.
+[kin] My mother’s lying on the floor with a wet cloth on her face. I think I’ll go and join her.
 # greet * | sky=cold
-Good day. I can’t feel my feet. I’m told that they’re there.
-Day. There was ice in the dog’s bowl. He looked at me as if I’d done it.
-Walk on the sunny side. It isn’t warm, but you can see that it means well.
-Good day. That’s a thin cloak for this month. Well, it’s a thin month.
-I’ve a blanket on under this. Don’t tell anybody. It’s got ducks on it.
+I can’t feel my feet.
+There was ice on the bucket this morning!
+Walk on the sunny side, it’s a bit better.
+Good day. I’ve got everything on that I own.
+Is that all you’re wearing? You’ll catch your death!
+Has your fire gone out as well? Ours won’t stay in.
 # greet * | hr=dawn
-You’re up early. Or are you up late? You can always tell by the sandals.
-Good morning. Sh. The street’s still got its mouth open.
-Morning. I like it now. Nobody’s wrong yet.
-Is that the cock, or the neighbour? Good morning, either way.
-Good morning. There’s warm bread at the corner, if you run. I ran.
+You’re up early.
+Good morning. I’m not awake yet.
+Has the baker opened, did you see?
+Sh. They’re all still asleep.
+That cock’s been at it half the night!
+Good morning. I think it’s going to be a nice day.
 # greet * | hr=noon
-Good day. You’re the only one moving. Is something on fire?
-Day. I was asleep. I was asleep standing up, and I’d just got to the good part.
-It’s noon. Only fools and porters are out. Which of us is which?
+I’d just dropped off.
+Is it noon already? I haven’t done anything yet.
+You’re the only one out. They’re all having their dinner.
+Good day. Have you eaten?
 # greet * | hr=evening
-[kin] Good evening. I’m walking home as slowly as I can. They’ve got my uncle staying.
-Evening. Smell that? Somebody’s got lentils. Somebody’s always got lentils.
-Good evening. That was a day. I’ve had better, and I’ve had hundreds worse.
-Evening. The swallows have gone up. My hands have gone down.
+Good evening. That’s enough for today.
+Something smells good. Is that us, or is it next door?
+[kin] My uncle’s staying with us. I’m not in a hurry to get home.
+Good evening. Have you got far to go?
+You haven’t seen the children anywhere, have you?
+Good evening. I’ve been on my feet all day.
 # greet * | hr=night
-Who’s that? Come into the light. Oh. Good evening. You frightened my lamp.
-Good evening. If you’re a thief, I’ve been robbed. If you’re not, walk with me as far as the corner.
-It’s late for honest people. Good evening. That’s two of us, then.
-Mind the hole. There’s a hole. There. You’ve found it.
+Who’s that? Oh. Good evening. You gave me a fright.
+Would you walk with me as far as the corner? It’s so dark.
+Good evening. Mind, there’s a hole there.
+You’re out late.
+Have you got a light? Mine’s blown out.
 # greet * | season=spring
-Good day. Did you hear it? The first cuckoo. I turned my money over in my purse. It was quickly done.
-Day. Everything’s in flower, and I can’t stop sneezing.
-There are poppies on the wall of the prison. Good day. It cheers you up, for some reason.
+Did you hear the cuckoo this morning?
+I can’t stop sneezing. It’s the flowers.
+Good day. Isn’t it nice to be able to sit outside again?
+Have you seen the poppies, out by the wall?
 # greet * | season=autumn
-Good day. First rain, and the whole hill’s gone green overnight, like a bad coin.
-Day. The cranes went over this morning. If you’ve got a plough, that means you. I just like them.
+Look at the hill! It’s all gone green overnight.
+The cranes went over this morning. Did you see them?
+Good day. We’ve been doing the olives. Look at my hands.
 # greet * | season=winter
-Good day. It’s dark before you’ve found your other shoe.
-There’s nothing on the sea but sea. Good day. We’ve got till spring to be sick of each other.
+It’s getting dark again already.
+Good day. No ships now till the spring.
+Is it ever going to get light today?
 # greet * | season=summer
-[husband] Good day. My wife’s sleeping on the roof. So’s the whole street. I know things about the baker now.
+[husband] We’re all sleeping on the roof. So’s the whole street. The baker talks!
+Good day. It’s too hot to cook, isn’t it?
+Those cicadas! You can’t hear yourself think.
 # greet * | fest=marathon
-You’re late for the goats. Five hundred of them, for Artemis, down by the river. You could smell it from here. Now it smells of supper.
-[citizen] My grandfather was at Marathon. Everybody’s grandfather was at Marathon. It must’ve been very crowded.
+You’ve missed the goats! Five hundred of them, for Artemis, down by the river. There’s meat for everybody.
+[citizen] It’s Marathon today. My grandfather was there. He never stopped talking about it.
 # greet * | fest=mysteries
-They’ve gone down to the sea to wash, each with a piglet. A thousand piglets. Can you hear it?
-[voter] She goes to Eleusis by boat again, with Spartans on the road. I walked it when I was a boy. There’s a bridge where they shout rude things at you. I miss the bridge.
-Have you been shown? I have. I can’t tell you. But I’m not so worried any more, about one thing.
+They’ve all gone down to the sea to wash, and everybody’s got a piglet under his arm. You should hear it!
+[voter] We used to walk to Eleusis for this, all of us together, the whole day long. It’s not the same by boat.
+Have you been shown the Mysteries? I have. I’m not allowed to tell you. But I sleep better.
 # greet * | fest=pyanopsia
-Bean day! It’s all beans. Apollo must have wanted something quick.
-The boys have been round with the olive branch, singing for figs. If you don’t give, there’s a second verse.
+It’s beans today, for Apollo. Beans for everybody!
+The boys have been round singing, with the olive branch. You’ve got to give them figs, or they start again.
 # greet * | fest=thesmophoria
-[husband] All the women are up the hill, and I’m cooking. Do you know how long a lentil takes? I didn’t.
-It’s the middle day. They’re sitting on the ground, fasting. Our whole street’s fasting. Nobody can find anything.
+[husband] The women are all up there for three days, and I’m doing the cooking. How long do you boil a lentil?
+The women are fasting today. So are we. There’s nobody at home who can cook.
 # greet * | fest=apatouria
-[old] They’re writing the boys in today. My grandson shouted all through it. The clerk wrote him down with a blot.
-[citizen] Three days of cousins. By the second, you remember why it’s once a year.
+[old] They’re writing my grandson into the list today! He screamed the whole time.
+[citizen] It’s the Apatouria. I’ve got fourteen cousins in the house.
 # greet * | fest=chalkeia
-[citizen] It’s the smiths’ day, and Athena’s. My brother-in-law’s a smith. He’s been blessed since breakfast.
+[citizen] It’s the smiths’ feast today, and Athena’s. My brother-in-law’s a smith. He’s been drinking since breakfast.
 # greet * | fest=haloa
-[husband] The women have a feast at Eleusis today, and what goes on nobody knows. My wife came home last year and laughed till the new moon.
+[husband] The women have got their own feast today, and my wife won’t tell me a thing about it. Last year she came home laughing.
 # greet * | fest=lenaia
-Are you coming to the Lenaia? Bring a cushion, and something to throw.
-It’s all comedies, and it’s freezing. You laugh to keep your feet warm.
-There’s a chorus of frogs, somebody told me. Grown men. We’re losing the war, and they’re being frogs.
+Are you going to the Lenaia? Take a blanket, it’s freezing up there.
+It’s all comedies today. I could do with a laugh.
+There’s one with a chorus of frogs, somebody told me. Grown men!
 # greet * | fest=anthesteria
-The new wine’s open! And tonight the dead go about, so chew some buckthorn and tar your door. Good day!
-[parent] Every child of three gets a wreath and a jug today. Ours fell asleep in the jug.
-[kin] They drink against each other today, and nobody may speak. It’s the quietest that I’ve ever known my brother.
-[kin] At sundown you shout, out you go, the feast is over. You shout it at ghosts. I shout it at my cousins too.
+They’ve opened the new wine! Have you tried it yet?
+[parent] Ours is three this year, so he gets a wreath today, and his own little jug. He’s asleep already.
+[kin] It’s the drinking match today, and you’re not allowed to talk. My brother can’t do it.
+Here, chew some of this, it’s buckthorn. The dead are about tonight.
 # greet * | fest=dionysia
-Five days of plays. I’ve cried, I’ve laughed, and I’ve sat on a stone. I can still feel the stone.
-The boys whose fathers fell in the war walked in with their armour on. The city’s paid for it. You could have heard a mouse.
-Have you seen the third one? Don’t tell me how it ends. She kills them, doesn’t she? She always kills them.
+We’ve been sitting there since sunrise. My back! But it was so good.
+Did you see the boys walk in, in their armour? The ones whose fathers fell? I cried.
+Don’t tell me how the third one ends! I’m just going back in.
 # greet * | fest=delphinia
-The girls are going down to the Delphinion with their branches. It’s to ask for calm seas. They used to ask for husbands.
+The girls are all going down to the Delphinion with their branches. It’s so that the sea stays calm.
 # greet * | fest=mounichia
-They’re taking the moon cakes up to Artemis, with little lights stuck round them. If the wind blows them out there’s crying, and I don’t only mean the girls.
+They’re taking the cakes up to Artemis, with the little lights on. I do hope the wind drops.
 # greet * | fest=thargelia
-They’ve chased two poor wretches out of the city with figs round their necks, so that the bad luck goes too. Then we eat. I never know where to look.
+They’ve driven the two men out, with the figs round their necks. It takes the bad luck away. I never go and watch.
 # greet * | fest=skira
-The women are out, there’s a white sunshade going down the road with a priest under it, and it’s hot. That’s the Skira. Nobody can tell you more.
+Did you see the procession? There’s a priest under a big white sunshade. Don’t ask me what it’s for.
 # greet * | fest=kronia
-[master] It’s the Kronia. Today masters and slaves eat at one table. I’ve waited on my cook. He sent the soup back.
+[master] It’s the Kronia today. The slaves sit at the table, and I’ve got to serve. The cook’s sent the soup back!
 # greet * | fest=panathenaia
-You’ve picked a good day! They ran with torches all night, and now there’s the procession. It’s only the small one this year. Tell that to the oxen.
-Free meat today. By demes. Stand near somebody large.
+It’s the Panathenaia! Have you seen the procession?
+Come and get some meat! It’s free today! You’ve got to find your deme.
 # greet * | due=1
-Old and new today. If you owe anybody, walk quickly. If anybody owes you, he’s walking quickly.
-Good day. You haven’t seen me. It’s the last of the month.
-Don’t stop on that corner. There are four men on it with their hands out, and they’re all right.
-The banker’s smiling. It must be the last of the month.
+It’s the last of the month. If anybody asks, you haven’t seen me.
+You don’t owe me anything, do you? I thought not.
+Don’t go down there. He’s standing on the corner with his list.
+Good day. I’ve got to pay somebody today, and I haven’t got it.
 # greet * | has=fish
-You’ve got fish on you. I know it, and so does that cat, and so does the cat behind it.
-Are those sprats? What did he want for them? He saw you coming.
+Is that fish? What did you pay for it?
+There’s a cat behind you. I think it’s the fish.
 # greet * | has=net
-Good day. If that’s to catch me, I owe nothing in this street.
-That’s a net. So either you’re a fisherman, or you’ve had a quarrel with a hen.
+Are you going fishing?
+That’s a good net. You want to dry it, though, or it’ll rot.
 # greet * | has=basket
-Good day. What’s in the basket? No, let me guess. It’s never what I guess.
-A man with a basket’s always welcome. It’s when it’s empty that you look like everybody else.
+What have you got in the basket?
+That’s a nice basket. Where did you get it?
 # greet * | has=cheese
-That’s goat’s. I can tell with my eyes shut. I’d rather have them shut.
+Is that goat’s cheese? I can smell it from here.
 # greet * | has=honey
-There’s a wasp that likes you. You’ve got honey somewhere. Hymettos? You lucky man.
+You’ve got a wasp on you. Is that honey, in there?
 # greet * | has=wool
-Is that fleece spoken for? No, don’t tell me the price. All right, tell me.
+Is that fleece for sale?
 # greet * | has=bread
-Is that still warm? Don’t mind me. I’m only going to stand near it.
+That smells good! Is it still warm?
 # greet * | has=lamp
-You’ve bought a lamp. Then you’ve got a wall to put it on. Good for you.
+That’s a nice lamp. Have you got any oil for it? We haven’t.
 # greet * | has=painted
-Let me see that cup. Oh, he’s running, and she’s looking round. Don’t drink out of it. Well, do. But look first.
+Let me see that cup! Oh, look, he’s running. It’s much too good to drink out of.
 # greet * | has=incense
-Somebody smells of temples. What have you done?
+What’s that lovely smell? Is that incense? You must be rich.
 # greet * | has=ribbon
-For a girl, or a grave? You needn’t say. I’ll know by how you carry it home.
+That’s a pretty ribbon. Who’s it for?
 # greet * | has=chisel
-That’s a mason’s claw. Put it away in your bag, or somebody’ll ask you to straighten something.
+Are you a mason? I’ve got a step that wants doing.
 # greet * | has=cloak
-That’s a good cloak. Wear it, man. It isn’t warm in the bag.
+You’ve got a cloak there. Why don’t you put it on?
 # greet * | has=jar
-[kin] Careful with that jar. My mother went three streets round with hers, so that she’d not have to pass boys.
+Careful with that jar! There’s a step.
 # greet * | carries=hydria
-A man with a water jar! Turn round. Let everybody see you. No, good for you. Good for you.
-[woman] You’re holding it by the pouring one. It’s the side ones. The side ones!
+Look at that! A man with a water jar!
+[woman] Not by that handle! You take it by the side ones!
 # greet * | carries=wood
-That’s dry, that is. Olive. You’ll have a fire that talks.
+Is that dry? Where did you get it?
 # greet * | carries=pot
-Fresh out? I can hear it ticking. Don’t set it down on the wet.
+Is that straight out of the kiln? Mind your fingers!
 # greet * | with=mikon
-Is he yours? He’s got your way of standing. He hasn’t? Then he’s learned it.
-Good day, both of you. That one’s counting my figs with his eyes.
-What’s your name, boy? He looks at you before he answers. That’s a good sign. Or a bad one.
-He wants feeding. I don’t mean today. I mean in general.
-Two of you, and one cloak’s worth of cloth between you. Good day.
-He’s asked me nine things while you were saying good day.
+Good day, both of you.
+Is he yours?
+What’s your name, then? Is he always so quiet?
+He’s thin, that boy. Does he eat?
+Tell him not to touch that, please.
+He walks just like you, did you know that?
 # greet * | with=horse
-That’s a cavalry horse. And you’re not cavalry. I’m not asking. I’m only looking from the one to the other.
-Oh, look at him. May I? He’s blowing in my ear. Oh.
-Good day to the one in front. And to you.
-A horse! What does he eat? I’ll tell you what he eats. A family.
+That’s a cavalry horse! Where did you get him?
+Oh, isn’t he lovely! Can I stroke him?
+Keep hold of him, he’s looking at my hat.
+He must cost a fortune to feed.
 # greet * | with=mikon | at=agora
-[parent,widow] Hold on to him here. I lost one of mine by the fish for half a day. He came back with a fish.
+[parent,widow] Hold on to his hand in here. I lost one of mine by the fish once, for half a day.
 # greet child | with=horse
-Is he yours? Can he count? What does he eat? Can I be on him? Not for long. Till supper.
-He looked at me! Did you see? He looked at me, and then he thought about something.
+Can I sit on him? Please?
+He looked at me! Did you see? He looked at me!
+Does he bite?
 # greet child | with=mikon
-Is he with you? Can he come out? I’ve got five knucklebones and he can have two.
+Can he come and play?
 # greet child | sky=rain
-Look, I’ve made a harbour. That’s the fleet. That one’s a leaf.
+Look, I’ve made a harbour! That’s the fleet!
 # greet * | known=1
-You again! I was just telling somebody about you. Nothing bad. There wasn’t time.
-There he is. I said that you’d come by again. I say it about everybody, and now and then I’m right.
-We’re old friends now. That’s two good days.
-Good day. You see, I know your face. Ask me tomorrow and I’ll know your name.
-You’ve still got that sandal undone.
+Oh, it’s you again. Good day.
+I’ve seen you before, haven’t I?
+Good day. I was just thinking, I know that face.
+You’re always about, aren’t you?
+Your sandal’s undone.
 # greet * | known=2
-Lykos, isn’t it? I asked. I hope that you don’t mind.
-Good day, Lykos. I’d a thing to tell you, and it’s gone. It’ll come back when you’ve turned the corner.
-Lykos. You walk past here the way other people drink water.
-Good day, Lykos. No, nothing’s new. I only like saying it to somebody who answers.
-Here’s Lykos. Now it’s a morning. Is it morning?
+It’s Lykos, isn’t it? I asked somebody.
+Good day, Lykos. How are things?
+I had something to tell you. No, it’s gone.
+Lykos! Off again?
+Good day, Lykos. No news here. What about you?
 # greet * | stand=known
-[kin] You’re the one who lives by Myrto’s, aren’t you? Behind the kilns. My sister pointed you out.
-Good day. You’re the potter’s man. Or your own man. People tell it both ways.
-I know you. Don’t help me. The one with the boy.
+[kin] You live out at Myrto’s, don’t you? My sister told me.
+You’re the one from the kilns, aren’t you?
+I know you. You’ve got that boy with you sometimes.
 # greet * | stand=liked
-[husband] Good day, Lykos. My wife says that I’m to be nice to you. She didn’t say why, and I didn’t dare ask.
-Lykos! Come round this side, there’s shade. Move up, you two.
-There’s the man. I’ve heard good of you from two people who can’t stand each other.
-[parent] Good day, Lykos. If you’ve a moment one evening, we’ve a table. It wobbles. You can fix that while you’re there.
+[husband] Good day, Lykos! My wife says I’m to give you her regards.
+Lykos! Come and sit down, there’s shade here.
+Good day. I keep hearing nice things about you.
+[parent] You must come round one evening. The table wobbles, but there’s always soup.
 # greet * | stand=great
-Good day, Lykos. No, sit, sit. He was just getting up. Weren’t you?
-[parent] Lykos. My boy wants to look at you. There. That’s him. He’s only tired today.
-Good day, Lykos. I’ll say that I’ve spoken to you, and they’ll ask what you said. Say something.
-[man] It’s an honour. No, it is. I’ve told everybody that we rowed together. I’ve never been on a boat.
+No, you sit here. He was just getting up.
+[parent] Lykos, would you say good day to my boy? He’s been hoping you’d come past.
+[man] Lykos! I tell everybody we rowed together. You don’t mind, do you?
+Good day, Lykos. It’s good to see you.
 # greet * | stand=cold
-Oh. It’s you. Good day.
-I’ve heard about you. I’ve my own thoughts. Good day.
-Good day. I’m not stopping. You’ll understand.
-I’d keep my voice down in this street, if I were you.
-We say good day to everybody here. So, good day.
+Oh. It’s you.
+Good day. I’m in a hurry.
+I’ve heard about you.
+I’ve got nothing to say to you.
+You’ve got a nerve, showing your face here.
 # bark * | stand=great
-That’s him. No, don’t point. That’s him.
-Make room for Lykos, there. Make room.
-That’s the one, over there. Don’t stare. All right, stare.
+That’s him! That’s Lykos!
+Let him through, there! It’s Lykos!
+Don’t stare. All right, have a quick look.
 # bark * | stand=liked
-Good day, Lykos! Mind the step, it’s wet.
-There goes Lykos. Always walking. I wonder when he eats.
+Good day, Lykos!
+There goes Lykos. He’s always walking somewhere.
+Lykos! How are you?
 # bark * | stand=liked | known=1,2
-Lykos! You’ll come by, won’t you? You said that you’d come by.
+Lykos! You’ll come by, won’t you? You said you would!
 # bark * | stand=cold
-That’s the one. Sh. He’ll hear.
-Keep your purse on this side, dear.
-Look the other way. He’ll only say good day.
+That’s him. No, don’t look.
+Keep hold of your purse.
+He’s got a nerve, hasn’t he?
 # bark * | sky=wind
-Sit on it! Sit on the awning!
-Who put a lamp in this? Out with it, before we’re all out!
+Hold on to the awning!
+Who’s left that shutter open?
+My hat! Stop that hat!
 # bark * | sky=rain
-Take the washing in! Whose is that? Then leave it!
-Under the porch! Not all of you!
+Get the washing in! Quick!
+Come in here, you’ll get soaked!
 # bark * | hr=evening
-[woman] Supper! I’m not calling twice! Supper!
-Who’s got the lamp? You had the lamp.
+[woman] Supper! Come on, in you come!
+[woman] I’m not going to call you again!
+Who’s got the lamp?
 # bark * | hr=dawn
-Out with the slops! Stand clear below!
-Is it light? It’s light enough. Up.
+Mind out below!
+Up you get! It’s light!
+# bark seller
+Come and look! It doesn’t cost anything to look!
+Last ones! These are the last ones!
+Who’s next? Who was next?
+Hands off, if you’re not buying!
+That’s not what you gave me! Count it again!
+All fresh today! All fresh!
+Two for one, before I go home!
+# bark baker
+Hot loaves! Mind your fingers!
+Barley loaves! They’re still warm!
+One each! One each, I said!
+# bark drover
+Get up! Get up, you great lump!
+Not that way! Oh, you stupid animal!
+Whoa! Whoa! Stand still!
+Will you move? There are people who want to get by!
+If you sit down again, I’ll sell you!
+Mind out! He bites!
+Come on, there’s a good girl. Come on.
+# bark porter
+Mind your backs!
+Coming through!
+Which door was it? The green one?
+Left a bit! No, your left!
+# bark water
+Mind, I’m dripping!
+Is there a queue?
+Let me through, please!
+# bark maid,servant
+I’m coming! I’m coming!
+She said two. I’m sure she said two.
+Which one was it, the big jug or the little one?
+I was only gone a moment!
+# bark wife,widow,spinner
+Nikon! Nikon! Get down from there!
+Put that down! You don’t know where it’s been!
+Come here and let me wipe your nose.
+And then she said it was my fault!
+How much? For that?
+Have you got the key? I thought you had the key!
+[wife] If you see my husband, tell him it’s on the table!
+# bark mason
+Look out down there!
+Up a bit! Up! That’ll do!
+Who’s had my mallet?
+# bark potter
+Mind the board! They’re wet!
+More wood! It’s dropping!
+Who’s been standing on my clay?
+# bark rower
+One more round, and then we’re going!
+Who’s coming down to the ships?
+Hey! That’s my cushion!
+# bark elder,juror
+Slowly, slowly. I’m coming.
+What did he say?
+I told him. I said, you’ll break your neck.
+They’ll have shut the door by now.
+# bark gentleman
+Where’s that boy got to?
+Careful with that!
+No, no, after you.
+# bark youth
+Wait for me!
+You owe me an obol!
+She looked! She did, she looked at me!
+Race you to the corner!
+# bark tutor
+Come back here!
+You’ve got it on the wrong foot.
+Leave that dog alone!
+# bark guard
+Keep moving, please!
+One at a time! One at a time!
+Is it our turn yet?
+# bark archer
+Not here! Go round!
+You! Yes, you! Put it down!
+# bark farmer
+Is this the way to the gate?
+An obol? For one leek?
+Where did I leave that cart?
+# bark metic
+It’ll be ready tomorrow!
+Hold that end. No, that end!
+Who ordered this?
+# bark foreigner
+Is this the way up?
+I think we’ve been here before.
+# bark priestess
+Quietly, please!
+Who’s left a goat here?
 # bark *
-Eleven! I said eleven, you gave me ten and a thumb.
-That’s my foot. No, that one’s yours.
-You can’t park him there. He’s a donkey, he’ll take it as a promise.
-[woman] And I said to him, if that’s a drain, I’m Helen of Troy.
-Who left a bucket in the middle of the democracy?
-He’s not asleep. He’s listening with his eyes shut. He’s asleep.
-Put it down. Pick it up. Put it down. That’s where it was.
-[wife] If you see my husband, he’s at the baths. If you see him anywhere else, tell me where.
+Ow! That’s my foot!
+Is it your turn or mine?
+No! I said eleven!
+I can’t find it. I had it just now.
+And what did he say?
+He’s asleep. No, he isn’t.
+Mind the step!
+Good day! How’s your mother?
+We’re late. I told you we’d be late.
+I’m not carrying that!
+Not today. Tomorrow, perhaps.
+Is that dog with you?
 `;

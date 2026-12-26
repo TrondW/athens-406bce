@@ -28,7 +28,7 @@ async function survey(){
   game.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
   while(!game.__READY){
     const label=game.document.getElementById('loading-text')?.textContent;
-    if(label?.startsWith('Boot error')||performance.now()-start>420000)throw Error(label||'Boot timed out');
+    if(label?.startsWith('The city did not load')||performance.now()-start>420000)throw Error(label||'Boot timed out');
     status(label||'Loading');
     await new Promise(resolve=>setTimeout(resolve,250));
   }

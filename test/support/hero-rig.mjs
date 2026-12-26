@@ -23,10 +23,10 @@ export async function saddled(){
   horse.sole=(n,ground)=>{const c=new T.Vector3();let low=9;for(const i of soles[n]){v.fromBufferAttribute(at,i);skin.applyBoneTransform(i,v);skin.localToWorld(v);c.add(v);low=Math.min(low,v.y-ground(v.x,v.z))}return {x:c.x/soles[n].length,z:c.z/soles[n].length,low}};
   return horse;
 }
-/** The whole dressed man in Node, without pictures. */
-export async function dressed(){
+/** The whole dressed man in Node, without pictures. how: {level:'light'} as loadHeroBody() takes it. */
+export async function dressed(how={}){
   globalThis.fetch=async u=>{const b=readFileSync(R+String(u).replace(/^\//,''));return {ok:true,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),json:async()=>JSON.parse(b)}};
   T.TextureLoader.prototype.loadAsync=async()=>new T.Texture();GLTFLoader.prototype.loadAsync=fromDisk;
   const {loadHeroBody}=await import('../../src/game/hero-body.js'),{HeroMotion}=await import('../../src/game/hero-motion.js');
-  const body=await loadHeroBody();return {body,motion:new HeroMotion(body.pose,body.clips,{scale:body.height})};
+  const body=await loadHeroBody(how);return {body,motion:new HeroMotion(body.pose,body.clips,{scale:body.height})};
 }

@@ -88,7 +88,7 @@ Places: look closely, touch, leave something, ask somebody who knows, sit down.
 Need a change in somebody else's file? Make the smallest one, name it in your report. Never rename an id that is in a save.
 
 ## 10. How it should sound
-Like `src/game/story-text.js` and `story-side.js`: read them first. Plain modern English, short sentences, dry, people talk past each other a little, hands and things rather than feelings. No fake-old speech, no em dashes, no exclamation marks in narration, no speeches about history. Nothing quoted from an ancient text or a modern translation: paraphrase and cite. Real people who lived (Sokrates, Theramenes, Aristophanes, Kleophon, Xenophon) are seen seldom, say little, and nothing is put in their mouths as a quotation. Slavery is neither prettified nor shown for effect: Lykos was one, and notices. No sexual content; a brothel is a building one walks past. Nobody is killed on the screen.
+Like people. The rule, the voice of every regular character and the hard limits stand in `docs/life/VOICES.md`: read it before you write a line, and read the line aloud before it goes in. Somebody wants something, the player knows by the second line what it is, the lines answer each other, and there is one good joke in a scene, not one in every line.
 Greek names in the project's spelling (Kerameikos, Dionysos, Sokrates).
 
 ## 11. Is it good? Questions the critic asks

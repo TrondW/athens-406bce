@@ -8,8 +8,9 @@ import {gates as all,gateOf,cityside,haltsCart} from '../src/city/gate-leaves.js
 import {HISTORIC_GATES} from '../src/city/athens_master_plan.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {Turning,CLOSING,inWay,swept} from '../src/life/gates/turn.js';
-import {scene,ways,price,company,nightOf,clean,fresh,trusted} from '../src/life/gates/scene.js';
-import {guards,late,lesson,his,gateNames} from '../src/life/gates/words.js';
+import {circle,scene,ways,price,company,nightOf,clean,fresh,trusted,hearth} from '../src/life/gates/scene.js';
+import {guards,late,lesson,his,gateNames,slept} from '../src/life/gates/words.js';
+import {farewell} from '../src/life/people/strip.js';
 import {gates as plugin} from '../src/life/gates/index.js';
 import {DAWN,dusk,shut} from '../src/life/hud/gates.js';
 import {walks} from '../src/game/talk-script.js';
@@ -153,4 +154,48 @@ test('no step of any errand is out of reach at night, and none waits for an hour
       was=p;
     }}
   assert.ok(list.length>=12,list.join(' '));host.setHour(12);assert.equal(plugin.bars([0,-3000],life),null);life.stop();
+});
+test('round the fire each of the three is seen from the front, all three at the beginning, and no lens stands in a wall or in a lap',()=>{
+  const ids=['lykos','g-late-a','g-late-b'],off=a=>Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));let seen=0,wanted=0;
+  for(const out of [1.3,1.75])for(const a0 of [0,1,2,3,4,5])for(const [b,c] of [[2.1,-2.1],[1.6,-2.4],[2.9,1.2]])for(const wall of [null,2.6,2.0]){
+    const fx=100,fz=-50,p=a=>[fx+Math.sin(a0+a)*out,fz+Math.cos(a0+a)*out],[x,z]=p(0),spot={x,z,fx,fz,seats:[p(b),p(c)]};
+    // A house wall on the far side of the fire, seen from him, or none.
+    const depth=(x,z)=>-((x-fx)*Math.sin(a0)+(z-fz)*Math.cos(a0)),clear=(x,z,r)=>wall===null||depth(x,z)<wall-r,open=(a,b)=>{const d=depth(b.x,b.z),e=depth(a.x,a.z);return wall===null||d<wall?1:(wall-e)/(d-e)};
+    const R=hearth(spot,{clear,open}),head=id=>({x:R.places[id].at[0],y:.82,z:R.places[id].at[1],yaw:R.places[id].yaw}),talk={game:{cast:{ground:()=>0}},_eyes:head};
+    assert.equal(R.begins,'ground');assert.ok(Math.hypot(R.lykos[0]-x,R.lykos[1]-z)<.01,'he sits where there is room');
+    for(const id of ids){wanted++;if(!R.faces[id])continue;seen++;const f=R.view(id,talk),h=head(id);
+      assert.ok(clear(f.eye.x,f.eye.z,.2),'in the wall');for(const o of ids){const q=head(o);assert.ok(Math.hypot(q.x-f.eye.x,q.z-f.eye.z)>.7,id+' from the lap of '+o)}
+      assert.ok(off(Math.atan2(f.eye.x-h.x,f.eye.z-h.z)-h.yaw)<1,id+' is seen from behind');assert.ok(f.fov>=20&&f.fov<=36)}
+    const w=R.view('two',talk),ax=w.aim.x-w.eye.x,az=w.aim.z-w.eye.z,half=Math.tan(w.fov*Math.PI/360)*1.6;assert.ok(clear(w.eye.x,w.eye.z,.2));
+    for(const id of ids){const h=head(id),x=h.x-w.eye.x,z=h.z-w.eye.z,l=Math.hypot(ax,az),deep=(x*ax+z*az)/l,side=(x*az-z*ax)/l;assert.ok(deep>.6&&Math.abs(side/deep)<half,id+' is not in the first picture')}
+  }
+  assert.ok(seen/wanted>.9,'faces: '+seen+' of '+wanted);
+});
+test('without a fire nobody talks of one, and at night nobody says good day',()=>{
+  assert.match(slept[0],/fire/);for(const t of slept.slice(1))assert.doesNotMatch(t,/fire/);
+  assert.doesNotMatch(JSON.stringify([late,Object.values(guards).map(g=>g.bye)]),/fire/);
+  const at=h=>farewell({host:{hour:()=>h}});assert.equal(at(10),'Good day.');assert.equal(at(22),'Good night.');assert.equal(at(2),'Good night.');assert.equal(farewell({host:{}}),'Good day.');
+});
+test('for three latecomers there is room on the ground, or nobody sits down at all',()=>{
+  const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),three=s=>[[s.x,s.z],...s.seats],F=[40,-20];
+  const apart=s=>{const [a,b,c]=three(s);return Math.min(gap(a,b),gap(b,c),gap(a,c))};
+  assert.ok(apart(circle(F))>1.8,'they sit well apart where there is room');
+  // Half of it a wall: then closer together, and nobody in it.
+  const half=circle(F,{clear:(x,z,r=.4)=>z>F[1]-r*.2});assert.ok(half);assert.ok(apart(half)>=1);for(const [,z] of three(half))assert.ok(z>F[1]-.1);
+  // Something stands between the middle and one side: nobody sits behind it.
+  const board=circle(F,{open:a=>a.x<F[0]?0:1});assert.ok(board);assert.ok(apart(board)>=1);for(const [x] of three(board))assert.ok(x>=F[0]-1e-9,'behind the notice-board');
+  // The edge of a road, a step higher: all of them on the same side of it.
+  const step=circle(F,{ground:x=>x>F[0]+.6?.4:0});assert.ok(three(step).every(([x])=>x<=F[0]+.6));
+  assert.equal(circle(F,{clear:(x,z)=>gap([x,z],[F[0]+1.3,F[1]])<.5}),null,'one place is not enough for three');
+});
+test('beside a notice-board all of them see the fire and each other, and the first picture shows them all',()=>{
+  const F=[10,5],cut=(a,b,c,d)=>{const s=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return s(a,b,c)!==s(a,b,d)&&s(c,d,a)!==s(c,d,b)};
+  for(let i=0;i<16;i++)for(const [far,turn] of [[1.5,0],[2.1,0],[2.1,.7],[2.6,.4]]){
+    // The board stands so far from the fire, its face to it or a little aside.
+    const a=i*Math.PI/8,m=[F[0]+Math.sin(a)*far,F[1]+Math.cos(a)*far],w=[Math.cos(a+turn)*.8,-Math.sin(a+turn)*.8],ends=[[m[0]-w[0],m[1]-w[1]],[m[0]+w[0],m[1]+w[1]]];
+    const open=(p,q)=>cut([p.x,p.z],[q.x,q.z],...ends)?.5:1,near=(x,z)=>{const t=Math.max(-1,Math.min(1,((x-m[0])*w[0]+(z-m[1])*w[1])/.64));return Math.hypot(x-m[0]-w[0]*t,z-m[1]-w[1]*t)},clear=(x,z,r=.4)=>near(x,z)>r+.1;
+    const s=circle(F,{out:1.75,clear,open});assert.ok(s,'no room beside a board');const R=hearth(s,{clear,open}),n=i+'/'+far,P=['lykos','g-late-a','g-late-b','mikon'].map(id=>R.places[id]?.at);
+    for(const [j,p] of P.entries())if(p){assert.equal(open({x:p[0],z:p[1]},{x:F[0],z:F[1]}),1,n);for(const q of P.slice(j+1))if(q)assert.equal(open({x:p[0],z:p[1]},{x:q[0],z:q[1]}),1,n+': one sits behind the board')}
+    const e=R.view('two',{game:{cast:{ground:()=>0}},_eyes:id=>({x:R.places[id].at[0],y:.82,z:R.places[id].at[1]})}).eye;for(const p of P)if(p)assert.equal(open({x:e.x,z:e.z},{x:p[0],z:p[1]}),1,n+': the board stands before one of them');
+  }
 });

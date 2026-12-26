@@ -104,7 +104,7 @@ test('in the square the square is named first, and what stands in it only where 
 test('the morning says in one line why the date has jumped',async()=>{
   const {lifeHost}=await import('./support/life-host.mjs'),{plugins}=await import('../src/life/plugins.js'),{gone}=await import('../src/life/home/night.js'),{date,slot}=await import('../src/life/calendar.js'),{life}=lifeHost({plugins});
   const a=gone(life,date(slot('Metageitnion',24)),[]);assert.match(a,/^Six days have gone by since the 18th\. .*six days of every month/);
-  assert.match(gone(life,date(slot('Metageitnion',30)),[{kind:'work',text:''}]),/^Six days have gone by since the 24th\. He worked through them\.$/);assert.equal(gone(life,date(slot('Boedromion',1)),[]),null);
+  assert.match(gone(life,date(slot('Metageitnion',30)),[{kind:'work',text:''}]),/^Six days have gone by since the 24th\. He worked all through them\.$/);assert.equal(gone(life,date(slot('Boedromion',1)),[]),null);
 });
 test('what is told never shares a place with the prompt, at any size of letters',()=>{
   const css=readFileSync(new URL('../src/ui/experience.css',import.meta.url),'utf8')+readFileSync(new URL('../src/ui/story.css',import.meta.url),'utf8');

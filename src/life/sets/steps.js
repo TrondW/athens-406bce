@@ -18,13 +18,13 @@ export function notes(mode,calm=false){
   const part=(feet,unit,{clap=0,dark=false,word='',look='',mark=''}={})=>{unit*=k;marks.push({t:t-unit*1.5,word,look,mark});for(let i=0;i<feet;i++){for(const [u,l] of [[0,1],[LONG,0],[LONG+1,1]]){const last=u===LONG+1;list.push({t:t+u*unit,key:clap&&last&&(i+1)%clap===0?'act':left?'left':'right',long:!!l,dark});left=!left}t+=FOOT*unit}return t};
   const rest=(sec,o)=>{marks.push({t:t,...o});t+=sec};
   if(mode==='perform'){
-    part(6,.25,{word:'In from the side, out of the sea.',look:'wide',mark:'still'});rest(1.8,{word:'They are laughing already. It is the eyebrows.',look:'seats',mark:'laugh'});
-    part(8,.235,{clap:2,word:'Two rows, through each other. Long, short, long.',look:'line'});rest(6.4,{word:'Everybody stands. High up, all alone, a gull.',look:'gull',mark:'gull'});
-    part(4,.27,{word:'And now to the front. They stamp, and say it to the city.',look:'front',mark:'still'});
-    rest(1.6,{word:'The pipe has stopped.',look:'front',mark:'silent'});part(6,.27,{dark:true,word:'The reed is broken. Go on. You know it.',mark:'dark'});
-    part(6,.25,{clap:2,word:'Somebody has joined in. And another. And now all of them.',look:'wide',mark:'join'});rest(5.2,{word:'',look:'gap',mark:'gap'});
+    part(6,.25,{word:'In they come from the side, out of the sea.',look:'wide',mark:'still'});rest(1.8,{word:'They’re laughing already. It’s the eyebrows.',look:'seats',mark:'laugh'});
+    part(8,.235,{clap:2,word:'Two rows now, right through each other. Long, short, long.',look:'line'});rest(6.4,{word:'They all stand still. Then there’s the gull, high up, all alone.',look:'gull',mark:'gull'});
+    part(4,.27,{word:'Now they all come right up to the front, and stamp, and say it to the whole city.',look:'front',mark:'still'});
+    rest(1.6,{word:'The pipe’s stopped!',look:'front',mark:'silent'});part(6,.27,{dark:true,word:'The reed’s broken! Keep going, you know it by now!',mark:'dark'});
+    part(6,.25,{clap:2,word:'Somebody’s started clapping the time for them. Now they’re all doing it.',look:'wide',mark:'join'});rest(5.2,{word:'',look:'gap',mark:'gap'});
   }else{
-    part(6,.31,{word:'Slowly. Left, right, left. Right, left, right.'});rest(1.6,{word:'“And now with hands”, says Midon.'});part(6,.28,{clap:2,word:'Every second foot ends in a clap.'});rest(1.6,{word:'“And now as if somebody were chasing you.”'});part(8,.235,{clap:2,word:'Do not think.'});rest(1,{word:''});
+    part(6,.31,{word:'Slowly now. Left, right, left. Right, left, right.'});rest(1.6,{word:'“And now with the hands,” says Midon.'});part(6,.28,{clap:2,word:'There’s a clap on every second foot.'});rest(1.6,{word:'“And now quicker,” says Midon. “There’s a dog after you!”'});part(8,.235,{clap:2,word:'Don’t think about it.'});rest(1,{word:''});
   }
   return {list,marks,end:t};
 }
@@ -50,15 +50,15 @@ export default class Steps extends Bench{
   }
   // ---- singing ----
   _sing(n){
-    const L=lines[this.i];if(!tones[n]||this.phase!=='you')return;sound(this.life.host.audio,'voice',{hz:tones[n]/2,long:.34});this.sung.push(n);this.pop=0;
-    if(L[this.j]!==n){this.bad=true;this.phase='oops';this.wait=1.1;this.say('He shakes his head, and sings it once more.');return}
-    if(++this.j>=L.length){if(!this.bad)this.clean++;this.phase='good';this.wait=.9;this.say(['Yes.','He nods, as if you were a dog that has learnt something.','He comes a step nearer.','Now he is smiling.','He sings the last one with you.'][this.i])}
+    const L=lines[this.i];if(!tones[n]||this.phase!=='you')return;sound(this.life.host.audio,'voice',{hz:tones[n]/2,long:.34});this.sung.push(n);this.pop=0;this.life.host.hero?.body?.face?.act?.say('la',{how:'sing',seconds:.5});
+    if(L[this.j]!==n){this.bad=true;this.phase='oops';this.wait=1.1;this.say('He shakes his head, and sings it again for you.');return}
+    if(++this.j>=L.length){if(!this.bad)this.clean++;this.phase='good';this.wait=.9;this.say(['Yes.','He nods, and sings the next bit.','He’s coming a bit closer.','He’s smiling now.','He sings the last bit with you.'][this.i])}
   }
   _echo(dt){
     this.pop=(this.pop??1)+dt;if(this.phase==='you')return;if((this.wait-=dt)>0)return;const L=lines[this.i];
     if(this.phase==='he'){if(this.j<L.length){const n=L[this.j++];this.now=n;this.nowAt=this.t;sound(this.life.host.audio,'voice',{hz:tones[n],long:.42});this.wait=this.calm?.72:.52;if(this.j===1)this.say('Listen.')}else{this.phase='you';this.j=0;this.sung=[];this.now=null;this.say('Now you.')}}
     else if(this.phase==='oops'){this.phase='he';this.j=0;this.sung=[];this.wait=.3}
-    else{this.i++;if(this.i>=lines.length)return this.finish(Math.max(.25,this.clean/lines.length),'“You’re flat”, he says. “But you’ve got it in the right order.”');this.bad=false;this.phase='he';this.j=0;this.sung=[];this.wait=.5}
+    else{this.i++;if(this.i>=lines.length)return this.finish(Math.max(.25,this.clean/lines.length),'“It’s all there,” he says. “It’s all flat. But it’s all there.”');this.bad=false;this.phase='he';this.j=0;this.sung=[];this.wait=.5}
   }
   // ---- dancing ----
   step(dt){
@@ -69,10 +69,10 @@ export default class Steps extends Bench{
     // The pipe plays what the feet should do; when it breaks, only the feet are left.
     while(this.pipeAt<this.list.length&&this.list[this.pipeAt].t<=this.at){const o=this.list[this.pipeAt];if(!o.dark)sound(a,'pipe',{hz:pipe[(this.pipeAt*2+(this.pipeAt>>2))%5],long:o.long?.36:.17});if(this.stage||this.mode==='rehearse')sound(a,'stamp',{gain:o.dark?.25:.45});this.pipeAt++;this.beat=0;this.side=(this.side??0)^1}
     this.beat=(this.beat??1)+dt;
-    if(this.at>this.stop){const s=this.hits/this.list.length;if(this.mode==='perform')Object.assign(this.life.flags,{'b3:place':s>=.55?'fourth':'fifth'});this.finish(s,this.mode==='perform'?'For a moment nobody claps at all. Then everybody does.':s>=.75?'Midon takes the pipes out of his mouth. “Well”, he says. That is a great deal.':s>=.3?'“It will do. Tomorrow it will do better.”':'“Again”, says Midon.')}
+    if(this.at>this.stop){const s=this.hits/this.list.length;if(this.mode==='perform')Object.assign(this.life.flags,{'b3:place':s>=.55?'fourth':'fifth'});this.finish(s,this.mode==='perform'?'For a moment there isn’t a sound. Then the whole theatre’s on its feet.':s>=.75?'Midon takes the pipes out of his mouth. “That was good,” he says. He sounds quite surprised.':s>=.3?'“It’ll do,” says Midon. “We’ll go over the middle bit tomorrow.”':'“And again,” says Midon. “From the top.”')}
   }
   _mark(m){
-    const s=this.stage,q=this.seats;if(m==='gap'){this.say(this.life.flags['b3:gap']==='open'?'They stand in the ship’s order. There is one place in the row where nobody stands.':'They stand in the ship’s order. Then they all move up, by one, and the row is closed.');s?.set(this.life.flags['b3:gap']==='open'?'open':'close');q?.('still');sound(this.life.host.audio,'pipe',{hz:147,long:2.6,gain:.7});return}
+    const s=this.stage,q=this.seats;if(m==='gap'){this.say(this.life.flags['b3:gap']==='open'?'They’re standing the way they sat in the ship. There’s one gap in the row.':'They’re standing the way they sat in the ship, and there’s a gap. Then they all move up by one, and you can’t see it any more.');s?.set(this.life.flags['b3:gap']==='open'?'open':'close');q?.('still');sound(this.life.host.audio,'pipe',{hz:147,long:2.6,gain:.7});return}
     if(m==='gull')for(const [i,hz] of [587,494,587,659,587,494,440].entries())sound(this.life.host.audio,'voice',{hz,long:.7,at:.6+i*.72});
     if(m==='laugh')q?.('laugh');else if(m==='still'||m==='gull'||m==='silent')q?.('still');else if(m==='join')q?.('warm');s?.set(m==='gull'||m==='silent'?'stand':'dance');
   }

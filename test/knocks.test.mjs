@@ -29,7 +29,7 @@ test('a push now and then gets an answer; all day long it costs him a little, on
 });
 test('a broken jar: he pays, clears up, promises or walks on',()=>{
   for(const [re,check] of [[/What did it cost/,(l,b)=>{assert.equal(b-l.purse.obols,2);assert.equal(l.mine('knocks').owed.length,0)}],[/clear it up/,(l,b,x)=>{assert.equal(b-l.purse.obols,1);assert.equal(x.J.cleared,1)}],
-    [/bring it to you/,(l,b)=>{assert.equal(b,l.purse.obols);assert.equal(l.mine('knocks').owed.length,1)}],[/Walk on/,(l,b)=>{assert.equal(b,l.purse.obols);assert.equal(l.mine('knocks').owed.length,1)}]]){
+    [/bring you the money/,(l,b)=>{assert.equal(b,l.purse.obols);assert.equal(l.mine('knocks').owed.length,1)}],[/Walk on/,(l,b)=>{assert.equal(b,l.purse.obols);assert.equal(l.mine('knocks').owed.length,1)}]]){
     const x=city(),{life}=x;x.host.folk=[man()];broke(x);x.tick(2);const o=x.offers().find(o=>o.id==='jar');assert.ok(o,'nobody asks');const before=life.purse.obols;o.act();press(life,re);through(life);assert.ok(!life.screen);check(life,before,x);assert.ok(!x.offers().some(o=>o.id==='jar'));
   }
 });

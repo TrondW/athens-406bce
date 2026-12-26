@@ -56,11 +56,12 @@ import {setLight} from './sun-and-shade.js';
 import {createSkyLight} from './gl-skylight.js';
 import {createMirror} from './gl-mirror.js';
 import {createPuddles} from './gl-puddles.js';
+import {attachOwnNormal} from './gl-own-normal.js';
 import {createMovers} from './gl-movers.js';
 import {alignShadow,createDaylight} from './gl-daylight.js';
 import {terrainHorizon} from './gl-horizon.js';
 import {partitionStreets} from './gl-sections.js';
-import {roleOf} from './roles.js';
+import {roleOf,within} from './roles.js';
 import {createSightTests} from './gl-hidden.js';
 import {createBatchPass,lightenShadows,prepareGLBatch,registerDistantGeometry} from './gl-batches.js';
 import {distantTalus} from './gl-talus.js';
@@ -716,6 +717,8 @@ export class AthensGLEngine {
     const pictures=new Set(meshes.flatMap(o=>[o.material].flat()).flatMap(m=>Object.values(m??{})).filter(v=>v?.isTexture&&!v.isRenderTargetTexture&&v.image?.width));
     for(const t of pictures){this.renderer.initTexture(t);await new Promise(done=>setTimeout(done,0))}
   }
+  /** Whether this mesh was prepared and waits for no shader. Before play all of them are finished anyway. */
+  drawable(o){return !session.playable||this.batched.has(o)&&o.layers.mask!==0}
   programReady(o){return !!this.renderer.properties.get(o.material).currentProgram?.isReady()}
   /** Whether every program is linked, those too that the first streets do not need. */
   get allLinked(){return this.renderer.info.programs.every(p=>p.isReady())}
@@ -786,6 +789,7 @@ export class AthensGLEngine {
           this.daylight?.attach(m);
           this.mirror?.attach(m);
           this.puddles.attach(m,m===this.terrain);
+          if(o.isSkinnedMesh||roleOf(o).feet||within(o,'round',true))attachOwnNormal(m);
           this.readyMaterials.add(m);
         }
         return m;

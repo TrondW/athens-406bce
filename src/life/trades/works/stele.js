@@ -30,7 +30,7 @@ export default class Stele extends Craft{
   static title='Letters in stone';static trade='At the letter-cutter’s';static skill='stone';
   static how='Set the chisel along the stroke and hold; let go where the stroke ends. For a slanting stroke hold two keys at once, or draw along it with a finger. Each letter stands under the one above. If a row does not come out, ask before cutting further.';
   static keys=[[['up','down','left','right'],'Up, Down, Left, Right'],['alt','“Something is missing here.”']];
-  static open='Paint forgives. Marble has never heard of it.';
+  static open='Take your time. You can’t rub it out again.';
   setup(){
     const T=this.txt=texts[this.opts.text]??texts.decree;this.n=T.cut.length;this.fault=this.opts.fault!==false;this.fixed=!this.fault;this.row=this.fault?T.cut.slice(0,T.out)+T.cut.slice(T.out+1)+' ':T.cut;
     this.li=0;this.si=0;this.p=0;this.done_=[];this.marks=[];this.dust=[];this.asked=0;this.tap=0;this.flow=0;
@@ -49,30 +49,30 @@ export default class Stele extends Craft{
     if(v&&along>(this.calm||this.ptr.down?.62:slant?.86:.88)){
       this.p+=dt*(this.calm?1.05:1.5)*(1+.06*this.level+(this.calm?.1:.45)*this.flow)/l;this.cutting=true;this.wrong=0;this.tap-=dt;
       if(this.tap<=0){this.tap=.13-.045*this.flow;this.sound('tick',noise(this.t));const q=this.at(s,Math.min(1.1,this.p));for(let i=0;i<4;i++)this.dust.push({x:q[0],y:q[1],vx:(noise(this.t*31+i)-.5)*90,vy:-30-60*noise(this.t*17+i),l:1})}
-      if(this.p>1.17){this.sound('chip');this.say('Past the end. The edge has jumped.');this.end_(.25)}
+      if(this.p>1.17){this.sound('chip');this.say('That’s gone too far. The edge has chipped.');this.end_(.25)}
     }else{
       if(this.cutting&&v===0||this.cutting&&along<0){this.cutting=false;if(this.p>.80)this.end_(clamp(1.12-Math.abs(this.p-1)*3.6));else this.shorts=(this.shorts??0)+1}
-      if(v&&!this.cutting){this.wrong=(this.wrong??0)+dt;if(this.wrong>.55)this.mutter('Not that way. Look at the red.',3)}
+      if(v&&!this.cutting){this.wrong=(this.wrong??0)+dt;if(this.wrong>.55)this.mutter('Not that way. Follow the red line.',3)}
     }
   }
   end_(q){this.done_.push([this.li,this.si,Math.min(this.p,1.17),this.row[this.li]]);this.marks.push(q);this.cutting=false;this.p=0;this.si++;// A clean stroke makes the next one lighter: after a few of them the chisel runs.
     this.flow=q>.8?Math.min(1,this.flow+.17):this.flow*.4;this.rest=.10-.06*this.flow;this.keys.delete('none');
     if(this.si>=letters[this.row[this.li]].length){this.si=0;this.li++;this.sound('dull');
-      if(!this.fixed&&this.li===this.txt.out+1&&!this.warned){this.warned=true;this.mutter('He looks up at the rows above. Then along his own.',0)}
-      else if(this.marks.slice(-3).every(m=>m>.8))this.mutter(['Good. The hand has stopped thinking in letters.','Straight down, under the one above.','The light catches it.'][this.li%3],4)}}
+      if(!this.fixed&&this.li===this.txt.out+1&&!this.warned){this.warned=true;this.mutter('He looks at the rows above, and then along his own.',0)}
+      else if(this.marks.slice(-3).every(m=>m>.8))this.mutter(['That’s good. He’s getting quicker.','That’s straight, right under the one above.','That’s a nice clean edge.'][this.li%3],4)}}
   press(n){
-    if(n!=='alt')return;if(this.fixed)return this.say(this.fault?'“It is right now. Cut.”':'“Nothing is missing. Except letters in the stone.”');
+    if(n!=='alt')return;if(this.fixed)return this.say(this.fault?'“It’s all right now,” says Euthydikos. “Go on.”':'“There’s nothing missing,” says Euthydikos. “Go on, cut!”');
     if(this.li>this.txt.out)return this.found();
-    this.fixed=true;this.asked=1;this.row=this.txt.cut;this.sound('good');this.say('“Eight, where there ought to be nine.”'.replace('Eight',['','','','','','Five','Six','Seven','Eight'][this.n-1]??'One less').replace('nine',['','','','','','','six','seven','eight','nine'][this.n]??'more')+' He takes the brush and lays the row again. “You counted.”');
+    this.fixed=true;this.asked=1;this.row=this.txt.cut;this.sound('good');this.say('“You’re right,” says Euthydikos. “There are eight there, and it ought to be nine.”'.replace('Eight',['','','','','','Five','Six','Seven','Eight'][this.n-1]??'One less').replace('nine',['','','','','','','six','seven','eight','nine'][this.n]??'more')+' He takes the brush and lays the row again. “You counted.”');
     this.flash=this.t;
   }
   // The row is cut, and the last place is empty: some of it has to come out again.
-  found(){if(this.fixed)return;this.fixed=true;this.erased=this.t;this.asked=.0;this.sound('chip');this.say('The row does not come out. He has cut a word that does not exist. That has to be ground down, and cut again.');
+  found(){if(this.fixed)return;this.fixed=true;this.erased=this.t;this.asked=.0;this.sound('chip');this.say('The row doesn’t come out. There’s a letter missing, and he’s cut it like that. Now it’s all got to be ground down and cut again.');
     this.row=this.txt.cut;this.done_=this.done_.filter(d=>d[0]<this.txt.out);this.li=this.txt.out;this.si=0;this.p=0;this.rest=1.2;this.sunk=true;
     // The teacher cuts most of it anew; he does the letter that was missing.
     for(let i=this.txt.out+1;i<this.n;i++)letters[this.row[i]].forEach((s,k)=>this.done_.push([i,k,1,this.row[i]]));this.short=true}
   sum(){const m=this.marks.reduce((a,b)=>a+b,0)/Math.max(1,this.marks.length);this.finish(clamp(m-.03*(this.shorts??0)-(this.sunk?.28:0)),{counted:!this.sunk,text:this.opts.text??'decree'})}
-  verdict(s){return (this.sunk?'“In two hundred years somebody will put a hand in that hollow and know that we made a mistake.” ':this.asked?'“The one who paints is my brother-in-law. I shall tell him who found it.” ':'')+(s>.84?'He tilts the stone to the light, and then does not say anything, which is a lot.':s>.6?'“It can be read. From the road, on a horse.”':s>.35?'“It can be read by somebody who already knows it.”':'“We shall say that it is old.”')}
+  verdict(s){return (this.sunk?'“You’ll always see the dent there,” says Euthydikos. “I’ve got four of those up on the Acropolis. I never walk past them.” ':this.asked?'“My brother-in-law painted that,” says Euthydikos. “Wait till I tell him!” ':'')+(s>.84?'He tilts the stone to the light and looks along it for a long time. “I’ve got nothing to say,” he says. “I’m trying to find something.”':s>.6?'“That’s good,” he says. “You can read that from the road.”':s>.35?'“You can read it,” he says. “If you know what it says.”':'“We’ll put it round the back,” he says.')}
   point(s,p){const l=Stele.len(s)*p;let g=0;for(let i=1;i<s.length;i++){const d=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);if(g+d>=l||i===s.length-1){const t=(l-g)/d;return [mix(s[i-1][0],s[i][0],t),mix(s[i-1][1],s[i][1],t)]}g+=d}return s[0]}
   at(s,p,i=this.li,r=this.txt.rows.length){const [x,y,w,h]=this.cell(i,r),q=this.point(s,p);return [x+q[0]*w,y+q[1]*h]}
   _cut(g,i,r,s,p,w=6){const n=8,pts=[];for(let k=0;k<=n;k++)pts.push(this.at(s,p*k/n,i,r));line(g,pts.map(([x,y])=>[x+1.4,y+1.6]),w+1,'#ffffffcc');line(g,pts,w,'#79867f');line(g,pts.map(([x,y])=>[x-.8,y-.9]),w*.45,'#2f3a33')}

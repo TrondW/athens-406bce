@@ -710,7 +710,7 @@ test('dressed steps round each toe and enclose the stair in a single masonry she
   assert.ok(triangleCount<boxTriangles*.95);
 });
 
-test('house stair nosings vary across the flight and the outside coping corners are broken in relief',()=>{
+test('house stair nosings vary across the flight, and the caps beside them are dressed: whole, level across and eased at the outer corner',()=>{
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
   let flights=0;
   for(const {geometry,nSteps,placements,sideAccess} of plan.stairTiers){
@@ -732,18 +732,11 @@ test('house stair nosings vary across the flight and the outside coping corners 
       const corner=height(sign*1.119,toe-.001);
       assert.ok(crest-corner>.002&&crest-corner<.07);
     }
-    if(nSteps>=9){
-      // At least two exposed returns on a high flight should be
-      // chipped through the full width, including the inner edge.
-      const length=toe+.1325,first=Math.max(length/5,landing+.14);
-      let broken=0;
-      for(let j=0;j<4;j++){
-        const at=first+j*(length-first)/4-.1325;
-        for(const sign of [-1,1]){
-          if([.945,1.03,1.115].every(x=>height(sign*x,at-.105)-height(sign*x,at-.001)>.012))broken++;
-        }
-      }
-      assert.ok(broken>=2,'square profile on '+nSteps+' steps');
+    // A house as it was kept, not as it was dug up: no cap has lost a corner, and both sides of a flight fall alike.
+    for(let z=.02;z<toe-.02;z+=.013)for(const sign of [-1,1]){
+      const across=[.945,1.03,1.115].map(x=>height(sign*x,z));
+      assert.ok(Math.max(...across)-Math.min(...across)<.014,`broken cap on ${nSteps} steps at ${z.toFixed(2)}`);
+      if(!sideAccess)assert.ok(Math.abs(across[1]-height(-sign*1.03,z))<.006,`uneven caps on ${nSteps} steps at ${z.toFixed(2)}`);
     }
     let taper=0;
     for(let i=0;i<nSteps;i++){

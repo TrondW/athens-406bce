@@ -1,3 +1,4 @@
+import {steadyImage} from '../core/steady-files.js';
 import {at as addressOf} from '../core/address.js';
 import {indoorWares} from './indoor-wares.js';
 import {layCourses} from './wall-courses.js';
@@ -58,8 +59,7 @@ function dressedPlates(textures,coming){
     const t=textures[first].clone(),image=new Image();image.crossOrigin='anonymous';
     t.name='Athens · '+name;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
     // If it does not come, the stand-in stays. Its picture may have come after it was copied.
-    coming.push(new Promise(done=>{image.onload=()=>{t.dispose();t.source=new T.Source(image);t.needsUpdate=true;done()};image.onerror=()=>{t.needsUpdate=true;done()}}));
-    image.src=addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href);
+    coming.push(steadyImage(image,addressOf(new URL('../data/finishes/'+name+'.webp',import.meta.url).href)).then(()=>{t.dispose();t.source=new T.Source(image);t.needsUpdate=true},()=>{t.needsUpdate=true}));
     return [name,t];
   }));
 }

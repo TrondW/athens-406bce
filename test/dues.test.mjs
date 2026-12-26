@@ -80,7 +80,7 @@ test('the evening, the morning and the page Now name the next date, whatever day
     const n=nextDate(life);assert.ok(n.slot>s&&n.text.length>20&&!/[{}]/.test(n.text),n.text);assert.ok(ahead(life).includes(n.text)||n.kind==='feast'||n.kind==='debt',ahead(life));
     assert.ok(host.h('div',null,...dayPage(life,date(s),[])).text.includes(n.text));assert.ok(host.h('div',null,...pageNow(life).filter(Boolean)).text.includes(n.text));
   }
-  life.s.slot=slot('Maimakterion',12,1);x.state.done.splice(0,99,...story.filter(q=>slot(...q.when.day)<=life.s.slot).map(q=>q.id),'bier');assert.equal(nextDate(life).text,'On the 24th it is his street’s turn on the wall.');
+  life.s.slot=slot('Maimakterion',12,1);x.state.done.splice(0,99,...story.filter(q=>slot(...q.when.day)<=life.s.slot).map(q=>q.id),'bier');assert.equal(nextDate(life).text,'It’s his street’s turn on the wall on the 24th.');
 });
 test('the divided jar is the larder for forty days; then silver buys less, on some days nothing, and nobody is hungry twice running',()=>{
   const from=slot('Maimakterion',6,1),peace=slot('Mounichion',18,1);let dry=0,last=1;
@@ -88,8 +88,8 @@ test('the divided jar is the larder for forty days; then silver buys less, on so
   for(const gave of ['50,50,50,50,50,50','75,50,50,50,50,50','25,60,50,50,50,50'])for(const obols of [0,40,900]){
     const x=start({slot:from,obols}),{life}=x;life.flags['w:gave']=gave;x.host.quests.done=id=>id==='w-store';let row=0,lean=0;const lines=[];
     for(let s=from;s<peace;s++){const r=life.dawn();lines.push(...r.filter(r=>r.kind==='jar').map(r=>r.text));row=life.s.fed<1?row+1:0;lean+=life.s.fed<1;assert.ok(row<2,gave+' '+obols+' at '+s)}
-    assert.match(lines[0],/^Day 7 of 40\. /);assert.equal(lines.at(-1),'Day 40 of 40. Myrto has turned the jar over and swept it out with a feather.');assert.ok(lines.length>=6);assert.ok(lean>0,'a winter');
-    assert.equal(lines.some(t=>t.includes('Mikon is up again')),gave.includes(',60,'));
+    assert.match(lines[0],/^Day 7 of 40\. /);assert.equal(lines.at(-1),'Day 40 of 40. Myrto’s turned the jar upside down and swept it out with a feather.');assert.ok(lines.length>=6);assert.ok(lean>0,'a winter');
+    assert.equal(lines.some(t=>t.includes('Mikon’s up again')),gave.includes(',60,'));
   }
 });
 test('a fish and an errand for bread, once a day each',()=>{
@@ -99,7 +99,7 @@ test('a fish and an errand for bread, once a day each',()=>{
 });
 test('on the second evening somebody says in time that the gates shut, and there is a bed inside',()=>{
   const x=start(),{life,host}=x;host.wayTo=(at,line)=>x.said.push(line);x.go(-380,-480);const hear=h=>{host.setHour(h);const n=x.said.length;life.notice({...host.pos,hour:h});return x.said.slice(n).join(' ')};
-  assert.equal(hear(12),'');assert.match(hear(17.4),/stoa at the Agora/);assert.equal(hear(17.9),'');assert.match(hear(19),/One can sleep in the stoa/);
+  assert.equal(hear(12),'');assert.match(hear(17.4),/stoa at the Agora/);assert.equal(hear(17.9),'');assert.match(hear(19),/He can sleep in the stoa/);
   x.go(...stoa);assert.ok(x.offers().some(o=>o.id==='sleep:stoa'),'as soon as the gates are shut');
 });
 test('the words keep the house style',()=>{

@@ -4,496 +4,543 @@
 //
 // topics: greet (he has said good day), self (asked about himself), work
 // (asked for work), more (asked again and again).
+// They are short and about their own business, because one hears them in
+// passing and often: a greeting, a sore back, a price, something forgotten.
 export const kinds=`
 # greet potter
-Good day. Don’t shake my hand, it’s still wet.
-Stand there if you like. You’re keeping the sun off the rims, and they need it.
-Day. If you’ve come about the cracked one, it was cracked when you bought it.
-Mind the board. Eleven cups, and I’ve counted them.
-You can talk. My feet are busy, not my ears.
-I had this one centred. Say something short.
-Good day. Is there clay on my face? There’s always clay on my face.
-If you lean on that shelf we’ll both be sorry, and one of us will be poor.
+Good day. I won’t shake hands, I’m all over clay.
+Mind the board, those are still wet.
+Careful there! They’re not dry yet.
+Good day. Are you buying, or only looking?
+You’re in my light. A bit to the left. Thank you.
+Don’t lean on that shelf. It’s not as strong as it looks.
+Not just now, I’ve got one on the wheel.
+If it’s about the cracked one, you’ll have to ask my brother.
+It’s the handles today. They keep coming off.
 # self potter
-My father threw jars. I throw cups. My son wants to be a cavalryman.
-I’ve made nine thousand cups, near enough. I drink out of my hand.
-I put my mark under the foot, where nobody looks. I know it’s there.
-I burned a whole kiln the week my daughter was born. Everybody said it was luck. It was forty jars.
-The black comes out black because it’s been starved of air. I know some people like that.
-The painter gets his name on the front. I get mine on the floor.
-My back is sixty. The rest of me is thirty-four.
+I make cups, mostly. My father made the big jars, but I haven’t got the back for it.
+I can do a hundred and twenty in a day, if nobody talks to me.
+We’re firing the day after tomorrow, if it doesn’t rain.
+My son’s supposed to be learning this. He’d rather go and look at horses.
+The painter always gets his name on the front. I only made the thing!
+My hands split in the winter. You wouldn’t believe how clay stings.
+I used to make them for a man who shipped them to Sicily. That’s all finished now.
+I put my mark under the foot, and nobody’s ever asked me about it.
 # work potter
-Can you tread clay? It isn’t hard. It’s only long.
-I need wood carried, and I need somebody who can count to three hundred without talking.
-Ask at the yard with the two kilns. The widow pays on the day, and she looks at your hands, not at your cloak.
-Not this month. The ships that took my cups to Sicily don’t go to Sicily.
+Can you tread clay? It’s dull, and your feet get cold. But it’s an obol.
+I could do with somebody to carry wood. Not today. Ask me again.
+Ask Myrto, at the yard with the two kilns. She’s always short of hands.
+Not at the moment. Nobody’s buying.
 # greet mason
-Good day. Close your eyes for the next one. Chips.
-Stand behind me, not beside me. The last man who stood there blinks to this day.
-Day. Is it noon? I can’t tell by the stone, it’s white all day.
-You’ve walked over my line. No, leave it. It was a poor line.
-Good day. This was a mountain once. Now it has an appointment.
-Wait. One more tap. No. Two more.
-Morning. If you want to touch it, touch it with the back of the hand.
+Shut your eyes, there’s chips flying.
+Don’t stand just there. You’ll get one in the eye.
+Is it dinner time yet? I can’t see the sun from down here.
+You’re standing on my line. No, it’s all right, I’ll do it again.
+Good day. Just a moment. One more. There.
+You couldn’t pass me that mallet, could you? No, the other one.
+Careful, that isn’t wedged yet.
+Good day. It’s my wrist. It goes numb by the afternoon.
 # self mason
-I cut flutes. Twenty-four to a column, and nobody has ever counted them but me.
-I worked next to a slave on the temple up there. We both got a drachma. He gave his away and I drank mine.
-I can tell you which quarry a man comes from by his cough.
-I had a brother. He carved leaves. They came and asked for rowers, and leaves can wait.
-My wife says that I tap in my sleep. She says that I’m good at it.
-I’ve got a finger that knows when it’ll rain. It’s the one that isn’t there.
-Every block I ever set, I set a small coin under. No, not silver. I’m pious, not mad.
+I cut the flutes on the porch up there. Twenty-four to a column. I still see them when I shut my eyes.
+My brother did leaves. He was much better than I am. They put him on a ship.
+I’ve had this cough since I was twenty. It’s the dust. We’ve all got it.
+We got a drachma a day up on the hill, slaves as well. That was good money.
+My wife says I tap in my sleep.
+I lost the end of that finger on a doorstep. All those years on the temple, and then a doorstep!
+It’s all gravestones now. There’s always gravestones.
 # work mason
-On the hill they’ve stopped paying. They haven’t stopped coming to look at what we did.
-Do you know which end of a chisel to hold? You’d be surprised how many ask me for work.
-There’s always hauling. Bring your own shoulder.
-Go up to the porch with the stone women and ask for the one who counts. Then stand still while he counts you.
+There’s nothing on the hill. They’ve stopped paying.
+You could try the Walls. They always need people to carry.
+Can you saw stone? It’s sand and water, back and forth, all day long. No, I don’t blame you.
+Ask the foreman. He’s the one who’s shouting.
 # greet porter
-Talk to the front of me. I can’t turn round.
-Good day. Is it far to the gate? Say no.
-If I put this down I’ll never pick it up. So walk, or be brief.
-Day. Mind the corner of it. The corner has no manners.
-Eh? Say it on the other side. This ear’s full of sack.
-Good day. No, I don’t need a hand. Well. Which hand?
-You’ve been a carrying man. You looked at the load first and then at me.
-Every man I meet says good day. Not one says give it here.
+Can’t stop, it’s heavy!
+Mind out! Mind your back!
+Good day. How far is it to the gate from here?
+If I put this down I’ll never get it up again. Good day!
+You wouldn’t take the other end, would you?
+Can I get past? Thank you!
+Is there something running down my back? It feels wet.
+What? I can’t hear you, I’ve got a sack on that ear.
 # self porter
-I’ve carried every meal this street has eaten. Nobody’s asked me in to one.
-They pay by the load, not by the stairs. I ask about stairs now.
-I’m from Thrace, on a river that you couldn’t pronounce. I can’t either, any more.
-Two obols a day go to my master. What’s over is mine. Some days, what’s over is the walk home.
-I dropped one, once. Oil. They still call that corner by my name.
-I had shoes when I started. I had a neck, too.
-I sleep over the stable. It’s warm. The mule and I have an understanding about the straw.
+I’ve got a bad knee, so I charge for stairs.
+I’m from Thrace. I was nine. I don’t remember what the village was called.
+Two obols a day go to my master, and I keep what’s over. There’s not often much over.
+I dropped a whole jar of oil on that corner once. They still talk about it.
+I sleep over the stable, with the mule. He’s nice and warm.
+It’s the neck that goes first. Feel that. It’s like wood.
+I haven’t eaten yet. They don’t pay me till the evening.
 # work porter
-Stand by the crossroads at dawn with your hands empty. That’s the whole of the art.
-At the harbour they pay more and they drop more. On you, mostly.
-Take the other end of this. No? Then it’s not work you want, it’s money.
-They’re short of backs since the ships went. Say a price. Say it as if you’d eaten.
+Stand at the crossroads before it’s light. Somebody always wants something carried.
+They pay better at the harbour, but you want good shoes for it.
+You can have this one if you like. It’s going up to Melite.
+They’re short of men everywhere. You’ve only got to ask.
 # greet water
-Good day. Don’t make me laugh, I’ve got twelve measures on my head.
-Yes, it’s full. Yes, it’s heavy. Good day.
-You can walk beside me. In front of me, you’re a puddle.
-Good day. I’d nod, but you see how it is.
-If you’ve come to ask for a drink, the fountain’s behind me, and it’s free.
-Talk while I walk. If I stand still it gets heavier. I don’t know why.
-Morning. That was the second. There are four.
+Don’t make me laugh, it’s full.
+Mind, I’m dripping.
+Can you let me past? It’s heavy.
+Good day. There’s such a queue at the fountain today.
+Good day. I can’t nod, I’m sorry.
+I can’t stop, they’re waiting for this.
+This is my third. There’s one more after this.
+The fountain’s back that way, if you’re thirsty.
 # self water
-I know everybody’s business. They think that a jar has no ears.
-Four trips before the sun’s over the wall. After that you’re queueing with the cooks.
-My mother carried this same jar. She had a longer neck.
-I’ve never spilled one. I’ve set one down and wept, but I didn’t spill it.
-I count steps. It’s three hundred and ten to the fountain, and four hundred and two back.
-There’s one woman there who sings. We let her go first, so that she’ll be done sooner.
-I was offered a boy to carry it for me. He was eight. I carried him home as well.
+I go four times a morning. It was three, and then the grandmother moved in.
+It’s all right going down. It’s the coming back.
+My neck aches the whole time. My mother said you get used to it. You don’t.
+You hear everything at the fountain. I’m not saying I listen.
+There’s a woman there who sings while she’s waiting. We always let her go first.
+I broke one once. I walked about till it was dark, I was so frightened of going home.
+I’m getting a bald patch. Just there, where the jar sits.
 # work water
-For a man? At the fountain? They’d laugh you into the basin.
-Ask the bath-keeper. He wants water twice a day, and he’s too proud to be seen fetching it.
-There’s a widow on our lane who’d give bread for two jars. Tell her that they were clean.
+Not at the fountain, that’s all women. They’d laugh at you.
+The baths always want water. Ask the stoker, round at the back.
+There’s a widow in our lane who can’t carry her own any more. She’d give you some bread for it.
 # greet maid
-Good day. I’m not standing about. If anybody asks, you asked me the way.
-Quick, then. She counts how long I’m gone. She does it with lentils.
-Good day, sir. Or not sir. I can’t tell with you.
-I’ve to be back before the bread’s out. What is it?
-You’ve got a kind face. It doesn’t help. I’m still late.
-Good day. If it’s for the mistress, she’s out. She’s always out. She’s upstairs.
-Don’t walk with me past the corner house. There’s an old man there who tells.
+Good day. I can’t stop, she’s waiting.
+I’m only going for onions, if anybody asks.
+Quick, what is it? I’ve got to be back before the bread’s out.
+You haven’t seen a little boy with a hoop, have you?
+I’m not supposed to talk to people in the street. Good day.
+Is it as late as that already?
+Good day. If you want the mistress, she’s lying down.
+Now I’ve forgotten the salt! I knew there was something.
 # self maid
-They call me Syra. I’m not from Syria. It was the last girl’s name, and it was on the door.
-I was born in the house. That’s better than bought. That’s what those of us who were born in it say.
-The little one calls me mother when she’s asleep. I don’t wake her.
-I can read. Nobody’s asked me, so nobody knows. Now you do.
-I sleep by the kitchen. It’s the best place in the house, and none of them has noticed.
-She gave me her old earrings, and then she asked for them back. I’d only had the holes a week.
-I’ve seven obols, in a place. I’m not telling you what it’s for. It isn’t for earrings.
+They gave me the last girl’s name, so that they needn’t learn a new one.
+I was born in the house. My mother was the cook.
+The little one sleeps in my bed. She kicks.
+I can read a bit. I got it from listening, when the boy had his lesson.
+I sleep next to the kitchen. It’s the warmest place in the house.
+She gave me her old earrings, and then she wanted them back.
+I’ve got seven obols saved up. I’m not telling you where.
+It’s washing tomorrow. I hate washing. My hands come out like plucked chickens.
 # work maid
-In our house? They’ve sold the pony and kept the groom. Come back when it’s the other way round.
-The cook wants wood split. He’ll pay you in what’s left, and there’s never anything left.
-Ask at the back. If you ask at the front they’ll say no before you’ve opened your mouth.
+They’re not taking anybody on. They’ve just sold the pony.
+The cook wants wood split. He won’t pay you, but he’ll feed you.
+Go round to the back and ask. But don’t say I sent you.
 # greet servant
-Good day. Whose are you? No. I can see that you’re not. Lucky.
-He wants it hot, and it’s half the city away. Walk with me or let me go.
-Good day, friend. Don’t stand so straight, they’ll think that something’s wrong.
-Is he looking? The one with the stick. No? Good day, then.
-Day. I’m on an errand. I’ve been on it since I was nine.
-I know that walk. You’ve sat on a bench with a hole beside it for the oar.
-You said good day as if you meant it. Say it again. It’ll last me till supper.
+I’m in a hurry, he wants it hot.
+Is he looking? The one with the stick? No? Then I’ll stand here for a bit.
+Good day. Which way are the baths? He’s sent me to the wrong ones.
+I’ve been sent for fish, and there isn’t any fish. What do I do now?
+Good day, friend.
+Don’t talk to me, I’m counting. Four, five. Oh, now I’ve lost it.
+He told me to be quick. This is me being quick.
+You rowed, didn’t you? You can tell by the shoulders.
 # self servant
 He calls me boy. I’m forty-one.
-I was a carpenter’s son in Karia. Then there was a ship. That’s all of it.
-I had a chance to run, when the fort was new. Twenty thousand did. I had a boil on my foot.
-I row when they need rowers, and I’m furniture when they don’t.
-I’ve taught two of his sons to walk. One of them hits me. The other one looks away.
-He lets me keep one obol in six. I’ll be free when I’m ninety-three. I worked it out with beans.
-They freed the ones who rowed at Arginousai. I had a cold that week. Imagine. A cold.
+I was a carpenter’s son, in Karia. Then a ship came.
+When the Spartans built that fort, a lot of them ran for it. I had a boil on my foot.
+I row when they need rowers. The rest of the time I do the lamps.
+I taught both his sons to walk. The big one doesn’t say good day to me now.
+I can keep one obol in six. I’ve got nineteen so far.
+They freed everybody who rowed at Arginousai. I was in bed. I had a cold.
 # work servant
-You’re free and you’re looking for work. I’d like to be that sort of tired.
-There’s a man who hires for the mines. Don’t. Whatever he says, don’t.
-The baths want a stoker. It’s warm, and nobody looks at your face.
-My master’s hiring. I’m saying it because he told me to say it. Look at my face while I say it.
+My master’s looking for somebody. I’m supposed to say that. Don’t do it.
+The baths want a stoker. It’s hot, but you get fed.
+There’s a man going round hiring for the mines. Whatever he tells you, don’t.
+You’re free, aren’t you? Then you can ask at the front door.
 # greet wife
-Good day. My husband’s just behind me. He isn’t, but he is, if you see what I mean.
-Good day. I’m going to my sister’s, and I’m going slowly.
-Do I know you? No. Then good day, and that’s as far as it goes.
-Good day to you. If you’re selling, no. If you’re buying, not here.
-Good health. You’re the first man today who’s spoken to me and not to my basket.
-Good day. Don’t come closer. It isn’t you. There’s a woman at that window with nothing to do.
-I’m out for a funeral, a birth and a leek. Good day.
+Good day. I’m only going to my sister’s.
+Good day. My husband’s just coming.
+Is the fish man still there? Has he got anything left?
+Good day. Do I know you?
+No, thank you, we don’t need any. Oh, you’re not selling. Good day.
+I’ve left something on the fire, I can’t stop.
+Have you seen what they’re asking for onions?
+Don’t stand so close, the whole street’s looking.
 # self wife
-Ask for the wife of the man with the green door. That’s how it’s done. I had a name, my mother used it.
-I run a house with nine mouths in it. He votes about the fleet. We’re both tired.
-I came to him at fourteen, with three chests. I still have the chests.
-I keep the keys. He thinks that he does.
-I go to the wall at night and look for lamps at sea. I say that I’m airing the blankets.
-I have a son at Samos and one at the table. I cook for two sons.
-I weave better than Athena. I say that very quietly, and I look up afterwards.
+There are ten of us in the house, and two of them are his mother and his aunt.
+I’ve got one boy at Samos and one at home. The one at home eats for both of them.
+I was fourteen when I came to this street, and I cried for a month. Now I wouldn’t live anywhere else.
+I keep the keys. He’s always losing things.
+I’m making a blanket for my sister’s wedding. It’s a secret, so if you meet her, don’t tell her.
+The baby’s teething. I haven’t slept since the new moon.
+My mother-in-law says I put in too much salt. She has two helpings.
 # work wife
-My husband hires. I tell him whom. What can you do?
-There’s a wall in our yard that leans. It leaned when I came. If you can straighten a wall, knock.
-Ask the baker. She lost two men to the ships, and she’s carrying her own flour.
-Can you mend a loom? No. Nobody can. They all say that they’ll look at it.
+You’d have to ask my husband. He’ll say no, and then he’ll ask me.
+We’ve got a wall that’s leaning, in the yard. Are you any good with walls?
+Ask the baker. She can’t manage on her own any more.
+Can you mend a loom? I’ve asked all down the street.
 # greet widow
-Good day. You needn’t lower your voice. I’m used to loud ones.
-Good day. You’ve stood aside for me. People do. It’s the black. It’s like being an ox-cart.
-Good health. I’m not going anywhere. I only have it on my way.
-Good day. Were you at sea? No, don’t say. They all look like it now.
-Good day, my dear. I thought for a moment that you were somebody.
+Good day. Would you help me over the gutter? Thank you, dear.
+Good day, dear. I thought you were somebody else.
+You couldn’t read this for me, could you? No, never mind, I’ll ask the boy.
+It’s only a drop of oil for the grave. I go every few days.
+Good day. Don’t hurry on my account.
+Slowly, slowly. It’s my hip.
 # self widow
-I still put out two cups. I drink the second one, so that it isn’t wasted.
-They tell me that he’s on a stone. I can’t read. I went and put my hand on all of them.
-His brother’s supposed to look after me. He looks. I’ll give him that.
-I sell his tools one at a time. Today was the plane. I’ve kept the hammer. I don’t know what for.
-I was married eleven years, and he was home for six. We got on very well.
-My son’s name is his grandfather’s name. That’s how we get them back.
+I still put out two cups. I’ve stopped telling my daughter about it.
+He’s on one of the stones out there. I can’t read, so I don’t know which.
+His brother’s meant to look after me. He came once, and he went off with the good chair.
+I’m selling his tools. The plane went this morning.
+We were married for eleven years, and he was at sea for five of them.
+My daughter wants me to come and live with them. I don’t know. They’ve got four children and a goose.
 # work widow
-I’d pay you to talk about somebody else’s troubles. No. Ask at the bakery.
-There’s a roof that wants a man on it. I used to have one.
-Dig my bit of garden, and half the onions are yours. All right. A third.
+The roof leaks. I can’t pay you much, but I can cook.
+You could dig the garden for me. You’d get half the onions.
+No, dear. Ask at the bakery.
 # greet spinner
-Good day. Watch the thread. It’s longer than you are.
-Sit, if you want to talk. If you stand, I look up, and then it knots.
-Good day. I can do this and listen. I can do this and sleep.
-Mind the basket. That’s somebody’s wedding, still in lumps.
-Good day. You’ve a hole in that sleeve. I’m not offering. I’m only saying that I’ve seen it.
+Don’t talk to me for a moment, I’ll lose the thread.
+Mind the basket.
+You’ve got a hole in that sleeve, did you know?
+Sit down, if you like. I can’t get up, or I’d have to start again.
+Good day. You can talk. I’m only working.
+It’s the wool, it’s full of dust. My eyes won’t stop running.
 # self spinner
-I’ve spun enough to go to Troy and back, and I’ve been as far as the fountain.
-My eyes are going, so I do it by the feel. It’s better. The eyes kept interfering.
-Wool’s twice what it was. The sheep went to Euboia, and nobody asked them either.
-I had four daughters at this wall, all spinning. It was like bees. Now it’s one bee.
-My hands do it by themselves. I found one doing it at my mother’s funeral.
+I get an obol and a half for a basket. It takes me four days.
+My eyes are going. I do it by feel now. Don’t tell the weaver.
+There used to be five of us sitting along this wall. It was never quiet.
+Wool’s twice what it was, and it’s bad wool!
+My mother could do this while she was walking. I’ve got to sit down.
+I spun all the wool for a cousin’s wedding. She’s fallen out with him since.
 # work spinner
-Can you card wool? You’d have to sit with women and hold your tongue. So, no.
-Take this to the weaver’s and bring back what she owes me. Bring back what she says, too.
+You? No. You’d only get it in knots.
+You could take this over to the weaver for me. She still owes me for the last lot.
+There’s hardly enough for me, I’m afraid.
 # greet baker
-Good day. Don’t breathe on it, it’s rising.
-You’ve come for bread. Everybody who’s that polite has come for bread.
-Good day. If there’s flour on you, it’s mine and I want it back.
-Come round this side. The heat’s that side, and so is my temper.
-Day. Yesterday’s is cheaper. It’s also a very good doorstop.
-Good day. Elbows off. That’s somebody’s supper you’re leaning on.
+Good day. There’s barley loaves left. The wheat’s all gone.
+Don’t touch, they’re hot!
+You’re too late for the good ones.
+Good day. Is it one or two?
+Elbows off, please!
+It won’t rise today. It’s the damp.
+Have you got it in small? I can’t change that.
+Yesterday’s are over there. They’re cheaper.
 # self baker
-I get up when the thieves go home. We say good morning to each other.
-A loaf’s a loaf, I say. Then I see what they’re putting in it down the road.
-I’ve burned this arm in the same place nine times. You’d think that the arm would learn.
-I give the last one to the boy who doesn’t ask. The ones who ask are all right.
-They say that a baker’s wife should be fat. Tell that to the price of wheat.
+I get up at midnight. I can’t remember when I last had supper with anybody.
+I keep burning this arm, and it’s always in the same place.
+The flour’s been bad all year. There’s grit in it. It isn’t my fault, but it’s me they shout at.
+The lad who takes the loaves round eats one on the way. He thinks I don’t count.
+People come in and say, oh, that lovely smell. I can’t smell it any more.
+They all want to pay tomorrow.
 # work baker
-Can you turn a millstone? The donkey’s been sold. I’m not joking. That’s what I’m asking you.
-Come before it’s light, and leave your opinions at home. An obol, and a loaf that went wrong.
-Wood. Bring me dry wood and I’ll never say a hard word to you.
+Can you turn a mill? I’ve had to sell the donkey.
+Come when it’s still dark. It’s an obol and a loaf.
+I need dry wood. I’d pay for that.
 # greet elder
-Speak up. No, that’s too loud. There.
-Good day, young man. You’re all young men. It’s very tiring.
-Stand where I can see you. No, that’s the sun. That’s better.
-Good day. I was going somewhere. It’ll come back to me, or I’ll go home.
-Good day. Do you know, you walk like a man I didn’t like. It’s not your fault.
-You’ve time to say good day. In my time everybody had time, and nobody said it.
-Good health. I’ve just sat down. I’ve been just sitting down since breakfast.
+What? Oh. Good day.
+Good day, young man. Whose son are you?
+Would you give me your arm? Only as far as the step.
+I came out for something. Now, what was it?
+Good day. I’m only having a rest.
+Speak up! I can’t hear you!
+Is it going to rain, do you think? My knee says it is.
+Do I know you? You look like somebody.
 # self elder
-I was at the wedding where they danced on the news from Sicily. The first news. It was good news, the first.
-I had the plague and I lived. People said that I was lucky. I had five in the house.
-I carried stones for that temple when I was a boy. If you look at the third step, it’s crooked. That’s mine.
-My knee was at Koroneia. The rest of me got away.
-I’ve buried three friends this year. It’s getting so that I’m the only one who remembers me.
-I’ve been wrong about every war so far. I’m keeping quiet about this one.
-I’ve got one tooth and it’s in the wrong place.
+I’m seventy-eight. Or seventy-nine.
+I had the plague, and I got over it. My brother didn’t.
+I carried stones for that temple when I was a boy. We had a mule, and when it got old the city gave it its dinner for the rest of its life. The mule!
+That’s Koroneia, that knee. I was in the wrong place.
+They’ve put me in the little room at the back. It’s a very nice little room.
+It’s always soup now. I can’t manage the crusts.
+My grandson’s on the Paralos. He’s been to Samos. I’ve never been to Samos.
 # work elder
-Work! At your age I’d built a wall. It fell down, but I’d built it.
-They’ll pay you three obols to sit on a jury. You have to be over thirty, a citizen, and asleep.
-Ask my son. He’ll say no. Say that I sent you. He’ll say no faster.
+Work? I wish I could.
+Ask my son. He sees to all that now.
+You can sit in court, for three obols. But you’ve got to be thirty.
 # greet juror
-Good day. Which court are you? No? Then you’re in the queue for nothing.
-I can’t stop. If the lid’s on the box, I don’t get in, and if I don’t get in, I don’t eat.
-Good day. Guilty. I’m sorry. It’s a habit.
-Ah. You look like a man with a dispute. No? A small one?
-Good day. Stand back a little, you’re between me and three obols.
+I can’t stop, they’ll shut the door on me!
+You haven’t seen a token, have you? About so big?
+Good day. There’s no court today, and I’ve come all this way.
+Good day. Do you know which court’s sitting?
+Have you got a quarrel with anybody? No? Pity.
+I was up before it was light, to be sure of a seat.
 # self juror
-I’ve condemned a general, a baker and a dog. The dog had the best speaker.
-Three obols. It buys the barley, the wood and a bit of something with a face.
-My son says, stay at home, father. At home nobody begs me for mercy.
-You learn to listen to the water. The clock, I mean. Nobody lies in the last cupful. They haven’t time.
-I always sit by the door. You can see their wives’ faces from there.
-I once let a man off because he fainted. He’d fainted the year before, too. I remembered it on the way home.
+I go to court every day, if they’ll have me. It’s three obols.
+We had a stolen goat today. They’d brought the goat.
+I can’t hear very well, so I watch their hands.
+My daughter-in-law’s glad when I’m out of the house. She doesn’t say so.
+I always take a cushion. You’d be surprised how long it goes on.
+I had a murder last month, and it was the cook! I shouldn’t be telling you that.
 # work juror
-Sue somebody. It’s the only trade that’s never been short of flour.
-You need to be thirty and in the book of your deme. I can see from your feet that you’re not in a book.
+You’ve got to be a citizen and thirty years old, and then they draw lots for it.
+I couldn’t tell you. I haven’t worked since my back went.
+Try the harbour.
 # greet gentleman
-Yes? Oh. Good day. I took you for somebody’s.
-Good day. I’m not hiring, and I’m not lending. Otherwise, very good day.
-Good day. Walk on this side of me, would you? There’s a man over there whom I owe a dinner.
-Good day to you. You’ve an honest face. I was told to beware of those.
-Ah, good day. Tell me, is this cloak too much? Before noon?
-Good day. If it’s about the ship, I paid for a ship last year.
-You greeted me first. Quite right. Though I was about to.
+Yes? What is it? Oh. Good day.
+Have you seen my slave anywhere? A tall fellow, with a stool.
+Good day. I’m afraid I’m late for somebody.
+If it’s about money, you’ll have to see my steward.
+Is there mud on the back of this? Be honest.
+Good day, good day. Have we met?
+Good day. You don’t happen to know where the man with the eels has got to?
+Do mind the cloak.
 # self gentleman
-My grandfather had a farm with a view of the sea. The Spartans have the view now.
-I paid for a chorus. We came second. Do you know what a man gets for coming second? The bill.
-I’ve three vineyards. I can see one of them from the wall. There’s a tent in it.
-I don’t do anything. It takes a great deal of money, and lately I’ve had to do it on less.
-I was at a very clever dinner last night. I haven’t the least idea what was said.
-My wife keeps the accounts, and I keep up appearances. She’s the better of the two.
-I ride. I had four horses. I ride one, and I speak highly of the others.
+I had a farm with a view of the sea. There are Spartans in it now.
+I paid for a warship last year. They haven’t even given me back the ropes.
+I paid for a chorus once, and we came second. My wife still brings it up.
+I used to have four horses. I’ve got one now, and he’s not well.
+I’m having people to dinner, and there isn’t an eel to be had in the whole city.
+I’ve got three vineyards. You can see one of them from the wall. There’s a tent in it.
+The doctor says I should walk. So I walk.
 # work gentleman
-My good man, there isn’t a wall in my house that can afford you.
-See my steward. He’ll keep you waiting. It’s all he has left to do.
-Can you teach a boy the lyre? No. He can’t learn it either.
-There’s hedging to be done at Kephisia. You’d have to ask the Spartan garrison to move their feet.
+No, I’m sorry. I’m having to let people go.
+See my steward, at the side door.
+I need a man who knows about roofs. You’d better see my steward.
 # greet youth
-Day. Did you see him? The one with the crowns. He went past just there!
-What? Yes. Good day. I’m not doing anything.
-Good day. Is my strap straight? Don’t laugh.
-Did they send you? Tell them that I’ve gone already.
-Hey. You’ve rowed, haven’t you? Look at the arms on him.
-Good day. If you see a man with a white beard looking for me, you didn’t.
+Have you seen my friends? There’s three of them, and one’s got a cock under his arm.
+Sorry, were you talking to me? Good day.
+Does this look all right? The belt, I mean.
+If an old man with a white beard asks you, I wasn’t here.
+Good day. You were on the ships, weren’t you? What’s it like?
+I’m late! Good day!
+You haven’t got an obol, have you? I’d give it back.
+We’re going to look at the horses. Are you coming?
 # self youth
-I’m seventeen. Next year they give me a spear and an oath. I’ve been practising the oath.
-My father says law. My uncle says ships. Nobody’s asked my mother, and she says goats.
-I ran the length of the Dromos before anybody could catch me. I had their figs.
-I’m going to have a horse. I’ve got the bridle.
-I wrote a poem. It had a ship in it. Everybody said, ah, a ship.
-I shaved. Can you tell? No, before that.
+I’m seventeen. I get my shield next year.
+My father wants me to go in with him. It’s hides. I don’t want to.
+I ran from here to the Dipylon without stopping. There was a dog behind me.
+I’m growing a beard. You can feel it, if you go that way.
+I wrote her a poem. She showed it to her brother.
+We went up on the wall last night to look at their fires. It was quite boring, really.
+My mother cuts my hair. Is it straight?
 # work youth
-You can have mine.
-There’s a man who pays boys to shout his figs. You’d have to stand on a box. And be a boy.
-My uncle wants somebody to walk behind him and look poor. I was too fat for it.
+You can have mine. I’m meant to be at my uncle’s.
+I don’t know. Ask my father. No, don’t, he’ll want to know where I am.
+They’re taking anybody for the fleet. My mother says I’m not to go near it.
 # greet child
-Are you a sailor? Say something in sailor.
-I’m not lost. I’m waiting for somebody to find me.
-Good day. I’ve got a beetle. Do you want to see it? You have to say yes first.
-You’ve got big hands. Can you break a nut?
-I’m not allowed to talk to people. Good day!
-Shh. I’m hiding. It’s been a long time. I think they’ve gone home.
-That’s my step. You can stand on the other one.
+Are you a sailor?
+I’m not lost. I’m waiting.
+Look what I’ve got! It’s a beetle. Do you want to hold it?
+Can you whistle? I can’t. Listen.
+That’s our step!
+You’ve got to say the password.
+I’m not allowed to talk to you. Good day.
+Sh! I’m hiding! Go away!
+Have you got anything to eat?
 # self child
-I’m six. I was five, but it was for ages.
-My father’s on a ship. He’s bringing me a knife. He said a small one.
-I had a goose. We don’t talk about the goose.
-I know a word that you’re not allowed to say. I can’t tell you which one it is.
-When I’m big, I’m going to be a horse. Or an archer. Or have a stick.
-My tooth came out. I put it in the wall. The wall’s got four now.
+I’m six. I’m nearly seven.
+My father’s on a ship. He’s bringing me a knife.
+We had a goose, and then it was a feast. I didn’t know it was going to be her.
+I can count to a hundred. Do you want to hear? One, two, three …
+I know a bad word. My brother told me.
+I’ve got a loose tooth. Look. Look!
+When I’m big I’m going to be a horse.
+My sister says I was found in a jar.
 # work child
-You can hold my beetle. I can’t pay you.
-You could be the donkey. Nobody ever wants to be the donkey.
-My mother says that my father works. He isn’t here, though.
+You can play with us. But you’ve got to be the Spartan.
+You can hold my beetle.
+I don’t know. My mother’s got lots. Ask her.
 # greet tutor
-Good day. If you see a boy with one sandal, he’s mine. He belongs to them, I mean, but he’s mine.
-Good day. Speak quietly. He’s learning, and it startles him.
-Good day, sir. I’m on my way to school. I’ve been going there for twenty-six years, and I still can’t read.
-A moment. Leave the dog alone! Good day.
-Good day. I carry the lyre, the tablet and the blame.
+You haven’t seen a boy with one sandal, have you?
+Say good day to the man. Well, he’s shy.
+Leave that dog alone! Good day.
+Good day. We’re late. We’re late every single day.
+Don’t put that in your mouth! I’m sorry. Good day.
+I’ve got his lyre and his tablet and his lunch, and now he wants to be carried.
 # self tutor
-I fell off a ladder, and the master said, well, now he’ll do for the boys.
-This is the third one. The first two are captains. They nod to me from the other side of the street.
-I may hold him by the ear. It’s in the arrangement. I hold him by the hand.
-I sit at the back while the master beats Homer into them. A good deal of it has gone into me.
-When he’s eighteen he’ll be a man, and I’ll be the old fellow who carries things.
+I fell off a ladder, so they put me with the boys.
+This is the third one I’ve had. The other two are grown up.
+I’m not allowed to hit him. He knows that.
+I’ve been going to school every day for twenty-six years. I still can’t read.
+He can’t do his letters, and they’ll say it’s my fault.
+He’s not a bad boy. He gave me half his egg this morning.
 # work tutor
-If you’ve a bad leg and a good temper, there’s always somebody’s son.
-Don’t take a post in a house with a stepmother. That’s all I know, and it took me twenty years.
+If you had a bad leg, they might give you a boy to look after.
+Not at our house. They’d sell me if they could.
 # greet archer
-Move along. No, you may stand. But stand along.
-Good day. I am asking everybody. Is this your dog?
-Day. You go that way. I say it to all. That way is good.
-Good day. I am not cold. I am asked this each day. These are trousers.
-You I have seen. By the ship sheds. You did nothing. I remember.
-Go by, go by. Good health. Go by.
+Good day. Go on, please. Go on.
+Is this your dog? Whose dog is this?
+Not here. No standing here. Good day.
+Good day. Yes, trousers. Everybody asks.
+You have seen a man run past? With a cheese?
+No fighting? Good. Good day.
 # self archer
-I have three hundred brothers here. We have one language and no mothers.
-The city bought me. The whole city. I look at them in the square and I think, which part is yours?
-They laugh how I speak. In my own speech I am very funny. You must take my word.
-At home we shoot from the horse. Here I shoot nobody, from the feet.
-I have a tent on the hill, and from it I see the sea. It is the wrong sea.
+I am from the north. It is far. There is much grass.
+We live in tents, on the hill. In summer good, in winter no.
+In the Assembly I tell them, sit down. They do not sit down.
+The city bought us, three hundred. Two of them owe me money.
+People laugh how I talk. My mother would laugh also.
+I have a bow. Here I never use it. I clean it.
 # work archer
-You must be bought. It is not difficult. I do not advise.
-Ask the clerk of the Council for the street-cleaning. He owes me one kindness.
+You cannot. They must buy you.
+Ask the clerk, in the Council house. He knows.
 # greet guard
-Halt. No, go on. I only wanted to say it.
-Good day. Don’t lean on the shield, it isn’t mine.
-Day. All quiet. It’s the only thing it ever is.
-Say your business. Good day? That’s not business. Good day.
-Good day. Is there a smell of fish from that door, or am I dreaming on my feet?
+Good day. Move along, please, you can’t stand there.
+Anything in the bag? No? Go on, then.
+You haven’t got any water on you, have you?
+Good day. All quiet.
+Is it long till supper?
+Halt! No, it’s all right. I thought you were somebody else.
+My feet are killing me.
 # self guard
-I make shields. That’s my trade. Then they gave me one, and I saw where I’d been doing it wrong.
-Two nights on, one off. My wife says that she’s married to a helmet.
-I’m fifty-two. They said, only the walls. I said, they’re long walls.
-I can sleep standing. I was a year in Potidaia. There you learned to sleep freezing.
-I count the fires at Dekeleia. When there are more, I say so. When there are fewer, I don’t say it aloud.
+I make shields, really. They’ve put me on this till the spring.
+It’s two nights on and one off. My wife’s forgotten what I look like.
+I’m fifty-two. I thought I’d done with all this.
+You count their fires, that’s the job. It was thirty-eight last night.
+The helmet’s my brother’s. It’s too big for me. I’ve put wool in it.
+It’s not the Spartans that get you, it’s the cold.
 # work guard
-Take my place till supper. I’m joking. What would you want for it?
-They’ll take any man for the wall who can stay awake. They’ve stopped asking about the other things.
+They’ll take you for the wall. Ask the captain, up those steps.
+Do you want my turn tonight? No, I can’t, they’d have my head.
+There’s always carrying. Stones, mostly.
 # greet farmer
-Good day. Is it always this loud? Every day?
-Good day. You’re standing on dirt, there, and nobody’s growing anything in it. It hurts me to look.
-Good day. We’re only here for now.
-Day. Do you smell that? Rain. No. It’s a tanner.
-Good health. You’ve got a farm? No. Nor have I. Good health.
-Good day. I say it to everybody. At home I knew who I was saying it to.
+Is it always this loud here?
+Good day. We’re only here until it’s over.
+Good day. You don’t know where I can get hay, do you?
+Do you smell that? That’s rain.
+I’m looking for my cousin’s house. All the doors look the same!
+Have you seen what they want for a leek here? It’s robbery!
 # self farmer
-I had sixty olives at Acharnai. I can tell you about each one, if you’ve got the afternoon.
-We live in a tower on the wall. Four families. You learn who snores.
-I plough the bit by the ditch. It’s nine paces long. The ox takes three to turn round, so I borrowed a smaller ox.
-Seven years. My youngest thinks that a farm is a kind of story.
-I bury an onion here and there. In case. You’d be surprised what you find in this city in spring. That’s me.
-When it’s clear I go up on the wall and look at my roof. Somebody’s mended it. I don’t know how to feel about that.
-I brought the door with me. The whole door. It’s leaning on a wall in the Pelargikon, and we go round it.
+We’ve got a place at Acharnai. We had. Sixty olives.
+We’re living in a tower on the wall, four families. There’s always somebody coughing.
+I’ve got a bit of ground by the ditch. It’s nine paces. I’ve put beans in.
+My youngest’s never seen the farm. She keeps asking me if it’s true about the well.
+You can see my roof from the wall. Somebody’s mended it.
+I had to sell the ox. I’d rather not talk about it.
+I can’t sleep here. It’s the people overhead.
 # work farmer
-Can you prune? Can you graft? No. Nobody here can do anything. They can all talk.
-There’s picking when the olives turn. Inside the walls it’s forty trees and four hundred pickers.
-I’d hire you tomorrow. First I’d need the field.
+You could come and pick, when the olives are ready. There’s not many left.
+I’d take you on, if I had a field.
+Can you prune? They all tell me they can, and then I’m left with a stick.
 # greet drover
-Good day. Go round behind, not in front. He’s shy in front.
-Stand still a moment, they think that you’re a gate.
-Good day. If one follows you, it’s the brown one, and I want her back.
-Whoa. Not you. Good day.
-Mind your cloak. She’s had two today.
-Good day. You take that side of the street. We’ll be wanting the rest.
+Not behind him! He kicks!
+Get up! Get up, you lazy beast! Not you. Good day.
+If the brown one follows you, just push her.
+Mind your cloak! She’ll have it!
+Whoa! Stand still! Good day.
+Come on, it’s only a gutter! He won’t go over it. Good day.
+You haven’t seen a goat, have you? White, with one horn?
+Are you going to walk, or do I have to carry you? Good day. I meant him.
 # self drover
-I walk at the pace of the slowest. You see more. Mostly you see the same tail.
-He was my father’s donkey. He still looks round for him at the corner.
-I sleep in the straw at the gate, with one hand on a hoof. If they go, I go.
-In from the Marathon side with these. By the hills, at night. Tell nobody, they’ll put a tax on the hills.
-I sold the best one yesterday. I’ve been short-tempered all day, and there’s nobody to say sorry to.
+We came in over the hills, in the night. You can’t use the road.
+He’s fourteen years old, and he’s never once done what I told him.
+I sleep at the gate with them. If I don’t, they’re gone in the morning.
+I’ve sold two today. I wanted to sell four.
+It’s two days from Marathon with goats. On your own it’s one.
+That one’s not for sale. My wife’s fond of her.
 # work drover
-Can you whistle? Through the teeth, low. No. That’s for dogs.
-Walk behind them to the Sacred Gate, and I’ll give you an obol. If you still have shoes, I’ll give you two.
+You could walk behind and push the ones that sit down. It’s an obol.
+Do you know about goats? No? Then no.
 # greet rower
-Day. Which bench? No, don’t tell me. Low. You duck when there’s nothing there.
-Good health. They haven’t paid us. I say it to everybody, in case it’s you.
-Good day. Is the ground moving, or is it only me?
-Brother. Sit down, or lean. Nobody who’s rowed ought to stand for nothing.
-Good day. If you’ve a fig on you, I’m your oldest friend.
-Day. I’ve a cushion for sale. Hardly sat on. That’s a lie.
+Have they paid you? They haven’t paid us.
+What ship?
+Good day, brother. You haven’t got a drink on you?
+Don’t sit there, that’s pitch.
+Is it me, or is the ground going up and down?
+We’re off as soon as the wind drops.
+I’m not sitting down. I’ve sat enough.
 # self rower
-I was on the Eleutheria. She’s a good boat. She leaks like a cook.
-My hands won’t close, and they won’t open. They’re the shape of an oar. I hold my cup with two.
-I can’t sleep in a bed. There’s nobody’s knees in my back.
-Three obols a day, they said. Half now, half when we’re home. I’m home.
-I’ve been to nine islands, and I couldn’t tell you what one of them looks like. I row backwards.
-There were a hundred and seventy of us. I knew nine of them. The nine that I could smell.
+I’ve been at it for six years. My hands don’t shut any more. Look.
+They owe me for three months.
+I’ve been to Samos and Chios and Lesbos, and all I ever saw was the man in front.
+I can’t sleep in a bed. It’s too quiet.
+Somebody pinched my cushion at Samos. That was a good cushion.
+I send half of it home to my mother. She thinks I’m a marine.
 # work rower
-Can you pull? They’ll take you at Zea tomorrow, and they won’t ask what you’re running from.
-Go to the ropewalk. It’s dry, and you’re only going backwards again. You’ll feel at home.
-The ship sheds want pitch-boys. You’ll smell of it till you’re married, and after that you’ll hear about it.
+Go to Zea in the morning. They’re taking everybody.
+Ask at the rope-walk. At least it’s dry.
+They want people for the pitch. You don’t get the smell out, though.
 # greet metic
-Good day. I pay my tax, before you ask.
-Good health. You’re not from here either. You looked up at the corner to see which way was the sea.
-Good day, friend. I say friend. It costs nothing, and you can’t be fined for it.
-Day. You buy? You sell? No? Then you talk. Good. It’s cheap.
-Good day. Twenty-two years in this street, and they still ask me how I like it.
+Good day. Come in, come in, we’re open.
+Careful, that’s sharp.
+I’ll be with you in a moment.
+Good day, friend. You’re not from here either, are you?
+Have you got a pot that wants mending? I do knives as well.
+I’ve got to get this finished before it’s dark.
+It’ll be ready tomorrow! Oh, you’re not him. Good day.
 # self metic
-I came for one summer. I’ve buried a wife here. A whole dead woman, and they tell me I’m a guest.
-A drachma a month for the right to breathe. I calculate that I breathe better than most.
-I need a citizen to speak for me in court. Mine’s deaf. It’s cost me two cases, and it’s won me one.
-My son was born by the Eridanos. He talks like a fishwife, and he can’t own the roof he’s under.
-I’ve rowed for them, and I’ve sewn sails for them. At the feast I carry a tray. I carry it very well.
-In my city we had a square, too. Smaller. Better plums.
+I’ve been here for twenty-two years. They still ask me how I like it.
+It’s a drachma a month for us, just for living here. And then I pay the same as everybody else on top.
+My son was born here. He says I’ve got an accent.
+I’ve mended that roof three times, and it isn’t mine. We’re not allowed to buy.
+My brother keeps asking when I’m coming home. I don’t know what to tell him.
+We’ll have to row again in the spring. They’ve been round already.
 # work metic
-You work with your hands? Then come to us. A citizen will hire you too, but he’ll be ashamed of it, and it comes off your pay.
-There’s a man from Phokaia with a wool store. Say that I sent you. No. Say that you never met me. That’s better.
-Learn weights. Everybody can carry. Nobody can count.
+You could work the bellows. It’s hot, but it’s two obols.
+Can you sew? Sails, I mean. No? Come back if you learn.
+I’ve got two people already, and nothing for them to do.
 # greet foreigner
-Forgive me. Which one is the temple? They are all the temple.
-Good day! Is it true that you talk about everything before you do it?
-Good health. I was told to see the ships, the goddess and the fish. I’ve seen the fish.
-Good day. A man sold me this. What is it?
-Ah, somebody who stops. I’ve asked nine people. They all began with, well, what do you mean by it?
+Excuse me, where’s the harbour? Is it far?
+Which is the famous one? They’re all temples!
+Good day. Is there anywhere to eat round here?
+I can’t help you, I’m not from here.
+A man’s just sold me this. What is it?
+Good day. Do you know an inn? One without fleas?
 # self foreigner
-From Kos. I came to buy oil, and I’ve bought a cloak, two cups and a cold.
-From Kyrene. It’s hot, and there are more sheep than words. I miss both.
-I’m from Chios. We were your friends, then we weren’t. My brother’s for you and I’m for selling wine.
-I came for the plays. They told me that they’re in spring. I’ll wait. What do people do till then?
-At home I’m somebody. There’s a bench with my name on it. Here I hold my own coat.
+I came to buy oil. I’ve been here a month, and I still haven’t got any oil.
+I only wanted to see the temples. And now there’s no ship back.
+I’ve been up and down that hill twice today. My feet are finished.
+It’s much louder than at home.
+They made me pay twice at the harbour. Is that usual?
+The fish is good. I will say that.
 # work foreigner
-I have no work, but I’ll give you an obol if you tell me what everybody’s so angry about.
-You could carry my bag. Not far away with it. With me.
+I don’t know, I’m sorry. I’m only visiting.
+You could carry my bag to the inn. I’d give you an obol.
 # greet priestess
-Good health. Is that mud? Then wipe it off before you go in, and not on the step.
-Good day. If you’ve come to ask her for something, everybody has. If you’ve come to say thank you, come through.
-Good health. Stand a little to that side. I’ve just swept the other.
-Good day. Have your hands touched blood, birth or fish? Fish is all right.
-Quietly, please. I’ve a goat here who doesn’t know yet.
+Wipe your feet, please.
+Good day. No food inside, please.
+Good day. Have you come to sacrifice, or only to look?
+Not so loud, there’s somebody praying.
+Mind the step, I’ve just washed it.
+Could you hold that door for me?
 # self priestess
-I was drawn by lot. Out of all of them. My mother-in-law hasn’t spoken to me since, so there’s a blessing already.
-I get the skins, a leg from each, and the cold in my knees.
-People think that I talk to her. I sweep. Now and then I notice that I’m not alone.
-I have the key. It’s as long as my arm. When I come in at night my husband says, who goes there.
-Somebody left a wooden foot last week. A good one. I do hope that he’s walking.
+They drew my name out. I’d only gone along with my sister.
+I get the hides, and a leg from each. We can’t eat all that!
+I’ve got the only key. It’s so heavy that I’m getting crooked.
+People leave things on the step. There was a wooden foot last month.
+It’s mostly ashes. Somebody’s got to carry them out. Nobody tells you that beforehand.
+My husband has to get his own supper when there’s a feast. He tells everybody.
 # work priestess
-She wants her steps scrubbed before the feast. I can offer you a sausage and a clear conscience.
-Carry the baskets behind the procession, and look at the ground. You’d be good at it. That wasn’t an insult.
+You could wash the steps before the feast. There’d be a sausage in it.
+We need somebody to hold the animals. Are you good with goats?
 # greet seller
-Good day! Feel that. Go on. No, the top one.
-What are you looking for? I’ve got it. If I haven’t, you don’t want it.
-Good day. For you, the price. For him behind you, another price.
-Don’t just look. Looking wears them out.
-Good day. You’ve the face of a man who beats people down. I’m already sad.
-Three left. There were three left this morning too, but I’ve been lucky with the word left.
-Come closer. It’s cheaper if I don’t have to shout it.
+Good day! What can I get you?
+Good day! Have a look, it doesn’t cost anything.
+Don’t squeeze it, please.
+Two for an obol! All right, three!
+For you I’ll take a bit off.
+Not that one. That one’s got a mark on it. Take this one.
+If you’re not buying, would you stand to one side?
+I’m just packing up. What did you want?
 # self seller
-I sit here from dawn till the shade’s gone, and I know the feet of the whole city. Yours have been a long way.
-My mother had this pitch. She’d sell a man his own hat.
-I’ve been fined for a short measure. It was the measure’s fault. It’s been in the sun.
-Citizens say that it’s shameful to sell. Then they come and buy, and it’s suddenly not shameful at all.
-I lost a tooth over this spot. The other woman lost two. Good morning, dear! That’s her.
-If it rains, I pay for the pitch and sell nothing. If it doesn’t, they say that the figs are dry.
+I’ve had this place for sixteen years. My mother had it before me.
+I’m here from when it gets light till it gets dark, and my legs know it.
+They fined me last month for a short measure. It was a new measure!
+I haven’t sold a thing since noon. It’s the wind. People don’t stop.
+The woman next to me sells exactly the same as I do. We don’t speak.
+If it rains, I’ve paid for my place, and I take it all home again.
 # work seller
-Can you shout? Let me hear. That’s talking.
-Mind the stall while I see a man about a drain. If anybody offers less than three, look hurt.
-There’s fetching from the harbour every other day. You leave in the dark and come back in the heat, and I complain. That’s the post.
+Could you mind the stall for me while I … no. No, better not.
+Somebody’s got to fetch it up from the harbour. It’s an obol, and you’re off before it’s light.
+Can you shout? Go on, then. No, louder.
 # more *
-Still here? You’ll take root.
-We’ve said good day. How much better can it get?
-I’ve told you all I know. I’ve told you some that I don’t.
-Ask me tomorrow. I’ll have had time to make something up.
-You’re the most polite nuisance I’ve met this week.
-I’ve a pot on the fire. In a manner of speaking.
-No, truly. Good day.
-That’s the bottom of the jar. There’s only grit after that.
-One more, and I’ll have to ask you to supper, and there isn’t any.
-You could try talking to that wall. It’s from an older family.
+I’ve got to get on, I’m afraid.
+I really can’t stop now.
+That’s all I know, honestly.
+Ask somebody else, would you? I’m busy.
+Was there anything else?
+Not now. Another time.
+You do ask a lot.
+I’ve told you everything. There isn’t any more.
+I’m sorry, somebody’s waiting for me.
+Good day! I did say good day.
 # bye *
+Good day.
+Good health to you.
 Go well.
-Good health to you. Mind the step.
-Go well. If you hear better, come and tell me.
-Go on, then. The day won’t walk itself.
-Good health. Keep to the shady side.
-Go well. I had something else to say. It’s gone.
-Good day, then. Or good evening. One of them.
-Go well. And tie that sandal.
-Go well, friend. If I said anything wrong, I’ll have forgotten by tonight.
-Good health. And eat something.
+Good day, then.
+Go well. Look after yourself.
+Mind how you go.
+Good health. I’ve got to get on.
+All right, then. Good day.
+And you. Go well.
+Good day. Mind the cart!
+Go well. I’m glad you stopped.
+Good day to you.
 # bye maid,servant,water,porter
-Go well. I’ll run now, and then I was never here.
-Good health. You didn’t see me sit down.
-Go well. That was the longest rest I’ve had since the new moon.
+I’ve got to run. Good day!
+Go well. They’ll be shouting for me.
+Good day. That was a nice rest.
 # more child
-I have to go. No, I don’t. I just said it.
-That’s all the things I know. There’s one more, but it’s a secret.
-You ask a lot. You’re like me.
+I’ve got to go home now.
+I don’t know any more.
+You ask a lot of questions.
 # bye child
-Bye! The beetle says bye.
-You’re going? People always do, just when it gets good.
+Bye!
+Bye! Come back tomorrow!
 # bye elder,juror
-Go well. Slowly. It’s where everybody ends up anyway.
-Go, go. I’ll be here. It’s what I do.
+Good day, good day. What did he say his name was?
+Go well. Remember me to your father.
 `;

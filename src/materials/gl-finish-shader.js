@@ -656,6 +656,22 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float edge=abs(vAfUV.x-.5)*2.;
       depth=1.-.69*smoothstep(.56,.96,edge-wash*.35);
     }
+    if(afStyle==7){
+      // The plate is a photograph of a whole roof. What stands upright or looks down is the end or the underside of a tile:
+      // plain fired clay, of which only the mottling stays.
+      float end=max(1.-smoothstep(.20,.42,abs(N.y)),1.-smoothstep(-.40,-.15,N.y));
+      depth*=mix(1.,.16,end);
+      if(vAfUV.x>30.){
+        // The edge of a coping (copingGeo): one tile beside the other, each from its own place in the kiln, a joint between
+        // them, and a rounded lip below that casts its line.
+        float at=(vAfUV.x-40.)/.46,wide=max(fwidth(at),.0005),tileId=floor(at),up=vAfUV.y-23.;
+        float hue=fract(sin(tileId*12.99)*43758.55)-.5,clear=1.-smoothstep(.15,.7,wide);
+        float gap=(1.-smoothstep(.010,.022+wide,abs(fract(at+.5)-.5)))*min(1.,.03/wide);
+        float under=1.-smoothstep(.0,.045+fwidth(up),abs(up-.035));
+        colorScale*=(vec3(1.)+clear*hue*vec3(.16,.22,.26))*(1.-.52*gap)*(1.-.20*under);
+        relief-=.004*gap;roughnessFactor+=.06*hue*clear;
+      }
+    }
     #ifdef AF_CLAY_PANEL
       // Keep the mottling of the clay plate. Its photographed joints
       // have different dimensions from the individual pans below.

@@ -4,10 +4,13 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {T,dressed} from './support/hero-rig.mjs';
 const {body,motion}=await dressed(),{body:B,chiton:C}=body.parts,rest=B.geometry.userData.rest,cp=C.geometry.attributes.position,ci=C.geometry.index,use=[],tris=[];
 for(let i=0;i<rest.length/3;i++)if(rest[3*i+1]>.66&&rest[3*i+1]<.93&&Math.abs(rest[3*i])<.24)use.push(i);
+// His body has dense rings of points above the knee and wide ones at the hip. Each square centimetre counts once, so that the share is one of skin and not of points.
+const cells=new Set(),every=use.splice(0);for(const i of every){const k=[0,1,2].map(k=>Math.floor(rest[3*i+k]/.014)).join();if(!cells.has(k)){cells.add(k);use.push(i)}}
 for(let i=0;i<ci.count;i+=3){const t=[ci.getX(i),ci.getX(i+1),ci.getX(i+2)];if(cp.getY(t[0])<1)tris.push(t)}
 const ray=new T.Ray(),hit=new T.Vector3(),v=new T.Vector3();
 function bare(){
-  body.pose.write();body.root.updateMatrixWorld(true);B.skeleton.update();C.skeleton.update();
+  body.pose.write();body.root.updateMatrixWorld(true);B.skeleton.update();
+  // The cloth has no bones of its own any more: its points hang on the net of hero-loom.js, reckoned as the shader does.
   const M=body.root.matrixWorld.clone().invert().multiply(B.matrixWorld),memo=[],at=i=>memo[i]??=C.getVertexPosition(i,new T.Vector3()),boxes=tris.map(t=>{const p=t.map(at);return [p,new T.Box3().setFromPoints(p)]});let bad=0;
   for(const i of use){
     B.getVertexPosition(i,v).applyMatrix4(M);const s=rest[3*i]>0?'L':'R',h=body.pose.P(s+'_Thigh'),d=body.pose.P(s+'_Calf').clone().sub(h),o=h.clone().addScaledVector(d,T.MathUtils.clamp(v.clone().sub(h).dot(d)/d.lengthSq(),0,1)),e=v.clone().sub(o),len=e.length();

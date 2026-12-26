@@ -72,6 +72,9 @@ const onTop = (c, x, z) => {
   return Math.abs(dx * c.cosR - dz * c.sinR) <= c.halfW + .06 && Math.abs(dx * c.sinR + dz * c.cosR) <= c.halfD + .06;
 };
 
+/** m/s: so fast he is let out of a solid thing that he already stands in. */
+const GLIDE = 2.4;
+
 export class StreetWalkerController {
   constructor(
     engine,
@@ -560,6 +563,20 @@ export class StreetWalkerController {
     } else {
       this._desiredArmDist = THREE.MathUtils.clamp(next, this._armMin, this._armMax);
     }
+  }
+
+  /**
+   * Out of what is solid. A man who walks into a wall is pushed back by no more than the step he made; but beside a stair's
+   * cheek the wall becomes solid only when his feet come below its top, and he stands in it already: that used to throw him half
+   * a metre aside from one picture to the next. Beyond his own step he is moved at GLIDE and is out in a few pictures.
+   */
+  _clearOf(x, z, tall, velocity, step, dt) {
+    const res = this.collisionWorld.resolveCapsule(x, z, this._feetY, this.playerRadius, tall, velocity);
+    if (res.hitCount) {
+      const dx = res.x - x, dz = res.z - z, push = Math.hypot(dx, dz), most = 1.5 * step + GLIDE * dt;
+      if (push > most) { res.x = x + dx * most / push; res.z = z + dz * most / push; }
+    }
+    return res;
   }
 
   _groundYAt(wx, wz) {
@@ -1115,8 +1132,8 @@ export class StreetWalkerController {
       return;
     }
 
-    // Freeze locomotion & look cleanly while Map modal is open
-    if (modalOpen) {
+    // Freeze locomotion & look cleanly while Map modal is open. `stepping`: a page has him take a step himself (life/wear/aisle.js).
+    if (modalOpen && !this.stepping) {
       this._wasModal = true;
       this.velocity.multiplyScalar(Math.max(0, 1 - clampedDt * 14));
       this._syncCameraToWorld(0, clampedDt);
@@ -1213,7 +1230,7 @@ export class StreetWalkerController {
       this.isCrouching = false;
     }
 
-    const immersion = THREE.MathUtils.smoothstep(this.seaLevel - this._feetY, .015, 1.28);
+    const immersion = THREE.MathUtils.smoothstep(this.seaLevel - this._feetY, .015, 1.0);
     if (immersion > .45) this.isCrouching = false;
     const isSprinting = wantsSprint && !this.isCrouching && immersion < .12;
     const baseMaxSpeed = isSprinting
@@ -1311,9 +1328,7 @@ export class StreetWalkerController {
 
         // First resolve solid wall, house, closed-door, monument, tree & ox-cart collisions!
         if (this.collisionWorld) {
-          const res = this.collisionWorld.resolveCapsule(
-            nextX, nextZ, this._feetY, this.playerRadius, tall, this.velocity
-          );
+          const res = this._clearOf(nextX, nextZ, tall, this.velocity, vLen0 * subDt, subDt);
           nextX = res.x;
           nextZ = res.z;
           if (res.hitCount > 0) {
@@ -1362,9 +1377,7 @@ export class StreetWalkerController {
               let candX = curX + tDx + nx * 0.035;
               let candZ = curZ + tDz + nz * 0.035;
               if (this.collisionWorld) {
-                const cRes = this.collisionWorld.resolveCapsule(
-                  candX, candZ, this._feetY, this.playerRadius, tall, null
-                );
+                const cRes = this._clearOf(candX, candZ, tall, null, stepLen + 0.035, subDt);
                 candX = cRes.x;
                 candZ = cRes.z;
                 if (cRes.hitCount > 0) this.lastCollision = cRes;
@@ -1398,9 +1411,7 @@ export class StreetWalkerController {
               let candX = curX + rx;
               let candZ = curZ + rz;
               if (this.collisionWorld) {
-                const cRes = this.collisionWorld.resolveCapsule(
-                  candX, candZ, this._feetY, this.playerRadius, tall, null
-                );
+                const cRes = this._clearOf(candX, candZ, tall, null, stepLen + 0.035, subDt);
                 candX = cRes.x;
                 candZ = cRes.z;
                 if (cRes.hitCount > 0) this.lastCollision = cRes;
@@ -1445,9 +1456,7 @@ export class StreetWalkerController {
       this.worldPos.z = curZ;
     } else if (this.collisionWorld) {
       // Even when idle, gently push player out if a rolling ox-cart or closing door overlaps!
-      const res = this.collisionWorld.resolveCapsule(
-        curX, curZ, this._feetY, this.playerRadius, tall, null
-      );
+      const res = this._clearOf(curX, curZ, tall, null, 0, clampedDt);
       if (res.hitCount > 0) {
         this.worldPos.x = res.x;
         this.worldPos.z = res.z;

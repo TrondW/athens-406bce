@@ -9,14 +9,16 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export async function feelRig(){
   let land=()=>0;
   const rig=await buildRider({world:new AthensCollisionWorld(),floor:(x,z)=>land(x,z)}),{hero}=rig,{pose}=hero.body;
-  // Two points of the sole on the foot bone, taken from the standing body.
+  // Two points of the sole on the foot bone, and the tips of the toes on the toe bone, taken from the standing body.
   pose.rest();pose.refresh?.();const sole={};
   for(const s of ['L','R']){
     const A=pose.P(s+'_Foot').clone(),B=pose.P(s+'_Toe0').clone(),inv=pose.Q(s+'_Foot').clone().invert(),d=B.clone().sub(A).setY(0).normalize();
-    sole[s]={ball:new Vector3(B.x,0,B.z).sub(A).applyQuaternion(inv),heel:A.clone().addScaledVector(d,-.055).setY(0).sub(A).applyQuaternion(inv)};
+    sole[s]={ball:new Vector3(B.x,0,B.z).sub(A).applyQuaternion(inv),heel:A.clone().addScaledVector(d,-.055).setY(0).sub(A).applyQuaternion(inv),
+      tip:B.clone().addScaledVector(d,.068).setY(0).sub(B).applyQuaternion(pose.Q(s+'_Toe0').clone().invert())};
   }
   const world=(p,m)=>{const c=Math.cos(m.yaw),s=Math.sin(m.yaw),k=m.scale;return new Vector3(m.x+k*(p.x*c+p.z*s),m.y+k*p.y,m.z+k*(p.z*c-p.x*s))};
-  rig.soles=()=>['L','R'].map(s=>{const Q=pose.Q(s+'_Foot'),A=pose.P(s+'_Foot');return {ball:world(sole[s].ball.clone().applyQuaternion(Q).add(A),hero.motion),heel:world(sole[s].heel.clone().applyQuaternion(Q).add(A),hero.motion)}});
+  rig.soles=()=>['L','R'].map(s=>{const Q=pose.Q(s+'_Foot'),A=pose.P(s+'_Foot');return {ball:world(sole[s].ball.clone().applyQuaternion(Q).add(A),hero.motion),heel:world(sole[s].heel.clone().applyQuaternion(Q).add(A),hero.motion),
+    tip:world(sole[s].tip.clone().applyQuaternion(pose.Q(s+'_Toe0')).add(pose.P(s+'_Toe0')),hero.motion)}});
   rig.World=AthensCollisionWorld;rig.land=f=>{land=f};return rig;
 }
 const codes={walk:['KeyW','AltLeft'],jog:['KeyW'],run:['KeyW','ShiftLeft']};

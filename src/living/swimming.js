@@ -65,7 +65,7 @@ export class Swimmer{
 
 // ---- the body ----
 /** Values that come round again, by the phase of the stroke: no corners. rows: [phase, value ...]. */
-class Round{
+export class Round{
   constructor(rows){
     this.t=rows.map(r=>r[0]);this.x=rows.map(r=>r.slice(1));const n=rows.length;this.m=this.x[0].length;this.out=new Array(this.m);
     this.d=this.x.map((_,i)=>{const a=(i+n-1)%n,b=(i+1)%n,h=(this.t[b]-this.t[a]+1)%1;return this.x[i].map((_,k)=>(this.x[b][k]-this.x[a][k])/h)});

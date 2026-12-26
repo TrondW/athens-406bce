@@ -16,26 +16,34 @@ function night(stage,couch,{morning=false,reduced=false,aspect=16/9}={}){
   plot.stage=stage;rig.up('KeyW');hero.locks.clear();w.reducedMotion=reduced;engine.camera.aspect=aspect;const b=bedside(stage,couch);
   w.enterAt(...(morning?b.stand:homeAt(5.6,-6.95)),HOME.yaw-Math.PI/2,-.1);w.setThirdPerson(true);if(!morning)for(let i=0;i<60;i++)w.update(step);
   const rows=[];let page=null,t=0,gone=null;const go=s=>{for(const end=t+s;t<end;t+=step){w.update(step);hero.body.root.updateMatrixWorld(true);const m=hero.motion,p=hero.body.pose,H=p.P('Head').clone().applyMatrix4(hero.body.root.matrixWorld),[ox,oz]=engine.floatingOrigin.worldToLocalXZ(0,0),q=lens(),l=w.lookDir;
-    rows.push({t,q,l:[l.x,l.y,l.z],k:hero.bed?.k.x??0,state:hero.bed?.state??'',head:[H.x-ox,H.y,H.z-oz],stone:inStone(world,q,.05),keep:hero.body.keep.value,o:{x:q[0],y:q[1],z:q[2],dx:l.x,dy:l.y,dz:l.z,fov:engine.camera.fov},hip:p.P('Pelvis').y+m.y-HOME.level})}};
+    rows.push({t,q,l:[l.x,l.y,l.z],k:hero.bed?.k.x??0,state:hero.bed?.state??'',head:[H.x-ox,H.y,H.z-oz],stone:inStone(world,q,.05),keep:hero.body.keep.value,o:{x:q[0],y:q[1],z:q[2],dx:l.x,dy:l.y,dz:l.z,fov:engine.camera.fov},hip:p.P('Pelvis').y+m.y-HOME.level,neck:p.P('Head').y-p.P('Pelvis').y,shut:m.shut??0,bag:m.jolt.laid.took>0&&m.jolt.laid.u>0})}};
   const ok=hero.rest(b,{seated:morning,then:morning?null:()=>{page=t;hero.locks.add('page')}});assert.ok(ok);
-  if(!morning){go(4);assert.ok(page!==null,'the page never opened');hero.locks.clear();hero.bed.slept()}
-  const up=t;go(4.6);const stood=t;rig.down('KeyW');go(3);rig.up('KeyW');gone=t;w.reducedMotion=false;
+  if(!morning){go(7);assert.ok(page!==null,'the page never opened');hero.locks.clear();hero.bed.slept()}
+  const up=t;go(7.6);const stood=t;rig.down('KeyW');go(3);rig.up('KeyW');gone=t;w.reducedMotion=false;
   const jerk=(from,to,k)=>{let most=0;for(let i=2;i<rows.length;i++)if(rows[i].t>from&&rows[i].t<to)most=Math.max(most,Math.hypot(...rows[i][k].map((v,j)=>v-2*rows[i-1][k][j]+rows[i-2][k][j]))/step/step);return most};
   return {rows,page,up,stood,gone,jerk,b};
 }
 for(const [stage,couch] of [[2,true],[4,false],[5,true],[7,true],[7,false]])test(`stage ${stage}, ${couch?'a couch':'a mat'}: one still picture with him in it, and softly back`,()=>{
   const {rows,page,up,stood,jerk,b}=night(stage,couch),still=rows.filter(r=>r.k===1);
-  assert.ok(page<3,'he waits '+page+' s for the page');assert.ok(still.length>300,'the lens stands');
+  // It was three seconds while he only sat down. He lies down now (the critic of the first round: he never lay in his bed); the page comes when he is half down.
+  assert.ok(page<(couch?4.6:3),'he waits '+page+' s for the page');assert.ok(still.length>300,'the lens stands');
   for(const r of still){assert.ok(Math.hypot(r.q[0]-still[0].q[0],r.q[1]-still[0].q[1],r.q[2]-still[0].q[2])<1e-6);const [x,y,ahead]=inPicture(r.o,r.head,16/9);assert.ok(Math.abs(x)<.6&&Math.abs(y)<.72&&ahead>2,`his head at ${x.toFixed(2)}, ${y.toFixed(2)}`);assert.ok(r.keep>.99)}
   const [bx,by]=inPicture(still[0].o,[b.seat[0],HOME.level+.5,b.seat[1]],16/9);assert.ok(Math.abs(bx)<.7&&Math.abs(by)<.8,'the bed is in the picture');
   assert.equal(rows.filter(r=>r.stone).length,0,'the lens in a wall');assert.equal(rows.at(-1).state,'','it is over when he has gone');
-  // Two seconds he sits there, then he stands up by himself.
-  const sat=rows.filter(r=>r.t>up&&r.hip<.70).length*step;if(couch)assert.ok(sat>1.8&&sat<3.3,'sits '+sat.toFixed(2)+' s');else assert.equal(sat,0,'on a mat he does not sit');
-  assert.ok(rows.filter(r=>r.t>up+4&&r.t<stood).every(r=>r.state==='up'&&r.k===1),'the picture holds until he goes');
+  if(couch){
+    // Down on his side with his eyes shut, up again on his elbow, a moment on the edge of the bed, and then he stands: six seconds and a half, where it was four when he only sat.
+    const lies=rows.filter(r=>r.t>up-2&&r.t<up);assert.ok(lies.every(r=>Math.abs(r.neck)<.25&&r.hip<.78),'he lies');assert.ok(lies.at(-1).shut>.9,'his eyes are shut');
+    // Since the fourth round he goes down on his heels beside the bed for his bag: his hips are low then too, and it is not sitting. Both together are a second longer at the most.
+    const low=rows.filter(r=>r.t>up&&r.neck>.5&&r.hip<.70),sat=low.filter(r=>!r.bag).length*step;assert.ok(sat>1.4&&sat<3.3,'sits '+sat.toFixed(2)+' s');assert.ok(low.length*step<sat+1,'on his heels '+(low.length*step-sat).toFixed(2)+' s');
+    const h=still.map(r=>r.head[1]);for(let i=1;i<h.length;i++)assert.ok(still[i].t-still[i-1].t>.02||Math.abs(h[i]-h[i-1])<.032,'his head falls '+(100*(h[i-1]-h[i])).toFixed(1)+' cm in a picture at '+still[i].t.toFixed(2));
+  }else assert.equal(rows.filter(r=>r.t>up&&r.hip<.70).length,0,'on a mat he does not sit');
+  // Three seconds straight ahead, and he is out in the court: the open leaf of the door and the post before it once held him between them.
+  const out=Math.hypot(rows.at(-1).head[0]-b.stand[0],rows.at(-1).head[2]-b.stand[1]);assert.ok(out>4.6,`out of bed he comes ${out.toFixed(2)} m and no farther`);
+  assert.ok(rows.filter(r=>r.t>up+(couch?6.8:4)&&r.t<stood).every(r=>r.state==='up'&&r.k===1),'the picture holds until he goes');
   assert.ok(jerk(.1,stood+3,'q')<22,'lens '+jerk(.1,stood+3,'q'));assert.ok(jerk(.1,stood+3,'l')<22,'turn '+jerk(.1,stood+3,'l'));assert.ok(jerk(.1,stood+.1,'head')<45,'head '+jerk(.1,stood+.1,'head'));
 });
-test('in the morning he sits there from the first picture on; with reduced motion the lens cuts; on a tall screen he is in the picture too',()=>{
-  const a=night(7,true,{morning:true});assert.equal(a.rows[0].k,1);assert.ok(a.rows[0].hip<.7);
+test('in the morning he lies there from the first picture on; with reduced motion the lens cuts; on a tall screen he is in the picture too',()=>{
+  const a=night(7,true,{morning:true});assert.equal(a.rows[0].k,1);assert.ok(a.rows[0].hip<.78&&Math.abs(a.rows[0].neck)<.25);
   const r=night(7,true,{reduced:true});assert.ok(r.rows.every(x=>x.k===0||x.k===1));assert.ok(r.page<1.6);
   const tall=night(7,true,{morning:true,aspect:.5});for(const x of tall.rows.filter(x=>x.k===1)){const [u,v]=inPicture(x.o,x.head,.5);assert.ok(Math.abs(u)<.95&&Math.abs(v)<.8,`${u} ${v}`)}
 });

@@ -3,6 +3,7 @@
 // the city is still being built is kept, and the opening words are read over
 // the still. Experience.start() then goes straight on. Loaded before the city
 // and independent of it: if this fails, the ordinary loading screen remains.
+import {bring} from '../core/again.js';
 import {isVisit,loadVisit,loadSettings,saveSettings} from './settings.js';
 import {load as loadGame} from '../game/save.js';
 import {where,yearOf} from './saves.js';
@@ -85,7 +86,7 @@ function build(){
   const later=page=>{state.choice=page;status.textContent='That page opens as soon as the city does.'};
   const list=async()=>{
     state.choice=null;status.textContent='';
-    let walks;try{({walks}=await import('../data/places.js'))}catch{return later('walks')}
+    let walks;try{({walks}=await bring(()=>import('../data/places.js')))}catch{return later('walks')}
     if(!root.isConnected)return;
     actions.replaceChildren(...walks.map(w=>button(w.name,'',()=>choose('walk:'+w.id,w.name+'.',w.stops[0][1]))),button('Back','',front));
     actions.querySelector('button').focus({preventScroll:true});

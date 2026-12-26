@@ -6,32 +6,33 @@ import {axes} from './hero-pose.js';
 import {emit} from './bus.js';
 import {clamp,mix,smooth,wrap} from './hero-gait.js';
 import {findHold} from './hero-climb.js';
-import {HEAVY,TURN,Swimmer,offing,stroke} from '../living/swimming.js';
+import {HEAVY,Round,TURN,Swimmer,offing} from '../living/swimming.js';
 export * from '../living/swimming.js';
 
-const {X,Y}=axes,TAU=Math.PI*2;
+const {X,Y,Z}=axes,TAU=Math.PI*2;
 const b=new Vector3(),e=new Vector3(),f=new Vector3(),th=new Vector3();
 const still=[],stood=new Vector3(),hip=new Vector3(),goal=new Vector3(),q=new Quaternion();
 /**
  * What the water does to a pose that is already drawn. pose: hero-pose.js.
  * s: Swimmer. S: the water over his origin, metres of the 1.8 m body.
- * phase: of his steps.
+ * phase: of his steps. goes: 0 he stands in it, 1 he pushes on through it.
  */
-export function afloat(pose,s,S,phase=0){
-  const w=smooth(s.w.x,0,1),d=S,wade=smooth(d,.48,.92)*(1-w);
+export function afloat(pose,s,S,phase=0,goes=1){
+  const w=smooth(s.w.x,0,1),d=S,walks=smooth(d,.48,.92)*(1-w),rests=smooth(d,.62,.98)*(1-w),wade=mix(rests,walks,goes),t=s.t;
   if(wade>.004){
-    // Arms out over the water, the weight thrown into each step.
-    const sway=Math.sin(TAU*(phase+.1));
-    for(const n of ['Spine','Spine1','Spine2']){pose.bend(n,Y,.055*sway*wade);pose.bend(n,X,.022*wade)}pose.bend('Neck',Y,-.09*sway*wade);pose.bend('Head',Y,-.07*sway*wade);
+    // Going, his arms are out over the water and the weight is thrown into each step. Standing, they lie on it and drift.
+    const sway=Math.sin(TAU*(phase+.1))*goes;
+    for(const n of ['Spine','Spine1','Spine2']){pose.bend(n,Y,.055*sway*wade);pose.bend(n,X,.022*wade*goes)}pose.bend('Neck',Y,-.09*sway*wade);pose.bend('Head',Y,-.07*sway*wade);
     for(const [side,x] of [['L',1],['R',-1]]){
-      const u=pose.P(side+'_UpperArm');goal.set(u.x+x*(.34+.03*sway*x),Math.max(d+.10,1.0)+.03*Math.cos(TAU*(phase+.1))*x,u.z+.15-.13*sway*x);
-      b.copy(pose.hold(side)).lerp(goal,wade);e.set(x*.6,-1,-.75);f.set(x*.8,-.12,.8);th.set(-x*.7,.35,.7);
-      if(wade>.45)pose.reach(side,b,{elbow:e,fingers:f,thumb:th});else pose.reach(side,b,{elbow:e});
+      const u=pose.P(side+'_UpperArm'),o=x*.9+t;goal.set(u.x+x*(.34+.03*sway*x),Math.max(d+.10,1.0)+.03*Math.cos(TAU*(phase+.1))*x,u.z+.15-.13*sway*x);
+      b.set(u.x+x*(.17+.055*Math.sin(o*.83)),Math.max(d+.004+.010*Math.sin(o*1.25),.80),u.z+.30+.050*Math.cos(o*.67+x));goal.lerp(b,1-goes);
+      b.copy(pose.hold(side)).lerp(goal,wade);e.set(x*.6,-1,-.75);f.set(x*mix(.10+.18*Math.sin(o*.83),.8,goes),mix(-.02,-.12,goes),mix(1,.8,goes)).normalize();th.set(-x*mix(1,.7,goes),.35*goes+.10*Math.sin(o*1.1)*(1-goes),mix(.15,.7,goes));
+      if(wade>.45)pose.reach(side,b,{elbow:e,fingers:f,thumb:th,turn:smooth(wade,.45,.9)});else pose.reach(side,b,{elbow:e,turn:0});
     }
   }
   if(w>.002){
     const {list}=pose;for(let i=0;i<list.length;i++)(still[i]??=new Quaternion()).copy(list[i].q);hip.copy(stood.copy(pose.P('Pelvis')));
-    pose.rest();stroke(over(pose),{S,phase:s.phase,lie:s.lie.x,time:s.t});goal.copy(pose.P('Pelvis'));
+    pose.rest();swims(pose,{S,phase:s.phase,lie:s.lie.x,time:s.t});goal.copy(pose.P('Pelvis'));
     for(let i=1;i<list.length;i++){q.copy(still[i]).slerp(list[i].q,w);list[i].q.copy(q)}
     pose.refresh();pose.move('Pelvis',hip.lerp(goal,w));
   }
@@ -39,7 +40,38 @@ export function afloat(pose,s,S,phase=0){
 }
 /** The pose as it was before the water changed it: what comes next goes on from there. */
 const standing=pose=>{if(!still.length)return;const {list}=pose;for(let i=1;i<list.length;i++)list[i].q.copy(still[i]);pose.refresh();pose.move('Pelvis',stood)};
-const over=pose=>pose._swims??={at:n=>pose.P(n),bend:(n,x,v)=>pose.bend(n,x,v),limb:(...v)=>pose.limb(...v),reach:(...v)=>pose.reach(...v),move:(n,p)=>pose.move(n,p)};
+
+/**
+ * A grown man's strokes; Mikon's are in living/swimming.js. pose lies at rest. lie: 0 he treads water, 1 he goes.
+ * Going he lies level and rolls from one side to the other with every arm, shoulders further than hips; the water stands at his
+ * chin, and once in two arms the head rolls with him and the face comes round for air, one cheek in the water. The head is not
+ * put under: on the vases it never is. As a hand goes in he is lifted a little and slides over it.
+ */
+export function swims(pose,{S,phase=0,lie=1,time=0}){
+  const up=1-lie,turn=Math.cos(TAU*(phase-.80)),roll=.54*turn*lie,tread=time*1.02,air=smooth(Math.cos(TAU*(phase-.74)),.25,.88)*lie,bob=.020*Math.sin(TAU*2*tread*.5);
+  pose.move('Pelvis',b.set(0,S+mix(-.555+bob,-.090+.018*Math.sin(TAU*(2*phase-.10)),lie),mix(-.03,-.40,lie)));
+  pose.bend('Pelvis',X,mix(.20,1.45,lie));pose.bend('Pelvis',Z,roll*.55);pose.bend('Pelvis',Y,.05*Math.sin(TAU*tread)*up);
+  for(const n of ['Spine','Spine1','Spine2']){pose.bend(n,X,mix(-.05,-.090,lie));pose.bend(n,Z,roll*.27)}
+  // He looks ahead over the water, and to his left when the left arm comes over.
+  pose.bend('Neck',X,mix(-.04,-.46,lie)+.10*air);pose.bend('Head',X,mix(-.06,-.40,lie)+.22*air);pose.bend('Neck',Z,-roll*(.60-.30*air));pose.bend('Head',Z,-roll*(.76-.44*air)+.10*air);
+  pose.bend('Neck',Y,.42*air);pose.bend('Head',Y,.72*air+.10*Math.sin(time*.7)*up);
+  for(const [side,x] of [['L',1],['R',-1]]){
+    // ---- legs: each beat begins in the hip, the knee gives and the shin whips after it; or treading, one shin after the other in a circle ----
+    const h=pose.P(side+'_Thigh'),beat=TAU*(3*phase+(x>0?0:.5)),round=TAU*tread*x+(x>0?0:Math.PI),down=.09+.25*Math.sin(beat),long=.835-.075*smooth(Math.sin(beat-1.9),-.4,1);
+    b.set(x*.015,-long*Math.sin(down),-long*Math.cos(down));e.set(x*(.17+.13*Math.cos(round)),-.60+.095*Math.cos(round+.6),.13+.21*Math.sin(round));b.lerp(e,up).add(h);
+    e.set(x*mix(.10,.62,up),mix(-1,.10,up),mix(-.10,1,up));pose.limb(side+'_Thigh',side+'_Calf',side+'_Foot',b,e);pose.bend(side+'_Foot',X,mix(.35+.22*Math.sin(round),.92+.18*Math.sin(beat-1.2),lie));
+    // ---- arms: over the water and long through it; or the forearms in flat eights, the palms leaning into each sweep ----
+    const v=ARM.at(phase+(x>0?0:.5)),s=pose.P(side+'_UpperArm'),o=TAU*(time*.92)+(x>0?0:.35),out=Math.sin(o);
+    b.set(s.x+x*v[0],S+v[1],s.z+v[2]);e.set(s.x+x*(.115+.165*out),S-.155+.035*Math.sin(2*o),s.z+.34-.05*out);b.lerp(e,up);
+    e.set(x*mix(.75,.72,up),mix(mix(.15,1.15,v[6]),-.80,up),mix(-.15,-.35,up));
+    f.set(x*mix(v[3],.18+.62*out,up),mix(v[4],-.10,up),mix(v[5],1,up));th.set(-x,mix(0,.62*Math.cos(o),up),mix(.12,.1+.5*out,up));
+    pose.reach(side,b,{elbow:e,fingers:f,thumb:th});
+  }
+}
+// One arm, from the hand going in: outwards of the shoulder, over the water, ahead of the shoulder; which way the fingers point (out, up, ahead); how far the elbow is lifted.
+const ARM=new Round([
+  [.00, .010,-.03, .54, .00,-.20, 1.0,.35],[.12, .010,-.12, .56, .00,-.30, 1.0,.20],[.27, .055,-.38, .40, .00,-.90, .45,.05],[.42,-.015,-.52, .06, -.10,-1.0,.05,.05],
+  [.55, .055,-.34,-.33, .00,-.75,-.60,.20],[.64, .125,-.05,-.40, .10,-.45,-.90,.75],[.73, .235, .17,-.22, .20,-.90,-.25,1.0],[.83, .255, .25, .08, .05,-.62, .75,1.0],[.93, .115, .14, .40, .00,-.32, 1.0,.75]]);
 
 // ---- Lykos ----
 /** Something in his arms or a horse by the rein: so far he goes in, and no further. */
@@ -90,22 +122,20 @@ export class Swim{
   plunge(height){
     const {hero:h,s}=this,w=h.walker,p=w.worldPos,d=w.seaLevel-w._feetY;if(!(d>.5*s.height))return false;
     this.feel();if(s.on){s.w.x=Math.max(s.w.x,.35);this.way=h.heading}
-    s.dip.v-=clamp(1.5*Math.sqrt(Math.max(0,height)),0,3.6);s.wet=1;s.heavy=HEAVY;this._sea()?.splash(p.x,p.z,smooth(height,.1,2.5));emit('land',{height:Math.min(height,.3),water:true});w._onFootstep?.('water',true,true);return true;
+    s.dip.v-=clamp(1.75*Math.sqrt(Math.max(0,height)),0,3.6);s.wet=1;s.heavy=HEAVY;this._sea()?.splash(p.x,p.z,smooth(height,.1,2.5));emit('land',{height:Math.min(height,.3),water:true});w._onFootstep?.('water',true,true);return true;
   }
   _sea(){if(this.sea||this.loading||!this.hero.body)return this.sea;this.loading=import('./hero-ripples.js').then(m=>{this.sea=new m.Ripples(this.hero)}).catch(e=>console.warn('[swim]',e));return null}
   /** After the pose of the picture is drawn, before it goes to the bones. */
   draw(dt,m){
     const {s,hero:h}=this,w=h.walker,p=w.worldPos;if(s.depth<=0&&s.w.x<.002&&s.wet<=0){if(this.damp){this.damp=0;this.soak(0)}this.sea?.step(dt);return}
     const sea=this._sea(),k=m.scale,lift=(s.swell(p.x,p.z)+s.dip.x)*smooth(s.w.x,.2,1);
-    if(s.depth>.4||s.w.x>.002)afloat(h.body.pose,s,(w.seaLevel+lift-m.y)/k,m.phase);
+    if(s.depth>.4||s.w.x>.002){this.goes=(this.goes??0)+(smooth(m.speed,.08,.45)-(this.goes??0))*(1-Math.exp(-5.5*dt));afloat(h.body.pose,s,(w.seaLevel+lift-m.y)/k,m.phase,this.goes)}
     this.soak(s.wet);
     if(sea){sea.follow(dt,s,m);sea.step(dt)}
   }
   /** Wet cloth, hair and skin are darker and shine: only colours and roughness are changed, no shader. */
   soak(wet){
-    const parts=this.hero.body?.parts;if(!parts||Math.abs(wet-(this.damp??0))<.004&&wet>0&&wet<1)return;this.damp=wet;
-    this.dyes??=[['chiton',.50,-.30],['curls',.55,-.25],['body',.90,-.30],['chest',.90,-.12],['bag',.62,-.25],['cap',.60,-.2],['shoes',.60,-.25]].flatMap(([n,c,r])=>[parts[n]?.material].flat().filter(Boolean).map(m=>({m,c,r,color:m.color.clone(),rough:m.roughness})));
-    for(const d of this.dyes){d.m.color.copy(d.color).multiplyScalar(mix(1,d.c,wet));if(d.rough!==undefined)d.m.roughness=clamp(d.rough+d.r*wet,.25,1)}
+    const {body}=this.hero;if(!body?.soak||Math.abs(wet-(this.damp??0))<.004&&wet>0&&wet<1)return;this.damp=wet;body.soak(wet); // what takes on water, and how much, each part says itself (hero-parts.js)
   }
   /** A hold in front of him, a quay or a mole; looked for a few times a second. */
   shore(again=false){

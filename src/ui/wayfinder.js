@@ -35,12 +35,14 @@ export class Wayfinder{
   *_net([x0,z0],[x1,z1],s,near){
     // The net always lies in the same place, so that what one search has
     // learnt of the ground serves the next.
+    if(this.known?.cell!==s||this.known.size>300000||this.known.until<performance.now()){this.known=new Map();this.known.cell=s;this.known.until=performance.now()+90000}
+    // This search keeps its own net to the end, also if a gate turns meanwhile or another search begins a net of another step.
+    const known=this.known;
     const at=(i,j)=>{
-      const k=i*131072+j;let n=this.known.get(k);
-      if(!n){const x=i*s,z=j*s,y=this.ground(x,z),open=!this.blocked(x,z,y);n={i,j,x,z,y,open,cost:open?this.favour(x,z):0};this.known.set(k,n)}
+      const k=i*131072+j;let n=known.get(k);
+      if(!n){const x=i*s,z=j*s,y=this.ground(x,z),open=!this.blocked(x,z,y);n={i,j,x,z,y,open,cost:open?this.favour(x,z):0};known.set(k,n)}
       return n;
     };
-    if(this.known?.cell!==s||this.known.size>300000||this.known.until<performance.now()){this.known=new Map();this.known.cell=s;this.known.until=performance.now()+90000}
     const seen=new Map(),node=(i,j)=>{const k=i*131072+j;let n=seen.get(k);if(!n){n={at:at(i,j),i,j,g:Infinity,from:null,done:false};seen.set(k,n)}return n};
     const h=n=>Math.hypot(n.at.x-x1,n.at.z-z1)*this.haste,round=(x,z,r)=>{const out=[],m=Math.ceil(r/s),a=Math.round(x/s),b=Math.round(z/s);for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){const d=Math.hypot((a+i)*s-x,(b+j)*s-z);if(d<=r)out.push([d,a+i,b+j])}return out.sort((p,q)=>p[0]-q[0])};
     const step=(n,m,a,b)=>{const span=s*(a&&b?SQRT2:1);if(Math.abs(m.y-n.y)>.62*span)return 0;const mx=(n.x+m.x)/2,mz=(n.z+m.z)/2,my=this.ground(mx,mz);return Math.abs(my-n.y)>.62*span||this.blocked(mx,mz,my)?0:span};

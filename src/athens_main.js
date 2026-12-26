@@ -1,3 +1,5 @@
+import './core/steady-files.js';
+import {bring} from './core/again.js';
 import { session, publish } from './core/session.js';
 import './core/fast-geometry.js';
 import './core/still-matrices.js';
@@ -43,7 +45,7 @@ import {plantingClearance} from './world/house-clearance.js';
 import { loadAthensTerrain, heightAt, SEA_LEVEL } from './world/athens_heightfield.js';
 import { terrainSteps } from './world/athens_terrain_mesh.js';
 import { monumentSteps } from './world/athens_monuments.js';
-import { watchStart } from './ui/start-watch.js';
+import { watchStart, startFailed } from './ui/start-watch.js';
 import { summitSteps, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
 import { loadFigures, waitForMuseumScans } from './world/athens_sculptures.js';
 import { waitForFloraModels } from './world/athens_flora.js';
@@ -183,15 +185,15 @@ async function boot() {
     // The people files are not in the repository. Without them the older scans stand in.
     const film=P.get('crowd')==='film';
     const folkAsked=people&&!film&&!surveyMode&&!useGPU&&P.get('crowd')!=='old'?
-      fetch('/external_assets/people-web/people.json').then(r=>r.ok?import('./living/folk-city.js'):null).catch(()=>null):null;
+      fetch('/external_assets/people-web/people.json').then(r=>r.ok?bring(()=>import('./living/folk-city.js')):null).catch(()=>null):null;
     const folkReady=folkAsked?.then(m=>m?.loadTownsfolk());
     folkReady?.catch(()=>{});
-    const beastsReady=animals?folkAsked?.then(m=>m&&import('./living/beasts.js').then(b=>b.loadBeasts())):null;
+    const beastsReady=animals?folkAsked?.then(m=>m&&bring(()=>import('./living/beasts.js')).then(b=>b.loadBeasts())):null;
     beastsReady?.catch(()=>{});
     // Lykos (src/game/hero.js) is fetched with the first files of a visit, so
     // that he stands there when control is given.
     const heroAsked=(visiting&&P.get('hero')!=='0')||P.get('hero')==='1';
-    const heroFiles=heroAsked?import('./game/hero.js').then(m=>m.heroFiles()):null;
+    const heroFiles=heroAsked?bring(()=>import('./game/hero.js')).then(m=>m.heroFiles()):null;
     heroFiles?.catch(()=>{});
     // An ordinary visit opens on the title at the Dipylon Gate. What stands far
     // from there may follow while the title is up. Every other link waits for it.
@@ -209,8 +211,8 @@ async function boot() {
     // The city is built in stretches of some 25 ms. In between the title page
     // draws, and answers the visitor who opens the settings or picks a door.
     const inTurn=steps=>film?whole(()=>steps):building(()=>slowly(steps,25,breathe),breathe);
-    const Engine=useGPU?(await import('./core/webgpu_engine.js')).AthensWebGPUEngine:
-      (await import('./core/gl-engine.js')).AthensGLEngine;
+    const Engine=useGPU?(await bring(()=>import('./core/webgpu_engine.js'))).AthensWebGPUEngine:
+      (await bring(()=>import('./core/gl-engine.js'))).AthensGLEngine;
     // What the graphics card translated last time is handed to it now, and it works while the city is built.
     const shadersKept=useGPU||P.get('shaderstore')==='0'?null:readPrograms(window.__SHADERS_VERSION);
     const engine = new Engine({
@@ -329,7 +331,7 @@ async function boot() {
     const streams=engine.streams=createFrameStreams(),wallStreams=[],detail=createDetailBudget();
     cityGroup.traverse(o=>{
       const s=o.userData.stream;
-      if(s){s.reach=engine.farDetail?2.5:1;streams.add(s);wallStreams.push(s)}
+      if(s){s.reach=engine.farDetail?2.5:1;s.drawable=m=>engine.drawable(m);streams.add(s);wallStreams.push(s)}
     });
     engine.onUpdate(()=>{
       const eye=engine.camera.position,root=engine.worldRoot.position,x=eye.x-root.x,z=eye.z-root.z;
@@ -358,7 +360,7 @@ async function boot() {
     if(people)engine.addWorld(crowdGroup);
     if(people)engine.movers?.add(crowdGroup.userData.movers);
     if(film&&people){
-      const {loadFilmPeople}=await import('./living/film-people.js');
+      const {loadFilmPeople}=await bring(()=>import('./living/film-people.js'));
       engine.filmPeople=await loadFilmPeople();
       engine.addWorld(engine.filmPeople.group);
       engine.onUpdate((t,dt)=>engine.filmPeople.update(dt,engine.camera,1080));
@@ -366,7 +368,7 @@ async function boot() {
     let livingTraffic;
     if (animals) {
       const [{ buildAthensLivingTraffic }, dove] = await Promise.all([
-        import('./living/living_traffic.js'), fetch('/src/data/rock-dove.bin'),
+        bring(()=>import('./living/living_traffic.js')), fetch('/src/data/rock-dove.bin'),
       ]);
       if (!dove.ok) throw Error('Missing flock asset');
       livingTraffic = buildAthensLivingTraffic(engine, walkableHeightAt, await dove.arrayBuffer());
@@ -483,43 +485,43 @@ async function boot() {
       }
       window.__CIVIC_GROWTH=growth;
       if(P.get('sward')!=='0'){
-        const {growSward}=await import('./plants/sward.js');
-        const {growLushStreets}=await import('./city/lush-streets.js');
+        const {growSward}=await bring(()=>import('./plants/sward.js'));
+        const {growLushStreets}=await bring(()=>import('./city/lush-streets.js'));
         window.__LUSH=growLushStreets({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld});
         await breathe();
-        const {growCourtGreen}=await import('./city/court-green.js');
+        const {growCourtGreen}=await bring(()=>import('./city/court-green.js'));
         window.__COURTS=growCourtGreen({engine,ground:walkableHeightAt});
         await breathe();
-        const {growGrandGardens}=await import('./city/grand-garden.js');
+        const {growGrandGardens}=await bring(()=>import('./city/grand-garden.js'));
         window.__GRAND_GARDENS=growGrandGardens({engine,ground:heightAt,soil:(x,z)=>atticaGround(x,z,soil),collisionWorld});
         await breathe();
         // Ladders and old olives he may climb.
-        const climb=part=>import('./game/hero-places.js').then(m=>m.placesIn(part,(x,z)=>atticaGround(x,z,soil))).catch(e=>console.warn('[hero] places to climb',e));
-        const {growGreatGrove}=await import('./world/great-grove.js');
+        const climb=part=>bring(()=>import('./game/hero-places.js')).then(m=>m.placesIn(part,(x,z)=>atticaGround(x,z,soil))).catch(e=>console.warn('[hero] places to climb',e));
+        const {growGreatGrove}=await bring(()=>import('./world/great-grove.js'));
         climb(window.__GROVE=growGreatGrove({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}));
         await breathe();
-        const {growVintage}=await import('./world/vintage.js');
+        const {growVintage}=await bring(()=>import('./world/vintage.js'));
         await afterwards(function*(){climb(window.__VINTAGE=yield* growVintage({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))},{x:-1110,z:-20,r:620}); // with the vines inside the wall
-        const {growPasture}=await import('./world/pasture-land.js'),{growKitchenGardens}=await import('./world/kitchen-gardens.js');
+        const {growPasture}=await bring(()=>import('./world/pasture-land.js')),{growKitchenGardens}=await bring(()=>import('./world/kitchen-gardens.js'));
         await afterwards(function*(){window.__PASTURE=yield* growPasture({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:670,z:-90,r:150});
         window.__GARDENS=growKitchenGardens({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld});
         await breathe();
-        const {growFruitGarden}=await import('./world/fruit-garden.js'),{growWayside}=await import('./world/wayside-land.js');
+        const {growFruitGarden}=await bring(()=>import('./world/fruit-garden.js')),{growWayside}=await bring(()=>import('./world/wayside-land.js'));
         await afterwards(function*(){climb(window.__FRUIT=yield* growFruitGarden({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld}))});
         await afterwards(function*(){window.__WAYSIDE=yield* growWayside({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
-        const {growFarmsteads}=await import('./world/farmsteads.js');
+        const {growFarmsteads}=await bring(()=>import('./world/farmsteads.js'));
         await afterwards(function*(){window.__FARMS=yield* growFarmsteads({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
-        const {growInnerFields}=await import('./world/inner-fields.js');
+        const {growInnerFields}=await bring(()=>import('./world/inner-fields.js'));
         await afterwards(function*(){window.__INNER=yield* growInnerFields({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
-        const {growOlympieionYard}=await import('./world/olympieion-yard.js');
+        const {growOlympieionYard}=await bring(()=>import('./world/olympieion-yard.js'));
         await afterwards(function*(){yield* growOlympieionYard({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})});
-        const {growLyceum,treadLyceum}=await import('./world/lyceum-land.js');treadLyceum();
+        const {growLyceum,treadLyceum}=await bring(()=>import('./world/lyceum-land.js'));treadLyceum();
         await afterwards(function*(){window.__LYCEUM=yield* growLyceum({engine,ground:(x,z)=>atticaGround(x,z,soil),collisionWorld})},{x:1473,z:-258,r:200});
         window.__SWARD=growSward({engine,soil,heightAt,walkableHeightAt,collisionWorld,vacant:plantingClearance()});
         window.__PLAIN=growFarPlain({engine,ground:(x,z)=>atticaGround(x,z,soil),heightAt});
       }
       // The hero's house next to Myrto's. The story (life/home) says how far it stands; without it, it is finished.
-      const house=await import('./world/home-plot.js');
+      const house=await bring(()=>import('./world/home-plot.js'));
       await afterwards(function*(){
         yield* house.homeSteps({engine,collision:collisionWorld,ground:(x,z)=>atticaGround(x,z,soil),hour:()=>engine.dateSpec?.localSolarHour??12});
       });
@@ -528,18 +530,18 @@ async function boot() {
     if(!film)await breathe();
     // Goods, gear and wear on the house walls near the walker.
     if (!surveyMode && !useGPU && P.get('crowd') !== 'film' && P.get('fronts') !== '0') {
-      const { createLiveFronts } = await import('./world/live-fronts.js');
-      const { loadDoorwayHerm } = await import('./streaming/doorway-herm.js');
+      const { createLiveFronts } = await bring(()=>import('./world/live-fronts.js'));
+      const { loadDoorwayHerm } = await bring(()=>import('./streaming/doorway-herm.js'));
       const hermHead = (await loadDoorwayHerm().catch(() => null))?.geometry;
-      const { greenWalls } = await import('./city/lush-streets.js');
+      const { greenWalls } = await bring(()=>import('./city/lush-streets.js'));
       const fronts = window.__FRONTS = createLiveFronts({ hermHead, covered: greenWalls(window.__LUSH?.sites ?? []), houses: cityGroup.userData?.houseColliders, doors: cityGroup.userData?.streetDoors, root: engine.worldRoot, heightAt, walkableHeightAt, collisionWorld });
       fronts.finishSurvey();
-      const { isLeafy } = await import('./game/hero-fade.js');
+      const { isLeafy } = await bring(()=>import('./game/hero-fade.js'));
       engine.coldStore?.open(o => fronts.reads(o) || isLeafy(o));
       engine.onUpdate(() => fronts.update(engine.camera.position.x - engine.worldRoot.position.x,
         engine.camera.position.z - engine.worldRoot.position.z, engine._nightFactor ?? 0));
       // Jars he can knock over, as soon as he is there to do it.
-      const jars = () => import('./world/jars/jars.js').then(({ createJars }) => { window.__JARS = createJars({ engine, walker: globalThis.__WALKER, fronts }); }).catch(e => console.warn('[jars]', e));
+      const jars = () => bring(()=>import('./world/jars/jars.js')).then(({ createJars }) => { window.__JARS = createJars({ engine, walker: globalThis.__WALKER, fronts }); }).catch(e => console.warn('[jars]', e));
       if (globalThis.game?.hero?.ready) jars(); else globalThis.addEventListener('athens:hero', jars, { once: true });
     }
     _mark('fronts');
@@ -1075,7 +1077,7 @@ async function boot() {
     let filmed = null;
     window.__filmLykos = async (shot) => {
       filmed?.done(); filmed = null;
-      if (shot) filmed = await (await import('./game/film-lykos.js')).filmLykos({ walker, engine }, shot);
+      if (shot) filmed = await (await bring(()=>import('./game/film-lykos.js'))).filmLykos({ walker, engine }, shot);
       return filmed;
     };
     window.__filmStep = (dt, pos, target, fov = 40, roll = 0) => {
@@ -1106,15 +1108,15 @@ async function boot() {
     window.__castFilm = async (path, id = '') => {
       if (film && P.get('growth') !== '0') {
         if (!filmPlants) {
-          const { filmGrowth } = await import('./world/film-growth.js');
+          const { filmGrowth } = await bring(()=>import('./world/film-growth.js'));
           filmPlants = filmGrowth({ root: engine.worldRoot, heightAt, walkableHeightAt, collisionWorld });
           engine.worldRoot.add(filmPlants);
         }
         filmPlants.userData.dress(path, id);
         if (P.get('fronts') !== '0') {
           if (!filmFronts) {
-            const { houseFronts } = await import('./world/house-fronts.js');
-            const { filmDetail } = await import('./world/film-detail.js');
+            const { houseFronts } = await bring(()=>import('./world/house-fronts.js'));
+            const { filmDetail } = await bring(()=>import('./world/film-detail.js'));
             filmDetail(engine.worldRoot, heightAt);
             filmFronts = houseFronts({ root: engine.worldRoot, heightAt, walkableHeightAt });
             engine.worldRoot.add(filmFronts);
@@ -1252,7 +1254,7 @@ async function boot() {
         // horse and the nearest rooms. Their programs are linked with the city's.
         const soon = (what, p) => Promise.race([p, new Promise((r) => setTimeout(r, 8000))]).catch((e) => console.warn('[athens] ' + what, e));
         if (heroFiles) {
-          const [man, horse] = await Promise.all([soon('hero', heroFiles), soon('horse', import('./game/horse-body.js').then((m) => m.horseFiles()))]);
+          const [man, horse] = await Promise.all([soon('hero', heroFiles), soon('horse', bring(()=>import('./game/horse-body.js')).then((m) => m.horseFiles()))]);
           for (const body of [man, horse]) if (body?.root && !body.root.parent) { body.root.visible = false; engine.worldRoot.add(body.root); }
         }
         stones = engine.worldRoot.getObjectByName('stone streets')?.userData.sample?.();
@@ -1341,7 +1343,7 @@ async function boot() {
     _mark('firstFrameDone');
     setLoading(100, summit ? 'Parthenon' : visiting ? 'Dipylon Gate' : 'Street of the Tripods');
     console.log('[athens] boot timings (ms):', JSON.stringify(_bt));
-    const callHero = walker.callHero = () => import('./game/hero.js').then(m => m.loadHero({ walker, engine }))
+    const callHero = walker.callHero = () => bring(()=>import('./game/hero.js')).then(m => m.loadHero({ walker, engine }))
       .then(() => { if (P.get('hero') === '1') walker.setThirdPerson(true); })
       .catch((error) => console.error('[athens] hero', error));
     const heroHere = heroAsked ? callHero() : null;
@@ -1352,7 +1354,7 @@ async function boot() {
     // and film wait for it. __REST_READY settles at the same time, and also when
     // something failed to load, so that nobody waits for ever.
     session.reach('playable');
-    if (!useGPU) import('./core/lost-picture.js').then(m => m.watchPicture(engine.renderer.domElement, { save: () => visit?.keep() }));
+    if (!useGPU) bring(()=>import('./core/lost-picture.js')).then(m => m.watchPicture(engine.renderer.domElement, { save: () => visit?.keep() }));
     window.__PLAYABLE_AT = Math.round(performance.now());
     const complete = () => {
       // Every program is linked: the shader texts may go.
@@ -1649,7 +1651,8 @@ async function boot() {
     loop();
   } catch (err) {
     console.error('[athens] boot failed:', err);
-    setLoading(100, `Boot error: ${err?.message || err}`);
+    startWatch.end();
+    startFailed(document.querySelector('.loading-wait') ?? loadingEl, loadingTextEl);
   }
 }
 

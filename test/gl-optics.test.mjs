@@ -463,3 +463,13 @@ test('twilight preserves a comparison texture while disabling direct sunlight',(
   assert.ok(frame().atmosphere.params.shaftGain>0);
   optic.dispose();
 });
+
+test('in the dark the lens on a face opens for the face, and by day and in the open street it meters as before',async()=>{
+  const {adapt}=await import('../src/core/gl-optics-shaders.js'),line=adapt.match(/ev = mix\(ev,min\(ev,max\(0\.,log2\(([.\d]+)\)-\.5\*log2\(bright\/norm\)\)\),focusBlend\);/);
+  assert.ok(line,'the meter knows whether the lens stands on a face');
+  // The same sum as in the shader: what each of the 48 places shows, in stops, and how far the lens opens.
+  const open=(stops,close)=>{const mean=stops.reduce((a,b)=>a+b)/48,bright=stops.reduce((a,b)=>a+2**(2*b),0)/48,ev=Math.max(-1.25,Math.min(2.25,.62*(Math.log2(.25)-mean)));return close?Math.min(ev,Math.max(0,Math.log2(+line[1])-.5*Math.log2(bright))):ev};
+  const night=[...Array(8).fill(-.4),...Array(40).fill(-6.5)],day=[...Array(8).fill(-1),...Array(40).fill(-2.2)],dusk=Array(48).fill(-4);
+  assert.ok(open(night,false)>2&&2**(open(night,true)-.4)<1,'a face by the fire is not white');
+  for(const light of [day,dusk])assert.ok(Math.abs(open(light,true)-open(light,false))<1e-9);
+});

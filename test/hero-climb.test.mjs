@@ -113,3 +113,30 @@ test('his body has turned aside: he goes up where the eyes or the key point, and
 test('why he leaves an ordinary wall alone is said once for each reason',()=>{
   const flags={};assert.match(behind('deep',flags),/long way down/);assert.equal(behind('deep',flags),null);assert.ok(behind('trap',flags));assert.equal(behind('rule',flags),null);
 });
+test('over a wall and down again no limb turns over from one picture to the next',()=>{
+  const p=hero.motion.pose,N=['Thigh','Calf','UpperArm','Forearm','Hand'].flatMap(n=>['L_'+n,'R_'+n]),KEYS=['KeyW','ShiftLeft','Space'];
+  for(const [deep,h,how] of [[2,.9,'stand'],[2,1.2,'stand'],[2,1.6,'stand'],[2,2.0,'stand'],[2,1.6,'jog'],[2,1.2,'run'],[.2,1.2,'run'],[.2,1.6,'jog']]){
+    lab.build([]);lab.place();for(let i=0;i<60;i++)w.update(1/60);lab.wall(h,deep,{at:3});rig.down('KeyW');if(how==='run'){w._shiftAt=-1e4;rig.down('ShiftLeft')}
+    let old=null,most=0,at='',jumps=null;for(let i=0;i<330;i++){
+      if(jumps===null&&(how==='stand'?i===62:Z-w.worldPos.z>3-(how==='run'?1.25:.9))){jumps=i;rig.down('Space')}if(jumps!==null&&i===jumps+6)rig.up('Space');if(how==='stand'&&i===70)rig.up('KeyW');
+      w.update(1/60);const now=N.map(n=>p.list[p.at[n]].q.clone());if(old&&jumps!==null)now.forEach((q,k)=>{const a=q.angleTo(old[k])*180/Math.PI;if(a>most){most=a;at=`${N[k]} at picture ${i-jumps}`}});old=now;
+    }
+    KEYS.forEach(k=>rig.up(k));assert.ok(jumps!==null);assert.ok(most<75,`${how}, ${h} m high, ${deep} m deep: ${most.toFixed(0)} degrees in one picture, ${at}`);
+  }
+});
+test('up a step or a table-high terrace out of the run: no leg is thrown round, and his hips stay up when he stands there',()=>{
+  const N=['L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],p=hero.motion.pose,all=[];let sinks=[0,''];
+  // On stride 2.5 the foot meant for the top of the .6 m step was up at his hip a stride too early. The place he starts from and the foot he is on decide: from close by he is up before the stride is over, from far off he flew up with both feet at his hips.
+  for(const [kind,h] of [['terrace',.6],['terrace',.79],['terrace',.8],['terrace',1.05],['block',1.05],['block',1.3]])for(const stride of h===.6?[0,1,2.5,2.75]:[0,1])for(const at of stride%1?[1.45,1.5,1.55,1.6,1.95,2.25,2.5]:[.30,.42,.66,1.38,1.74,2.22,2.58]){
+    for(const c of ['KeyW','ShiftLeft','Space'])rig.up(c);hero.gesture=null;hero.vault=null;w._shiftAt=-1e4;const z=9+.6*stride;if(kind==='terrace')lab.build([],(x,b)=>b>z?h:0);else lab.build([[0,z+1.5,6,3,h]]);lab.place();
+    for(let i=0;i<40;i++)w.update(1/60);rig.down('KeyW');rig.down('ShiftLeft');for(let i=0;i<500&&Z-w.worldPos.z<z-at;i++)w.update(1/60);
+    rig.down('Space');let was=null,last=null,up=false,stands=0,worst=[0,''];const say=`${kind} of ${h} m from ${at.toFixed(2)} m, stride ${stride}`;
+    for(let i=0;i<140&&stands<9;i++){if(i===4)rig.up('Space');const climbs=!!hero.vault;w.update(1/60);up||=w._isGrounded&&w._feetY>h-.02;if(up&&!hero.vault)stands++;const q=N.map(n=>p.Q(n).clone()),y=hero.motion.y+hero.motion.scale*p.P('Pelvis').y;
+      if(was){const g=q.map((x,j)=>x.angleTo(was[j])*57.3),t=Math.max(...g);if(t>worst[0])worst=[t,`${say}: ${N[g.indexOf(t)]} in picture ${i}`];if(climbs&&!hero.vault&&last-y>sinks[0])sinks=[last-y,say]}
+      was=q;last=y}
+    assert(up,`${say}: he does not get up`);all.push(worst);
+  }
+  for(const c of ['KeyW','ShiftLeft'])rig.up(c);all.sort((a,b)=>b[0]-a[0]);const five=all.slice(0,5).map(([t,name])=>`${name} turns ${t.toFixed(0)} degrees`);
+  console.log(`${all.length} climbs, ${all.filter(a=>a[0]>=50).length} of them over 50 degrees in one picture; the five worst:\n  ${five.join('\n  ')}\n  most his hips sink as he stands: ${(100*sinks[0]).toFixed(1)} cm, ${sinks[1]}`);
+  assert(all[0][0]<50,five[0]);assert(sinks[0]<.04,`${sinks[1]}: his hips fall ${(100*sinks[0]).toFixed(0)} cm in the picture in which he stands`);
+});

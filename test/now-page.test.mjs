@@ -30,14 +30,14 @@ test('on the first day the house next door, the wheel next door, and nobody yet'
 test('the house: what is missing, what it costs, who helps, at every stage and in every state',()=>{
   const {life}=start(60,40),s=life.mine('home');life.flags['home:deed']='parts';
   for(let n=0;n<=7;n++)for(const choice of n<4?['']:['workshop','kiln','stall'])for(const building of n<7?[false,true]:[false])for(const hands of [0,99]){Object.assign(s,{stage:n,choice,building,hands});fine(strands(life))}
-  Object.assign(s,{stage:1,choice:'',building:false,hands:0});let t=house(life).text;assert.match(t,/^Missing: /);assert.match(t,/more and he can begin/);assert.match(t,/Nobody comes to help/);
-  life.name.add('potters',60,'x');life.purse.earn(2000,'x');t=house(life).text;assert.match(t,/he has that/);assert.match(t,/neighbours? comes? to help/);
+  Object.assign(s,{stage:1,choice:'',building:false,hands:0});let t=house(life).text;assert.match(t,/^Missing: /);assert.match(t,/more and he can begin/);assert.match(t,/Nobody’s helping yet/);
+  life.name.add('potters',60,'x');life.purse.earn(2000,'x');t=house(life).text;assert.match(t,/he’s got that/);assert.match(t,/of the neighbours (is|are) helping/);
   s.building=true;assert.match(house(life).text,/Six days|days of work left/i);
   life.owe({id:'plot',to:'Nikostratos',obols:18,due:life.s.slot+1});assert.match(house(life).text,/due tomorrow/);
 });
 test('work: open now, open later, enough for a day, and night',()=>{
   const r=start(),{life,host}=r;assert.match(work(life).title,/until/);
-  const m=life.mine('trades');m.day={slot:life.s.slot,paid:['wheel'],own:[],tried:1};assert(!/Menon/.test(work(life).title));assert.match(work(life).text,/One more is paid/);
+  const m=life.mine('trades');m.day={slot:life.s.slot,paid:['wheel'],own:[],tried:1};assert(!/Menon/.test(work(life).title));assert.match(work(life).text,/one more today/);
   m.day.paid=['wheel','paint'];assert.match(work(life).title,/Enough/);assert.equal(work(life).mark,null);
   m.day={slot:-1,paid:[],own:[],tried:0};host.setHour(4.5);for(let h=0;h<24;h+=.5){host.setHour(h);for(let s=0;s<72;s+=5){life.s.slot=s;fine(strands(life,()=>true))}}
 });

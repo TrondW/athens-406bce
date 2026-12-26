@@ -22,7 +22,10 @@ test('left alone he moves a little, and a step ends it at once',()=>{
   const {walker:w,hero,engine}=rig,seen=[];engine.dateSpec={localSolarHour:12.5};rig.land(()=>0);w.enterAt(-1500,-1900,0,-.1);w.setThirdPerson(true);
   const play=hero.play;hero.play=n=>{seen.push(n);return play.call(hero,n)};
   for(let i=0;i<60*45;i++)w.update(1/60);
-  assert.deepEqual([...new Set(seen)].sort(),['about','bag','brow']);assert(seen.length<=4);
+  // The round of exactly three (about, bag, brow) has made way for hero-stand.js: a good dozen habits, drawn by lot,
+  // and none of them twice within a minute. What is promised is therefore the variety and no longer the names.
+  // Since the second round of the hero he stands plain for four to nine seconds between two of them: four are enough.
+  assert(seen.length>=4&&seen.length<=9,`${seen.length} in 45 s: ${seen}`);assert.equal(new Set(seen).size,seen.length,'the same thing twice within a minute: '+seen);
   hero.play('about');hero.gesture.idle=true;rig.down('KeyW');for(let i=0;i<40;i++)w.update(1/60);assert.equal(hero.gesture,null);rig.up('KeyW');
   hero.lock('talk');seen.length=0;for(let i=0;i<60*20;i++)w.update(1/60);assert.equal(seen.length,0);hero.release('talk');hero.play=play;
 });

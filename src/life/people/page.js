@@ -3,7 +3,7 @@
 import {neighbours,byId,quarters} from './neighbours.js';
 import {deedOf,telling,plainly} from './deeds.js';
 import {say} from '../money.js';
-const how={cold:'Looks the other way at the moment.',new:'Says good day.',known:'Knows my name.',liked:'Moves up on the bench for me.',great:'Tells other people that we are friends.'};
+const how={cold:'Isn’t talking to me at the moment.',new:'Says good day.',known:'Knows my name.',liked:'Moves up on the bench for me.',great:'Tells people we’re friends.'};
 export function entry(n,life,own,standing){
   const me=own.nb[n.id],m=n.matter,q=n.quest&&life.host.quests?.byId?.get(n.quest),out=[];
   if(m){
@@ -16,7 +16,7 @@ export function entry(n,life,own,standing){
 }
 export function make(life,own,standing){
   const {h}=life.host,met=neighbours.filter(n=>own.nb[n.id]?.met>=0||own.nb[n.id]?.m);
-  if(!met.length)return [h('p.people-none',null,'Nobody yet. It begins with good day.')];
+  if(!met.length)return [h('p.people-none',null,'Nobody yet. He could go round and say good day to people.')];
   return Object.entries(quarters).flatMap(([q,name])=>{
     const list=met.filter(n=>n.q===q);if(!list.length)return [];
     return [h('h3.people-q',null,name),h('div.people-list',null,...list.map(n=>{const e=entry(n,life,own,standing);return h('article.people-one',null,h('h4',null,n.name,h('small',null,n.trade+', '+n.from)),h('p.people-where',null,n.at[0][7][0].toUpperCase()+n.at[0][7].slice(1)+' in the morning. '+e.how),...e.rows.map(([k,t])=>h('p',null,k&&h('b',null,k+': '),t)))}))];

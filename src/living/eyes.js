@@ -251,5 +251,7 @@ export function crowdEyes(p,seed,clock,o,data){
     const q=clock*5.1+seed*40,run=Math.min(1,Math.max(0,(Math.sin(clock*1.3+seed*9)+.62)*4));
     open=run*(.07+.36*Math.abs(Math.sin(q*1.7))*(.6+.4*Math.sin(q*.63)));round=run*.35*Math.max(0,Math.sin(q*.9+1));smile+=run*.12*Math.max(0,Math.sin(q*.7));
   }
-  data[o+1]=open;data[o+2]=smile;data[o+3]=round;data[o+4]=.20*roll(13)*swell(29,.21)-.05+(open>.05?.10*swell(17,1.9):0);data[o+5]=.34*stern*swell(53,.26);
+  // A joke that all of them have heard (sets/crowd.js): the mouth opens and shuts with the laughing, and nothing is left of the frown.
+  const mirth=p.laughs??0;if(mirth>.02){smile+=(.95-smile)*mirth;open=Math.max(open,mirth*(.12+.24*Math.abs(Math.sin(clock*5.6+seed*30))*swell(23,.9)));round*=1-mirth}
+  data[o+1]=open;data[o+2]=smile;data[o+3]=round;data[o+4]=(.20*roll(13)*swell(29,.21)-.05)*(1-mirth)+(open>.05?.10*swell(17,1.9):0);data[o+5]=.34*stern*swell(53,.26)*(1-mirth);
 }

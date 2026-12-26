@@ -256,7 +256,9 @@ function copingGeo(...box) {
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))];
     if (y > .7) { const along = box[0] >= box[2]; uv.setXY(i, 7.31 + (along ? p.getX(i) : p.getZ(i)), 7.17 + (along ? p.getZ(i) : p.getX(i))); }
-    else uv.setXY(i, 7.31 + (x > z ? p.getZ(i) : p.getX(i)), 7.17 + p.getY(i));
+    // The upright edge says so by its own numbers: metres along it from 47 on, metres above its lower edge from 23 on. The
+    // finish then draws the ends of single tiles there and not the picture of a whole roof, which looked like boards (B285).
+    else uv.setXY(i, 47.31 + (x > z ? p.getZ(i) : p.getX(i)), 23 + p.getY(i) - box[4] + box[1] / 2);
   }
   return g;
 }
@@ -3613,57 +3615,36 @@ function buildEntryStairTierGeo(nSteps,sideAccess=0,worn=false,close=false) {
     }
     let back=start,previous=bottom,previousOuter=bottom;
     for(let i=0;i<count;i++){
-      // Sun catches the shallow fall on the top of the projecting
-      // coping and the triangular fracture at its outer corner.
-      const phase=i*5.21+sign*2.13+nSteps*3.83;
+      // Dressed caps, one line on both sides: a hair of fall to shed the rain
+      // and an eased arris on the outer corner, nothing broken off.
       const level=worn||i===0&&sign===sideAccess;
-      // The high upstands take blows from both sides. Chip right
-      // across the crest. On the low, sheltered courses the stone
-      // has a shallow fall toward the exposed face instead.
-      const exposed=i===count-2 ? -1 : 1;
-      const fracture=!level&&nSteps>=9&&i<count-1&&sign===exposed;
-      const taper=!level&&nSteps<9&&i<count-1;
-      // Break the alignment between the two sides of a flight.
-      // Keep the landing clear, the head seated against the rear
-      // wall, and the broad Koile cap stones on their measured beds.
       const fitted=worn||sideAccess&&(i===0||nSteps===16);
-      const strike=Math.sin(phase*1.59+sideAccess*.89);
-      const reach=fitted ? 0 : fracture ? -.042+.035*strike :
-        Math.min(.105,.18*pitch)*strike;
       // At a nearby riser, seat the return on its joint. This avoids
       // slicing a pair of thin slivers through the end of a tread.
-      const station=first+i*pitch-.1325+reach;
+      const station=first+i*pitch-.1325;
       const toe=landing+.0075+Math.round((station-.0075-landing)/tread)*tread;
-      const front=i===count-1?end:!fitted&&!fracture&&Math.abs(toe-station)<.044?toe:station;
+      const front=i===count-1?end:!fitted&&Math.abs(toe-station)<.044?toe:station;
       const rise=Math.floor(i/count*nSteps)*STAIR_STEP_RISE;
-      const loss=fitted||i===0 ? 0 : .037+.033*Math.cos(phase*2.71);
-      const top=i===0&&sign===sideAccess?0:(nSteps<=2 ? .08 : .16)-rise-loss;
-      // The turned flights carry broad cap blocks at the roadside,
-      // as at the Koile loading place. Keep a level bearing for them.
-      const fall=fitted ? .2 : i===0 ? 1 : 1.65;
-      const outerBack=level?top:top-fall*(.007+.005*Math.sin(phase));
-      const outerLip=level?top:top-fall*(.010+.006*Math.cos(phase*1.89));
-      const chipDepth=level||taper ? 0 : fracture
-        ? .087+.034*Math.sin(phase*2.32)
-        : .055+.013*Math.sin(phase*2.32);
-      const outerEdge=outerLip-chipDepth*(.66+.095*Math.sin(phase));
-      const notch=fracture ? .057+.025*Math.cos(phase*1.7) : 0;
-      const innerEdge=top-notch*(.74+.09*Math.sin(phase));
+      const top=i===0&&sign===sideAccess?0:(nSteps<=2 ? .08 : .16)-rise;
+      const outerBack=level?top:top-.004;
+      const chipDepth=level ? 0 : .012;
+      const outerLip=outerBack;
+      const outerEdge=outerLip-chipDepth*.75;
+      const innerEdge=top;
       across(back,previous,top,previousOuter,outerBack);
       // The projecting front corners lose more material than the
       // protected back edges. Close both sides over the same profile.
       const chip=worn ? .027+.014*Math.sin(i*8+sign*31+nSteps) : 0;
       const coping=worn?[[back,top,front-chip,top],[front-chip,top,front,top-.78*chip]]:
-        notch?[[back,top,front-notch,top],[front-notch,top,front,innerEdge]]:[[back,top,front,top]];
+        [[back,top,front,top]];
       for(const [from,high,to,low] of coping){
         if(level)surface(left,right,from,high,to,low);
         else if(from===back){
-          const a=[inner,top,back],b=[inner,top,front-notch];
+          const a=[inner,top,back],b=[inner,top,front];
           const c=[outer,outerLip,front-chipDepth],d=[outer,outerBack,back];
           const e=[outer,outerEdge,front],foot=[outer,bottom,back];
           triangle(sign,a,b,c);
           triangle(sign,a,c,d);
-          if(notch)triangle(sign,b,[inner,innerEdge,front],e);
           if(chipDepth)triangle(sign,b,e,c);
           triangle(sign,foot,d,c);
           if(chipDepth)triangle(sign,foot,c,e);

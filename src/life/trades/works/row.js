@@ -11,10 +11,10 @@ export default class Row extends Craft{
   static title='An oar’s length of water';static trade='In the ship';static skill='sea';
   static how='Hold while the others pull, let go when they swing forward. The piper gives the beat, and the man with the staff changes it. He says so one stroke before.';
   static keys=[['act','Hold to pull, let go to swing']];
-  static open='Do not watch your own oar. Watch the back in front of you.';
+  static open='Don’t look at your oar. Look at the back in front of you.';
   setup(){
     // what the keleustes calls: strokes, seconds for one, words
-    const s=this.calm?1.18:1,p=[[5,2.5,'Long and slow. In. And out.'],[6,2.15,'Together. A little quicker.'],[2,2.15,'Oars up! Let her run.','rest'],[6,1.9,'In again. Now.'],[8,1.55,'And now everything. Go!'],[3,2.3,'Easy. Let it out of your arms.']];
+    const s=this.calm?1.18:1,p=[[5,2.5,'Long and slow. In! And out!'],[6,2.15,'Together! Bit quicker now!'],[2,2.15,'Oars up! Let her run.','rest'],[6,1.9,'In again. Now.'],[8,1.55,'And now everything. Go!'],[3,2.3,'Easy! Easy now!']];
     if(this.level>1)p.splice(4,0,[2,1.9,'Hold! Oars up.','rest'],[4,1.7,'In.']);
     this.plan=p.flatMap(([n,sec,text,rest])=>Array.from({length:n},(_,i)=>({sec:sec*s,text:i?null:text,rest:!!rest})));
     this.i=0;this.u=-.9;this.pose=1;this.mine=1;this.marks=[];this.way=0;this.speed=.3;this.spray=[];this.first=true;this.stroke=this._fresh();
@@ -38,13 +38,13 @@ export default class Row extends Craft{
       if(this.i>=this.plan.length){this.sound('off');return this.finish(this.marks.reduce((a,b)=>a+b,0)/this.marks.length,{strokes:this.marks.length})}
       const now=this.plan[this.i],next=this.plan[this.i+1];if(now.text)this.say(now.text);
       else if(next?.text&&next.rest)this.say('Listen now.');
-      else if(q<.35&&!never)this.mutter(this.i%2?'His blade knocks on the one behind him.':'Somebody says a word that is not Attic.',3);
-      else if(never)this.mutter('Pull with them. Hold it through the water.',3);
-      else if(last>.86)this.mutter(['It is one oar now, a long one.','The water sounds different.','Nobody is thinking.','She lifts.'][this.i%4],7);
+      else if(q<.35&&!never)this.mutter(this.i%2?'His oar’s hit the one behind him.':'Somebody swears at him in Karian.',3);
+      else if(never)this.mutter('Pull when they pull. Hold it right through the water.',3);
+      else if(last>.86)this.mutter(['They’re all together now.','You can hear it’s right.','He isn’t even thinking about it.','She’s flying!'][this.i%4],7);
     }
   }
   _splash(k){for(let i=0;i<9*k;i++)this.spray.push({x:0,y:0,vx:(noise(this.t*7+i)-.5)*90,vy:-40-noise(this.t+i)*90,l:1})}
-  verdict(s){return s>.88?'The man behind him, who has said nothing all morning, says: “Well, that was rowing.”':s>.68?'“You will do for the lower bench. That is not an insult. It is where the work is.”':s>.42?'“You row like a man who is alone. There are a hundred and seventy of you.”':'“Water is soft, they say. You have hit everything else.”'}
+  verdict(s){return s>.88?'The man behind him hasn’t said a word all morning. “That was good, that,” he says.':s>.68?'“You’ll do,” says Phormis. “Lower bench. It’s hot down there, but you’ll do.”':s>.42?'“You were rowing all on your own!” says Phormis. “There are a hundred and seventy of you! Listen to the pipe!”':'“Did you hit the water at all?” says Phormis. “Because you hit everybody else.”'}
   paint(g){
     const F=this.bands(g),k=SILVER,L=this.L,R=this.R,wide=this.wide,gap=wide?150:132,H=wide?246:222,D=318,w0=D+152,roll=this.still?0:Math.sin(this.t*.9)*3,plan=this.plan[Math.min(this.i,this.plan.length-1)],rest=plan.rest,held=this.on('act')||this.ptr.down;
     // shore, far off, going by

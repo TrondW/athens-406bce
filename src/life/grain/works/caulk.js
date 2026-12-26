@@ -14,17 +14,17 @@ export default class Caulk extends Bench{
   }
   press(n,down){if(n==='up'&&down&&!(this.dip>0)){this.dip=.7;this.dips++;this.life.host.sound?.('act')}if(n==='act')this.life.host.sound?.('next')}
   step(dt){
-    const d=this.down;if(this.dip>0){this.dip-=dt;if(this.dip<=0){this.heat=1;this.say('It smokes. Now.')}return}
+    const d=this.down;if(this.dip>0){this.dip-=dt;if(this.dip<=0){this.heat=1;this.say('It’s smoking. Now!')}return}
     this.heat=Math.max(0,this.heat-dt*(this.calm?.055:.085));
     const go=(d.has('right')?1:0)-(d.has('left')?1:0);this.v=(this.v??0)+(go*.20-(this.v??0))*(1-Math.exp(-9*dt));this.x=Math.max(0,Math.min(1,this.x+this.v*dt));
     if(d.has('act')){
       const i=Math.min(N-1,Math.floor(this.x*N)),run=.35+.65*Math.min(1,this.heat*1.6);
       if(this.heat>.22){this.fill[i]=Math.min(2,this.fill[i]+dt*2.9*run);if(i+1<N)this.fill[i+1]=Math.min(2,this.fill[i+1]+dt*.5*run)}
-      else if(this.told!==1){this.told=1;this.say('It has gone dull. It sits on the wood and does not go in. Back into the pot.')}
-      if(this.fill[i]>1.5&&this.told!==2){this.told=2;this.say('Enough there. It is running down her side.')}
+      else if(this.told!==1){this.told=1;this.say('It’s gone dull. It won’t go in like that. Put it back in the pot.')}
+      if(this.fill[i]>1.5&&this.told!==2){this.told=2;this.say('That’s enough there! It’s running down her side.')}
     }
     if(this.heat>.5)this.told=0;
-    if(!this.fill.some(f=>f<.55)){const good=this.fill.reduce((a,f)=>a+(f<1.5?1:.45),0)/N,s=Math.max(.35,good-Math.max(0,this.dips-4)*.05);this.finish(s,s>.85?'He runs his thumb along it. It is one line, from end to end.':'It holds. It is not pretty, and neither is she.')}
+    if(!this.fill.some(f=>f<.55)){const good=this.fill.reduce((a,f)=>a+(f<1.5?1:.45),0)/N,s=Math.max(.35,good-Math.max(0,this.dips-4)*.05);this.finish(s,s>.85?'He runs his thumb along the seam, right to the end. There isn’t a gap in it.':'It isn’t pretty. But neither’s the boat, and it’ll keep the water out.')}
   }
   // The planks from quite near: pale wood with dark lines, the seam across it.
   draw(c,w,h){

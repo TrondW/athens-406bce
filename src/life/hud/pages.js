@@ -39,7 +39,7 @@ export function now(life){
   if(first)out.push(thread(life,first,true));
   else if(free)out.push(h('article.thread.now',null,h('small',null,free.title),h('h3',null,free.task),h('p',null,free.where),
     free.at&&xp&&h('div.choices',null,h('button',{'aria-label':'Find it: '+free.task,onclick:()=>find(life,{id:'rest',kind:'errand',name:free.task,at:free.at,line:free.where})},'Find it'))));
-  else out.push(h('article.thread.now',null,h('h3',null,'The city is open'),h('p',null,'He is in the middle of nothing in particular.')));
+  else out.push(h('article.thread.now',null,h('h3',null,'The city is open'),h('p',null,'There’s nothing he has to do just now.')));
   out.push(strandList(life));
   // What is due to somebody and the ground rent stand in the three lines above; here the next date besides them.
   if(life.open)out.push(h('p.next-date',null,nextDate(life,false).text));
@@ -98,9 +98,9 @@ export function lessons(life){
 // What he has found in the city, quarter by quarter; a name opens the map there.
 function city(life){
   const {h}=life.host;
-  const xp=life.host.xp;if(!xp?.found)return [h('p',null,'He has not looked round yet.')];
+  const xp=life.host.xp;if(!xp?.found)return [h('p',null,'He hasn’t had a look round yet.')];
   const found=(xp.places??[]).filter(p=>xp.found.has(p.id)),by=new Map();for(const p of found)by.set(p.area,[...(by.get(p.area)??[]),p]);
-  if(!found.length)return [h('p',null,'He has not looked round yet.')];
+  if(!found.length)return [h('p',null,'He hasn’t had a look round yet.')];
   return [h('p',null,'He has stood before '+n(found.length,'place','places')+' of the city. Each has a label that can be read again.'),
     ...[...by].flatMap(([area,all])=>[h('h3',null,area),h('ul.found-list',null,all.map(p=>h('li',null,h('button',{onclick:()=>{xp.closeMenu();xp.map.setOpen(true);xp.map.select(p,true)}},p.name,h('span',{lang:'el'},p.greek??'')))))])];
 }

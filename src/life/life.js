@@ -160,7 +160,7 @@ export class Life{
     const each=Math.max(.5,this.price('bread')/2),found=this.plugins.reduce((n,p)=>Math.min(n,p.finds?this._safe(p,'finds',this,mouths,days)??Infinity:Infinity),Infinity),buy=Math.min(short,found,Math.floor(this.purse.obols/each)),cost=Math.ceil(buy*each);
     if(buy&&this.purse.pay(Math.min(cost,this.purse.obols),'Bread')){short-=buy;report.push({kind:'food',text:'Bread for '+(mouths>1?['','','two','three','four','five','six'][mouths]??mouths:'the days')+': '+say(cost)+'.',obols:-cost})}
     if(short>0)for(const p of this.plugins)if(p.shares)short-=this._safe(p,'shares',short,this,report)||0;
-    s.fed=short<=0?1:clamp(1-short/need,0,1);if(short>0)report.push({kind:'hunger',text:short>need/2?'There was not enough to eat.':'The last days were lean ones.'});
+    s.fed=short<=0?1:clamp(1-short/need,0,1);if(short>0)report.push({kind:'hunger',text:short>need/2?'There was hardly anything to eat.':'He didn’t get enough to eat on the days between.'});
     for(const load of [this.stash,this.satchel])for(const [id,n] of Object.entries({...load.all}))if(goods[id]?.keeps&&goods[id].keeps<days){load.take(id,n,{quiet:true});report.push({kind:'spoilt',text:goods[id].name+': gone off.'})}
   }
   /** Days that are not lived one by one: told in a card. */

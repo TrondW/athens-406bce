@@ -28,7 +28,7 @@ import {kitMaterial,surfaced} from './sanctuary-surface.js';
 import {breaches,drying,extent,floor,jars,lane,path,platform,trays,treeRow,vines,vintagePoint,vintageYaw,walls,yard} from './vintage-plan.js';
 
 const {wood,pale,reed,clay,stone,lime,hemp}=tones,bark=[.205,.142,.088];
-const must=[.075,.012,.028],skins=[.055,.010,.024],plaster=[.50,.46,.38],stained=[.20,.055,.075],pitch=[.035,.026,.020],linen=[.50,.44,.33];
+const must=[.075,.012,.028],skins=[.055,.010,.024],wet=[.030,.0012,.0046],foam=[.34,.15,.19],stem=[.085,.055,.022],plaster=[.50,.46,.38],stained=[.20,.055,.075],pitch=[.035,.026,.020],linen=[.50,.44,.33];
 const NEAR=26,MID=95,HILL=460;
 
 const raw=(k,...g)=>{const a=k.done(),out=mergeGeometries([a,...g]);a.dispose();g.forEach(q=>q.dispose());return out};
@@ -47,10 +47,15 @@ function treadingFloor(){
   // Rubble footing shows under the plaster.
   for(let i=0;i<52;i++){const t=i/52*4,s=Math.floor(t),q=(t%1)*2-1,[x,z]=s===0?[2.02*q,1.72]:s===1?[2.02,1.72*q]:s===2?[-2.02*q,-1.72]:[-2.02,-1.72*q];k.add(blockStone(rng),shade(stone,rng.range(.7,1.05)),[x,.09+rng.range(-.03,.03),z],[0,rng.range(0,3),0],[.21,.17,.17],.05)}
   const tank=hewnVessel({seed:'vintage floor',half:[1.95,1.65],height:.92,wall:.17,depth:.42,batter:.05,round:.10,chips:18,wear:.015,rough:.012,colour:plaster,stain:[.27,.20,.15],inner:stained,line:.72,leaks:[[1.95,.45,.22],[-.8,1.65,.10]],n:148});
-  // Trodden grapes: a dark, lumpy bed with whole bunches still at the back.
-  const bed=new T.PlaneGeometry(3.46,2.86,44,36).rotateX(-Math.PI/2),p=bed.attributes.position,c=new Float32Array(p.count*3);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),deep=Math.max(0,.17-.10*Math.hypot(x-.8,z-.2));p.setY(i,.60+deep+.022*rng.random()+.02*Math.sin(7*x)*Math.sin(6*z));const f=rng.range(.6,1.7),s=rng.chance(.10)?[.16,.15,.05]:skins;c.set(s.map(v=>v*f),3*i)}
+  // Trodden grapes: a dark, wet bed with whole bunches still at the back, foam where it has been driven against the rim.
+  const bed=new T.PlaneGeometry(3.46,2.86,96,80).rotateX(-Math.PI/2),p=bed.attributes.position,c=new Float32Array(p.count*3),lies=(x,z)=>.60+Math.max(0,.17-.10*Math.hypot(x-.8,z-.2))+.012*Math.sin(7*x)*Math.sin(6*z)+.0045*Math.sin(23*x+5*z)*Math.sin(19*z-4*x)+.0034*Math.sin(41*x-17*z)*Math.sin(37*z+13*x);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),rim=Math.max(Math.abs(x)/1.73,Math.abs(z)/1.43),froth=Math.max(0,rim-.93+.05*Math.sin(9*x+4*z)*Math.sin(8*z-3*x))*9,f=rng.range(.80,1.25);p.setY(i,lies(x,z)+.0025*rng.random());c.set(wet.map((v,k)=>v*f+(foam[k]-v*f)*Math.min(.82,froth)),3*i)}
   bed.computeVertexNormals();const mash=bed.toNonIndexed();mash.deleteAttribute('uv');{const n=mash.attributes.position.count,q=new Float32Array(3*n);for(let i=0;i<n;i++){const j=bed.index.array[i];q.set(c.subarray(3*j,3*j+3),3*i)}mash.setAttribute('color',new T.BufferAttribute(q,3))}
+  // What the feet leave of a bunch: burst skins and bare stems, half under; and a few leaves that came along in the baskets.
+  const bits=kit('vintage bits'),litter=bladeBuilder(),r=bits.rng,spot=()=>[r.range(-1.62,1.62),r.range(-1.32,1.32)];
+  for(let i=0;i<1300;i++){const [x,z]=spot(),s=r.range(.008,.014);bits.ball(s,shade(skins,r.range(.18,.75)),[x,lies(x,z)+.0015,z],[1.3,.34,1],[r.range(-.12,.12),r.range(0,6),r.range(-.12,.12)],0)}
+  for(let i=0;i<46;i++){const [x,z]=spot(),a=r.range(0,6.28),l=r.range(.05,.09),q=t=>[x+Math.cos(a)*l*(t-.5),lies(x,z)+.006+.006*Math.sin(3*t),z+Math.sin(a)*l*(t-.5)];bits.cord([q(0),q(.5),q(1)],.0019,stem,6,4);for(const t of [.3,.55,.8]){const [u,y,w]=q(t),b=a+r.sign()*r.range(.6,1.2);bits.cord([[u,y,w],[u+Math.cos(b)*l*.28,y+.003,w+Math.sin(b)*l*.28]],.0012,stem,3,3)}}
+  for(let i=0;i<24;i++){const [x,z]=spot(),a=r.range(0,6.28),k=r.range(.13,.25);litter.leaf('vine',new T.Vector3(x,lies(x,z)+.005,z),new T.Vector3(Math.cos(a),r.range(-.10,.02),Math.sin(a)),new T.Vector3(r.range(-.12,.12),1,r.range(-.12,.12)),r.range(.058,.082),{droop:.10,cup:-.10,fold:.05,wave:.07,turn:i,color:[k*1.35,k*.80,k*.55],canopy:[.55,1,.2]})}
   const heap=[];for(let i=0;i<30;i++){const g=grapeBunch(rng,{lying:true,white:i%8===3});g.rotateY(rng.range(0,6)).translate(-1.45+.75*rng.random()*(i%3+1)*.6,.70+.05*rng.random(),-1.15+rng.range(0,2.2));heap.push(g)}
   // Rail for the treaders: two forked posts and a pole across.
   for(const z of [-1.95,1.95]){k.rod([-.2,-.3,z],[-.15,2.12,z],.055,bark,10,.045);k.rod([-.15,2.05,z],[-.27,2.28,z],.028,bark,7);k.rod([-.15,2.05,z],[-.03,2.27,z],.028,bark,7)}
@@ -65,7 +70,7 @@ function treadingFloor(){
   k.box(.75,.22,.42,shade(stone,1.05),[-.6,.11,2.02],[0,.05,0]);k.box(.7,.42,.34,shade(stone,.95),[-.6,.21,1.88-.02],[0,.02,0]);
   k.turn([[0,.02],[.25,.03],[.31,.13],[.33,.17],[.30,.17],[.23,.07],[0,.06]],clay,[-1.45,0,2.25],undefined,28);k.box(.42,.004,.42,[.10,.085,.075],[-1.45,.105,2.25]);
   jar(k,shade(clay,.9),[-1.95,0,2.3],.62);cloth(k,linen,[-.62,.42,1.92],.5,.36,.2);
-  return [raw(k,tank),mergeGeometries([mash,...heap])];
+  return [raw(k,tank),mergeGeometries([...heap]),raw(bits,mash),litter.done('must')];
 }
 const tankTop=()=>{const k=kit('vintage tank'),{rng}=k;for(let i=0;i<22;i++){const a=i/22*6.283;k.add(blockStone(rng),shade(stone,rng.range(.75,1.05)),[1.02*Math.cos(a)*1.03,.03,.86*Math.sin(a)*1.03],[0,-a,0],[.17,.10,.19],.05)}
   return raw(k,hewnVessel({seed:'vintage tank',half:[.88,.72],height:.13,wall:.10,depth:.62,batter:.01,round:.2,chips:10,colour:plaster,inner:stained,stain:stained,line:.95}))};
@@ -263,7 +268,7 @@ export function* growVintage({engine,ground,collisionWorld}){
   const set=(name,geometry,material,u,v,yaw=0,{cast=true,max,lift=0}={})=>{const [x,z]=vintagePoint(u,v),m=new T.Mesh(geometry,material);m.name='great-vineyard:'+name;m.position.set(x,ground(x,z)+lift,z);m.rotation.y=vintageYaw+yaw;m.castShadow=m.userData.castShadow=cast;m.receiveShadow=true;if(max)m.userData.streetDetailMaxDist=max;group.add(m);return m};
   yield;
   const block=(u,v,hu,hv,h,yaw=0)=>{const [x,z]=vintagePoint(u,v),y=ground(x,z);collisionWorld?.addOBB({cx:x,cz:z,halfW:hu,halfD:hv,rotY:vintageYaw+yaw,minY:y-1,maxY:y+h,tag:'vineyard-yard',blocksCamera:false})};
-  const [basin,trodden]=treadingFloor();set('floor',surfaced(basin),gear,floor.u,floor.v,0,{max:170});set('trodden',trodden,harvest,floor.u,floor.v,0,{max:90,cast:false});block(floor.u,floor.v,2.05,1.75,.9);
+  const [basin,trodden,mash,litter]=treadingFloor(),mashed=hangFruit(look('vintage-mash',{roughness:.13}),'vine');set('floor',surfaced(basin),gear,floor.u,floor.v,0,{max:170});set('trodden',trodden,harvest,floor.u,floor.v,0,{max:90,cast:false});set('mash',mash,mashed,floor.u,floor.v,0,{max:90,cast:false});set('mash-leaves',litter,bladeMaterial(),floor.u,floor.v,0,{max:30,cast:false});block(floor.u,floor.v,2.05,1.75,.9);
   yield;
   set('tank',surfaced(tankTop()),gear,floor.u+3.15,floor.v+.45,0,{max:90});block(floor.u+3.15,floor.v+.45,1.1,.95,.3);
   yield;

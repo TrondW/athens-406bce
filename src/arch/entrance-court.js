@@ -119,29 +119,25 @@ export function earlyWall(ground){
         const lowBed=s=>wave(s,row),topBed=s=>last?0:wave(s,row+1);
         const stone=(v0,out,y,h,lowBed,topBed)=>{
           if(y+h<low(mid)-.9)return;
-          const c=tone(.46+.36*random(),.8+.7*random()),g=.006;
+          const c=tone(.42+.36*random(),.4+1.1*random()),g=.006;
           // Six-point outline with a bulging face, so that no two joints match.
           const j=()=>(random()-.5)*.22;
           const o=[[s0+g,y+g+lowBed(s0)],[s1-g,y+g+lowBed(s1)],[s1-g+j()*.5,y+h/2],[s1-g,y+h-g+topBed(s1)],[s0+g,y+h-g+topBed(s0)],[s0+g+j()*.5,y+h/2]]
             .map(([s,q])=>[Math.min(l,Math.max(0,s)),last?Math.min(top,q):q]);
-          // The face was split off, not carved: nearly flat, with a break at the arris.
-          const swell=out*(.030+.065*random()),cs=mid+j(),cy=y+h/2+j();
-          const ring=o.map(([s,q])=>P(s,v0,q)),rough=()=>out*.030*(random()-.5);
-          // Twelve points round the face, each a little off the plane.
+          // The face was split off, not carved: it swells a little, dips and rises, and is worn round at the arris.
+          const swell=out*(.022+.040*random()),cs=mid+j(),cy=y+h/2+j();
+          const ring=o.map(([s,q])=>P(s,v0,q)),back=o.map(([s,q])=>P(s,v0-out*.5,q));
+          // Twelve points round the stone.
           const edge=o.flatMap((p,k)=>{const n=o[(k+1)%6],t=.35+.3*random(),w=(random()-.5)*.045;return [p,[p[0]+(n[0]-p[0])*t,last&&q3(p,n)?p[1]+(n[1]-p[1])*t:p[1]+(n[1]-p[1])*t+w]]});
-          const face=edge.map(([s,q])=>{const f=.90+.05*random();return P(cs+(s-cs)*f,v0+swell*.8+rough(),cy+(q-cy)*f)}),middle=edge.map(([s,q])=>{const f=.40+.18*random();return P(cs+(s-cs)*f,v0+swell*1.1+rough()*1.6,cy+(q-cy)*f)}),lip=edge.map(([s,q])=>P(Math.min(l,Math.max(0,s)),v0,q));
-          const back=o.map(([s,q])=>P(s,v0-out*.5,q)),hub=P(cs,v0+swell*1.15,cy);
           for(let k=0;k<6;k++){
             const n=(k+1)%6;
             quad(m,[back[k],back[n],ring[n],ring[k]],c.map((t,q)=>q<3?t*.7:t),false,P(cs,v0-out*.25,cy),true);
           }
-          const behind=P(cs,v0-out,cy),shade=f=>c.map((t,q)=>q<3?t*f:t);
-          for(let k=0;k<12;k++){
-            const n=(k+1)%12,f=.90+.16*random();
-            quad(m,[lip[k],lip[n],face[n],face[k]],shade(.72+.12*random()),false,behind);
-            quad(m,[face[k],face[n],middle[n],middle[k]],shade(f),false,behind);
-            tri(m,[middle[k],middle[n],hub],shade(.94+.10*random()),behind);
-          }
+          const own=random()*90,at=(s,q,f)=>{
+            const [x,,z]=P(s,v0,q),u=(x+z)*1.0+own,broad=fbm3(u*1.7,q*2.1,own)-.5,fine=vnoise3(u*6.1,q*6.7,own+7)-.5;
+            return {p:P(Math.min(l,Math.max(0,s)),v0+swell*Math.min(1,(1-f)*20)*(1-.35*f*f)+(f<1?out*Math.min(1,.45+(1-f)*3)*(.115*broad+.042*fine):0),q),c:c.map((t,i)=>i<3?t*(f===1?.62:.97+.42*broad+.20*fine):t)};
+          };
+          rounded(m,[1,.955,.80,.58,.30].map(f=>edge.map(([s,q])=>at(cs+(s-cs)*f,cy+(q-cy)*f,f))),at(cs,cy,0),P(cs,v0-out,cy));
         };
         for(const [v,o] of [[.12,-1],[thick-.12,1]]){
           // Here and there two flat stones make up the height of one.
@@ -181,6 +177,22 @@ function tri(m,[a,b,d],c,away){
   const u=b.map((t,i)=>t-a[i]),w=d.map((t,i)=>t-a[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
   const ok=n.reduce((s,t,i)=>s+t*(a[i]-away[i]),0)>0;
   m.triP(...(ok?[a,b,d]:[a,d,b]),c);
+}
+// The face of one stone, from its rim inwards to the middle, as one skin: light runs over it without a break.
+function rounded(m,rings,hub,away){
+  const w=rings[0].length,all=[...rings.flat(),hub],n=all.map(()=>[0,0,0]),faces=[];
+  const add=(a,b,d)=>{
+    const [p,q,r]=[a,b,d].map(i=>all[i].p),u=q.map((t,i)=>t-p[i]),v=r.map((t,i)=>t-p[i]);
+    const e=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],out=e.reduce((s,t,i)=>s+t*(p[i]-away[i]),0)>0;
+    for(const i of [a,b,d])e.forEach((t,k)=>{n[i][k]+=out?t:-t});
+    faces.push(out?[a,b,d]:[a,d,b]);
+  };
+  for(let r=0;r<rings.length;r++)for(let k=0;k<w;k++){
+    const a=r*w+k,b=r*w+(k+1)%w;
+    if(r===rings.length-1)add(a,b,all.length-1);else{add(a,b,b+w);add(a,b+w,a+w)}
+  }
+  const id=all.map((v,i)=>m.v(...v.p,...n[i],v.c));
+  for(const [a,b,d] of faces)m.t(id[a],id[b],id[d]);
 }
 function strip(m,P,l,ground,v0,v1,level,random,light=0){
   const n=Math.ceil(l/1.1),rows=4;

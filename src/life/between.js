@@ -36,16 +36,16 @@ const obols=n=>n+(n===1?' obol':' obols');
 /** One line for the evening: which piece earns what. */
 export function tonight(life){
   const b=between(life),next=life.paid(wage(marks.good,b.job?life.skill.level(b.job.skill):0));
-  if(b.wage===0&&b.job)return 'He builds for himself. It pays nothing, and it stays.';
-  if(!b.days)return b.made?thing(b)+' counts for the days after the new moon, too.':'Tomorrow is the new moon, and nobody hires for one night.';
+  if(b.wage===0&&b.job)return 'He’s building for himself on the days between. Nobody pays him for that.';
+  if(!b.days)return b.made?thing(b)+' counts for the days after the new moon, too.':'It’s the new moon tomorrow, so nobody’s taking anybody on.';
   if(b.made)return thing(b)+' brings him '+obols(b.wage)+' a day for the next '+words[b.days]+'.';
-  return 'His hands made nothing today. That is worth '+obols(b.wage)+' a day. A good piece would bring '+next+'.';
+  return 'He hasn’t made anything today. On the days between he’ll get '+obols(b.wage)+' a day. If he made something good it’d be '+next+'.';
 }
 /** The same in the morning, when it has been paid. */
 export function told(b){
   if(b.wage===0&&b.job)return (b.job.days??b.job.name)+', '+words[b.days]+'.';
   const head=(b.job?b.job.days??b.job.name:'Odd jobs')+', '+words[b.days]+' at '+obols(b.wage)+': '+say(b.sum)+'.';
-  return head+(b.made?' That was '+(b.job.made??'his piece')[0].toLowerCase()+(b.job.made??'his piece').slice(1)+'.':' There was no piece of his to show.');
+  return head+(b.made?' That was '+(b.job.made??'his piece')[0].toLowerCase()+(b.job.made??'his piece').slice(1)+'.':' He didn’t have a piece of his own to show.');
 }
 /** Right after a piece, if days follow: what it has just earned him. */
 export function after(life){const b=between(life,null);return b.made&&b.days?'For the days between that makes '+obols(b.wage)+' a day.':''}

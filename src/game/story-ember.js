@@ -61,7 +61,8 @@ export class Ember{
   update(dt){
     const w=this.w,p=w.worldPos,hero=this.story.hero,held=hero?.held?.id==='coals'?hero.held.mesh:null;this.t+=dt;
     if(held&&this.fire.parent!==held)held.add(this.fire);
-    const free=!this.story.holds.size&&!this.xp.modal&&!this.xp.map?.isOpen,c=this.coals;
+    // At the kiln he has brought them: there the wind takes nothing from him any more.
+    const there=this.story.quests?.step('b2-fire')?.id==='light',free=!there&&!this.story.holds.size&&!this.xp.modal&&!this.xp.map?.isOpen,c=this.coals;
     if(free){
       const d=this.at?Math.hypot(p.x-this.at[0],p.z-this.at[1]):0;this.gone=(this.gone??0)+(d<2?d:0);(this.at??=[0,0])[0]=p.x;this.at[1]=p.z;
       const pace=dt>0?d/dt:0,moving=pace>.3;

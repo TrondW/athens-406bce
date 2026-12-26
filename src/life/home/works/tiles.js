@@ -22,13 +22,13 @@ export default class Tiles extends Bench{
     const d=this.down,k=this.calm?.55:1;
     if(d.has('down')){this.v=Math.min(1.15,this.v+1.5*dt)*1;this.slid=true}else this.v=Math.max(0,this.v-6*dt);
     if(d.has('up'))this.pos=Math.min(TOP,this.pos+.45*dt);this.pos-=this.v*k*dt;
-    const end=this.goal-.26;if(this.pos<end){this.pos=end;this.v=0;if(!this.knock){this.knock=true;this.say('It has knocked against the one below. Pull it back.')}}else this.knock=false;
+    const end=this.goal-.26;if(this.pos<end){this.pos=end;this.v=0;if(!this.knock){this.knock=true;this.say('It’s knocked against the one below. Pull it back.')}}else this.knock=false;
   }
   press(n,down){
-    if(n!=='act'||!down)return;if(!this.slid)return this.say('It has to come down first.');
+    if(n!=='act'||!down)return;if(!this.slid)return this.say('It’s got to come down first.');
     const off=this.pos-this.goal,q=Math.max(0,1-Math.max(0,Math.abs(off)-.025)/.24);this.laid.push({at:this.pos,q});this.life.host.sound?.('act');
-    this.say(q>.85?'It lies as if it had grown there.':off>0?'Short. That one will drip on somebody.':'Too far down. It leans on its neighbour.');
-    if(this.laid.length===COLS*ROWS){const s=this.laid.reduce((a,b)=>a+b.q,0)/this.laid.length;return this.finish(s,s>.85?'Then the ridge tiles, and then a jug of water over all of it. Dry below.':s>.5?'One drip, by the wall. He puts a bowl under it.':'It is a roof if it doesn’t rain.')}this.next();
+    this.say(q>.85?'That one’s perfect.':off>0?'That’s too short. The rain’ll come in there.':'That’s too far down. It’s lying on the next one.');
+    if(this.laid.length===COLS*ROWS){const s=this.laid.reduce((a,b)=>a+b.q,0)/this.laid.length;return this.finish(s,s>.85?'The ridge tiles go on, and then a whole jug of water, to try it. It’s bone dry inside.':s>.5?'There’s one drip, over by the wall. He puts a bowl under it.':'It’s all right as long as it doesn’t rain.')}this.next();
   }
   // The slope from in front: rafters, laths, and red tiles from the eaves up.
   draw(c,w,h){

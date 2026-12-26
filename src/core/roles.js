@@ -19,6 +19,7 @@ export const ROLE_FIELDS={
   ground:  [kinds('core','macro','outcrop','terrace'),'drawn with the landscape material. core and macro are the two terrain grids and throw no shadow'],
   moves:   [kinds('cart','doves','animal','portrait','walker','sitter','door'),'has a life of its own: the shadow map, or its own culling, follows it'],
   feet:    [kinds(true),'stands and walks on the ground: painted after whatever is swept, spilt or worn on it (gl-laid.js)'],
+  round:   [kinds(true),'on a group: all in it is rounded and comes near to the eye, so lamps light it by its own normal and not by the flat facets of the depth (gl-own-normal.js). People and animals need not say so'],
   staff:   [kinds(true),'a figure leaning on a staff, wider than its body'],
   cull:    [kinds('standing','shaft','chamber','paving','furniture','counter','stock','roadside','brazier','placed'),'how a batch of copies is thinned out for the eye; see BATCH_RULES in gl-batches.js'],
   part:    [kinds('wall','roof','wood','shutters','socle','terrace'),'which part of a house or its foundation'],

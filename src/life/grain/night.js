@@ -23,8 +23,8 @@ const SWEEP=1700,SEEN=6;
 // Once he has looked back they come this far before the voices, but never up to him.
 const AHEAD=260;
 const says={
-  far:'A dog, down toward the harbour. Then another dog.',breath:'It was not the wind. The wind does not breathe in.',near:'It had voices in it now. One began, and the next one took it from him.',
-  lamps:'Behind him the lamps were coming out, one after another, along both walls.',over:'It went past him. Nobody ran. It went by itself.',
+  far:'There was a dog barking, down towards the harbour. Then there was another one.',breath:'It wasn’t the wind. The wind doesn’t stop to breathe in.',near:'He could hear voices in it now. They were passing it on, from one to the next.',
+  lamps:'Behind him people were coming out with lamps, one after another, all along both walls.',over:'It went past him. Nobody was running, and it still got up to the city before he did.',
 };
 export class Night{
   constructor(life){

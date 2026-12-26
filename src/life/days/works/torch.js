@@ -17,9 +17,9 @@ export default class Torch extends Bench{
     const wind=Math.max(0,this.v-3.1)*.095*(this.calm?.6:1)+(g&&guard!==g?.12:0);this.f=Math.max(0,Math.min(1,this.f+(.17*(1-this.f)-wind)*dt));
     // The others are no better at it: one of them loses his flame before the gate.
     for(const [i,o] of this.others.entries()){if(o.dead)continue;o.x+=o.v*dt*(1+.12*Math.sin(this.t*.9+i*2));if(i===1&&o.x>71){o.dead=true;this.say(o.name+' has lost his flame. He goes on running, out of politeness.')}}
-    if(this.f<=.02){this.out++;this.f=.55;this.v=.5;this.say(this.out>2?'Out. The potters are already rolling up their sleeves.':'Out. He lights it again from a spectator’s lamp, and that takes time.');this.life.host.sound?.('act');if(this.out>2)return this.finish(.25)}
-    else if(this.f<.3&&!(this.told>this.t)){this.told=this.t+5;this.say('It is getting small. Ease off.')}
-    if(this.x>=WAY){const ahead=this.others.filter(o=>!o.dead&&o.x>=WAY).length;this.finish(Math.max(.35,1-ahead*.22-this.out*.15),ahead?'The altar is burning already. But his is burning too.':'He holds it to the wood. For a moment nothing happens. Then the whole altar is alight.')}
+    if(this.f<=.02){this.out++;this.f=.55;this.v=.5;this.say(this.out>2?'It’s out! The potters are rolling up their sleeves.':'It’s out! Somebody in the crowd’s got a lamp. It takes ages to catch.');this.life.host.sound?.('act');if(this.out>2)return this.finish(.25)}
+    else if(this.f<.3&&!(this.told>this.t)){this.told=this.t+5;this.say('It’s getting small! Slow down!')}
+    if(this.x>=WAY){const ahead=this.others.filter(o=>!o.dead&&o.x>=WAY).length;this.finish(Math.max(.35,1-ahead*.22-this.out*.15),ahead?'The altar’s lit already. But his is still burning!':'He holds it to the wood, and nothing happens. Then the whole altar goes up, and so does the shouting.')}
   }
   // Night is the glaze itself. The runners in the short tunic, on two grounds:
   // the others behind and higher, he in front; people stand along the way.

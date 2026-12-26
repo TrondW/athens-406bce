@@ -46,3 +46,9 @@ test('three.js is its own, with nothing but the pauses added',()=>{
   assert.match(ours,/yield\* renderSceneSteps\( currentRenderList, scene, camera \)/);
   assert.match(read('index.html'),/"three": "\/src\/vendor\/three\.module\.js"/);
 });
+test('A shader linked between two steps of a picture counts the lights in a list of its own',()=>{
+  // Else the lights stand twice in that of the picture, and every program of the city is made again: a halt of a minute.
+  const three=readFileSync(new URL('../src/vendor/three.module.js',import.meta.url),'utf8'),compile=three.slice(three.indexOf('this.compile = function'),three.indexOf('// compileAsync'));
+  assert.match(compile,/renderStates\.get\( targetScene, renderStateStack\.length \)/);
+  assert.match(compile,/currentRenderState = renderStateStack\[ renderStateStack\.length - 1 \];\s+}?\s*return materials/);
+});

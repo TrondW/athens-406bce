@@ -20,14 +20,14 @@ export default class Brick extends Bench{
   out(y=this.y,a=this.a){return y+Math.abs(a)*.9}
   step(dt){
     const d=this.down,k=this.calm?.6:1;if(d.has('up'))this.y-=30*k*dt;if(d.has('down'))this.y+=30*k*dt;if(d.has('left'))this.a-=11*k*dt;if(d.has('right'))this.a+=11*k*dt;this.keep();
-    const o=this.out();if(o>GAP&&!this.touching){this.touching=true;this.push=Math.min(12,this.push+o*.35);this.say('The cord moved. It moves back only a little.');this.life.host.sound?.('act')}else if(o<GAP-2)this.touching=false;
+    const o=this.out();if(o>GAP&&!this.touching){this.touching=true;this.push=Math.min(12,this.push+o*.35);this.say('The cord’s been knocked. It doesn’t quite go back.');this.life.host.sound?.('act')}else if(o<GAP-2)this.touching=false;
     this.push=Math.max(this.laid.length?1.2*this.laid.filter(b=>b.hit).length:0,this.push-dt*3);
   }
   press(n,down){
     if(n!=='act'||!down)return;const off=Math.abs(this.y)+Math.abs(this.a)*1.6,q=Math.max(0,1-Math.max(0,off-1.6)/20),hit=this.out()>GAP;
     this.laid.push({y:this.y,a:this.a,q:hit?q*.5:q,hit});this.life.host.sound?.('act');
-    this.say(hit?'It is on the cord. The next man will curse it.':q>.86?'True.':Math.abs(this.a)>3?'It sits askew.':this.y<-6?'It stands back from the line.':'Near enough. Lime covers it.');
-    if(this.laid.length===ALL){const s=this.laid.reduce((a,b)=>a+b.q,0)/ALL;return this.finish(s,s>.86?'He lets the cord go, and nothing changes. That is how one knows.':s>.55?'It wanders a little. Most walls do.':'The wall has opinions of its own.')}this.next();
+    this.say(hit?'It’s touching the cord. Now the next one will be out as well.':q>.86?'True.':Math.abs(this.a)>3?'It’s crooked.':this.y<-6?'It’s too far back from the line.':'That’s near enough. The lime will cover it.');
+    if(this.laid.length===ALL){const s=this.laid.reduce((a,b)=>a+b.q,0)/ALL;return this.finish(s,s>.86?'He takes the cord away and looks along the wall. It’s dead straight.':s>.55?'It’s a bit wavy. Most walls are.':'It’s crooked from one end to the other. It’ll have to do.')}this.next();
   }
   // Seen from above: field stones, wet clay on them, the bricks, and the cord in front.
   draw(c,w,h){

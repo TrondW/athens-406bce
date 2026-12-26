@@ -30,6 +30,8 @@ for(const p of ['media/sound','data/survey'])if(existsSync(at(p)))add(p);
 // Models, scans, pictures and records: only those the source names.
 const text=[...files].filter(f=>/^(src|index).*\.(js|html|json|css)$/.test(f)).map(f=>readFileSync(at(f),'utf8')).join('\n');
 for(const m of text.matchAll(/external_assets\/[\w./-]+\.\w+|(?<=['"(=]\/)(?:data|media|docs|tools)\/[\w./-]+\.\w+/g))if(existsSync(at(m[0]))&&statSync(at(m[0])).isFile())files.add(m[0]);
+// Statues named without their folder (src/world/sanctuary-statues.js).
+for(const m of text.matchAll(/['"`]([\w-]+\.glb)['"`]/g))if(existsSync(at('external_assets/scans/'+m[1])))files.add('external_assets/scans/'+m[1]);
 const named=new Set([...text.matchAll(/['"`]([\w-]+)['"`]/g)].map(m=>m[1]));
 if(existsSync(at('external_assets/pbr/models')))add('external_assets/pbr/models',f=>/\.glb$/.test(f)&&named.has(basename(f,'.glb')));
 

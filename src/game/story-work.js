@@ -9,21 +9,22 @@ import {play,bleat} from './story-sounds.js';
 import {work as words,spots,asides} from './story-side.js';
 import {goodsMaterial} from '../world/house-fronts.js';
 import {load} from '../living/film-loads.js';
+import {AGAIN,Armful,LAID,Basket,Bucket,DONE,POURED,TURN,WELL} from './story-tools.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 
 class Work extends Hands{
   // Lykos at the work: where, turned to what, doing what. angles: where the
   // lens would like to stand, measured from his face.
   // swap: whoever of the town does this work here makes room; act: and Lykos
-  // stands exactly where that one stood.
-  constructor(story,done,{at,to,clip,things=[],lift=0,act=null,swap=0,r=3,height=1.25,angles=[.75,-.75,1.2,-1.2,.4,-.4,1.7,-1.7,2.3,-2.3],fov=42,aim=.95}){
+  // stands exactly where that one stood, unless he has a place of his own.
+  constructor(story,done,{at,to,clip,things=[],lift=0,act=null,mine=false,swap=0,r=3,height=1.25,angles=[.75,-.75,1.2,-1.2,.4,-.4,1.7,-1.7,2.3,-2.3],fov=42,aim=.95}){
     super(story,done);const c=story.cast,w=this.xp.walker,own=act&&c.life?.people?.filter(p=>p.post&&!p.post.story&&(p.base===act||p.act===act)&&Math.hypot(p.x-at[0],p.z-at[1])<3).sort((a,b)=>Math.hypot(a.x-at[0],a.z-at[1])-Math.hypot(b.x-at[0],b.z-at[1]))[0];
-    let y=c.ground(...at)+lift,yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);if(own){at=[own.x,own.z];y=own.y;yaw=own.yaw}this.swap=swap;this.own=own;this.at=at;this.y=y;this.yaw=yaw;this.fov=fov;
-    if(story.hero)story.hero.away=true;
+    let y=c.ground(...at)+lift,yaw=Math.atan2(to[0]-at[0],to[1]-at[1]);if(own&&!mine){at=[own.x,own.z];y=own.y;yaw=own.yaw}this.swap=swap;this.own=own;this.at=at;this.y=y;this.yaw=yaw;this.fov=fov;
+    if(story.hero)story.hero.away=!story.hero.plays?.(c,{works:true}); // he works himself (hero-scene.js); without a body of his own a townsman does
     c.place('lykos',{x:at[0],z:at[1],y,yaw,clip,who:story.names.lykos.who,things,ghost:true});c.look('lykos',null);
     const room=(x,z)=>{const g=w._groundYAt(x,z);return Math.abs(g-c.ground(...at))<1.2&&!w.collisionWorld?.resolveCapsule(x,z,g,.4,1.5,null).hitCount};
     let eye=null;for(const k of [1,.8,.62]){for(const a of angles){const x=at[0]+Math.sin(yaw+a)*r*k,z=at[1]+Math.cos(yaw+a)*r*k;if(room(x,z)){eye=[x,w._groundYAt(x,z)+height,z];break}}if(eye)break}
-    this.eye=eye??[at[0]+Math.sin(yaw+.9)*r,y+height,at[1]+Math.cos(yaw+.9)*r];this.aim=[at[0]+Math.sin(yaw)*.35,y+aim,at[1]+Math.cos(yaw)*.35];
+    this.eye=eye??[at[0]+Math.sin(yaw+.9)*r,y+height,at[1]+Math.cos(yaw+.9)*r];if(story.hero)story.hero.film=()=>this.film??={eye:{x:this.eye[0],y:this.eye[1],z:this.eye[2]},fov};this.aim=[at[0]+Math.sin(yaw)*.35,y+aim,at[1]+Math.cos(yaw)*.35];
     // The boy looks on from the side, never from behind him.
     if(c.has?.('mikon')){
       const m=c.head('mikon'),dx=at[0]-this.eye[0],dz=at[1]-this.eye[2],l=Math.hypot(dx,dz)||1,u=-dz/l,v=dx/l,off=(m.x-at[0])*u+(m.z-at[1])*v;
@@ -48,8 +49,8 @@ class Work extends Hands{
   face(yaw){const s=this.story.cast.people?.get('lykos');if(s){s.yaw=yaw;if(s.p)s.p.yaw=yaw}}
   after(sec){this.over=this.t+sec;this.T.foot.classList.add('off')}
   close(){
-    const s=this.story,c=s.cast;c.showAll?.();c.remove('lykos');if(s.hero)s.hero.away=false;
-    this.root.removeFromParent();this.root.traverse(o=>{if(o.isMesh||o.isPoints){if(o.userData.own!==false)o.geometry.dispose();if(o.material!==this.goods)o.material.dispose()}});
+    const s=this.story,c=s.cast;this.tool?.close();c.showAll?.();s.hero?.plays?.(null);c.remove('lykos');if(s.hero){s.hero.away=false;s.hero.film=null}
+    this.root.removeFromParent();this.root.traverse(o=>{if(o.isMesh||o.isPoints){if(o.userData.own!==false)o.geometry.dispose();if(o.material!==this.goods&&!o.userData.lent)o.material.dispose()}});
     if(this.xp.engine.post?.uniforms?.inspectionLens)this.xp.engine.post.uniforms.inspectionLens.value=0;this.leave?.();
   }
   model(kind,id,x,y,z){const m=new THREE.Mesh(load(kind,id),this.goods??=goodsMaterial());m.userData.own=false;m.receiveShadow=true;m.position.set(x,y,z);this.root.add(m);return m}
@@ -97,12 +98,12 @@ export class Thorns extends Work{
 export class Winnow extends Work{
   constructor(story,done){
     const [x,z]=spots.heap,at=[x-.35,z-1.15],off=[.93,-.36];
-    super(story,done,{at,to:[x,z],clip:'standR',things:['hand-basket'],r:3.9,height:.95,aim:1.45,fov:48,swap:2.6,angles:[.5,-.5,.9,-.9,.1,1.5,-1.5]});
-    this.wind=off;this.n=0;this.gustAt=3.4;this.blow=0;this.floor=this.y;this.chaff=new Specks(this.root,900,0xecd9a6,.042);this.grain=new Specks(this.root,420,0xc99a45,.032);this.straw=new Specks(this.root,120,0xe6cc8c,.05);
-    this.say(words.winnow.open,'');this.keys(['E','A','Throw',()=>this.act()]);
+    super(story,done,{at,to:[x,z],clip:'tip',r:3.9,height:.95,aim:1.45,fov:48,swap:2.6,angles:[.5,-.5,.9,-.9,.1,1.5,-1.5]});
+    this.wind=off;this.n=0;this.since=AGAIN;this.gustAt=3.4;this.blow=0;this.floor=this.y;this.chaff=new Specks(this.root,900,0xecd9a6,.042);this.grain=new Specks(this.root,420,0xc99a45,.032);this.straw=new Specks(this.root,120,0xe6cc8c,.05);
+    this.tool=new Basket(this);this.say(words.winnow.open,'');this.keys(['E','A','Throw',()=>this.act()]);
   }
   act(){
-    if(this.over||this.since<1.5)return;this.since=0;const good=this.blow>.4;this.hero('tip',['tipBasket']);play(this.xp.audio,'toss');this.back=this.t+1.7;this.cast={good,t:this.t+.5};
+    if(this.over||this.since<AGAIN||!this.tool.ready)return;this.since=0;const good=this.blow>.4;this.tool.throw();play(this.xp.audio,'toss');this.cast={good,t:this.t+.5};
   }
   _fly({good}){
     const o=[this.at[0]+Math.sin(this.yaw)*.46,this.y+1.12,this.at[1]+Math.cos(this.yaw)*.46],r=()=>Math.random()-.5;
@@ -118,7 +119,7 @@ export class Winnow extends Work{
     if(g>.15&&!this.told){this.told=true;if(!this.over&&this.since>1.2)this.say(words.winnow.lift)}
     if(was>.05&&this.blow<=.05&&!this.over&&this.since>2.6)this.say(words.winnow.slack);
     if(this.cast&&this.t>this.cast.t){this._fly(this.cast);this.cast=null}
-    if(this.back&&this.t>this.back){this.back=0;this.hero('standR',['hand-basket'])}
+    this.tool.update(dt);
     const s=this.blow*3.1,w=[this.wind[0]*s,this.wind[1]*s];this.chaff.update(dt,w,this.blow>.2?1.9:4.6,this.floor);this.grain.update(dt,[w[0]*.06,w[1]*.06],7.5,this.floor);this.straw.update(dt,[2.6*this.wind[0]*clamp(g>0&&g<3?1:0),2.6*this.wind[1]*clamp(g>0&&g<3?1:0)],1.2,this.floor);
     this.look(dt);if(this.over&&this.t>this.over)this.end();
   }
@@ -127,18 +128,18 @@ export class Winnow extends Work{
 // ---- the garden well: six measures, or not quite ----
 export class Draw extends Work{
   constructor(story,done){
-    const [x,z]=spots.well,out=spots.hermaios,l=Math.hypot(out[0]-x,out[1]-z),at=[x+(out[0]-x)/l*.2,z+(out[1]-z)/l*.2];
-    super(story,done,{at,to:[x-(out[0]-x),z-(out[1]-z)],clip:'standR',act:'draw',swap:1.0,r:3.6,height:1.25,aim:.92,fov:46});
-    // Her jar and his measure stand beside him, toward the lens.
-    const me=this.at,a=Math.atan2(this.eye[0]-me[0],this.eye[2]-me[1]),p=(d,b)=>[me[0]+Math.sin(a+b)*d,me[1]+Math.cos(a+b)*d],j=[p(.95,.5),p(.95,-.5)].sort((a,b)=>Math.hypot(b[0]-x,b[1]-z)-Math.hypot(a[0]-x,a[1]-z))[0];this.jar=[j[0],story.cast.ground(...j),j[1]];
+    const yard=story.xp.engine.scene?.getObjectByName?.('garden:yard-eridanos')?.position,[x,z]=yard?[yard.x,yard.z]:spots.well,out=spots.hermaios,l=Math.hypot(out[0]-x,out[1]-z),at=[x+(out[0]-x)/l*WELL.stands,z+(out[1]-z)/l*WELL.stands];
+    super(story,done,{at,to:[x,z],clip:'tip',act:'draw',mine:true,swap:1.7,r:3.6,height:1.25,aim:.92,fov:46});
+    // Her jar stands beside him, clear of the kerb: he turns to it with the bucket.
+    const a=this.yaw+WELL.round,j=[at[0]+Math.sin(a)*WELL.jar,at[1]+Math.cos(a)*WELL.jar];this.jar=[j[0],story.cast.ground(...j),j[1]];
     this.model('head','hydria',this.jar[0],this.jar[1]-.05,this.jar[2]);
     this.water=new THREE.Mesh(new THREE.CircleGeometry(.047,20).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x1d2c30,roughness:.06,metalness:0}));this.root.add(this.water);this.drops=new Specks(this.root,160,0xcfe0e2,.018);
-    this.stage='up';this.n=0;this.say(words.draw.open);this._keys();
+    this.stage='up';this.n=0;this.fill=0;this.tool=new Bucket(this);this.say(words.draw.open);this._keys();
   }
   _keys(){this.keys(['E','A',this.stage==='up'?'Pull the pole down':'Let it rise',()=>this.act()])}
   act(){
     if(this.over||this.since<.45||this.stage==='pour')return;this.since=0;
-    if(this.stage==='up'){this.stage='down';this.depth=0;this.fill=0;this.hero('draw',['wellRope']);this.say(words.draw.down);return this._keys()}
+    if(this.stage==='up'){this.stage='down';this.depth=0;this.fill=0;this.say(words.draw.down);return this._keys()}
     const full=this.fill>.8;this.stage='pour';this.in=0;this.full=full;this.T.foot.classList.add('off');
   }
   update(dt){
@@ -146,14 +147,15 @@ export class Draw extends Work{
     if(this.stage==='down'){const d=this.depth;this.depth=Math.min(1,d+dt/1.5);if(d<1&&this.depth>=1){play(this.xp.audio,'dip');this.say(W.under)}
       if(this.depth>=1){const f=this.fill;this.fill=Math.min(1,f+dt/1.6);if(f<1&&this.fill>=1)this.say(W.full)}}
     if(this.stage==='pour'){
-      if(this.in>.9&&!this.poured){this.poured=true;this.face(Math.atan2(this.jar[0]-this.at[0],this.jar[2]-this.at[1]));this.hero('tip',['tipJar']);
+      if(this.in>POURED&&!this.poured){this.poured=true;
         if(!this.full)this.say(W.short);
         else{play(this.xp.audio,'pourin');this.n++;if(this.n<6)this.say(W.counts[this.n-1],this.n%2?'Hermaios':'Lysilla')}}
-      if(this.poured&&this.n===6&&this.full&&this.in>2.1&&!this.ran){this.ran=true;this.say(W.over);play(this.xp.audio,'slop');this.after(4)}
-      if(this.in>3.1&&!this.over){this.stage='up';this.poured=false;this.face(this.yaw);this.hero('standR',[]);this._keys()}
+      if(this.poured&&this.n===6&&this.full&&this.in>POURED+1.2&&!this.ran){this.ran=true;this.say(W.over);play(this.xp.audio,'slop');this.after(4)}
+      if(this.in>DONE&&!this.over){this.stage='up';this.poured=false;this.fill=0;this._keys()}
     }
-    if(this.ran&&this.in<4&&Math.random()<dt*60)this.drops.throw([this.jar[0],this.jar[1]+.44,this.jar[2]],2,()=>[(Math.random()-.5)*.5,.1,(Math.random()-.5)*.5],1.1);
+    if(this.ran&&this.in<POURED+3.1&&Math.random()<dt*60)this.drops.throw([this.jar[0],this.jar[1]+.44,this.jar[2]],2,()=>[(Math.random()-.5)*.5,.1,(Math.random()-.5)*.5],1.1);
     this.drops.update(dt,[0,0],6,this.jar[1]);
+    const turns=this.stage==='pour'&&this.in>TURN[0]&&this.in<TURN[1];if(turns!==!!this.turns){this.turns=turns;this.face(turns?this.yaw+WELL.round:this.yaw)}this.tool.update(dt);
     const h=Math.min(1,this.n/5.5);this.lvl=(this.lvl??0)+(h-(this.lvl??0))*Math.min(1,dt*1.2);this.water.visible=this.lvl>.86;this.water.position.set(this.jar[0],this.jar[1]+.31+.115*this.lvl,this.jar[2]);
     this.look(dt);if(this.over&&this.t>this.over)this.end();
   }
@@ -170,7 +172,14 @@ export class Tread extends Work{
     const c=story.cast,mate=this.own&&c.life?.people?.find(p=>p!==this.own&&p.act==='tread'&&Math.hypot(p.x-this.own.x,p.z-this.own.z)<3);
     if(mate){const s=Math.sin(this.yaw),k=Math.cos(this.yaw),dx=mate.x-this.at[0],dz=mate.z-this.at[1],f=dx*s+dz*k;
       c.place('tread-3',{x:mate.x-s*(f+.1),z:mate.z-k*(f+.1),y:this.y,yaw:this.yaw,clip:'treadHips',who:{sex:'men',age:'adult',dress:'tunic',shod:false,cloth:0x8a7a55},ghost:true})}
+    this._barefoot(story.hero);
     this.beat=.78;this.next=this.t+2.4;this.k=0;this.good=0;this.foot=null;this.say(words.tread.open);this.keys(['A','◀','Left foot',()=>this.step('L')],['D','▶','Right foot',()=>this.step('R')]);
+  }
+  /** Nobody treads grapes in sandals. They come off when bare feet are ready, a second after the first picture and behind the rim, and are on again at the cut. */
+  _barefoot(hero){
+    const body=hero?.scene&&hero.body,feet=body?.wardrobe?.wanted.feet;if(!feet||feet==='f-bare')return;let off,on;
+    const bare=new Promise(r=>{off=r}),end=new Promise(r=>{on=r});this.shod=()=>{this.gone=true;on(true)};
+    body.dress({feet:'f-bare'},{when:bare,ready:()=>off(!this.gone)}).then(done=>done&&body.dress({feet},{when:end}));
   }
   step(f){
     if(this.over)return;const near=Math.min(Math.abs(this.t-this.next),Math.abs(this.t-(this.last??-9))),ok=near<.24&&f!==this.foot&&this.t-(this.trod??-9)>.3;
@@ -186,7 +195,7 @@ export class Tread extends Work{
     const p=this.story.cast.people?.get('lykos')?.p;if(p)p.rate=1;
     this.look(dt,.1);if(this.over&&this.t>this.over)this.end();
   }
-  leave(){this.T.foot.style.removeProperty('opacity');this.story.cast.remove?.('tread-3')}
+  leave(){this.shod?.();this.T.foot.style.removeProperty('opacity');this.story.cast.remove?.('tread-3')}
   key(e){if(e.repeat)return;if(['KeyA','ArrowLeft'].includes(e.code))this.step('L');else if(['KeyD','ArrowRight'].includes(e.code))this.step('R');else if(['KeyE','Space','Enter'].includes(e.code))this.step(this.foot==='L'?'R':'L');else if(e.code==='Escape')this.end()}
   pad(act){if(act==='map_prev')this.step('L');else if(act==='map_next')this.step('R');else if(act==='map_confirm')this.step(this.foot==='L'?'R':'L');else if(act==='close_modal')this.end()}
 }
@@ -198,20 +207,23 @@ export class Clear extends Work{
     super(story,done,{at,to:[x,z],clip:'turnOver',r:3.0,height:1.15,aim:.55,fov:44});
     this.n=0;this.brush=story.props.up.get('brush');
     const g=this.shoot=shoot(),e=[this.eye[0]-x,this.eye[2]-z],m=Math.hypot(...e)||1,r=edge(story.props.up.get('stump'),e[0]/m,e[1]/m)+.045,sx=x+e[0]/m*r,sz=z+e[1]/m*r;g.position.set(sx,story.cast.ground(sx,sz)-.004,sz);g.visible=false;this.root.add(g);
+    this.tool=new Armful(this,this.brush,g);
     const c=words.clear;this.lines=[...c.wood,...c.earth];this.say(c.open);this.keys(['E','A','Lift the wood off',()=>this.act()]);
   }
   act(){
-    if(this.over)return;const earth=this.n>=3;if(this.since<(earth?1.6:.6)){if(earth&&this.since>.2)this.say(words.clear.slow);return}
+    if(this.over)return;const earth=this.n>=3;if(this.since<(earth?1.6:LAID)){if(earth&&this.since>.2)this.say(words.clear.slow);return}
     this.since=0;this.say(this.lines[this.n++]);play(this.xp.audio,earth?'hand':'wood');
-    this.brush?.layers3?.forEach((o,i)=>{o.visible=i>=this.n});
+    if(!earth)this.tool.lift(this.n-1);
     if(this.n===3)this.keys(['E','A','Brush the earth away',()=>this.act()]);
-    if(this.n>=this.lines.length){this.shoot.visible=true;this.after(5.5)}
+    if(this.n>=this.lines.length){this.tool.find();this.after(5.5)}
   }
   update(dt){
-    this.t+=dt;this.since+=dt;
+    this.t+=dt;this.since+=dt;this.tool.update(dt);
     if(this.over){const g=this.shoot.position,k=ease((this.t-this.over+5.5)/3);this.aim=[this.aim[0]+(g.x-this.aim[0])*k*dt*2,this.aim[1]+(g.y+.03-this.aim[1])*k*dt*2,this.aim[2]+(g.z-this.aim[2])*k*dt*2];this.fov+=(13-this.fov)*k*dt*1.6}
     this.look(dt);if(this.over&&this.t>this.over)this.end();
   }
+  // Broken off with wood still on the stump, or an armful in the air: the rest is gone as well when he looks again.
+  leave(){if(this.brush&&!(this.n>=3&&(this.n>3||this.since>LAID)))this.brush.aside=false}
 }
 // How far the stump's foot reaches in one direction.
 function edge(group,dx,dz){

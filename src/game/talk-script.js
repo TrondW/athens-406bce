@@ -1,11 +1,11 @@
 // A conversation as plain data, one beat at a time. No page, no city.
 //
 // scene: {who:[ids], beats:[beat…]}
-// beat:  ['name','words',{clip, shot, look, thing}]    a line
+// beat:  ['name','words',{clip, shot, look, thing}]    a line (crowd: what those who watch do at it, life/grain/play.js)
 //        {pause:seconds, shot, clip}                   nobody speaks
 //        {choose:'flag', options:[{say, value, then:[beats]}]}
 //        {if:{flag:value}, then:[beats], else:[beats]}
-//        {set:{flag:value}}                            kept, not shown
+//        {set:{flag:value}}                            kept, not shown (onset is told: what it puts into the picture has to be there now)
 // then may be a function that makes the beats when they are wanted.
 // There are no jumps, so a conversation cannot loop or strand anybody.
 import {holds} from './quests.js';
@@ -19,7 +19,7 @@ export class Script{
       if(!top)return this.now=null;
       if(top.i>=top.beats.length){this.stack.pop();continue}
       const b=top.beats[top.i++];
-      if(b.set){Object.assign(this.flags,b.set);continue}
+      if(b.set){Object.assign(this.flags,b.set);this.onset?.(b.set);continue}
       if(b.if){this.stack.push({beats:(holds(this.flags,b.if)?b.then:b.else)??[],i:0});continue}
       return this.now=Array.isArray(b)?{kind:'line',who:b[0],text:b[1],...b[2]}:b.choose?{kind:'choice',...b}:{kind:'pause',...b};
     }

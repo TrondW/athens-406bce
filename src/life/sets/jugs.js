@@ -12,13 +12,13 @@ export default class Jugs extends Bench{
   step(dt){
     if(this.ready>0){this.ready-=dt;if(this.ready<=0){this.say('The trumpet.');sound(this.life.host.audio,'trumpet',{hz:330,long:.9})}return}
     const k=this.calm?.75:1,away=this.down.has('down'),drink=this.down.has('act')&&!this.choke&&!away;this.tilt=Math.max(0,Math.min(1.22,this.tilt+(drink?.95:-1.7)*dt*k));const [a,b]=this.level;this.flow=0;
-    if(this.tilt>a){this.flow=1;this.left-=dt*.068*(this.tilt>b?1.15:1);this.air-=dt*.21*k;if((this.gulp=(this.gulp??0)+dt)>.42){this.gulp=0;sound(this.life.host.audio,'drink')}if(this.tilt>b){this.spilt+=dt*.06;this.wet=1;this.say('Into the beard.')}}else this.air=Math.min(1,this.air+dt*(drink?.12:.72));
-    this.wet=Math.max(0,this.wet-dt*.6);if(this.air<=0&&!this.choke){this.choke=1.7;this.say('He has to put it down, and cough.')}if(this.choke&&(this.choke-=dt)<=0){this.choke=0;this.air=.55;this.say('Drink. Breathe. Drink.')}
+    if(this.tilt>a){this.flow=1;this.left-=dt*.068*(this.tilt>b?1.15:1);this.air-=dt*.21*k;if((this.gulp=(this.gulp??0)+dt)>.42){this.gulp=0;sound(this.life.host.audio,'drink')}if(this.tilt>b){this.spilt+=dt*.06;this.wet=1;this.say('It’s gone down his chin.')}}else this.air=Math.min(1,this.air+dt*(drink?.12:.72));
+    this.wet=Math.max(0,this.wet-dt*.6);if(this.air<=0&&!this.choke){this.choke=1.7;this.say('He’s choking. He has to put it down for a bit.')}if(this.choke&&(this.choke-=dt)<=0){this.choke=0;this.air=.55;this.say('Drink. Breathe. Drink.')}
     // The rival drinks like a man who has done it before: steadily, and with a rest.
     this.his-=dt*(Math.sin(this.t*.9)>-.35?.041:.010)*k;
-    if(!this.face&&(this.next-=dt)<0){this.face={t:0,met:0};this.next=8;this.say('Across the table Smikythion is making a face. Look down.')}
-    if(this.face){this.face.t+=dt;if(this.face.t>.9&&!away)this.face.met+=dt;if(this.face.met>.9){this.face=null;this.choke=1.5;this.left=Math.min(1,this.left+.02);this.spilt+=.04;this.say('It came out of his nose. Nobody said a word, and everybody saw.')}else if(this.face.t>3){this.face=null;this.say('Smikythion gives up. Drink.')}}
-    if(this.left<=0||this.his<=0){const won=this.left<=0&&this.spilt<.22;this.life.flags['b3:jug']=won?'won':'lost';this.finish(won?1:Math.max(.2,.8*(1-this.left)),won?'He turns the jug over. One drop. Smikythion looks at the drop for a long time.':this.left<=0?'He is the first, but half of it is in his cloak. The judges are looking at the cloak.':'Euthias turns his jug over, and bows, without a word. For Euthias that is a great deal.')}
+    if(!this.face&&(this.next-=dt)<0){this.face={t:0,met:0};this.next=8;this.say('Smikythion’s pulling faces at him across the table. Look down!')}
+    if(this.face){this.face.t+=dt;if(this.face.t>.9&&!away)this.face.met+=dt;if(this.face.met>.9){this.face=null;this.choke=1.5;this.left=Math.min(1,this.left+.02);this.spilt+=.04;this.say('It came out of his nose. Nobody’s allowed to laugh, and they’re all shaking.')}else if(this.face.t>3){this.face=null;this.say('Smikythion’s given up. Drink!')}}
+    if(this.left<=0||this.his<=0){const won=this.left<=0&&this.spilt<.22;this.life.flags['b3:jug']=won?'won':'lost';this.finish(won?1:Math.max(.2,.8*(1-this.left)),won?'He’s first! He turns his jug upside down, and there’s only one drop. Smikythion wants to see it done again.':this.left<=0?'He’s first, but half of it’s gone down his cloak. The judges are having a look at the cloak.':'Euthias has won. He turns his jug over and takes a bow, and he still isn’t allowed to say anything. It’s killing him.')}
   }
   // Two men on stools, a small table between them, and nobody says a word.
   draw(c,w,h){

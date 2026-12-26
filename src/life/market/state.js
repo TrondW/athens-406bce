@@ -86,9 +86,9 @@ export class Prices{
   regular(s){return (this.mine.times[s.id]??0)>=4}
   /** What he says when somebody steps up. */
   hello(s){
-    const p=this.mine.passed.find(p=>p.who===s.id&&p.told&&!p.said);if(p){p.said=true;return 'Somebody gave me a bronze owl, with a silver face. I am not saying who. I am looking at everybody’s hands.'}
+    const p=this.mine.passed.find(p=>p.who===s.id&&p.told&&!p.said);if(p){p.said=true;return 'Somebody’s given me a false owl. Bronze, with silver on top. I’m not saying it was you. I’m just having a good look at everybody.'}
     const e=this.echo(s);if(e)return e;
-    if(this.cold(s))return s.hurt;if(this.late(s,Object.keys(s.sells)[0]))return this.soaked(s)?'You are the first today. Take it for less, before it learns to swim.':'It is late. Everything here has to be gone by dark, and so have I.';
+    if(this.cold(s))return s.hurt;if(this.late(s,Object.keys(s.sells)[0]))return this.soaked(s)?'You’re the only one who’s come out in this. Go on, I’ll give you something off, it’s all getting wet.':'I want to get home. Tell me what you’ll give me for it, and take it with you.';
     return this.regular(s)&&(this.slot+s.id.length)%2?s.regular:s.greet[(this.slot+(this.mine.times[s.id]??0))%s.greet.length];
   }
   /** What people have heard about him, a day or two later and somewhere else. */
@@ -102,7 +102,7 @@ export class Prices{
   }
   /** Nikon pays back what was put on the cord, when two lived days have gone by. */
   friends(report){
-    const m=this.mine,f=this.life.flags;if(f.mEranos!==undefined&&f.mEranosJob==='two'&&m.friend>=0){if(!m.friend)m.friend=this.slot;else if(this.slot-m.friend>=2){m.friend=-1;this.life.purse.earn(12,'From Nikon, on the cord');report.push({kind:'market',text:'Nikon was at the door, with two drachmas and an onion. The onion was not part of it.'});this.life.satchel.add('onions',1)}}
+    const m=this.mine,f=this.life.flags;if(f.mEranos!==undefined&&f.mEranosJob==='two'&&m.friend>=0){if(!m.friend)m.friend=this.slot;else if(this.slot-m.friend>=2){m.friend=-1;this.life.purse.earn(12,'From Nikon, on the cord');report.push({kind:'market',text:'Nikon was at the door with the two drachmas. He’d brought an onion, too. He said that was the interest.'});this.life.satchel.add('onions',1)}}
     for(const e of echoes)if(e.flag&&f[e.flag]!==undefined)m.heard[e.flag]??=this.slot;
   }
   buy(s,id,n,sum,why){
@@ -153,10 +153,10 @@ export class Prices{
       if(coming(slot).some(e=>(e.goods[id]??1)<1)&&this.life.s.news.some(x=>x.id.endsWith(':soon')))out.push(['ship',{}]);
       if(m.pinch.some(p=>p.who===s.id&&p.sure))out.push(['proof',{}]);else if(measured.has(id)&&this.life.s.lessons.includes('m-measure'))out.push(['measure',{}]);
       if(n>=lot(id)&&n>1)out.push(['bulk',{n}]);
-      const y=reasons(id,slot,{place:here}).find(r=>r.k==='season');if(y&&y.f<=.92)out.push(['season',{text:'It is the season. Everybody has it.'}]);
+      const y=reasons(id,slot,{place:here}).find(r=>r.k==='season');if(y&&y.f<=.92)out.push(['season',{text:'It’s the season. They’ve all got it.'}]);
       if(this.late(s,id)||this.life.host.hour()>=s.hours[1]-1.5)out.push(['late',{}]);
     }else{
-      const y=reasons(id,slot,{place:here}).find(r=>r.k==='season');if(y&&y.f>=1.1)out.push(['season',{text:'Wait three weeks and see whether you find one.'}]);
+      const y=reasons(id,slot,{place:here}).find(r=>r.k==='season');if(y&&y.f>=1.1)out.push(['season',{text:'You won’t find any more of them this year.'}]);
       if(coming(slot).some(e=>(e.goods[id]??1)>1))out.push(['ship',{}]);
     }
     if(this.regular(s))out.push(['regular',{}]);
@@ -168,7 +168,7 @@ export class Prices{
     const m=this.mine,n=m.talk[s.id]??0,d=this.day(s);if(!d.no.talk){d.no.talk=1;m.talk[s.id]=Math.min(s.talk.length,n+1)}
     const line=s.talk[Math.max(0,Math.min(s.talk.length-1,(m.talk[s.id]??1)-1))];if(!quiet)this.life.host.aside(s.name+': '+line,7);return line;
   }
-  show(s){this.life.host.aside(s.name+' holds it to the light, and gives it back by the edge. “Leukon sits at the south end of the tables. I have not seen it.”',7)}
+  show(s){this.life.host.aside(s.name+' holds it up to the light, and gives it back quickly. “Take that to Leukon, at the south end of the tables. I never saw it.”',7)}
   // ---- things on the ground ----
   put(id,n){const p=this.life.host.at();if(!this.life.satchel.take(id,n))return;this.mine.down.push({id,n,x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,at:this.slot})}
   lift(d){const k=this.life.satchel.add(d.id,d.n);d.n-=k;if(d.n<=0)this.mine.down=this.mine.down.filter(x=>x!==d);if(!k)this.life.host.aside('There is no room for it.',3)}
@@ -180,11 +180,11 @@ export class Prices{
     m.pinch=m.pinch.filter(p=>this.slot-p.at<3);
     m.down=m.down.filter(d=>this.slot-d.at<1);
     // A bad coin wanders, and comes back as a story.
-    for(const p of m.passed)if(!p.told&&this.slot-p.at>=2){p.told=true;const s=byId.get(p.who);this.life.name.add('market',-5,'A bronze owl was found in '+s.name+'’s box.');this.life.hear({id:'badcoin:'+p.at,text:s.name+' found a bronze coin in the box, with a silver face. Whoever it was knew what he was doing.',until:this.slot+6})}
+    for(const p of m.passed)if(!p.told&&this.slot-p.at>=2){p.told=true;const s=byId.get(p.who);this.life.name.add('market',-5,'A bronze owl was found in '+s.name+'’s box.');this.life.hear({id:'badcoin:'+p.at,text:s.name+' has found a bronze coin in the box, with silver on top. Now everybody’s being looked at.',until:this.slot+6})}
   }
   /** Who takes this, and where he stands. */
   buyers(id){return sellers.filter(s=>s.buys[id]).map(s=>({s,sum:this.give(s,id,1),place:this.place(s)})).sort((a,b)=>b.sum-a.sum)}
 }
-const topics={smikros:'“Has your brother sent word?”',melitta:'“How is the cloth of your mother-in-law?”',sostratos:'“Has the man with the cloak been here?”',moschion:'“How many trees are standing?”',zopyros:'“Have you heard from your son?”',kittos:'“Did the clerk bring back your hammer?”',hermon:'“Has the old one put out a leaf?”',kleiso:'“Did you keep one for yourself today?”',kallisto:'“Is that the new stick?”',plangon:'“Has the dancer been for his loaf?”',dexias:'“Is it still so quiet next door?”',chairias:'“Have you walked past the grey one?”',nannion:'“They will cook in it for forty years.”',teisias:'“Has anybody asked for the roofs of Oion?”',gryllion:'“You rang it for him first today.”',tibeios:'“How is your sister’s girl?”',hegias:'“Is the boy back?”',rhode:'“How is the niece?”',philon:'“Is there still a whole one?”',bion:'“Have you smelled the sea again?”',parmenon:'“Has your brother written?”',sosibia:'“Which jar was it, in the end?”',kydon:'“How does the man without a roof sleep?”',battos:'“Does it still rain, where you were born?”'};
-const friendly=s=>(topics[s.id]??'“How is it at home?”').replace(/[“”]/g,'');
+const topics={smikros:'“Have you heard from your brother?”',melitta:'“How’s your mother-in-law getting on with that cloth?”',sostratos:'“Has he been back, that man with the cloak?”',moschion:'“How many trees is it now?”',zopyros:'“Has your boy written?”',kittos:'“Have you got a new head on that hammer?”',hermon:'“How’s the old one doing?”',kleiso:'“Have you kept one for yourself today?”',kallisto:'“Is that the new stick?”',plangon:'“Has your dancer been in for his loaf?”',dexias:'“Is it still so quiet next door?”',chairias:'“Have you been to see the grey one?”',nannion:'“Did he come back, that old man with the pot?”',teisias:'“Did she come back for the one with the hand?”',gryllion:'“I heard you ring it for him this morning.”',tibeios:'“How’s your sister’s baby?”',hegias:'“Has the boy been in?”',rhode:'“How’s your niece?”',philon:'“Have you still got a whole one there?”',bion:'“Have you been down to see the sea yet?”',parmenon:'“Has your brother written?”',sosibia:'“Were you down there again this morning?”',kydon:'“Has he got a roof yet, that friend of yours?”',battos:'“Does it still rain like that, where you come from?”'};
+const friendly=s=>(topics[s.id]??'“How’s everybody at home?”').replace(/[“”]/g,'');
 export {low,USUAL,siege,afoot};

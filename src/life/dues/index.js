@@ -16,6 +16,8 @@ import {siege} from '../market/prices.js';
 import {neighbours,anchorAt} from '../people/neighbours.js';
 import {inside,dusk} from '../hud/gates.js';
 import {threads,byId,pawn} from './threads.js';
+/** What lies with Theano: his cloak, or his blanket as long as he owns none (life/wear/state.js). */
+const pledge=life=>life.wear?.pawned??'cloak',as=(text,it)=>it==='cloak'?text:text.replaceAll('cloak',it);
 import {nextDate,theDay} from './dates.js';
 import * as winter from './winter.js';
 export {nextDate};
@@ -61,27 +63,27 @@ export const ways={
   },
   canDelay:life=>{const x=mine(life).now;return !!x&&!x.delay&&!x.missed},
   delay(life){const m=mine(life),x=m.now,t=byId.get(x?.id);if(!ways.canDelay(life))return null;x.delay=true;x.due+=2;life.name.add(t.circle,-1,'Asked '+t.name+' for two more days.');life.host.save?.();return t.delay},
-  pawn(life){const m=mine(life),x=m.now;if(m.pawn||!x||!byId.get(x.id).silver||life.purse.can(x.n))return null;const n=Math.min(pawn.most,x.n);m.pawn={n,at:life.s.slot};life.purse.earn(n,'The cloak, with Theano');life.host.save?.();return pawn.give},
+  pawn(life){const m=mine(life),x=m.now;if(m.pawn||!x||!byId.get(x.id).silver||life.purse.can(x.n))return null;const n=Math.min(pawn.most,x.n);const it=life.wear?life.wear.pledge():'cloak';m.pawn={n,at:life.s.slot};life.purse.earn(n,'The '+it+', with Theano');life.host.save?.();return as(pawn.give,it)},
   price:life=>{const p=mine(life).pawn;return p?Math.ceil(p.n*(1+pawn.more)):0},
-  redeem(life){const m=mine(life);if(!m.pawn||!life.purse.pay(ways.price(life),'The cloak, back from Theano'))return null;m.pawn=null;life.host.save?.();return pawn.back},
+  redeem(life){const m=mine(life);if(!m.pawn||!life.purse.pay(ways.price(life),'The '+pledge(life)+', back from Theano'))return null;m.pawn=null;life.wear?.show();life.host.save?.();return pawn.back},
 };
 function page(life){
   const h=life.host.h,m=mine(life),x=m.now,t=byId.get(x?.id);if(!t)return;let leaf;
   const said=text=>{if(!text)return;leaf.fill(h('p.days-text',null,text),h('button.do',{onclick:()=>life.close()},'Go on'));leaf.shown?.()};
   const row=(text,small,can,act,main)=>h('button.days-way'+(main?'.do':''),{disabled:!can,onclick:act},text,small&&h('small',null,small));
-  const can=ways.can(life),have=t.silver?'He has '+(life.purse.obols?say(life.purse.obols):'nothing')+'.':t.food?'He has food for '+Math.floor(food(life))+(Math.floor(food(life))===1?' day.':' days.'):'He has none yet.';
-  leaf=open(life,{title:t.title,small:t.name+', '+(x.missed?'the day has gone by':'for '+theDay(x.due,life.s.slot)),kind:'days',body:[
+  const can=ways.can(life),have=t.silver?'He has '+(life.purse.obols?say(life.purse.obols):'nothing')+'.':t.food?'He has food for '+Math.floor(food(life))+(Math.floor(food(life))===1?' day.':' days.'):'He hasn’t got one yet.';
+  leaf=open(life,{title:t.title,small:t.name+', '+(x.missed?'the day’s gone by':'for '+theDay(x.due,life.s.slot)),kind:'days',body:[
     h('p.days-text',null,x.missed?t.missed:fill(t.more,life,x)),h('div.days-ways',null,
       row(t.silver?'Give '+t.name+' '+say(x.n):t.food?'Give him food for '+x.n+' days':'Hand over the jug',can?null:have,can,()=>said(ways.pay(life)),can),
-      t.work&&row('Work for it until the shadow has moved',ways.canWork(life)?'Three hours, for a third of it':x.worked===life.s.slot?'He has done that today.':'It is too late in the day.',ways.canWork(life),()=>{const text=ways.work(life);if(!text)return;life.close();life.host.card([{text}],()=>life.host.setHour(life.host.hour()+HOURS))}),
-      !x.missed&&row('Ask for two more days',x.delay?'He has asked once already.':'It costs nothing but his face.',ways.canDelay(life),()=>said(ways.delay(life))),
-      t.silver&&!can&&!m.pawn&&h('p.days-text',null,'Theano, under the cloaks in the Agora, lends on a cloak.'))]});
+      t.work&&row('Work some of it off',ways.canWork(life)?'Three hours, for a third of it':x.worked===life.s.slot?'He’s done that once today.':'It’s too late in the day.',ways.canWork(life),()=>{const text=ways.work(life);if(!text)return;life.close();life.host.card([{text}],()=>life.host.setHour(life.host.hour()+HOURS))}),
+      !x.missed&&row('Ask for two more days',x.delay?'He’s asked once already.':'It’s embarrassing, but it doesn’t cost anything.',ways.canDelay(life),()=>said(ways.delay(life))),
+      t.silver&&!can&&!m.pawn&&h('p.days-text',null,'Theano, under the cloaks in the Agora, lends on a cloak'+(life.wear&&!life.wear.best()?', or on the blanket of a man who has no cloak.':'.')))]});
   return leaf;
 }
 /** For the page Now: what it is about, where, and until when. */
 export function owed(life){
   const x=mine(life).now,t=byId.get(x?.id);if(!t)return null;const p=place(t,life.host.hour());
-  return {title:t.title,task:(t.silver?say(x.n)+' for '+t.name:t.food?'Food for '+x.n+' days, for '+t.name:'A jug, for '+t.name)+(x.missed?'. The day has gone by, but there is still a way back.':', by '+theDay(x.due,life.s.slot)+'.'),where:t.where,at:p.at??p.thing};
+  return {title:t.title,task:(t.silver?say(x.n)+' for '+t.name:t.food?'Food for '+x.n+' days, for '+t.name:'A jug, for '+t.name)+(x.missed?'. The day’s gone by, but it isn’t too late.':', by '+theDay(x.due,life.s.slot)+'.'),where:t.where,at:p.at??p.thing};
 }
 let stage=null,loading=false,ears=[];
 const clear=()=>{stage?.end();stage=null;loading=false};
@@ -101,7 +103,7 @@ export const dues={
   /** The date of what is due, for dates.js. */
   date(life){const x=mine(life).now;if(!x||x.missed)return null;const o=owed(life),t=byId.get(x.id);return {slot:x.due,text:'By {d}: '+(t.silver?say(x.n)+' for '+t.name+'.':t.food?'food for '+t.name+'.':'a jug for '+t.name+'.'),at:o.at}},
   /** For the line "Somebody" on the page Now. */
-  strand(life){const x=mine(life).now,t=byId.get(x?.id);if(!t||life.pressure==='off')return null;const o=owed(life);return {title:t.name+' is waiting for '+(t.silver?say(x.n):t.food?'food for '+x.n+' days':'a jug'),text:(x.missed?'The day has gone by, but there is still a way back. ':'By '+theDay(x.due,life.s.slot)+'. ')+t.where,at:o.at,who:t.who}},
+  strand(life){const x=mine(life).now,t=byId.get(x?.id);if(!t||life.pressure==='off')return null;const o=owed(life);return {title:t.name+' is waiting for '+(t.silver?say(x.n):t.food?'food for '+x.n+' days':'a jug'),text:(x.missed?'The day’s gone by, but it isn’t too late. ':'By '+theDay(x.due,life.s.slot)+'. ')+t.where,at:o.at,who:t.who}},
   table:(need,life,mouths,days)=>winter.table(life,mine(life).winter,mouths,days),
   finds:winter.toBuy,
   shares:(short,life,report)=>winter.bowl(life,mine(life).winter,short,report),
@@ -109,11 +111,11 @@ export const dues={
     const m=mine(life),s=life.s.slot;
     for(const b of m.back.filter(b=>b.at<=s)){life.purse.earn(b.n,'Back from '+byId.get(b.id).name);report.push({kind:'work',text:byId.get(b.id).home.replaceAll('{n}',say(b.n)),obols:b.n})}m.back=m.back.filter(b=>b.at>s);
     if(m.done&&m.done.end==='paid'&&m.done.slot===s-1)report.unshift({kind:'home',text:byId.get(m.done.id).paid});
-    if(m.pawn&&(s-m.pawn.at)%3===1)report.push({kind:'due',text:[9,10,11,0,1,2,3].includes(date(s).month.month%12)?pawn.cold:pawn.mild});
+    if(m.pawn&&(s-m.pawn.at)%3===1)report.push({kind:'due',text:as([9,10,11,0,1,2,3].includes(date(s).month.month%12)?pawn.cold:pawn.mild,pledge(life))});
     const x=m.now,t=byId.get(x?.id);
     if(x&&!x.missed&&s>x.due){x.missed=true;x.lost=s;if(life.pressure==='full')life.name.add(t.circle,-3,t.name+' waited.');report.unshift({kind:'late',text:t.missed})}
-    else if(x?.missed&&s-x.due>STAYS){report.push({kind:'late',text:t.name+' does not mention it any more.'});close(life,m,'missed')}
-    else if(x&&x.due===s+1)report.unshift({kind:'due',waits:true,text:'The next day he sees is the day: '+owed(life).task});
+    else if(x?.missed&&s-x.due>STAYS){report.push({kind:'late',text:t.name+' doesn’t talk about it any more.'});close(life,m,'missed')}
+    else if(x&&x.due===s+1)report.unshift({kind:'due',waits:true,text:'It’s the next day that he sees: '+owed(life).task});
     else if(x&&x.due===s)report.unshift({kind:'due',waits:true,text:'Today: '+owed(life).task});
     else if(!x&&life.open&&settled(life)&&life.pressure!=='off'&&!siege(s)&&s>=m.next&&!life.s.debts.some(d=>d.due-s<2)){if(m.next<0)m.next=s;const k=choose(life,m);if(k)begin(life,k,report)}
     if(life.pressure==='off'&&m.now)m.now=null;
@@ -125,8 +127,8 @@ export const dues={
     if(m.told<2&&(life.byId.get('home')?.stage?.(life)??0)<1&&life.pressure!=='off'&&settled(life)&&!underway(life.host.quests)){
       const k=dusk(life.s.slot),within=inside(p.x,p.z);
       if(within&&!life.busy&&(life.host.idle?.()??true)){
-        if(m.told<1&&p.hour>=k-1.7&&p.hour<k){m.told=1;life.host.aside('“We shut when the light goes,” Daikrates is calling from the gate, for everybody whose bed is outside. “Whoever stays in can lie in the stoa at the Agora. It’s dry, it costs nothing, and nobody asks.”',9)}
-        else if(p.hour>=k||p.hour<4){m.told=2;life.host.wayTo?.(stoa,'The gates are shut, and Myrto’s kiln is outside. One can sleep in the stoa at the Agora.')}
+        if(m.told<1&&p.hour>=k-1.7&&p.hour<k){m.told=1;life.host.aside('“We shut when it gets dark!” Daikrates is shouting from the gate. “If you sleep outside, go now! If you get stuck in here, there’s the stoa at the Agora! It’s dry, and it’s free!”',9)}
+        else if(p.hour>=k||p.hour<4){m.told=2;life.host.wayTo?.(stoa,'The gates are shut, and Myrto’s kiln is outside. He can sleep in the stoa at the Agora.')}
       }
     }
     const x=m.now??(m.done&&life.s.slot-m.done.slot<4?m.done:null),t=byId.get(x?.id),q=t&&place(t,p.hour).thing,d=q?Math.hypot(p.x-q[0],p.z-q[1]):1e9,state=m.now?m.now.missed?'missed':'open':m.done?.end;
@@ -138,8 +140,8 @@ export const dues={
     if(t&&life.pressure!=='off'){const k=place(t,h);if(k.at){const a=t.at?k.thing:k.at;see(a,t.at?2.2:3,()=>({id:'dues:'+t.id,text:'Talk',name:'to '+t.name+' about '+t.title[0].toLowerCase()+t.title.slice(1),act:()=>page(life)}),.1)}}
     const b=anchorAt(folk.get(pawn.who),h);
     if(b){const at=[b[2]+1.2,b[3]+.4];
-      if(m.pawn)see(at,2.4,()=>({id:'dues:redeem',text:life.purse.can(ways.price(life))?'Buy back the cloak, '+say(ways.price(life)):'The cloak costs '+say(ways.price(life)),name:'',act:()=>{const x=ways.redeem(life);if(x)life.host.aside(x,7)}}));
-      else if(t?.silver&&!life.purse.can(m.now.n))see(at,2.4,()=>({id:'dues:pawn',text:'Pledge the cloak for '+say(Math.min(pawn.most,m.now.n)),name:'with Theano',act:()=>{const x=ways.pawn(life);if(x)life.host.aside(x,8)}}));
+      if(m.pawn)see(at,2.4,()=>({id:'dues:redeem',text:life.purse.can(ways.price(life))?'Buy back the '+pledge(life)+', '+say(ways.price(life)):'The '+pledge(life)+' costs '+say(ways.price(life)),name:'',act:()=>{const x=ways.redeem(life);if(x)life.host.aside(x,7)}}));
+      else if(t?.silver&&!life.purse.can(m.now.n))see(at,2.4,()=>({id:'dues:pawn',text:'Pledge the '+(life.wear&&!life.wear.best()?'blanket':'cloak')+' for '+say(Math.min(pawn.most,m.now.n)),name:'with Theano',act:()=>{const x=ways.pawn(life);if(x)life.host.aside(x,8)}}));
     }
     winter.offers(see,life,m.winter);
   },

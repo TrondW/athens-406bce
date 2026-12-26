@@ -34,11 +34,12 @@ const solid=c=>c.kind==='cyl'?c.radius:Math.min(c.halfW,c.halfD);
 /**
  * How far a ball of radius r gets from o towards t, 0 to 1, among the
  * collision world's walls, columns and carts. Something the ball already
- * touches stops it only if it moves further in.
+ * touches stops it only if it moves further in. `ballCast.top` is then the
+ * upper edge of what stopped it.
  */
 export function ballCast(world,o,t,r,{posts=true}={}){
   if(!world)return 1;
-  const dx=t[0]-o[0],dy=t[1]-o[1],dz=t[2]-o[2],pad=r+.5;let best=1;
+  const dx=t[0]-o[0],dy=t[1]-o[1],dz=t[2]-o[2],pad=r+.5;let best=1;ballCast.top=Infinity;
   for(const c of world._collect(Math.min(o[0],t[0])-pad,Math.max(o[0],t[0])+pad,Math.min(o[2],t[2])-pad,Math.max(o[2],t[2])+pad)){
     if(c.isPassable?.()||c.blocksCamera===false&&!(solid(c)>.23&&!/^(person|resident|horse|crowd)/.test(c.tag??'')))continue;
     // A thin post may pass between the two. It only matters where the camera stops.
@@ -60,7 +61,7 @@ export function ballCast(world,o,t,r,{posts=true}={}){
       slab(lx,ex,-W,W);slab(lz,ez,-D,D);if(a>b||b<0)continue;
       if(a<=0){const sx=W-Math.abs(lx),sz=D-Math.abs(lz);hit=(sx<sz?Math.sign(lx)*ex:Math.sign(lz)*ez)>=0?null:0}else hit=a;
     }
-    if(hit!==null&&hit<best)best=hit;
+    if(hit!==null&&hit<best){best=hit;ballCast.top=c.maxY}
   }
   return best;
 }
@@ -99,12 +100,16 @@ const SOON=[.12,.26,.44,.66,.9];
 const RISE=.85;
 const STEPS=[-.6,-.36,-.12,.12,.36,.6]; // a flight of stairs is a slope to it
 const ASIDE=[1,.5,0,-.5];
+// On a flight of steps the edge of a landing or a parapet may stand a little into the way of the lens: up to HOP metres it goes
+// over it, at his shoulder by the share NEAR of that. Only where the ground falls or rises by SLOPE between them: a wall in a lane pushes it in.
+const HOP=.9,NEAR=.6,SLOPE=.14,LEDGE=2.6;
+const JUMPED=6; // m/s, no more is left of a jump
 // Into his eyes and out again, in seconds.
 const IN=.95,OUT=1.05;
 // Other ways to look at him than from right behind, for a lane: eighths of a right angle.
 const BESIDE=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6].map(k=>k*Math.PI/16);
 export class FollowCamera{
-  constructor(){this.side=1;for(const k of ['arm','far','zoom','high','sideX','slipX','beside','lid','over','stair','crest','fall','raised'])this[k]=new Spring();this.around=new Around(ballCast);this.eyes=new Glide();this.refuse=false;this.want=STAND;this.dist=STAND;this.nearing=0;this.mend=[new Glide(),new Glide(),new Glide()];this.loc=[0,0,0];this.vel=[0,0,0];this.raw=[0,0,0];this.rawV=[0,0,0];this.way=new Float64Array(2*SOON.length);this.out={x:0,y:0,z:0,dx:0,dy:0,dz:-1,fov:56,cut:0};this.reset()}
+  constructor(){this.side=1;for(const k of ['arm','far','zoom','high','sideX','slipX','beside','lid','over','stair','crest','fall','raised','hop'])this[k]=new Spring();this.around=new Around(ballCast);this.eyes=new Glide();this.refuse=false;this.want=STAND;this.dist=STAND;this.nearing=0;this.mend=[new Glide(),new Glide(),new Glide()];this.loc=[0,0,0];this.vel=[0,0,0];this.raw=[0,0,0];this.rawV=[0,0,0];this.way=new Float64Array(2*SOON.length);this.out={x:0,y:0,z:0,dx:0,dy:0,dz:-1,fov:56,cut:0};this.reset()}
   /**
    * What would still be a jump, a corner met too late, is spread over a fifth of a second: the lens goes on from where it was,
    * as fast as it was, and never through stone. Measured from his head along the axes of the view, so that a turn by the
@@ -124,9 +129,11 @@ export class FollowCamera{
     const p=mend[0].x,q=mend[1].x,r=mend[2].x;let f=1;
     if(p||q||r){const wx=p*rx+q*ux+r*dx,wy=q*uy+r*dy,wz=p*rz+q*uz+r*dz;f=ballCast(world,[o.x,o.y,o.z],[o.x+wx,o.y+wy,o.z+wz],.1);o.x+=wx*f;o.y+=wy*f;o.z+=wz*f;if(f<1)for(const g of mend){g.x*=f;g.v*=f;g.a=0;g._plan(0,Math.max(.06,g.T-g.t))}}
     for(let i=0;i<3;i++){const n=i?i>1?c:b:a,d=n+mend[i].x;vel[i]=(d-loc[i])/dt;loc[i]=d;rawV[i]=(n-raw[i])/dt;raw[i]=n}
+    // Where stone let it only jump, the jump is not a speed to go on with: it would shoot through him and out on the other side.
+    if(f<1){const k=JUMPED/Math.hypot(...vel);if(k<1)for(let i=0;i<3;i++)vel[i]*=k}
   }
   /** cut: he has been carried to another place, or the picture was elsewhere. Then it may look at him from any side. */
-  reset(cut=false){this.cut=cut;this.around.reset();this.eyes.set(0);this.pressed=this.eased=0;this.inEyes=this.was=false;this.coming=this.door=null;this.beyond=0;this.fresh=true;this.swing=0;this.seen=null;this.shade=0;this.sideX.set(this.side);this.slipX.set(1);this.beside.set(1);this.lid.set();this.crest.set();this.over.set();this.raised.set();this.hold=0;this.still=0;this.tight=0;this.brake=1e9;this.ahead=[0,0];this.crowd=0;this.lens=0;this.shut=0;this.round=0;this.run=this.pull=this.bend=this.face=this.wish=this.open=this.push=this.lift=0;this.wide=.66}
+  reset(cut=false){this.cut=cut;this.around.reset();this.eyes.set(0);this.pressed=this.eased=0;this.inEyes=this.was=false;this.coming=this.door=null;this.beyond=0;this.fresh=true;this.swing=0;this.seen=null;this.shade=0;this.sideX.set(this.side);this.slipX.set(1);this.beside.set(1);this.lid.set();this.crest.set();this.over.set();this.raised.set();this.hop.set();this.steps=0;this.hold=0;this.still=0;this.tight=0;this.brake=1e9;this.ahead=[0,0];this.crowd=0;this.lens=0;this.shut=0;this.round=0;this.run=this.pull=this.bend=this.face=this.wish=this.open=this.push=this.lift=0;this.wide=.66}
   /**
    * s: {x,y,z feet, yaw,pitch of the look, vx,vz, speed, go: [x,z] the velocity he is asked for, crouch 0..1, height of the man,
    *     wall: {x,z,fx,fz,top,y} he is climbing over: its edge, the way over it, its height and the ground behind it, or null,
@@ -169,26 +176,49 @@ export class FollowCamera{
     const behind_=this.y+(mix(1.62,1.40,(1-up)*smooth(dist,1.1,2.7))-mix(.50,.38,(1-up)*smooth(dist,1.1,2.7))*this.low)*h-lower,high=e>0?mix(behind_,this.y+(s.eye??1.62*h),smooth(e,.25,1)):behind_,want=mix(this.want*(1-.10*this.low),Math.min(this.want,mix(LANE,3.9,up)),this.tight),rise=.10;
     // The shoulder keeps a little more air than the lens (.22): else the lens would start in the wall and be stopped at his neck.
     // turn: by how much the view will have been turned by then.
-    const shoulder=(k,ax=0,az=0,turn=0,share)=>{
-      const X=turn?Math.cos(s.yaw+turn):rx,Z=turn?-Math.sin(s.yaw+turn):rz,o=[head[0]+ax,head[1],head[2]+az],p=[lx+ax+X*out*k,high,lz+az+Z*out*k],f=share??ballCast(world,o,p,.24);this.free=f;for(let i=0;i<3;i++)p[i]=o[i]+(p[i]-o[i])*f;return p;
+    const shoulder=(k,ax=0,az=0,turn=0,share,ay=0)=>{
+      const X=turn?Math.cos(s.yaw+turn):rx,Z=turn?-Math.sin(s.yaw+turn):rz,o=[head[0]+ax,head[1]+ay,head[2]+az],p=[lx+ax+X*out*k,high+ay,lz+az+Z*out*k],f=share??ballCast(world,o,p,.24);this.free=f;for(let i=0;i<3;i++)p[i]=o[i]+(p[i]-o[i])*f;return p;
     };
-    const back=(p,d,turn=0)=>turn?[p[0]+Math.sin(s.yaw+turn)*cp*d,p[1]-dy*d+rise*d/want,p[2]+Math.cos(s.yaw+turn)*cp*d]:[p[0]-dx*d,p[1]-dy*d+rise*d/want,p[2]-dz*d];
+    let hop=this.hop.x;
+    const back=(p,d,turn=0,u=hop)=>{const y=p[1]-dy*d+rise*d/want+(u?u*(NEAR+(1-NEAR)*d/want):0);return turn?[p[0]+Math.sin(s.yaw+turn)*cp*d,y,p[2]+Math.cos(s.yaw+turn)*cp*d]:[p[0]-dx*d,y,p[2]-dz*d]};
+    const line=(p,turn,r,u=hop)=>ballCast(world,u?back(p,0,turn,u):p,back(p,want,turn,u),r,{posts:false})*want;
+    // A flight, a landing or a terrace between them; the top of a house wall is none.
+    const foot=s.ground(s.x,s.z);this.steps-=dt;
+    if(!up)for(let i=1;i<=4&&this.steps<.59;i++){const d=want*i/4,k=out*(i&1),rise=Math.abs(s.ground(lx+rx*k-dx/cp*d,lz+rz*k-dz/cp*d)-foot);if(rise>SLOPE&&rise<LEDGE)this.steps=.6}
     // Ground, steps and terraces between the shoulder and the lens.
-    const over=(p,most,turn,n)=>{
-      for(let i=1;i<=n;i++){const d=want*i/n;if(d>most)break;const q=back(p,d,turn);if(s.ground(q[0],q[2])+.20>q[1]+RISE*d/want){let lo=want*(i-1)/n,hi=d;for(let m=0;m<5;m++){const c=(lo+hi)/2,w=back(p,c,turn);s.ground(w[0],w[2])+.20>w[1]+RISE*c/want?hi=c:lo=c}return Math.min(most,lo)}}
+    const over=(p,most,turn,n,u=hop)=>{
+      for(let i=1;i<=n;i++){const d=want*i/n;if(d>most)break;const q=back(p,d,turn,u);if(s.ground(q[0],q[2])+.20>q[1]+RISE*d/want){let lo=want*(i-1)/n,hi=d;for(let m=0;m<5;m++){const c=(lo+hi)/2,w=back(p,c,turn,u);s.ground(w[0],w[2])+.20>w[1]+RISE*c/want?hi=c:lo=c}return Math.min(most,lo)}}
       return most;
     };
+    // How far the lens gets among walls and over the ground. On steps it goes over the edge of a landing, a terrace or a parapet
+    // that stands in its way, and this.lifted is how high it must for that.
+    const share=d=>NEAR+(1-NEAR)*d/want,reaches=(p,turn,r,n,lift=true)=>{
+      let u=this.lifted=hop,d=line(p,turn,r,u),top=ballCast.top,g=over(p,d,turn,n,u);const first=g;if(!lift||!(this.steps>0)||g>want*.98)return g;
+      for(let m=0;m<5&&g<want*.98;m++){
+        let need=u;
+        if(g<d)for(let i=1;i<=n;i++){const e=want*i/n;if(e>d)break;const q=back(p,e,turn,0);need=Math.max(need,(s.ground(q[0],q[2])+.23-q[1]-RISE*e/want)/share(e))}
+        else need=(top+r+.03-back(p,d,turn,0)[1])/share(d);
+        if(!(need>u+1e-4&&need<HOP))break;u=need;d=line(p,turn,r,u);top=ballCast.top;g=over(p,d,turn,n,u);
+      }
+      if(g<first+.35||s.ceiling!=null&&p[1]+u>s.ceiling-.2||ballCast(world,p,back(p,0,turn,u),r-.04)<1)return first;
+      this.lifted=u;return g;
+    };
+    // Where he will be he stands on the ground there, not as high as now.
+    const rises=(x,z)=>{const d=Math.hypot(x,z);return d>.02&&!up?clamp(s.ground(s.x+x,s.z+z)-foot,-1.1*d,1.1*d):0};
     // In a doorway the jamb would come between shoulder and lens. A third of a
     // second before that the camera slides in behind his head, or past it.
     let slip=1;
     for(const t of [.40,.2,0]){
-      const ax=s.vx*t,az=s.vz*t,room=k=>ballCast(world,shoulder(k,ax,az),back(shoulder(k,ax,az),want),.22,{posts:false})*want;
+      const ax=s.vx*t,az=s.vz*t,ay=t?rises(ax,az):0,room=(k,lift=false,q=shoulder(k,ax,az,0,undefined,ay))=>this.steps>0?reaches(q,0,.22,4,lift):line(q,0,.22);
       if(t&&ballCast(world,head,[head[0]+ax,head[1],head[2]+az],.14)<1)continue;
       const full=room(1);if(full>want*.8)continue;
       let best=full;for(const k of [.5,0,-.5,-1]){const d=room(k)-.12*(1-k);if(d>best+.35){best=d;slip=k}}
+      // Over an edge rather than half past it.
+      if(best<want*.8&&this.steps>0&&room(1,true)>want*.8)slip=1;
       if(slip<1)break;
     }
-    const side_=soft(this.slipX,slip,slip<this.slipX.x?14:4,dt,95);
+    // So far aside it will be in t seconds.
+    const side_=soft(this.slipX,slip,slip<this.slipX.x?14:4,dt,95),aside=t=>slip+(side_-slip)*(1+14*t)*Math.exp(-14*t);
     // A corner beside him takes the shoulder's place at once; the lens gives way before and after it.
     shoulder(side_);let room_=this.free;if(s.speed>.3){shoulder(side_,s.vx*.2,s.vz*.2);room_=Math.min(room_,this.free+.25)}
     const p=shoulder(side_,0,0,0,this.first?room_:this.beside.to(room_,room_<this.beside.x?20:9,dt));if(this.first)this.beside.set(room_);
@@ -196,11 +226,19 @@ export class FollowCamera{
     // ---- how far back ----
     const at=d=>back(p,d);
     // Through the door into the room it makes itself thin: it looks the way it goes, and a post beside it is not in the picture.
-    const thick=smooth(e,0,.15),far=Math.max(want,this.first?0:this.arm.x);let safe=ballCast(world,p,at(far),mix(.22,.13,thick),{posts:false})*far;
+    const thick=smooth(e,0,.15),far=Math.max(want,this.first?0:this.arm.x);let safe=ballCast(world,back(p,0),at(far),mix(.22,.13,thick),{posts:false})*far,over_=0;
+    if(this.steps>0&&e<=0&&(safe<want*.8||hop>0)){const d=reaches(p,0,.22,8);if(this.lifted>hop){safe=d;hop=over_=this.lifted}}
     // Pressed to a wall his head is no further from it than the lens is thick: it would be stopped at once, for a
     // frame or for longer. A thinner one, still wide enough to see no stone from inside, may slide along.
-    if(safe<1.2)safe=Math.max(safe,ballCast(world,p,at(want),.16,{posts:false})*want-.12);
-    const bare=safe=Math.max(.12,over(p,safe,0,8));
+    if(safe<1.2)safe=Math.max(safe,line(p,0,.16)-.12);
+    safe=Math.max(.12,over(p,safe,0,8));
+    // On steps his shoulder may touch a corner while his head is still seen from where the lens is: there it stays.
+    if(this.steps>0&&e<=0&&!this.first&&safe<this.arm.x){
+      const d=Math.min(want,this.arm.x),a=at(d);let seen_=ballCast(world,head,a,.16,{posts:false})===1;
+      for(let i=1;i<=6&&seen_;i++){const f=i/6;if(s.ground(mix(head[0],a[0],f),mix(head[2],a[2],f))+.20>mix(head[1],a[1],f)+RISE*f)seen_=false}
+      if(seen_)safe=Math.max(safe,d);
+    }
+    const bare=safe;
     // On the way into his eyes only a part of the arm is left, and only that part has to be clear.
     if(e>0)safe=Math.min(far,safe/thin(0));
     // What will be there soon: he goes on as he goes, the view turns on as it turns.
@@ -215,9 +253,19 @@ export class FollowCamera{
         way[n]=px;way[n+1]=pz;n+=2;t0=t;
       }
       const reach=(t,i)=>{
-        const a=i?SOON[i-1]:0,k=(t-a)/(SOON[i]-a),ax=mix(i?way[2*i-2]:0,way[2*i],k),az=mix(i?way[2*i-1]:0,way[2*i+1],k),turn=clamp(this.swing*t,-1.2,1.2);let most=0;
+        const a=i?SOON[i-1]:0,k=(t-a)/(SOON[i]-a),ax=mix(i?way[2*i-2]:0,way[2*i],k),az=mix(i?way[2*i-1]:0,way[2*i+1],k),turn=clamp(this.swing*t,-1.2,1.2),ay=rises(ax,az);let most=0,high_=0;
         // In a doorway it will have slid in behind his head by then.
-        for(const k of t>.2?ASIDE:[side_]){const q=shoulder(k===1?side_:k,ax,az,turn),d=over(q,ballCast(world,q,back(q,want,turn),.22,{posts:false})*want,turn,4)-(k<1?.2:0);if(d>most)most=d;if(d>want*.8)break}
+        // It goes over an edge only where there is no way past it.
+        for(const lift of this.steps>0?[false,true]:[false]){
+          for(const k of t>.2?ASIDE:slip<side_-.01?[side_,aside(t)]:[side_]){
+            const q=shoulder(k===1?side_:k,ax,az,turn,undefined,ay);let d=reaches(q,turn,.22,4,lift);
+            // What the thinner one passes now it will pass then.
+            if(d<1.2)d=Math.max(d,over(q,line(q,turn,.16)-.12,turn,4));
+            if(k<1&&t>.2)d-=.2;if(d>most){most=d;high_=this.lifted}if(d>want*.8)break;
+          }
+          if(most>want*.8)break;
+        }
+        if(high_>over_)over_=high_;
         return Math.min(want,most/thin(t));
       };
       // The push that brings it to rest at d just when the stone is there: the gentlest of all that do.
@@ -234,6 +282,8 @@ export class FollowCamera{
         if(clear<0)meet(d,t);
       }
     }
+    if(!(this.steps>0)||e>0)over_=0;
+    if(this.first||hop>this.hop.x+1e-6)this.hop.x=hop;this.hop.to(over_,over_>this.hop.x?11:4,dt);if(this.hop.x<1e-3&&!over_)this.hop.set();
     const jam=bare<.9;
     // By the smallest turn that gives room; in a corner, where no way is wholly
     // free, the widest one if it gains enough.

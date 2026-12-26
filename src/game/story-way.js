@@ -3,7 +3,7 @@
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function say(points,goal,[x,z],places,step={}){
   if(Math.hypot(goal[0]-x,goal[1]-z)<12)return 'It’s here. Look round.';
-  if(!points||points.length<2)return 'I couldn’t tell you from here. Ask again further on.';
+  if(!points||points.length<2)return 'I couldn’t tell you from here. Ask somebody a bit further on.';
   const at=(from,m)=>{let i=0,left=m,p=from;while(i<points.length-1){const [a,b]=[points[i],points[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>=left)return [a[0]+(b[0]-a[0])*left/l,a[1]+(b[1]-a[1])*left/l];left-=l;i++}return points.at(-1)};
   const total=points.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0);
   // The first real bend.
@@ -17,5 +17,5 @@ export function say(points,goal,[x,z],places,step={}){
   const near=total<70,first=bend?(bend.m<45?'Just here to the '+bend.side:'Straight on, then to the '+bend.side):'Straight on',
     then=mark?', as far as '+the(mark):'';
   const far=Math.hypot(points.at(-1)[0]-goal[0],points.at(-1)[1]-goal[1])>25;
-  return first+then+'. '+(near?'You can almost see it.':far?'Then ask again.':total>400?'It is a fair walk.':'It isn’t far.');
+  return first+then+'. '+(near?'You can nearly see it from here.':far?'Ask somebody again there.':total>400?'It’s quite a walk.':'It isn’t far.');
 }

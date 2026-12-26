@@ -15,8 +15,9 @@ import {city} from './lines-city.js';
 import {him} from './lines-him.js';
 import {deeds} from './deeds.js';
 import {bump} from './lines-bump.js';
+import {wearLines} from '../wear/words.js';
 
-export const WEIGHT={again:80,did:64,has:32,carries:32,with:16,fest:9,due:8,sky:7,him:6,war:5,at:4,q:4,stand:3,known:3,hr:2,season:2};
+export const WEIGHT={again:80,did:64,has:32,carries:32,with:16,new:14,fest:9,due:8,sky:7,him:6,war:5,wear:5,at:4,q:4,stand:3,known:3,hr:2,season:2};
 /** Lived days before a line may come back. */
 export const REST=3;
 /** Which speakers somebody is: his kind, and what follows from it and from the sex. */
@@ -52,7 +53,7 @@ export function parse(text){
   }
   return out;
 }
-export const lines=[...parse(kinds),...parse(city),...parse(him),...parse(bump),
+export const lines=[...parse(kinds),...parse(city),...parse(him),...parse(bump),...parse(wearLines),
   ...deeds.flatMap(d=>d.say.map(text=>line({topic:'greet',who:null,when:{did:[d.id]},score:WEIGHT.did,sort:'did'},text)))];
 const byTopic=new Map();for(const l of lines)(byTopic.get(l.topic)??byTopic.set(l.topic,[]).get(l.topic)).push(l);
 /** What each key means in the moment. A value may be one word, a list or a set. */
@@ -69,6 +70,7 @@ export function fits(l,ctx){
 const rested=(heard,l,slot)=>heard[l.id]===undefined||slot-heard[l.id]>=REST;
 /**
  * ctx {kind, at, q, war, hr, sky, season, fest, due, has, carries, with, known, stand, him, did, again,
+ *   wear, new: what he has on (life/wear/state.js, tokens),
  *   sex, named: may this person know his name?}
  * heard {id:slot}, kept in the save. tired: the last subjects, changed here.
  */

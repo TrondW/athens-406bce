@@ -16,9 +16,9 @@ export default class Well extends Bench{
     if(!down||this.rest>0||(n!=='left'&&n!=='right'))return;
     if(n===this.hand){this.swing+=.16;this.say('The other hand.');return}
     const gap=this.t-this.last,least=this.calm?.16:.38;this.hand=n;this.last=this.t;this.up_++;this.life.host.sound?.('next');
-    if(gap<least){this.swing+=(least-gap)*1.5;this.say('Too fast. It swings.')}else if(gap<2)this.swing*=.72;
-    if(this.up_>=PULLS){this.kept.push(this.full);this.load++;this.life.host.sound?.('act');this.say(this.full>.9?'Full, and he catches the rope before it runs back.':this.full>.6?'Some of it went back where it came from.':'From below somebody says a word about his mother.');
-      if(this.load===LOADS){const s=this.kept.reduce((a,b)=>a+b,0)/LOADS;return this.finish(s,s>.85?'The fifth comes up wet. Nobody says anything, and then everybody does.':'At last the earth comes up dark, and then it drips.')}this.fresh()}
+    if(gap<least){this.swing+=(least-gap)*1.5;this.say('That’s too fast. It’s swinging.')}else if(gap<2)this.swing*=.72;
+    if(this.up_>=PULLS){this.kept.push(this.full);this.load++;this.life.host.sound?.('act');this.say(this.full>.9?'That’s a full one.':this.full>.6?'Half of it’s fallen back in.':'The man at the bottom shouts something up. It’s about Lykos’s mother.');
+      if(this.load===LOADS){const s=this.kept.reduce((a,b)=>a+b,0)/LOADS;return this.finish(s,s>.85?'The fifth one comes up dripping. They’ve got water, and everybody’s shouting at once.':'The earth’s coming up darker now. Then it starts to drip.')}this.fresh()}
   }
   step(dt){
     if(this.rest>0)this.rest-=dt;this.show+=(this.up_-this.show)*Math.min(1,dt*9);this.phase+=dt*4.4;this.swing=Math.max(0,Math.min(1,this.swing-dt*.11));

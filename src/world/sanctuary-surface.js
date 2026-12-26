@@ -223,7 +223,7 @@ export function freshKit(){
   if(typeof document!=='undefined')grainArray();
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,shadowSide:T.BackSide});
   m.name='kit-surface';m.userData.keepShader=true;
-  m.customProgramCacheKey=()=>'kit-surface-9';
+  m.customProgramCacheKey=()=>'kit-surface-10';
   m.onBeforeCompile=s=>{
     s.uniforms.ksGrain={value:grainArray()};
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 surf;varying vec2 vKs,vKuv;varying vec3 vKp,vKn;')
@@ -239,7 +239,11 @@ export function freshKit(){
           float t=h*6.28,r=.30+.26*fract(h*91.7);vec2 e=vec2(cos(t)*o.x+sin(t)*o.y,(cos(t)*o.y-sin(t)*o.x)*1.45);float z=1.-dot(e,e)/(r*r);
           if(z>best.z)best=vec4(-o/r,z,h);}
         return best;}
-      float kf(vec2 p){return .55*kn(p)+.29*kn(2.1*p+7.3)+.16*kn(4.3*p+1.7);}`)
+      float kf(vec2 p){return .55*kn(p)+.29*kn(2.1*p+7.3)+.16*kn(4.3*p+1.7);}
+      // Weathered limestone at arm's length, where the photograph has no more to say: hollows of a finger's breadth and sand. Height in metres.
+      // Each layer lies askew to the last, or the squares of the noise would show.
+      float kStone(vec2 p){p=mat2(.83,.56,-.56,.83)*p;float a=kn(p*19.);p=mat2(.76,.65,-.65,.76)*p+.31;a=.6*a+.4*kn(p*43.);p=mat2(.62,.78,-.78,.62)*p+.17;return .0036*a+.00050*kn(p*121.)+.00022*kn(p.yx*263.);}
+      vec2 kFine=vec2(0.);`)
       .replace('#include <color_fragment>',`#include <color_fragment>
       int kk=int(vKs.x+.5);vec2 kq=vKuv;float kSeed=vKs.y,kInk=0.;
       if(kk>=16){
@@ -277,7 +281,26 @@ export function freshKit(){
           float v=abs(kn(kq*vec2(1.1,2.6)+2.2*kf(kq*1.7)+kSeed*9.)-.5);diffuseColor.rgb*=1.-.03*smoothstep(.35,.75,kn(kq*.8+kSeed*3.))*(1.-smoothstep(.0,.035,v));
           diffuseColor.rgb*=.88;
         }
-        if(kk==1){float pit=smoothstep(.70,.95,kn(kq*83.)*(.75+.5*kn(kq*19.)))*(1.-smoothstep(3.,9.,kfar));diffuseColor.rgb*=1.-.38*pit;
+        if(kk==2){
+          float near=1.-smoothstep(2.2,7.,kfar);
+          if(near>0.){
+            float h=kStone(kq),e=.0018;vec2 bent=kq+.010*vec2(kn(kq*37.),kn(kq.yx*37.+5.));
+            // Single pits, some wide and some no more than a pinhole, more of them on one side of a stone than on the other.
+            vec4 wide=kPebbles(bent*27.+kSeed*9.),tiny=kPebbles(bent*83.+3.);float where=1.10-.75*smoothstep(.42,.80,kf(kq*7.+kSeed*31.));
+            wide.z*=step(where-.06,wide.w)*(.4+.6*fract(wide.w*13.));tiny.z*=step(where-.10,tiny.w)*(.25+.75*fract(tiny.w*17.))*(1.-smoothstep(.9,3.2,kfar));
+            kFine=near*(-vec2(kStone(kq+vec2(e,0.))-h,kStone(kq+vec2(0.,e))-h)/e-.42*wide.xy*smoothstep(0.,.6,wide.z)-.34*tiny.xy*smoothstep(0.,.6,tiny.z));
+            // Dark in the pits, pale where it was rubbed, and rings of grey and ochre lichen on what sees the sky.
+            diffuseColor.rgb*=(1.+near*(.13*(kn(mat2(.62,.78,-.78,.62)*kq*190.)-.5)+105.*(h-.0021)))*(1.-near*(.26*smoothstep(.0,1.,wide.z)+.26*smoothstep(.0,1.,tiny.z)));
+            float ring=kf(kq*8.+kSeed*23.),moss=smoothstep(.57,.63,ring)*(1.-.55*smoothstep(.66,.74,ring))*(.35+.65*smoothstep(-.1,.7,up))*smoothstep(.30,.62,kn(kq*47.));
+            diffuseColor.rgb=mix(diffuseColor.rgb,fract(kSeed*7.7)<.3?vec3(.36,.235,.075):vec3(.40,.405,.35),near*.50*moss);
+          }
+        }
+        if(kk==1){float fade=1.-smoothstep(3.,9.,kfar);
+          // Poros is full of small round holes, in swarms: each with a floor and a rim of its own, none a patch of paint.
+          if(fade>0.){vec2 bent=kq+.004*vec2(kn(kq*61.),kn(kq.yx*61.+5.));float swarm=.94-.42*smoothstep(.35,.75,kn(kq*13.+kSeed*17.));
+            vec4 hole=kPebbles(bent*78.+kSeed*9.),dot_=kPebbles(bent*171.+3.);hole.z*=step(swarm,hole.w)*(.45+.55*fract(hole.w*13.));dot_.z*=step(swarm-.05,dot_.w)*(1.-smoothstep(1.2,3.6,kfar));
+            kFine=-fade*(.40*hole.xy*smoothstep(0.,.6,hole.z)+.24*dot_.xy*smoothstep(0.,.6,dot_.z));
+            diffuseColor.rgb*=1.-fade*(.34*hole.z*hole.z*(3.-2.*hole.z)+.20*smoothstep(0.,1.,dot_.z));}
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.285,.22),.20*smoothstep(.48,.86,kf(vKp.xz*3.+vKp.yy*2.3+3.)));}
         if(kk==13){float chip=smoothstep(.70,.80,kf(kq*23.+kSeed*13.))*smoothstep(.40,.70,kf(kq*2.1+kSeed*5.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.49,.40),.5*chip);}
         if(kk==15){float worn=smoothstep(.70,.82,kf(kq*31.+kSeed*13.))+.5*smoothstep(.66,.86,kf(kq*5.+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.50,.42),.34*min(1.,worn));}
@@ -325,7 +348,7 @@ export function freshKit(){
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(kq),s1=dFdy(kq);
        vec3 c1=cross(q1,normal),c0=cross(normal,q0),t=c1*s0.x+c0*s1.x,b=c1*s0.y+c0*s1.y;float d=max(dot(t,t),dot(b,b)),k=d==0.?0.:inversesqrt(d);
-       vec2 g=(ka.gb*2.-1.)*kr.w*(1.-smoothstep(14.,42.,kfar));normal=normalize(normal+k*(t*g.x+b*g.y));
+       vec2 g=(ka.gb*2.-1.)*kr.w*(1.-smoothstep(14.,42.,kfar))+kFine;normal=normalize(normal+k*(t*g.x+b*g.y));
        if(kPeb.z>.05){vec3 lean=(viewMatrix*vec4(kPeb.x,0.,kPeb.y,0.)).xyz;normal=normalize(normal+.62*smoothstep(.05,.3,kPeb.z)*lean);}}`)
       // Water in a basin stands below its rim beside walls and trees: little of the
       // open sky of the light probe is mirrored in it.

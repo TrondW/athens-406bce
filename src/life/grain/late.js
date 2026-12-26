@@ -28,26 +28,26 @@ const mine=life=>life.mine('late'),done=(life,q)=>!!life.host.quests?.done?.(q);
 /** The terms today, or null: the sea is open from spring to autumn, and nobody lends on a ship that would come home to a lost fleet. */
 export function terms(s){const m=((Math.floor(s/6)%12)+12)%12;if(!(m>=9||m<=2)||s>=LOST-sums.voyage&&s<PEACE)return null;return {...(m===2?sums.late:sums.summer),late:m===2,back:s+sums.voyage}}
 export const comes=(s,t)=>roll(s*7+3)>=t.lost;
-const odds={5:'Of five that go up, one does not come home',4:'After Arktouros it is one in four'};
+const odds={5:'One in five',4:'This late in the year it’s one in four'};
 function lend(life,n){const s=life.s.slot,t=terms(s),m=mine(life);if(!t||m.ship||!life.purse.pay(n,'Lent on Nauson’s ship'))return false;m.ship={out:s,back:t.back,obols:n,gets:Math.round(n*(1+t.more)),home:comes(s,t)};life.host.save?.();return true}
 export {lend};
 function harbour(life){
   const h=life.host.h,m=mine(life),t=terms(life.s.slot),done=()=>life.close();if(!t)return;
-  const l=t.late?'a third':'a quarter',body=[h('p.days-text',null,'“The same as ever,” says Archias. “Up to the Pontos and back, and home in a month. '+(l[0].toUpperCase()+l.slice(1))+' on top if she comes in. If she’s lost, nothing is owed, not to you and not to me.”'),h('p.days-text',null,'“And how often is one lost?” “'+odds[t.late?4:5]+'. I’ve counted. Whoever tells you something else is selling a ship.”')];
-  const buttons=sums.stakes.map(n=>h('button.days-way',{disabled:!life.purse.can(n),onclick:()=>{if(lend(life,n)){done();life.host.aside('“'+say(n)+',” says Archias, and presses his ring into the wax. “Now we both look at the sky.”',7)}}},'Put '+say(n)+' into her',h('small',null,say(Math.round(n*(1+t.more)))+' if she comes home')));
-  open(life,{title:'A share in the ship',small:'Archias, who lends on hulls',kind:'days',body:[...body,h('div.days-ways',null,...buttons)]});
+  const l=t.late?'a third':'a quarter',body=[h('p.days-text',null,'“It’s the same as always,” says Archias. “She goes up to the Pontos, and she’s home in a month. '+(l[0].toUpperCase()+l.slice(1))+' on top, if she comes in. If she goes down, nobody owes anybody anything.”'),h('p.days-text',null,'“And how often do they go down?” “'+odds[t.late?4:5]+'. I’ve been counting for thirty years. If anybody tells you anything else, he’s got a ship to sell.”')];
+  const buttons=sums.stakes.map(n=>h('button.days-way',{disabled:!life.purse.can(n),onclick:()=>{if(lend(life,n)){done();life.host.aside('“'+say(n)+',” says Archias, and he presses his ring into the wax. “Now you’ll be looking at the weather every morning, like me.”',7)}}},'Put in '+say(n),h('small',null,say(Math.round(n*(1+t.more)))+' if she comes home')));
+  open(life,{title:'A share in the ship',small:'Archias, who lends money on ships',kind:'days',body:[...body,h('div.days-ways',null,...buttons)]});
 }
 function landed(life,report){
   const m=mine(life),x=m.ship;if(!x||life.s.slot<x.back)return;m.ship=null;m.trips++;
-  if(x.home){life.purse.earn(x.gets,'Nauson’s ship came home');report.push({kind:'work',text:'Nauson’s ship is in. Archias has sent '+say(x.gets)+', and the broken seal.',obols:x.gets});if(x.obols>=300&&!m.grain){m.grain=true;life.name.add('harbour',3,'His silver brought grain home.')}life.hear({id:'late:ship:'+x.out,text:'There is wheat on the quay from the Partridge’s last journey. They say a potter had silver in her.',until:life.s.slot+2,from:'the harbour'})}
-  else{m.lost++;report.push({kind:'late',text:'Nauson’s ship went down off the Bosporos. He got ashore with the crew, on the mast. The '+say(x.obols)+' are gone, and nobody owes them.'});if(m.lost===1)life.name.add('harbour',4,'He lost silver at sea, and did not shout.')}
+  if(x.home){life.purse.earn(x.gets,'Nauson’s ship came home');report.push({kind:'work',text:'Nauson’s ship is in! Archias has sent '+say(x.gets)+' round.',obols:x.gets});if(x.obols>=300&&!m.grain){m.grain=true;life.name.add('harbour',3,'His silver brought grain home.')}life.hear({id:'late:ship:'+x.out,text:'There’s wheat on the quay, and it came in on the Partridge. They say one of the potters had money in her.',until:life.s.slot+2,from:'the harbour'})}
+  else{m.lost++;report.push({kind:'late',text:'Nauson’s ship went down off the Bosporos. He and the crew got ashore, hanging on to the mast. The '+say(x.obols)+' he put in are gone.'});if(m.lost===1)life.name.add('harbour',4,'He lost silver at sea, and he didn’t make a fuss.')}
 }
 
 // ---- the stone ----
 export const gifts=[
-  {id:'plaque',name:'A painted clay plaque on a post',text:'Two hands high, with a potter at his wheel. The rain gets it in the end.',gods:2},
-  {id:'basin',name:'A marble basin on a foot',text:'For the water at the entrance. Doves will use it too.',gods:5},
-  {id:'pillar',name:'A marble pillar with a bronze owl',text:'As tall as a man. One will see it from the gate.',gods:8}];
+  {id:'plaque',name:'A painted clay plaque on a post',text:'It’s two hands high, with a potter at his wheel. It won’t last for ever, out in the rain.',gods:2},
+  {id:'basin',name:'A marble basin on a foot',text:'It’s for the water at the entrance. The doves will be in it as well.',gods:5},
+  {id:'pillar',name:'A marble pillar with a bronze owl',text:'It’s as tall as a man. You’ll be able to see it from the gate.',gods:8}];
 // Attic letters of the time before Eukleides: E for η, O for ω, ΧΣ for ξ, and H for the breath.
 const HEAD=['ΛΥΚΟΣ','ΑΝΕΘΕΚΕΝ','ΤΑΘΕΝΑΙΑΙ'];
 export const lines=[
@@ -59,20 +59,20 @@ export function order(life,kind,line){const m=mine(life),n=sums.gifts[kind];if(m
 export const standing=life=>{const g=mine(life).gift;return g&&life.s.slot>=g.from?g:null};
 function rock(life,kind=null){
   const h=life.host.h,m=mine(life);
-  if(!kind)return open(life,{title:'Room for a stone',small:'On the Acropolis',kind:'days',body:[h('p.days-text',null,'Between the kings and the generals stand the others: a washerwoman, a potter, a fisherman, each with a name and a tenth. Here is a piece of rock on which nobody stands yet.'),h('div.days-ways',null,...gifts.map(g=>h('button.days-way',{disabled:!life.purse.can(sums.gifts[g.id]),onclick:()=>rock(life,g.id)},g.name+', '+say(sums.gifts[g.id]),h('small',null,g.text))))]});
-  open(life,{title:'What shall it say?',small:'Under the name',kind:'days',body:[h('p.days-text',null,'“Lykos set me up for Athena.” There is room for one line more.'),h('div.days-ways',null,...lines.map(l=>h('button.days-way',{onclick:()=>{if(order(life,kind,l.id)){life.close();life.host.aside('Euthydikos measures the rock with his thumb. “After three more nights,” he says. “Letters don’t hurry.”',7)}}},l.name)))]});
+  if(!kind)return open(life,{title:'Room for a stone',small:'On the Acropolis',kind:'days',body:[h('p.days-text',null,'It isn’t only kings and generals up here. There’s a stone from a washerwoman, and one from a potter, and one from a fisherman, all with their names on. And there’s a bit of rock with nothing on it.'),h('div.days-ways',null,...gifts.map(g=>h('button.days-way',{disabled:!life.purse.can(sums.gifts[g.id]),onclick:()=>rock(life,g.id)},g.name+', '+say(sums.gifts[g.id]),h('small',null,g.text))))]});
+  open(life,{title:'What shall it say?',small:'Under the name',kind:'days',body:[h('p.days-text',null,'“Lykos set me up for Athena.” There’s room for one more line.'),h('div.days-ways',null,...lines.map(l=>h('button.days-way',{onclick:()=>{if(order(life,kind,l.id)){life.close();life.host.aside('Euthydikos measures the rock with his thumb. “Give me three days,” he says. “And don’t come and watch, it makes me nervous.”',7)}}},l.name)))]});
 }
 
 // ---- the bowls ----
 export const hungry=[
-  {id:'philte',name:'Philte',called:'a girl with two bowls',who:{seed:6121,sex:'women',age:'child',cloth:0x9c6b4a,cap:false},here:'One is for her mother, who cannot get up. She says that at once, before anybody can think otherwise.',
-    full:'“Mother’s up again,” says Philte. “She says I grew, and that it’s your fault, and I’m to thank you for the dress being too short.”',some:'“You gave us some, when you could,” says Philte. “I licked it out so well that Mother thought it was a clean one.”',none:'Philte carries one bowl now. She sees him, and goes over to the other side of the street, quite politely.'},
-  {id:'aristeas',name:'Aristeas',called:'an old man who is only passing',who:{seed:6152,sex:'men',age:'elder',dress:'himation',cloth:0x8d8672},here:'He is only passing. He has passed four times this morning. He holds the bowl behind his back.',
-    full:'“I was at Plataia Street this morning,” says Aristeas. “On foot. There and back. I only tell you so that you know what you’ve done.”',some:'“I’m still here,” says Aristeas. “I thought it’d be ruder to go, after you’d gone to the trouble.”',none:''},
-  {id:'habron',name:'Habron',called:'a rower with one good arm',who:{seed:6187,sex:'men',age:'adult',dress:'tunic',cloth:0x77684f},here:'He came home without a ship. He offers to carry something, and then he looks at his arm.',
-    full:'“I’ve got a boat,” says Habron. “A third of one. There’ll be a fish at your door on every new moon. Don’t argue, I’ve only the one arm to argue with.”',some:'“I counted them, those bowls,” says Habron. “Not because there were few. Because each one was a week.”',none:'“You’d six of your own to feed,” says Habron. “I know. I could count too.”'},
-  {id:'simo',name:'Simo',called:'a midwife who has stopped working',who:{seed:6214,sex:'women',age:'elder',cloth:0x5d6a72,cap:true},here:'Nobody has had a child since autumn, she says, and nobody pays a midwife for waiting.',
-    full:'“Seven this month,” says Simo. “They’re all coming at once, now that there’s bread. I’ve called one of them Lykos. They hadn’t thought of anything better.”',some:'“One doesn’t forget who opened a door,” says Simo. “Even if it was only sometimes. Most of them were quite shut.”',none:'Simo greets him, as one greets everybody.'}];
+  {id:'philte',name:'Philte',called:'a girl with two bowls',who:{seed:6121,sex:'women',age:'child',cloth:0x9c6b4a,cap:false},here:'One of them’s for her mother, who can’t get up. She says so straight away, in case anybody thinks she’s greedy.',
+    full:'“Mother’s up again,” says Philte. “She says I’ve grown out of my dress and it’s your fault. And I’m to say thank you.”',some:'“You gave us some, sometimes,” says Philte. “I always took it home first. I didn’t eat hers. I only licked it.”',none:'Philte’s only got one bowl with her now. She sees him, and crosses over to the other side of the street.'},
+  {id:'aristeas',name:'Aristeas',called:'an old man who is only passing',who:{seed:6152,sex:'men',age:'elder',dress:'himation',cloth:0x8d8672},here:'He says he’s just passing. He’s passed four times this morning. He’s got the bowl behind his back.',
+    full:'“I walked up to my daughter’s this morning,” says Aristeas. “And back again. She didn’t believe it. I had to go in and sit down so that she could look at me.”',some:'“I’m still here,” says Aristeas. “I’m not what I was. But I’m here, thank you.”',none:''},
+  {id:'habron',name:'Habron',called:'a rower with one good arm',who:{seed:6187,sex:'men',age:'adult',dress:'tunic',cloth:0x77684f},here:'He came home without his ship. He offers to carry something for it. Then he remembers about his arm.',
+    full:'“I’ve got a boat,” says Habron. “Well, I’ve got a third of one. You’ll be getting a fish off me every new moon. No, you will.”',some:'“I kept count of those bowls,” says Habron. “I don’t mean there weren’t enough. I just wanted you to know that I know.”',none:'“You’d got six of your own to feed,” says Habron. “I know. It’s all right.” He doesn’t stop to talk.'},
+  {id:'simo',name:'Simo',called:'a midwife who has stopped working',who:{seed:6214,sex:'women',age:'elder',cloth:0x5d6a72,cap:true},here:'Nobody’s having any babies, she says, not since the autumn. So nobody’s paying her.',
+    full:'“Seven this month,” says Simo. “They’re all coming at once, now there’s bread. One of them’s called Lykos. That was my idea. The mother wanted Demetrios.”',some:'“You opened your door,” says Simo. “Not always. But I knocked at a lot of doors that winter, and I know which ones opened.”',none:'Simo says good day to him, and walks on.'}];
 export const START=SIEGE+2,DAYS=PEACE-START;
 /** How they come through it: full, some, none. */
 export const share=(life,id)=>{const n=(mine(life).bowls[id]??0)/DAYS;return n>=.6?'full':n>=.2?'some':'none'};
@@ -89,9 +89,9 @@ export const coming=life=>{const s=life.s.slot;return done(life,'w-store')&&s>=S
 function bowls(life){
   const h=life.host.h,m=today(life),c=cost(life),have=jar(life),rows=coming(life).map(p=>{const got=m.fed.includes(p.id),ok=have>=c.days,buy=!ok&&supply(life.s.slot)>0&&life.purse.can(c.obols);
     return h('button.days-way',{disabled:got||!ok&&!buy,onclick:()=>{if(fill(life,p.id,ok?'jar':'silver'))bowls(life)}},got?p.name+' has some':ok?'Fill the bowl for '+p.name:'Buy bread for '+p.name+', '+say(c.obols),h('small',null,got?'Until the next day that you see.':p.here))});
-  open(life,{title:'Bowls',small:'In the street, in the hungry winter',kind:'days',body:[h('p.days-text',null,'They stand a little way up the street, as if they had met there by chance. A bowl for each until the next day that you see is '+c.days+(c.days>1?' measures':' measure')+' out of the jar. There '+(have===1?'is 1':'are '+Math.floor(have))+' in it, and your own people eat from it too.'),h('p.days-text',null,'The others in the street give as well, when they have something. Not everybody will come through this winter.'),h('div.days-ways',null,...rows)]});
+  open(life,{title:'Bowls',small:'In the street, in the hungry winter',kind:'days',body:[h('p.days-text',null,'They’re standing a little way up the street, as if they’d just happened to meet there. To fill one bowl until the next day that you see takes '+c.days+(c.days>1?' measures':' measure')+' out of the jar. You’ve got '+Math.floor(have)+' in there, and your own people are eating from it too.'),h('p.days-text',null,'The others in the street give them something as well, when they can. It won’t be enough for everybody.'),h('div.days-ways',null,...rows)]});
 }
-function thanks(life){for(const p of hungry){const m=mine(life);if(m.said.includes(p.id)||!alive(life,p.id))continue;m.said.push(p.id);const k=share(life,p.id);life.host.aside(p[k],8);if(k!=='none')life.name.add('potters',k==='full'?3:1,p.name+' has not forgotten.');life.host.save?.();return}
+function thanks(life){for(const p of hungry){const m=mine(life);if(m.said.includes(p.id)||!alive(life,p.id))continue;m.said.push(p.id);const k=share(life,p.id);life.host.aside(p[k],8);if(k!=='none')life.name.add('potters',k==='full'?3:1,p.name+' hasn’t forgotten.');life.host.save?.();return}
   }
 let stage=null,loading=false;const shut=()=>{stage?.end();stage=null;loading=false};
 const busy=(life,[x,z],r)=>{const Q=life.host.quests;return !!Q?.active?.().some(q=>{const a=Q.step(q)?.at;return Array.isArray(a)&&Number.isFinite(a[0])&&Math.hypot(a[0]-x,a[1]-z)<r})};
@@ -115,12 +115,12 @@ export const late={
   /** What a piece of work or a day's work brings now. */
   paid:(n,life)=>n>0&&besieged(life.s.slot)?Math.max(1,Math.round(n*sums.siegePay)):n,
   dawn(life,report){
-    landed(life,report);const m=mine(life),s=life.s.slot;if(m.gift&&s===m.gift.from)report.push({kind:'home',text:'Your stone stands on the Acropolis. Euthydikos has painted the letters red, so that one can read them from the path.'});
-    if(s===PEACE-12&&done(life,'w-store')&&!alive(life,'aristeas'))report.push({kind:'late',text:'Aristeas has not passed by for some days. They carried him out before it was light. He had put his bowl back on the shelf, clean.'});
+    landed(life,report);const m=mine(life),s=life.s.slot;if(m.gift&&s===m.gift.from)report.push({kind:'home',text:'Your stone’s up on the Acropolis. Euthydikos has painted the letters red, so that you can read them from the path.'});
+    if(s===PEACE-12&&done(life,'w-store')&&!alive(life,'aristeas'))report.push({kind:'late',text:'Aristeas hasn’t been past for some days. They carried him out this morning, before it got light. His bowl was on the shelf. He’d washed it.'});
   },
   offers(see,life){
     if(!life.open)return;const h=life.host.hour(),s=life.s.slot,m=mine(life);
-    if(done(life,'g-ship')&&h>=7&&h<18.5&&terms(s)&&!busy(life,spots.archias,60))see(spots.archias,3.4,()=>({id:'late:ship',text:'Talk',name:'to Archias about a share',act:()=>m.ship?life.host.aside('“She’s out,” says Archias. “Your '+say(m.ship.obols)+' with her. I look at the sky as well, you know.”',6):harbour(life)}));
+    if(done(life,'g-ship')&&h>=7&&h<18.5&&terms(s)&&!busy(life,spots.archias,60))see(spots.archias,3.4,()=>({id:'late:ship',text:'Talk',name:'to Archias about a share',act:()=>m.ship?life.host.aside('“She’s still out,” says Archias, “and your '+say(m.ship.obols)+' with her. No, I haven’t heard anything. You asked me yesterday.”',6):harbour(life)}));
     if(done(life,'g-ship')&&h>=6&&h<20){const g=m.gift;if(!g)see(spots.gift,2.6,()=>({id:'late:gift',text:'Look at the free place',name:'',act:()=>rock(life)}));else if(standing(life))see(spots.gift,3,()=>({id:'late:read',text:'Read the letters',name:'',act:()=>life.host.card([{title:words(g).join(' '),text:lines.find(l=>l.id===g.line).read}])}))}
     if(h>=7&&h<19.5&&coming(life).length&&!busy(life,spots.bowls,5)){if(s<PEACE)see(spots.bowls,4,()=>({id:'late:bowls',text:'Look at who is standing there',name:'',act:()=>bowls(life)}));else if(hungry.some(p=>!m.said.includes(p.id)&&alive(life,p.id)))see(spots.bowls,4,()=>({id:'late:thanks',text:'Talk',name:'to the neighbours',act:()=>thanks(life)}))}
   },

@@ -42,7 +42,7 @@ async function run(){
   const game=frame.contentWindow;
   while(!game.__READY){
     const message=game.document.getElementById('loading-text')?.textContent;
-    if(message?.startsWith('Boot error'))throw Error(message);
+    if(message?.startsWith('The city did not load'))throw Error(message);
     set(message||'Loading the city…');
     await new Promise(r=>setTimeout(r,250));
   }

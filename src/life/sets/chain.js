@@ -24,27 +24,27 @@ export default class Chain extends Bench{
     if(ok)this.clean++;this.i++;this.phase='come';this.u=-.25;
     // Every fifth bucket on the ramp is an empty one on its way down.
     this.dir=this.kind==='water'&&this.i%5===4?-1:1;
-    if(this.i>=this.d.n)return this.finish(this.clean/this.d.n,this.kind==='brick'?'The last one. Somebody laughs, because there is nothing more in his hands.':this.kind==='water'?'A shout comes down from the top: enough here, come up!':'It hisses, and goes on hissing, and then it only smokes.');
+    if(this.i>=this.d.n)return this.finish(this.clean/this.d.n,this.kind==='brick'?'That’s the last one! He’s still holding out his hands for the next, and somebody laughs.':this.kind==='water'?'Somebody’s shouting down from the top. “That’ll do! Come on up!”':'It hisses for a long time, and after that there’s only smoke.');
     if(this.dir<0)this.say('An empty one, on its way down. Take it from the right, and give it to the left.');
-    else if(this.i===1||this.i%5===0)this.say(this.i%2?'Take, turn, give.':'Do not look at the hands. Look at the '+(this.kind==='brick'?'brick':'bucket')+'.');
+    else if(this.i===1||this.i%5===0)this.say(this.i%2?'Take, turn, give.':'Don’t look at the hands. Look at the '+(this.kind==='brick'?'brick':'bucket')+'.');
   }
   _drop(text){this.fall={t:0,x:this.phase==='have'?.5:this.dir>0?.36:.64};this.bad=true;this.say(text);play(this.life.host.audio,this.kind==='brick'?'snap':'slop')}
   press(n,down){
     if(!down)return;if(n==='act'||n==='down'){this.stamp=.34;if(this.spark){this.spark=null;play(this.life.host.audio,'squelch');this.hot=Math.max(0,this.hot-.2)}return}
     const take=this.dir>0?'left':'right',give=this.dir>0?'right':'left';
     if(n===take&&this.phase==='come'){
-      if(this.u<READY){if(this.u>.2){this.u=-.2;this._drop('Too soon. He was still turning.')}return}
+      if(this.u<READY){if(this.u>.2){this.u=-.2;this._drop('Too soon! He was still turning.')}return}
       this.phase='have';this.v=-.12;this.bad=this.u>LATE;play(this.life.host.audio,this.kind==='brick'?'hand':'dip');
     }else if(n===give&&this.phase==='have'){
-      if(this.v<READY){if(this.v>.15){this._drop('Too soon. The hands were not open yet.');this.v=-.35}return}
+      if(this.v<READY){if(this.v>.15){this._drop('Too soon! His hands weren’t ready.');this.v=-.35}return}
       const ok=!this.bad&&this.v<=LATE;this.bad=false;play(this.life.host.audio,this.kind==='brick'?'hand':'pourin');this._next(ok);
     }
   }
   step(dt){
-    const q=dt/this.pace;if(this.phase==='come'){const was=this.u;this.u+=q;if(was<LATE&&this.u>=LATE){this.bad=true;this.say('Behind him somebody shouts: “Well?”')}}else{const was=this.v;this.v+=q;if(was<LATE&&this.v>=LATE){this.bad=true;this.say('The hands are open. They have been open for some time.')}}
+    const q=dt/this.pace;if(this.phase==='come'){const was=this.u;this.u+=q;if(was<LATE&&this.u>=LATE){this.bad=true;this.say('“Come on!” shouts somebody behind him.')}}else{const was=this.v;this.v+=q;if(was<LATE&&this.v>=LATE){this.bad=true;this.say('He’s holding out his hands. He’s been holding them out for ages.')}}
     if(this.fall&&(this.fall.t+=dt)>1)this.fall=null;this.stamp=Math.max(0,this.stamp-dt);this.hot=Math.max(0,this.hot-dt*.02);
-    if(this.kind==='fire'){this.next=(this.next??2.4)-dt;if(!this.spark&&this.next<0){this.spark={t:0,x:.40+.2*grain(this.i*3+this.t|0,5)};this.next=(this.calm?6:3.6)+2*grain(this.i,2);this.say('Sparks. Stamp on them.')}
-      if(this.spark&&(this.spark.t+=dt)>(this.calm?6:3.2)){this.spark=null;this.hot=Math.min(1,this.hot+.34);this.bad=true;this.say('Somebody behind him has thrown a wet sack over it.')}}
+    if(this.kind==='fire'){this.next=(this.next??2.4)-dt;if(!this.spark&&this.next<0){this.spark={t:0,x:.40+.2*grain(this.i*3+this.t|0,5)};this.next=(this.calm?6:3.6)+2*grain(this.i,2);this.say('Sparks! Stamp on them!')}
+      if(this.spark&&(this.spark.t+=dt)>(this.calm?6:3.2)){this.spark=null;this.hot=Math.min(1,this.hot+.34);this.bad=true;this.say('Somebody behind him’s thrown a wet sack over it.')}}
   }
   draw(c,w,h){
     const k=SILVER,keep=this.keep.next(),g=level(h),H=Math.min(h*.70,w*.62),u=H/7.6,cx=w*.5,gap=Math.min(w*.31,H*.56),y=g-H*.60,lx=cx-gap,rx=cx+gap,come=this.phase==='come',dir=this.dir,t=this.still?0:this.t,bricks=this.kind==='brick';

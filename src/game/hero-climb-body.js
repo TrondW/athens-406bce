@@ -11,22 +11,49 @@ const SPINE=['Spine','Spine1','Spine2'],TRUNK=['Pelvis',...SPINE,'Neck','Head'];
 /** The ball of the foot seen from the ankle, the toes `p` further down than on the flat. */
 const ankleFrom=(p,out)=>out.set(0,FOOT.ankle*Math.cos(p)+FOOT.ball*Math.sin(p),FOOT.ankle*Math.sin(p)-FOOT.ball*Math.cos(p));
 
+/** Which way knee and elbow point goes over from picture to picture and never leaps. Where the limb points along `to` itself there is no telling which way that is: there it stays as it was. */
+const n0=V(),n1=V(),d0=V(),TURNS=13,AHEAD=[0,0,0,0];
+function plane(m,a,b,c,goal,to){
+  const o=m.planes,{pose}=m;if(!o||o.time!==m.time)return to;const S=pose.P(a),d=d0.copy(goal).sub(S).normalize(),l=to.length();n1.copy(to).divideScalar(l);n1.addScaledVector(d,-n1.dot(d));const sure=n1.length();if(sure<1e-4&&!o[a])return to;
+  const was=o[a]??=bend(pose,a,b,c,V());n0.copy(was).addScaledVector(d,-was.dot(d));if(n0.lengthSq()<1e-6)n0.copy(n1);n0.normalize();
+  if(sure>1e-4){n1.divideScalar(sure);const phi=Math.atan2(v.crossVectors(n0,n1).dot(d),n0.dot(n1)),most=TURNS*o.dt*smooth(sure,.03,.40);n0.applyAxisAngle(d,clamp(phi*(1-Math.exp(-20*o.dt)),-most,most))}
+  return to.copy(was.copy(n0));
+}
+/** Which way the middle joint of a limb points now. */
+function bend(pose,a,b,c,out){const S=pose.P(a),d=v.copy(pose.P(c)).sub(S).normalize();out.copy(pose.P(b)).sub(S);out.addScaledVector(d,-out.dot(d));return out.lengthSq()>1e-8?out.normalize():out.set(0,0,a.endsWith('Arm')?-1:1)}
+
 /** One foot on the skeleton. ball: the ball of the foot in his own space; p: toes down; psi: the way it points; out: knee aside. */
-export function setFoot(m,side,sign,ball,p,psi,out=.25,up=0,flat=0){
+export function setFoot(m,side,sign,ball,p,psi,out=.25,up=0,flat=0,from=null){
   const {pose}=m;ankleFrom(p,v);const s=Math.sin(psi),c=Math.cos(psi);goal.set(ball.x+v.x*c+v.z*s,ball.y+v.y,ball.z+v.z*c-v.x*s);
-  pole.set(s*.8+sign*out,up,c);pose.limb(side+'_Thigh',side+'_Calf',side+'_Foot',goal,pole);
-  q.setFromAxisAngle(Y,psi-sign*m.splay);v.set(Math.cos(sign*m.splay),0,-Math.sin(sign*m.splay));q.multiply(q2.setFromAxisAngle(v,p)).multiply(m.restFoot[side]);pose.setQ(side+'_Foot',q);
+  // from {Q, by, k}: it comes out of another turn than this one, k 1 … 0, about its ball.
+  let turned=null;if(from?.Q&&from.k>0){v.set(Math.cos(sign*m.splay),0,-Math.sin(sign*m.splay));turned=new Quaternion().setFromAxisAngle(Y,psi-sign*m.splay).multiply(q2.setFromAxisAngle(v,p)).multiply(m.restFoot[side]);from.by??=from.Q.clone().multiply(q2.copy(turned).invert());
+    const by=q.identity().slerp(from.by,from.k);goal.sub(ball).applyQuaternion(by).add(ball);turned.premultiply(by)}
+  if(from)room(m,from,pose.P(side+'_Thigh'),goal);
+  pole.set(s*.8+sign*out,up,c);plane(m,side+'_Thigh',side+'_Calf',side+'_Foot',goal,pole);if(m.planes?.time===m.time)pose.raise(side,goal,pole);pose.limb(side+'_Thigh',side+'_Calf',side+'_Foot',goal,pole);
+  q.setFromAxisAngle(Y,psi-sign*m.splay);v.set(Math.cos(sign*m.splay),0,-Math.sin(sign*m.splay));q.multiply(q2.setFromAxisAngle(v,p)).multiply(m.restFoot[side]);pose.setQ(side+'_Foot',turned??q);
   // The toes stay flat on what bears them.
   if(flat>0&&p>0){v.set(Math.cos(psi),0,-Math.sin(psi));pose.turn(side+'_Toe0',q.setFromAxisAngle(v,-Math.min(p,.95)*flat))}
+}
+/** A folded leg is a hand longer than nothing: a foot on its way never goes through his hip, but round it, below and before; and it goes no faster than a leg
+ *  swings. from: {dt, free: 0 it stands … 1 it is on its way, was: where it was, seen from the hip}. */
+const FOLDED=.34,SWINGS=8;
+function room(m,from,H,goal){
+  goal.sub(H);const d=goal.length(),free=from.free??0;
+  if(d<FOLDED&&free>0){const lack=(FOLDED-d)*free;goal.y-=1.3*lack;goal.z-=.6*lack;goal.setLength(mix(d,FOLDED,free))}
+  if(from.was){n0.copy(goal).sub(from.was);const l=n0.length(),most=SWINGS*from.dt;if(l>most)goal.copy(from.was).addScaledVector(n0,most/l)}
+  (from.was??=V()).copy(goal);goal.add(H);
 }
 /** One hand holds at P (his own space). k: 0 hangs by his side, 1 holds. press: 0 hanging, 1 the weight above it. */
 export function setHand(m,side,sign,P,k,turn=0,press=0,back=.16){
   if(k<.004)return;const {pose}=m,s=Math.sin(turn),c=Math.cos(turn);pose.hold(side,to);
-  to.lerp(P,k);to.z-=back*4*k*(1-k);
+  // Not straight past his own shoulder: before him in a bow, the arm folded on the way.
+  {const S=pose.P(side+'_UpperArm'),l0=v.copy(to).sub(S).length(),u0=n0.copy(v).divideScalar(l0),l1=v.copy(P).sub(S).length(),u1=n1.copy(v).divideScalar(l1),far=(1-u0.dot(u1))/2,m1=2*k*(1-k)*.9*far;
+    d0.copy(u0).multiplyScalar((1-k)*(1-k)+2*k*(1-k)*(1-k)*(1-far)).addScaledVector(u1,k*k+2*k*(1-k)*k*(1-far));d0.x+=sign*.35*m1;d0.z+=m1;to.copy(S).addScaledVector(d0.normalize(),mix(l0,l1,k)*(1-(.15+.30*far)*4*k*(1-k)))}
   const fx=-sign*.22,fz=1,tx=-sign,tz=-.1;f3.set(fx*c+fz*s,mix(.25,-.12,press),fz*c-fx*s);t3.set(tx*c+tz*s,.1,tz*c-tx*s);
   e3.set(sign*mix(.45,.55,press),mix(-1,.5,press),mix(-.25,-.8,press));
   if(k<.6)f3.lerp(v.set(0,-1,.25),1-smooth(k,0,.6));
-  pose.reach(side,to,{elbow:e3,fingers:f3,thumb:t3});
+  const on=smooth(k,0,.35),A=side+'_UpperArm',F=side+'_Forearm',H=side+'_Hand';if(on<1)e3.normalize().lerp(bend(pose,A,F,H,n0),1-on);
+  plane(m,A,F,H,to,e3);pose.reach(side,to,{elbow:e3,fingers:f3,thumb:t3,turn:on});
 }
 
 /** Where an arm is too short the trunk bends towards the hand that holds: softly, as a trunk moves. */
@@ -50,13 +77,14 @@ export function begins(m,l,speed,S){
 export class Held{
   constructor(m,l){
     this.l=l;this.y0=l.top-l.high;this.S=(m.hip?.y>.5?m.hip.y:m.pose.P0?.y??.92)*m.scale;this.fresh=true;
+    m.planes={time:null,dt:0};for(const s of ['L','R'])m.planes[s+'_Thigh']=bend(m.pose,s+'_Thigh',s+'_Calf',s+'_Foot',V());
     this.fx=Math.sin(l.yaw);this.fz=Math.cos(l.yaw);this.lx=this.fz;this.lz=-this.fx;this.P=V();this.on=[0,0,0,0];this.grasp=[V(),V()];this.give=[0,1].map(()=>({x:V(),v:V()}));
   }
   place(a,b,y,out){const {edge}=this.l;return out.set(edge.x+this.lx*a+this.fx*b,this.y0+y,edge.z+this.lz*a+this.fz*b)}
   /** He stands idle at the hips h, turned by `turn` from the wall. What hangs on to something is put there afterwards. */
   _idle(m,dt,h,turn,also){
     const {pose,scale:k}=m,pel=this.place(h[0],h[1],h[2],this.P);
-    m.time+=dt;m.yaw=this.l.yaw+turn;m.x=pel.x;m.z=pel.z;m.y=pel.y-this.S;m.level=m.y;m.speed=0;m.moving=false;m.go=(m.go??0)*Math.exp(-12*dt);
+    m.time+=dt;if(m.planes){m.planes.time=m.time;m.planes.dt=dt}m.stand?.away();m.yaw=this.l.yaw+turn;m.x=pel.x;m.z=pel.z;m.y=pel.y-this.S;m.level=m.y;m.speed=0;m.moving=false;m.go=(m.go??0)*Math.exp(-12*dt);
     // It goes on from the joints as they were drawn, leaning trunk and all.
     if(this.fresh){pose.list.forEach((b,i)=>m.soft.old[i].copy(b.q));m.soft.start(15)}
     m.idle(m.time,m.a);m.hip.set(0,this.S/k,0);also?.();m.soft.apply(dt,m.a,m.hip);
@@ -70,11 +98,16 @@ export class Held{
   _calm(m){
     m.spin=0;m.moving=false;m.move=m._move=null;m.squash=m.squashSpeed=0;m.drop=m.dropSpeed=0;m.cut=m.fast=0;m.pace=0;m.haste=0;
     for(const n of ['wayX','wayZ','pushX','pushZ','castX','castZ','weight','chestTurn','headTurn','restX','restZ'])m[n]?.set?.(0);m.lean=m.roll=0;m.vx=m.vz=0;m.rest.set(0,0,0);
+    m.loose?.forget();m.slowed=0;m.slowing?.set(0);if(m.sways)for(const o of m.sways)o.x=o.v=0; // how his arms swung out when the wall stopped him is long over
   }
   /** Hands the body back to hero-motion.js, standing on both feet. foot(i): [a,b,y,toes down]. */
   _stand(m,ground,level,foot){
     m.air=0;m.airTime=0;m.level=level;
+    // The line his hips had over the edge is the one from before he climbed: kept, it drew them down again by 30 cm as he stood up there.
+    m.line=m.bore=m.lineX=undefined;m.downs?.set();m.sagged=m.fell=m.steps_=0;m.ramped=level;m.flight=m.coming=null;
     m.feet.forEach((f,i)=>{const o=foot(i),b=this.place(o[0],o[1],o[2],v);m.toLocal(b,w);f.yaw=m.yaw+f.sign*.14;m.toWorld(w.x-Math.sin(f.sign*.14)*FOOT.ball,w.z-Math.cos(.14)*FOOT.ball,f.P);f.P.y=ground(f.P.x,f.P.z);f.mode='lock';f.a=-o[3];f.h=f.need=f.far=0;f.p0=2;f.up=0;f.turn.set();f.clear.set()});
+    // His legs stop here. With the swing they had in the climb the knees folded on to 178 degrees underneath, and the shins spun about themselves by up to 166 in one picture.
+    for(const n of ['L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'])m.soft.speed[m.pose.at[n]].set(0,0,0);
     m.soft.start(11);
   }
 }
@@ -82,7 +115,7 @@ export class Held{
 /** A climb under way. It says where he is and draws him. */
 export class Climb extends Held{
   constructor(m,l,speed,at){
-    super(m,l);this.t=0;
+    super(m,l);this.t=0;this.soles=m.feet.map(f=>({Q:m.pose.Q(f.side+'_Foot').clone(),by:null}));
     this.way=wayUp(l,begins(m,l,speed,this.S));this.plain=Object.fromEntries(TRUNK.map(n=>[n,new Quaternion()]));
     const h=this.way.hips.at(0),p=this.place(h[0],h[1],h[2],V());this.off=[at.x-p.x,at.y-(p.y-this.S),at.z-p.z];this.root={x:at.x,y:at.y,z:at.z,vx:speed[0],vz:speed[1],vy:0};
   }
@@ -94,7 +127,7 @@ export class Climb extends Held{
   get done(){return this.back?this.t<=1e-6:this.l.kind!=='tree'&&this.t>=this.way.time-1e-6}
   /** Down the way he came: the way up from standing at the foot of it, played backwards. free(b): is there room to stand so far off? */
   descend(free){
-    const g=this.way.g;let b=-.60;while(b>-1.15&&!free(b))b-=.04;this.back=true;this.t=0;this.way=wayUp(this.l,{k:1,hip:[0,b,this.S],speed:[0,0,0],S:this.S,feet:[1,-1].map(s=>({a:s*.11,b:b+(s===g?.12:.06),y:0,p:0,swing:false})),yaw:0,spin:0});this.t=this.way.time;this.off=[0,0,0];
+    const g=this.way.g;let b=-.60;while(b>-1.15&&!free(b))b-=.04;this.back=true;this.t=0;for(const s of this.soles)s.Q=null;this.way=wayUp(this.l,{k:1,hip:[0,b,this.S],speed:[0,0,0],S:this.S,feet:[1,-1].map(s=>({a:s*.11,b:b+(s===g?.12:.06),y:0,p:0,swing:false})),yaw:0,spin:0});this.t=this.way.time;this.off=[0,0,0];
   }
   /** Where the capsule is after dt more seconds. */
   step(dt){
@@ -124,7 +157,10 @@ export class Climb extends Held{
     m.feet.forEach((f,i)=>{
       const o=way.feet[i].at(t),b=this.place(o[0],o[1],o[2],v);m.toLocal(b,to);const ball=w.copy(to);
       this.on[i]=o[2];const psi=-r[0]*square+f.sign*.14;
-      setFoot(m,f.side,f.sign,ball.clone(),o[3],psi,.22+.75*smooth(t,.2,.45)*(1-smooth(t,way.time*.78,way.time)),0,1);
+      // The foot behind a runner has its sole up, farther round than the way of a foot in a climb knows: it comes out of that, and is not there at once.
+      const s=this.soles[i];s.k=1-smooth(t,0,.20);
+      {const a0=o[0],b0=o[1],y0=o[2],n=way.feet[i].at(Math.min(way.time,t+.03),AHEAD);s.free=smooth(Math.hypot(n[0]-a0,n[1]-b0,n[2]-y0)/.03,.15,1.2);s.dt=dt||1/60}
+      setFoot(m,f.side,f.sign,ball.clone(),o[3],psi,.22+.75*smooth(t,.2,.45)*(1-smooth(t,way.time*.78,way.time)),0,1,s);
       f.at??=V();f.at.set(o[0],o[1],o[2]);
     });
     way.hands.forEach((H,i)=>{const o=H.P.at(t);this.on[2+i]=smooth(t,H.on-H.rise,H.on)*(1-smooth(t,H.off,H.off+.25));this.place(o[0],o[1],o[2],v);m.toLocal(v,this.grasp[i]);lend(m,i?'R':'L',this.grasp[i],smooth(this.on[2+i],.55,1),this.give[i],dt)});

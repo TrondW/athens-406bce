@@ -59,10 +59,10 @@ export default class Court{
     const on=()=>{this.g.go();this.claim()};
     this.row([['Go on',on,true],this.jury&&[n?'Tie a knot at that':'The cord is full',()=>{const r=this.g.tie();if(!r)return;this.life.host.sound?.('note');this.say('',r.text);if(!r.good)this.feel('still');this.row([['Go on',on,true]],this.cord())},false,!n]],this.jury?this.cord():'');
   }
-  cord(){const n=this.g.knots,k=this.g.cord.length;return this.h('p.court-knots',null,'He is speaking. If he says something that cannot be true, tie a knot in your cord. '+['No knots left','One knot left','Two knots left','Three knots left'][n]+'.')}
+  cord(){const n=this.g.knots,k=this.g.cord.length;return this.h('p.court-knots',null,'If he says something that can’t be true, tie a knot in your cord. '+['No knots left','One knot left','Two knots left','Three knots left'][n]+'.')}
   // ---- five things at most ----
   pick(){
-    const g=this.g,on=new Set();this.say('','Two hands, and one of them shakes. He can take five things up on the stone.');this.look('table');
+    const g=this.g,on=new Set();this.say('','He’s got two hands, and one of them’s shaking. He can take five things up with him.');this.look('table');
     const go=this.h('button',{onclick:()=>{g.take([...on]);this.ask()},disabled:true},'Step up with nothing yet');
     const b=g.pool.map(id=>this.card(id,e=>{if(on.has(id))on.delete(id);else if(on.size<HAND)on.add(id);else return this.life.host.sound?.('next');e.currentTarget.setAttribute('aria-pressed',on.has(id));go.disabled=!on.size;go.textContent=on.size?'Step up with '+['','one','two','three','four','five'][on.size]:'Step up with nothing yet'},{'aria-pressed':'false'}));
     this.body.replaceChildren(this.h('div.court-hand',null,...b),this.h('div.court-row',null,go));this.focus();
@@ -83,19 +83,19 @@ export default class Court{
     else this.row([['Go on',take,true]]);
   }
   last(r){
-    if(!this.jury){const e=this.g.result();Object.assign(this.life.flags,e.flags);this.feel(e.won?'laugh':'murmur');return this.say('Phanias','“Good. That will do.” He leans over the harp again, and turns a peg.'),this.row([['Get up',()=>this.finish(1,e),true]])}
-    this.say('',r.dry?'The spout drips, and stops. He was in the middle of it. He closes his mouth.':'He has nothing more to say, and there is still some water in the jar. He lets it run.');this.feel('still');
+    if(!this.jury){const e=this.g.result();Object.assign(this.life.flags,e.flags);this.feel(e.won?'laugh':'murmur');return this.say('Phanias','“Good. That’ll do.” He leans over the harp again, and turns a peg.'),this.row([['Get up',()=>this.finish(1,e),true]])}
+    this.say('',r.dry?'The water stops. He’s in the middle of a sentence. He shuts his mouth.':'He’s said it all, and there’s still some water left in the jar. He waits for it to run out.');this.feel('still');
     this.row([['Wait',()=>this.count(),true]]);
   }
   // ---- pebbles ----
   count(){
     const e=this.e=this.g.result();Object.assign(this.life.flags,e.flags);this.counting=0;this.shown=-1;this.feel('murmur');this.look('table');
-    this.say('','They come down the steps one after another, with a fist held over the first jar and a fist held over the second. Nobody can see which hand is empty.');
+    this.say('','They come down one after another, and hold a fist over the first jar and a fist over the second. You can’t see which hand’s empty.');
     this.pebbles=[this.h('strong'),this.h('strong')];this.body.replaceChildren(this.h('p.court-ask',null,'For Lykos ',this.pebbles[0],'. For Timokles ',this.pebbles[1],'.'),this.h('div.court-row',null,this.h('button.quiet',{onclick:()=>{this.counting=1e3}},'Go to the end')));this.focus();
   }
   verdict(){
     const e=this.e,near=Math.abs(e.votes-e.against)<13;this.counting=null;this.feel(e.won?'laugh':'murmur');this.look('jury');
-    this.say('The herald',(e.won?'“'+e.votes+' for Lykos. '+e.against+' for Timokles.”':'“'+e.against+' for Timokles. '+e.votes+' for Lykos.”')+(near?' Somebody says a number under his breath, and it is a small one.':''));
+    this.say('The herald',(e.won?'“'+e.votes+' for Lykos. '+e.against+' for Timokles.”':'“'+e.against+' for Timokles. '+e.votes+' for Lykos.”')+(near?' Somebody whistles. That was close.':''));
     this.row([['Step down from the stone',()=>this.finish(1,e),true]]);
   }
   update(dt){

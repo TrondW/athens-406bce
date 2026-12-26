@@ -6,6 +6,10 @@ import {court,courtYaw,benches} from '../court/place.js';
 import {blocks} from '../court/stone.js';
 import {homeAt,homeYaw} from '../../world/home-site.js';
 import {theatre} from '../../game/pack-three.js';
+import {around,neighbours} from '../grain/meeting.js';
+import {around as queue,waiting} from '../grain/queue.js';
+import {around as barber,waiting as shaved} from '../grain/shave.js';
+import {around as comedy,audience,moods as house,loud as noise,glad} from '../grain/play.js';
 export const setWorks={
   Court:()=>import('../court/work.js').then(m=>m.default),
   ...Object.fromEntries([['Chain','chain'],['Steps','steps'],['Costumes','costumes'],['Jugs','jugs']].map(([k,f])=>[k,()=>import('./'+f+'.js').then(m=>m.default)])),
@@ -25,6 +29,14 @@ const crowds={
     plan:()=>benches().map(([x,z,up,yaw],i)=>({x,z,y:PIT+up,yaw,act:'sit'})).filter((_,i)=>grain(i,3)<.97)},
   street:{quest:'b3-steps',from:'count',to:'speech',at:homeAt(0,2),r:80,sound:0,mood:'still',clear:[...homeAt(-1,1.6),7.5],
     plan:()=>{const out=[];for(let r=0;r<2;r++)for(let i=0;i<7;i++){const u=-5.5+i*1.55,v=.8+r*1.5;if(r?i===3:i===0)continue;const [x,z]=homeAt(u,v);out.push({x,z,yaw:homeYaw(Math.PI/2),act:'idle',who:{sex:'men',dress:'tunic',age:'adult'},things:[]})}return out}},
+  // Benches across a lane: nobody comes through it until they are gone.
+  benches:{quest:'w-meet',from:'bench',to:'dusk',at:around.at,r:60,sound:0,mood:'still',clear:[...around.at,4],plan:()=>[]},
+  meeting:{quest:'w-meet',from:'meet',to:'in',at:around.at,r:70,sound:0,mood:'here',clear:[...around.at,around.r],plan:neighbours},
+  // The same for the winter: the benches while it gets dark, and then the whole street on them.
+  rows:{quest:'w-frogs',from:'dusk',to:'dusk',at:comedy.at,r:60,sound:0,mood:'still',clear:[...comedy.at,5.2],plan:()=>[]},
+  play:{quest:'w-frogs',from:'play',to:'play',at:comedy.at,r:70,sound:noise.here,mood:'here',clear:[...comedy.at,comedy.r],plan:audience},
+  queue:{quest:'g-rumour',from:'dear',to:'dear',at:queue.at,r:80,sound:.03,mood:'here',clear:[...queue.at,queue.r],plan:waiting},
+  barber:{quest:'w-word',from:'news',to:'chair',at:barber.at,r:80,sound:0,mood:'here',clear:[...barber.at,barber.r],plan:shaved},
   spring:{quest:'b2-temple',from:'spring',to:'up',at:[-181,-67],r:130,sound:.10,mood:'line',plan:()=>line(row(lines.spring,1.55),21)},
   top:{quest:'b2-temple',from:'spring',to:'last',at:[-66,-42],r:210,sound:.20,mood:'line',plan:()=>line(row(lines.top,1.6),31).filter(a=>Math.hypot(a.x+62,a.z+39)>1.6)},
   dawn:{quest:'b2-temple',from:'dawn',to:'dawn',at:[-66,-34],r:120,sound:.04,mood:'rest',
@@ -33,6 +45,7 @@ const crowds={
     plan:()=>dancers.filter(d=>!d.own).map(d=>{const [x,z]=stage(d.u,d.v);return {x,z,y:null,yaw:theatre.yaw,act:'idle',who:{sex:'men',dress:'tunic',age:'adult',cloth:0xd9cba6,border:0x6b4a34},things:[],late:d.late}})},
 };
 const moods={
+  benches:{},rows:{},play:house,meeting:{here:m=>[m.a.act,0]},queue:{here:m=>[m.a.act,0]},barber:{here:m=>[m.a.act,0]},
   street:busy,spring:busy,top:busy,dawn:{rest:(m,r)=>[r<.8?'ground':'groundHand',0]},
   chorus:{stand:()=>['idle',0],dance:(m,r)=>['tread',0],open:()=>['folded',0],close:()=>['folded',0]},
 };
@@ -40,6 +53,11 @@ export const sets={
   id:'sets',up:new Map(),blaze:null,
   /** The occasion that is standing now, if it is. */
   crowd(id){return this.up.get(id)??null},
+  /** Something in a talk that all of them hear: they laugh, or nobody does. */
+  stir(mood){
+    const c=this.up.get('play');if(!c||!house[mood])return;c.set(mood,mood==='laugh'?.45:.9);c.hear(noise[mood]);c.glad=glad[mood]??0;
+    if(mood==='laugh')import('./crowd.js').then(m=>m.laughter(this.life?.host.audio)).catch(()=>{});
+  },
   start(life){this.life=life;this.stop();
     // The two stones in the court are ground to stand on, not air.
     {const w=life.host.xp?.walker;if(life.host.world&&w)w.treads=blocks(PIT)}

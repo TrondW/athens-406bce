@@ -21,13 +21,13 @@ export default class Lamp extends Bench{
     const d=this.down;this.lv=(this.lv??0)+(((d.has('right')?1:0)-(d.has('left')?1:0))*.62-(this.lv??0))*(1-Math.exp(-8*dt));this.lamp=Math.max(-1,Math.min(1,this.lamp+this.lv*dt));
     if(this.t<1.5)return;
     this.u+=dt/(this.calm?LONG*1.4:LONG)*(this.lit?1:.3);const lit=this.lit;
-    if(this.looking&&lit){this.seen+=dt;if(this.seen>1.1){this.tries++;this.seen=0;this.say('A horn, out there. They have seen a light. The boat has gone back into the dark.');this.life.host.sound?.('act');if(this.tries>2)return this.finish(.3,'In the end they row in blind, and one hears them long before one sees them.');this.reset()}}else this.seen=Math.max(0,this.seen-dt*.4);
+    if(this.looking&&lit){this.seen+=dt;if(this.seen>1.1){this.tries++;this.seen=0;this.say('That was a horn. They’ve seen the light! The boat’s turned back.');this.life.host.sound?.('act');if(this.tries>2)return this.finish(.3,'In the end they have to row in without a light. He hears them bump along the stones for a long time before he sees them.');this.reset()}}else this.seen=Math.max(0,this.seen-dt*.4);
     // In the dark they rest on their oars, and drift only a little.
     const pull=lit?(this.lamp-this.x)*(this.dark?.8:.55):-this.x*.1,blow=this.wind()*(this.calm?.16:.4)*(this.dark?.45:1);this.vx+=((pull+blow)-this.vx)*(1-Math.exp(-1.5*dt));this.x+=this.vx*dt;
-    if(!this.passed&&this.u>=.62){const off=Math.abs(this.x);if(off<GAP){this.passed=1-off/GAP*.6;this.say('She is through. Now the quay. Hold it still.');this.life.host.sound?.('note')}
-      else{this.tries++;this.life.host.sound?.('act');this.say('Surf, on '+(this.x<0?'her left':'her right')+'! They have seen it. She turns her nose out, and tries again.');if(this.tries>2)return this.finish(.3,'The third time they row her in, with four oars and a great deal of shouting.');this.reset()}}
-    if(this.u>=1){const s=Math.min(1,this.passed*.75+.25*Math.max(0,1-Math.abs(this.x-this.lamp)));this.finish(Math.max(.35,s-this.tries*.18),s>.75?'She comes to the lamp like a cow to the gate.':'She is in. She has left some paint on the stones.')}
-    else if(Math.abs(this.wind())>.55&&!(this.told>this.t)){this.told=this.t+9;if(!this.passed)this.say('The wind is setting her to the '+(this.wind()<0?'left':'right')+'. Hold it the other way.')}
+    if(!this.passed&&this.u>=.62){const off=Math.abs(this.x);if(off<GAP){this.passed=1-off/GAP*.6;this.say('She’s through! Now keep it still, at the quay.');this.life.host.sound?.('note')}
+      else{this.tries++;this.life.host.sound?.('act');this.say('Surf, on '+(this.x<0?'her left':'her right')+'! They have seen it. She turns her nose out, and tries again.');if(this.tries>2)return this.finish(.3,'At the third go they get her in with four oars, and a lot of shouting.');this.reset()}}
+    if(this.u>=1){const s=Math.min(1,this.passed*.75+.25*Math.max(0,1-Math.abs(this.x-this.lamp)));this.finish(Math.max(.35,s-this.tries*.18),s>.75?'She comes in right up to the lamp, without touching a thing.':'She’s in. She’s left some of her paint on the stones.')}
+    else if(Math.abs(this.wind())>.55&&!(this.told>this.t)){this.told=this.t+9;if(!this.passed)this.say('The wind’s pushing her over to the '+(this.wind()<0?'left':'right')+'. Hold it the other way.')}
   }
   // The sea is painted as a map, as painters do when they need more of it: far
   // above, near below, the two moles across it, the quay under his feet.
@@ -42,7 +42,7 @@ export default class Lamp extends Bench{
       const L=[];for(let i=0;i<4;i++){const y=my-mh*.6+i*mh*.36;L.push([[[e-s*3,y+5+f],[e-s*(10+f),y],[e-s*17,y+4],[e-s*13,y+10],[e-s*8,y+8]],4.4,.5,.3])}strokes(c,L,C.white);strokes(c,[[[[e+s*6,my+mh*.5+9+f],[e+s*w*.06,my+mh*.5+5],[e+s*w*.12,my+mh*.5+10],[e+s*w*.2,my+mh*.5+6]],3,.8,.2]],C.white)}
     // The ship. Unlit and unlooked for she is only a dull shape on the water.
     const u=Math.min(1,this.u),K=Math.max(44,S(u)*Math.min(h*.46,w*.44)),roll=(this.still?0:.05*Math.sin(this.t*1.4))+this.vx*.4;c.save();c.translate(X(this.x,u),Y(u)+K*.04);c.rotate(roll);roundShip(c,0,0,K,{wind:this.wind()*1.4,light:!this.dark,tone:lit?C.hull:'#66735c',sail:lit?C.white:'#87937f'});c.restore();
-    if(this.dark){const gx=w*(w<620?.24:.17),gl=Math.min(190,w*.34),on=this.looking;trireme(c,gx,hz+8,gl,{dir:on?1:-1,row:true,oars:16,phase:t*2,tone:on?C.hull:'#6d7a62'});for(const d of on?[-.30,.30]:[.36])fire(c,gx+gl*d,hz-gl*.13,on?24:11,t+d,{n:1,wide:.5});if(on){for(const d of [-.30,.30])glow(c,gx+gl*d,hz-gl*.17,30,.5);say(c,'They are looking.',gx,hz-gl*.30,{size:18})}}
+    if(this.dark){const gx=w*(w<620?.24:.17),gl=Math.min(190,w*.34),on=this.looking;trireme(c,gx,hz+8,gl,{dir:on?1:-1,row:true,oars:16,phase:t*2,tone:on?C.hull:'#6d7a62'});for(const d of on?[-.30,.30]:[.36])fire(c,gx+gl*d,hz-gl*.13,on?24:11,t+d,{n:1,wide:.5});if(on){for(const d of [-.30,.30])glow(c,gx+gl*d,hz-gl*.17,30,.5);say(c,'They’re looking this way.',gx,hz-gl*.30,{size:18})}}
     // The quay, the man, the lamp. Which way the wind blows: a strip of cloth on a pole.
     masonry(c,0,floor,w,qt+1,qt,{long:3});c.fillStyle=C.silver;c.fillRect(0,quay-2,w,3);
     const lx=w/2+this.lamp*w*.46,H=Math.min(h*.31,210),dir=(this.dir=Math.abs(this.lv??0)>.05?Math.sign(this.lv):this.dir??1),up=this.shown=(this.shown??0)+((lit?1:0)-(this.shown??0))*.25;
