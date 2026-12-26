@@ -4449,7 +4449,7 @@ export function* crowdSteps(engine, walkableRoots = {}, {people=true, animals=tr
       const { strides } = drawList;
       for (let k = 0; k < list.length; k++) {
         const a = list[k];
-        if (strides[k * 4] > .02 && a._mx !== undefined) visit(a, a._mx, a._my, a._mz, .52, 1.95);
+        if (strides[k * 4] > .02 && a._mx !== undefined) visit(a, a._mx, a._my, a._mz, .52, 1.95, .5);
       }
     }
   };

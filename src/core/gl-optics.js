@@ -100,7 +100,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     focusDistance:u(2),focusBlend:u(0),inspectionLens:u(0),
     dt:u(0),phase:u(0),farPlane:u(0),focalPixels:u(0),
     reuse:u(false),metered:u(false),adaptive:u(true),
-    logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
+    marked:u(!!hdr),logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
   };
   const movers = settings.movers ?? createMovers().uniforms;
   Object.assign(uniforms,movers,lampUniforms,{tMotion:u(velocity.texture),shutter:u(0),frameTime:u(0),glowTexel:u(4)});

@@ -25,7 +25,7 @@ import {dayLine} from '../life/hud/moon.js';
 import {cue} from '../life/hud/cues.js';
 import {may,stays,survey,screen,AIR,titleHere} from '../life/hud/priority.js';
 import {onPlot} from '../world/home-site.js';
-import {opening,seasons,tale} from './threshold.js';
+import {opening,seasons,tale,unbroken} from './threshold.js';
 import {date,slot,yearLine} from '../life/calendar.js';
 import {outdoors} from '../living/outdoors.js';
 import {ATTIC_WALK_LIMITS} from '../geo/attic-coast.js';
@@ -297,8 +297,8 @@ export class Experience{
     const still=this.settings.motion==='off';
     this.openingTime=read>5000?(still?1:5.6):still?3.2:7;
     this.caption.classList.toggle('said',read>1000);
-    this.caption.replaceChildren(h('p',null,opening(this.settings.year)[0]),
-      h('p.later',null,opening()[1]),
+    this.caption.replaceChildren(h('p',null,...unbroken(opening(this.settings.year)[0])),
+      h('p.later',null,...unbroken(opening()[1])),
       h('small',null,this.touch.on||matchMedia('(pointer:coarse)').matches?'Tap to go on':'Press any key to go on'));
     this.caption.hidden=false;
   }

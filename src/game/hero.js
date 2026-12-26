@@ -23,6 +23,7 @@ import {HeroJolt} from './hero-jolt.js';
 import {HeroScene} from './hero-scene.js';
 import {light} from '../ui/fit.js';
 import {windAt} from './hero-parts.js';
+import {ALL,LADEN} from '../core/gl-movers.js';
 
 const ease=(k,dt)=>1-Math.exp(-k*dt);
 const HARD=13.5; // m/s2, the most his legs give
@@ -570,8 +571,10 @@ export function loadHero({walker=globalThis.__WALKER,engine=globalThis.__ATHENS}
   return loading??=(async()=>{
     const body=await heroFiles(),hero=new Hero(walker),game=globalThis.game??={};game.hero=hero;globalThis.__GAME??=game;
     hero.embody(body,engine.worldRoot);
-    engine.movers?.add(visit=>{if(body.root.visible)visit('hero',hero.position.x,hero.position.y,hero.position.z,.6,1.95)});
-    engine.movers?.limbs?.(body.limbs);
+    // All he wears has a number of its own in the picture, so the ground and the walls about him are never taken for him. What he takes into his hand may have none.
+    const bare=()=>{let n=ALL;body.root.traverseVisible(o=>{if(o.isMesh&&[o.material].flat().some(m=>m.isMeshStandardMaterial&&!m.transparent&&!m.userData.ownNormal))n=LADEN});return n};
+    engine.movers?.add(visit=>{if(body.root.visible)visit('hero',hero.position.x,hero.position.y,hero.position.z,.6,1.95,bare())});
+    engine.movers?.limbs?.(()=>{const l=body.limbs();if(l){l.at=hero.position;l.bare=bare()}return l});
     // Shaders are made ready before he is first seen.
     // With the city's own light: a program for the bare materials would never be used.
     const parts=[];body.root.traverse(o=>{if(o.isMesh)parts.push(o)});
@@ -582,7 +585,7 @@ export function loadHero({walker=globalThis.__WALKER,engine=globalThis.__ATHENS}
     body.root.visible=!!hero.leads;
     import('../core/weather_system.js').then(m=>{hero.blows=m.WEATHER_UNIFORMS.windStrength}).catch(()=>{});
     hero.horse=new Horse(hero,engine.worldRoot);hero.horse.put(WAITS.x,WAITS.z,WAITS.yaw);
-    engine.movers?.add(visit=>{const k=hero.horse;if(k.visible)visit('horse',k.x,k.gait.y,k.z,1.2,2.6)});
+    engine.movers?.add(visit=>{const k=hero.horse;if(k.visible)visit('horse',k.x,k.gait.y,k.z,1.2,2.6,ALL)});
     hero.ready=true;walker.heroArrived?.();
     globalThis.dispatchEvent?.(new Event('athens:hero'));
     return hero;

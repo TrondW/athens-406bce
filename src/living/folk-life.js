@@ -1005,5 +1005,5 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     /** Who is within r metres, for a rider who must see them in good time. The same person is the same `who`. */
     near(x,z,r,visit){around(x,z,r,p=>{if(p.soft>.95)return;visit(p,p.x,p.y,p.z,slim(p));
       const m=p.post?.people?.[p.member];if(m?.front)visit(m,p.x+Math.sin(p.yaw)*m.front,p.y,p.z+Math.cos(p.yaw)*m.front,Math.min(.32,m.span??.22))})},
-    movers(visit){for(const p of people)if((p.walker||p.round)&&p.speed>.05)visit(p,p.x,p.y,p.z,.50,1.95)}};
+    movers(visit){for(const p of people)if((p.walker||p.round)&&p.speed>.05)visit(p,p.x,p.y,p.z,.50,1.95,.5)}};
 }

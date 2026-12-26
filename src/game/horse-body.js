@@ -14,6 +14,7 @@ import {clamp,smooth,mix} from './hero-gait.js';
 import {eyeGL,flowGL,hairGL,sheenGL,wetGL} from '../living/hair-coat.js';
 import {soften,refine} from '../living/soften.js';
 import {buildHair,tailShare} from './horse-hair.js';
+import {attachOwnNormal} from '../core/gl-own-normal.js';
 
 // Bones: 0 quarters, 1 forehand, 2 3 neck, 4 head, 5 6 7 tail, then four for each leg, the loin, four hooves, and the ears.
 const LEG=8,LOIN=24,HOOF=25,EAR=29,POLL=[1.44,.52],N1=[1.00,.24],N2=[1.22,.39],TAIL=[[.98,-.69],[.76,-.775],[.50,-.80]],EARS=[[1.503,.553,-.018],[1.503,.540,-.118]];
@@ -223,7 +224,9 @@ function painted(m,key,map,rough='',{uv=false,way='',tilt='',last='',more='',mov
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vK;'+(works?'varying float vWork;':'')+noise+(way?hairGL+'float wetRim=0.,brand=0.;'+(key==='coat'?reliefGL:''):'')+(way?'':more)).replace('#include <map_fragment>','#include <map_fragment>\n'+map).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+rough)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+tilt).replace('#include <aomap_fragment>',(way?sheenGL+'\n':'')+(last||'#include <aomap_fragment>'));
   };
-  m.customProgramCacheKey=()=>'horse-'+key;m.userData.keepShader=true;return m;
+  m.customProgramCacheKey=()=>'horse-'+key;m.userData.keepShader=true;
+  attachOwnNormal(m); // the engine does not dress him: without it the smoothing takes him for a piece of the street (gl-movers.js)
+  return m;
 }
 // Muscles, tendons and veins as ridges and furrows, given on the side of the
 // body (z forward, y up) in the scan's metres: from, to, width, height.

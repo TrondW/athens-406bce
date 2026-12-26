@@ -1,6 +1,6 @@
 // All passes before presentation operate in scene-linear light. WebGLRenderer
 // supplies GLSL ES 3, precision qualifiers and the output color transform.
-import {moversGLSL,rimGLSL} from './gl-movers.js';
+import {moversGLSL,plainGLSL,rimGLSL} from './gl-movers.js';
 import {lampsGLSL} from './night-lights.js';
 import {hairMark,readNormal} from './gl-own-normal.js';
 
@@ -168,8 +168,8 @@ export const atmosphere = geometry + lampsGLSL + readNormal + /* glsl */`
 
 // Reproject from the current view, using the previous *jittered* projection.
 // History has a single extra channel for disocclusion, not another full texture.
-export const resolve = geometry + moversGLSL + rimGLSL + hairMark + /* glsl */`
-  uniform sampler2D tScene, tAir, tPrevious;
+export const resolve = geometry + moversGLSL + 'uniform sampler2D tScene;' + plainGLSL + rimGLSL + hairMark + /* glsl */`
+  uniform sampler2D tAir, tPrevious;
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift,sourcePixel;
   uniform bool reuse;
@@ -225,8 +225,9 @@ export const resolve = geometry + moversGLSL + rimGLSL + hairMark + /* glsl */`
   vec3 resolveHistory(vec3 p,vec3 current,vec3 indirect,vec3 air,float shadeNow,bool fresh) {
     // A walker's pixels come from where the walker was, not the street.
     vec2 toIt;
-    int his = rimAt(p,toIt);
-    vec3 was = wasAt(p);
+    bool plain = plainAt(vUv);
+    int his = rimAt(p,plain,toIt);
+    vec3 was = wasAt(p,plain);
     vec4 clip = oldClipFromView * vec4(was,1.);
     if (clip.w < .01) return current;
     vec2 uv = .5 + .5*clip.xy/clip.w + sampleShift - toIt;
@@ -340,13 +341,13 @@ export const resolve = geometry + moversGLSL + rimGLSL + hairMark + /* glsl */`
 
 // Half-resolution screen velocity, in fractions of the picture. Static
 // surfaces move with the camera. Walkers and carts add their own speed.
-export const motion = geometry + moversGLSL + /* glsl */`
+export const motion = geometry + moversGLSL + 'uniform sampler2D tScene;' + plainGLSL + /* glsl */`
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift;
   uniform float shutter, frameTime;
   void main() {
     vec3 p = viewAt(vUv);
-    vec3 way = wayAt(p,frameTime);
+    vec3 way = wayAt(p,plainAt(vUv),frameTime);
     bool body = dot(way,way)>0.;
     p-=way;
     vec4 clip = oldClipFromView*vec4(p,1.);
@@ -360,15 +361,16 @@ export const motion = geometry + moversGLSL + /* glsl */`
 
 // How far each point has moved on the screen since the picture before, in full,
 // for the picture between the two (show in gl-optics.js). Then its log depth, and whether it is the man we walk with.
-export const flow = geometry + moversGLSL + rimGLSL + /* glsl */`
+export const flow = geometry + moversGLSL + 'uniform sampler2D tScene;' + plainGLSL + rimGLSL + /* glsl */`
   uniform mat4 oldClipFromView;
   uniform vec2 sampleShift;
   void main() {
     vec3 p = viewAt(vUv);
     vec2 toIt;
-    float his = rimAt(p,toIt)>0?1.:0.;
+    bool plain = plainAt(vUv);
+    float his = rimAt(p,plain,toIt)>0?1.:0.;
     float d = clamp((log2(max(-p.z,.0157))+6.)/22.,0.,1.);
-    p=wasAt(p);
+    p=wasAt(p,plain);
     vec4 clip = oldClipFromView*vec4(p,1.);
     vec2 v = clip.w>.01 ? vUv+toIt-(.5+.5*clip.xy/clip.w+sampleShift) : vec2(0.);
     gl_FragColor = vec4(v,d,his);

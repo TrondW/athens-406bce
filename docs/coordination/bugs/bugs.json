@@ -8436,5 +8436,55 @@
    }
   ],
   "after": "pictures/B286-after.jpg"
+ },
+ {
+  "id": "B287",
+  "title": "A round patch of blurred ground walks with Lykos",
+  "place": "Everywhere uphill, on stairs and beside kerbs; pictured on the gravel below the Agora",
+  "at": [
+   -232,
+   -288
+  ],
+  "yaw": -2.435,
+  "severity": "high",
+  "kind": "animation",
+  "problem": "Reported by the owner: a visible circle around him that sometimes blurs the ground about his feet while he walks. The smoothing of the picture took everything within 60 cm of him for his body. Uphill the ground before his feet rises into that cylinder, so it was dragged along with him.",
+  "better": "Only what belongs to him moves with him. The ground stays as sharp about his feet as anywhere.",
+  "state": "fixed",
+  "picture": "pictures/B287.jpg",
+  "found": "2026-12-26T19:01:25.057Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-26T19:01:31.584Z",
+    "note": "The passes that smooth the picture now ask whose each pixel is: people, animals and all they wear write a number of their own into the picture, ground and walls do not, and what has none stays where it is (src/core/gl-movers.js). The horse had no such number and has one now. Compared step by step on gravel, paving and stairs, on foot, leading the horse and with a load in the arms."
+   }
+  ],
+  "after": "pictures/B287-after.jpg"
+ },
+ {
+  "id": "B288",
+  "title": "The words of the opening run out of their panel",
+  "place": "The opening screen, while the city loads",
+  "at": [
+   0,
+   0
+  ],
+  "yaw": 0,
+  "severity": "medium",
+  "kind": "text",
+  "problem": "Reported by the owner: the opening words were wider than the olive panel and ran over the picture at every desktop size, with lines that broke badly.",
+  "better": "The words stay in the panel, with even lines, at every size of window and letters.",
+  "state": "fixed",
+  "picture": "pictures/B288.jpg",
+  "found": "2026-12-26T19:01:25.102Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-26T19:01:31.634Z",
+    "note": "The column of words is measured from the panel, the letters are a little smaller, the lines even, and hyphenated words stay whole. With larger letters the panel grows. Measured at fourteen sizes, from a phone to 2560 pixels, up to letters of twice the size."
+   }
+  ],
+  "after": "pictures/B288-after.jpg"
  }
 ]

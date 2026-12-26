@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Group,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,ShaderChunk,Vector3} from 'three';
-import {createMovers,LIMBS,MOVERS} from '../src/core/gl-movers.js';
+import {ALL,createMovers,LADEN,LIMBS,moversGLSL,MOVERS,plainGLSL,rimGLSL} from '../src/core/gl-movers.js';
+import * as passes from '../src/core/gl-optics-shaders.js';
 import {createMirror,reflects} from '../src/core/gl-mirror.js';
 import {hillFunctions,hillSurface} from '../src/world/hill-relief.js';
 import {skinLight,scattered} from '../src/living/skin-light.js';
@@ -40,6 +41,32 @@ test('only the nearest bodies are kept, within the uniform budget',()=>{
   for(let i=0;i<30;i++){t+=.02;m.update(camera,root,dt)}
   assert.equal(m.uniforms.moverCount.value,MOVERS);
   assert.ok(m.uniforms.moverBase.value.every(b=>b.z>-3-MOVERS-.01));
+});
+
+test('the ground about a walker stays where it is, however it rises into his cylinder',()=>{
+  // Uphill the street before his feet lay inside the cylinder and went along with him: a round patch of blur about his feet.
+  const m=createMovers(),dt=1/60,u=m.uniforms;let x=0;
+  m.add(visit=>{visit('hero',x,.4,-6,.6,1.95,ALL);visit('porter',x,.4,-7,.5,1.95,LADEN);visit('cart',x,.4,-8,2.3,2.6)});
+  const man=[{o:new Group(),end:new Vector3(0,.1,0),r:.13}];m.limbs(()=>man);
+  m.update(camera,root,dt);x=.03;m.update(camera,root,dt);
+  assert.deepEqual([...u.moverFlow.value].slice(0,3).map(v=>v.w),[ALL,LADEN,.035]);
+  assert.equal(u.limbGround.value.w,ALL,'a list that says nothing of his place takes nothing plain for him');
+  man.at={x,y:.4,z:-6};man.bare=LADEN;m.update(camera,root,dt);
+  const g=u.limbGround.value,b=u.moverBase.value[0];assert.ok(Math.hypot(g.x-b.x,g.y-b.y,g.z-b.z)<1e-9);assert.equal(g.w,LADEN);
+  // The rule itself, worked out as the shader does it: 60 cm uphill, on a stair and at the knee.
+  const goes=(h,plain,bare)=>!(h<(plain?bare:.035));
+  assert.ok(moversGLSL.includes('if(h<(plain?moverFlow[i].w:.035)||h>moverStep[i].w)continue;'));
+  for(const h of [.05,.17,.35])for(const bare of [ALL,LADEN])assert.ok(!goes(h,true,bare)&&goes(h,false,bare),'ground at '+h);
+  assert.ok(goes(1.1,true,LADEN)&&!goes(1.1,true,ALL),'a jar at his hip, a wall at his shoulder');
+});
+
+test('every pass that asks for a movement first asks whose the place is',()=>{
+  for(const name of ['resolve','motion','flow']){
+    const code=passes[name];assert.ok(code.includes(plainGLSL)&&code.indexOf('uniform sampler2D tScene')<code.indexOf(plainGLSL),name);
+    assert.equal(code.split('sampler2D tScene').length,2,name+' names the picture once');
+    assert.ok(/w(as|ay)At\(p,plain/.test(code.slice(code.lastIndexOf('void main')))||/wasAt\(p,plain\)/.test(code),name);
+  }
+  assert.ok(rimGLSL.includes('plainAt(vUv+way)'),'on his rim the place next door is asked, not this one');
 });
 
 test('the limbs of the man we walk with bring their own turn, and nothing when he jumps or is away',()=>{

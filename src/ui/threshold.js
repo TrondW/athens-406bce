@@ -25,6 +25,8 @@ export function tale(){
 }
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(Boolean));return e};
 const small=t=>el('small','',t);
+/** A sentence whose hyphened words stay on one line. */
+export const unbroken=text=>text.split(/(\S+-\S+)/).filter(Boolean).map(t=>/\S-\S/.test(t)?el('span','whole',t):t);
 
 /** What there is to say about this device, and what can be done about it. The city waits when it is a phone, and after a fall. */
 function noteFor(button,actions,front){
@@ -68,7 +70,7 @@ function build(){
   const button=(text,note,run,primary)=>{const b=el('button',primary?'primary':'',text,note&&small(note));b.onclick=run;return b};
   const choose=(choice,...words)=>{
     state.choice=choice;state.said=performance.now();
-    root.replaceChildren(el('div','opening early-words',...words.map((w,i)=>el('p',i?'later':'',w))));
+    root.replaceChildren(el('div','opening early-words',...words.map((w,i)=>el('p',i?'later':'',...unbroken(w)))));
   };
   const actions=el('div','title-actions');
   const front=()=>{
