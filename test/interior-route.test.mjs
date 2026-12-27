@@ -367,3 +367,48 @@ test('each workshop light shaft extends down from an actual window to its pool o
     assert.ok(base.distanceTo(patch.position)<.002);
   }
 });
+
+test('a hand starts its own leaf first and both collision boxes follow the visible timber through reversal',()=>{
+  const spec=HERO_ENTERABLE_BUILDINGS[0];
+  for(const side of [-1,1])for(const fps of [10,30,90]){
+    const e={spec,floorY:97,forceOpen:true,pushedLeaf:side,shell:{leftDoor:new Group(),rightDoor:new Group()}};
+    const world=new AthensCollisionWorld();
+    world.populateEnterableBuildings([e]);
+    poseDoor(e,0);
+    const x=spec.x+Math.sin(spec.rotY)*spec.d/2,z=spec.z+Math.cos(spec.rotY)*spec.d/2;
+    for(let i=0;i<fps*2;i++){
+      if(i===Math.round(fps*.3))e.forceOpen=false;
+      swingDoor(e,1/fps,0,1);
+      const boxes=world._collect(x-2,x+2,z-2,z+2).filter(b=>b.tag==='door:'+spec.id);
+      assert.equal(boxes.length,2);
+      const angles=[e.shell.leftDoor.rotation.y,e.shell.rightDoor.rotation.y];
+      for(const [j,a] of angles.entries()){
+        assert.ok(Math.abs(boxes[j].cosR-Math.cos(spec.rotY+a))<1e-8);
+        assert.ok(Math.abs(boxes[j].sinR-Math.sin(spec.rotY+a))<1e-8);
+      }
+      if(i===Math.round(fps*.1)-1){
+        const [l,r]=angles.map(Math.abs);
+        assert.ok(side===1?r>2*l:l>2*r);
+      }
+    }
+    assert.equal(e.doorOpenT,0);
+    assert.equal(e.pushedLeaf,0);
+  }
+});
+
+test('cancelled approach leaves no bias and a returning leaf stops short of a shoulder',()=>{
+  const spec=HERO_ENTERABLE_BUILDINGS[0];
+  for(const side of [-1,1]){
+    const e={spec,floorY:97,forceOpen:false,pushedLeaf:side,doorOpenT:0,shell:{leftDoor:new Group(),rightDoor:new Group()}};
+    swingDoor(e,.1,0,1);
+    assert.equal(e.pushedLeaf,0);
+    const world=new AthensCollisionWorld();
+    world.populateEnterableBuildings([e]);
+    e.pushedLeaf=side;
+    poseDoor(e,.96);
+    for(let i=0;i<10;i++)swingDoor(e,.2,0,-.49);
+    assert.ok(e.doorOpenT>.7&&e.doorOpenT<.96);
+    const z=spec.d/2-.49;
+    assert.equal(world.resolveCapsule(spec.x+Math.sin(spec.rotY)*z,spec.z+Math.cos(spec.rotY)*z,97,.42).hitCount,0);
+  }
+});

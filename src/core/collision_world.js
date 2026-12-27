@@ -47,7 +47,7 @@ import {archaicDionysusPlan} from '../arch/dionysos-temple-plan.js';
 import {hephaisteionPlan,hephaisteionLevel,hephaisteionBounds} from '../arch/hephaisteion.js';
 import {ilissosPlan} from '../arch/ilissos.js';
 import {porchObstacles} from '../streaming/porch-layout.js';
-import {workshopFixtures,doorway} from '../streaming/workshop-layout.js';
+import {workshopFixtures,doorway,leafProgress} from '../streaming/workshop-layout.js';
 import {sanctuary} from '../arch/naos.js';
 import {southStoaPlan,southStoaBase} from '../arch/south-stoa.js';
 import {galleryPlan} from '../arch/south-stoa-gallery.js';
@@ -334,7 +334,7 @@ export class AthensCollisionWorld {
         leaves.push(leaf);
         let last;
         updates.push(()=>{
-          const t=entry.doorOpenT??0;
+          const t=leafProgress(entry,side);
           if(t===last)return;
           last=t;
           const angle=s.rotY+t*(side<0?doorway.left:doorway.right);

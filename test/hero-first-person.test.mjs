@@ -391,3 +391,91 @@ test('a running jump gives the arms back to the stride without a one-frame snap'
     }finally{w.keys.clear()}
   }
 });
+
+test('one story cue, three distinct knuckle contacts with a short first rebound',()=>{
+  for(const fps of [30,60,90]){
+    start();
+    for(let i=0;i<fps;i++)w.update(1/fps);
+    const cues=[],samples=[];
+    assert(h.hands('knock',[],{again:true,taken:()=>cues.push(h.gesture.t)}));
+    for(let i=0;i<fps*3;i++){
+      w.update(1/fps);
+      if(h.gesture?.name==='knock')samples.push([h.gesture.t,p.hold('R').z]);
+    }
+    assert.equal(cues.length,1);
+    assert.ok(Math.abs(cues[0]-.74)<.05);
+    const at=t=>samples.reduce((a,b)=>Math.abs(a[0]-t)<Math.abs(b[0]-t)?a:b)[1];
+    const hits=[.74,.97,1.21].map(at),back=[.84,1.085,1.405].map(at);
+    assert.ok(Math.max(...hits)-Math.min(...hits)<.015,String(hits));
+    assert.ok(Math.min(...hits)-Math.max(...back)>.035,String(back));
+    assert.ok(back[0]>back[1]&&back[1]>back[2],String(back));
+  }
+});
+
+test('a pushed ring only leads the hand for the first three centimetres, on either side',()=>{
+  for(const side of ['L','R'])for(const fps of [30,60,90]){
+    start();
+    for(let i=0;i<fps;i++)w.update(1/fps);
+    const leaf=new Group(),sign=side==='R'?1:-1;
+    leaf.position.set(sign*.898,.04,-.12);
+    leaf.userData.outerRing={at:new Vector3(-sign*.6444,1.25,.093),wire:.009};
+    h.play('wrist');h.gesture.idle=true;h.gesture.t=3.3;
+    const shell={[sign>0?'rightDoor':'leftDoor']:leaf};
+    const e={spec:{x:X,z:Z-.51,rotY:0},floorY:0,shell,forceOpen:true,doorOpenT:0};
+    assert(h.pushDoor(e));
+    assert.equal(e.pushedLeaf,sign);
+    for(let i=0;i<Math.floor(fps*.39);i++)w.update(1/fps);
+    assert(!h.gesture,'idle wrist motion still fighting the grip');
+    assert(h.doorReach.gap<.01,'grip off by '+h.doorReach.gap);
+    leaf.rotation.y=-sign*.025;
+    w.update(1/fps);
+    assert(!h.doorReach.release);
+    leaf.rotation.y=-sign*.05;
+    w.update(1/fps);
+    const released=h.doorReach.release;
+    assert.ok(released);
+    const at=h.doorReach.at.clone();
+    for(let i=0;i<fps*.18;i++){
+      leaf.rotation.y-=sign/fps;
+      w.update(1/fps);
+      assert.equal(h.doorReach.release,released);
+      assert.ok(at.equals(h.doorReach.at));
+    }
+    for(let i=0;i<fps*.4;i++)w.update(1/fps);
+    assert(!h.doorReach);
+  }
+});
+
+test('the drawn knuckles strike the latch stile three times and clear the bronze',()=>{
+  const {root,parts}=h.body,skin=root.getObjectByName('hero-hands')??parts.hands??parts.body;
+  const index=skin.geometry.attributes.skinIndex,v=new Vector3(),vertices=[];
+  for(let j=0;j<index.count;j++){
+    const name=skin.skeleton.bones[index.getX(j)].name;
+    if(/Hand|Finger/.test(name)&&!name.includes('_L_'))vertices.push(j);
+  }
+  assert(vertices.length>100);
+  for(const dist of [.46,.515,.54]){
+    build([[.4505,dist+.12,.4475,.073,2.54,'door:example'],[-.4505,dist+.12,.4475,.073,2.54,'door:example']]);
+    place();w.eyeBody='full';w.setThirdPerson(false,{asked:true});w.pitch=-.32;
+    for(let i=0;i<60;i++)w.update(1/60);
+    assert(h.hands('knock',[],{again:true}));
+    for(let i=1;i<=180;i++){
+      w.update(1/60);
+      if(![44,50,58,65,73].includes(i))continue;
+      root.updateMatrixWorld(true);skin.skeleton.update();
+      let gap=Infinity,at,edge=-Infinity;
+      for(const j of vertices){
+        skin.getVertexPosition(j,v).applyMatrix4(skin.matrixWorld).sub(w.worldPos);
+        const g=dist+.12-.0575+v.z;
+        if(g<gap){gap=g;at=v.x}
+        edge=Math.max(edge,v.x);
+      }
+      if(i===50||i===65)assert(gap>.02,'rebound '+gap);
+      else{
+        assert(gap>=-.003&&gap<.006,'contact '+gap+' at '+dist);
+        assert(at>.003&&at<.133,'missed stile '+at);
+        assert(edge<.15,'over bronze '+edge);
+      }
+    }
+  }
+});

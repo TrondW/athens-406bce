@@ -5,7 +5,7 @@ import {Vector3,Mesh,Quaternion} from 'three';
 import {emit} from './bus.js';
 import {smallGrips,cupEdges} from './hero-small-grips.js';
 import {balanceDrop} from './hero-drop.js';
-import {pressRing,pushDoor,ringGap} from './hero-door-reach.js';
+import {pressRing,pushDoor,ringGap,seatRing} from './hero-door-reach.js';
 import {wallStep,leanOnWall} from './hero-wall-step.js';
 import {HeroMotion,REACHUP} from './hero-motion.js';
 import {FollowCamera,freeView} from './hero-camera.js';
@@ -537,8 +537,12 @@ export class Hero{
     if(this.talks.length){this.talks=this.talks.filter(t=>!t.done);const t=this.talks.at(-1);if(t&&!riding){t.body(dt);look=t.look??look}}
     if(this.gesture){
       const g=this.gesture;g.t+=dt;const ends=g.ends??g.time;g.w=smooth(g.t,0,.28)*(1-smooth(g.t,ends-(g.ends&&!g.falls?.6:.35),ends));m.letsGo=g.falls?clamp(1-(ends-g.t)/.6):null;m.gesture=(pose)=>g.draw(pose,g.t/g.time,g.w,m);m.talking+=((g.draw===gestures.talk.draw||g.draw===gestures.listen.draw?g.w:0)-m.talking)*ease(8,dt);
-      if(g.idle&&!g.ends&&(this.now>.15||this.locked)&&g.t<g.time-.35)g.t=g.time-.35;
-      if(g.t>=ends||this.now>2){this.gesture=null;m.gesture=null;m.talking=0}
+      // Fade a fidget from its current pose before the hand seats on
+      // the ring. Fast-forwarding to the tail would snap the forearm.
+      if(g.idle&&this.doorReach){
+        g.w*=1-smooth(this.doorReach.elapsed,0,.19);
+      }else if(g.idle&&!g.ends&&(this.now>.15||this.locked)&&g.t<g.time-.35)g.t=g.time-.35;
+      if(g.t>=ends||this.now>2||(g.idle&&this.doorReach?.elapsed>=.19)){this.gesture=null;m.gesture=null;m.talking=0}
     }
     m.effort+=((clamp((1-this.breath)*1.1)*(1-.5*running(this.now)))-m.effort)*ease(2,dt);
     this.horse?.tick(dt);const ramp=riding?w._feetY:this._ramp(dt,vx,vz);
@@ -571,6 +575,7 @@ export class Hero{
     b.parts?.hands?.userData?.wetHands?.(this.wetHands||0);
     this.practice?.contact?.(m.pose);
     if(!riding&&!plays&&!this.doorReach&&!this.practice?.weight&&!this.vault&&!this.held&&!this.swim.on&&!this.dresses&&!this.locked&&(w._isGrounded||this.wallStep)&&this.horse?.state!=='led')clearHands(m,this.world,this.wallStep);
+    if(this.doorReach)seatRing(this);
     b.pose.write();if(this.doorReach)ringGap(this);this.practice?.afterWrite?.(m.pose);
     b.root.position.set(m.x,m.y+.0095*b.height,m.z);b.root.rotation.y=m.yaw;this.horse?.hands();
     const at=Object.assign(this.position,plays?{x:m.x,y:m.y,z:m.z}:{x:p.x,y:w._feetY,z:p.z});
@@ -649,7 +654,7 @@ export class Hero{
    * the strap of the bag, at midday wipes his brow. Any step ends it.
    */
   _alone(dt,riding){
-    const free=!riding&&!this.bed&&this.now<.05&&!this.gesture&&!this.held&&!this.locked&&this.face===null&&!this.vault&&this.motion.talking<.05&&!this.horse?.busy&&!this.walker.isCrouching&&this.walker._isGrounded&&!this.swim.on;
+    const free=!riding&&!this.doorReach&&!this.bed&&this.now<.05&&!this.gesture&&!this.held&&!this.locked&&this.face===null&&!this.vault&&this.motion.talking<.05&&!this.horse?.busy&&!this.walker.isCrouching&&this.walker._isGrounded&&!this.swim.on;
     if(!free||this.looked<1){this.waits=free?Math.max(3,this.waits??7):7;return}
     if((this.waits=(this.waits??7)-dt)>0)return;
     const n=this.idles=(this.idles??0)+1,hour=this.walker.engine.dateSpec?.localSolarHour??9,hot=hour>11&&hour<15.5;

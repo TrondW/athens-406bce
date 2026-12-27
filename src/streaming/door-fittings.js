@@ -1,6 +1,6 @@
 import {BoxGeometry,CylinderGeometry,ExtrudeGeometry,LatheGeometry,Shape,TorusGeometry,Vector2,Vector3,Quaternion} from 'three/webgpu';
 import {wickFlame} from './attic-ware.js';
-import {doorway} from './workshop-layout.js';
+import {doorway,leafProgress} from './workshop-layout.js';
 import {timberBoard} from './timber-fittings.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -34,8 +34,9 @@ function inSweep(x,z){
 export function poseDoor(entry,t,velocity=0){
   entry.doorOpenT=t;
   entry.doorVelocity=velocity;
-  entry.shell.leftDoor.rotation.y=t*doorway.left;
-  entry.shell.rightDoor.rotation.y=t*doorway.right;
+  if(t===1||(!t&&!entry.forceOpen))entry.pushedLeaf=0;
+  entry.shell.leftDoor.rotation.y=leafProgress(entry,-1,t)*doorway.left;
+  entry.shell.rightDoor.rotation.y=leafProgress(entry,1,t)*doorway.right;
 }
 
 // Exact critically damped motion, including a reversal before the leaf
@@ -43,7 +44,11 @@ export function poseDoor(entry,t,velocity=0){
 // low frame rate can't push the walker through the threshold.
 export function swingDoor(entry,dt,x,z){
   const t=entry.doorOpenT,target=entry.forceOpen?1:0;
-  if(t===target&&!entry.doorVelocity)return;
+  if(t===target&&!entry.doorVelocity){
+    // A second press can cancel during the approach, before any swing.
+    if(entry.pushedLeaf)entry.pushedLeaf=0;
+    return;
+  }
   if(t===1&&!target&&inSweep(x,z))return;
   const rate=entry.forceOpen?8:6.4,damping=Math.exp(-rate*dt);
   const v=entry.doorVelocity??0,change=(v+rate*(t-target))*dt;
@@ -53,12 +58,13 @@ export function swingDoor(entry,dt,x,z){
     speed=0;
   }
   if(Math.abs(x)<1.5&&z<.5&&z>-1.6){
-    const n=Math.ceil(Math.abs(next-t)/.032);
+    // The following leaf can move at 1.5 times the leading speed.
+    const n=Math.ceil(Math.abs(next-t)*(entry.pushedLeaf?1.5:1)/.032);
     for(let i=1;i<=n;i++){
       const a=t+(next-t)*i/n;
       for(const side of [-1,1]){
-        const gap=leafClearance(x,z,side,a);
-        if(gap<walkerRadius**2&&gap<leafClearance(x,z,side,t))
+        const gap=leafClearance(x,z,side,leafProgress(entry,side,a));
+        if(gap<walkerRadius**2&&gap<leafClearance(x,z,side,leafProgress(entry,side,t)))
           return poseDoor(entry,t+(next-t)*(i-1)/n);
       }
     }

@@ -3,6 +3,13 @@ import {board} from './bakery-board.js';
 
 // The foot blocks narrow the clear opening by 60 mm per side. Leave
 // room for the turning straps and the small centre gap between leaves.
+// The leaf under the hand moves first. The other gathers speed behind
+// it. Both angles are functions of one clock, including during a reversal.
+// Keep this mapping identical for the visible leaf and the walking capsule.
+export function leafProgress(entry,side,t=entry.doorOpenT??0){
+  return entry.pushedLeaf===-side?t*t*(1.5-.5*t):t;
+}
+
 export const doorway={
   width:2.08,height:2.58,inset:.12,hinge:.142,left:1.50,right:-1.26,halfDepth:.073,
   get leaf(){return this.width*.5-this.hinge-.003},

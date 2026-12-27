@@ -24,6 +24,26 @@ export function embrace(pose,out){
 }
 /** What he was told to reach, if he can: in the body's own space, or null. */
 const near=(c,x,y,z)=>{const g=c.goal;return g&&Math.hypot(g.x,g.z)<1.15&&g.z>.05&&g.y>-.3&&g.y<2.1?[g.x,g.y,g.z]:[x,y,z]};
+// Follow the timber plane under the right fist. Do not override an
+// authored story mark or pull a distant door into reach. The walking
+// box includes the fittings, while the latch stile is 115 mm thick.
+function knockPoint(c){
+  const m=c.m,h=m?.jolt?.hero;
+  if(c.goal||!h?.embodied||!h.world?._collect)return near(c,-.15,1.47,.54);
+  const x=-.078,cs=Math.cos(m.yaw),sn=Math.sin(m.yaw);
+  const ox=m.x+x*m.scale*cs,oz=m.z-x*m.scale*sn;
+  let depth=Infinity;
+  for(const ob of h.world._collect(ox-1,ox+1,oz-1,oz+1)){
+    if(!ob.tag?.startsWith('door:')||ob.kind!=='obb'||m.y+1.5>ob.maxY||m.y+1.5<ob.minY)continue;
+    const dot=sn*ob.sinR+cs*ob.cosR;
+    if(Math.abs(dot)<.88)continue;
+    const a=ox-ob.cx,b=oz-ob.cz;
+    const d=(-Math.sign(dot)*.0575-a*ob.sinR-b*ob.cosR)/dot;
+    if(d<.38||d>.62||Math.abs((a+sn*d)*ob.cosR-(b+cs*d)*ob.sinR)>ob.halfW)continue;
+    depth=Math.min(depth,d);
+  }
+  return [x,1.575,Number.isFinite(depth)?depth/m.scale+.005:.54];
+}
 const wob=(t,a,b=0)=>a*Math.sin(t*1.9+b)+a*.6*Math.sin(t*3.1+b*2); // nobody holds his hand quite still
 /** He takes a stand for it: the feet as asked, from the second picture on; at the end he may stand as he likes. */
 const stands=(c,spots,o)=>{const s=c.m?.stand;if(!s||c.w<.5)return;if(!c.m.moving&&c.t<c.T*.6){if(!s.asked)s.ask(spots,o)}else if(c.t>c.T*.8)s.free()};
@@ -152,8 +172,18 @@ export const gestures={
   // ---- with a thing ----
   // At a door: three knocks from the wrist, and then he listens.
   knock:perform(2.85,c=>{
-    const {t}=c,[x,y,z]=near(c,-.15,1.47,.54),hits=[.76,1.00,1.26],k=hits.reduce((n,h)=>n+beat(t,h-.17,h+.13)*(t<h?1:0)+(t>=h?beat(t,h-.13,h+.13):0),0),ear=hold(t,1.45,1.80,2.30,2.75);
-    if(t>.72)took(c);
+    // Aim above the bronze fitting unless the story supplies a target.
+    // One sound contains three strikes 200–260 ms apart (sound/things).
+    // Each stroke loads from the previous rebound, without overlapping
+    // bell curves or snapping the wrist to a new angle at impact.
+    const {t}=c,[x,y,z]=knockPoint(c),ear=hold(t,1.45,1.80,2.30,2.75);
+    const k=t<.74?go(t,.585,.74):
+      t<.84?1-.73*go(t,.74,.84):
+      t<.97?.27+.73*go(t,.84,.97):
+      t<1.085?1-.87*go(t,.97,1.085):
+      t<1.21?.13+.87*go(t,1.085,1.21):
+      1-go(t,1.21,1.405);
+    if(t>=.74)took(c);
     stoop(c,{fore:.05*hold(t,.02,.5,1.2,1.7),bow:.05*hold(t,.02,.5,1.2,1.7)+.07*ear,turn:.10*hold(t,.05,.5,1.2,1.6)-.05*ear});look(c,.42*ear,.03*ear,.10*ear);shoulder(c,'R',.05*hold(t,.1,.5,1.2,1.6));
     const back=.085*Math.max(0,1-k*1.0);hand(c,'R',[{t:.03},{t:.60,on:'body',at:()=>[x,y+.01,z-back],f:()=>[.06,.80+.45*(1-k),.62],k:[1,.05,-.05],g:'fist',e:[-.55,-.8,-.1]},{t:1.41,on:'body',at:()=>[x,y+.01,z-back],f:()=>[.06,.80+.45*(1-k),.62],k:[1,.05,-.05],g:'fist'},{t:2.05}]);
   }),

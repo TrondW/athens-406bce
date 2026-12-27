@@ -57,7 +57,10 @@ export function clearHands(m,world,glide=null){
       // A light knock lands on a knuckle. A flat push lands on the
       // pads. Their loaded profiles are thinner than a passing fist.
       const intent=m.gesture&&m.jolt?.hero?.embodied?m.act:null;
-      const contact=intent==='knock'&&side==='R' ? .008 : intent==='push' ? .0035 : 0;
+      // The leaf box protects the projecting fittings. At the wooden
+      // stile the actual surface is 15.5 mm farther away.
+      const timber=ob.tag?.startsWith('door:') ? .0155 : 0;
+      const contact=intent==='knock'&&side==='R' ? .008+timber : intent==='push' ? .0035 : 0;
       // Unload the fingertips before the wrist rolls back into the run.
       if(glide?.side===side&&glide.wall===ob&&glide.t>.325&&glide.t<.515){
         reach+=.038*Math.sin(Math.PI*(glide.t-.325)/.19)**2;
