@@ -7,7 +7,7 @@
 // Every person but Sokrates is invented. Sources for dress and trade stand
 // beside each entry; ages and characters follow the story.
 import {beside} from '../game/beside.js';
-import {Color} from 'three';
+import {Color,Group} from 'three';
 import {makeLook} from './folk-wardrobe.js';
 import {lykosLook} from './lykos.js';
 import {GAIT,go,halt,slowing,mannerOf,gaitOfFace,change} from './folk-gait.js';
@@ -106,6 +106,32 @@ export class Cast{
   clip(id,name){
     const s=this.people.get(id);if(!s||s.want===name)return;s.want=name;s.since=this.t;if(name!=='talk')s.line=null;
     if(s.p)this._act(s.p,name);
+  }
+  // A gift belongs to the cast member after the giver opens his hand.
+  // Share the prop geometry, never the giver's mesh or its visibility.
+  receive(id,what,piece,offset=0,itemId=null){
+    const s=this.people.get(id),p=s?.p;
+    if(!p?.giftPalm||s.gift||s.want!=='hold'||!this.folk?.group)return false;
+    const pivot=new Group(),item=piece.clone();
+    pivot.name='gift-'+what;pivot.rotation.y=p.yaw;
+    piece.getWorldQuaternion(item.quaternion);
+    item.quaternion.premultiply(pivot.quaternion.clone().invert());
+    piece.getWorldScale(item.scale);
+    item.position.set(0,0,-offset*item.scale.z).applyQuaternion(item.quaternion);
+    item.visible=true;pivot.add(item);
+    pivot.position.copy(p.giftPalm);
+    this.folk.group.add(pivot);
+    const key=itemId??what;
+    s.gift=p.gift={pivot,what,key,at:this.t,draw:0};
+    (s.received??=new Map()).set(key,(s.received.get(key)??0)+1);
+    return true;
+  }
+  putAway(id){const s=this.people.get(id);if(s)this._putAway(s)}
+  _putAway(s){
+    if(!s.gift)return;
+    s.gift.pivot.removeFromParent();
+    if(s.p){s.p.gift=null;s.p.giftPalm=null}
+    s.gift=null;
   }
   /** Let the mouth speak a line. Without seconds, at a natural pace. */
   say(id,text,seconds=null){const s=this.people.get(id);if(s)s.line={text:text.toLowerCase().replace(/[^a-z ,.;?!-]/g,''),t:0,pace:seconds?text.length/seconds:15.5}}
@@ -221,7 +247,7 @@ export class Cast{
     }
     this._dive(s,p);
   }
-  _drop(s){if(!s.p)return;s.p.gone=true;this.extras.delete(s.p);s.p=null}
+  _drop(s){this._putAway(s);if(!s.p)return;s.p.gone=true;this.extras.delete(s.p);s.p=null}
 
   update(dt){
     if(!this.life)return;
@@ -240,6 +266,15 @@ export class Cast{
       else if(s.path)this._walk(s,p,dt);
       else if(p.speed>0)this._halt(s,p,dt);
       else if(s.turnTo!=null){const a=wrap(s.turnTo-p.yaw),v=this._veer(s,p,clamp(a*4.5,-2.4,2.4),11,dt);s.yaw=p.yaw;if(Math.abs(a)<.02&&Math.abs(v)<.12){s.turnTo=null;s.spin=0}}
+      if(s.gift){
+        // Free the hand when a chore takes over. Keep possession in
+        // this encounter even after the object has left the hand.
+        if(wet||p.seat||d>8||!/^(hold|idle|walk|listen|talk)$/.test(s.want))this._putAway(s);
+        else{
+          const u=Math.min(1,(this.t-s.gift.at)/.82);
+          s.gift.draw=u*u*(3-2*u);
+        }
+      }
       this._gaze(s,p);
       if(s.ghost)this._still(p,dt);
       if(d<16)this._live(s,p,eye,dt);

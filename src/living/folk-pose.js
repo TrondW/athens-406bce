@@ -67,7 +67,7 @@ export function bodyOf(rig,S){
     for(let j=0;j<SIZE;j++)shape[j]=A[a+j]+(A[b+j]-A[a+j])*k;
     if(m){const r=rowAt(S,p.was,p.wasTime),n=Math.floor(r),k=r-n,a=2*SIZE*n+SIZE*i,b=a+2*SIZE;for(let j=0;j<SIZE;j++)shape[j]+=(A[a+j]+(A[b+j]-A[a+j])*k-shape[j])*m;free+=((S.clips[p.was]?.free?.[i]??0)-free)*m}
     if(i&&free>0&&p.things)for(const t of p.things)if(t.palm){const g=hook[0]??=grasp(h,.011);for(let j=0;j<SIZE;j++)shape[j]+=(g[j]-shape[j])*free;free*=.08;break}
-    const says=p.say>0&&i===p.hand?ease(p.say):0;
+    const says=!(i&&p.gift)&&p.say>0&&i===p.hand?ease(p.say):0;
     if(says>0){ // a word is given by the open hand, the next one between finger and thumb
       const t=(p.beat??0)/1.9+(who%7)*.37,n=Math.floor(t),e=ease(clamp((t-n)*3.2,0,1)),pick=n=>SPEECH[Math.abs((n*5+Math.floor(who%97)*3))%SPEECH.length],from=pick(n-1),to=pick(n),beat=2.4*Math.sin(6.3*(p.beat??0));
       for(let j=0;j<SIZE;j++)shape[j]+=(from[j]+(to[j]-from[j])*e+(j<16&&j%4?beat:0)-shape[j])*says;
@@ -207,7 +207,22 @@ export function bodyOf(rig,S){
   /** Write the pose of p into out at o. near: 0 far to 1 close, for what would show as a jump. */
   function solve(p,out,o,near=1){
     const m=p.mix>.001?ease(p.mix):0,ra=rowAt(S,p.act,p.time),g=p.manner??PLAIN,b=p.move,look=p.look,tall=look.tall,wide=tall*look.broad;
-    if(m){take(ra,Ma);take(rowAt(S,p.was,p.wasTime),Mb);fade(m)}else part(ra);
+    const carrying=p.gift&&S.clips.hold;
+    if(m){take(ra,Ma);take(rowAt(S,p.was,p.wasTime),Mb);fade(m)}
+    else if(carrying)take(ra,M);
+    else part(ra);
+    // Keep the accepting arm over the ordinary walk. Seat it at the
+    // moving shoulder so the neck, free arm and stride stay independent.
+    if(carrying){
+      take(carrying.row,Mb);
+      joint(M,UPPER+1,o3,0);joint(Mb,UPPER+1,q3,0);
+      for(let b=0;b<tools;b++){
+        const s=seg[b];
+        if(s!==UPPER+1&&s!==FORE+1&&s!==HAND+1)continue;
+        const k=12*b;for(let j=k;j<k+12;j++)M[j]=Mb[j];
+        for(let j=0;j<3;j++)M[k+4*j+3]+=o3[j]-q3[j];
+      }
+    }
     for(let s=0;s<N;s++)joint(M,s,J,3*s);
     const F=p.planted&&b?p.feet:null,G=(b?.walk??0)*(F?1:0),act=GAIT.test(p.act)?p.act:G>0?p.was:p.act,C=S.feet?footfalls(S,p,act):null,r=!F||!C?.flies?0:p.act==='skip'?1-m:p.was==='skip'&&m?m:ran(p),w=1-r;
     const now=traits(p.act),old_=m?traits(p.was):now,of=k=>now[k]+(old_[k]-now[k])*m;
@@ -295,6 +310,13 @@ export function bodyOf(rig,S){
     for(const i of [0,1]){
       const x=i?-1:1,held=now.held[i]+(old_.held[i]-now.held[i])*m;turn(CLAV+i,CHEST,-x*g.round*slope*(1-.6*held),0,x*(.014*breath*deep+g.shrug*slope*(1-held)));
       const says=p.say>0&&i===p.hand&&legs?ease(p.say)*near:0,moves=swing?.[i]&&(i||!wrapped),ward=struck.ward>.01&&i===struck.wardSide&&held<.01&&(i||!wrapped)?ease(Math.min(1,struck.ward))*near:0;
+      if(i&&carrying){
+        const w=p.gift.draw;
+        turn(UPPER+i,CLAV+i,.14*w,.30*w,0);
+        turn(FORE+i,UPPER+i,.13*w,-.42*w,0);
+        turn(HAND+i,FORE+i,0,.12*w,0);
+        continue;
+      }
       if(moves||says>0||ward>0){
         let up_=0,bend_=0,out=0,palm=0,wrist=0;
         if(moves){
@@ -384,7 +406,8 @@ export function bodyOf(rig,S){
       for(let i=0;i<3;i++){const t=T+4*i;let a=0;for(let k=0;k<3;k++){const v=F1[3*i]*F0[3*k]+F1[3*i+1]*F0[3*k+1]+F1[3*i+2]*F0[3*k+2];D[t+k]+=(v-D[t+k])*prop;a+=D[t+k]*(k===0?x:k===1?y:z)}D[t+3]=o3[i]-a}
     }
     // ---- write
-    const from=m?M:data,r0=m?0:Math.floor(ra)*width,r1=m?0:r0+width,kr=m?0:ra-Math.floor(ra);
+    const mixed=m||carrying;
+    const from=mixed?M:data,r0=mixed?0:Math.floor(ra)*width,r1=mixed?0:r0+width,kr=mixed?0:ra-Math.floor(ra);
     for(let b=0;b<n;b++){
       const d=12*(b<tools?seg[b]:N+b-tools),q=o+12*b,e=r0+12*b,f=r1+12*b;
       const m0=from[e]+(from[f]-from[e])*kr,m1=from[e+1]+(from[f+1]-from[e+1])*kr,m2=from[e+2]+(from[f+2]-from[e+2])*kr,m3=from[e+3]+(from[f+3]-from[e+3])*kr,
@@ -398,7 +421,12 @@ export function bodyOf(rig,S){
       flat(Ra,K[k+3],K[k+4]+f.tilt,.7*f.roll,toe[i]);direct(a,out,o+12*a,Ra,x,y,z);
       at(out,o+12*a,r[3*t],r[3*t+1],r[3*t+2],o3);flat(Ra,K[k+3],Math.max(f.toe,K[k+4])+f.tilt,0,toe[i]);direct(t,out,o+12*t,Ra,o3[0],o3[1],o3[2]);
     }
-    const far=p.away??0;if(S.shapes&&far<FINGERS){const much=near*clamp((FINGERS-far)/3,0,1);for(const i of [0,1])fingers(p,out,o,i,ra,m,much)}
+    const far=p.away??0;
+    if(S.shapes&&far<FINGERS){
+      const much=near*clamp((FINGERS-far)/3,0,1);
+      fingers(p,out,o,0,ra,m,much);
+      fingers(p,out,o,1,carrying?carrying.row:ra,carrying?0:m,much);
+    }
     // A nearby gift follows the middle knuckle through the blend back
     // to idle. Sample the final skin transform only for its recipient.
     if(p.giftPalm){
@@ -407,6 +435,10 @@ export function bodyOf(rig,S){
       p.giftPalm.set(p.x+wide*(c*o3[0]+s*o3[2]),
         p.y+(p.rise??0)+(look.shod?.0095:0)+tall*(o3[1]+.038),
         p.z+wide*(c*o3[2]-s*o3[0]));
+      if(p.gift){
+        p.gift.pivot.position.copy(p.giftPalm);
+        p.gift.pivot.rotation.y=p.yaw;
+      }
     }
     // ---- the skin of a forearm turns with the hand, half of it halfway: as forearms() in limbs.js does for the tables
     for(const i of [0,1]){

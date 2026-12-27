@@ -11,6 +11,7 @@ import {bothHands} from './hero-carry.js';
 import {aimAt,gestures} from './hero-gestures.js';
 import {Stand} from './hero-stand.js';
 import {stepHold} from './hero-climb.js';
+import {LOAF,BUNDLE} from './hero-hold.js';
 import {HeroProps,looks} from './hero-props.js';
 import {Drop} from './hero-drop.js';
 import {Leap} from './hero-leap.js';
@@ -20,6 +21,7 @@ import {Lift} from './hero-lift.js';
 import {clearArm,handsStay} from './hero-clear.js';
 import {goods} from '../life/goods.js';
 const ARM=['_UpperArm','_Forearm','_Hand'],held=[0,1,2].map(()=>new Quaternion()),NONE=new Quaternion(),FLUNG=90; // an arm that throws is through him before a tenth of a second is over
+const giftOffset=what=>what==='bundle'?BUNDLE.at[2]:what==='loaf'||what==='torn'?LOAF.at[2]:0;
 const {X,Y,Z}=axes,TRUNK=['Spine','Spine1','Spine2'],to=new Vector3(),elbow=new Vector3(),fingers=new Vector3(),thumb=new Vector3(),q=new Quaternion(),q0=new Quaternion(),neck=new Quaternion(),head=new Quaternion(),cl=new Quaternion(),cr=new Quaternion(),SIDES=[[0,'L'],[1,'R']],was=[0,1].map(()=>({P:new Vector3(),Q:new Quaternion()}));
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),bell=(u,a,b)=>{const s=v=>{v=clamp(v);return v*v*(3-2*v)};return s(u/a)*(1-s((u-b)/(1-b)))};
 // [forward tilt (rad), shoulder back (rad), knees (m), what is left of his speed, seconds he goes short, the pace he keeps then, seconds the hand is out]
@@ -39,7 +41,7 @@ export class HeroJolt{
     const bag=id=>!goods[id]?.home&&(goods[id]?.weight??0)<4?looks(id):null;
     on('life:bought',({id}={})=>this.hands('pay',bag(id)?[['receive',{what:bag(id)}]]:[]));
     on('life:sold',({id}={})=>bag(id)?this.hands('give',[['receive',{what:'coins'}]],{what:bag(id)}):this.hands('receive',[],{what:'coins'}));
-    on('life:gave',({id,to}={})=>this.hands('give',[],{what:bag(id)??'bundle',recipient:to,again:true}));
+    on('life:gave',({id,to}={})=>this.hands('give',[],{what:bag(id)??'bundle',recipient:to,item:id,again:true}));
     on('life:paid',()=>this.hands('pay'));on('life:gift',()=>this.hands('thanks'));
     on('life:ate',({home}={})=>this.hands(home?'sip':'eat'));
     this._bag(hero);this._words(hero);if(hero.hold&&hero._carryItem)this.lift=new Lift(hero);hero.hands=(...a)=>this.hands(...a);
@@ -133,10 +135,19 @@ export class HeroJolt{
       return;
     }
     if(!e.open&&g.t>=.85){
+      // Let him finish with the last gift before asking for his palm again.
+      if(actor.gift)cast.putAway(id);
       cast.clip(id,'hold');e.open=true;
       p.giftPalm=e.contact=e.palm.clone();
     }
-    if(!e.lower&&g.t>=2.24){cast.clip(id,'idle');e.lower=true}
+    if(!e.lower&&g.t>=2.24){
+      const piece=this.props.made.get('R'+e.what);
+      if(piece&&cast.receive?.(id,e.what,piece,giftOffset(e.what),e.item)){
+        cast.clip(id,'idle');this.exchange=null;
+        return;
+      }
+      cast.clip(id,'idle');e.lower=true;
+    }
   }
   _pass(m){
     const e=this.exchange,t=e.gesture.t;
@@ -151,10 +162,7 @@ export class HeroJolt{
     if(!e.rotation)e.rotation=piece.quaternion.clone();
     piece.quaternion.slerp(e.rotation,k);
     m.toLocal(e.contact,to);
-    if(e.what==='loaf'||e.what==='torn'||e.what==='bundle'){
-      const offset=e.what==='bundle'?.03:.05;
-      to.sub(fingers.set(0,0,offset).applyQuaternion(e.rotation));
-    }
+    to.sub(fingers.set(0,0,giftOffset(e.what)).applyQuaternion(e.rotation));
     piece.position.lerp(to,k);
     piece.visible=true;
     this.props.any=true;
@@ -165,10 +173,10 @@ export class HeroJolt{
    * A gesture for something that has happened, if his hands are free for it, and what follows from it: [[name,{what,at,taken}], …].
    * at: {x,y,z} in the city where the hand is wanted. what: a thing of hero-props.js.
    */
-  hands(name,then=[],{what=null,at=null,taken=null,to=null,again=false,recipient=null}={}){
+  hands(name,then=[],{what=null,at=null,taken=null,to=null,again=false,recipient=null,item=null}={}){
     const h=this.hero,m=h.motion;
     // Asked on the run: he remembers it, brakes, sets his feet, and then does it (_soon).
-    if(!this.free()&&this.free(true)&&h.now>.3){this.asked={t:0,args:[name,then,{what,at,taken,to,again,recipient}]};return true}
+    if(!this.free()&&this.free(true)&&h.now>.3){this.asked={t:0,args:[name,then,{what,at,taken,to,again,recipient,item}]};return true}
     if(!this.free()||!again&&this.paid===name&&m.time-this.since<12&&m.time>=this.since)return false;
     this.paid=name;this.since=m.time;this.next=then.slice();if(what)this.props.load();
     const gift=recipient&&name==='give'&&this._recipient(recipient);
@@ -178,7 +186,7 @@ export class HeroJolt{
     if(o&&Math.abs(yaw)>(at?.30:1.1)){h.face=m.yaw+yaw;this.turned=true}if(to)this.eyes={t:0,yaw:clamp(yaw,-1.1,1.1),down:0,time:1.8};
     const near=at&&Math.hypot(x,z)<1.05*m.scale;aimAt(m,near?{...at,y:at.y??m.y+(name==='push'?1.1:.03)}:null,{what,taken});
     const started=!!h.play(name);
-    if(started&&gift)this.exchange={...gift,what,gesture:h.gesture};
+    if(started&&gift)this.exchange={...gift,what,item,gesture:h.gesture};
     return started;
   }
   /**
