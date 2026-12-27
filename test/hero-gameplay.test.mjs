@@ -91,3 +91,32 @@ test('a near gift borrows only the intended idle palm, returns it and respects a
   actor.want='talk';j._exchange(g);
   assert(!j.exchange);assert.equal(actor.want,'talk');
 });
+
+for(const [name,bounce] of Object.entries({oil:.016,lump:.014,coals:.015,hydria:.0175})){
+  test(name+' stays within reach through the lift and rides quietly on the walk',async()=>{
+    reset();
+    assert(await hero.hold(name));
+    const mesh=hero.held.mesh,ys=[];
+    let miss=0;
+    try{
+      for(let i=0;i<260;i++){
+        if(i===145)w.keys.add('w');
+        if(i===244)w.keys.clear();
+        w.update(1/60);
+        if(i>=52&&i<=100){
+          for(const side of ['L','R']){
+            const seat=m.jolt.lift.now.rel[side].P.clone().applyQuaternion(mesh.quaternion).add(mesh.position);
+            miss=Math.max(miss,seat.distanceTo(p.P(side+'_Hand')));
+          }
+        }
+        if(i>=172&&i<240)ys.push(mesh.position.y);
+      }
+      const mean=ys.reduce((a,b)=>a+b)/ys.length;
+      const deviation=Math.sqrt(ys.reduce((s,y)=>s+(y-mean)**2,0)/ys.length);
+      assert(miss<.035&&deviation<bounce,JSON.stringify({name,miss,deviation}));
+    }finally{
+      w.keys.clear();await hero.hold(null);
+      for(let i=0;i<150;i++)w.update(1/60);
+    }
+  });
+}

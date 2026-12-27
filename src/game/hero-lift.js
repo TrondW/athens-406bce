@@ -11,7 +11,7 @@
 // breast). Where it lies in his hands in the end hero-gear.js knows (seat()); it is asked through mesh.userData.way.
 import {Box3,Matrix4,Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
-import {bothHands,carryBoth} from './hero-carry.js';
+import {bothHands,carryBoth,loads} from './hero-carry.js';
 import {FIT,LOADS} from './hero-grips.js';
 import {wrapHandle} from './hero-handcraft.js';
 import {go,look,stoop,trunk} from './hero-perform.js';
@@ -198,15 +198,15 @@ export class Lift{
     // On the way down the feet and knees arrest the load early. The last
     // few centimetres settle slowly. Quick grabs keep their short timing.
     const {pose}=this.hero.body,{mesh}=o;
-    const vessel=o.id==='pot'&&!o.quick&&this.hero.embodied;
+    const load=!o.quick&&this.hero.embodied&&loads[o.id],vessel=load&&o.id==='pot';
     const k=ease(vessel?o.r-.095*4*o.r*(1-o.r):o.r);
     this._ground(o,o.P,o.Q);
     // Close past the knees and the belly, not through them.
     // The carry pose itself rises as the knees straighten. Blending
     // against that moving target twice leaves the pot behind the arms.
-    const height=vessel?mix(o.P.y,o.S.y,ease(clamp(o.r*1.55))):0;
-    o.P.lerp(o.S,k);if(vessel)o.P.y=height;
-    o.P.z+=(vessel?.069:o.two?.10:0)*Math.sin(Math.PI*k);if(!o.two)o.P.x-=.05*Math.sin(Math.PI*k);o.Q.slerp(o.Qs,k);
+    const height=load?mix(o.P.y,o.S.y,ease(clamp(o.r*load.rise))):0;
+    o.P.lerp(o.S,k);if(load)o.P.y=height;
+    o.P.z+=(load?load.clear:o.two?.10:0)*Math.sin(Math.PI*k);if(!o.two)o.P.x-=.05*Math.sin(Math.PI*k);o.Q.slerp(o.Qs,k);
     if(o.from){
       const blend=1-go(o.t,0,.28);
       o.P.lerp(o.from.P,blend);o.Q.slerp(o.from.Q,blend);

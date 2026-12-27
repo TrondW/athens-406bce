@@ -134,12 +134,18 @@ export async function buildStaff(ctx,make,grain){
     // The hand is a little before the shoulder and swings half as far as the foot of the staff does.
     const sway=clamp(F.z,-.55,.55);H.set(clamp(mix(.300,F.x,.35),.27,.36),0,.185+.40*sway*(go?1:.35));
     const flat=Math.hypot(H.x-F.x,H.z-F.z);H.y=F.y+Math.sqrt(Math.max(.4,GRIP.walk**2-flat*flat));
-    if(borne<=0){if(prop>0){H.lerp(BEFORE,smooth(prop,0,1));D.copy(H).sub(F);const long=D.length();D.divideScalar(long);return Math.min(long,HIGH-.045)}D.copy(H).sub(F).normalize();aside();return GRIP.walk}
+    if(borne<=0){lastGripY=null;if(prop>0){H.lerp(BEFORE,smooth(prop,0,1));D.copy(H).sub(F);const long=D.length();D.divideScalar(long);return Math.min(long,HIGH-.045)}D.copy(H).sub(F).normalize();aside();return GRIP.walk}
     // Under the mantle: the hand goes along a hand's breadth at most, and slides on the wood; never over its end.
     const e=smooth(borne,0,1);a.copy(M);a.z+=clamp(.22*(F.z-M.z+.16),-.07,.05)*(go?1:0);
     // With the tip high on a tread, sliding the grip keeps the wrist
     // off its lateral stop. Leave the planted foot of the staff alone.
-    a.y+=.12*smooth(closeGrip,0,1)*smooth(a.distanceTo(F),1.105,.976);
+    // Begin as the staff tip approaches the riser. Waiting until the
+    // wrist bottoms out forced a ten-centimetre correction in one tick.
+    const lift=.115*smooth(closeGrip,0,1)*smooth(a.distanceTo(F),1.25,1.04);
+    // Keep supporting his weight as the tip clears the upper tread.
+    a.y+=lift;
+    if(lastGripY!=null&&dt>0&&closeGrip===1)a.y=clamp(a.y,lastGripY-1.70*dt,lastGripY+1.85*dt);
+    lastGripY=a.y;
     H.lerp(a,e);if(prop>0)H.lerp(BEFORE,smooth(prop,0,1));a.copy(H);const most=HIGH-.100,much=H.distanceTo(F);
     if(much>most){const y=H.y-F.y,wide=Math.hypot(H.x-F.x,H.z-F.z),k=y<most?Math.sqrt(most*most-y*y)/wide:.05;H.x=mix(F.x,H.x,k);H.z=mix(F.z,H.z,k);if(y>=most)H.y=F.y+most*.998;
       // Down a flight its foot is bound for a tread that he does not reach yet: the hand gives a little, the foot hangs in the air till he is there.
@@ -197,7 +203,7 @@ export async function buildStaff(ctx,make,grain){
   function slung(){if(S.rest)S.rest(hF,hD);else{const back=pose.list[pose.at.Spine2];q.copy(back.Q).multiply(turn.copy(back.Q0).invert());hF.set(-.27,.54,-.27).sub(back.P0).applyQuaternion(q).add(back.P);hD.set(.55,1.03,.05).normalize().applyQuaternion(q)}}
   // In the close view the hand can slide up to a palm higher on the
   // wood. Blend the change when switching cameras during a stride.
-  let closeGrip=0;
+  let closeGrip=0,lastGripY=null;
   function follow(dt,m){
     const nearHand=m?.jolt?.hero?.embodied?1:0;
     closeGrip=first?nearHand:closeGrip+clamp(nearHand-closeGrip,-dt/.24,dt/.24);
@@ -208,6 +214,7 @@ export async function buildStaff(ctx,make,grain){
     prop=pose.prop??0;pose.prop=0;both=pose.both??0;pose.both=0;if(both>1&&home<1)first=true;const want=S.want??choose(m),asked=taken();show();
     // Where the mantle has his hand now: taken before anything here moves the arm.
     if(pose.Lhand.lent)pose.hold('L',M);borne=clamp(borne+(pose.Lhand.lent&&mode==='walk'?dt/.30:-dt/.22),0,1);
+    if(first||mode!=='walk'||home>0||!nearHand)lastGripY=null;
     if(first){mode=want;blend=1;home=want==='back'?1:0;arm=want==='walk'||want==='trail'?1:0;borne=pose.Lhand.lent&&want==='walk'?1:0;first=false;kept=null;fresh=1}
     else if(want!==mode){
       quiet+=dt;

@@ -7,6 +7,16 @@
 import {Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
 const {X,Y,Z}=axes,_i=new Quaternion(),_q=new Quaternion(),_g=new Vector3(),_f=new Vector3(),_t=new Vector3(),_e=new Vector3(),_a=new Vector3(),_w=new Vector3(),_h=new Vector3(),BACK=['Spine','Spine1','Spine2'];
+// Two-handed loads. The lower the grip and the wider the belly, the
+// sooner it must clear the knees. Keep liquids close to the ribs and
+// leave room in front of the tunic for the bowl of live coals.
+export const loads={
+  pot:{rise:1.55,clear:.069,absorb:.58,up:.024,inward:.012},
+  oil:{rise:1.32,clear:.093,absorb:.72,up:.016,inward:.010},
+  hydria:{rise:2.05,clear:.062,absorb:.76,up:.023,inward:0},
+  lump:{rise:1.58,clear:.069,absorb:.55,up:.015,inward:.008},
+  coals:{rise:1.55,clear:.080,absorb:.72,up:.018,inward:0},
+};
 /** Half the width between the palms, how high and how far before the breast. */
 export const bothHands={coals:{wide:.112,up:-.17,out:.34,heavy:.35},lump:{wide:.088,up:-.26,out:.25,heavy:.6},oil:{wide:.140,up:-.21,out:.29,heavy:1}};
 /**

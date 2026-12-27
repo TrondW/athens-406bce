@@ -41,7 +41,12 @@ export const hand={
   oilFlask(k){k.cord([[0,0,0],[.012,-.09,.01],[.014,-.19,.012]],.003,hide,8,5);k.ball(.040,soot,[.014,-.232,.012],[1,1,1],[],2);k.turn([[.012,-.20],[.010,-.185],[.026,-.176]],soot,[.014,0,.012],[],12);k.cord([[0,0,0],[-.01,-.10,-.02],[-.012,-.17,-.045],[-.01,-.25,-.045],[0,-.29,-.005],[0,-.262,.03]],.0055,bronze,18,5)},
   fish(k){k.cord([[0,0,0],[0,-.07,0]],.003,straw,4,5);for(let i=0;i<4;i++)k.ball(.052,i%2?[.30,.34,.36]:[.42,.40,.36],[.020*(i-1.5),-.175-.018*(i%2),.018*(i%2)],[.30,2.0,.72],[.06*(i-1.5),i*.5,0],2)},
   // For the story: a big jar by its side handle, a jug fresh from the wheel, olive prunings on a cord.
-  hydria(k){jar(k,clay,soot)},
+  hydria(k){
+    jar(k,clay,soot);
+    // The hand load is seen down the neck. Continue the turned wall
+    // to a closed, thick foot. Interior thickness is conjectural.
+    k.turn([[.045,.45],[.046,.40],[.068,.366],[.128,.328],[.152,.28],[.147,.237],[.105,.155],[.05,.092],[0,.083]],clay,[0,0,0],[],26);
+  },
 // The wine jug before the fire, foot down: slip over the belly, bare clay at the foot. Held in both arms, by its middle.
   pot(k){const s=1.32,at=l=>l.map(([r,y])=>[r*s,(y-.135)*s]);k.turn(at([[.001,0],[.045,0],[.049,.012],[.041,.022],[.050,.036]]),buff,[0,0,0],[],28);
     k.turn(at([[.050,.036],[.078,.07],[.086,.115],[.070,.165],[.036,.20],[.032,.23],[.050,.262],[.044,.262],[.026,.23],[.028,.205]]),slip,[0,0,0],[],28);

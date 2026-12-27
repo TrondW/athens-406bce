@@ -12,6 +12,7 @@
 // bag(on): bag and strap, or neither: once a boy runs off with it
 // Under a mantle there is no cap on his belt: it is in the bag then.
 // Hung things: mesh.userData {at: where the loop is at rest, length: of the pendulum}
+import {loads} from './hero-carry.js';
 import * as T from 'three';
 import {sewnBag,sewnStrigil,RINGS,TURN} from '../living/goatskin-bag.js';
 import {hide,wood,felt,level,leather,contact,watched,stout,joined,Leather,Shell,OVER} from './hero-leather.js';
@@ -73,7 +74,7 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
      *  his arm round the bag where it hung in the last picture. Later, an arm would leave its sleeve. */
     before(dt,motion){
       if(shod){easeToes(pose,feet.kind==='boot'?.70:.88,shod.feet);shod.follow(dt,motion)}else easeToes(pose,9)
-      if(motion?.jolt?.hero?.embodied&&motion.jolt.hero.held?.id==='pot'){
+      if(motion?.jolt?.hero?.embodied&&loads[motion.jolt.hero.held?.id]){
         const y=pose.P('Spine2').y;
         carryLevel=carryLevel==null?y:carryLevel+(y-carryLevel)*(1-Math.exp(-9*dt));
         carrySpeed+=(Math.min(1,motion.speed/1.8)-carrySpeed)*(1-Math.exp(-7*dt));
@@ -130,31 +131,40 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
     const chest=pose.list[pose.at.Spine2];tilt.copy(chest.Q).multiply(spun.copy(chest.Q0).invert());
     // Over the mantle he holds it farther from him, by as much as that is thick.
     if(mantled&&load in BELLIES)thing.position.add(low.set(0,0,FOLDS).applyQuaternion(tilt));const out=mantled?FOLDS:0;
+    const profile=loads[load];
+    let lift=0,draw=0;
+    if(profile&&carryLevel!=null){
+      lift=carrySpeed*(profile.up+clamp((carryLevel-chest.P.y)*profile.absorb,-.024,.024));
+      draw=carrySpeed*profile.inward;
+    }
     if(load==='hydria'){
       for(const [side,s] of [['R',-1],['L',1]]){
         if(side==='L'&&pose.Lhand.asked&&!pose.Lhand.lent)continue; // a gesture has that hand
-        low.set(s*.194,-.345,.315+out).applyQuaternion(tilt).add(chest.P);
+        low.set(s*.194,-.345+lift,.315+out).applyQuaternion(tilt).add(chest.P);
         pose.reach(side,low,{elbow:v.set(s*.80,-.70,-.45).applyQuaternion(tilt),fingers:on.set(-s*.30,-.10,1).applyQuaternion(tilt),thumb:_t.set(-s*.12,1,.05).applyQuaternion(tilt)});pose.clasp(side,.0115);
       }
       // It stays upright: water is in it. Its middle is under the handles, 30 cm over its foot.
-      thing.position.set(0,-.345,.315+out).applyQuaternion(tilt).add(chest.P);thing.quaternion.setFromAxisAngle(Y,yawOf(tilt)+Math.PI); // its third handle, for pouring, away from him
+      thing.position.set(0,-.345+lift,.315+out).applyQuaternion(tilt).add(chest.P);thing.quaternion.setFromAxisAngle(Y,yawOf(tilt)+Math.PI); // its third handle, for pouring, away from him
       thing.position.sub(low.set(-.10,-.012,-.155).applyQuaternion(thing.quaternion)); // where film-loads.js has hung it for one hand
     }else if(load==='pot'){
       // A gesture has taken one of the hands away from it: then it stays as it is.
       if(pose.hold('L',low).distanceTo(thing.position)>.17+out||pose.hold('R',low).distanceTo(thing.position)>.17+out)return;
       const yaw=yawOf(tilt);thing.position.set(.010,-.190,.285+out).applyQuaternion(tilt).add(chest.P);thing.quaternion.setFromAxisAngle(Y,yaw);
       if(carryLevel!=null){
-        thing.position.y+=carrySpeed*(.024+Math.max(-.024,Math.min(.024,(carryLevel-chest.P.y)*.58)));
-        thing.position.z-=carrySpeed*.012;
+        thing.position.y+=lift;
+        thing.position.z-=draw;
       }
       pose.lay('L');
       grasp(thing,'R',{at:[-.1335,.094,.004],elbow:[-.85,-.55,-.25],fingers:[.40,-.12,1],thumb:[.12,1,.05],r:.0112});
       thing.quaternion.setFromAxisAngle(Y,yaw-Math.PI/2); // its handle to his right
     }else if(load==='oil'){
-      thing.position.add(low.set(0,-.120,.030).applyQuaternion(tilt));
+      thing.position.add(low.set(0,-.120+lift,.030-draw).applyQuaternion(tilt));
       for(const [side,s] of [['R',-1],['L',1]])grasp(thing,side,{at:[s*.1175,.150,0],elbow:[s*.80,-.70,-.45],fingers:[-s*.30,-.10,1],thumb:[-s*.18,1,.05],r:.0115});
       thing.quaternion.multiply(_q.setFromAxisAngle(Y,Math.PI/2));
-    }else if(mantled&&(load==='coals'||load==='lump')){pose.lay('L');pose.lay('R')}
+    }else if((mantled||lift||draw)&&(load==='coals'||load==='lump')){
+      thing.position.y+=lift;thing.position.z-=draw;
+      pose.lay('L');pose.lay('R');
+    }
   }
   /** A hand to a place on the thing it holds, all in the space of the thing: the middle of the fist, fingers, thumb, how thick it is there. */
   function grasp(thing,side,{at,elbow,fingers,thumb,r}){
