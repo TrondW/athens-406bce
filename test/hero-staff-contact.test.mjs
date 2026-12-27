@@ -42,7 +42,7 @@ test('the mantled stair grip keeps the thumb and four fingers around the wood',a
     if(digit)vertices.push([i,Number(digit[1])]);
   }
   const old=w.update;
-  let tick=0,inside=0,outside=0,frames=0,last,step=0;
+  let tick=0,inside=0,outside=0,frames=0,last,step=0,planted=0,drift=0,below=0;
   w.update=function(dt){
     if(!tick){this.eyeBody='full';this.setThirdPerson(false,{asked:true});this.pitch=-.99}
     old.call(this,dt);
@@ -54,6 +54,14 @@ test('the mantled stair grip keeps the thumb and four fingers around the wood',a
       skin.getVertexPosition(i,point).applyMatrix4(toWood);
       closest[d]=Math.min(closest[d],gap(point));
     }
+    const shaft=staff.userData.staff,m=hero.motion;
+    const v=shaft.foot,tip=m.toWorld(v.x,v.z,{y:m.y+(v.y+.0095)*m.scale});
+    below=Math.max(below,m.ground(tip.x,tip.z)-tip.y);
+    if(shaft.down){
+      const at=shaft.contact;
+      drift=Math.max(drift,Math.hypot(tip.x-at.x,tip.z-at.z,tip.y-m.ground(at.x,at.z)));
+      planted++;
+    }
     const y=hero.motion.pose.hold('L').y;
     if(frames)step=Math.max(step,Math.abs(y-last));
     last=y;frames++;
@@ -64,7 +72,37 @@ test('the mantled stair grip keeps the thumb and four fingers around the wood',a
   finally{w.update=old}
   t.diagnostic(`${frames} frames, pad compression ${(inside*1000).toFixed(2)} mm, gap ${(outside*1000).toFixed(2)} mm`);
   t.diagnostic('Largest rise or drop in hand height '+(1000*step).toFixed(1)+' mm');
+  t.diagnostic(planted+' planted samples, largest drift '+(drift*1000).toFixed(2)+' mm');
+  t.diagnostic('Worst tread penetration '+(below*1000).toFixed(2)+' mm');
+  assert(below<.003);
+  assert(planted>30&&drift<.003);
   assert(step<.04);
   assert.equal(frames,111);
   assert.ok(inside<.0022&&outside<.0015);
+});
+
+// Replay the longer eye-height studio climb, including its last swing
+// after releasing forward. The tip can cross several edges before landing.
+test('the staff clears each intervening stair, even as Lykos stops',async t=>{
+  const lab=await stepsLab({city:false}),{walker:w,hero}=lab.rig;
+  await lab.wear({tunic:'t-cream',belt:'b-woven',mantle:'m-madder',feet:'f-laced',hand:'s-staff'});
+  w.enterAt(-1494.5,-1904,0,-.1);w.setThirdPerson(true);hero.camera.reset();
+  for(let i=0;i<72;i++)w.update(1/60);
+  w.eyeBody='full';w.setThirdPerson(false,{asked:true});w.pitch=-.65;
+  for(let i=0;i<150;i++)w.update(1/60);
+  const m=hero.motion,staff=hero.body.parts.staff.userData.staff;
+  let below=0,up=0;
+  try{
+    for(let i=0;i<284;i++){
+      if(i===16)w.keys.add('w');
+      if(i===238)w.keys.clear();
+      w.update(1/60);
+      const v=staff.foot,tip=m.toWorld(v.x,v.z,{y:m.y+(v.y+.0095)*m.scale});
+      below=Math.max(below,m.ground(tip.x,tip.z)-tip.y);
+      if(!staff.down)up++;
+    }
+  }finally{w.keys.clear()}
+  t.diagnostic(up+' swing ticks, worst tread penetration '+(below*1000).toFixed(2)+' mm');
+  assert(up>80&&m.y>1.5);
+  assert(below<.003);
 });

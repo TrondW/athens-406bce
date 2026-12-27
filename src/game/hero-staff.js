@@ -119,7 +119,10 @@ export async function buildStaff(ctx,make,grain){
       const off=Math.hypot(here.x-aim.x,here.z-aim.z);
       // Never left behind, never walked into.
       const lift=go?((ph>=LIFT&&ph<LAND-.08)&&here.z<.10||here.z<-.52+.42*borne||here.x<.17||off>.95):off>.11;
-      if(lift){swing={from:tip.clone(),to:aim.clone(),t:0,go,p0:ph,time:go?0:.42};S.down=false}
+      // With the mantle over his elbow he runs out of reach sooner.
+      // Unweight the tip while it is still just ahead of his hip.
+      const release=go&&closeGrip===1&&borne>.9&&here.z<.08;
+      if(lift||release){swing={from:tip.clone(),to:aim.clone(),t:0,go,p0:ph,time:go?0:.42};S.down=false}
     }
     if(swing){
       swing.t+=dt;const was=swing.u??0;let u;if(go){const span=(LAND-swing.p0+1)%1||.3,gone=(ph-swing.p0+1)%1;u=gone>.9?0:gone/span;if(swing.t>.9)u=1;}else u=swing.time?swing.t/swing.time:was+dt/.35;
@@ -127,7 +130,23 @@ export async function buildStaff(ctx,make,grain){
       swing.u=u=clamp(u,was,was+dt/.10);
       // Where it is bound for changes when he stops or turns: it is led there, not thrown.
       const to=swing.to.lerp(aim,1-Math.exp(-(u<.5?14:7)*dt)),A=local(m,swing.from,b),e=smooth(u,0,1),x=mix(A.x,to.x,e)+.030*Math.sin(PI*Math.min(1,u)),z=mix(A.z,to.z,e),w=world(m,c.set(x,0,z),new V());
-      const fl=mix(swing.from.y,floor(m,w.x,w.z),e);w.y=fl+(go?.085:.050)*m.scale*Math.sin(PI*Math.min(1,u))**.8;tip.copy(w);
+      const ground=floor(m,w.x,w.z);
+      let fl=mix(swing.from.y,ground,e);
+      if(closeGrip>0&&u<1){
+        // On a flight the tip crosses several risers in a single swing.
+        // Lift before each edge, tapering the allowance towards landing.
+        const end=world(m,to,a),dx=end.x-w.x,dz=end.z-w.z,left=Math.hypot(dx,dz);
+        let clear=ground;
+        for(let i=1;i<=4&&left>.001;i++){
+          const reach=Math.min(left,.055*i),k=reach/left;
+          const step=floor(m,w.x+dx*k,w.z+dz*k);
+          if(step-ground<.27)clear=Math.max(clear,step-.85*reach);
+          if(k===1)break;
+        }
+        const ahead=mix(ground,clear,smooth(u,0,.18));
+        fl=mix(fl,Math.max(ahead,fl),closeGrip);
+      }
+      w.y=fl+(go?.085:.050)*m.scale*Math.sin(PI*Math.min(1,u))**.8;tip.copy(w);
       if(u>=1){tip.y=floor(m,tip.x,tip.z);swing=null;S.stroke(tip.x,tip.y,tip.z,clamp(.25+.30*v,.2,1))}
     }
     local(m,tip,F);F.y=Math.max(F.y,-.35);
@@ -141,7 +160,7 @@ export async function buildStaff(ctx,make,grain){
     // off its lateral stop. Leave the planted foot of the staff alone.
     // Begin as the staff tip approaches the riser. Waiting until the
     // wrist bottoms out forced a ten-centimetre correction in one tick.
-    const lift=.115*smooth(closeGrip,0,1)*smooth(a.distanceTo(F),1.25,1.04);
+    const lift=.095*smooth(closeGrip,0,1)*smooth(a.distanceTo(F),1.20,1.02);
     // Keep supporting his weight as the tip clears the upper tread.
     a.y+=lift;
     if(lastGripY!=null&&dt>0&&closeGrip===1)a.y=clamp(a.y,lastGripY-1.70*dt,lastGripY+1.85*dt);
