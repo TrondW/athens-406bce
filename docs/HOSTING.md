@@ -2,7 +2,7 @@
 
 The page runs straight from the source files (`node tools/serve.mjs`). The hosted copy is written to `dist/` by a tool. An upload always needs the owner's yes.
 
-Online since 26 December 2026 is the code of `8d14d6c`. Anyone with the address can open it; search engines are asked to stay away (`noindex`). This repository is public, so the address, the version and the way back stand in the README of the workshop folder beside it (`athens-work`), not here. Change this paragraph and that one with every release.
+Online since the evening of 26 December 2026 is the code of `eefd1fa` (tag `version-2026-12-26`); before it, `8d14d6c`. Anyone with the address can open it; search engines are asked to stay away (`noindex`). This repository is public, so the address, the version and the way back stand in the README of the workshop folder beside it (`athens-work`), not here. Change this paragraph and that one with every release.
 
 ## After a change in `src/`
 

@@ -50291,5 +50291,43 @@
       "test/propylaea.test.mjs"
     ],
     "digest": "0620deecb291e8d62b8d4440d51d1324222367399dad16659cf5f8934d0f8627"
+  },
+  {
+    "id": "release-repairs",
+    "action": "submit",
+    "who": "auditor",
+    "at": "2026-12-27T00:30:58.604Z",
+    "note": "Built from the clean commit eefd1fa after the build that was online. All 1,913 new files answered at the public address before the page changed (one study page redirects, as before). Preview and public page opened in a fresh browser: in the city after 42 to 47 s, 0 missing files, 0 errors, book three runs on beside the boy; control on the version before: frozen, 722 errors. Version and way back stand in the workshop README, because this repository is public. Limits: one Mac, one browser; the arbours (B290) were compared in the file served, not looked at again online.",
+    "proof": [
+      "docs/HOSTING.md",
+      "test/cast.test.mjs",
+      "test/court-green.test.mjs",
+      "src/game/pack-three.js",
+      "src/city/court-green.js"
+    ],
+    "digest": "82c0ac66dd6e79f43dd64d1e4295e86867b6d8410fce7bda0b587762e891f854"
+  },
+  {
+    "id": "release-repairs",
+    "action": "take",
+    "who": "closing-critic",
+    "at": "2026-12-27T00:33:42.695Z",
+    "note": "Independent check of the public page against the criteria. I built none of it.",
+    "digest": "82c0ac66dd6e79f43dd64d1e4295e86867b6d8410fce7bda0b587762e891f854"
+  },
+  {
+    "id": "release-repairs",
+    "action": "pass",
+    "who": "closing-critic",
+    "at": "2026-12-27T00:34:08.265Z",
+    "note": "Seen for myself at the public page, 26 Dec, 16:31 to 16:35 PST. It answers 200 with noindex, a wrong address gives 404, and the studio address forwards. pack-three.js and court-green.js as served are byte for byte those of eefd1fa, and Glaukias has sex men. All 1,436 scripts of the build folder that are also in the commit agree with it, but for the addresses the build writes in; between 8d14d6c and eefd1fa only those two files of src differ. I ran the author's browser script once: in the city after 45 s, no missing file and no error, the boy stands in the street in book three and the pictures go on, 2,081 in 5 s and 930 in 2 s beside him; I looked at the picture. Version and way back are recorded in the workshop README; HOSTING.md names the commit and says where the rest stands. Limits: one Mac, one browser, one step of book three, not the whole book. The arbours (B290) I checked as code served, not by eye online. The two-step upload and the version numbers I take from the record; I did not ask the hosting account.",
+    "proof": [
+      "docs/HOSTING.md",
+      "src/game/pack-three.js",
+      "src/city/court-green.js",
+      "test/cast.test.mjs",
+      "test/court-green.test.mjs"
+    ],
+    "digest": "82c0ac66dd6e79f43dd64d1e4295e86867b6d8410fce7bda0b587762e891f854"
   }
 ]
