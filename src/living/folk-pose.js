@@ -399,6 +399,15 @@ export function bodyOf(rig,S){
       at(out,o+12*a,r[3*t],r[3*t+1],r[3*t+2],o3);flat(Ra,K[k+3],Math.max(f.toe,K[k+4])+f.tilt,0,toe[i]);direct(t,out,o+12*t,Ra,o3[0],o3[1],o3[2]);
     }
     const far=p.away??0;if(S.shapes&&far<FINGERS){const much=near*clamp((FINGERS-far)/3,0,1);for(const i of [0,1])fingers(p,out,o,i,ra,m,much)}
+    // A nearby gift follows the middle knuckle through the blend back
+    // to idle. Sample the final skin transform only for its recipient.
+    if(p.giftPalm){
+      const b=rig.index.R_Finger2,i=3*b,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+      at(out,o+12*b,rest[i],rest[i+1],rest[i+2],o3);
+      p.giftPalm.set(p.x+wide*(c*o3[0]+s*o3[2]),
+        p.y+(p.rise??0)+(look.shod?.0095:0)+tall*(o3[1]+.038),
+        p.z+wide*(c*o3[2]-s*o3[0]));
+    }
     // ---- the skin of a forearm turns with the hand, half of it halfway: as forearms() in limbs.js does for the tables
     for(const i of [0,1]){
       const f=o+12*main[FORE+i],h=o+12*main[HAND+i],e=3*main[FORE+i],ax=long[3*i],ay=long[3*i+1],az=long[3*i+2],x=rest[e],y=rest[e+1],z=rest[e+2];

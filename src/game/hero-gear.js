@@ -66,12 +66,18 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
 
   // How each hangs: `calm` damps it, `wide` is as far as it can go outwards and to the sides, `from` another thing that it hangs on.
   const hung=[{m:bag,thick:.034,calm:9,wide:[.7,.5]},{m:strigil,thick:.014,calm:5,wide:[.8,.6],from:bag,ring:new V()},...cap?[{m:cap,thick:.012,calm:16,wide:[.35,.20],still:true}]:[]].map(w=>({a:[0,0],s:[0,0],get at(){return this.m.userData.at},get out(){return this.m.userData.out},get turn(){return this.m.userData.turn??0},p:new V(),v:new V(),old:null,push:-.04,...w}));
+  let carrySpeed=0,carryLevel=null;
   const part={meshes,parts,missing,hung,band,
     detail(n){near=n;if(n<2)for(const m of [parts.shoes,bag,strap,strigil,cap,loop])if(m?.geometry.userData.levels)level(m.geometry,n);show()},
     /** Before the clothes are laid on him: all that moves his bones. His toes in the shoe, his hands on what he carries and on the staff,
      *  his arm round the bag where it hung in the last picture. Later, an arm would leave its sleeve. */
     before(dt,motion){
       if(shod){easeToes(pose,feet.kind==='boot'?.70:.88,shod.feet);shod.follow(dt,motion)}else easeToes(pose,9)
+      if(motion?.jolt?.hero?.embodied&&motion.jolt.hero.held?.id==='pot'){
+        const y=pose.P('Spine2').y;
+        carryLevel=carryLevel==null?y:carryLevel+(y-carryLevel)*(1-Math.exp(-9*dt));
+        carrySpeed+=(Math.min(1,motion.speed/1.8)-carrySpeed)*(1-Math.exp(-7*dt));
+      }else{carrySpeed=0;carryLevel=null}
       {const way=root.children.find(m=>m.userData.way);if(way)way.userData.way(seat);else seat()} // while he lifts it or sets it down: hero-lift.js
       if(lane)lane.over=mantled?.017:0;lane?.look(dt);staff?.follow(dt,motion);if(carried)roundTheBag(dt);
     },
@@ -116,6 +122,8 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
    * below, and his right hand has its handle.
    * The bowl of coals and the clay lie in both hands, from the sides and from below. All of it stays level.
    */
+  // Both hands follow the same vessel. The elbows absorb some chest
+  // bounce and the load comes in towards the ribs as he picks up speed.
   function seat(){
     const thing=root.children.find(m=>m.name==='hero-held'),load=thing?.userData.load;if(staff)staff.laden=!!load&&load!=='wood'&&load!=='billet';if(!load)return;
     if(load==='wood')return hanging(thing);
@@ -135,6 +143,10 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
       // A gesture has taken one of the hands away from it: then it stays as it is.
       if(pose.hold('L',low).distanceTo(thing.position)>.17+out||pose.hold('R',low).distanceTo(thing.position)>.17+out)return;
       const yaw=yawOf(tilt);thing.position.set(.010,-.190,.285+out).applyQuaternion(tilt).add(chest.P);thing.quaternion.setFromAxisAngle(Y,yaw);
+      if(carryLevel!=null){
+        thing.position.y+=carrySpeed*(.024+Math.max(-.024,Math.min(.024,(carryLevel-chest.P.y)*.58)));
+        thing.position.z-=carrySpeed*.012;
+      }
       pose.lay('L');
       grasp(thing,'R',{at:[-.1335,.094,.004],elbow:[-.85,-.55,-.25],fingers:[.40,-.12,1],thumb:[.12,1,.05],r:.0112});
       thing.quaternion.setFromAxisAngle(Y,yaw-Math.PI/2); // its handle to his right

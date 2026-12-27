@@ -263,14 +263,18 @@ export async function buildStaff(ctx,make,grain){
       const bare=home>=1&&arm<1&&!asks;if(bare){pose.hold('L',P1);const s=pose.P('L_UpperArm');P2.set(Math.max(s.x+.215,P1.x),mix(P1.y,H.y,.40),s.z-.30);H.multiplyScalar(e*e).addScaledVector(P2,2*e*(1-e)).addScaledVector(P1,(1-e)**2)}
       pose.reach('L',H,{elbow:g.set(.26,-1,-.55).normalize().lerp(b.set(.508,.225,.525),back_),fingers:f.clone(),thumb:D.clone()});
       // A wrist at its lateral stop cannot turn any farther. Shift the
-      // palm by at most 5.6 mm so the pinky and thumb share the load.
+      // palm by at most 5.8 mm so the pinky and thumb share the load.
       if(lineUp){
         const wrist=pose.list[pose.at.L_Hand];
         q.copy(wrist.Q).multiply(turn.copy(wrist.Q0).invert());
         a.copy(l.palm).applyQuaternion(q);
         const tilt=clamp(a.dot(D),0,.2)*lineUp;
         if(tilt>.004){
-          H.addScaledVector(a,-tilt*.022).addScaledVector(b.copy(l.along).applyQuaternion(q),tilt*.017);
+          // As the wrist runs out of sideways travel on a stair, let
+          // the wood roll across the palm instead of into the fingers.
+          const roll=smooth(tilt,.085,.17);
+          H.addScaledVector(a,-tilt*.022+.00065*roll)
+            .addScaledVector(b.copy(l.along).applyQuaternion(q),tilt*.017+.001*roll);
           pose.reach('L',H,{elbow:g,fingers:f,thumb:D});
         }
       }
@@ -279,7 +283,7 @@ export async function buildStaff(ctx,make,grain){
       if(home>0&&home<1){const much=e*smooth(home,0,.10)*smooth(1-home,0,.14);pose.hold('L',a);S.at(hold,b);a.sub(b);if(much>0&&a.lengthSq()<.0225){F.addScaledVector(a,much);S.set(F,D)}}
       if(arm>.45||!asks)pose.clasp('L',radius(hold)*1.05);else if(asks)l.want.set(held);
       // Oppose the shaft with the thumb at its first joint.
-      if(lineUp)l.want[19]=Math.min(58,l.want[19]+8*lineUp);
+      if(lineUp)l.want[19]=Math.min(58,l.want[19]+13*lineUp);
     }
     pose.Lhand.holds=mode==='walk'&&home<=0&&!asked;S.at(HIGH,stick);pose.stick=mode==='walk'&&home<=0?stick:null;
     // Kept in the world, so that a change of mode starts where it was.

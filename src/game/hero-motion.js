@@ -590,7 +590,7 @@ export class HeroMotion{
     this.tight=Math.max(gR,this.air*.4);
   }
   /** The fingers, last of all, when everybody who has something for a hand to do has said so. */
-  hands(dt){const {pose}=this;pose.slack(this.tight??0);restHands(pose,this.time,this.tight??0);this.tight=0;pose.settle(dt,this.time,this.moving&&!(this.air>.5)?this.phase:-1)}
+  hands(dt){const {pose}=this;pose.slack(this.tight??0);restHands(pose,this.time,this.tight??0,this.jolt?.hero?.embodied?this.jolt.hero.swing??0:0);this.tight=0;pose.settle(dt,this.time,this.moving&&!(this.air>.5)?this.phase:-1)}
   /** On a horse, getting on or off: horse-rider.js. */
   ride(dt,horse,look){this.move=this._move=null;this.soft.forget();ride(this,dt,horse,look)}
   /** The rein in his right hand while the horse walks beside him. */

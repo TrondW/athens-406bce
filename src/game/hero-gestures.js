@@ -144,8 +144,11 @@ export const gestures={
   give:perform(3.0,c=>{
     const {t}=c,[x,y,z]=near(c,-.06,1.17,.50),d=hold(t,.95,1.50,2.12,2.80),what=c.what??'bundle',r=grip(what),O=offered(what);stands(c,{L:{x:.10,z:.13,yaw:.10},R:{x:-.125,z:-.05,yaw:.34}});draws(c,.10,.62,.86,1.42);
     look(c,.03*d,.20*hold(t,.85,1.1,1.25,1.55)-.03*hold(t,1.5,1.75,2.2,2.6)+.12*beat(t,2.1,2.65));stoop(c,{fore:.05*d,bow:.13*d,turn:.16*d,down:.012*d});shoulder(c,'R',.03*d);
-    if(t>.80&&t<2.02)thing(c,'R',what);const A=()=>[x+wob(t,.003),y+wob(t,.004,2),z];
-    hand(c,'R',[{t:.04},{t:.60,...BAG,g:.12,arc:[-.02,.02,.14]},{t:.78,...IN,g:t<.68?.12:r},{t:.98,...BAG,g:r},{t:1.62,on:'body',at:A,...O,...(fine(what)&&{pads:what}),g:r,e:[-.45,-.85,-.05],arc:[0,.03,.05]},{t:2.14,on:'body',at:A,...O,...(fine(what)&&{pads:what}),g:t>1.98?.08:r},{t:2.95}]);
+    if(t>.80&&t<2.02)thing(c,'R',what);
+    // Approach above the waiting fingers and slide back as they take the weight.
+    const passing=c.m?.jolt?.exchange?.open;
+    const A=()=>[x+wob(t,.003),y+wob(t,.004,2)+(passing?.085*(1-go(t,1.62,1.97)):0),z-(passing?.10*go(t,1.93,2.19):0)];
+    hand(c,'R',[{t:.04},{t:.60,...BAG,g:.12,arc:[-.02,.02,.14]},{t:.78,...IN,g:t<.68?.12:r},{t:.98,...BAG,g:r},{t:1.62,on:'body',at:A,...O,...(fine(what)&&{pads:what}),g:r,e:[-.45,-.85,-.05],arc:passing?[.034,.13,-.03]:[0,.03,.05]},{t:2.14,on:'body',at:A,...O,...(fine(what)&&{pads:what}),g:t>1.98?.08:r},{t:2.95}]);
   }),
   // He takes what is given: the hand open under it, then it closes, he brings it near and looks at it.
   receive:perform(3.55,c=>{

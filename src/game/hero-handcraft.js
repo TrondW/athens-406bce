@@ -3,7 +3,7 @@
 import {Vector3,Quaternion} from 'three';
 import {smooth} from './hero-gait.js';
 import {takes,keys} from '../data/handcraft.js';
-import {within} from '../living/hands.js';
+import {within,SHAPES} from '../living/hands.js';
 export {takes};
 const stride=24;
 export function sampleHand(name,frame,out=new Float32Array(stride)){
@@ -19,7 +19,7 @@ export function sampleHand(name,frame,out=new Float32Array(stride)){
 }
 
 // Nothing overrides a fitted prop, a ledge, the folds of a cloak or a rein.
-export function restHands(pose,time,tight){
+export function restHands(pose,time,tight,pace=0){
   for(const side of ['L','R']){
     const h=pose[side+'hand'];
     if(!h||h.asked||h.holds||h.lent)continue;
@@ -27,7 +27,14 @@ export function restHands(pose,time,tight){
     const name=f>14&&f<14+(takes.Fidget.frames-1)/60?'Fidget':'Rest';
     const key=name==='Rest'?(t*60)%(takes.Rest.frames-1):(f-14)*60;
     const track=sampleHand(name,key,h.track??=new Float32Array(stride));
-    const weight=(1-.84*tight)*(name==='Rest'?.72:.86);
+    // Let idle fidgets die away with the first steps. The outer
+    // fingers fold farther than the index in a relaxed running fist.
+    const weight=(1-.84*tight)*(name==='Rest'?.72:.86)*(1-pace);
+    const fold=pace*smooth(tight,.12,.92);
+    if(fold)for(let j=0;j<21;j++){
+      const k=j<4?.22:j<16?.43:.29;
+      h.want[j]+=(SHAPES.closed[j]-h.want[j])*k*fold;
+    }
     for(let j=0;j<21;j++)h.want[j]+=(track[j]-h.want[j])*weight;
   }
 }
@@ -138,7 +145,7 @@ export function wrapHandle(pose,side,fit,phase,placing){
   h.contact=smooth(phase,.82,1);
 }
 
-const acrossBody=new Vector3(1,0,0),oldWrist=new Quaternion();
+const acrossBody=new Vector3(1,0,0),upBody=new Vector3(0,1,0),oldWrist=new Quaternion();
 const swingSides=[['L',1,.5],['R',-1,0]];
 export function swingHands(hero,dt){
   const m=hero.motion,w=hero.walker,p=m.pose;
@@ -158,13 +165,25 @@ export function swingHands(hero,dt){
     const upper=side+'_UpperArm',lower=side+'_Forearm',wrist=side+'_Hand';
     // Let a forward elbow lift the hand. The rear shoulder still swings
     // freely. No extra stride oscillator or sideways steering of the hand.
-    const drive=run*smooth(p.P(wrist).z,.005,.48);
-    p.bend(upper,acrossBody,-.24*drive);
-    p.bend(lower,acrossBody,-.27*drive);
+    // The elbow starts forward before the hand. Carry a little flexion
+    // through the return instead of fully extending between running pumps.
+    const forward=smooth(p.P(wrist).z,-.09,.46);
+    const cycle=2*Math.PI*(m.phase-offset);
+    const drive=run*forward;
+    p.bend(upper,acrossBody,.085*(gain-run)*forward-.155*drive);
+    p.bend(lower,acrossBody,-.24*drive-.092*run-.095*(gain-run)*forward);
+    // When the shoulder rolls in, keep the fist on its own side of
+    // the sternum. Let the arm fall back freely as the elbow passes.
+    const palm=p.hold(side,goal),lever=palm.z-p.P(upper).z;
+    const inward=Math.max(0,.178-sign*palm.x);
+    if(inward>0&&lever>.05){
+      const angle=Math.atan2(inward,lever);
+      p.bend(upper,upBody,sign*run*smooth(lever,.05,.31)*Math.min(.31,angle));
+    }
     along.subVectors(p.P(wrist),p.P(lower)).normalize();
     across.set(0,along.z,-along.y).normalize().applyAxisAngle(along,sign*.32);
     normal.crossVectors(along,across).normalize();
-    const lag=.077*Math.sin(2*Math.PI*(m.phase-offset-.09));
+    const lag=(.050+.025*run)*Math.sin(cycle-.56);
     along.applyAxisAngle(normal,.025-lag);
     oldWrist.copy(p.Q(wrist));
     p.palm(side,along,across);

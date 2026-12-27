@@ -6,7 +6,7 @@
 import {Vector3,Quaternion} from 'three';
 import {axes} from './hero-pose.js';
 import {on} from './bus.js';
-import {mix,wrap} from './hero-gait.js';
+import {mix,wrap,smooth} from './hero-gait.js';
 import {bothHands} from './hero-carry.js';
 import {aimAt,gestures} from './hero-gestures.js';
 import {Stand} from './hero-stand.js';
@@ -39,7 +39,7 @@ export class HeroJolt{
     const bag=id=>!goods[id]?.home&&(goods[id]?.weight??0)<4?looks(id):null;
     on('life:bought',({id}={})=>this.hands('pay',bag(id)?[['receive',{what:bag(id)}]]:[]));
     on('life:sold',({id}={})=>bag(id)?this.hands('give',[['receive',{what:'coins'}]],{what:bag(id)}):this.hands('receive',[],{what:'coins'}));
-    on('life:gave',({id}={})=>this.hands('give',[],{what:bag(id)??'bundle'}));
+    on('life:gave',({id,to}={})=>this.hands('give',[],{what:bag(id)??'bundle',recipient:to,again:true}));
     on('life:paid',()=>this.hands('pay'));on('life:gift',()=>this.hands('thanks'));
     on('life:ate',({home}={})=>this.hands(home?'sip':'eat'));
     this._bag(hero);this._words(hero);if(hero.hold&&hero._carryItem)this.lift=new Lift(hero);hero.hands=(...a)=>this.hands(...a);
@@ -50,7 +50,7 @@ export class HeroJolt{
    * that alone, or they would miss it; no arm hangs in him; and only then is it known where the things in his hands are.
    */
   _last(m){
-    if(m.hands){const hands=m.hands.bind(m);m.hands=dt=>{this.props.again(m.pose);hands(dt)}}
+    if(m.hands){const hands=m.hands.bind(m);m.hands=dt=>{this.props.again(m.pose);hands(dt);if(this.exchange)this._pass(m)}}
     if(!m._gaze)return;const gaze=m._gaze.bind(m);this.gazed=true;
     m._gaze=(dt,s)=>{
       const {pose}=m,near=Math.min(1,pose.toFace??0),N=pose.list[pose.at.Neck],H=pose.list[pose.at.Head];pose.toFace=0;if(near){neck.copy(N.q);head.copy(H.q)}cl.copy(pose.Q('L_Clavicle'));cr.copy(pose.Q('R_Clavicle'));for(const [i,n] of SIDES){was[i].P.copy(pose.P(n+'_Hand'));was[i].Q.copy(pose.Q(n+'_Hand'))}gaze(dt,s);const g=this.hero.gesture,k=.16*m.look[0]*(m.gesture?g?.w??1:0);if(Math.abs(k)>1e-4){
@@ -106,22 +106,80 @@ export class HeroJolt{
     // The words may begin with it, the hands of the speaker wait until it is down again.
     hero.play=name=>{const g=this.first;if(g&&hero.gesture===g&&g.t<g.time-.45&&/^(talk|listen)$/.test(name)){this.wait=name;return gestures[name].time}this.first=null;this.wait=null;return play(name)};
   }
+  // The existing cast "hold" clip offers the right palm 47 cm
+  // forward. Only borrow an idle, standing actor within a shared reach.
+  _recipient(id,cast=globalThis.__CAST){
+    const actor=cast?.people?.get(id),p=actor?.p;
+    if(!p||actor.want!=='idle'||actor.path||actor.follow||p.speed>.05||p.seat||actor.line)return;
+    const h=this.hero,m=h.motion,dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz);
+    const scale=p.look?.tall??1,wide=scale*(p.look?.broad??1),yaw=p.yaw;
+    if(d<.81||d>1.16||Math.abs(wrap(Math.atan2(dx,dz)-yaw))>.54||Math.abs(wrap(Math.atan2(-dx,-dz)-m.yaw))>.83)return;
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    // The crowd scales length and breadth independently. Project the
+    // open hand rather than the chest, including the sandal lift.
+    const y=p.y+(p.rise??0)+(p.look?.shod?.0095:0);
+    const palm=new Vector3(p.x+wide*(-.13*c+.47*s),y+scale*1.17,p.z+wide*(.13*s+.47*c));
+    if(Math.hypot(palm.x-m.x,palm.z-m.z)>.70*m.scale||Math.abs(palm.y-m.y-1.16)>.24)return;
+    return {id,actor,cast,palm,body:p,head:cast.head(id),x:p.x,z:p.z};
+  }
+  _exchange(g){
+    const e=this.exchange,{actor,cast,id}=e,p=actor.p;
+    const same=cast.people.get(id)===actor;
+    if(!same||p!==e.body||e.gesture!==g||g.t>=2.77||actor.path||actor.follow||actor.line||p.seat||p.speed>.05||
+      actor.want!==(e.open&&!e.lower?'hold':'idle')||Math.hypot(p.x-e.x,p.z-e.z)>.075){
+      if(e.body.giftPalm===e.contact)e.body.giftPalm=null;
+      if(same&&e.open&&!e.lower&&actor.want==='hold'&&!actor.line)cast.clip(id,'idle');
+      this.exchange=null;
+      return;
+    }
+    if(!e.open&&g.t>=.85){
+      cast.clip(id,'hold');e.open=true;
+      p.giftPalm=e.contact=e.palm.clone();
+    }
+    if(!e.lower&&g.t>=2.24){cast.clip(id,'idle');e.lower=true}
+  }
+  _pass(m){
+    const e=this.exchange,t=e.gesture.t;
+    if(!e.open||t<1.62)return;
+    const piece=this.props.made.get('R'+e.what);
+    if(!piece)return;
+    // The object settles onto the receiver before the giver draws back.
+    // Keep it there briefly after his fingers have opened.
+    // Bread and bundles are modelled forward of the giver's palm.
+    // Keep the same face up while the fingers open underneath.
+    const k=smooth(t,1.62,1.96);
+    if(!e.rotation)e.rotation=piece.quaternion.clone();
+    piece.quaternion.slerp(e.rotation,k);
+    m.toLocal(e.contact,to);
+    if(e.what==='loaf'||e.what==='torn'||e.what==='bundle'){
+      const offset=e.what==='bundle'?.03:.05;
+      to.sub(fingers.set(0,0,offset).applyQuaternion(e.rotation));
+    }
+    piece.position.lerp(to,k);
+    piece.visible=true;
+    this.props.any=true;
+  }
   /** Has he his hands free, and a floor under him? */
   free(going=false){const h=this.hero,m=h.motion;return !(!m||h.gesture&&!h.gesture.idle||h.held||h.vault||h.bed||h.swim?.on||h.horse&&(h.horse.ridden||h.horse.state==='led')||!h.walker?._isGrounded||!going&&h.now>.3)}
   /**
    * A gesture for something that has happened, if his hands are free for it, and what follows from it: [[name,{what,at,taken}], …].
    * at: {x,y,z} in the city where the hand is wanted. what: a thing of hero-props.js.
    */
-  hands(name,then=[],{what=null,at=null,taken=null,to=null,again=false}={}){
+  hands(name,then=[],{what=null,at=null,taken=null,to=null,again=false,recipient=null}={}){
     const h=this.hero,m=h.motion;
     // Asked on the run: he remembers it, brakes, sets his feet, and then does it (_soon).
-    if(!this.free()&&this.free(true)&&h.now>.3){this.asked={t:0,args:[name,then,{what,at,taken,to,again}]};return true}
+    if(!this.free()&&this.free(true)&&h.now>.3){this.asked={t:0,args:[name,then,{what,at,taken,to,again,recipient}]};return true}
     if(!this.free()||!again&&this.paid===name&&m.time-this.since<12&&m.time>=this.since)return false;
     this.paid=name;this.since=m.time;this.next=then.slice();if(what)this.props.load();
+    const gift=recipient&&name==='give'&&this._recipient(recipient);
+    if(gift){at=gift.palm;to=gift.head}
     // He turns to it if it is not before him, and looks whom he greets in the face. What is out of reach he does not reach for.
     const p=h.walker.worldPos,o=at??to,x=o?o.x-p.x:0,z=o?o.z-p.z:0,yaw=o?wrap(Math.atan2(x,z)-m.yaw):0;
     if(o&&Math.abs(yaw)>(at?.30:1.1)){h.face=m.yaw+yaw;this.turned=true}if(to)this.eyes={t:0,yaw:clamp(yaw,-1.1,1.1),down:0,time:1.8};
-    const near=at&&Math.hypot(x,z)<1.05*m.scale;aimAt(m,near?{...at,y:at.y??m.y+(name==='push'?1.1:.03)}:null,{what,taken});return !!h.play(name);
+    const near=at&&Math.hypot(x,z)<1.05*m.scale;aimAt(m,near?{...at,y:at.y??m.y+(name==='push'?1.1:.03)}:null,{what,taken});
+    const started=!!h.play(name);
+    if(started&&gift)this.exchange={...gift,what,gesture:h.gesture};
+    return started;
   }
   /**
    * What he was asked for on the run: let go of the way within eight tenths of a second and he brakes, turns to it and does it, if it is
@@ -173,6 +231,7 @@ export class HeroJolt{
   /** What comes after a gesture, and the step with which he catches himself. */
   _follow(m,dt){
     const h=this.hero,g=h.gesture;
+    if(this.exchange)this._exchange(g);
     if(this.wait&&(!this.first||h.gesture!==this.first||g.t>=g.time-.45)){const n=this.wait;this.wait=this.first=null;if(h.leads!==false&&h.now<.3&&h.talks?.some(t=>!t.over))h.play(n)} // unless it was over before it began
     if(h.aim!=null)this.next=[];else if(this.next.length&&(!g||g.idle)){const [n,o]=this.next.shift(),rest=this.next;if(!this.hands(n,rest,{...o,again:true}))this.next=[]}
     if(this.turned&&(!g||g.idle||h.aim!=null)){this.turned=false;h.face=null}

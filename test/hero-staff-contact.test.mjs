@@ -45,7 +45,7 @@ test('the mantled stair grip keeps the thumb and four fingers around the wood',a
   w.update=function(dt){
     if(!tick){this.eyeBody='full';this.setThirdPerson(false,{asked:true});this.pitch=-.99}
     old.call(this,dt);
-    if(++tick<22||tick%2)return;
+    if(++tick<22)return;
     root.updateMatrixWorld(true);skin.skeleton.update();
     const toWood=staff.matrixWorld.clone().invert().multiply(skin.matrixWorld);
     const closest=Array(5).fill(Infinity);
@@ -60,6 +60,6 @@ test('the mantled stair grip keeps the thumb and four fingers around the wood',a
   try{lab.run({flight:'yard',g:'jog',off:2.15,sunk:.006})}
   finally{w.update=old}
   t.diagnostic(`${frames} frames, pad compression ${(inside*1000).toFixed(2)} mm, gap ${(outside*1000).toFixed(2)} mm`);
-  assert.equal(frames,56);
-  assert.ok(inside<.005&&outside<.003);
+  assert.equal(frames,111);
+  assert.ok(inside<.0032&&outside<.0015);
 });

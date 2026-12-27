@@ -194,9 +194,19 @@ export class Lift{
   /** The thing on its handle, hung from his own hand. */
   _hangs(o){const k=o.rel.R,b=o.bare[SIDES.indexOf('R')];o.Qs.copy(b.Q).multiply(q2.copy(k.Q).invert());o.S.copy(b.P).sub(_g.copy(k.P).applyQuaternion(o.Qs))}
   _hold(o){
-    const {pose}=this.hero.body,{mesh}=o,k=ease(o.r);this._ground(o,o.P,o.Q);
+    // Once fingers have closed, take up the weight before straightening.
+    // On the way down the feet and knees arrest the load early. The last
+    // few centimetres settle slowly. Quick grabs keep their short timing.
+    const {pose}=this.hero.body,{mesh}=o;
+    const vessel=o.id==='pot'&&!o.quick&&this.hero.embodied;
+    const k=ease(vessel?o.r-.095*4*o.r*(1-o.r):o.r);
+    this._ground(o,o.P,o.Q);
     // Close past the knees and the belly, not through them.
-    o.P.lerp(o.S,k);o.P.z+=(o.two?.10:0)*Math.sin(Math.PI*k);if(!o.two)o.P.x-=.05*Math.sin(Math.PI*k);o.Q.slerp(o.Qs,k);
+    // The carry pose itself rises as the knees straighten. Blending
+    // against that moving target twice leaves the pot behind the arms.
+    const height=vessel?mix(o.P.y,o.S.y,ease(clamp(o.r*1.55))):0;
+    o.P.lerp(o.S,k);if(vessel)o.P.y=height;
+    o.P.z+=(vessel?.069:o.two?.10:0)*Math.sin(Math.PI*k);if(!o.two)o.P.x-=.05*Math.sin(Math.PI*k);o.Q.slerp(o.Qs,k);
     if(o.from){
       const blend=1-go(o.t,0,.28);
       o.P.lerp(o.from.P,blend);o.Q.slerp(o.from.Q,blend);
@@ -213,6 +223,8 @@ export class Lift{
       _d.copy(pose.P(s+'_Forearm')).sub(S).normalize();if(o.id==='pot'&&s==='L'&&this.hero.embodied)_e.set(1,.21,.16);
       else _e.set(g*.75,-.25,-.6);
       _e.lerp(rel.E,k);_e.lerpVectors(_d,_e,e);
+      // Clear the widest ring before cupping the narrower foot.
+      if(vessel&&s==='L')_g.x+=(.010+.020*go(o.r,.20,.36))*(1-go(o.r,.38,.59))*e;
       _g.lerpVectors(H,_g,e);_g.x+=g*.06*Math.sin(Math.PI*e);_t.slerp(q2.copy(pose.Q(s+'_Hand')),1-e);
       pose.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',_g.clone(),_e.clone());pose.setQ(s+'_Hand',_t);
       // Down at the ground the forearm comes from above: the hand turns on the handle as far as a wrist does not.
@@ -221,6 +233,7 @@ export class Lift{
       if(o.from&&s==='R')wrapHandle(pose,s,o.from.grip,e,true);
       else if(fit)wrapHandle(pose,s,fit.shape,e,o.sets);
       else if(e<.9){if(s==='L')o.mine=!pose.Lhand.asked||o.mine;pose.grip(s,.12)}
+      else if(vessel&&s==='L'){pose.Lhand.want.set(FIT.pot.L.shape);pose.Lhand.asked=true}
       else if(!o.two)pose.grip(s,.8);
     }
   }
