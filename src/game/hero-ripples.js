@@ -8,6 +8,7 @@ import {Dust} from './horse-dust.js';
 import {declareFinish} from '../materials/finish.js';
 import {clamp,mix,smooth} from './hero-gait.js';
 
+const _tip=new T.Vector3();
 const N=96,chance=n=>{const s=Math.sin(n*91.7+4.3)*43758.5453;return s-Math.floor(s)};
 export class Ripples{
   constructor(hero){
@@ -65,7 +66,19 @@ export class Ripples{
     const h=this.hero,w=h.walker,p=w.worldPos,v=h.now,pose=h.body.pose,sn=Math.sin(m.yaw),cs=Math.cos(m.yaw),k=m.scale,at=(P,z=0)=>[m.x+k*(P.x*cs+(P.z+z)*sn),m.z+k*((P.z+z)*cs-P.x*sn)];
     this.last+=dt;
     if(s.on){
-      if(s.side){const [x,z]=at(pose.hold(s.side>0?'L':'R'));this.ring(x,z,.95,.09);this.ring(x+sn*.10,z+cs*.10,.5,.03);this.foam(x+sn*.05,z+cs*.05,.75,.13);const far=.20+.14*clamp(v);for(const a of [-1,0,1])this.drops(x+sn*.06+cs*a*.07,z+cs*.06-sn*a*.07,far,undefined,sn*.9+cs*a*.9,cs*.9-sn*a*.9);w._onFootstep?.('water',false,false)}
+      const limbs=h.embodied&&w.engine?.water?.wetArms?.();
+      if(limbs){
+        let i=0;
+        for(const side of ['L','R']){
+          const wrist=pose.P(side+'_Hand');
+          const tip=pose.hold(side,_tip,.001).lerp(wrist,-.91);
+          for(const P of [pose.P(side+'_UpperArm'),pose.P(side+'_Forearm'),wrist,tip]){
+            const x=P.x+(i%4<2?(side==='L'?.011:-.011):0);
+            limbs[i++].set(m.x+k*(x*cs+P.z*sn),m.y+k*(P.y+.0095),m.z+k*(P.z*cs-x*sn));
+          }
+        }
+      }
+      if(s.side){const [x,z]=at(pose.hold(s.side>0?'L':'R'));this.ring(x,z,limbs ? .23 : .95,.06);this.ring(x+sn*.10,z+cs*.10,limbs ? .14 : .5,.03);this.foam(x+sn*.05,z+cs*.05,limbs ? .32 : .75,.10);const far=.20+.14*clamp(v);for(const a of [-1,0,1])this.drops(x+sn*.06+cs*a*.07,z+cs*.06-sn*a*.07,far,undefined,sn*.9+cs*a*.9,cs*.9-sn*a*.9);w._onFootstep?.('water',false,false)}
       if(this.last>(v>.3?.34:1.3)){this.last=0;const [x,z]=at(pose.P('Spine2'));this.ring(x,z,v>.3?.75:.5,.20);}
       // His feet beat the water white, six beats to two arms.
       const beat=Math.floor(s.phase*6);if(beat!==this.beat&&s.lie.x>.5&&v>.25){this.beat=beat;const [a,b]=at(pose.P(beat&1?'R_Foot':'L_Foot'));this.foam(a,b,.9,.17);this.drops(a,b,.16+.18*clamp(v-.6),undefined,-sn*.4,-cs*.4);if(!(beat%3))this.ring(a,b,.6,.12)}

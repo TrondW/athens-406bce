@@ -1,6 +1,7 @@
 // Lykos on a wall: the keys of hero-climb.js put on his skeleton. His hands
 // and the balls of his feet are held where the stone is; the rest follows.
 import {Quaternion,Vector3} from 'three';
+import {ledgeGrip} from './hero-handcraft.js';
 import {axes} from './hero-pose.js';
 import {clamp,mix,smooth,wrap,FOOT} from './hero-gait.js';
 import {wayUp} from './hero-climb.js';
@@ -44,12 +45,20 @@ function room(m,from,H,goal){
   (from.was??=V()).copy(goal);goal.add(H);
 }
 /** One hand holds at P (his own space). k: 0 hangs by his side, 1 holds. press: 0 hanging, 1 the weight above it. */
-export function setHand(m,side,sign,P,k,turn=0,press=0,back=.16){
+export function setHand(m,side,sign,P,k,turn=0,press=0,back=.16,stone=false){
   if(k<.004)return;const {pose}=m,s=Math.sin(turn),c=Math.cos(turn);pose.hold(side,to);
   // Not straight past his own shoulder: before him in a bow, the arm folded on the way.
   {const S=pose.P(side+'_UpperArm'),l0=v.copy(to).sub(S).length(),u0=n0.copy(v).divideScalar(l0),l1=v.copy(P).sub(S).length(),u1=n1.copy(v).divideScalar(l1),far=(1-u0.dot(u1))/2,m1=2*k*(1-k)*.9*far;
     d0.copy(u0).multiplyScalar((1-k)*(1-k)+2*k*(1-k)*(1-k)*(1-far)).addScaledVector(u1,k*k+2*k*(1-k)*k*(1-far));d0.x+=sign*.35*m1;d0.z+=m1;to.copy(S).addScaledVector(d0.normalize(),mix(l0,l1,k)*(1-(.15+.30*far)*4*k*(1-k)))}
-  const fx=-sign*.22,fz=1,tx=-sign,tz=-.1;f3.set(fx*c+fz*s,mix(.25,-.12,press),fz*c-fx*s);t3.set(tx*c+tz*s,.1,tz*c-tx*s);
+  if(stone&&k<1){
+    // Bring the knuckles above the lip before reaching over it. With
+    // a straight interpolation the first two fingers enter the riser.
+    const arc=4*k*(1-k);
+    const away=.152*arc;
+    to.x-=away*s;to.z-=away*c;
+    to.y+=arc*Math.min(.28,.075+.31*Math.max(0,P.y-to.y));
+  }
+  const fx=-sign*.22,fz=1,tx=-sign,tz=-.1;f3.set(fx*c+fz*s,stone?mix(-.045,-.12,press):mix(.25,-.12,press),fz*c-fx*s);t3.set(tx*c+tz*s,.1,tz*c-tx*s);
   e3.set(sign*mix(.45,.55,press),mix(-1,.5,press),mix(-.25,-.8,press));
   if(k<.6)f3.lerp(v.set(0,-1,.25),1-smooth(k,0,.6));
   const on=smooth(k,0,.35),A=side+'_UpperArm',F=side+'_Forearm',H=side+'_Hand';if(on<1)e3.normalize().lerp(bend(pose,A,F,H,n0),1-on);
@@ -130,8 +139,11 @@ export class Climb extends Held{
     const g=this.way.g;let b=-.60;while(b>-1.15&&!free(b))b-=.04;this.back=true;this.t=0;for(const s of this.soles)s.Q=null;this.way=wayUp(this.l,{k:1,hip:[0,b,this.S],speed:[0,0,0],S:this.S,feet:[1,-1].map(s=>({a:s*.11,b:b+(s===g?.12:.06),y:0,p:0,swing:false})),yaw:0,spin:0});this.t=this.way.time;this.off=[0,0,0];
   }
   /** Where the capsule is after dt more seconds. */
-  step(dt){
-    const r=this.root,t=this.t=clamp(this.t+(this.back?-.92:1)*dt,0,this.way.time),h=this.way.hips.at(t),p=this.place(h[0],h[1],h[2],v),k=1-smooth(t,0,.34),x=p.x+this.off[0]*k,feet=p.y-this.S+this.off[1]*k,y=this.l.kind==='over'&&t>this.way.quit?Math.max(feet,this.l.y):feet,z=p.z+this.off[2]*k;
+  step(dt,hold=false){
+    const stop=this.way.catchAt;
+    const catchable=hold&&!this.back&&stop!=null&&this.t<=stop;
+    this.hanging=catchable&&this.t+dt>=stop;
+    const r=this.root,t=this.t=clamp(this.t+(this.back?-.92:1)*dt,0,catchable?stop:this.way.time),h=this.way.hips.at(t),p=this.place(h[0],h[1],h[2],v),k=1-smooth(t,0,.34),x=p.x+this.off[0]*k,feet=p.y-this.S+this.off[1]*k,y=this.l.kind==='over'&&t>this.way.quit?Math.max(feet,this.l.y):feet,z=p.z+this.off[2]*k;
     if(dt>1e-6){r.vx=(x-r.x)/dt;r.vy=(y-r.y)/dt;r.vz=(z-r.z)/dt}r.x=x;r.y=y;r.z=z;return r;
   }
   draw(m,dt){
@@ -165,7 +177,17 @@ export class Climb extends Held{
     });
     way.hands.forEach((H,i)=>{const o=H.P.at(t);this.on[2+i]=smooth(t,H.on-H.rise,H.on)*(1-smooth(t,H.off,H.off+.25));this.place(o[0],o[1],o[2],v);m.toLocal(v,this.grasp[i]);lend(m,i?'R':'L',this.grasp[i],smooth(this.on[2+i],.55,1),this.give[i],dt)});
     way.hands.forEach((H,i)=>{
-      const side=i?'R':'L',k=this.on[2+i];w.copy(this.grasp[i]);setHand(m,side,H.x,w.clone(),k,-r[0],press);m.pose.grip(side,mix(.34,.42,k));
+      const side=i?'R':'L',k=this.on[2+i];w.copy(this.grasp[i]);
+      const stone=l.kind!=='tree';
+      // The path tracks the centre of a closed hand. A flat hand bears
+      // its weight nearer the wrist, the heel just above the edge.
+      if(stone)w.y-=(.016+.029*smooth(l.high,1.08,1.38))*smooth(k,.35,.95);
+      setHand(m,side,H.x,w.clone(),k,-r[0],press,.16,stone);if(l.kind==='tree')m.pose.grip(side,mix(.34,.42,k));
+      else{
+        ledgeGrip(m,side,l.top,k,t>H.off);
+        const f=m.pose[side+'hand'];
+        if(f&&way.catchAt!=null)f.catch=1-smooth(t,way.catchAt,way.catchAt+.13);
+      }
     });
   }
   /** Hands the body back to hero-motion.js, standing on both feet. */

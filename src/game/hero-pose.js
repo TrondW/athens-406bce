@@ -1,6 +1,7 @@
 // A skeleton as plain numbers. Everything is worked out in the body's own
 // space, feet at the origin and facing +z, and copied to the bones once.
 import {Quaternion,Vector3} from 'three';
+import {seatPads} from './hero-pad-contact.js';
 import {SIZE,SHAPES,alive,bend as bendHand,curl,grasp,handOf,within} from '../living/hands.js';
 
 const face=/Eye|Lip|lip|Canin|Mass|Nose|Jaw|Tongue|Cheek|Mouth|Brow|brow/,finger=/Finger/;
@@ -44,7 +45,11 @@ export class Pose{
       const palm=along.clone().cross(across).normalize().multiplyScalar(side==='L'?1:-1),fore=hand.P0.clone().sub(this.list[this.at[side+'_Forearm']].P0).normalize();
       for(const f of own){f.o.getWorldQuaternion(q);top.getWorldQuaternion(r).invert();f.Q0=q.clone().premultiply(r);f.q=f.q0.clone();f.up=f.joint?own.find(g=>g.n===f.n&&g.joint===f.joint-1):null}
       const model=handOf(side,n=>{const m=/Finger(\d)(\d?)/.exec(n);return (m?at(own.find(f=>f.n===+m[1]&&f.joint===+m[2]).o):this.list[this.at[`${side}_${n}`]].P0).toArray()});
-      this[side+'hand']={along,across,palm,fore,lies:['along','across','palm'].map(k=>new Vector3(...model[k])),knuckle:base(2).sub(hand.P0),model,own,now:Float32Array.from(SHAPES.slack),want:Float32Array.from(SHAPES.slack),asked:false,busy:0,fits:{},drawn:new Float32Array(SIZE),fresh:true};
+      // Last drawn finger offsets from the wrist, in metres along the resting
+      // hand's axes. Three xyz joints per finger, thumb first, then five tips
+      // at offset 45. hero-hand-contact.js turns them with the current wrist.
+      const places=new Float64Array(60);bendHand(model,SHAPES.slack,W,places,true);
+      this[side+'hand']={places,along,across,palm,fore,lies:['along','across','palm'].map(k=>new Vector3(...model[k])),knuckle:base(2).sub(hand.P0),model,own,now:Float32Array.from(SHAPES.slack),want:Float32Array.from(SHAPES.slack),asked:false,busy:0,fits:{},drawn:new Float32Array(SIZE),fresh:true};
     }
   }
   refresh(from=0,end=this.list[from].end){
@@ -112,14 +117,14 @@ export class Pose{
     return a.applyAxisAngle(d,phi*Math.max(0,Math.min(1,t)));
   }
   /** turn: how far the hand has come round to that, from 0 to 1. */
-  reach(side,goal,{elbow,fingers=null,thumb=null,turn=1}={}){
+  reach(side,goal,{elbow,fingers=null,thumb=null,turn=1,brace=0,seedGrip=false}={}){
     const target=_g.copy(goal),e=_pole.copy(elbow??_o.set(side==='L'?.5:-.5,-.7,-.5)),b=this.list[this.at[side+'_Hand']];_own.copy(b.q);
     if(turn<.85)e.copy(this._comes(side,goal,e,turn/.85));
-    if(turn<1)target.add(b.P).sub(this.hold(side,_c));
+    if(turn<1||seedGrip)target.add(b.P).sub(this.hold(side,_c));
     for(let i=0;i<3;i++){
       if(turn<1&&i){b.q.copy(_own);this.refresh(this.at[side+'_Hand'])}
       this.limb(side+'_UpperArm',side+'_Forearm',side+'_Hand',target,e);
-      if(fingers&&turn>0){_free.copy(b.Q);this.palm(side,fingers,thumb);if(turn<1)this.setQ(side+'_Hand',_free.slerp(b.Q,turn));this.spare(side)}
+      if(fingers&&turn>0){_free.copy(b.Q);this.palm(side,fingers,thumb);if(turn<1)this.setQ(side+'_Hand',_free.slerp(b.Q,turn));this.spare(side,brace)}
       target.add(goal).sub(this.hold(side,_c));
     }
     this.share(side);
@@ -134,9 +139,12 @@ export class Pose{
     const c=_c.dot(_a)+_d.dot(_b),s=_w.dot(_c.cross(_a))+_w.dot(_d.cross(_b));out.turn=Math.atan2(s,c);return out;
   }
   /** As Rig.spare() in folk-clips.js: no wrist goes farther than wrists do. */
-  spare(side){
+  spare(side,brace=0){
     let k=this.wrist(side);const t=clamp(k.turn,-TURN,TURN);if(t!==k.turn){this.bend(side+'_Hand',_w,t-k.turn);k=this.wrist(side)}
-    const a=clamp(k.bent,-1.08,1.08),o=clamp(k.out,-.35,.56);if(a===k.bent&&o===k.out)return;
+    // A loaded handle calls for a straighter wrist. Limit each
+    // iteration so the next elbow solve can recover the grip centre.
+    const bend=1.08-.69*brace;
+    const a=clamp(k.bent,-bend,bend),o=clamp(k.out,-.35+.11*brace,.56-.35*brace);if(a===k.bent&&o===k.out)return;
     _c.copy(_X).multiplyScalar(Math.cos(a)*Math.cos(o)).addScaledVector(_Z,-Math.sin(a)*Math.cos(o)).addScaledVector(_Y,Math.sin(o)).normalize();this.turn(side+'_Hand',_t.setFromUnitVectors(_c,_w));
   }
   /** As Rig.share(): elbow and shoulder take over what a forearm cannot turn. */
@@ -151,12 +159,30 @@ export class Pose{
   /** Round a shaft or a handle r thick from its middle. */
   clasp(side,r){const h=this[side+'hand'];h.want.set(h.fits[r]??=grasp(h.model,r));h.asked=true}
   /** The hands nobody has asked for anything hang, tighter the harder he works. */
-  slack(tight=0){for(const s of SIDES){const h=this[s+'hand'];if(!h.asked)curl(.36+tight*.36+(s==='R'?.03:0),h.want)}}
+  slack(tight=0){
+    for(const s of SIDES){
+      const h=this[s+'hand'];if(h.asked)continue;
+      // A loose cup even at speed. The forefinger hangs longer than the
+      // others so the thumb and finger do not pinch together on every stride.
+      curl(.27+tight*.24+(s==='R'?.02:0),h.want);
+      h.want[1]-=3;h.want[2]-=4;
+    }
+  }
   /** Bring the fingers on by dt seconds. t: his clock, step: his place in the stride or -1. */
   settle(dt,t=0,step=-1){
     for(let i=0;i<2;i++){
-      const h=this[SIDES[i]+'hand'],e=h.fresh?1:1-Math.exp(-13*dt),{now,want,drawn,own}=h;h.fresh=false;for(let j=0;j<SIZE;j++)now[j]+=(want[j]-now[j])*e;
-      h.busy+=((h.asked?1:0)-h.busy)*e;h.asked=false;drawn.set(now);alive(drawn,LYKOS,i,t,step,1-.88*h.busy);bendHand(h.model,within(drawn),W,places);
+      const h=this[SIDES[i]+'hand'],e=h.fresh?1:1-(1-(h.contact??0))*Math.exp(-13*dt),{now,want,drawn,own}=h;h.fresh=false;h.contact=0;for(let j=0;j<SIZE;j++)now[j]+=(want[j]-now[j])*e;
+      h.busy+=((h.asked?1:0)-h.busy)*e;h.asked=false;drawn.set(now);alive(drawn,LYKOS,i,t,step,1-.88*h.busy);if(h.load){
+        const previous=h.padPose??=new Float32Array(SIZE);
+        seatPads(this,SIDES[i],h,drawn);
+        // A change of support should not flex one joint through the full
+        // available range in one picture. Let extension clear the ledge first.
+        if(h.bearing)for(let j=0;j<SIZE;j++)drawn[j]=clamp(drawn[j],previous[j]-800*dt,previous[j]+480*dt);
+        // Resume the free motion from the shape that actually touched
+        // the wall, not from a hidden fist under the pressure solve.
+        previous.set(drawn);now.set(drawn);h.bearing=true;
+      }else h.bearing=false;
+      bendHand(h.model,within(drawn),W,h.places,true);
       const Q0=this.list[this.at[SIDES[i]+'_Hand']].Q0;
       for(const f of own){const o=12*f.n+4*f.joint;if(f.up)_t.set(W[o-4],W[o-3],W[o-2],W[o-1]).multiply(f.up.Q0);else _t.copy(Q0);f.q.copy(_t.invert()).multiply(_u.set(W[o],W[o+1],W[o+2],W[o+3]).multiply(f.Q0))}
     }
@@ -174,7 +200,7 @@ export class Pose{
   }
 }
 // An arm folds a little closer than a leg: with 23 degrees his hand came up to 12 cm off the edge he pulls himself up on.
-const TURN=2.23,FOLDS=Math.cos(23*Math.PI/180),FOLDS_ARM=Math.cos(18*Math.PI/180),LYKOS=406,SIDES=['L','R'],W=new Float64Array(60),places=new Float64Array(60),clamp=(v,a,b)=>v<a?a:v>b?b:v,_lies={bent:0,out:0,turn:0};
+const TURN=2.23,FOLDS=Math.cos(23*Math.PI/180),FOLDS_ARM=Math.cos(18*Math.PI/180),LYKOS=406,SIDES=['L','R'],W=new Float64Array(60),clamp=(v,a,b)=>v<a?a:v>b?b:v,_lies={bent:0,out:0,turn:0};
 const _w=new Vector3(),_X=new Vector3(),_Y=new Vector3(),_Z=new Vector3(),_own=new Quaternion(),_free=new Quaternion(),_Qf=new Quaternion(),_Qh=new Quaternion();
 const _pole=new Vector3(),_free3=new Vector3(),_a=new Vector3(),_b=new Vector3(),_c=new Vector3(),_d=new Vector3(),_e=new Vector3(),_g=new Vector3(),_h=new Vector3(),_k=new Vector3(),_o=new Vector3(),_s=new Vector3(),
   _t=new Quaternion(),_u=new Quaternion(),_m=new Quaternion(),_n=new Quaternion(),bx=new Vector3(),by=new Vector3(),bz=new Vector3();

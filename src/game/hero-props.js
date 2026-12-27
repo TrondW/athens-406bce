@@ -7,10 +7,10 @@ import {BUNDLE,CUP,FLASK,LEANS,LOAF} from './hero-hold.js';
 import {GRIPS} from './hero-pinch.js';
 import {Group,Matrix4,Mesh,MeshPhysicalMaterial,MeshStandardMaterial,Quaternion,Vector3} from 'three';
 
-const crust=[.235,.098,.030],crumb=[.60,.385,.185],soot=[.030,.026,.023],clay=[.46,.20,.093],hide=[.17,.085,.036],linen=[.40,.235,.10],silver=[.60,.59,.55],wine=[.10,.012,.025],bone=[.62,.56,.43];
+const crust=[.235,.098,.030],crumb=[.60,.385,.185],soot=[.030,.026,.023],clay=[.46,.20,.093],hide=[.17,.085,.036],linen=[.40,.235,.10],silver=[.40,.395,.366],wine=[.10,.012,.025],bone=[.62,.56,.43];
 // 18 mm: a drachma. Smaller ones he has too, but nobody would see them.
 const coin=(T,k,x,y,z,r=.009,tilt=0)=>{const g=new T.CylinderGeometry(r,r*.97,.0026,20),e=new T.TorusGeometry(r*.94,.0005,4,20).rotateX(Math.PI/2);for(const [q,h] of [[g,0],[e,.0013]])k.add(q,silver,[x,y+h,z],[tilt,0,tilt*.6],1,.05,.02)};
-const PALM=[[.004,.0012,-.004,.06],[-.013,.0030,.010,-.20],[.014,.0040,.013,.24]];
+const PALM=[[.004,.0052,-.004,.06],[-.013,.0040,.010,-.20],[.014,.0050,.013,.24]];
 /**
  * A round flat wheat loaf, scored before the oven into eight, so that it breaks by hand. from, to: which part of the round there
  * is, in radians; inner, outer: how far from the middle. Where it has been torn the crumb shows. Its middle is at 0, thin along y.
@@ -74,15 +74,73 @@ export function pinched(pose,side,name,out){
 export class HeroProps{
   constructor(body){this.body=body;this.made=new Map();this.group=new Group();this.group.name='hero-props';this.loading=null;this.any=false;body?.root?.add?.(this.group)}
   /** The workshop comes when it is first wanted; until then his hand is empty. */
-  load(){return this.loading??=Promise.all([import('three'),import('../world/small-kit.js'),import('../world/house-fronts.js')]).then(([T,{kit},{goodsMaterial}])=>{this.T=T;this.kit=kit;this.goods=goodsMaterial();this.metal=new MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.30});this.wet=new MeshPhysicalMaterial({color:0xcfe6ea,roughness:.02,metalness:.35,transparent:true,opacity:.62,clearcoat:1,depthWrite:false})}).catch(e=>{this.loading=null;console.warn('[hero] his hands stay empty',e.message)})}
+  load(){return this.loading??=Promise.all([import('three'),import('../world/small-kit.js'),import('../world/house-fronts.js')]).then(([T,{kit},{goodsMaterial}])=>{this.T=T;this.kit=kit;this.goods=goodsMaterial();this.metal=new MeshStandardMaterial({vertexColors:true,metalness:.76,roughness:.42});this.wet=new MeshPhysicalMaterial({color:0xd0dfdb,roughness:.09,metalness:0,ior:1.333,transparent:true,opacity:.25,clearcoat:.3,depthWrite:false})}).catch(e=>{this.loading=null;console.warn('[hero] his hands stay empty',e.message)})}
   _mesh(side,name){
     const key=side+name;let m=this.made.get(key);if(m||!this.kit)return m;
     if(name==='water'){
-      // What he holds of it: a small round of water with a rim that lies on the hands, and four drops on their way down.
-      const g=new this.T.SphereGeometry(.044,28,8,0,Math.PI*2,0,Math.PI*.5).scale(1.02,.13,.98);m=new Mesh(g,this.wet);const d=new this.T.SphereGeometry(.0042,8,6).scale(.8,1.5,.8);for(let i=0;i<6;i++)m.add(new Mesh(d,this.wet));
+      // Wet skin carries the sheen. Escaping drops run off the palm
+      // edges, leaving open air between the fingers.
+      m=new Group();
+      const d=new this.T.SphereGeometry(.0025,8,6).scale(.8,1.5,.8);
+      for(let i=0;i<6;i++)m.add(new Mesh(d,this.wet));
+      const film=this.wet.clone();
+      film.opacity=.073;
+      const pool=new Mesh(new this.T.SphereGeometry(1,28,12),film);
+      m.add(pool);
     }
     else{const other=this.made.get((side==='L'?'R':'L')+name),geo=other?.geometry??(()=>{const k=this.kit('hero/'+name),own=shapes[name](this.T,k),g=own?.isBufferGeometry?own:k.done(),G=GRIPS[name];if(/^(cup|wine|flask)$/.test(name)){const [x,y,z]=(name==='flask'?FLASK:CUP).at;g.translate(-x,-y,-z).rotateY(-LEANS).translate(x,y,z)}if(G?.at)g.applyMatrix4(_m.compose(_a.set(...G.at),_q.setFromUnitVectors(_y.set(0,1,0),_z.set(...G.n)),_x.set(1,1,1)));return g})();m=new Mesh(geo,/^coin|^one|^two/.test(name)?this.metal:this.goods);m.castShadow=true;m.userData.castShadow=true}
     m.receiveShadow=true;m.frustumCulled=false;m.name='hero-'+name;m.visible=false;this.group.add(m);this.made.set(key,m);return m;
+  }
+  // For the untargeted practice pickup only. Authored objects and
+  // their collection callbacks stay under the control of the story.
+  groundPiece(h){
+    const g=h.gesture,m=h.motion;
+    if(!g?.piece||!h.embodied)return;
+    if(g.t>1.32){
+      if(g.t>=2.74&&g.t<=2.95)this.storePiece(h,g);
+      return;
+    }
+    const piece=this._mesh('R','bit');
+    if(!piece)return;
+    const target=g.piece;
+    m.toLocal(target,_a);_a.y-=.0095;
+    if(_a.z<.1||_a.lengthSq()>.58*.58)return;
+    if(!target.rotation){
+      target.rotation=new Quaternion();
+      piece.geometry.computeBoundingBox();
+      target.floor=-piece.geometry.boundingBox.min.y;
+    }
+    // This geometry is authored in hand coordinates. Interpolate
+    // its centre instead of sweeping round the origin at the wrist.
+    _b.fromArray(GRIPS.bit.at);_b.x=-_b.x;
+    _a.y+=target.floor+_b.y;
+    // The thumb closes first. Let the piece turn into the pinch and
+    // rise off its resting face over the following tenth of a second.
+    const u=Math.max(0,Math.min(1,(g.t-1.02)/.13)),k=u*u*(3-2*u);
+    if(g.t<=1.02){piece.position.copy(_a);piece.quaternion.identity();piece.scale.set(-1,1,1)}
+    else{
+      piece.position.add(_z.copy(_b).applyQuaternion(piece.quaternion)).lerp(_a,1-k);
+      piece.quaternion.slerp(target.rotation,1-k);
+    }
+    piece.position.sub(_b.applyQuaternion(piece.quaternion));
+    piece.visible=true;this.any=true;
+  }
+  storePiece(h,g){
+    const bag=h.body.root.getObjectByName('hero-bag'),piece=this._mesh('R','bit');
+    if(!bag?.visible||!piece)return;
+    const target=g.piece;
+    _b.fromArray(GRIPS.bit.at);_b.x=-_b.x;
+    if(g.t<=2.80&&piece.visible){
+      (target.last??=new Vector3()).copy(_b).applyQuaternion(piece.quaternion).add(piece.position);
+      (target.rotation??=new Quaternion()).copy(piece.quaternion);
+    }
+    if(g.t<=2.80||!target.last)return;
+    const u=Math.min(1,(g.t-2.80)/.15);
+    piece.quaternion.copy(target.rotation);
+    piece.position.copy(target.last).lerp(bag.position,u);
+    piece.position.y+=u*((1-u)*.110-.047);
+    piece.position.sub(_b.applyQuaternion(piece.quaternion));
+    piece.visible=true;this.any=true;
   }
   /** His face has tilted his neck since then, and his arms hang on it: what is in his hands goes along with them. */
   again(pose){if(this.any){pose.things=this.last;this.draw(pose)}}
@@ -94,7 +152,18 @@ export class HeroProps{
       const m=this._mesh(side,name);if(!m)continue;m.visible=true;
       if(side==='both'){
         const {full=1,t=0}=pose.water??{};pose.hold('L',_a,.004);pose.hold('R',_b,.004);m.position.copy(_a).add(_b).multiplyScalar(.5);const r=Math.sqrt(Math.max(.02,full));m.position.y+=.012*r-.004;m.quaternion.identity();m.scale.set(r,1,r);m.visible=full>.04;
-        m.children.forEach((d,i)=>{const u=(t*1.9+i*.381)%1,s=i%2?1:-1;d.scale.set(1/r,1,1/r);d.position.set((s*(.018+.013*(i%3)))/r,-.040-4.9*u*u*.27,(.020-.022*(i%3))/r);d.visible=full>.12||u>.3});continue;
+        m.children.forEach((d,i)=>{
+          if(i===6){
+            // The raised outer edges hold a shallow sip. The near edge
+            // drains first when the fingers tip towards the mouth.
+            const tip=Math.max(0,Math.min(1,(t-1.32)/.8));
+            d.scale.set(.040,.007*r,.033);
+            d.position.set(0,-.021+.004*Math.sin(t*8),-.009+.014*tip);
+            d.rotation.x=.08*Math.sin(7*t);
+            d.visible=full>.14;
+            return;
+          }
+          const u=(t*1.9+i*.381)%1,s=i%2?1:-1;d.scale.set(1/r,1,1/r);d.position.set((s*(.018+.013*(i%3)))/r,-.040-4.9*u*u*.27,(.020-.022*(i%3))/r);d.visible=full>.12||u>.3});continue;
       }
       const h=pose[side+'hand'],b=pose.list[pose.at[side+'_Hand']];_q.copy(b.Q).multiply(_m1.copy(b.Q0).invert());
       _z.copy(h.along).applyQuaternion(_q);_y.copy(h.palm).applyQuaternion(_q);_x.crossVectors(_y,_z).normalize();_z.crossVectors(_x,_y).normalize();

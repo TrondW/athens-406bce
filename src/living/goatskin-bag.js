@@ -53,7 +53,7 @@ export function goatskinBag(){
 }
 
 /** weights: what all of it hangs on, [[joint, 1]]. */
-export function sewnBag(G,{hide=0x8a5a34,lid=0x6d4224,thong=0x4c2c18,bone=0xcdbb92,bronze=0x9a7434,weights=[[0,1]],strigil=true}={}){
+export function sewnBag(G,{hide=0x8a5a34,lid=0x6d4224,thong=0x4c2c18,bone=0xcdbb92,bronze=0x9a7434,weights=[[0,1]],strigil=true,hinge=null}={}){
   const V=T.Vector3,c=x=>new T.Color(x),A=c(hide),L=c(lid),e=1e-3,a=new V(),b=new V(),p0=new V(),N=(at,u,t,out,sign=1)=>{at(u+e,t,a).sub(at(u-e,t,b));const du=a.clone();at(u,Math.min(1,t+e),a).sub(at(u,Math.max(0,t-e),b));return out.crossVectors(du,a).normalize().multiplyScalar(sign)};
   // ---- the pouch: two halves sewn at the sides, the seam turned out; inside it is dark ----
   const M=40,K=72,grid=[];
@@ -69,6 +69,7 @@ export function sewnBag(G,{hide=0x8a5a34,lid=0x6d4224,thong=0x4c2c18,bone=0xcdbb
   }
   G.sheet(grid,{levels:[[1,1],[1,2],[4,4]]});
   // ---- the flap, with a face, an edge and a back ----
+  if(hinge)hinge.face=G.n;
   const m=22,n=26,H=.0026,face=[],back=[],rim=[],gap=(u,t)=>Math.max(.0002,Math.min((1-Math.abs(u))*.066,(1-t)*.115)),at=(i,j)=>{const u=i/n*2-1,t=j/m,p=flapAt(u,t),q=N(flapAt,Math.min(.98,Math.max(-.98,u)),Math.min(.98,Math.max(.02,t)),new V(),-1);return {p,q,u,t}};
   const cell=(o,lift,sign,light)=>({p:o.p.clone().addScaledVector(o.q,lift),n:o.q.clone().multiplyScalar(sign),colour:L,u:o.u*.075,v:o.t*.12,edge:1-Math.min(1,gap(o.u,o.t)/.03),half:.03,dust:.10,shade:light,weights,stitch:1});
   for(let i=0;i<=n;i++){const f=[],k=[];for(let j=0;j<=m;j++){const o=at(i,j);f.push(cell(o,H,1,1));k.push({...cell(o,0,-1,.35),stitch:0})}face.push(f);back.push(k)}
@@ -76,10 +77,13 @@ export function sewnBag(G,{hide=0x8a5a34,lid=0x6d4224,thong=0x4c2c18,bone=0xcdbb
   const loop=[];for(let j=0;j<=m;j++)loop.push([0,j]);for(let i=1;i<=n;i++)loop.push([i,m]);for(let j=m-1;j>=0;j--)loop.push([n,j]);
   loop.forEach(([i,j],k)=>{const o=at(i,j),x=at(...loop[Math.max(0,k-1)]).p,y=at(...loop[Math.min(loop.length-1,k+1)]).p,out=new V().crossVectors(y.clone().sub(x),o.q).normalize();rim.push([0,.35,.75,1].map((f,r)=>({p:o.p.clone().addScaledVector(o.q,H*f).addScaledVector(out,[0,.0008,.0008,0][r]),n:out.clone().multiplyScalar([.6,1,.9,.4][r]).addScaledVector(o.q,[-.8,0,.5,.9][r]).normalize(),colour:L,u:k*.005,v:f*.003,edge:.95,half:.03,dust:.05,shade:[.5,.9,1.05,1.05][r],weights,stitch:0})))});
   G.sheet(rim,{levels:[[1,1],[2,3],null]});
+  if(hinge)hinge.edge=G.n;
   // ---- a bone toggle in a loop of thong ----
   const tip=flapAt(0,.93),low=-.137,z=front(0,low),bz=z+.0060;
   G.solid(new T.CapsuleGeometry(.0040,.020,4,10).rotateZ(PI/2),new T.Matrix4().makeTranslation(0,low,bz),{colour:bone,weights,most:1});
+  if(hinge)hinge.loop=G.n;
   for(const s of [-1,1])G.thong([new V(s*.0045,tip.y+.010,tip.z+.0030),new V(s*.0050,tip.y-.006,tip.z+.0045),new V(s*.0048,low+.002,bz+.0052),new V(s*.0030,low-.005,bz+.0010),new V(0,low-.003,z+.0006)],{wide:.0030,thick:.0022,colour:thong,weights,n:14,levels:2});
+  if(hinge)hinge.end=G.n;
   for(const s of [-1,1])G.thong([new V(s*.001,low,bz+.0041),new V(s*.0012,low-.0046,bz),new V(s*.0008,low-.001,z)],{wide:.0026,thick:.0020,colour:thong,weights,n:6,levels:1});
   // ---- a tab on each side holds a ring ----
   // From the front over the wire of the ring to the back, sewn down on both sides of the seam.

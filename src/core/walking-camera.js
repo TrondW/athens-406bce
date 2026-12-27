@@ -76,8 +76,11 @@ export class WalkingCamera {
     const vigor = Math.min(1, distance / dt / walker.sprintSpeed);
     const strength = walker.isCrouching ? .36 : .32 + .68 * vigor;
     this.weight = settle(this.weight, strength * Math.min(1, distance / dt), 18, dt);
-    const transfer = Math.sin(bobPhase) * this.weight;
-    const heave = -Math.cos(2 * bobPhase) * this.weight;
+    // The stride clock advances from the travelling feet, including starts
+    // and braking. A second metronome beats against the visible arm swing.
+    const phase = walker.hero?.embodied ? walker.hero.motion.phase * Math.PI * 2 : bobPhase;
+    const transfer = Math.sin(phase) * this.weight;
+    const heave = -Math.cos(2 * phase) * this.weight * (walker.hero?.embodied ? .69 : 1);
     const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
     const side = .015 * transfer + .003 * this.turn;
     // The visitor's comfort setting scales sway and roll. Stair smoothing

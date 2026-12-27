@@ -63,15 +63,23 @@ export function swims(pose,{S,phase=0,lie=1,time=0}){
     // ---- arms: over the water and long through it; or the forearms in flat eights, the palms leaning into each sweep ----
     const v=ARM.at(phase+(x>0?0:.5)),s=pose.P(side+'_UpperArm'),o=TAU*(time*.92)+(x>0?0:.35),out=Math.sin(o);
     b.set(s.x+x*v[0],S+v[1],s.z+v[2]);e.set(s.x+x*(.115+.165*out),S-.155+.035*Math.sin(2*o),s.z+.34-.05*out);b.lerp(e,up);
-    e.set(x*mix(.75,.72,up),mix(mix(.15,1.15,v[6]),-.80,up),mix(-.15,-.35,up));
+    e.set(x*mix(.75,.72,up),mix(mix(.15,1.72,v[6]),-.80,up),mix(-.15+.68*v[6],-.35,up));
     f.set(x*mix(v[3],.18+.62*out,up),mix(v[4],-.10,up),mix(v[5],1,up));th.set(-x,mix(0,.62*Math.cos(o),up),mix(.12,.1+.5*out,up));
-    pose.reach(side,b,{elbow:e,fingers:f,thumb:th});
+    // Recover from the elbow. Lead the outstretched hand down into
+    // the sea with the forearm instead of folding the wrist backwards.
+    const fore=side+'_Forearm',hand=side+'_Hand';
+    f.normalize();
+    goal.copy(b).addScaledVector(f,-.078);
+    pose.limb(side+'_UpperArm',fore,hand,goal,e);
+    goal.subVectors(pose.P(hand),pose.P(fore)).normalize();
+    f.lerp(goal,.58+.16*v[6]*lie).normalize();
+    pose.reach(side,b,{elbow:e,fingers:f,thumb:th,brace:.79,seedGrip:true});
   }
 }
 // One arm, from the hand going in: outwards of the shoulder, over the water, ahead of the shoulder; which way the fingers point (out, up, ahead); how far the elbow is lifted.
 const ARM=new Round([
   [.00, .010,-.03, .54, .00,-.20, 1.0,.35],[.12, .010,-.12, .56, .00,-.30, 1.0,.20],[.27, .055,-.38, .40, .00,-.90, .45,.05],[.42,-.015,-.52, .06, -.10,-1.0,.05,.05],
-  [.55, .055,-.34,-.33, .00,-.75,-.60,.20],[.64, .125,-.05,-.40, .10,-.45,-.90,.75],[.73, .235, .17,-.22, .20,-.90,-.25,1.0],[.83, .255, .25, .08, .05,-.62, .75,1.0],[.93, .115, .14, .40, .00,-.32, 1.0,.75]]);
+  [.55, .055,-.34,-.33, .00,-.75,-.60,.20],[.64, .125,-.05,-.40, .10,-.45,-.90,.75],[.73, .265, .075,-.22, .20,-.90,-.25,1.0],[.83, .305, .095, .08, .05,-.62, .75,1.0],[.93, .135, .09, .40, .00,-.32, 1.0,.75]]);
 
 // ---- Lykos ----
 /** Something in his arms or a horse by the rein: so far he goes in, and no further. */

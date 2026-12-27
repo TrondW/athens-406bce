@@ -1,3 +1,4 @@
+import {restHands,ledgeGrip} from './hero-handcraft.js';
 // Lykos on his feet. Takes the capsule's movement and gives a whole body:
 // which foot is down and stays down, when the next one lifts, how high the
 // ground is under each, how the trunk leans, and where he looks. A foot on the
@@ -347,7 +348,10 @@ export class HeroMotion{
     // Nearly right about there are two ways round. He keeps to one: the way he turns already, or away from the foot that lands next.
     if(Math.abs(gap)>2){this.side||=Math.abs(this.spin)>1?Math.sign(this.spin):Math.abs(gap)>2.7?-this._pivot(speed):Math.sign(gap);if(gap*this.side<0)gap+=this.side*TAU}else this.side=0;
     let now=gap;
-    if(speed>1.2*k&&s.aim!=null&&!held){ // at speed he cannot face far from the way he is carried
+    // The chase camera can let him turn into the run. In his eyes a
+    // backwards stride must keep facing the view, including exactly pi
+    // where wrapping the velocity twice could send him a whole turn round.
+    if(!s.viewHeld&&speed>1.2*k&&s.aim!=null&&!held){
       const way=wrap(Math.atan2(s.vx,s.vz)-this.yaw),far=mix(Math.PI,.95,smooth(body,1.2,4.4));let off=gap-way;off-=TAU*Math.round(off/TAU);if(Math.abs(off)>2.6&&this.side&&off*this.side<0)off+=this.side*TAU;
       now=way+clamp(off,-far,far);
     }
@@ -532,6 +536,18 @@ export class HeroMotion{
     {const d=this.slowing.x,after=Math.max(0,this.slowed-.6*d),[t,l,r]=this.sways,big=smooth(this.slowed,.5,3);t.to(-.17*smooth(d,3.5,12)+.10*smooth(after,1,5),11,.62,dt);l.to(.15*Math.min(1,d/13),6.2,.40,dt);r.to(.13*Math.min(1,d/13),6.9,.40,dt);
       if(Math.abs(t.x)>1e-4){pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(0,0,.22*t.x)));pose.bend('Pelvis',X,t.x*.35);pose.bend('Spine',X,t.x*.25);pose.bend('Spine1',X,t.x*.25);pose.bend('Spine2',X,t.x*.15);pose.bend('Neck',X,-t.x*.4);pose.bend('Head',X,-t.x*.35)}
       for(const [S,a] of [['L',l.x],['R',r.x]])if(Math.abs(a)>1e-4){pose.bend(S+'_UpperArm',X,-a);pose.bend(S+'_Forearm',X,-.55*Math.max(0,a))}}
+    // Give the whole swing room to pass the thigh. Pushing the hand out
+    // only at contact made it jerk sideways twice a stride.
+    // At rest leave room at the elbow for the blouse but let the wrist
+    // fall back under it. Follow the gait blend through the last step.
+    // The draped mantle has its own elbow and gathering poses. A second
+    // swing there lifts the wool away from the knee and exposes the strap.
+    const room=pose.wrapped?0:mix(.064,.090+.029*wT,this.go)*(1-this.air)*(1-this.burden.x);
+    if(room>.001){
+      const tuck=.28*(1-this.go)*room;
+      pose.bend('L_UpperArm',Z,room);pose.bend('R_UpperArm',Z,-room);
+      pose.bend('L_Forearm',Z,-tuck);pose.bend('R_Forearm',Z,tuck);
+    }
     // Tired he lets shoulders and head hang; a load before him he bears against with his back.
     // What hangs from his right hand draws that shoulder down; he leans to the other side against it, and his free arm stands off.
     if(hung>.01){const h=hung*(1-this.air),l=h*(1-.5*this.crouch);pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(.014*l,0,0)));for(const [n,x] of [['Spine',.030],['Spine1',.036],['Spine2',.026],['Neck',-.045],['Head',-.040]])pose.bend(n,Z,-x*l);pose.bend('R_Clavicle',Z,.07*h);pose.bend('L_Clavicle',Z,.03*h);pose.bend('L_UpperArm',Z,.17*h)}
@@ -574,7 +590,7 @@ export class HeroMotion{
     this.tight=Math.max(gR,this.air*.4);
   }
   /** The fingers, last of all, when everybody who has something for a hand to do has said so. */
-  hands(dt){const {pose}=this;pose.slack(this.tight??0);this.tight=0;pose.settle(dt,this.time,this.moving&&!(this.air>.5)?this.phase:-1)}
+  hands(dt){const {pose}=this;pose.slack(this.tight??0);restHands(pose,this.time,this.tight??0);this.tight=0;pose.settle(dt,this.time,this.moving&&!(this.air>.5)?this.phase:-1)}
   /** On a horse, getting on or off: horse-rider.js. */
   ride(dt,horse,look){this.move=this._move=null;this.soft.forget();ride(this,dt,horse,look)}
   /** The rein in his right hand while the horse walks beside him. */
@@ -739,17 +755,23 @@ export class HeroMotion{
       const [a,b]=this.feet,on=f=>f.A.z,front=on(a)>=on(b)?a:b;this._keep((Math.max(this.strides?duty-.47:0,duty*clamp((this.contact(step,duty)-on(front))/Math.max(.05,2*step*duty),.03,.35))-front.offset+1)%1); // the farther before him it comes down, the earlier in his stride; never so early that the other one would have to stand already
     }
     for(const f of this.feet){
-      if(airborne){f.mode='air';f.p0=2;continue}
+      if(airborne){f.mode='air';f.p0=2;f.recoverStep=null;continue}
       if(this.about&&f.mode!=='air'){this._aboutFoot(f,f.sign>0?0:1,dt,s,ground);continue}
       if(f.mode==='air'){ // touch down where the foot is
         this.toWorld(f.A.x,f.A.z,f.P);f.yaw=this.yaw+f.sign*TOE*.6;f.a=0;
         // Out of a leap from the stride only the one before him comes down. The other is still behind him in the air, its heel up, and swings on from there.
-        if(this.strides&&(still?f.A.z<this.feet[f.sign>0?1:0].A.z:(this.phase+f.offset)%1>duty)){
+        // A running drop also lands on one foot. Locking the raised
+        // trailing sandal for one tick makes it dive and then scramble.
+        const drop=this.jolt?.drop;
+        const trailing=drop?.hero?.embodied&&drop.t<.08&&drop.hard>.35&&this.speed>1.8&&!still;
+        if((this.strides||trailing)&&(still?f.A.z<this.feet[f.sign>0?1:0].A.z:(this.phase+f.offset)%1>duty)){
           const a=f.aloft?Math.asin(clamp(v.set(0,0,1).applyQuaternion(q.copy(f.aloft).multiply(this.pose.list[this.pose.at[f.side+'_Foot']].Q0_??=this.pose.list[this.pose.at[f.side+'_Foot']].Q0.clone().invert())).y,-1,1)):0,at=[0,0];let to=clamp(a,-1.45,.3);
           const low=(x,z)=>Math.min(this._ground(f,ground,x,z),this.y+.03*k); // not the ledge he has just leapt off
           this.toWorld(f.A.x,f.A.z,w);const room=this.y/k+f.A.y-low(w.x,w.z)/k-.035;while(ankleAt(to,at,0)[1]>room&&to<0)to=Math.min(0,to+.05); // no steeper than its toes have room
           this.toWorld(f.A.x-Math.sin(f.yaw-this.yaw)*at[0],f.A.z-Math.cos(f.yaw-this.yaw)*at[0],f.P);f.P.y=low(f.P.x,f.P.z);const h=this.y/k+f.A.y-at[1]-f.P.y/k;
-          if(h>.03){f.a=to;f.h=h;f.wrung=f.edge=false;f.up=f.tip0=0;(f.pace??=new Vector3()).set(s.vx,0,s.vz);(f.was_??=new Vector3()).set(f.P.x-s.vx*dt,f.P.y+h*k,f.P.z-s.vz*dt);this._pick(f,true);f.dabs=f.flew=true;continue} // it goes as fast as he does
+          if(h>.03){
+            if(trailing)f.recoverStep={vx:s.vx,vz:s.vz};
+            f.a=to;f.h=h;f.wrung=f.edge=false;f.up=f.tip0=0;(f.pace??=new Vector3()).set(s.vx,0,s.vz);(f.was_??=new Vector3()).set(f.P.x-s.vx*dt,f.P.y+h*k,f.P.z-s.vz*dt);this._pick(f,true);f.dabs=f.flew=true;continue} // it goes as fast as he does
         }
         this._down(f,ground);f.dabs=true;f.tip0=f.tipGoal=0;f.lays=1; // flat as it came down, not on the tips it left the ground from: its heel comes up again by and by
         if(!still){const p=(this.phase+f.offset)%1;if(p>duty){f.mode='lock'}}
@@ -875,6 +897,19 @@ export class HeroMotion{
         if(rise>.01){const s1=Math.sin(f.yaw),c1=Math.cos(f.yaw),q=(f.P.x-f.o.x)*s1+(f.P.z-f.o.z)*c1,hold=q>0?q*rise*(1-smooth(part,.10,.72)):0;f.P.x-=s1*hold;f.P.z-=c1*hold;f.a=mix(f.a,Math.max(f.a,-.12),rise*smooth(part,.05,.34));A[2]+=rise*.055*smooth(part,.35,.62)*(1-smooth(part,.70,1))} // and comes down on the tread from above
         // The nearer the ground, the more he goes for the place he has chosen.
         if(f.aims||f.keeps>.01){const q=smooth(part,.45,.95)*(f.aims?1:f.keeps);f.P.x=mix(f.P.x,X1+Math.sin(f.yaw)*f.shift,q);f.P.z=mix(f.P.z,Z1+Math.cos(f.yaw)*f.shift,q)}
+        // Carry the trailing ankle forward at the approach velocity
+        // before bringing it into the braking stride. The normal tread
+        // and toe checks below still clear any change of level.
+        if(f.recoverStep){
+          const r=f.recoverStep;
+          if(part>=.89||this.jolt.drop.t>.42)f.recoverStep=null;
+          else{
+            const k=1-smooth(part,0,.89);
+            f.P.x=mix(f.P.x,f.o.x+r.vx*f.age,k);
+            f.P.z=mix(f.P.z,f.o.z+r.vz*f.age,k);
+            A[2]+=.049*Math.sin(Math.PI*part)**2;
+          }
+        }
         // Middle and heel, where they are with the heel up, ball, and the tips of the toes.
         const over=d=>ground(f.P.x+Math.sin(f.yaw)*d,f.P.z+Math.cos(f.yaw)*d),up=Math.max(0,-f.a),cu=Math.cos(up),su=Math.sin(up),by=Math.hypot(f.P.x-f.o.x,f.P.z-f.o.z),fast=Math.max(0,(by-(f.by??by))/dt),far=.215+fast*.055,front=over(.17),ahead=over(far),back=over(.138-(up>.02?.200:.228)*cu);f.by=by;
         // Three places tell whether there is an edge at all; only then he feels for the others.
@@ -1215,7 +1250,10 @@ export class HeroMotion{
       const air=f.mode==='swing'||f.flew,bend=air?.17+.12*smooth(a,-.1,.3)+.3*smooth(-a,.6,1.4):Math.max(a<0?clamp(-a-f.tip,0,1.1):0,.14*smooth(a,.05,.3));
       // The toes leave the ground last: they stay bent until the ball is high enough for them.
       const last=air&&a<-.2?clamp(-a-f.tip-Math.asin(clamp((f.h+f.sunk)/FOOT.tip,0,1)),0,1.1):0;
-      f.toe=Math.max(last,(f.toe??0)+(bend-(f.toe??0))*ease(air?16:60,dt));
+      // At push-off a planted toe cannot lag behind the rising heel.
+      // Keep the easing as the sole releases or the toes relax.
+      const planted=f.mode==='lock'&&a<0?bend:0;
+      f.toe=Math.max(last,planted,(f.toe??0)+(bend-(f.toe??0))*ease(air?16:60,dt));
       pose.turn(f.side+'_Toe0',q.setFromAxisAngle(v.set(Math.cos(f.psi),0,-Math.sin(f.psi)),-f.toe));
     }
   }
@@ -1327,19 +1365,23 @@ export class HeroMotion{
     const {pose}=this;
     for(const [i,side,sign] of [[0,'L',1],[1,'R',-1]]){
       const h=this.palms[i],on=!!mv?.bears(i);
-      if(on&&!h.on){this.toWorld(...(p=>[p.x,p.z])(pose.hold(side)),h.P);h.P.y=mv.top+.045}
+      if(on&&!h.on){this.toWorld(...(p=>[p.x,p.z])(pose.hold(side)),h.P);h.top=mv.top;h.P.y=mv.top+.016}
       h.on=on;h.w+=((on?1:0)-h.w)*ease(on?26:12,dt);if(h.w<.02)continue;
       const goal=pose.hold(side).clone().lerp(this.toLocal(h.P,v),h.w);
-      pose.reach(side,goal,{elbow:new Vector3(sign*.8,.1,-.6),fingers:new Vector3(-sign*.25,-.25,1),thumb:new Vector3(-sign,.1,0)});
+      // Let the recorded forearm take over on release as the palm
+      // leaves the wall. Fading position alone leaves a twisted wrist.
+      pose.reach(side,goal,{turn:smooth(h.w,.05,.91),elbow:new Vector3(sign*.8,.1,-.6),fingers:new Vector3(-sign*.25,-.13,1),thumb:new Vector3(-sign,.1,0)});
+      ledgeGrip(this,side,h.top,h.w,!on);
     }
   }
   _hands(j){
     // On the edge while the weight comes over it. Over a wall the right arm keeps the balance.
     const on=smooth(j.u,.06,.22)*(1-smooth(j.u,.55,.78));if(on<.01)return;
     for(const [side,sign] of j.over?[['L',1]]:[['L',1],['R',-1]]){
-      this.toLocal(j.edge,v);v.x+=sign*.21;v.y+=.05;v.z+=.03;
+      this.toLocal(j.edge,v);v.x+=sign*.21;v.y-=.008;v.z+=.03;
       w.copy(this.pose.hold(side));w.lerp(v,on);u3.copy(w);
-      this.pose.reach(side,u3,{elbow:v.set(sign*.8,.1,-.6).clone(),fingers:v.set(-sign*.25,-.25,1).clone(),thumb:w.set(-sign,.1,0).clone()});
+      this.pose.reach(side,u3,{turn:j.u>.55?smooth(on,0,.82):1,elbow:v.set(sign*.8,.1,-.6).clone(),fingers:v.set(-sign*.25,-.25,1).clone(),thumb:w.set(-sign,.1,0).clone()});
+      ledgeGrip(this,side,j.edge.y,on,j.u>.55);
     }
   }
   _gaze(dt,s){

@@ -154,11 +154,11 @@ export class Stand{
     const {hero:h,rand,m}=this;for(const r of this.recent)r.t+=dt;if(!h?.walker)return;h.waits=99; // hero.js has a plainer round of three; this one takes its place
     // While he says something no hand is at his face: none goes up, and one that is there goes down.
     const says=(h.body?.face?.act?.speaking??0)>0,g=h.gesture;if(says&&g?.idle&&AT_FACE.test(g.name)&&!g.ends){g.ends=Math.min(g.time,g.t+.6);g.falls=!!gestures[g.name].down&&g.t>1}
-    const led=h.horse?.state==='led',free=still&&!says&&!h.horse?.ridden&&!h.horse?.busy&&!h.bed&&!h.gesture&&!h.held&&!h.locked&&!h.vault&&!h.swim?.on&&!h.talks?.length&&m.talking<.05&&h.walker._isGrounded&&this.quiet>1;
-    if(!free){if(!still||h.locked)this.next=Math.max(this.next,mix(3.5,5.5,.5));return}
+    const led=h.horse?.state==='led',free=still&&!h.doorReach&&!h.practice?.weight&&!h.inspection&&!says&&!h.horse?.ridden&&!h.horse?.busy&&!h.bed&&!h.gesture&&!h.held&&!h.locked&&!h.vault&&!h.swim?.on&&!h.talks?.length&&m.talking<.05&&h.walker._isGrounded&&this.quiet>1;
+    if(!free){if(!still||h.locked||h.inspection)this.next=Math.max(this.next,mix(3.5,5.5,.5));return}
     if((this.next-=dt)>0)return;
     const hour=h.walker.engine?.dateSpec?.localSolarHour??9,on=h.body?.wardrobe?.on??{},scene={hour,sun:!h.indoors&&hour>7&&hour<17.5,hot:!h.indoors&&hour>11&&hour<15.5,led,on,carry:this.carry,keeps:!!(m.pose.Lhand.holds||m.pose.Lhand.lent),holds:!!m.pose.Lhand.holds};
-    this.recent=this.recent.filter(r=>r.t<62);const may=HABITS.filter(n=>gestures[n]&&fits(n,scene)&&!this.recent.some(r=>r.n===n));
+    this.recent=this.recent.filter(r=>r.t<62);const may=HABITS.filter(n=>(!h.embodied||['about','belt','hip','wrist','dust'].includes(n))&&gestures[n]&&fits(n,scene)&&!this.recent.some(r=>r.n===n));
     if(!may.length){this.next=3;return}
     let sum=0;for(const n of may)sum+=gestures[n].often??1;let x=rand()*sum,name=may[0];for(const n of may)if((x-=gestures[n].often??1)<=0){name=n;break}
     // Either hand has its turn; on the hip it is the one over the leg that carries.

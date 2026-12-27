@@ -136,7 +136,11 @@ export async function buildStaff(ctx,make,grain){
     const flat=Math.hypot(H.x-F.x,H.z-F.z);H.y=F.y+Math.sqrt(Math.max(.4,GRIP.walk**2-flat*flat));
     if(borne<=0){if(prop>0){H.lerp(BEFORE,smooth(prop,0,1));D.copy(H).sub(F);const long=D.length();D.divideScalar(long);return Math.min(long,HIGH-.045)}D.copy(H).sub(F).normalize();aside();return GRIP.walk}
     // Under the mantle: the hand goes along a hand's breadth at most, and slides on the wood; never over its end.
-    const e=smooth(borne,0,1);a.copy(M);a.z+=clamp(.22*(F.z-M.z+.16),-.07,.05)*(go?1:0);H.lerp(a,e);if(prop>0)H.lerp(BEFORE,smooth(prop,0,1));a.copy(H);const most=HIGH-.100,much=H.distanceTo(F);
+    const e=smooth(borne,0,1);a.copy(M);a.z+=clamp(.22*(F.z-M.z+.16),-.07,.05)*(go?1:0);
+    // With the tip high on a tread, sliding the grip keeps the wrist
+    // off its lateral stop. Leave the planted foot of the staff alone.
+    a.y+=.12*smooth(closeGrip,0,1)*smooth(a.distanceTo(F),1.105,.976);
+    H.lerp(a,e);if(prop>0)H.lerp(BEFORE,smooth(prop,0,1));a.copy(H);const most=HIGH-.100,much=H.distanceTo(F);
     if(much>most){const y=H.y-F.y,wide=Math.hypot(H.x-F.x,H.z-F.z),k=y<most?Math.sqrt(most*most-y*y)/wide:.05;H.x=mix(F.x,H.x,k);H.z=mix(F.z,H.z,k);if(y>=most)H.y=F.y+most*.998;
       // Down a flight its foot is bound for a tread that he does not reach yet: the hand gives a little, the foot hangs in the air till he is there.
       if(c.copy(H).sub(a).length()>.12){H.copy(a).addScaledVector(c.normalize(),.12);c.copy(H).sub(F);const over=c.length();if(over>most)F.addScaledVector(c.divideScalar(over),over-most)}}
@@ -191,7 +195,12 @@ export async function buildStaff(ctx,make,grain){
     apart(F,D,smooth(w,.0,.15)*smooth(1-w,.0,.10));return g1;
   }
   function slung(){if(S.rest)S.rest(hF,hD);else{const back=pose.list[pose.at.Spine2];q.copy(back.Q).multiply(turn.copy(back.Q0).invert());hF.set(-.27,.54,-.27).sub(back.P0).applyQuaternion(q).add(back.P);hD.set(.55,1.03,.05).normalize().applyQuaternion(q)}}
+  // In the close view the hand can slide up to a palm higher on the
+  // wood. Blend the change when switching cameras during a stride.
+  let closeGrip=0;
   function follow(dt,m){
+    const nearHand=m?.jolt?.hero?.embodied?1:0;
+    closeGrip=first?nearHand:closeGrip+clamp(nearHand-closeGrip,-dt/.24,dt/.24);
     // He was moved by somebody else than his own walk: the ladder, the horse, the bed.
     still=m.time===time?still+dt:0;time=m.time;busy=taken()?busy+dt:0;calm=busy&&pose.Rhand.asked?0:calm+dt;rise=Math.abs(m.y-(high??m.y));high=m.y;
     pace+=(m.speed-pace)*(1-Math.exp(-6*dt));spot.visible=false;
@@ -243,13 +252,34 @@ export async function buildStaff(ctx,make,grain){
       const l=pose.Lhand,asks=asked;keep.forEach((k,i)=>was[i].copy(k.q));if(arm<1&&asks)held.set(l.want);S.at(hold,H);
       // Fingers square to the wood, thumb towards its top. Behind him the back of the hand looks at his own back.
       const f=c.set(mix(-.55,-.10,tr),mix(-.62,-1,tr),mix(1,.10,tr)).normalize();if(borne>0)f.lerp(g.set(-.62,.02,.78),smooth(borne,0,1));f.lerp(g.set(-.617,-.15,.307),back_);f.addScaledVector(D,-f.dot(D)*mix(.35,1,Math.max(tr,back_))).normalize();
+      // Let the wood cross the palm at the diagonal of the fitted
+      // grip. The elbow moves with the mantle as the pole swings.
+      const lineUp=mode==='walk'&&!asked&&home<=0?e*smooth(blend,0,1)*smooth(borne,0,1)*smooth(closeGrip,0,1):0;
+      if(lineUp){
+        a.copy(f).addScaledVector(D,-f.dot(D)).normalize().addScaledVector(D,.34).normalize();
+        f.lerp(a,lineUp).normalize();
+      }
       // With an empty hand behind him he goes round the bag and not through his hip.
       const bare=home>=1&&arm<1&&!asks;if(bare){pose.hold('L',P1);const s=pose.P('L_UpperArm');P2.set(Math.max(s.x+.215,P1.x),mix(P1.y,H.y,.40),s.z-.30);H.multiplyScalar(e*e).addScaledVector(P2,2*e*(1-e)).addScaledVector(P1,(1-e)**2)}
       pose.reach('L',H,{elbow:g.set(.26,-1,-.55).normalize().lerp(b.set(.508,.225,.525),back_),fingers:f.clone(),thumb:D.clone()});
+      // A wrist at its lateral stop cannot turn any farther. Shift the
+      // palm by at most 5.6 mm so the pinky and thumb share the load.
+      if(lineUp){
+        const wrist=pose.list[pose.at.L_Hand];
+        q.copy(wrist.Q).multiply(turn.copy(wrist.Q0).invert());
+        a.copy(l.palm).applyQuaternion(q);
+        const tilt=clamp(a.dot(D),0,.2)*lineUp;
+        if(tilt>.004){
+          H.addScaledVector(a,-tilt*.022).addScaledVector(b.copy(l.along).applyQuaternion(q),tilt*.017);
+          pose.reach('L',H,{elbow:g,fingers:f,thumb:D});
+        }
+      }
       if(e<1){const turned=bare?smooth(arm,0,.40):e;keep.forEach((k,i)=>k.q.copy(was[i].slerp(k.q,turned)));pose.refresh(pose.at.L_UpperArm)}
       // On its way over the back the arm may not reach quite as far as asked, one body more than another: then the wood is where the hand is.
       if(home>0&&home<1){const much=e*smooth(home,0,.10)*smooth(1-home,0,.14);pose.hold('L',a);S.at(hold,b);a.sub(b);if(much>0&&a.lengthSq()<.0225){F.addScaledVector(a,much);S.set(F,D)}}
       if(arm>.45||!asks)pose.clasp('L',radius(hold)*1.05);else if(asks)l.want.set(held);
+      // Oppose the shaft with the thumb at its first joint.
+      if(lineUp)l.want[19]=Math.min(58,l.want[19]+8*lineUp);
     }
     pose.Lhand.holds=mode==='walk'&&home<=0&&!asked;S.at(HIGH,stick);pose.stick=mode==='walk'&&home<=0?stick:null;
     // Kept in the world, so that a change of mode starts where it was.

@@ -14,7 +14,7 @@ export const actions=[
   ['act','Do the obvious thing: talk, take, buy, open, sit. Held: what else is possible','KeyE',2],
   ['more','What else is possible here','KeyR'],
   ['view','See Lykos, or see through his eyes','KeyV',11],
-  ['shoulder','Held: look about you. Tapped: past his other shoulder','KeyQ',5],
+  ['shoulder','In first person, inspect hands. Behind Lykos, hold to look around or tap to switch shoulders','KeyQ',5],
   ['behind','Look where he is going',null,3],
   ['map','Map','KeyN',9],
   ['walks','Guided walks','KeyO'],

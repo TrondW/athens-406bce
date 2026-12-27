@@ -51,15 +51,16 @@ export const shifts=(t,a=.006)=>[a*(go(t,2.1,2.6)-1.7*go(t,4.7,5.3)+1.2*go(t,7.0
  * it, the back stays up, the free hand is on the front thigh; and up again out of the front leg. What lies higher he takes with less of it.
  */
 function pick(c){
-  const {t}=c,[x,y,z]=near(c,-.09,.035,.40),low=clamp((.95-y)/.92),deep=low*low*(3-2*low),d=hold(t,.16,1.00,1.22,2.25),b=hold(t,.10,.95,1.20,2.15);
+  const eyes=c.m?.jolt?.hero?.embodied;
+  const {t}=c,[x,y,z]=near(c,eyes ? -.204 : -.09,.035,eyes ? .54 : .40),low=clamp((.95-y)/.92),deep=low*low*(3-2*low),d=hold(t,.16,1.00,1.22,2.25),b=hold(t,.10,.95,1.20,2.15);
   stands(c,{L:{x:.105,z:.02+.17*deep,yaw:.10},R:{x:-.125,z:-.08-.17*deep,yaw:.20}},{took:.30});
   look(c,-.10*hold(t,0,.22,1.30,1.7)+x*.3*b,(.34-.10*deep)*hold(t,0,.24,1.22,1.7));
   stoop(c,{down:.500*deep*d,fore:(.03-.015*deep)*d,side:-.015*d,bow:(.42+.31*deep)*b,turn:.22*b,roll:.03*deep*b,heel:{R:.98*deep*d}});
   trunk(c,{side:.10*deep*b});
-  if(deep>.35){const T={on:'L_Thigh',at:[.112,.575,.082],f:[-.62,-.72,.10],k:[-.55,.62,.45],g:.16,e:[.95,-.1,-.15]};hand(c,'L',[{t:.22},{t:.86,...T,arc:[.05,.02,.08]},{t:1.62,...T},{t:2.10}])}
+  if(deep>.35){const T={on:'L_Thigh',at:[.125,.575,.112],f:[-.62,-.72,.10],k:[-.55,.62,.45],g:.16,e:[.95,-.1,-.15]};hand(c,'L',[{t:.22},{t:.86,...T,arc:[.08,.02,.115]},{t:1.62,...T},{t:2.10,arc:[.08,.02,.085]}])}
   const f=[.10,-.92+.55*(1-low),.36+.5*(1-low)],k=[.95,.1,.1],what=c.what??'bit',shut=grip(what),pads=fine(what)?{pads:what}:{};
   if(t>1.02)took(c);if(t>1.02&&t<2.86)thing(c,'R',what);draws(c,1.96,2.56,2.90,3.40);
-  hand(c,'R',[{t:.26},{t:.96,on:'body',at:[x,y+.004-.014*(1-low),z],...pads,f,k,g:t<.90?.06:shut,e:[-.75,-.1,-.45],arc:[-.07,.02,.06]},{t:1.14,on:'body',at:[x,y+.006-.014*(1-low),z],...pads,f,k,g:shut},{t:2.06,at:[-.10,1.20,.33],f:[.35,-.10,.9],k:[.3,.95,0],g:shut,e:[-.6,-.8,-.05],arc:[-.05,0,.05]},{t:2.62,...BAG,g:shut,arc:[0,.03,.04]},{t:2.84,...IN,g:shut},{t:2.96,...IN,g:.2},{t:3.55,arc:[-.02,.03,.14]}]);
+  hand(c,'R',[{t:.26},{t:.96,on:'body',at:[x,y+.004-.014*(1-low),z],...pads,f,k,g:t<.90?.06:shut,e:[-.75,-.1,-.45],arc:[-.105,.02,.08]},{t:1.14,on:'body',at:[x,y+.006-.014*(1-low),z],...pads,f,k,g:shut},{t:2.06,at:[-.10,1.20,.33],f:[.35,-.10,.9],k:[.3,.95,0],g:shut,e:[-.6,-.8,-.05],arc:[-.05,0,.05]},{t:2.62,...BAG,g:shut,arc:[0,.03,.04]},{t:2.84,...IN,g:shut},{t:2.96,...IN,g:.2},{t:3.55,arc:[-.02,.03,.14]}]);
   look(c,0,.16*hold(t,1.75,2.0,2.1,2.4));
 }
 
@@ -136,12 +137,15 @@ export const gestures={
   // Coins: out of the fold at the belt, counted from the thumb into the other hand, given.
   pay:perform(4.0,c=>{
     const {t}=c,[x,y,z]=near(c,-.05,1.18,.50),n=hold(t,.75,1.10,1.95,2.25),d=hold(t,2.0,2.45,2.80,3.45),tick=beat(t,1.18,1.38)+beat(t,1.46,1.66)+beat(t,1.74,1.94);
+    // Raise the counted coins into view. Both hands share the offset
+    // until the right hand leaves with the payment.
+    const eyes=c.m?.jolt?.hero?.embodied,dy=eyes ? .085 : 0,dz=eyes ? .126 : 0;
     look(c,.07*n,.20*hold(t,0,.25,.5,.8)+.36*n-.04*hold(t,2.2,2.5,2.8,3.3),.03*n);stoop(c,{fore:.045*d,bow:.12*d,turn:.16*d});trunk(c,{bow:.08*n});
-    hand(c,'L',[{t:.42},{t:.95,at:[.070,1.170,.290],f:[-.52,.08,.85],k:[.82,.30,.45],g:'cupped',e:[.55,-.85,-.1]},{t:2.60,at:[.070,1.170,.290],f:[-.52,.08,.85],k:[.82,.30,.45],g:'cupped'},{t:3.45,on:'Spine',at:[.235,1.03,.06],f:[.05,-.95,.1],k:[-.5,.2,.8],g:t>3.3?.2:'cupped',e:[.8,-.5,-.2]},{t:3.9}]);
+    hand(c,'L',[{t:.42},{t:.95,at:[.070,1.170+dy,.290+dz],f:[-.52,.08,.85],k:[.82,.30,.45],g:'cupped',e:[.55,-.85,-.1]},{t:2.60,at:[.070,1.170+dy,.290+dz],f:[-.52,.08,.85],k:[.82,.30,.45],g:'cupped'},{t:3.45,on:'Spine',at:[.235,1.03,.06],f:[.05,-.95,.1],k:[-.5,.2,.8],g:t>3.3?.2:'cupped',e:[.8,-.5,-.2]},{t:3.9}]);
     // One coin after the other goes from the thumb into the palm; then all three lie in the hand that gives.
     const told=[1.28,1.56,1.84].filter(a=>t>a).length;if(told&&t<3.36)thing(c,'L',['one','two','coins'][told-1]);if(t>.62&&t<2.66)thing(c,'R','coin');
-    const T=()=>[.060,1.246-.030*tick,.292];
-    hand(c,'R',[{t:.04},{t:.46,at:[-.015,1.085,.222],f:[.66,-.68,-.12],k:[.45,.55,.6],g:.42,e:[-.8,-.5,-.25],arc:[-.03,0,.04]},{t:.68,at:[.0,1.07,.216],f:[.66,-.70,-.14],k:[.45,.55,.6],g:'coin'},{t:1.12,pads:'coin',at:T,f:[.80,-.42,.42],k:[.30,.80,.25],g:'coin',e:[-.70,-.6,.1]},{t:2.0,pads:'coin',at:T,f:[.80,-.42,.42],k:[.30,.80,.25],g:'coin'},{t:2.50,on:'body',pads:'coin',at:[x,y,z],f:[.12,-.18,1],k:[.80,.60,0],g:'coin',arc:[-.02,-.01,0],e:[-.5,-.85,-.1]},{t:2.82,on:'body',pads:'coin',at:[x,y-.014,z],f:[.12,-.26,1],k:[.80,.60,0],g:t>2.64?.06:'coin'},{t:3.55}]);
+    const T=()=>[.060,1.246+dy-.030*tick,.292+dz];
+    hand(c,'R',[{t:.04},{t:.46,at:[-.015,1.085,.222],f:[.66,-.68,-.12],k:[.45,.55,.6],g:.42,e:[-.8,-.5,-.25],arc:[-.03,0,.04]},{t:.68,at:[.0,1.07,.216],f:[.66,-.70,-.14],k:[.45,.55,.6],g:'coin'},{t:1.12,pads:'coin',at:T,f:[.80,-.42,.42],k:[.30,.80,.25],g:'coin',e:[-.70,-.6,.1]},{t:2.0,pads:'coin',at:T,f:[.80,-.42,.42],k:[.30,.80,.25],g:'coin'},{t:2.50,on:'body',pads:'coin',at:[x,y,z],f:[.12,-.18,1],k:[.80,.60,0],g:'coin',arc:[-.02,-.01,0],e:[-.5,-.85,-.1]},{t:2.69,on:'body',pads:'coin',at:[x,y-.006,z],f:[.12,-.18,1],k:[.80,.60,0],g:t>2.64?.06:'coin'},{t:3.01,on:'body',at:[x-.082,y+.066,z-.174],f:[.08,-.20,1],k:[.80,.60,0],g:.21,arc:[-.02,.015,0]},{t:3.55}]);
   }),
   // One hand on the breast, a word of thanks.
   thanks:perform(1.8,c=>{const {t}=c,d=hold(t,.12,.60,1.15,1.7);look(c,0,.18*hold(t,.30,.70,.95,1.45));trunk(c,{bow:.10*d});hand(c,'R',[{t:.05},{t:.54,at:[-.02,1.345,.158],f:[1,.18,.10],k:[0,1,.1],g:'flat',arc:[0,0,.05]},{t:1.16,at:[-.02,1.345,.156],f:[1,.18,.10],k:[0,1,.1],g:'flat'},{t:1.76}])}),
@@ -161,7 +165,7 @@ export const gestures={
     stoop(c,{down:.17*low*d,fore:(-.05+.17*far)*d-.02*up,bow:Math.min(1.35,.20+1.15*low+.72*far)*d+.26*up});trunk(c,{bow:.10*up});look(c,0,.18*hold(t,0,.3,1.4,1.8)+(.36-.40*tip+.05*gulp)*up,0);
     p.toFace=up*c.w;if(t>.86)took(c);if(t>1.02&&t<3.12){thing(c,'both','water');p.water={full:t<1.34?go(t,1.0,1.2):1-.92*go(t,2.22,3.0),t}}
     for(const [side,s] of [['L',1],['R',-1]]){
-      const lip=()=>{on(p,'Head',0,1.612,.120,v);return [v.x+s*.043,v.y+.012-.006*tip,v.z+.036]},W=()=>[x+s*.043,y-.022+.012*Math.sin(t*9)*hold(t,.85,.95,1.15,1.3),z],cup={f:[-s*.20,-.02,1],k:[s,.30,-.05],g:'bowl'},mouth={f:()=>[-s*.24,.22+.50*tip,.97-.35*tip],k:[s,.34,.12],g:'bowl'};
+      const lip=()=>{on(p,'Head',0,1.612,.120,v);return [v.x+s*.047,v.y+.012-.006*tip,v.z+.036]},W=()=>[x+s*.047,y-.022+.012*Math.sin(t*9)*hold(t,.85,.95,1.15,1.3),z],cup={f:[-s*.035,-.02,1],k:[s,.30,-.05],g:'bowl'},mouth={f:()=>[-s*.057,.22+.50*tip,.97-.35*tip],k:[s,.34,.12],g:'bowl'};
       const keys=[{t:.16+.05*(s>0)},{t:.92,on:'body',at:W,...cup,e:[s*.6,-.75,-.2],arc:[s*.03,0,.02]},{t:1.30,on:'body',at:W,...cup},{t:2.10,on:'body',at:lip,...mouth,e:[s*.62,-.78,.02],arc:[0,-.02,.06]},{t:3.02,on:'body',at:lip,...mouth}];
       if(s>0)hand(c,'L',[...keys,{t:3.75}]);
       else{const M=(a,b)=>[a,1.604-.003*b,.150+.004*b],o={on:'Head',f:[.93,.10,.30],k:[.16,-.42,-.90],g:.24,e:[-1,-.10,.12]};hand(c,'R',[...keys,{t:3.36,at:[-.110,1.470,.285],f:[.72,.42,.55],k:[-.20,.30,-.93],g:.3,e:[-.8,-.6,.08],arc:[0,0,0]},{t:3.78,...o,at:M(.098,0)},{t:4.20,...o,at:M(.006,1)},{t:5.05}])}
@@ -202,6 +206,8 @@ export const gestures={
   throw:perform(THROW.time,c=>{
     const {t}=c,T=THROW.time,down=hold(t,.02*T,.22*T,.27*T,.46*T),back=hold(t,.27*T,.44*T,.46*T,.60*T),out=go(t,.46*T,.60*T),end=1-go(t,.7*T,T);
     stoop(c,{down:.33*down,fore:-.03*down+.05*out*end,side:-.03*down+.02*out*end,bow:.72*down+.12*out*end,turn:-.24*down-.22*back+.26*out*end});look(c,-.20*down+.05*out*end,.22*down);
+    // As he bends over his raised knee the other arm opens for balance.
+    c.p.bend('L_UpperArm',axes.Z,.19*c.w*hold(t,0,.16*T,.35*T,.52*T));
     hand(c,'R',[{t:0},{t:.23*T,on:'body',at:[-.33,.46,.24],f:[.15,-.85,.5],k:[.8,.2,.2],g:t>.2*T?.85:.12,e:[-.8,-.2,-.5],arc:[-.03,0,.03]},{t:.29*T,on:'body',at:[-.33,.47,.24],f:[.15,-.85,.5],k:[.8,.2,.2],g:.85},
       {t:.45*T,at:[-.25,.97,-.10],f:[0,-.85,.5],k:[.95,.1,.1],g:.85,arc:[-.02,-.06,0]},{t:.60*T,at:[-.13,1.27,.56],f:[0,.35,.9],k:[.8,.5,-.1],g:t<THROW.go*T?.85:.1,arc:[0,-.16,.02]},{t:.70*T,at:[-.12,1.36,.52],f:[0,.6,.8],k:[.8,.5,-.1],g:.1},{t:T}]);
   }),
@@ -217,7 +223,18 @@ export const gestures={
   // The strap has slipped: a hand under it, a shrug, and it sits again.
   bag:perform(2.5,c=>{
     const {t}=c,k=hold(t,.05,.6,1.6,2.3),lift=hold(t,.86,1.12,1.28,1.6);shoulder(c,'R',.16*lift);trunk(c,{side:.06*lift,bow:.04*k});look(c,-.16*hold(t,0,.35,.9,1.5),.17*hold(t,0,.35,.9,1.5),.04*lift);
-    const A=()=>[-.085,1.366+.045*lift,.165];hand(c,'R',[{t:.08},{t:.66,at:A,f:[1,.3,-.15],k:[-.2,1,.1],g:t>.6?.86:.2,arc:[-.02,0,.06]},{t:1.60,at:A,f:[1,.3,-.15],k:[-.2,1,.1],g:.86},{t:2.45}]);
+    // Curl the fingers before bringing the hand all the way to the strap.
+    // With the palm already there, they closed through the wool of his shirt.
+    // The hand takes some of the weight before the shoulder rises.
+    c.p.strapGrip=c.w*hold(t,.54,.79,1.55,1.68);
+    c.p.strapLift=lift;
+    c.p.strapTake=hold(t,.73,.97,1.10,1.26);
+    const A=()=>[-.085,1.366+.045*lift,.181+.004*go(t,1.12,1.45)+.030*(1-go(t,.54,.84))];
+    hand(c,'R',[{t:0},{t:.66,at:A,f:[1,.3,-.15],k:[-.2,1,-.14],g:.2+.66*go(t,.42,.64),arc:[-.093,0,.137]},{t:1.60,at:A,f:[1,.3,-.15],k:[-.2,1,-.14],g:()=>.86-.54*go(t,1.58,1.96)},{t:2.45,arc:[-.077,0,.137]}]);
+    // Oppose the thumb as he takes the weight, opening its middle joint
+    // so it rests on the leather instead of folding against his fingers.
+    const pad=c.p[c.flip?'Lhand':'Rhand'].want,press=c.w*lift;
+    pad[16]-=press;pad[17]+=8*press;pad[19]-=9*press;
   }),
   // The back of the hand across a hot forehead.
   brow:perform(2.7,c=>{
@@ -255,7 +272,7 @@ export const gestures={
   wrist:perform(8.6,c=>{
     const {t,p,s}=c,k=hold(t,.05,.9,7.5,8.4);if(!(t>=s.at))s.one=!!(p.Lhand.lent||p.Lhand.holds);s.at=t;trunk(c,{bow:.03*k});const L={at:[.045,1.005,.240],on:'Spine',f:[-.62,-.74,.10],k:[-.62,.62,.42],g:.40,e:[.75,-.6,-.2]};
     if(!s.one||c.flip)hand(c,'L',[{t:.05},{t:.80,...L},{t:7.6,...L},{t:8.5}]);const W=()=>{const P=p.P(c.flip?'R_Hand':'L_Hand');return [(c.flip?-P.x:P.x)+.004,P.y+.004,P.z+.026]},R={at:W,on:'body',f:[.72,-.62,-.05],k:[.55,.66,.45],g:.56,e:[-.75,-.6,-.2]};
-    hand(c,'R',[{t:.22},{t:1.05,...R,arc:[0,0,.06]},{t:7.3,...R},{t:8.3}]);
+    hand(c,'R',[{t:.22},{t:1.05,...R,arc:[-.065,.015,.105]},{t:7.3,...R},{t:8.3,arc:[-.08,.015,.09]}]);
   },{steady:true,when:s=>!s.holds}),
   // Dust off the hands.
   dust:perform(2.6,c=>{

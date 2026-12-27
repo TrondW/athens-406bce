@@ -389,7 +389,11 @@ async function boot() {
     // Scalable Predictive Interior Streamer (LRU-cached enterable Classical Attic houses & workshops!)
     const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { enabled:!surveyMode, maxCached: 8, frontLight:await frontLight });
     engine.setRooms?.(interiorStreamer.entries);
-    interiorStreamer.onDoorEvent(({ action, source }) => {
+    interiorStreamer.onDoorEvent(({ action, source, entry }) => {
+      if(source==='interact'&&action==='open'&&walker.hero?.pushDoor?.(entry)){
+        entry.onHandPush=()=>audio.playDoorSound(true,source);
+        return;
+      }
       audio.playDoorSound(action === 'open', source);
     });
 
@@ -1343,10 +1347,15 @@ async function boot() {
     _mark('firstFrameDone');
     setLoading(100, summit ? 'Parthenon' : visiting ? 'Dipylon Gate' : 'Street of the Tripods');
     console.log('[athens] boot timings (ms):', JSON.stringify(_bt));
+    walker.eyeBody = people && P.get('hero') !== '0' && P.get('body') !== 'off'
+      ? (P.get('body') === 'arms' ? 'arms' : 'full') : null;
     const callHero = walker.callHero = () => bring(()=>import('./game/hero.js')).then(m => m.loadHero({ walker, engine }))
       .then(() => { if (P.get('hero') === '1') walker.setThirdPerson(true); })
       .catch((error) => console.error('[athens] hero', error));
     const heroHere = heroAsked ? callHero() : null;
+    if (P.get('practice') === '1' && heroHere) heroHere.then(async () => {
+      if (walker.hero?.motion) (await import('./game/hero-practice.js')).practice(walker.hero);
+    });
     startWatch.end();
     if (visit) visit.start();
     else loadingEl.style.display = 'none';

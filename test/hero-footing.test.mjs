@@ -121,3 +121,20 @@ test('whoever has a say in how he stands is asked for each foot, and for the who
   const seen=[];put(()=>0,-1900,0);m.standing={foot(f,goal){seen.push(f.side);goal.x+=f.sign*.02},body(p,time,motion){seen.push('body');assert.equal(motion,m)}};
   try{go(1);assert.ok(seen.includes('L')&&seen.includes('R')&&seen.includes('body'));assert.ok(m.stance.still&&!m.stance.flight)}finally{m.standing=null}
 });
+
+test('the planted toes bend as the heel rises on the way up',()=>{
+  put(stairs(.17,.34,-1900,1.5,60),-1900,0);
+  go(.35);keys('KeyW');
+  const counts={L:0,R:0};
+  go(3,()=>{
+    for(const f of m.feet){
+      if(f.mode!=='lock'||!(f.pitch<-.25))continue;
+      const turn=Math.min(1.1,-f.pitch-f.tip);
+      if(turn<.20)continue;
+      counts[f.side]++;
+      assert.ok(f.toe>=turn-1e-6,`${f.side} toe bent ${f.toe} under heel rise ${turn}`);
+    }
+  });
+  keys();
+  assert.ok(counts.L>0&&counts.R>0,JSON.stringify(counts));
+});

@@ -52,19 +52,32 @@ export function buildSkin(ctx,{data:H,colour,form,report}){
   g.setIndex(new T.BufferAttribute(H.a.index,1));g.userData.rest=H.position;g.userData.map=colour;
   const figure=slimmed(g,pose),under={value:new T.Color()},bare={value:0},tan=new T.Color(...skinOf(report)).multiplyScalar(1/MID);
   // How he is just now: wet from the water, wet from running, and 0 when he is so far off that dust and veins are not seen.
-  const now={value:new T.Vector3(0,0,1)},pulls={value:new Float32Array(H.muscles.length+1)},arms={value:new T.Vector2()},work=muscles(pose,H.muscles,pulls.value,arms.value);
+  const now={value:new T.Vector4(0,0,1,0)},pulls={value:new Float32Array(H.muscles.length+1)},arms={value:new T.Vector2()},work=muscles(pose,H.muscles,pulls.value,arms.value);
   const material=new T.MeshStandardMaterial({name:'skin',map:colour,normalMap:form,color:tan,roughness:.62});
   material.onBeforeCompile=s=>{
+    s.uniforms.eyeView=ctx.eyeView??{value:0};
     Object.assign(s.uniforms,{shift:under,skinBare:bare,pulls,arms,skinNow:now,lampEase});
     // Under the cloth the skin draws in by a centimetre, so it never shows through.
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;varying vec2 vLook;varying vec4 vRim;uniform float skinBare;attribute vec4 rim,pullA,pullB;attribute vec2 pullId;uniform float pulls['+pulls.value.length+'];')
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float eyeView;varying vec3 vRest;varying vec2 vLook;varying vec4 vRim;uniform float skinBare;attribute vec4 rim,pullA,pullB;attribute vec2 pullId;uniform float pulls['+pulls.value.length+'];')
       // Muscles: how the skin rises over each, and how that turns its slope.
       .replace('#include <beginnormal_vertex>','float pa=pulls[int(pullId.x+.5)],pb=pulls[int(pullId.y+.5)];\n#include <beginnormal_vertex>\nobjectNormal=normalize(objectNormal+pullA.xyz*pa+pullB.xyz*pb);')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vRest=position;vLook=sky.xy;vRim=rim;transformed+=normal*(pullA.w*pa+pullB.w*pb)*${H.pull.toFixed(4)};
         transformed-=normalize(objectNormal)*.013*smoothstep(.60,.70,position.y)*(1.-smoothstep(1.32,1.38,position.y))*(1.-smoothstep(.19,.23,abs(position.x)))*(1.-abs(skinBare)*smoothstep(1.02,1.08,position.y)*smoothstep(-.02,.06,-position.x*skinBare));`);
+    // In the optional arms view the shoulder must leave through the frame.
+    // The elbow, wrist, all contact points and world shadows remain in place.
+    s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      if(eyeView>1.5 && abs(position.x)<.43){
+        float shoulder=1.-smoothstep(.245,.43,abs(position.x));
+        // Keep adjacent shoulder vertices together when the upper arm
+        // passes behind the near plane. Projecting only y stretched
+        // triangles across the floor as w changed sign during a vault.
+        mvPosition.y-=shoulder*.43;
+        mvPosition.z=min(mvPosition.z,-.085*shoulder);
+        gl_Position=projectionMatrix*mvPosition;
+      }`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-        varying vec3 vRest;varying vec2 vLook;varying vec4 vRim;uniform vec3 shift;uniform float skinBare,lampEase;uniform vec2 arms;uniform vec3 skinNow;float shifted,nailOn,dusty,film,drop;
+        uniform float eyeView;varying vec3 vRest;varying vec2 vLook;varying vec4 vRim;uniform vec3 shift;uniform float skinBare,lampEase;uniform vec2 arms;uniform vec4 skinNow;float shifted,nailOn,dusty,film,drop;
         ${paleGround}
         // Water on skin stands in drops and runs down in threads. xy: which way a drop leans here, z: how much drop there is.
         vec3 dropAt(vec3 p,float many){
@@ -72,6 +85,11 @@ export function buildSkin(ctx,{data:H,colour,form,report}){
           vec3 d=f-(c.yzx-.5)*.42;float l=length(d);return step(1.-many,c.z)*(1.-smoothstep(r*.55,r,l))*vec3(d.xy/r,1.);
         }`)
       .replace('#include <map_fragment>',`#include <map_fragment>
+        // In bind space the arms extend sideways. Leave the depth pass whole for shadows.
+        // The free upper arm swings behind the lens in a running
+        // vault. Clip its near side without moving the city's near plane.
+        if(eyeView>2.5 && vViewPosition.z<.12)discard;
+        if(eyeView>.5 && abs(vRest.x)<.235 && (vRest.y>1.49 || eyeView>1.5))discard;
         shifted=smoothstep(.715,.725,vRest.y)*(1.-smoothstep(1.245-.06*smoothstep(.02,.06,vRest.z),1.265-.06*smoothstep(.02,.06,vRest.z),vRest.y))*(1.-smoothstep(.195,.215,abs(vRest.x)))*(1.-abs(skinBare)*smoothstep(1.04,1.06,vRest.y)*smoothstep(.0,.04,-vRest.x*skinBare));
         nailOn=smoothstep(.50,.56,vLook.x);
         diffuseColor.rgb*=vRim.rgb*(255./128.); // towards the neck his colour becomes that of the head (meet)
@@ -99,7 +117,7 @@ export function buildSkin(ctx,{data:H,colour,form,report}){
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.205,.128),clamp(dusty,0.,.62)*(1.-.5*nailOn)*(1.-.8*skinNow.x));
           dusty*=1.-skinNow.x;
           // Wet: darker and fuller in colour, the hair of arm and shin in strands. Sweat: a film where he runs hot, in patches.
-          film=0.;drop=0.;float wet=skinNow.x*(1.-shifted),sweat=skinNow.y*smoothstep(.95,1.15,vRest.y)*(1.-shifted);
+          film=0.;drop=0.;float wet=max(skinNow.x,skinNow.w*smoothstep(.585,.706,abs(vRest.x)))*(1.-shifted),sweat=skinNow.y*smoothstep(.95,1.15,vRest.y)*(1.-shifted);
           if(skinNow.z>.5&&wet+sweat>.01){
             float run=slNoise(vRest*vec3(150.,14.,150.)),patch_=slNoise(vRest*vec3(38.,26.,38.));
             film=clamp(wet*(.62+.55*run)+sweat*smoothstep(.12,.60,patch_)*.95,0.,1.);
@@ -115,7 +133,7 @@ export function buildSkin(ctx,{data:H,colour,form,report}){
   const mesh=ctx.put(g,material,'hero-body',new T.Skeleton(bones,names.map(n=>between.bones.has(n)?between.inverse(n):ctx.inverse(ctx.bone(n)))));
   mesh.userData.casts=true;mesh.userData.wet=[.90,-.30];
   // soak() (hero-parts.js) says how wet he is in the colour of the material.
-  mesh.onBeforeRender=()=>{now.value.x=clamp((1-material.color.r/tan.r)/(1-mesh.userData.wet[0]),0,1)};mesh.userData.sweat=v=>{now.value.y=v};mesh.userData.pulls=()=>Object.fromEntries(H.muscles.map((n,i)=>[n,+pulls.value[i+1].toFixed(2)]));
+  mesh.onBeforeRender=()=>{now.value.x=clamp((1-material.color.r/tan.r)/(1-mesh.userData.wet[0]),0,1)};mesh.userData.wetHands=v=>{now.value.w=v};mesh.userData.sweat=v=>{now.value.y=v};mesh.userData.pulls=()=>Object.fromEntries(H.muscles.map((n,i)=>[n,+pulls.value[i+1].toFixed(2)]));
   const tiers=level==='light'?['walk','walk','far']:['near','walk','far'];let met=false,free=null,again=false,keepNape=()=>{},calm=null;
   /** Whatever he has on his feet now; the newest, for a change of shoes hangs both on him for a moment. */
   const shod=()=>{again=false;let on=null;ctx.root.traverse(m=>{if(!m.isSkinnedMesh||m===mesh||m===body)return;m.geometry.computeBoundingBox();const {min,max}=m.geometry.boundingBox;if(min.y<.03&&max.y<.46)on=m});g.attributes.position.array.set(free);g.attributes.position.needsUpdate=true;if(on)press(g,on.geometry.attributes.position);else stand(g);still.p.set(g.attributes.position.array);anew=2};

@@ -289,12 +289,29 @@ export class ClothSolver{
     w.touch.forEach((t,l)=>{for(let i=0;i<this.n;i++)t.gap[i]=a[l][i]+(b[l][i]-a[l][i])*k});const L=w.touch.length;for(let i=0;i<this.n;i++)w.roomAt[i]=a[L][i]+(b[L][i]-a[L][i])*k;
   }
   /** Skin carries: T and N from the joints now, the limbs, the plates of the trunk. → how far the farthest place moved. */
-  place(pose){
+  place(pose,ascending=false){
     this.carriedBy=pose;const {g,n,C,T,O,N}=this,M=g.matrices(pose,this.M),w=this.gone<1?this.wearing:this.now,p=a=>a.byteOffset;this.joints?.(M);
     if(pose?.P){const a=pose.P('Pelvis'),b=pose.P('Neck');this.four('pelvis',a.x,a.y,a.z);this.four('neck',b.x,b.y,b.z)}
     this.limbs.forEach((l,k)=>{g.limb(l,pose);this.LB.set(l.now,LIMB*k);for(let q=3;q>=0;q--)for(let c=0;c<3;c++){this.LB[LIMB*k+4*q+c]=l.now[3*q+c];this.LB[LIMB*k+16+4*q+c]=l.old[3*q+c]}for(const q of [3,7,11,15,19,23,27,31])this.LB[LIMB*k+q]=0});
     this.knees??=['L','R'].map(s=>[s+'_Thigh',s+'_Calf'].map(n=>this.limbs.findIndex(l=>l.name===n)));
-    for(const [a,b] of this.knees){const u=this.limbs[a].now,v=this.limbs[b].now,bent=ease((.92-u[3]*v[3]-u[4]*v[4]-u[5]*v[5])/.9);this.LB[LIMB*a+59]=this.LB[LIMB*b+59]=.018*bent}
+    for(let leg=0;leg<2;leg++){
+      const [a,b]=this.knees[leg];
+      const u=this.limbs[a].now,shin=this.limbs[b],v=shin.now;
+      const bent=ease((.92-u[3]*v[3]-u[4]*v[4]-u[5]*v[5])/.9);
+      // When the forward knee is high on a step, the overlying wrap
+      // holds back the skirt on the following leg. Sweep the fabric
+      // ahead of that kneecap as it leaves the ground, even while the
+      // leg itself is still nearly straight.
+      let lead=0;
+      if(pose.wrapped&&!this.home&&v[2]-shin.old[2]>.030&&!this.fresh){
+        const other=this.limbs[this.knees[1-leg][1]].now;
+        lead=.020*ease((other[1]-v[1]-.12)/.09)*ease((v[2]-shin.old[2]-.030)/.016);
+      }
+      // Allow for the second layer over a rising knee. The hem can
+      // otherwise slip inside the mantle on the next step.
+      const wrap=ascending&&pose.wrapped?.008:0;
+      this.LB[LIMB*a+59]=this.LB[LIMB*b+59]=.018*bent+lead+wrap;
+    }
     let far=Math.max(C.place(n,p(M),p(w.bind),p(w.skin),p(w.joints),p(w.share),p(T),p(O),p(N),p(w.ledAt)),this.guide(w,T,O));
     if(this.gone<1){
       const a=this.was,B=this.B,cx=this.F[SLOT.pelvis],cz=this.F[SLOT.pelvis+2],{round,late}=this;C.place(n,p(M),p(a.bind),p(a.skin),p(a.joints),p(a.share),p(B),0,0,0);this.guide(a,B,null);far=0;
@@ -349,7 +366,7 @@ export class ClothSolver{
   step(dt,motion,pose){
     if(this.gone<1){this.gone=Math.min(1,this.gone+dt/this.takes);if(this.gone>=1){this.use(this.wearing);if(this.now.touching&&!this.now.fitted){const P=this.P.slice();this.fit(this.now);this.P.set(P)}this.seek=true}else this.drawn(ease(this.gone))}
     if(this.fresh){this.reset(pose);this.carry(1/60,motion);this.cloak(1);return true}
-    const far=this.place(pose);if(far>1.2){this.reset();this.carry(1/60,motion);this.cloak(1);return true}
+    const far=this.place(pose,motion?.flight?.rise>0);if(far>1.2){this.reset();this.carry(1/60,motion);this.cloak(1);return true}
     if(!(dt>0))return false;
     if(pose?.P){const a=pose.P('Neck'),b=pose.P('Pelvis'),X=a.x-b.x,Y=a.y-b.y,Z=a.z-b.z,t=(.5-Y/(Math.sqrt(X*X+Y*Y+Z*Z)+1e-6))/.35;this.set('tipped',t<0?0:t>1?1:t)}
     this.situp(dt);
@@ -364,7 +381,7 @@ export class ClothSolver{
     this.four('pull',this.pull[0],this.pull[1],this.pull[2]);this.four('air',A[0],A[1],A[2]);this.four('wind',W[0],0,W[2]);const C=this.C,me=this.me;
     // His hips turn at once, the cloth on them a little later.
     if(turned)C.turn(me,Math.cos(turned*this.give),-Math.sin(turned*this.give));
-    if(this.now.touching){C.plates(me,this.seek?1:0);this.seek=false}this.cloak(1-Math.exp(-10*dt));C.blow(me);this.back(dt);
+    if(this.now.touching){C.plates(me,this.seek?1:0);this.seek=false}this.cloak(1-Math.exp(-10*dt),motion?.flight?.rise>0);C.blow(me);this.back(dt);
     const n=Math.max(1,Math.min(12,Math.round(dt/STEP[this.coarse])));this.work.steps=n;
     // Seated with the mantle rolled about his hips, or lying, it does not hold the skirt in: pressed towards his middle, it would ride up to his lap.
 this.set('lap',Math.max((this.rolled??0)*ease(this.get('seat')*1.6-.2),ease(this.get('tipped')*1.6-.2)));this.speed=C.run(me,n,dt);
@@ -389,12 +406,16 @@ this.set('lap',Math.max((this.rolled??0)*ease(this.get('seat')*1.6-.2),ease(this
       far[i]=a[i]>.1?Math.max(Math.min(own[i],least),Math.min(far[i],d)-.34*dt):Math.min(own[i],far[i]+.5*dt)}
   }
   /** Where the other cloth is now, and what of this one lies under it. k: how fast that may change. */
-  cloak(k){
+  cloak(k,up=false){
     const o=this.over;if(!o&&!this.veiled)return;const once=k>=1,odd=this.odd=!this.odd;
+    // On a rising tread the following knee can advance 48 mm in
+    // one tick. Measure the mantle and solve coverage on that same
+    // tick, with one tick of easing. Leave the alternating cadence
+    // intact for sitting, level travel and ordinary changes of pose.
     // What lies under it changes slowly: looked up in every second picture; farther off the other cloth is measured only in the pictures between.
-    if(o&&(once||!this.coarse||!odd)){o.C.chart(o.me,o.mine.byteOffset);this.theirs.set(o.mine)}
-    if(once||odd){
-      this.veiled=this.C.covered(this.me,once?1:1-(1-k)*(1-k))>1e-5||!!o;const sits=ease((this.lapped()-.35)*5),{cover:c,P}=this,{part}=this.now;
+    if(o&&(up||once||!this.coarse||!odd)){o.C.chart(o.me,o.mine.byteOffset);this.theirs.set(o.mine)}
+    if(up||once||odd){
+      this.veiled=this.C.covered(this.me,up?k:once?1:1-(1-k)*(1-k))>1e-5||!!o;const sits=ease((this.lapped()-.35)*5),{cover:c,P}=this,{part}=this.now;
       if(o&&sits>0&&part){const near=close(o.P,sits);for(let i=0;i<this.n;i++)if(part[i]===3&&c[i]>.02)c[i]*=near(P,4*i)}
     }
   }

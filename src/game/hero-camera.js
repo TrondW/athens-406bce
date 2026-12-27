@@ -157,6 +157,18 @@ export class FollowCamera{
 
     // Behind a wall he has just come over it looks down on him across the top, until he has walked away from it.
     let steep=0;if(s.wall){const W=s.wall,b=Math.max(.5,(s.x-W.x)*W.fx+(s.z-W.z)*W.fz),c=Math.sin(s.yaw)*-W.fx+Math.cos(s.yaw)*-W.fz;if(c>.12){const over=t=>Math.atan2(W.top-W.y-1.34*h+.06+.25/Math.cos(t),b/c);steep=clamp(over(over(over(.6)))+s.pitch,0,1.15)*smooth(c,.12,.5)*(1-smooth(b/c,this.want+.3,this.want+1.5))}}
+    // Looking down a long flight, keep the landing below the line of
+    // sight to his hips. Ask for the pitch of the slope only when the
+    // feet have found a descent and the ground actually rises behind us.
+    if(s.descent>.01&&!up&&!s.wall&&!s.ceiling&&!s.whole&&s.pitch>-.64){
+      const x=Math.sin(s.yaw),z=Math.cos(s.yaw),y=s.ramp??s.y;
+      const rise=d=>s.ground(s.x+x*d,s.z+z*d)-y;
+      const mid=rise(1.6),far=rise(3.2);
+      if(mid>.16&&far>mid&&far<2.65){
+        const slope=Math.atan2(far,3.2);
+        steep=Math.min(.43,Math.max(0,s.pitch+slope-.04))*smooth(mid,.16,.57)*s.descent;
+      }
+    }
     const crest=this.crest.to(steep,6,dt),pitch=s.pitch-(crest>1e-4?Math.min(crest,1.2+s.pitch):0);
     const cp=Math.cos(pitch),dx=-Math.sin(s.yaw)*cp,dy=Math.sin(pitch),dz=-Math.cos(s.yaw)*cp,rx=Math.cos(s.yaw),rz=-Math.sin(s.yaw);
     this.thin=clamp((s.aspect??1.6)/1.25,.4,1); // a tall picture (a telephone) has no room beside him

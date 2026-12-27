@@ -5234,6 +5234,12 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     const knockerX = -side * (leafW * 0.72);
     for(const face of [-1,1]){
       const {plate,stem,eye,ring,rivets}=ringPull(spec,knockerX,face);
+      if(face>0){
+        ring.computeBoundingBox();
+        const at=ring.boundingBox.getCenter(new THREE.Vector3());
+        at.y-=ring.parameters.radius;
+        pivot.userData.outerRing={at,wire:ring.parameters.tube};
+      }
       doorBronze.push(plate,stem,eye,ring,...rivets);
     }
     const bronzeM = new THREE.Mesh(safeMerge(doorBronze), mats.bronze);
@@ -7616,7 +7622,15 @@ export class AthensInteriorStreamer {
         e.forceOpen=false;
         e.manualClosed=false;
       }
-      swingDoor(e,stepDt,locX,locZ-e.spec.d*.5);
+      // Only a close, manual push has a short hand approach. Keep the
+      // original swing and all its collision tests once contact is made.
+      const wait=e.forceOpen?Math.min(e.handLead||0,stepDt):0;
+      if(e.handLead)e.handLead=e.forceOpen?e.handLead-wait:0;
+      swingDoor(e,stepDt-wait,locX,locZ-e.spec.d*.5);
+      if(e.onHandPush&&(!e.forceOpen||e.doorOpenT>0)){
+        if(e.forceOpen)e.onHandPush();
+        e.onHandPush=null;
+      }
 
       // Mount an interior ONLY when player is close enough to see inside / enter (`<= 16m` center or `<= 12m` door)
       // or the door is explicitly open — prevents invisible closed buildings 35m down the street from triggering

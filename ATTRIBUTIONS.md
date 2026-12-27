@@ -136,3 +136,7 @@ photograph.
   Eight unchanged web files (`src/ui/type/neohellenic-*.woff2`, version 27 of
   [Google Fonts](https://fonts.google.com/specimen/GFS+Neohellenic)): regular
   and italic with Latin, Greek and accented Greek, bold with Latin and Greek.
+
+## Lykos's fingers
+
+[Handcraft](https://github.com/kevintngo/handcraft/tree/af2c578e6489afe88bf5dcc092a5da5cac11be68) © 2026 Kevin Ngo, [MIT license](src/data/handcraft-LICENSE.txt). The local angles and motion cues in [the bank](src/data/handcraft.js) are derived from the right-hand finger and wrist tracks with [the conversion script](pipeline/handcraft.mjs). Athens supplies the skeleton, contact fitting and left-hand axes.

@@ -188,7 +188,10 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
   renderer.initRenderTarget?.(target);
   const mirror = new THREE.PerspectiveCamera();
   const origin = worldRoot.position;
+  const limbs=Array.from({length:8},()=>new THREE.Vector3());
+  let seaMaterial,wetTime=0;
   const uniforms = {
+    uSwimmer: {value:0}, uWetArm: {value:limbs},
     uWaterOrigin: {value:origin}, uWaterTime: {value:0}, uWaterDay: {value:1},
     uWaterVP: {value:new THREE.Matrix4()}, uWaterPlane: {value:new THREE.Vector4()}, uWaterCoverage: {value:0},
     uMirrorDepth: {value:null}, uMirrorInvZ: {value:0}, uMirrorEye: {value:new THREE.Vector3()},
@@ -237,11 +240,13 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     const key = kind + width.toFixed(2) + (depths ? '-profile' : '');
     if (!finishes.has(key)) {
       const material = waterFinish(kind,{...uniforms,uChannelWidth:{value:width}},sky);
+      if(kind==='sea')seaMaterial=material;
       if (depths) material.defines.WATER_PROFILE = 1;
       finishes.set(key,material);
     }
     mesh.material = finishes.get(key);
     if (gl?.beginQuery && !mesh.renderOrder && !mesh.material.transparent) mesh.renderOrder = 1;
+    if(kind==='sea')entry.order=mesh.renderOrder;
     mesh.castShadow = false;
     mesh.receiveShadow = kind !== 'sea';
     return true;
@@ -415,6 +420,20 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
   function update(dt, busy) { for (const _ of steps(dt, busy)); }
   function* steps(dt = 0, busy = false) {
     if (disposed || rendering || !surfaces.size || pass.hold) return;
+    // Only the close swimming view needs destination colour. Keep
+    // the normal opaque queue and write depth at the surface.
+    if(seaMaterial){
+      const reported=wetTime>0;
+      if(reported!==!!uniforms.uSwimmer.value){
+        // The normal sea is drawn before the skin. While immersed,
+        // keep its colour behind the surface for the short sightline.
+        for(const entry of surfaces.values())if(entry.kind==='sea')entry.mesh.renderOrder=reported?15:entry.order;
+      }
+      seaMaterial.blending=reported?THREE.CustomBlending:THREE.NormalBlending;
+      uniforms.uSwimmer.value=reported?1:0;
+      // The renderer may draw twice between simulation ticks.
+      wetTime=Math.max(0,wetTime-dt);
+    }
     stats.calls = stats.triangles = 0;
     stats.waiting = false;
     elapsed += dt;
@@ -658,7 +677,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     if (disposed) return;
     disposed = true;
     reset();
-    for (const {mesh,source,cast,receive,geometry,profiled} of surfaces.values()) {
+    for (const {mesh,source,cast,receive,geometry,profiled,order} of surfaces.values()) {
+      if(order!==undefined)mesh.renderOrder=order;
       if (profiled && mesh.geometry === profiled) mesh.geometry = geometry;
       profiled?.dispose();
       mesh.material = source;
@@ -672,6 +692,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     finishes.clear();
   }
   // While `hold` is set the water shows the sky only.
-  const pass = { register, update, steps, reset, warmTarget, warmShaders, dispose, stats, hold: false };
+  function wetArms(){wetTime=.08;return limbs}
+  const pass = { wetArms, register, update, steps, reset, warmTarget, warmShaders, dispose, stats, hold: false };
   return pass;
 }

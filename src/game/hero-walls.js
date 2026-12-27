@@ -14,7 +14,7 @@ export function wallAhead(world,x,z,y,dx,dz,range,r,tall=LOW){
   if(!world)return null;
   const pad=r+.1,ex=x+dx*range,ez=z+dz*range,list=world._collect(Math.min(x,ex)-pad,Math.max(x,ex)+pad,Math.min(z,ez)-pad,Math.max(z,ez)+pad);let best=null;HIT.far=range;
   for(const c of list){
-    if(y>=c.maxY-.20||y+tall<=c.minY+.12||c.tag?.startsWith('person')||c.isPassable?.())continue;
+    if(y>=c.maxY-(c.stepHeight??.20)||y+tall<=c.minY+.12||c.tag?.startsWith('person')||c.isPassable?.())continue;
     let s=0;
     for(let i=0;i<14;i++){
       const px=x+dx*s-c.cx,pz=z+dz*s-c.cz;let nx,nz,d;

@@ -83,3 +83,30 @@ test('a real stroke: he lies level, rolls with every arm, the water at his chin,
   assert(Math.max(...rolls)>.38&&Math.min(...rolls)<-.25&&Math.max(...rolls)<.80,`rolls ${Math.min(...rolls)} ${Math.max(...rolls)}`);assert(seen.every(s=>s.level<.45),`${Math.max(...seen.map(s=>s.level))}`);
   assert(Math.min(...seen.map(s=>s.head))>.04&&Math.max(...seen.map(s=>s.head))<.26,`head ${Math.min(...seen.map(s=>s.head))} ${Math.max(...seen.map(s=>s.head))}`);assert(Math.abs(turns-strokes)<1.6&&turns>0,`${turns} breaths, ${strokes} strokes`);if(sea)assert(rings>strokes*4,`${rings} rings`);
 });
+
+test('in first person the elbow leads the recovering hand through entry and treading',()=>{
+  start(-6700);
+  w.eyeBody='full';w.setThirdPerson(false,{asked:true});w.pitch=-.85;
+  const p=m.pose,previous={};
+  let turn=0,bend=0,steps=0;
+  try{
+    for(let i=0;i<610;i++){
+      if(i===24||i===544)hold('KeyW');
+      if(i===152)hold('KeyW','ShiftLeft');
+      if(i===455)hold();
+      w.update(1/60);
+      if(!hero.swim.on||i<22)continue;
+      steps++;
+      for(const side of ['R','L']){
+        const q=p.Q(side+'_Hand');
+        if(previous[side])turn=Math.max(turn,q.angleTo(previous[side]));
+        else previous[side]=q.clone();
+        previous[side].copy(q);
+        bend=Math.max(bend,Math.abs(p.wrist(side,{}).bent));
+      }
+    }
+    assert(steps>550);
+    assert(turn<.31,'single step rotation '+turn);
+    assert(bend<.50,'flexion '+bend);
+  }finally{hold();w.setThirdPerson(true)}
+});

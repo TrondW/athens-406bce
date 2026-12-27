@@ -212,6 +212,19 @@ export class Strap{
     const {was,net}=this;if(!was||!net)return;const {data}=net;for(let r=0;r<7*this.pressed;r+=7){const o=was[r];if(data[o]===was[r+4]&&data[o+1]===was[r+5]&&data[o+2]===was[r+6]){data[o]=was[r+1];data[o+1]=was[r+2];data[o+2]=was[r+3]}}this.pressed=0;
   }
   pull(dt,ends,out,much=0){
+    // The hand comes a little farther forward when breathing in. Meet
+    // the knuckles there, within the slack available over the chest.
+    const grip=this.pose.strapGrip??0,lift=this.pose.strapLift??0;
+    this.grasp=25+2*lift;
+    this.tug=0;
+    if(grip){
+      const hand=this.pose.hold(this.side>0?'R':'L',_v);
+      const forward=clamp((hand.z-.187)*.36,0,.007);
+      this.sidePull=clamp(.20-12*(this.side*hand.x+.093),.05,.58);
+      const reach=clamp((this.side*hand.x+.100)*.78,0,.025);
+      this.tug=grip*(.010+.007*this.pose.strapTake+forward+lift*(.46+.54*lift)*(.020+1.38*reach));
+    }
+    this.pose.strapGrip=this.pose.strapLift=this.pose.strapTake=0;
     this.lift=much>1&&this.net?.009:0; // the cloth is not pressed there, so it lies a little higher
     const {pose,drape}=this,b=pose.list[pose.at.Spine2],c=pose.list[pose.at[(this.side>0?'R':'L')+'_Clavicle']],n=NODES;if(this.cloth?.parent!==this.ctx.root)return false;this._free();
     // Where it goes over the shoulder it is held by its own hold on the cloth.
@@ -226,7 +239,16 @@ export class Strap{
       // Far off only half of the points move in one picture.
       if(this.net)this._meshes();else{const step=much>1?2:1,at=this.turn=(this.turn+1)%step;for(let q=at;q<this.many;q+=step)drape.one(this.list[q])}
       // It goes with the cloth under it before it is pulled.
-      const {P,old,ride,p}=this;for(let i=1;i<n-1;i++){let x=0,y=0,z=0,m=0;for(let c=3*i;c<3*i+3;c++){const k=ride[c];if(k<0)continue;x+=P[3*k]-old[3*k];y+=P[3*k+1]-old[3*k+1];z+=P[3*k+2]-old[3*k+2];m++}if(m){if(from)for(let c=3*i;c<3*i+3;c++)p[c]=from[c];m=1/m;p[3*i]+=x*m;p[3*i+1]+=y*m;p[3*i+2]+=z*m}}for(let q=0;q<this.many;q++){const k=3*this.list[q];old[k]=P[k];old[k+1]=P[k+1];old[k+2]=P[k+2]}
+      const {P,old,ride,p}=this;for(let i=1;i<n-1;i++){let x=0,y=0,z=0,m=0;for(let c=3*i;c<3*i+3;c++){const k=ride[c];if(k<0)continue;x+=P[3*k]-old[3*k];y+=P[3*k+1]-old[3*k+1];z+=P[3*k+2]-old[3*k+2];m++}if(m){
+        const a=3*i,bx=p[a],by=p[a+1],bz=p[a+2];
+        if(from)for(let c=a;c<a+3;c++)p[c]=from[c];
+        m=1/m;p[a]+=x*m;p[a+1]+=y*m;p[a+2]+=z*m;
+        if(from&&this.drops&&i>=27&&i<=43){
+          // During the dip before a leap the fold can lag the shoulder.
+          const dx=p[a]-bx,dy=p[a+1]-by,dz=p[a+2]-bz,d2=dx*dx+dy*dy+dz*dz;
+          if(d2>.000324){const t=.018/Math.sqrt(d2);p[a]=bx+dx*t;p[a+1]=by+dy*t;p[a+2]=bz+dz*t}
+        }
+      }}for(let q=0;q<this.many;q++){const k=3*this.list[q];old[k]=P[k];old[k+1]=P[k+1];old[k+2]=P[k+2]}
       this.sweep=(this.sweep+1)%20;if(!this.net){const part=Math.ceil(drape.n/20),from=this.sweep*part;this._near(Math.min(drape.n,from),Math.min(drape.n,from+part))}const by=from?1:this.net?6:5;for(let i=this.sweep%by;i<n;i+=by)this._list(i);
       this.away=1-Math.exp(-28*dt);this._floors();this._draw(8);this._even();this._floors();this._draw(5);this._even();
     }
@@ -241,7 +263,7 @@ export class Strap{
   _jolt(b){
     const {p}=this,c=this.pose.list[this.pose.at.Pelvis],w=this.went??={q:[b.Q.clone(),c.Q.clone()],at:[b.P.clone(),c.P.clone()],from:new Float64Array(p.length),fresh:true};let from=null;
     if(!w.fresh&&(w.at[0].distanceToSquared(b.P)>6e-4||w.at[1].distanceToSquared(c.P)>6e-4)){
-      from=w.from;from.set(p);const Q=_r.copy(b.Q).multiply(_q.copy(w.q[0]).invert()),S=_s.copy(c.Q).multiply(_q.copy(w.q[1]).invert()),span=(w.at[0].y-w.at[1].y)||1;
+      this.drops=w.at[0].y-b.P.y>.03;from=w.from;from.set(p);const Q=_r.copy(b.Q).multiply(_q.copy(w.q[0]).invert()),S=_s.copy(c.Q).multiply(_q.copy(w.q[1]).invert()),span=(w.at[0].y-w.at[1].y)||1;
       for(let i=1;i<NODES-1;i++){_v.fromArray(p,3*i);const up=ease((_v.y-w.at[1].y)/span);_e.copy(_v).sub(w.at[0]).applyQuaternion(Q).add(b.P);_c.copy(_v).sub(w.at[1]).applyQuaternion(S).add(c.P);_c.lerp(_e,up).toArray(p,3*i)}
     }
     w.q[0].copy(b.Q);w.q[1].copy(c.Q);w.at[0].copy(b.P);w.at[1].copy(c.P);w.fresh=false;return from;
@@ -303,6 +325,40 @@ export class Strap{
     for(let i=1,k=1;i<n-1;i++){const at=all*i/(n-1);while(k<n-1&&_g[k]<at)k++;const t=(at-_g[k-1])/((_g[k]-_g[k-1])||1),a=3*k-3;for(let q=0;q<3;q++)p[3*i+q]=w[a+q]+(w[a+3+q]-w[a+q])*t}
   }
   _length(){const {p}=this;let l=0;for(let i=1;i<NODES;i++)l+=Math.hypot(p[3*i]-p[3*i-3],p[3*i+1]-p[3*i-2],p[3*i+2]-p[3*i-1]);return l}
+  // Pull only until the strip meets a curled finger. The leather is
+  // 27.5 mm wide and 3 mm thick. Sample the face between neighbouring
+  // bones along the shoulder, letting both ends remain on the tunic.
+  _limitPull(){
+    const {pose,bones,grasp}=this,side=this.side>0?'R':'L';
+    const {places}=pose[side+'hand'],wrist=pose.list[pose.at[side+'_Hand']];
+    _q.copy(wrist.Q0).invert().premultiply(wrist.Q);
+    const dx=-this.side*this.sidePull,dy=.42,len2=dx*dx+dy*dy+1;
+    let pull=this.tug;
+    for(let f=45;f<60;f+=3){
+      _v.fromArray(places,f).applyQuaternion(_q).add(wrist.P);
+      // As the hand turns up the strip meets the end of the pad,
+      // not the fuller side. Approach gently before taking weight.
+      const radius=f===45?.009:.0136-.0029*ease((grasp-26.55)/.45);
+      for(let i=20;i<33;i++){
+        const a=bones[i].matrix.elements,b=bones[i+1].matrix.elements;
+        if(Math.abs(_v.y-a[13])>.072)continue;
+        for(let j=0;j<5;j++){
+          const u=j/5,fall=ease(1-Math.abs(i+u-grasp)/9);
+          for(let r=-3;r<=3;r++){
+            const x=r*(WIDE-.001)/6;
+            const X=_v.x-a[12]-u*(b[12]-a[12])-a[0]*x;
+            const Y=_v.y-a[13]-u*(b[13]-a[13])-a[1]*x;
+            const Z=_v.z-a[14]-u*(b[14]-a[14])-a[2]*x-.0017;
+            // Distance along the pull to first contact with the pad.
+            const d=X*dx+Y*dy+Z;
+            const det=d*d-len2*(X*X+Y*Y+Z*Z-radius*radius);
+            if(d>0&&det>0)pull=Math.min(pull,(d-Math.sqrt(det))/(len2*fall));
+          }
+        }
+      }
+    }
+    this.tug=Math.max(0,pull);
+  }
   /** Each bone: x across the strap, y along it, z away from him. */
   _frames(){
     const {p,e,tilt,bones,across,along,out}=this,n=NODES;
@@ -317,6 +373,13 @@ export class Strap{
       const a=3*Math.max(0,i-1),b=3*Math.min(n-1,i+1),o=3*i;_t.fromArray(along,o);_c.set(across[a]+2*across[o]+across[b],across[a+1]+2*across[o+1]+across[b+1],across[a+2]+2*across[o+2]+across[b+2]);_c.addScaledVector(_t,-_c.dot(_t)).normalize();_e.crossVectors(_c,_t);
       const M=bones[i].matrix.elements;M[0]=_c.x;M[1]=_c.y;M[2]=_c.z;M[4]=_t.x;M[5]=_t.y;M[6]=_t.z;M[8]=_e.x;M[9]=_e.y;M[10]=_e.z;M[12]=p[o];M[13]=p[o+1];M[14]=p[o+2];
     }
+    // Lift the leather between the bag and the clavicle. Let the pull
+    // die away along the band, leaving both rings and the shoulder fixed.
+    if(this.tug)this._limitPull();
+    if(this.tug)for(let i=16;i<=36;i++){
+      const M=bones[i].matrix.elements,h=this.tug*ease(1-Math.abs(i-this.grasp)/9);
+      M[12]-=this.side*this.sidePull*h;M[13]+=.42*h;M[14]+=h;
+    }
     // From one turn of the shoulder to the next the skin of a bone reaches a little beyond the curve: taken back by half of that.
     if(this.lift)for(let i=8;i<n-8;i++){const M=bones[i].matrix.elements;for(let q=0;q<3;q++)M[12+q]+=this.lift*M[8+q]}
     for(let i=1;i<n-1;i++){const o=3*i,M=bones[i].matrix.elements;if(!(this.f[i]===this.f[i]))continue;const s=((p[o-3]+p[o+3])/2-p[o])*M[8]+((p[o-2]+p[o+4])/2-p[o+1])*M[9]+((p[o-1]+p[o+5])/2-p[o+2])*M[10];if(s<0){M[12]+=.30*s*M[8];M[13]+=.30*s*M[9];M[14]+=.30*s*M[10]}}
@@ -330,8 +393,9 @@ export class Strap{
     for(let i=0;i<n;i++){let v=2;for(let q=3*i;q<3*i+3;q++){const k=ride[q]<0?-1:at[ride[q]];if(k>=0)v=Math.min(v,s.cover[k])}c[i]=v}
     // Off the cloth, on the way to its rings, it is as the last place on it.
     if(c[n>>1]>1)c[n>>1]=0;for(let i=n>>1;i<n;i++)if(c[i]>1)c[i]=c[i-1];for(let i=n>>1;i>=0;i--)if(c[i]>1)c[i]=c[i+1];
-    // At a run the wool lifts off him for a moment: what lay under it a fifth of a second ago still does.
-    const f=this.felt??=new Float32Array(n);for(let i=0;i<n;i++)c[i]=f[i]=Math.max(c[i],f[i]-.08);
+    // Let brief ripples pass over the strap. Release it within ten ticks
+    // so it shows again as soon as the edge of the mantle lifts.
+    const f=this.felt??=new Float32Array(n);for(let i=0;i<n;i++)c[i]=f[i]=Math.max(c[i],f[i]-.10);
     for(let i=0;i<n;i++){const d=sunk[i]=DEEPER*ease(1.25*(c[i]+Math.min(c[Math.max(0,i-1)],c[Math.min(n-1,i+1)]))-.6),M=bones[i].matrix.elements;M[12]-=d*M[8];M[13]-=d*M[9];M[14]-=d*M[10]}
   }
   at(k,p,along,out){const M=this.bones[k].matrix.elements;const d=this.sunk[k];p?.set(M[12]+d*M[8],M[13]+d*M[9],M[14]+d*M[10]);along?.set(M[4],M[5],M[6]);out?.set(M[8],M[9],M[10]);return p}

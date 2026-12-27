@@ -34,10 +34,11 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
   if(wear.head&&wear.head.kind!=='pilos')missing.push(wear.head.id);
 
   // ---- bag and strap ----
-  const G=new Leather(new Shell(),()=>[[0,1]]);sewnBag(G,{strigil:false});await breath();
+  const hinge={},G=new Leather(new Shell(),()=>[[0,1]]);sewnBag(G,{strigil:false,hinge});await breath();
   const bag=watched(new T.Mesh(rigid(G.done()).rotateY(TWIST),hides));bag.name='hero-bag';bag.userData={at:new V(),length:.16,casts:true,livingShadow:true,wet:[.62,-.25]}
   // Bag and cap need no thicker shadow. They have the shader of it from the first picture on, plain and with bones, so that neither
   // the staff he buys nor the one mesh at nine metres has to wait for it in the middle of a step: linkMeshes leaves shadows out.
+  const liftFlap=makeFlap(bag,hinge);
   bag.customDepthMaterial=stout();root.add(bag);await breath();
   // The strigil hangs from the ring in front, outside the bag.
   const B=new Leather(new Shell(),()=>[[0,1]]);sewnStrigil(B);const strigil=watched(new T.Mesh(rigid(B.done()),hides));strigil.name='hero-strigil';strigil.userData={at:new V(),length:.13,wet:[.80,-.10]};root.add(strigil);
@@ -80,9 +81,12 @@ export async function buildGear(ctx,{map,grain,hair},{wear,surface}){
       const wool=root.children.find(m=>m.name==='hero-mantle'&&m.visible),under=!!wool;if(under!==mantled){mantled=under;show()}if(lane)lane.bare=!wool?.userData.back;band.wool=!!wool?.userData.back;
       if(hat&&!mantled)hat.lie(dt,hung.at(-1).a,near);
       band.calm=!(motion.speed>2.2*motion.scale);tabs();if(carried)pull(dt);if(near<2&&!mantled&&hat)hat.hold(press);if(lane){lane.lie(dt,near<2?[press.net('chiton'),mantled&&press.net('hero-mantle')].filter(Boolean):[]);lane.slings(dt,carried)}
+      const action=motion.jolt?.hero?.gesture;
+      const t=action?.piece?action.t:0;
+      liftFlap(T.MathUtils.smoothstep(t,2.18,2.72)*(1-T.MathUtils.smoothstep(t,2.99,3.44)));
       if(near<2&&mantled)giveWay();
     },
-    reset(){wide=0;rise=0;for(const w of hung){w.old=null;w.a=[0,0];w.s=[0,0];w.v.set(0,0,0)}staff?.reset();shod?.reset();band.reset();hat?.reset();lane?.reset()},
+    reset(){liftFlap(0);wide=0;rise=0;for(const w of hung){w.old=null;w.a=[0,0];w.s=[0,0];w.v.set(0,0,0)}staff?.reset();shod?.reset();band.reset();hat?.reset();lane?.reset()},
     resume(old){for(const w of hung){const o=old.hung?.find(o=>o.m.name===w.m.name);if(o){w.a=o.a.slice();w.s=o.s.slice();w.v.copy(o.v);w.old=o.old?.clone()??null}}part.bag(old.carries());if(staff&&old.staff)staff.resume(old.staff)},
     bag(on){carried=!!on;band.reset();show()},carries:()=>carried,staff,
     async over(next){
@@ -305,3 +309,38 @@ const ROOM=.076,FOLDS=.035,WIDE=[40,16,2,6,5],_q=new T.Quaternion(),_t=new V(),_
 const sideOf=s=>{const side=s?.side===-1?-1:1;return {side,at:new V(.222*side,.945,-.062),turn:side>0?0:-2*TWIST,first:0}};
 /** Such a geometry for a mesh without bones. */
 const rigid=g=>{g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');return g};
+
+
+// Rotate just the sewn cover, its lining, hem and loose loop. The
+// toggle stays on the pouch. Always read the closed shape so the
+// leather returns exactly to its rest position, even after a cut.
+function makeFlap(bag,{face,edge,loop,end}){
+  const {position,normal}=bag.geometry.attributes;
+  const axis=new V(1,0,0).applyAxisAngle(Y,TWIST);
+  const pivot=new V(0,-.003,-.018).applyAxisAngle(Y,TWIST);
+  const v=new V(),q=new T.Quaternion();
+  let last=0,rest;
+  const tab=bag.userData.coverTab=new V();
+  const tip=new V(0,-.120,.046).applyAxisAngle(Y,TWIST);
+  tab.copy(tip);
+  return amount=>{
+    if(amount===last)return;
+    if(!rest){
+      rest=[];
+      for(let i=face;i<end;i++){
+        if(i===edge)i=loop;
+        rest.push([i,new V().fromBufferAttribute(position,i),new V().fromBufferAttribute(normal,i)]);
+      }
+    }
+    q.setFromAxisAngle(axis,-2.28*amount);
+    tab.copy(tip).sub(pivot).applyQuaternion(q).add(pivot);
+    for(const [i,p,n] of rest){
+      v.copy(p).sub(pivot).applyQuaternion(q).add(pivot);
+      position.setXYZ(i,v.x,v.y,v.z);
+      v.copy(n).applyQuaternion(q);
+      normal.setXYZ(i,v.x,v.y,v.z);
+    }
+    position.needsUpdate=normal.needsUpdate=true;
+    last=amount;
+  };
+}

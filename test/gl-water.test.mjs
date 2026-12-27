@@ -471,3 +471,26 @@ test('water that a house hides draws no reflection, and does so again once it sh
   shows=false;for(let i=0;i<5;i++)frame();assert.equal(frame()+frame(),0);assert.equal(water.stats.behind,true);
   shows=true;frame();frame();assert.ok(frame()+frame()>0,'it is back');
 });
+
+test('a swimmer sees the submerged forearm before the surface closes over it',()=>{
+  const {worldRoot,water}=fixture();
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(64000,64000).rotateX(-Math.PI/2),
+    createAegeanSeaOpticalMaterial(new THREE.DataTexture(new Uint8Array(16*16*4),16,16)));
+  worldRoot.add(sea);
+  assert(water.register(sea));
+  const order=sea.renderOrder;
+  const arm=water.wetArms();
+  assert.equal(arm.length,8);
+  for(const v of arm)assert(v.isVector3);
+  water.update(1/60);
+  water.update(1/120);
+  assert(sea.renderOrder>14);
+  assert.equal(sea.material.blending,THREE.CustomBlending);
+  assert(sea.material.depthWrite&&!sea.material.transparent);
+  for(let i=0;i<10;i++)water.update(1/60);
+  assert.equal(sea.renderOrder,order);
+  assert.equal(sea.material.blending,THREE.NormalBlending);
+  water.wetArms();water.update(1/60);
+  water.dispose();
+  assert.equal(sea.renderOrder,order);
+});

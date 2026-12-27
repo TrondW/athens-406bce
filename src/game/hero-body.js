@@ -52,7 +52,8 @@ export async function loadHeroBody({level='full',wear,...own}={}){
     put(geometry,material,name,skeleton){const m=new T.SkinnedMesh(geometry,material);m.name=name;m.bind(skeleton,new T.Matrix4());root.add(m);return m}};
 
   // ---- the parts ----
-  const keep={value:1},slots=new Map(),parts={};let live=[],drawn=[],damp=0,near=1,since=0;
+  const keep={value:1,head:{value:1},dress:{value:1}},slots=new Map(),parts={};let live=[],drawn=[],damp=0,near=1,since=0;
+  keep.setback={value:new T.Vector4(0,0,0,0)};ctx.eyeView={value:0};keep.view=ctx.eyeView;
   const first=HeroWear.start(wear);await whole();const skin=await buildSkin(ctx,skinOf);await whole();const face=await buildHead(ctx,headOf,{under});await whole();const hair=await buildHair(ctx,hairOf,{head:face.parts.head});await whole();
   const make={cloth:async(n,c=ctx)=>gird(await buildCloth(c,clothOf,{wear:n,figure:skin.figure}),n.belt),gear:(n,surface,c=ctx)=>buildGear(c,gearOf,{wear:n,surface})};
   const cloth=await make.cloth(HeroWear.numbers('cloth',first));await whole();const gear=await make.gear(HeroWear.numbers('gear',first),cloth.surface);
@@ -66,12 +67,19 @@ export async function loadHeroBody({level='full',wear,...own}={}){
   tell();root.scale.setScalar(look.height);
 
   /** The marks on a mesh become what the engine reads. */
-  function finish(part){
+  function finish(part,slot){
+    const coverage=slot==='head'||slot==='hair'?keep.head:slot==='skin'?keep:keep.dress;
     for(const m of part.meshes){
       m.frustumCulled=false;m.receiveShadow=true;m.castShadow=m.userData.castShadow=!!m.userData.casts;
       if(!m.isSkinnedMesh&&!m.children.length)m.add(new T.Object3D());
       if(!/^(chiton|hero-)/.test(m.name))m.name='hero-'+(m.name||[m.material].flat()[0].name||'part');
-      for(const q of [m.material].flat()){q.userData.keepShader=true;thin(q,keep)}
+      // The hand stays on the world side of the camera correction.
+      // Moving the wood with the neckline would bend it out of the fist.
+      const staff=m.name==='hero-staff';
+      for(const q of [m.material].flat()){
+        q.userData.keepShader=true;
+        thin(q,keep,staff?{value:new T.Vector4(0,0,0,0)}:keep.setback,slot==='skin',staff?keep:coverage);
+      }
     }
     part.detail?.(near);
   }
@@ -79,6 +87,7 @@ export async function loadHeroBody({level='full',wear,...own}={}){
     const n=k=>{const i=order.indexOf(k);return i<0?order.length:i};
     live=[...slots].sort((a,b)=>n(a[0])-n(b[0])).map(s=>s[1]);drawn=live.flatMap(p=>p.meshes);
     for(const k in parts)delete parts[k];for(const p of live)Object.assign(parts,p.parts);
+    pose.wrapped=!!parts.mantle;
     // The townsman who stands in for him where he cannot play a scene himself wears his tunic (living/lykos.js).
     const {tunic}=slots.get('cloth')?.wear??{};if(tunic){wearing.cloth=tunic.colour;wearing.border=tunic.border?.colour??null}
   }
@@ -101,7 +110,7 @@ export async function loadHeroBody({level='full',wear,...own}={}){
   /** [slot, part] of new parts, still unseen: linked first, then all of them in one go, between two pictures. */
   async function change(list){
     const start=performance.now(),seen=new Map();
-    for(const [,p] of list){if(!p.finished)finish(p);for(const m of p.meshes){seen.set(m,m.visible);m.visible=false}p.show?.()}
+    for(const [slot,p] of list){if(!p.finished)finish(p,slot);for(const m of p.meshes){seen.set(m,m.visible);m.visible=false}p.show?.()}
     const meshes=[...seen.keys()],laid=list.find(l=>l[0]==='cloth')&&!list.some(l=>l[0]==='gear')?await slots.get('gear').over?.(list.find(l=>l[0]==='cloth')[1].surface):null;
     if(meshes.length)await api.link?.(meshes);
     for(const [m,v] of seen)if(v&&!drawnOnce.has(m)){m.visible=true;await once([m]);m.visible=false}

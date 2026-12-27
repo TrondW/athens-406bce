@@ -88,12 +88,22 @@ export const picture=async(path,flip=false)=>{
 
 /** 1 whole, 0 gone, between them a sieve of points: so he goes when the view goes into his eyes. His shadow stays whole. */
 const thinned=new WeakSet();
-export function thin(m,keep){
+export function thin(m,keep,setback,skin=false,coverage=keep){
   if(thinned.has(m))return;thinned.add(m);
   const before=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
   m.onBeforeCompile=function(s,r){
-    before.call(this,s,r);s.uniforms.heroKeep=keep;
-    s.fragmentShader=s.fragmentShader.replace('void main() {','uniform float heroKeep;\nvoid main() {\nif(heroKeep<.999&&heroKeep<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;');
+    before.call(this,s,r);s.uniforms.heroKeep=keep;s.uniforms.heroCoverage=coverage;
+    if(setback){
+      s.uniforms.heroSetback=setback;
+      s.vertexShader='uniform vec4 heroSetback;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+        if(dot(heroSetback,heroSetback)>0.){
+          float high=smoothstep(-.84,-.36,(modelMatrix*vec4(transformed,1.)).y-cameraPosition.y+heroSetback.w);
+          ${skin?'high*=1.-smoothstep(.27,.51,abs(position.x));':''}
+          mvPosition.xyz+=mat3(viewMatrix)*heroSetback.xyz*high;
+          gl_Position=projectionMatrix*mvPosition;
+        }`);
+    }
+    s.fragmentShader=s.fragmentShader.replace('void main() {','uniform float heroKeep,heroCoverage;\nvoid main() {\nif(heroCoverage<=.001)discard;\nif(heroKeep<.999&&heroKeep<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;');
   };
   m.customProgramCacheKey=()=>key+'|keep';
 }

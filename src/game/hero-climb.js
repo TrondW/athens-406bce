@@ -240,5 +240,8 @@ export function wayUp(l,s){
     time=t6;fall={at:t[4],touch:t5,dip,speed:[0,vz*.3,0],back:.13*fold*s.k,drop:y4-gy-TOUCH};
   }
   const v=fall?.speed??[0,0,0];
-  return {time,lead,push,g,step,limbs:tree?k[7]-.05:1e9,hips:new Keys(hips,s.speed,v),turn:new Keys(turn,[s.spin??0,0,0]),feet:F.map(f=>new Keys(f)),hands,fall,quit:k[4]};
+  // The short dip after both palms land is where the body can rest
+  // without freezing the upward push. Low steps and trees keep their timing.
+  const catchAt=!tree&&h>=1.35?k[3]:null;
+  return {time,lead,push,g,catchAt,step,limbs:tree?k[7]-.05:1e9,hips:new Keys(hips,s.speed,v),turn:new Keys(turn,[s.spin??0,0,0]),feet:F.map(f=>new Keys(f)),hands,fall,quit:k[4]};
 }

@@ -169,7 +169,7 @@ export class AthensCollisionWorld {
   /** Insert a static OBB collider into every spatial cell it overlaps. */
   addOBB({
     cx, cz, halfW, halfD, rotY = 0, minY = -1e4, maxY = 1e4,
-    tag = 'wall', isPassable = null, blocksCamera = true, name = null,
+    tag = 'wall', isPassable = null, blocksCamera = true, name = null, stepHeight = .20,
   }) {
     if (halfW <= 0.01 || halfD <= 0.01) return;
     const cosR = Math.cos(rotY);
@@ -179,7 +179,7 @@ export class AthensCollisionWorld {
     const col = {
       kind: 'obb',
       cx, cz, halfW, halfD, cosR, sinR,
-      minY, maxY, tag, name, isPassable, blocksCamera,
+      minY, maxY, tag, name, isPassable, blocksCamera, stepHeight,
       _stamp: 0,
     };
     this._insert(col, cx - extX, cx + extX, cz - extZ, cz + extZ);
@@ -1175,11 +1175,11 @@ export class AthensCollisionWorld {
 
   /**
    * Resolve a vertical player capsule (x, z, feetY, radius, height) against ALL solid colliders
-   * with 4 Gauss-Seidel iterations and silky tangential wall-sliding!
+   * with four iterations and a final solid-only pass in a crowd.
    * Mutates `velocity` (optional {x, z}) to strip ONLY the inward normal component on contact.
    */
-  resolveCapsule(x, z, feetY, radius = 0.38, height = 1.72, velocity = null) {
-    const pad = radius + 1.5;
+  resolveCapsule(x, z, feetY, bodyRadius = 0.38, height = 1.72, velocity = null, solidRadius = bodyRadius) {
+    const pad = Math.max(bodyRadius, solidRadius) + 1.5;
     const candidates = this._collect(x - pad, x + pad, z - pad, z + pad);
     const headY = feetY + height;
     let cx = x;
@@ -1189,14 +1189,22 @@ export class AthensCollisionWorld {
     let lastNx = 0;
     let lastNz = 0;
 
-    for (let iter = 0; iter < 4; iter++) {
+    // A shoulder can turn past a moving neighbour. Its smaller social
+    // distance must not also let a post or a wall into his stride.
+    const crowded = solidRadius > bodyRadius;
+    for (let iter = 0; iter < (crowded ? 5 : 4); iter++) {
       let movedThisIter = false;
       for (let i = 0; i < candidates.length; i++) {
         const c = candidates[i];
         // Vertical clearance: allow walking cleanly on top of terraces/steps or under arches!
-        if (feetY >= c.maxY - 0.20 || headY <= c.minY + 0.12) continue;
+        if (feetY >= c.maxY - (c.stepHeight ?? .20) || headY <= c.minY + 0.12) continue;
         if (c.isPassable && c.isPassable()) continue;
 
+        // If trapped between a person and a wall, give the wall priority
+        // on the last iteration. The neighbour can still move away.
+        const person = crowded && c.tag === 'person';
+        if (iter === 4 && person) continue;
+        const radius = person ? bodyRadius : solidRadius;
         let pushX = 0;
         let pushZ = 0;
         let nx = 0;

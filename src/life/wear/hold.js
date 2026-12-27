@@ -91,8 +91,10 @@ const line=(u,p)=>{for(let i=1;i<p.length;i++)if(u<=p[i][0]){const [u0,...x]=p[i
 /** Both hands to the knot before him, pulled tight; then the one hand draws the skirt straight at the side, and he looks up. */
 function pulls(u){
   const L=line(u,[[0,.20,-.33,.20],[.12,.075,-.262,.26],[.24,.055,-.268,.25],[.34,.135,-.262,.25],[.40,.150,-.262,.25],[.56,.270,-.400,.120],[.66,.285,-.440,.100],[1,.30,-.42,.10]]),R=line(u,[[0,-.20,-.33,.20],[.12,-.075,-.262,.26],[.24,-.055,-.268,.25],[.34,-.135,-.262,.25],[.40,-.150,-.262,.25],[.60,-.30,-.42,.10],[1,-.30,-.42,.10]]);
-  const tie=1-smooth(u,.40,.52),lets=1-smooth(u,.70,.82),down=smooth(u,0,.10)*(1-smooth(u,.70,.86)),proud=smooth(u,.74,.9);
-  return {L:[L,lets,mix([.15,-.9,.35],[-.80,-.12,.35],tie),mix([.10,.2,1],[.05,.92,.28],tie),.35+.5*tie+.2*smooth(u,.54,.60)],R:[R,tie+(1-tie)*(1-smooth(u,.42,.58)),mix([-.15,-.9,.35],[.80,-.12,.35],tie),mix([-.10,.2,1],[-.05,.92,.28],tie),.35+.5*tie],bend:[.17*down,.29*down-.05*proud,.10*smooth(u,.5,.6)*(1-smooth(u,.7,.84)),-.05*proud,0]};
+  // His fingers let go of the cord first. The forearm stays beside the loose
+  // fold while the left hand straightens it, then falls softly to his side.
+  const tie=1-smooth(u,.40,.52),release=1-smooth(u,.72,.91),lets=1-smooth(u,.70,.82),down=smooth(u,0,.10)*(1-smooth(u,.70,.86)),proud=smooth(u,.74,.9);
+  return {L:[L,lets,mix([.15,-.9,.35],[-.80,-.12,.35],tie),mix([.10,.2,1],[.05,.92,.28],tie),.35+.5*tie+.2*smooth(u,.54,.60)],R:[R,release,mix([-.15,-.9,.35],[.80,-.12,.35],tie),mix([-.10,.2,1],[-.05,.92,.28],tie),.35+.5*tie],bend:[.17*down,.29*down-.05*proud,.10*smooth(u,.5,.6)*(1-smooth(u,.7,.84)),-.05*proud,0]};
 }
 export const PULLS=3.1;
 /** One hand draws the skirt straight at the side while he looks down along it; then he looks up. Nothing crosses his breast. */

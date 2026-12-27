@@ -4,7 +4,8 @@
 //   From more than a metre his knees take it deeply, the trunk goes forward, a hand goes down to the ground, and it is half a second
 //   before he walks on.
 // The walker falls as before: only what is drawn is held up, and it has caught up long before the ground is there.
-import {Vector3} from 'three';
+import {Vector3,Quaternion} from 'three';
+import {sampleHand} from './hero-handcraft.js';
 import {axes} from './hero-pose.js';
 import {smooth,FOOT} from './hero-gait.js';
 import {go} from './hero-perform.js';
@@ -26,7 +27,7 @@ export class Drop{
     };
   }
   /** Set down somewhere else: that is no fall. */
-  forget(){this.off=null;this.was=undefined}
+  forget(){this.off=null;this.was=undefined;this.hard=this.wide=this.look=this.depth=0;this.t=9}
   /** How far down it goes a step or two on. */
   _ahead(w,m){
     const v=m.speed,p=w.worldPos,o=v>.25?Math.atan2(w.velocity.x,w.velocity.z):m.yaw,s=Math.sin(o),c=Math.cos(o),y=w._feetY,far=.45+.50*v,at=d=>w._groundYAt(p.x+s*d,p.z+c*d);
@@ -85,7 +86,7 @@ export class Drop{
     if(this.t<.75){
       if(this.t<.42*this.hard+.08)h.room=Math.min(h.room??9,m.speed>2.6?1.5:.05+.5*(1-this.hard));
       const u=this.hard*go(this.t,.02,.17)*(1-go(this.t,.30,.66));
-      if(u>.02&&!h.held&&!m.gesture){
+      if(u>.02&&!h.embodied&&!h.held&&!m.gesture){
         const s=-1,S=pose.P('R_UpperArm');_a.set(S.x-.05,.16,S.z+.24);_b.copy(_a).sub(S);const l=_b.length();if(l>.55)_a.copy(S).addScaledVector(_b,.55/l);
         _b.copy(pose.hold('R')).lerp(_a,u);pose.reach('R',_b,{elbow:_e.set(s*.8,-.2,-.5),fingers:_f.set(.15,-.75,.62),thumb:_t.set(.95,.1,.05),turn:u});
         pose.bend('L_UpperArm',Z,.45*u);pose.bend('L_UpperArm',X,.35*u);
@@ -100,5 +101,47 @@ export class Drop{
     _leg(pose,n,goal){
     const H=pose.P(n+'_Thigh');_a.copy(goal).sub(H);const l=_a.length(),most=.845;if(l>most)goal.copy(H).addScaledVector(_a,most/l);
     pose.limb(n+'_Thigh',n+'_Calf',n+'_Foot',goal.clone(),_e.set(n==='L'?.10:-.10,.25,1).clone());
+  }
+}
+
+// For a hard drop the hands come forward before the knees fold. They
+// balance the body rather than claiming a palm contact out of reach.
+const oldHand=new Quaternion(),normal=new Vector3();
+export function balanceDrop(h){
+  const m=h.motion,d=m.jolt?.drop,w=h.walker,p=m.pose;
+  if(!d||!h.embodied||h.held||h.vault||h.wallStep||h.locked||h.swim.on||
+    h.bed||h.gesture||h.doorReach||h.practice?.weight||h.horse?.state==='led')return;
+  let t=d.t,strength=d.hard;
+  if(!w._isGrounded){
+    if(w._velY>=0)return;
+    const distance=Math.max(0,w._feetY-w._groundYAt(m.x,m.z));
+    const impact=Math.sqrt(w._velY*w._velY-2*w.gravity*distance);
+    strength=smooth(impact*impact/(-2*w.gravity),.8,1.6);
+    t=-(impact+w._velY)/-w.gravity;
+  }
+  if(t<-.25||t>.53||strength<.01)return;
+  for(const [side,sign] of SIDES){
+    const lead=sign<0,at=t-(lead?0:.038);
+    const u=strength*smooth(at,-.24,.018)*(1-smooth(at,.12,.48));
+    if(u<.005)continue;
+    const down=smooth(at,.01,.19),shoulder=p.P(side+'_UpperArm');
+    const hand=p[side+'hand'],track=sampleHand('Fan',24+20*smooth(at,-.24,.02)+44*smooth(at,.03,.36),hand.track??=new Float32Array(24));
+    _a.set(sign*(lead?.275:.32),shoulder.y-.105-down*(lead?.34:.22),shoulder.z+(lead?.49:.425)-down*.19);
+    _b.copy(p.hold(side)).lerp(_a,u);
+    p.reach(side,_b,{elbow:_e.set(sign*.66,-.8,-.46),fingers:_f.set(-sign*.24,-.19-.58*down,1),
+      thumb:_t.set(-sign,.26,0),turn:u,brace:.9*u,seedGrip:true});
+    // The hand follows the forearm through compression. A fixed world
+    // tilt makes the wrist fold as the elbow comes down below it.
+    const wrist=side+'_Hand';
+    _f.subVectors(p.P(wrist),p.P(side+'_Forearm')).normalize();
+    _t.set(-sign,.33,0).addScaledVector(_f,-_t.dot(_f)).normalize();
+    normal.crossVectors(_f,_t).normalize();
+    _f.applyAxisAngle(normal,-sign*.095);
+    oldHand.copy(p.Q(wrist));
+    p.palm(side,_f,_t);
+    p.setQ(wrist,oldHand.slerp(p.Q(wrist),.76*smooth(u,0,.65)));
+    p.spare(side,.92*smooth(u,0,.5));p.share(side);
+    p.grip(side,.23-.17*u);
+    for(let i=0;i<21;i++)hand.want[i]+=(track[i]-hand.want[i])*.62*u;
   }
 }

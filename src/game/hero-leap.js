@@ -184,10 +184,20 @@ export class Leap{
     for(const [s,sg] of SIDES){
       if(sg>0&&this.wants==='trail')continue; // the staff has it, and swings with it
       const H=pose[s+'hand'],w=H.asked||H.lent?0:e;if(w<.004&&!o)continue;if(o&&o.t<.5&&!H.asked&&!H.lent){for(const l of arms[sg>0?0:1])l.b.q.copy(q.copy(l.q).slerp(l.b.q,go(o.t,.10,.5)));pose.refresh(pose.at[s+'_Clavicle'])}const S=pose.P(s+'_UpperArm'),far=(sg>0?0:1)===(this.lead??0)?-1:1,fly=this.fly??0;
+      // A nearly zero target weight still gives the IK solver a
+      // different elbow plane. Fade its local rotations into the
+      // running pose while the hand is leaving the landing.
+      const release=h.embodied&&!o&&w<.38?arms[sg>0?0:1]:null;
+      if(release)for(const joint of release)joint.q.copy(joint.b.q);
       // From standing: back, forward and up to the ribs, out and down again. On the run one arm goes before him, the other stays behind.
       _a.set(sg*(.10*back+.05*up+.17*over),-.50*back-.27*up-.40*over-.03*d,-.20*back+.36*up+.17*over+.05*d);if(far>0)_b.set(sg*mix(.05,.12,fly),mix(-.33,-.20,fly),mix(.25,.37,fly));else _b.set(sg*mix(.09,.17,fly),mix(-.43,-.40,fly),mix(-.13,-.25,fly));
       _f.copy(_b).lerp(_a,air).add(S);_b.copy(pose.hold(s)).lerp(_f,w);const lift=mix(.5,up,air);
       pose.reach(s,_b.clone(),{elbow:_e.set(sg*(.35+.35*over),-.55,-.75).clone(),fingers:_t.set(-sg*.10,mix(-.95,.15,lift),mix(.30,.95,lift)).normalize().clone(),thumb:_x.set(-sg*.35,mix(.10,.92,lift),mix(.92,-.10,lift)).normalize().clone(),turn:w});
+      if(release){
+        const weight=smooth(w,0,.38);
+        for(const joint of release)joint.b.q.slerp(joint.q,1-weight);
+        pose.refresh(pose.at[s+'_Clavicle']);
+      }
       pose.grip(s,mix(.42,.30,over));
     }
     keep();

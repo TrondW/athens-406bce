@@ -112,8 +112,10 @@ const lykos=async()=>{
   const now=n=>{const b=pose.list[pose.at[n]];if(b)return new T.Matrix4().compose(b.P,b.Q,V(1,1,1)).multiply(new T.Matrix4().compose(b.P0,b.Q0,V(1,1,1)).invert());const f=fingerOf(pose,n);return placed(pose,f).multiply(f.rest.clone().invert())};
   return {body,motion,pose,rest,now};
 };
+// Finger offsets are in the hand bone's local units (centimetres on this rig).
+// The composed matrices below already use metres for all the other joints.
 const fingerOf=(pose,n)=>{
-  const m=/([LR])_Finger(\d)(\d?)/.exec(n);if(!pose.known){pose.known=new Map();for(const f of pose.fingers)pose.known.set(`${f.side}${f.n}${f.joint}`,f);for(const f of pose.fingers){f.over=f.joint?pose.known.get(`${f.side}${f.n}${f.joint-1}`):null;f.p=f.o.position.clone()}
+  const m=/([LR])_Finger(\d)(\d?)/.exec(n);if(!pose.known){pose.known=new Map();for(const f of pose.fingers)pose.known.set(`${f.side}${f.n}${f.joint}`,f);for(const f of pose.fingers){f.over=f.joint?pose.known.get(`${f.side}${f.n}${f.joint-1}`):null;f.p=f.o.position.clone().multiplyScalar(pose.list[pose.at[f.side+'_Hand']].S)}
     for(const f of pose.fingers){const own=new T.Matrix4().compose(f.p,f.q0,V(1,1,1)),h=pose.list[pose.at[f.side+'_Hand']];f.rest=(f.over?f.over.rest.clone():new T.Matrix4().compose(h.P0,h.Q0,V(1,1,1))).multiply(own)}}
   return pose.known.get(m[1]+m[2]+(+m[3]||0));
 };
@@ -125,10 +127,42 @@ const go=(o,{speed=0,seconds=2,extra={},each})=>{
 
 test('Lykos: his hands hang at ease, live, differ and stay out of the thigh, standing, walking and running',async()=>{
   const o=await lykos(),{pose,rest,now,body}=o,pt=body.parts.body.geometry.userData.rest,at=n=>pose.list[pose.at[n]].P0,thigh={L:thighOf(pt,at('L_Thigh'),at('L_Calf')),R:thighOf(pt,at('R_Thigh'),at('R_Calf'))};
+  for(const s of SIDES){
+    const hand=rest[s],length=hand.fingers[2][3].distanceTo(hand.wrist);
+    assert.ok(length>.14&&length<.22,`${s} wrist to middle fingertip ${length.toFixed(3)} m`);
+  }
   for(const [what,speed] of [['stands',0],['walks',1.6],['runs',4.6],['sprints',7]]){
-    const seen={L:[],R:[]};let deep=-1,where='';
+    const seen={L:[],R:[]},path={L:[],R:[]};let deep=-1,where='',nearest=1;
     go(o,{speed,seconds:3,each:i=>{for(const s of SIDES){const H=readHand(s,rest,now);human(H,`${what} ${s} ${i}`);if(speed<3)relaxed(H,`${what} ${s} ${i}`);seen[s].push(H.fingers.slice(1).map(g=>g.bends[1]));
+      path[s].push(pose.P(s+'_Hand').clone());
+      // Independent reconstruction from the skeleton. The last phalanx has
+      // no tip bone, so compare direction there and measure its actual length.
+      if(i%12===0){
+        const {places}=pose[s+'hand'],turn=pose.Q(s+'_Hand').clone().multiply(pose.Q0(s+'_Hand').clone().invert());
+        const at=i=>V().fromArray(places,i).applyQuaternion(turn).add(pose.P(s+'_Hand'));
+        for(const [f,{joints}] of H.fingers.entries()){
+          for(let j=0;j<3;j++)assert.ok(at(9*f+3*j).distanceTo(joints[j])<.0001,`${s} finger ${f} joint ${j} clearance disagrees with the bone`);
+          const end=at(45+3*f).sub(joints[2]);
+          assert.ok(end.length()>.012&&end.length()<.028&&end.angleTo(joints[3].clone().sub(joints[2]))<.01,`${s} fingertip ${f} points away from the bone`);
+        }
+      }
+      const thumb=H.fingers[0].joints[3],index=H.fingers[1].joints;
+      for(let j=0;j<3;j++){
+        const line=new T.Line3(index[j],index[j+1]);
+        nearest=Math.min(nearest,thumb.distanceTo(line.closestPointToPoint(thumb,true,V())));
+      }
       for(const t of SIDES){const back=now(t+'_Thigh').invert();for(const [f,g] of H.fingers.entries())for(const [j,q] of g.joints.entries()){const d=thigh[t](q.clone().applyMatrix4(back))+(j?.006:.009);if(d>deep){deep=d;where=`${s} finger ${f} joint ${j}`}}}}}});
+    // Thumb and finger each have about 7 mm of flesh over the bone.
+    assert.ok(nearest>.014,`${what}: thumb only ${(nearest*1000).toFixed(1)} mm from forefinger`);
+    let peak=0;
+    for(const points of Object.values(path))for(let i=2;i<points.length;i++){
+      const a=points[i].clone().add(points[i-2]).addScaledVector(points[i-1],-2);
+      peak=Math.max(peak,a.length()*60*60);
+    }
+    // Continuous swing measured 21, 43 and 99 m/s² at these speeds. A shove
+    // right at contact took the walking hand to 151 m/s².
+    assert.ok(peak<(speed<3?30:speed<6?60:120),`${what}: wrist acceleration ${peak.toFixed(1)} m/s²`);
+    if(process.env.SAY)console.log(what,{thighMM:deep*1000,thumbMM:nearest*1000,peak});
     assert.ok(deep<.004,`${what}: ${where} ${(deep*1000).toFixed(0)} mm inside the thigh`);
     for(const s of SIDES){const a=seen[s].map(v=>v[1]);assert.ok(Math.max(...a)-Math.min(...a)>1,`${what}: the ${s} hand moves only ${(Math.max(...a)-Math.min(...a)).toFixed(1)}`)}
     const apart=seen.L.reduce((n,v,i)=>n+v.reduce((m,x,k)=>m+Math.abs(x-seen.R[i][k]),0)/4,0)/seen.L.length;assert.ok(apart>1.5,`${what}: left and right differ by ${apart.toFixed(1)} degrees only`);
@@ -142,7 +176,10 @@ test('Lykos: every gesture is within what a wrist can do; he points with one fin
     go(o,{seconds:g.time*1.5,each:()=>0});const n=Math.round(g.time*60),smooth=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
     for(let i=0;i<=n;i++){const t=i/60,w=smooth(t,0,.28)*(1-smooth(t,g.time-.35,g.time));motion.gesture=p=>g.draw(p,Math.min(1,t/g.time),w,motion);motion.update(1/60,{x:0,y:0,z:0,vx:0,vz:0,vy:0,grounded:true,ground:()=>0,look:[0,0]});motion.hands?.(1/60);
       const H=readHand('R',rest,now);human(H,`${name} ${(i/n).toFixed(2)}`,{twist:70});
-      for(const s of SIDES){const back=now(s+'_Thigh').invert(),deep=Math.max(...H.fingers.flatMap(g=>g.joints.map(q=>thigh[s](q.clone().applyMatrix4(back)))))+.007;assert.ok(deep<.004,`${name} ${(i/n).toFixed(2)}: fingers ${(deep*1000).toFixed(0)} mm inside the thigh`)}
+      for(const [side,hand] of [['R',H],['L',readHand('L',rest,now)]])for(const s of SIDES){
+        const back=now(s+'_Thigh').invert(),deep=Math.max(...hand.fingers.flatMap(g=>g.joints.map(q=>thigh[s](q.clone().applyMatrix4(back)))))+.007;
+        assert.ok(deep<.004,`${name} ${(i/n).toFixed(2)}: ${side} fingers ${(deep*1000).toFixed(0)} mm inside the ${s} thigh`);
+      }
      if(i===Math.round(n*.55))at[name]=H;
       const q=new T.Quaternion().setFromRotationMatrix(now('R_Hand'));if(old)assert.ok(q.angleTo(old)*deg<34,`${name} ${(i/n).toFixed(2)}: the hand jumps by ${(q.angleTo(old)*deg).toFixed(0)}`);old=q}
     motion.gesture=null;
@@ -159,4 +196,104 @@ test('the skin of his forearm turns with the hand along its whole length',async(
   // Hand and arm are one mesh and one picture (hero-skin.js): no cuff, and no seam to colour over.
   assert.equal(body.parts.hands,body.parts.body);
   const p=body.parts.body.geometry.userData.rest,H=pose.list[pose.at.L_Hand].P0;let fine=0;for(let i=0;i<p.length;i+=3)if(p[i]>H.x)fine++;assert.ok(fine>2000,'fine hands: '+fine);
+});
+
+test('Lykos: the wrist settles with his last step when forward input ends',async()=>{
+  const {body,motion:m}=await dressed(),dt=1/60,path={L:[],R:[]};let z=0,peak=0;
+  m.place(0,0,0,0,()=>0);body.reset();
+  for(let i=0;i<200;i++){
+    const vz=i<=160?1.6:0;z+=vz*dt;
+    m.update(dt,{x:0,y:0,z,vx:0,vz,vy:0,grounded:true,ground:()=>0,look:[0,0]});m.hands(dt);
+    if(i<148)continue;
+    for(const s of SIDES){
+      const a=path[s];a.push(body.pose.P(s+'_Hand').clone());
+      if(a.length>=3)peak=Math.max(peak,a.at(-1).clone().add(a.at(-3)).addScaledVector(a.at(-2),-2).length()/dt**2);
+    }
+  }
+  // Switching off the shoulder offset on the first stopped frame caused a 210 m/s² spike.
+  assert.ok(peak<85,`stopping wrist acceleration ${peak.toFixed(1)} m/s²`);
+});
+
+test('Lykos: the fingers close on the strap without entering the wool beneath it',async()=>{
+  const {gestures}=await import('../src/game/hero-gestures.js'),g=gestures.bag;
+  const {body,motion:m}=await dressed(),p=body.pose,dt=1/60;
+  m.place(0,0,0,0,()=>0);body.reset();
+  const ray=new T.Ray(V(),V(0,0,-1)),a=V(),b=V(),c=V(),hit=V(),tip=V(),turn=new T.Quaternion();
+  let nearest=Infinity,when=0,hits=0;
+  for(let i=0;i<=50;i++){
+    const t=i*dt;
+    m.gesture=o=>g.draw(o,t/g.time,Math.min(t/.28,1),m);
+    m.update(dt,{x:0,y:0,z:0,vx:0,vz:0,vy:0,grounded:true,ground:()=>0,look:[0,0]});
+    body.follow(dt,m);m.hands(dt);p.write();
+    if(t<.46)continue;
+    // Look straight at the chest and compare the fingertips with the outer
+    // face of the moving tunic. The strap itself sits above that face.
+    const shirt=body.parts.chiton,P=shirt.userData.points(),ix=shirt.geometry.index;
+    turn.copy(p.Q('R_Hand')).multiply(p.Q0('R_Hand').clone().invert());
+    for(let f=0;f<5;f++){
+      tip.fromArray(p.Rhand.places,45+3*f).applyQuaternion(turn).add(p.P('R_Hand'));
+      ray.origin.set(tip.x,tip.y,1);
+      let front=-Infinity;
+      for(let j=0;j<ix.count;j+=3){
+        a.fromArray(P,3*ix.getX(j));b.fromArray(P,3*ix.getX(j+1));c.fromArray(P,3*ix.getX(j+2));
+        if(ray.intersectTriangle(a,b,c,false,hit))front=Math.max(front,hit.z);
+      }
+      if(Number.isFinite(front))hits++;
+      if(tip.z-front<nearest){nearest=tip.z-front;when=t}
+    }
+  }
+  if(process.env.SAY)console.log('strap',{nearestMM:1000*nearest,when,hits});
+  assert.ok(hits>80,'the fingertips pass in front of the shirt');
+  assert.ok(nearest>.006,`tip only ${(nearest*1000).toFixed(1)} mm before the tunic at ${when.toFixed(2)} s`);
+});
+
+// A convincing palm silhouette can still be a closed fist in mid-air.
+// Compare skinned fingers to the actual triangles of the lifted leather.
+for(const settle of [120,180])test('the grasp follows the leather through the shrug and lets go after '+settle+' settling frames',async()=>{
+  const {gestures}=await import('../src/game/hero-gestures.js'),g=gestures.bag;
+  const {body,motion:m}=await dressed(),p=body.pose,dt=1/60;
+  m.place(0,0,0,0,()=>0);body.reset();
+  const hand=body.root.getObjectByName('hero-hands')??body.parts.hands??body.parts.body;
+  const band=body.parts.strap,skin=hand.geometry.attributes.skinIndex;
+  const samples=[];
+  for(let i=0;i<skin.count;i++)if(/R_Finger/.test(hand.skeleton.bones[skin.getX(i)].name))samples.push(i);
+  assert.ok(samples.length>1000);
+  const point=V(),near=V(),tri=new T.Triangle(),box=new T.Box3();
+  const read=(mesh,i)=>mesh.getVertexPosition(i,V()).applyMatrix4(mesh.matrixWorld);
+  for(let i=-settle;i<=140;i++){
+    const t=i*dt;
+    if(i>=0)m.gesture=o=>g.draw(o,t/g.time,Math.min(t/.28,1),m);
+    m.update(dt,{x:0,y:0,z:0,vx:0,vz:0,vy:0,grounded:true,ground:()=>0,look:[0,0]});
+    body.follow(dt,m);m.hands(dt);p.write();
+    if(![48,57,69,78,90,136].includes(i))continue;
+    body.root.updateMatrixWorld(true);hand.skeleton.update();band.skeleton.update();
+    const pads=samples.map(j=>read(hand,j)),bounds=new T.Box3().setFromPoints(pads).expandByScalar(.03);
+    const {index,attributes,drawRange}=band.geometry;
+    const leather=Array.from({length:attributes.position.count},(_,j)=>read(band,j));
+    const edge=new T.Ray(),hit=V(),fingers=new Map(samples.map((id,i)=>[id,pads[i]]));
+    const adjacent=[];
+    const skinIndex=hand.geometry.index;
+    for(let j=0;j<skinIndex.count;j+=3){
+      const u=fingers.get(skinIndex.getX(j)),v=fingers.get(skinIndex.getX(j+1)),w=fingers.get(skinIndex.getX(j+2));
+      if(u&&v&&w)adjacent.push([u,v,w,new T.Box3().setFromPoints([u,v,w])]);
+    }
+    let gap=.1;
+    for(let j=drawRange.start;j<Math.min(index.count,drawRange.start+drawRange.count);j+=3){
+      tri.set(leather[index.getX(j)],leather[index.getX(j+1)],leather[index.getX(j+2)]);
+      box.setFromPoints([tri.a,tri.b,tri.c]);
+      if(!box.intersectsBox(bounds))continue;
+      for(const [a,b,c,face] of adjacent){
+        if(!box.intersectsBox(face))continue;
+        for(const [u,v] of [[a,b],[b,c],[c,a]]){
+          edge.origin.copy(u);edge.direction.subVectors(v,u).normalize();
+          assert.ok(!edge.intersectTriangle(tri.a,tri.b,tri.c,false,hit)||hit.distanceToSquared(u)>=u.distanceToSquared(v),'finger enters strap at '+t);
+        }
+      }
+      for(const q of pads){
+        box.clampPoint(q,point);if(point.distanceToSquared(q)>=gap*gap)continue;
+        tri.closestPointToPoint(q,near);gap=Math.min(gap,q.distanceTo(near));
+      }
+    }
+    assert.ok(i===136?gap>.05:gap<.01,'grip at '+t+' s, gap '+gap+' m');
+  }
 });

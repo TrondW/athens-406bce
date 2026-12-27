@@ -18,6 +18,10 @@ import wear from '../src/life/wear/index.js';
 import market from '../src/life/market/index.js';
 
 const {body,motion}=await dressed(),hero={body,motion,gesture:null,talks:[]},ground={x:0,y:0,z:0,vx:0,vz:0,vy:0,grounded:true,ground:()=>0,look:[0,0]};
+// The cloth builder yields after 3 ms (hero-parts.js, breather). Let the same simulated
+// frame finish building on a busy Mac as on a quiet one. The clock advances at 30 Hz
+// and setImmediate still gives the wardrobe its turn between frames.
+test.beforeEach(t=>{t.mock.method(performance,'now',()=>motion.time*1000)});
 const soon=()=>new Promise(r=>setImmediate(r));
 // As in the game his face knows whose it is (hero-jolt.js): it leads his hands again after it has turned his head (hero-acting.js).
 const face=motion.jolt={hero,draw(){}};
@@ -39,14 +43,16 @@ function deep(){
 }
 const TUNICS=['t-sack','t-work','t-cream','t-sea','t-fine'];
 // Without his face, for here the arm that hangs by itself counts as well, and with it he looks about: the last test has the face, and only the arms that are led.
-for(const t of TUNICS)test('no hand and no forearm goes into the cloth: '+t,async x=>{
+for(const t of TUNICS)test('no hand and no forearm goes into the cloth: '+t,x=>fitting(x,t));
+async function fitting(x,t){
   delete motion.jolt;x.after(()=>{motion.jolt=face});
-  await stand({tunic:t});let worst=0,at='';const other=t==='t-cream'?'t-sack':'t-cream',see=what=>()=>{const d=deep();if(d>worst){worst=d;at=what+' '+k.phase+' '+k.t.toFixed(2)}};
+  await stand({tunic:t,hand:null});let worst=0,at='';const other=t==='t-cream'?'t-sack':'t-cream',see=what=>()=>{const d=deep();if(d>worst){worst=d;at=what+' '+k.phase+' '+k.t.toFixed(2)}};
   k.hold(other);await run(2.2,see('held up'));tries({tunic:other},{on:other});await run(7,see('put on'));assert.equal(body.wardrobe.on.tunic,other);
   tries(null,{off:other,fold:true});await run(6,see('taken off'));assert.equal(body.wardrobe.on.tunic,t);k.answer('tunic');await run(2.8,see('answers'));k.close();await run(1);assert.equal(hero.gesture,null);
   // The hand lies on the cloth where it ties the belt: the middle of a palm may come as near as the cloth is thick.
+  if(process.env.SAY)console.log(t,'worst overlap (mm)',(worst*1000).toFixed(2),at);
   assert(worst<.035,`${(worst*100).toFixed(1)} cm deep, ${at}`);
-});
+}
 test('his staff is on his back while he needs both hands for his clothes, in his left hand on the way there and back, and does not stand by itself but for a moment as a step begins',async()=>{
   for(const mantle of [null,'m-madder']){
     await stand({tunic:'t-sack',hand:'s-staff',mantle});const drawn=()=>{motion.hands(1/30);body.pose.write()};await run(1.5,drawn); // the end of a picture as in the game: nobody asks for a hand any more
@@ -219,4 +225,15 @@ test('what the story gave him to carry is not in his hands while he tries on clo
   const {Story}=await import('../src/game/story-mode.js'),got=[],o={body,horse:null,held:{id:'lump'},hold(id){got.push(id);this.held=id?{id}:null}},story={hero:o,state:{items:[]},quests:{step:q=>q==='cloaks'?{id:'two'}:null},near:()=>true},in_=()=>Story.prototype._inHand.call(story);
   await stand({tunic:'t-sack'});assert.equal(hero.dresses,true);o.dresses=hero.dresses;in_();await soon();assert.deepEqual(got,[null]);
   k.mirror={over:true};k.stop();assert.equal(hero.dresses,false);o.dresses=hero.dresses;in_();await soon();assert.deepEqual(got,[null,'lump']);
+});
+
+test('the sack still clears the forearm when preparing the new clothes takes another half second',async t=>{
+  // Exercise a slow build too, measured in frames instead of wall time.
+  const ahead=W.ahead.bind(W);
+  const delayed=t.mock.method(W,'ahead',async(...args)=>{
+    for(let i=0;i<15;i++)await soon();
+    return ahead(...args);
+  });
+  await fitting(t,'t-sack');
+  assert.ok(delayed.mock.callCount()>0);
 });

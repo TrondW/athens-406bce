@@ -49,6 +49,22 @@ const varyings = /* glsl */`
 
 const declarations = /* glsl */`
   ${varyings}
+  #ifdef WATER_SEA
+    uniform float uSwimmer;
+    uniform vec3 uWetArm[8];
+    // Closest approach of the viewing ray to a moving limb, in metres.
+    // Fade below the surface instead of cutting the elbow in half.
+    float glimpse(vec3 ray,vec3 a,vec3 b,float r,bool shoulder){
+      vec3 ab=b-a;
+      vec3 d=ab-ray*dot(ab,ray);
+      float along=clamp(-dot(a,d)/max(dot(d,d),.00001),0.,1.);
+      vec3 nearPoint=a+ab*along;
+      float depth=dot(ray,nearPoint);
+      float offset=length(nearPoint-depth*ray);
+      float taper=shoulder?smoothstep(.01,.55,along):1.;
+      return taper*(1.-smoothstep(r*.36,r*1.04,offset))*(1.-smoothstep(.035,.26,depth))*smoothstep(-.13,-.015,depth);
+    }
+  #endif
   uniform float uWaterTime, uWaterDay, uWaterCoverage, uChannelWidth;
   uniform vec4 uWaterPlane;
   uniform sampler2D uMirrorDepth;
@@ -411,6 +427,17 @@ export function waterFinish(kind, shared, sky) {
     // used by the backdrop to avoid a straight blue edge at the cutoff.
     if(kind==='sea')shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',`
       #include <fog_fragment>
+      if(uSwimmer>.5 && wRange<1.48){
+        vec3 point=vWater-uWaterOrigin;
+        float through=0.;
+        for(int i=0;i<8;i+=4){
+          vec3 a=uWetArm[i]-point,b=uWetArm[i+1]-point,c=uWetArm[i+2]-point,d=uWetArm[i+3]-point;
+          through=max(through,glimpse(-wView,a,b,.038,true));
+          through=max(through,glimpse(-wView,b,c,.035,false));
+          through=max(through,glimpse(-wView,c,d,.033,false));
+        }
+        gl_FragColor.a=1.-.71*through*(1.-wFresnel)*(1.-smoothstep(1.1,1.48,wRange));
+      }
       if(${useAtticSky ? '' : 'uHasWaterSky && '}wRange>6400.){
         #ifdef WATER_ATTIC
           vec3 wHorizon=wSky;

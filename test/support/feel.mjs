@@ -26,9 +26,9 @@ const codes={walk:['KeyW','AltLeft'],jog:['KeyW'],run:['KeyW','ShiftLeft']};
  * act: 'walk' | 'jog' | 'run'. land: height(x,z). turn: radians a second of the
  * view. Goes for `time` seconds, lets go, and watches `rest` seconds more.
  */
-export function measure(rig,act,{fps=60,land=()=>0,time=7,rest=1.6,turn=0,yaw=0,spin=0,keys=codes[act]??[]}={}){
+export function measure(rig,act,{fps=60,land=()=>0,time=7,rest=1.6,turn=0,yaw=0,spin=0,eyes=false,keys=codes[act]??[]}={}){
   const {walker:w,hero,engine}=rig,dt=1/fps,X=-1500,Z=-1900,m=hero.motion;rig.land(land);
-  for(const c of ['KeyW','ShiftLeft','AltLeft'])rig.up(c);hero.horse.state='none';w.enterAt(X,Z,yaw,-.1);w.setThirdPerson(true);hero.camera.reset();hero.looked=9;w._shiftAt=-1e9;w._altAt=-1e9;
+  for(const c of ['KeyW','ShiftLeft','AltLeft'])rig.up(c);hero.horse.state='none';w.enterAt(X,Z,yaw,-.1);if(eyes)w.eyeBody='full';w.setThirdPerson(!eyes,{asked:true});hero.camera.reset();hero.looked=9;w._shiftAt=-1e9;w._altAt=-1e9;
   for(let i=0;i<fps*1.2;i++)w.update(dt);
   const rows=[],planted=[null,null];let hover=0,slide=0,where=null,lift=null,t=0;
   const step=(phase)=>{

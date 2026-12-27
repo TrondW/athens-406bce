@@ -81,6 +81,14 @@ test('the staff: he walks with it, its foot does not slide, his hand is on it, a
   assert(slip<.012,'slides '+slip);assert(low>-.012,'goes into the ground '+low);assert(off<.035,'the hand is beside it by '+off);assert(Math.abs(hits.length-turns)<=1.2,hits.length+' strokes in '+turns.toFixed(1)+' strides');assert(hits.every(e=>e.strength>0&&e.strength<=1));
   if(typeof end==='function')end();
 });
+test('looking down moves the neckline but leaves the walking staff in the visible fist',()=>{
+  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+  parts.staff.material.onBeforeCompile(shader);
+  const {heroSetback,heroCoverage}=shader.uniforms;
+  assert.notEqual(heroSetback,body.keep.setback);
+  assert.deepEqual(heroSetback.value.toArray(),[0,0,0,0]);
+  assert.equal(heroCoverage,body.keep);
+});
 test('the smoothing of the picture knows the staff as a thing of its own: all of the wood goes its way, also in his fist',()=>{
   // It slides through the hand at the top of a flight. With the way of the hand its upper end was frayed and had the colour of the sky behind it.
   const list=body.limbs(),mine=list.find(l=>l.o===parts.staff);assert(mine&&list.length<=LIMBS,`${list.length} limbs`);assert(mine.r<=THIN&&list.every(l=>l===mine||l.r>THIN));

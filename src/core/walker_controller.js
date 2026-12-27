@@ -410,8 +410,9 @@ export class StreetWalkerController {
       } else if (this.active && (code === 'KeyC' || code === 'ControlLeft') && !e.repeat) {
         this.isCrouching = !this.isCrouching;
         this._crouchPressAt = performance.now();
-      } else if (this.active && code === 'KeyQ' && !e.repeat && this.thirdPerson) {
-        this._shoulderSide = -this._shoulderSide;
+      } else if (this.active && code === 'KeyQ' && !e.repeat) {
+        if (!this.thirdPerson) this.hero?.inspect?.();
+        else this._shoulderSide = -this._shoulderSide;
       } else if (this.active && (code === 'Minus' || code === 'Equal')) {
         this._adjustCameraZoom(code === 'Minus' ? 0.55 : -0.55);
       }
@@ -571,12 +572,40 @@ export class StreetWalkerController {
    * a metre aside from one picture to the next. Beyond his own step he is moved at GLIDE and is out in a few pictures.
    */
   _clearOf(x, z, tall, velocity, step, dt) {
-    const res = this.collisionWorld.resolveCapsule(x, z, this._feetY, this.playerRadius, tall, velocity);
+    const solidRadius = this.hero?.squeeze && !this.hero.horse?.ridden ? Math.max(.42, this.playerRadius) : this.playerRadius;
+    const res = this.collisionWorld.resolveCapsule(x, z, this._feetY, this.playerRadius, tall, velocity, solidRadius);
     if (res.hitCount) {
       const dx = res.x - x, dz = res.z - z, push = Math.hypot(dx, dz), most = 1.5 * step + GLIDE * dt;
       if (push > most) { res.x = x + dx * most / push; res.z = z + dz * most / push; }
     }
     return res;
+  }
+
+  // A bench may stand less than one body-width from a wall. The wall
+  // clears the eye while he is on the bench, but once he steps down
+  // the two colliders can push him into one another indefinitely.
+  _roomBelow(c, x, z, ground, tall) {
+    if (!this.collisionWorld || c.maxY-ground < .24 || onTop(c,x,z)) return true;
+    const dx=x-c.cx, dz=z-c.cz;
+    let nx,nz;
+    if (c.kind==='cyl') {
+      const length=Math.hypot(dx,dz);
+      nx=dx/length; nz=dz/length;
+    } else {
+      const u=dx*c.cosR-dz*c.sinR, v=dx*c.sinR+dz*c.cosR;
+      const du=u-THREE.MathUtils.clamp(u,-c.halfW,c.halfW);
+      const dv=v-THREE.MathUtils.clamp(v,-c.halfD,c.halfD);
+      const length=Math.hypot(du,dv);
+      nx=(du*c.cosR+dv*c.sinR)/length;
+      nz=(dv*c.cosR-du*c.sinR)/length;
+    }
+    const r=Math.max(.42,this.playerRadius);
+    const px=x+nx*(r-.06), pz=z+nz*(r-.06);
+    const floor=this._groundYAt(px,pz);
+    if (floor>=c.maxY-.24) return true;
+    const landing=this.collisionWorld.resolveCapsule(px,pz,floor+.025,r,tall,null);
+    // A pair of opposite contacts can sum to zero displacement.
+    return !landing.hitCount || (landing.hitCount<5 && (landing.x-px)*nx+(landing.z-pz)*nz>-.035);
   }
 
   _groundYAt(wx, wz) {
@@ -684,18 +713,20 @@ export class StreetWalkerController {
     }
     this._wantsThird = false;
     if (this.thirdPerson === next) return this.thirdPerson;
+    const continuing = this.hero?.embodied;
     this.thirdPerson = next;
     if (this.thirdPerson) {
       this._avatarYaw = this.yaw + Math.PI;
       if (!fromWheel) this._desiredArmDist = 3.2;
-      this.hero?.appear(!asked && !fromWheel);
+      if (continuing) this.hero.camera.reset(false);
+      else this.hero?.appear(!asked && !fromWheel);
       if (asked && this.hero?.camera) this.hero.camera.refuse = true; // he wants to see him, in a small room too
       if (this._currentArmDist < 0.5) this._currentArmDist = Math.min(this._desiredArmDist, 2.2);
     } else {
       this._currentArmDist = 0;
     }
     if (!this.thirdPerson) {
-      this.hero?.hide();
+      if (!this.hero?.embodied) this.hero?.hide();
       this._currentFov = this.baseFov + .01;
     }
     if (this.active) {
@@ -744,6 +775,7 @@ export class StreetWalkerController {
     this.controls.target.copy(this.engine.camera.position).add(fwd);
     this.controls.update();
     this.engine.setViewMode('lookout');
+    this._streetNear = null;
     if (this._onModeChange) this._onModeChange(false);
   }
 
@@ -1003,6 +1035,20 @@ export class StreetWalkerController {
       -Math.cos(this.yaw) * cosP
     ).normalize();
 
+    // The street lens cuts the neckline off when looking down. Restore
+    // the normal near plane on leaving first person, including a guide.
+    const lens = this.engine.camera;
+    if (this.hero?.embodied && lens.near > .05) {
+      this._streetNear = lens.near;
+      lens.near = .045;
+      lens.updateProjectionMatrix();
+    } else if (!this.hero?.embodied && this._streetNear != null) {
+      if (lens.near === .045) {
+        lens.near = this._streetNear;
+        lens.updateProjectionMatrix();
+      }
+      this._streetNear = null;
+    }
     if (this.hero?.leads) {
       if (this.active) this.hero.frame(dt);
       return;
@@ -1298,6 +1344,7 @@ export class StreetWalkerController {
         const curRefY = Math.max(this._feetY, groundY);
         const canStepTo = (tx, tz, dirX = 0, dirZ = 0) => {
           const gy = this._groundYAt(tx, tz);
+          if (this.perch && startedGrounded && !this._roomBelow(this.perch,tx,tz,gy,tall)) return null;
           if (gy - curRefY > 0.72) {
             const midY = this._groundYAt((curX + tx) * 0.5, (curZ + tz) * 0.5);
             if (!(midY - curRefY <= 0.48 && gy - midY <= 0.48)) return null;

@@ -13,6 +13,7 @@ import {Box3,Matrix4,Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
 import {bothHands,carryBoth} from './hero-carry.js';
 import {FIT,LOADS} from './hero-grips.js';
+import {wrapHandle} from './hero-handcraft.js';
 import {go,look,stoop,trunk} from './hero-perform.js';
 const {X,Y,Z}=axes,V=()=>new Vector3(),Q=()=>new Quaternion(),q=Q(),q2=Q(),_g=V(),_h=V(),_e=V(),_d=V(),_c=V(),_p=V(),_t=Q(),SIDES=['L','R'],ARM=['_UpperArm','_Forearm','_Hand'];
 /** seconds: hands down to it, up with it; down to the ground with it, hands off it. free: so far up, and he may walk. The second of each pair: in a hurry. */
@@ -59,7 +60,22 @@ export class Lift{
   /** Somebody else has him, or there is no floor: then it is simply there, or gone. */
   _nowhere(){const h=this.hero;return !!h.vault||!!(h.bed&&!h.bed.done)||!!h.swim?.on||!!h.horse?.ridden||h.leads===false}
   /** Coals and clay: his right hand stays where it was on them in the last picture, however far he bends now. */
-  _keeps(o){if(!LOWS[o.id]||!o.two||!o.mesh.parent)return;const {pose}=this.hero.body,b=pose.list[pose.at.R_Hand],k=o.rel.R={P:V(),Q:Q(),E:V()};o.kept=true;q.copy(o.mesh.quaternion).invert();k.P.copy(b.P).sub(o.mesh.position).applyQuaternion(q);k.Q.copy(q).multiply(b.Q);k.E.copy(pose.P('R_Forearm')).sub(pose.P('R_UpperArm')).normalize()}
+  _keeps(o){
+    // A pot rests on one palm with the other on its handle. When the
+    // carry slot clears, keep both contacts in the vessel's own frame.
+    if(o.id==='pot'&&this.hero.embodied&&o.mesh.parent){
+      const p=this.hero.body.pose;
+      o.from={P:o.mesh.position.clone(),Q:o.mesh.quaternion.clone(),grip:p.Rhand.drawn.slice()};
+      o.S.copy(o.from.P);o.Qs.copy(o.from.Q);o.known=true;
+      q.copy(o.from.Q).invert();
+      for(const side of SIDES){
+        const b=p.list[p.at[side+'_Hand']];
+        o.rel[side]={P:V().copy(b.P).sub(o.from.P).applyQuaternion(q),
+          Q:Q().copy(q).multiply(b.Q),E:V().copy(p.P(side+'_Forearm')).sub(p.P(side+'_UpperArm')).normalize()};
+      }
+      return;
+    }
+    if(!LOWS[o.id]||!o.two||!o.mesh.parent)return;const {pose}=this.hero.body,b=pose.list[pose.at.R_Hand],k=o.rel.R={P:V(),Q:Q(),E:V()};o.kept=true;q.copy(o.mesh.quaternion).invert();k.P.copy(b.P).sub(o.mesh.position).applyQuaternion(q);k.Q.copy(q).multiply(b.Q);k.E.copy(pose.P('R_Forearm')).sub(pose.P('R_UpperArm')).normalize()}
   _new(held,lifts=false){return {id:held.id,mesh:held.mesh,a:lifts?0:1,r:lifts?0:1,t:0,quick:false,sets:false,two:TWO(held.id),S:V(),Qs:Q(),P:V(),Q:Q(),M:V(),MQ:Q(),at:V(),rel:{},own:SIDES.map(()=>ARM.map(Q)),bare:SIDES.map(()=>({P:V(),Q:Q(),E:V(),at:V(),seated:false})),borne:SIDES.map(()=>ARM.map(Q)),place:null}}
   _drop(){const o=this.off;if(!o)return;o.mesh.userData.way=null;o.mesh.removeFromParent();this.off=null;this.hero.motion?.stand?.free()}
   /** He is somewhere else at once: what he was taking up he has, what he was setting down is gone. */
@@ -84,6 +100,12 @@ export class Lift{
     // The trunk turns to the right with it, so that its right handle comes behind and stays under his right shoulder; the left hand lets it go.
     const turned=o.two&&o.sets?-ASIDE.turned*by:0,half=mix(wide,Math.max(deep,wide*.8),Math.min(1,-turned));
     let x=o.two?-by*(half+ASIDE.clear):-(wide+mix(.285,ASIDE.clear1,by)),z=o.two?mix(.265+deep,ASIDE.ahead,by):mix(.10,ASIDE.ahead1,by);z+=speed*(o.sets?o.quick?o.r*LIFT.down[1]:.60:takes(o)+.03);
+    // In his own view reach ahead of the toes. Never relocate an authored
+    // interaction, an object already on the ground, or a moving set-down.
+    if(h.embodied&&!o.two&&!o.quick&&speed<.3){
+      x=-Math.max(.30,wide+.16);z=Math.max(.43,deep+.235);
+    }
+    if(h.embodied&&o.id==='pot'&&!o.quick&&speed<.3)z+=.065;
     const S=Math.sin(yaw+turned),C=Math.cos(yaw+turned);x-=s.x*C+s.z*S;z-=s.z*C-s.x*S;const w=m.toWorld(x,z,{x:0,z:0});return {x:w.x,y:floor(w.x,w.z)+(s.low+.002)*k,z:w.z,yaw:m.yaw+yaw+turned};
   }
   /** In passing: while it is still in the air the place goes along with him, wherever he turns and however fast he is. Then it is fixed. */
@@ -154,9 +176,9 @@ export class Lift{
       SIDES.forEach((s,i)=>{const b=pose.list[pose.at[s+'_Hand']],k=o.bare[i];if(k.seated=o.id==='jug'||k.at.distanceToSquared(b.P)>1e-10){k.P.copy(b.P);k.Q.copy(b.Q);k.E.copy(pose.P(s+'_Forearm')).sub(pose.P(s+'_UpperArm')).normalize()}});
       // Bent low his arms are too far from the wine jug for hero-gear.js: then he holds it as he did a moment ago.
       const off=o.id==='pot'&&o.rel.R&&mesh.position.equals(o.M);if(off)mesh.position.add(o.at);else o.at.copy(mesh.position).sub(o.M);
-      o.S.copy(mesh.position);if(!off)o.Qs.copy(mesh.quaternion);o.known=true;
+      o.S.copy(mesh.position);if(o.from)o.Qs.copy(o.from.Q);else if(!off)o.Qs.copy(mesh.quaternion);o.known=true;
       // Where a hand holds it. Once that lets go, the place it goes away from stays the same.
-      if(!off&&(!o.sets||o.a>=1||!o.rel.R))for(const s of o.two?SIDES:['R']){if(s==='L'&&o.rel.L&&o.left<1)continue;if(s==='R'&&o.kept)continue;const b=o.bare[SIDES.indexOf(s)],k=o.rel[s]??={P:V(),Q:Q(),E:V()};q.copy(o.Qs).invert();k.P.copy(b.P).sub(o.S).applyQuaternion(q);k.Q.copy(q).multiply(b.Q);k.E.copy(b.E)}
+      if(!o.from&&!off&&(!o.sets||o.a>=1||!o.rel.R))for(const s of o.two?SIDES:['R']){if(s==='L'&&o.rel.L&&o.left<1)continue;if(s==='R'&&o.kept)continue;const b=o.bare[SIDES.indexOf(s)],k=o.rel[s]??={P:V(),Q:Q(),E:V()};q.copy(o.Qs).invert();k.P.copy(b.P).sub(o.S).applyQuaternion(q);k.Q.copy(q).multiply(b.Q);k.E.copy(b.E)}
       const f=HUNG(o.id);if(f&&(!o.sets||o.a>=1||!o.hung)){
         const b=pose.list[pose.at.R_Hand],k=o.rel.R;o.hung=true;q.copy(f.turn_??=new Quaternion(...f.turn)).invert();k.P.fromArray(f.at).negate().applyQuaternion(q);k.Q.copy(q).multiply(b.Q0);
         this._hangs(o);
@@ -175,6 +197,10 @@ export class Lift{
     const {pose}=this.hero.body,{mesh}=o,k=ease(o.r);this._ground(o,o.P,o.Q);
     // Close past the knees and the belly, not through them.
     o.P.lerp(o.S,k);o.P.z+=(o.two?.10:0)*Math.sin(Math.PI*k);if(!o.two)o.P.x-=.05*Math.sin(Math.PI*k);o.Q.slerp(o.Qs,k);
+    if(o.from){
+      const blend=1-go(o.t,0,.28);
+      o.P.lerp(o.from.P,blend);o.Q.slerp(o.from.Q,blend);
+    }
     // It does not go down faster than his arm comes after it: until just before the ground it stays within its reach.
     if(o.sets&&o.rel.R&&o.r>0){const w=(LOWS[o.id]?go(o.r,0,.14):go(o.r,.02,.30))*(1-go(o.r,.80,1));_g.copy(o.rel.R.P).applyQuaternion(o.Q).add(o.P);_d.copy(pose.P('R_UpperArm')).sub(_g);const far=_d.length();if(far>REACHES)o.P.addScaledVector(_d,(1-REACHES/far)*w)}
     mesh.position.copy(o.P);mesh.quaternion.copy(o.Q);
@@ -184,12 +210,18 @@ export class Lift{
     for(const s of o.two?SIDES:['R']){
       const rel=o.rel[s],e=(o.sets&&o.quick?even(o.a):ease(o.a))*(s==='L'?o.left:1);if(!rel||e<.002)continue;const g=s==='L'?1:-1,S=pose.P(s+'_UpperArm'),H=pose.P(s+'_Hand');
       _g.copy(rel.P).applyQuaternion(o.Q).add(P);_g.y+=Math.max(0,(LOWS[o.id]??LOW)-_g.y)*(1-ease(clamp(o.r*2.2)));_t.copy(o.Q).multiply(rel.Q);
-      _d.copy(pose.P(s+'_Forearm')).sub(S).normalize();_e.set(g*.75,-.25,-.6).lerp(rel.E,k);_e.lerpVectors(_d,_e,e);
+      _d.copy(pose.P(s+'_Forearm')).sub(S).normalize();if(o.id==='pot'&&s==='L'&&this.hero.embodied)_e.set(1,.21,.16);
+      else _e.set(g*.75,-.25,-.6);
+      _e.lerp(rel.E,k);_e.lerpVectors(_d,_e,e);
       _g.lerpVectors(H,_g,e);_g.x+=g*.06*Math.sin(Math.PI*e);_t.slerp(q2.copy(pose.Q(s+'_Hand')),1-e);
       pose.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',_g.clone(),_e.clone());pose.setQ(s+'_Hand',_t);
       // Down at the ground the forearm comes from above: the hand turns on the handle as far as a wrist does not.
       const F=pose.P(s+'_Forearm');_c.copy(pose.hold(s,_h)).sub(pose.P(s+'_Hand')).normalize();_d.copy(pose.P(s+'_Hand')).sub(F).normalize();const bent=_c.angleTo(_d),over=(bent-.75)*(1-k)*e;if(over>0){_h.copy(pose.hold(s,_h));pose.bend(s+'_Hand',_e.copy(_c).cross(_d).normalize(),over);_g.copy(pose.P(s+'_Hand')).add(_h).sub(pose.hold(s,_d));q2.copy(pose.Q(s+'_Hand'));_e.copy(F).sub(S);pose.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',_g.clone(),_e.clone());pose.setQ(s+'_Hand',q2)}
-      if(e<.9){if(s==='L')o.mine=!pose.Lhand.asked||o.mine;pose.grip(s,.12)}else if(!o.two){const f=HUNG(o.id);if(f)pose[s+'hand'].want.set(f.shape),pose[s+'hand'].asked=true;else pose.grip(s,.8)}
+      const fit=!o.two&&HUNG(o.id);
+      if(o.from&&s==='R')wrapHandle(pose,s,o.from.grip,e,true);
+      else if(fit)wrapHandle(pose,s,fit.shape,e,o.sets);
+      else if(e<.9){if(s==='L')o.mine=!pose.Lhand.asked||o.mine;pose.grip(s,.12)}
+      else if(!o.two)pose.grip(s,.8);
     }
   }
   /** After everything: what hangs on a handle leaves the ground with the hand, not before. */
